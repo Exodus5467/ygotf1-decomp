@@ -37,7 +37,7 @@ Funções "em asm" ficam no `.c` como `// @asm A-B` com o C equivalente sob `#if
 
 Nenhum (2026-10-30): todo o `.text` de todos os módulos está em `.c`. O que falta são as funções em `@asm` (C sob `NON_MATCHING`), listadas por arquivo nas seções abaixo. Desde 2026-11-15 (rodada 33) o menu de depuração (`src/libduel_draw/dd_debug_menu.c`) também tem C e bate: não há função sem C.
 
-## BOOT (208 arquivos, 1830 funções batendo, 17 em asm)
+## BOOT (208 arquivos, 2167 funções batendo, 15 em asm)
 
 | Arquivo | Faixa | Batendo | Asm | Conteúdo |
 |---|---|---|---|---|
@@ -48,7 +48,7 @@ Nenhum (2026-10-30): todo o `.text` de todos os módulos está em `.c`. O que fa
 | [`libgu_state.c`](../src/BOOT/libgu_state.c) | 0x08805EC4-0x08807070 | 0 | 1 | libgu: comandos de estado do GE (desenho de arrays/bezier/spline, sprites, cópia de imagem, clear, luzes, material, textura, CLUT, névoa, testes, blend, matrizes de osso) |
 | [`libgu_state_gcc.c`](../src/BOOT/libgu_state_gcc.c) | 0x08805EC4-0x08807034+ | 56 | 0 | trilha GCC: fonte original (newlib/libgcc) compilado pelo psp-gcc da Sony |
 | [`libgu_ctx.c`](../src/BOOT/libgu_ctx.c) | 0x08807070-0x088087F8 | 5 | 0 | libgu: contextos de lista, inicialização, sceGuDebugPrint/Flush, sceDisplaySetVblankCallback |
-| [`libgu_ctx_gcc.c`](../src/BOOT/libgu_ctx_gcc.c) | 0x08807070-0x08808790+ | 21 | 0 | trilha GCC: fonte original (newlib/libgcc) compilado pelo psp-gcc da Sony |
+| [`libgu_ctx_gcc.c`](../src/BOOT/libgu_ctx_gcc.c) | 0x08807070-0x08808790+ | 20 | 0 | trilha GCC: fonte original (newlib/libgcc) compilado pelo psp-gcc da Sony |
 | [`libm.c`](../src/BOOT/libm.c) | 0x088087F8-0x0880A5C0 | 0 | 0 | libm float do newlib (fdlibm): kernels de sin/cos/tan, atan2f, sqrtf e wrappers SVID, abs |
 | [`nl_ef_asin.c`](../src/BOOT/nl_ef_asin.c) | 0x088087F8-0x088087F8+ | 1 | 0 | trilha GCC: fonte original (newlib/libgcc) compilado pelo psp-gcc da Sony |
 | [`nl_ef_atan2.c`](../src/BOOT/nl_ef_atan2.c) | 0x08808AE0-0x08808AE0+ | 1 | 0 | trilha GCC: fonte original (newlib/libgcc) compilado pelo psp-gcc da Sony |
@@ -81,7 +81,7 @@ Nenhum (2026-10-30): todo o `.text` de todos os módulos está em `.c`. O que fa
 | [`nl_exit.c`](../src/BOOT/nl_exit.c) | 0x0880BF40-0x0880BF40+ | 1 | 0 | trilha GCC: fonte original (newlib/libgcc) compilado pelo psp-gcc da Sony |
 | [`libc_stdio.c`](../src/BOOT/libc_stdio.c) | 0x0880C040-0x0880CDD4 | 0 | 0 | newlib stdio: fflush, `__sinit`, findfp, fvwrite |
 | [`nl_fflush.c`](../src/BOOT/nl_fflush.c) | 0x0880C040-0x0880C040+ | 1 | 0 | trilha GCC: fonte original (newlib/libgcc) compilado pelo psp-gcc da Sony |
-| [`nl_findfp.c`](../src/BOOT/nl_findfp.c) | 0x0880C13C-0x0880C330+ | 6 | 0 | trilha GCC: fonte original (newlib/libgcc) compilado pelo psp-gcc da Sony |
+| [`nl_findfp.c`](../src/BOOT/nl_findfp.c) | 0x0880C13C-0x0880C330+ | 5 | 0 | trilha GCC: fonte original (newlib/libgcc) compilado pelo psp-gcc da Sony |
 | [`nl_fread.c`](../src/BOOT/nl_fread.c) | 0x0880C3B4-0x0880C3B4+ | 1 | 0 | trilha GCC: fonte original (newlib/libgcc) compilado pelo psp-gcc da Sony |
 | [`nl_freer.c`](../src/BOOT/nl_freer.c) | 0x0880C4D0-0x0880C74C+ | 2 | 0 | trilha GCC: fonte original (newlib/libgcc) compilado pelo psp-gcc da Sony |
 | [`libc_stdio_gcc.c`](../src/BOOT/libc_stdio_gcc.c) | 0x0880C888-0x0880C888+ | 1 | 0 | trilha GCC: fonte original (newlib/libgcc) compilado pelo psp-gcc da Sony |
@@ -94,7 +94,7 @@ Nenhum (2026-10-30): todo o `.text` de todos os módulos está em `.c`. O que fa
 | [`nl_malign.c`](../src/BOOT/nl_malign.c) | 0x0880D104-0x0880D104+ | 1 | 0 | trilha GCC: fonte original (newlib/libgcc) compilado pelo psp-gcc da Sony |
 | [`nl_memalignr.c`](../src/BOOT/nl_memalignr.c) | 0x0880D144-0x0880D144+ | 1 | 0 | trilha GCC: fonte original (newlib/libgcc) compilado pelo psp-gcc da Sony |
 | [`nl_malloc.c`](../src/BOOT/nl_malloc.c) | 0x0880D2CC-0x0880D2FC+ | 2 | 0 | trilha GCC: fonte original (newlib/libgcc) compilado pelo psp-gcc da Sony |
-| [`nl_mallocr.c`](../src/BOOT/nl_mallocr.c) | 0x0880D32C-0x0880D554+ | 2 | 0 | trilha GCC: fonte original (newlib/libgcc) compilado pelo psp-gcc da Sony |
+| [`nl_mallocr.c`](../src/BOOT/nl_mallocr.c) | 0x0880D32C-0x0880D554+ | 1 | 0 | trilha GCC: fonte original (newlib/libgcc) compilado pelo psp-gcc da Sony |
 | [`nl_mbrtowc.c`](../src/BOOT/nl_mbrtowc.c) | 0x0880DA9C-0x0880DB10+ | 2 | 0 | trilha GCC: fonte original (newlib/libgcc) compilado pelo psp-gcc da Sony |
 | [`nl_mbtowc_r.c`](../src/BOOT/nl_mbtowc_r.c) | 0x0880DB70-0x0880DB70+ | 1 | 0 | trilha GCC: fonte original (newlib/libgcc) compilado pelo psp-gcc da Sony |
 | [`libc_memchr.c`](../src/BOOT/libc_memchr.c) | 0x0880DBB0-0x0880DBB0+ | 1 | 0 | trilha GCC: fonte original (newlib/libgcc) compilado pelo psp-gcc da Sony |
@@ -113,11 +113,11 @@ Nenhum (2026-10-30): todo o `.text` de todos os módulos está em `.c`. O que fa
 | [`libc_misc_gcc.c`](../src/BOOT/libc_misc_gcc.c) | 0x08810038-0x08810ADC+ | 2 | 0 | trilha GCC: fonte original (newlib/libgcc) compilado pelo psp-gcc da Sony |
 | [`nl_reallocr.c`](../src/BOOT/nl_reallocr.c) | 0x088100A0-0x088100A0+ | 1 | 0 | trilha GCC: fonte original (newlib/libgcc) compilado pelo psp-gcc da Sony |
 | [`nl_reent.c`](../src/BOOT/nl_reent.c) | 0x088105F8-0x08810854+ | 4 | 0 | trilha GCC: fonte original (newlib/libgcc) compilado pelo psp-gcc da Sony |
-| [`nl_refill.c`](../src/BOOT/nl_refill.c) | 0x08810904-0x08810940+ | 2 | 0 | trilha GCC: fonte original (newlib/libgcc) compilado pelo psp-gcc da Sony |
+| [`nl_refill.c`](../src/BOOT/nl_refill.c) | 0x08810904-0x08810940+ | 1 | 0 | trilha GCC: fonte original (newlib/libgcc) compilado pelo psp-gcc da Sony |
 | [`nl_snprintf.c`](../src/BOOT/nl_snprintf.c) | 0x08810B38-0x08810BA8+ | 2 | 0 | trilha GCC: fonte original (newlib/libgcc) compilado pelo psp-gcc da Sony |
 | [`libc_string.c`](../src/BOOT/libc_string.c) | 0x08810BA8-0x088126F8 | 0 | 0 | newlib: strcat/strchr/strcmp/strcpy/strlen/strncmp/strncpy/strstr e strtok |
 | [`nl_sprintf.c`](../src/BOOT/nl_sprintf.c) | 0x08810C2C-0x08810C94+ | 2 | 0 | trilha GCC: fonte original (newlib/libgcc) compilado pelo psp-gcc da Sony |
-| [`nl_sscanf.c`](../src/BOOT/nl_sscanf.c) | 0x08810D14-0x08810D9C+ | 3 | 0 | trilha GCC: fonte original (newlib/libgcc) compilado pelo psp-gcc da Sony |
+| [`nl_sscanf.c`](../src/BOOT/nl_sscanf.c) | 0x08810D14-0x08810D9C+ | 2 | 0 | trilha GCC: fonte original (newlib/libgcc) compilado pelo psp-gcc da Sony |
 | [`nl_stdio.c`](../src/BOOT/nl_stdio.c) | 0x08810E24-0x08810FA0+ | 4 | 0 | trilha GCC: fonte original (newlib/libgcc) compilado pelo psp-gcc da Sony |
 | [`libc_strcasecmp.c`](../src/BOOT/libc_strcasecmp.c) | 0x08810FD0-0x08810FD0+ | 1 | 0 | trilha GCC: fonte original (newlib/libgcc) compilado pelo psp-gcc da Sony |
 | [`libc_strcat.c`](../src/BOOT/libc_strcat.c) | 0x0881106C-0x0881106C+ | 1 | 0 | trilha GCC: fonte original (newlib/libgcc) compilado pelo psp-gcc da Sony |
@@ -132,7 +132,7 @@ Nenhum (2026-10-30): todo o `.text` de todos os módulos está em `.c`. O que fa
 | [`strtol.c`](../src/BOOT/strtol.c) | 0x088126F8-0x08813108 | 8 | 0 | newlib strtod/strtof/strtol/strtoul e os `_r` para long, long long e unsigned |
 | [`nl_ungetc.c`](../src/BOOT/nl_ungetc.c) | 0x08813108-0x088131F8+ | 2 | 0 | trilha GCC: fonte original (newlib/libgcc) compilado pelo psp-gcc da Sony |
 | [`ungetc.c`](../src/BOOT/ungetc.c) | 0x08813108-0x08813390 | 0 | 0 | newlib ungetc, `__submore` |
-| [`nl_vfprintf.c`](../src/BOOT/nl_vfprintf.c) | 0x08813390-0x088150E0+ | 6 | 0 | trilha GCC: fonte original (newlib/libgcc) compilado pelo psp-gcc da Sony |
+| [`nl_vfprintf.c`](../src/BOOT/nl_vfprintf.c) | 0x08813390-0x088150E0+ | 2 | 0 | trilha GCC: fonte original (newlib/libgcc) compilado pelo psp-gcc da Sony |
 | [`vfprintf.c`](../src/BOOT/vfprintf.c) | 0x08813390-0x088151B8 | 0 | 0 | newlib `__sprint`, `__sbprintf`, vfprintf, cvt, exponent; `_vfprintf_r` em asm |
 | [`nl_vfscanf.c`](../src/BOOT/nl_vfscanf.c) | 0x088151B8-0x08816284+ | 5 | 0 | trilha GCC: fonte original (newlib/libgcc) compilado pelo psp-gcc da Sony |
 | [`vfscanf.c`](../src/BOOT/vfscanf.c) | 0x088151B8-0x0881635C | 0 | 0 | newlib vfscanf e `__sccl`; `__svfscanf_r` transcrito do asm |
@@ -172,8 +172,8 @@ Nenhum (2026-10-30): todo o `.text` de todos os módulos está em `.c`. O que fa
 | [`vfpu_proj_gcc.c`](../src/BOOT/vfpu_proj_gcc.c) | 0x0881D8A8-0x0881DE30+ | 9 | 0 | trilha GCC: fonte original (newlib/libgcc) compilado pelo psp-gcc da Sony |
 | [`vfpu_quat.c`](../src/BOOT/vfpu_quat.c) | 0x0881DE88-0x0881EB0C | 0 | 0 | libvfpu: quatérnios, slerp, log/exp, Euler zyx/xyz/yxz |
 | [`vfpu_quat_gcc.c`](../src/BOOT/vfpu_quat_gcc.c) | 0x0881DE88-0x0881EAD0+ | 23 | 0 | trilha GCC: fonte original (newlib/libgcc) compilado pelo psp-gcc da Sony |
-| [`vfpu_mem.c`](../src/BOOT/vfpu_mem.c) | 0x0881EB0C-0x0881F6E4 | 2 | 0 | libvfpu: memcpy/memmove/memset pela VFPU, contexto de registradores, estado do gerador aleatório |
-| [`vfpu_mem_gcc.c`](../src/BOOT/vfpu_mem_gcc.c) | 0x0881EB0C-0x0881F63C+ | 8 | 0 | trilha GCC: fonte original (newlib/libgcc) compilado pelo psp-gcc da Sony |
+| [`vfpu_mem.c`](../src/BOOT/vfpu_mem.c) | 0x0881EB0C-0x0881F6E4 | 1 | 0 | libvfpu: memcpy/memmove/memset pela VFPU, contexto de registradores, estado do gerador aleatório |
+| [`vfpu_mem_gcc.c`](../src/BOOT/vfpu_mem_gcc.c) | 0x0881EB0C-0x0881F63C+ | 9 | 0 | trilha GCC: fonte original (newlib/libgcc) compilado pelo psp-gcc da Sony |
 | [`gzip.c`](../src/BOOT/gzip.c) | 0x0881F6E4-0x0881FFB0 | 1 | 0 | libdeflt: cabeçalho gzip e o decodificador deflate escrito à mão (C portável: inflate completo) |
 | [`gzip_gcc.c`](../src/BOOT/gzip_gcc.c) | 0x0881F6E4-0x0881F9B8+ | 6 | 0 | trilha GCC: fonte original (newlib/libgcc) compilado pelo psp-gcc da Sony |
 | [`postfx.c`](../src/BOOT/postfx.c) | 0x0881FFB0-0x08820ED4 | 11 | 0 | efeitos de tela cheia por texturas de trabalho na VRAM: redução, cópia escurecida, blends aditivos de cópias deslocadas e limiar por CLUT |
@@ -193,38 +193,38 @@ Nenhum (2026-10-30): todo o `.text` de todos os módulos está em `.c`. O que fa
 | [`model.c`](../src/BOOT/model.c) | 0x0882C428-0x0882D208 | 20 | 0 | modelos: geometria TGMS com matrizes de osso e de skin, animações TGMT com cross-fade, buffers de animação descomprimida, animação de material TGMA, cópias de materiais e texturas, duas passadas de desenho com stencil e contorno |
 | [`toon.c`](../src/BOOT/toon.c) | 0x0882D208-0x0882D9F0 | 4 | 0 | rampas de toon shading desenhadas na VRAM a partir das tabelas do contexto de desenho, hook de textura das camadas iluminadas pela luz 0, relocação TGMT |
 | [`anim.c`](../src/BOOT/anim.c) | 0x0882D9F0-0x0882ECAC | 7 | 0 | animação esquelética TGMT: percurso em profundidade da hierarquia, translação/rotação/escala por chaves Bezier e quatérnios com slerp, cross-fade entre duas animações, quatérnios compactados em 16 bits |
-| [`ehfile.c`](../src/BOOT/ehfile.c) | 0x0882ECAC-0x0882FC3C | 6 | 0 | VFS, 29 funções |
-| [`ehf.c`](../src/BOOT/ehf.c) | 0x0882FC3C-0x08833420 | 21 | 0 | player de animações EHF, formato tipo Flash em twips: acessores de arquivo/instância, timeline com comandos de colocar/remover, pool de clips em listas circulares por profundidade, avanço por tick, desenho com máscara por stencil, transformação de cor e matrizes 2D |
-| [`ehp.c`](../src/BOOT/ehp.c) | 0x08833420-0x0883451C | 10 | 0 | pacotes EHP: busca binária por nome ou ponteiro, relocação por extensão com ptrs.txt, TGMA/TGMT, TMS, EHF e GIM, handlers registrados, carga síncrona e assíncrona, tabela de pacotes montados, projeção 2D |
-| [`gfx.c`](../src/BOOT/gfx.c) | 0x0883451C-0x08835650 | 6 | 0 | inicialização do GE/libgu, fim de quadro com limite de 30 fps e callback de flip, alvos de desenho, capturas BMP/TGA para host0:, rastreador do estado do GE com a lista de valores padrão |
-| [`gim.c`](../src/BOOT/gim.c) | 0x08835650-0x08835F48 | 1 | 0 | texturas GIM: busca de blocos na árvore, modo e imagem de um quadro ou célula, CLUT da paleta, imagem residente na VRAM no lugar da assinatura PSP, troca de textura fora da lista de desenho |
-| [`vram.c`](../src/BOOT/vram.c) | 0x08835F48-0x088362E8 | 2 | 0 | área de texturas na VRAM depois dos framebuffers: alocador linear, envio de um quadro de GIM para a VRAM, percurso dos blocos do GIM |
+| [`ehfile.c`](../src/BOOT/ehfile.c) | 0x0882ECAC-0x0882FC3C | 29 | 0 | VFS, 29 funções |
+| [`ehf.c`](../src/BOOT/ehf.c) | 0x0882FC3C-0x08833420 | 40 | 0 | player de animações EHF, formato tipo Flash em twips: acessores de arquivo/instância, timeline com comandos de colocar/remover, pool de clips em listas circulares por profundidade, avanço por tick, desenho com máscara por stencil, transformação de cor e matrizes 2D |
+| [`ehp.c`](../src/BOOT/ehp.c) | 0x08833420-0x0883451C | 26 | 0 | pacotes EHP: busca binária por nome ou ponteiro, relocação por extensão com ptrs.txt, TGMA/TGMT, TMS, EHF e GIM, handlers registrados, carga síncrona e assíncrona, tabela de pacotes montados, projeção 2D |
+| [`gfx.c`](../src/BOOT/gfx.c) | 0x0883451C-0x08835650 | 17 | 0 | inicialização do GE/libgu, fim de quadro com limite de 30 fps e callback de flip, alvos de desenho, capturas BMP/TGA para host0:, rastreador do estado do GE com a lista de valores padrão |
+| [`gim.c`](../src/BOOT/gim.c) | 0x08835650-0x08835F48 | 9 | 0 | texturas GIM: busca de blocos na árvore, modo e imagem de um quadro ou célula, CLUT da paleta, imagem residente na VRAM no lugar da assinatura PSP, troca de textura fora da lista de desenho |
+| [`vram.c`](../src/BOOT/vram.c) | 0x08835F48-0x088362E8 | 9 | 0 | área de texturas na VRAM depois dos framebuffers: alocador linear, envio de um quadro de GIM para a VRAM, percurso dos blocos do GIM |
 | [`mtx.c`](../src/BOOT/mtx.c) | 0x088362E8-0x088370A4 | 30 | 0 | pilhas de matrizes por tipo do GE com a matriz corrente em M300 da VFPU: init, emissão/flush das sujas para a lista, salvar/restaurar estado, identidade, rotações, translação, escala, perspectiva, ortho, look-at, push/pop; blocos `asm` VFPU no C com equivalente em C para o port |
-| [`draw.c`](../src/BOOT/draw.c) | 0x088370A4-0x08837B28 | 1 | 0 | primitivas dentro da lista ou imediatas fechando e reabrindo a sublista, teste de esfera contra o frustum, flags de matriz suja |
-| [`heap.c`](../src/BOOT/heap.c) | 0x08837B28-0x088390C4 | 8 | 0 | heap HOGE: tabela ordenada de fronteiras com bit de livre, guardada num bloco do próprio heap e dobrada quando enche, alocação best fit com divisão pelo topo, liberação com fusão, compactação |
+| [`draw.c`](../src/BOOT/draw.c) | 0x088370A4-0x08837B28 | 11 | 0 | primitivas dentro da lista ou imediatas fechando e reabrindo a sublista, teste de esfera contra o frustum, flags de matriz suja |
+| [`heap.c`](../src/BOOT/heap.c) | 0x08837B28-0x088390C4 | 12 | 0 | heap HOGE: tabela ordenada de fronteiras com bit de livre, guardada num bloco do próprio heap e dobrada quando enche, alocação best fit com divisão pelo topo, liberação com fusão, compactação |
 | [`transform.c`](../src/BOOT/transform.c) | 0x088390C4-0x08839A8C | 4 | 0 | splines cúbicas pelas chaves: termos de segunda derivada por sistema tridiagonal, aberto ou em anel, e avaliação num índice fracionário |
-| [`pad.c`](../src/BOOT/pad.c) | 0x08839A8C-0x08839F50 | 3 | 0 | controle: amostra por quadro com reaproveitamento, máscaras de borda e auto-repeat por botão, analógico dobrado em direcional com repetição própria, tempos de repetição pela taxa de quadros, ângulo do analógico ou do direcional |
+| [`pad.c`](../src/BOOT/pad.c) | 0x08839A8C-0x08839F50 | 8 | 0 | controle: amostra por quadro com reaproveitamento, máscaras de borda e auto-repeat por botão, analógico dobrado em direcional com repetição própria, tempos de repetição pela taxa de quadros, ângulo do analógico ou do direcional |
 | [`dl.c`](../src/BOOT/dl.c) | 0x08839F50-0x0883CEB0 | 79 | 0 | listas de comandos do GE: heap em duas metades com tabela de 16 camadas encadeadas por JUMP, troca de camada, e uma função por estado ou primitiva do GE montando as palavras no stack e empurrando com EhGe_SetRegs: enable/disable, matrizes, luzes, material, textura, CLUT, névoa, scissor, testes, blend, dither, sprite, clear, cópia de imagem; SysConf com os campos reais |
-| [`sys.c`](../src/BOOT/sys.c) | 0x0883CEB0-0x0883D708 | 12 | 0 | System glue: display defaults, the "ehscript" scene thread (one gmodule at a time, cooperative with BOOT's main loop), init order and the per-scene state stack |
+| [`sys.c`](../src/BOOT/sys.c) | 0x0883CEB0-0x0883D708 | 17 | 0 | System glue: display defaults, the "ehscript" scene thread (one gmodule at a time, cooperative with BOOT's main loop), init order and the per-scene state stack |
 | [`ehf_cam.c`](../src/BOOT/ehf_cam.c) | 0x0883D708-0x0883DD58 | 5 | 0 | comandos EHF de câmera perspectiva/orto/look-at e animação de material TGMA |
-| [`main.c`](../src/BOOT/main.c) | 0x0883DD58-0x0883E670 | 23 | 0 | BOOT entry after the C runtime: init order, the frame loop, soft reset, the loading overlay and small accessors of the game globals |
-| [`save.c`](../src/BOOT/save.c) | 0x0883E670-0x0883F340 | 15 | 0 | Save state ("sysstate"): new game defaults, checksum, player name, day counter, money and the duel record counters |
-| [`inv.c`](../src/BOOT/inv.c) | 0x0883F340-0x08840478 | 17 | 0 | Card inventory records (one 4-byte bitfield per card index), the current deck, tag partner slots and the player name inside the save state |
-| [`cfg.c`](../src/BOOT/cfg.c) | 0x08840478-0x08840DC4 | 28 | 1 | Save-state flag records, options bitfields and the session game state (player slots filled from recipes / saved decks) |
-| [`deck.c`](../src/BOOT/deck.c) | 0x08840DC4-0x08841BD0 | 26 | 0 | Stage progress, per-character deck slots, deck/recipe comparison, request flags, region and language, and the language-dependent name/message packs |
-| [`wstr.c`](../src/BOOT/wstr.c) | 0x08841BD0-0x088420B4 | 1 | 0 | charmap, wcs* |
-| [`wfmt.c`](../src/BOOT/wfmt.c) | 0x088420B4-0x088433F0 | 6 | 0 | formatação UCS-2 |
-| [`menu.c`](../src/BOOT/menu.c) | 0x088433F0-0x08843D78 | 1 | 1 | registro de itens de janela |
+| [`main.c`](../src/BOOT/main.c) | 0x0883DD58-0x0883E670 | 27 | 0 | BOOT entry after the C runtime: init order, the frame loop, soft reset, the loading overlay and small accessors of the game globals |
+| [`save.c`](../src/BOOT/save.c) | 0x0883E670-0x0883F340 | 21 | 0 | Save state ("sysstate"): new game defaults, checksum, player name, day counter, money and the duel record counters |
+| [`inv.c`](../src/BOOT/inv.c) | 0x0883F340-0x08840478 | 45 | 0 | Card inventory records (one 4-byte bitfield per card index), the current deck, tag partner slots and the player name inside the save state |
+| [`cfg.c`](../src/BOOT/cfg.c) | 0x08840478-0x08840DC4 | 30 | 1 | Save-state flag records, options bitfields and the session game state (player slots filled from recipes / saved decks) |
+| [`deck.c`](../src/BOOT/deck.c) | 0x08840DC4-0x08841BD0 | 34 | 0 | Stage progress, per-character deck slots, deck/recipe comparison, request flags, region and language, and the language-dependent name/message packs |
+| [`wstr.c`](../src/BOOT/wstr.c) | 0x08841BD0-0x088420B4 | 13 | 0 | charmap, wcs* |
+| [`wfmt.c`](../src/BOOT/wfmt.c) | 0x088420B4-0x088433F0 | 13 | 0 | formatação UCS-2 |
+| [`menu.c`](../src/BOOT/menu.c) | 0x088433F0-0x08843D78 | 11 | 1 | registro de itens de janela |
 | [`menu_draw.c`](../src/BOOT/menu_draw.c) | 0x08843D78-0x08845AC0 | 11 | 0 | moldura 9-slice |
-| [`font.c`](../src/BOOT/font.c) | 0x08845AC0-0x0884A9B4 | 28 | 1 | fonte: cache de glifos sceFont, layout de texto UCS-2 com tags $R/$C/$f/$F, flags e emissão de linhas (font.c, font_text.c, font_flags.c e font_tags.c eram uma unidade só; unidos na rodada 34) |
-| [`menu_widget.c`](../src/BOOT/menu_widget.c) | 0x0884A9B4-0x0884C8D0 | 4 | 0 | janela com lista rolável e botões |
-| [`card_db.c`](../src/BOOT/card_db.c) | 0x0884C8D0-0x0884EA38 | 11 | 0 | receitas RCP*.ydc, cardinfo_<lang>.ehp, acessores de carta, 64 + 2 callbacks de cena |
-| [`card_groups.c`](../src/BOOT/card_groups.c) | 0x0884EA38-0x08850A70 | 2 | 0 | listas de ids hard-coded como `switch`, classes especiais e ids alternativos |
-| [`pmf_umd.c`](../src/BOOT/pmf_umd.c) | 0x08850A70-0x0885133C | 18 | 0 | thread do ring buffer sceMpeg, wrappers DvdUmdRetry* da Sony, carga dos módulos de codec |
-| [`movie.c`](../src/BOOT/movie.c) | 0x0885133C-0x08853A2C | 68 | 0 | player PSMF da Sony: movie_play_simple2, threads display/read/sound, filas de pts e sincronia A/V |
+| [`font.c`](../src/BOOT/font.c) | 0x08845AC0-0x0884A9B4 | 72 | 1 | fonte: cache de glifos sceFont, layout de texto UCS-2 com tags $R/$C/$f/$F, flags e emissão de linhas (font.c, font_text.c, font_flags.c e font_tags.c eram uma unidade só; unidos na rodada 34) |
+| [`menu_widget.c`](../src/BOOT/menu_widget.c) | 0x0884A9B4-0x0884C8D0 | 17 | 0 | janela com lista rolável e botões |
+| [`card_db.c`](../src/BOOT/card_db.c) | 0x0884C8D0-0x0884EA38 | 66 | 0 | receitas RCP*.ydc, cardinfo_<lang>.ehp, acessores de carta, 64 + 2 callbacks de cena |
+| [`card_groups.c`](../src/BOOT/card_groups.c) | 0x0884EA38-0x08850A70 | 42 | 0 | listas de ids hard-coded como `switch`, classes especiais e ids alternativos |
+| [`pmf_umd.c`](../src/BOOT/pmf_umd.c) | 0x08850A70-0x0885133C | 22 | 0 | thread do ring buffer sceMpeg, wrappers DvdUmdRetry* da Sony, carga dos módulos de codec |
+| [`movie.c`](../src/BOOT/movie.c) | 0x0885133C-0x08853A2C | 70 | 0 | player PSMF da Sony: movie_play_simple2, threads display/read/sound, filas de pts e sincronia A/V |
 | [`cip.c`](../src/BOOT/cip.c) | 0x08853A2C-0x08854920 | 24 | 0 | pilha de cenas YgSys_ModeShift_Call/pop_to/reset_to + leitor CIP/CPM das imagens de carta com anel de slots e prefetch |
 | [`cardlist.c`](../src/BOOT/cardlist.c) | 0x08854920-0x08859044 | 58 | 0 | desenho de carta e painel: imagem com cross-fade, moldura cil_0000, estrelas, atributo, ATK/DEF, caixa de descrição com barra de rolagem, coluna de comparação do editor de deck, tabelas de vértices de 16 bits |
-| [`modmgr.c`](../src/BOOT/modmgr.c) | 0x08859044-0x08859824 | 18 | 0 | Frame wait, a debug text menu, synchronous file/module loads and the module manager |
+| [`modmgr.c`](../src/BOOT/modmgr.c) | 0x08859044-0x08859824 | 19 | 0 | Frame wait, a debug text menu, synchronous file/module loads and the module manager |
 | [`fade.c`](../src/BOOT/fade.c) | 0x08859824-0x08859DF0 | 9 | 0 | fades de tela linear/quadrático/wipe |
 | [`cardinfo.c`](../src/BOOT/cardinfo.c) | 0x08859DF0-0x0885C688 | 26 | 0 | visualizador de detalhes da carta: estado em globais 0x08BEA44C, abas descrição/gêneros/listas, scroll, dicas de botão |
 | [`snd_mix.c`](../src/BOOT/snd_mix.c) | 0x0885C688-0x0885D948 | 10 | 0 | mixer: faders por quadro, parâmetros e key on/fim das vozes SAS, buffer de eco de 0x3000 quadros, ordenação dos streams, nível de bloco, decodificador Atrac que enche o anel PCM de cada stream e o mistura no bloco de saída |
@@ -250,11 +250,11 @@ Nenhum (2026-10-30): todo o `.text` de todos os módulos está em `.c`. O que fa
 | [`extdata.c`](../src/BOOT/extdata.c) | 0x0886CF50-0x0886E0A4 | 11 | 0 | arquivos YGTF .YGC/.YGR/.YGL da pasta do save: listagem, leitura, verificação e desembaralhamento |
 | [`netsync.c`](../src/BOOT/netsync.c) | 0x0886E0A4-0x0886ED2C | 29 | 0 | troca de registros de 0x100 bytes por jogador via PDP ad hoc, fila de pacotes, transferência em blocos de 0x80, lado do jogador local |
 
-## libduel_eng (196 arquivos, 3421 funções batendo, 6 em asm)
+## libduel_eng (196 arquivos, 3423 funções batendo, 6 em asm)
 
 | Arquivo | Faixa | Batendo | Asm | Conteúdo |
 |---|---|---|---|---|
-| [`ai_08804000.c`](../src/libduel_eng/ai_08804000.c) | 0x08804000-0x088070A8 | 21 | 0 | IA: passos da fase principal do computador (invocação, posição de ataque/defesa, tabela duel_ai_phases) |
+| [`ai_08804000.c`](../src/libduel_eng/ai_08804000.c) | 0x08804000-0x088070A8 | 22 | 0 | IA: passos da fase principal do computador (invocação, posição de ataque/defesa, tabela duel_ai_phases) |
 | [`ai_088070A8.c`](../src/libduel_eng/ai_088070A8.c) | 0x088070A8-0x08809B50 | 21 | 0 | IA: escolha de alvos e de cartas a jogar na fase principal |
 | [`ai_util.c`](../src/libduel_eng/ai_util.c) | 0x08809B50-0x0880B448 | 27 | 0 | ajudantes da IA: escolher cartas para um diálogo, comparar os monstros mais fortes dos dois jogadores, melhor alvo de ataque, cartas que a IA prefere, contagens por tipo na mão e no cemitério |
 | [`ai_0880B448.c`](../src/libduel_eng/ai_0880B448.c) | 0x0880B448-0x0880FDF4 | 29 | 0 | IA: avaliação de ataques e salvamento/restauração de duel_special, ordenação por prioridade |
@@ -340,7 +340,7 @@ Nenhum (2026-10-30): todo o `.text` de todos os módulos está em `.c`. O que fa
 | [`effects_0886AAB4.c`](../src/libduel_eng/effects_0886AAB4.c) | 0x0886AAB4-0x0886CB44 | 12 | 0 | handlers de efeito com listas de ids finais |
 | [`act_cond.c`](../src/libduel_eng/act_cond.c) | 0x0886CB44-0x0886F23C | 51 | 0 | condições de ativação das cartas sobre o `DuelAct`: descartar da mão, zonas livres, fase e turno, tributos, cartas nas pilhas, carta especial como alvo, armadilhas como alvo da corrente, contadores e posição na zona, carta especial e mão do oponente, cartas no deck |
 | [`act_cond2.c`](../src/libduel_eng/act_cond2.c) | 0x0886F23C-0x0887DB24 | 429 | 0 | mais condições: cemitério e mão, monstros na mão, alvos de uma corrente, cartas que voltam ao cemitério ou ao deck, monstros virados, tributos, cartas especiais, alvos virados para cima de um grupo, carta especial do oponente, descartes de custo, mão e campo cheios, LP baixo, buscas na mão, nível do monstro especial, cartas do oponente mandadas ao cemitério, zonas de magia livres, contadores exigidos na zona, entrada na fase de batalha, somas de contadores, cinco cartas no cemitério, diferença de LP, cartas exigidas no campo, zona F, alvos no cemitério, magia de campo, diferença de 7000 LP, DEF do monstro especial, alvos de ataque do monstro especial, alvos da corrente na zona, maior ATK na mão, bits de estado da zona, monstros de defesa do tipo 0x12, atributos 3 a 6 no campo, cópias no cemitério, atributos dos monstros oferecíveis, cartas na zona F, atributos da carta que causou a ação, nomes no cemitério e na mão, tipo da carta que causou a ação, cartas nomeadas no cemitério, bits 16 e 17 do jogador, cartas 0x19A3/0x19A4, zona de origem pelo valor da zona, nível das cartas da corrente, diferença de 8000 LP, imunidade da zona a 0x1A77, zonas de magia livres do oponente |
-| [`effects_p.c`](../src/libduel_eng/effects_p.c) | 0x0887DB24-0x0888146C | 28 | 0 | Card effect handlers (DuelAct *a): what a's card does when it resolves |
+| [`effects_p.c`](../src/libduel_eng/effects_p.c) | 0x0887DB24-0x0888146C | 29 | 0 | Card effect handlers (DuelAct *a): what a's card does when it resolves |
 | [`effects_r.c`](../src/libduel_eng/effects_r.c) | 0x0888146C-0x08883114 | 28 | 0 | handlers de efeito depois de effects_p: passos por duel_step, alvos e máscaras de zonas, trocas de controle, contadores de turno, compras e descartes |
 | [`effects_s.c`](../src/libduel_eng/effects_s.c) | 0x08883114-0x08884118 | 12 | 0 | handlers: virar e destruir pela DEF, cartas viradas para baixo reveladas, trocas de zona de magia, metade do ATK como dano |
 | [`effects_t.c`](../src/libduel_eng/effects_t.c) | 0x08884118-0x08884F18 | 13 | 0 | handlers: invocação especial da mão, comandos de virar, ATK/DEF originais guardados na zona, descarte de cartas da mão |
@@ -461,28 +461,28 @@ Nenhum (2026-10-30): todo o `.text` de todos os módulos está em `.c`. O que fa
 | [`save_path.c`](../src/libhtml_view/save_path.c) | 0x088044B8-0x08804508 | 1 | 0 | 0x088044b8: builds "/PSP/SAVEDATA/<GAMEID>" |
 | [`html_viewer.c`](../src/libhtml_view/html_viewer.c) | 0x08804508-0x088047F4 | 4 | 0 | sessão do sceUtilityHtmlViewer: parâmetros (pasta de download = pasta do save, 3 abas, 6 MB de memória no .bss) e a máquina de estados rede → visor → fim |
 
-## liblabo (2 arquivos, 12 funções batendo, 0 em asm)
+## liblabo (2 arquivos, 13 funções batendo, 0 em asm)
 
 | Arquivo | Faixa | Batendo | Asm | Conteúdo |
 |---|---|---|---|---|
-| [`labo_menu.c`](../src/liblabo/labo_menu.c) | 0x08804000-0x08804AD0 | 6 | 0 | entrada da cena 9 "Labo Debug Menu" (menu de desenvolvimento que ficou no jogo): máquina de estados com 12 estados, carga sob demanda dos gmodules de sub-tela, tabela de desenho por estado |
+| [`labo_menu.c`](../src/liblabo/labo_menu.c) | 0x08804000-0x08804AD0 | 7 | 0 | entrada da cena 9 "Labo Debug Menu" (menu de desenvolvimento que ficou no jogo): máquina de estados com 12 estados, carga sob demanda dos gmodules de sub-tela, tabela de desenho por estado |
 | [`voicetest.c`](../src/liblabo/voicetest.c) | 0x08804AD0-0x088054F8 | 6 | 0 | teste de vozes do menu Labo ("Japanese Only"): personagem/sub/pack/voz, BGM e voz, fala lida de labo/voicetest.ehp; tabelas de BGM, formatos e rótulos SJIS |
 
-## libtutoriallist (4 arquivos, 25 funções batendo, 1 em asm)
+## libtutoriallist (4 arquivos, 26 funções batendo, 0 em asm)
 
 | Arquivo | Faixa | Batendo | Asm | Conteúdo |
 |---|---|---|---|---|
 | [`tlist_main.c`](../src/libtutoriallist/tlist_main.c) | 0x08804000-0x088042F4 | 5 | 0 | entrada da lista de tutoriais (init/update/result/draw, importada por libtitle, libstory e liblabo): heap do chamador ou FPL de 2 MB, lição pré-selecionada, fades, resultado |
-| [`tlist_draw.c`](../src/libtutoriallist/tlist_draw.c) | 0x088042F4-0x08805B0C | 9 | 1 | desenho: fundo bg.ehf, título, janela com duas abas, linhas com número e título em moldura 9-slice, cursor pulsante, barra de rolagem |
+| [`tlist_draw.c`](../src/libtutoriallist/tlist_draw.c) | 0x088042F4-0x08805B0C | 10 | 0 | desenho: fundo bg.ehf, título, janela com duas abas, linhas com número e título em moldura 9-slice, cursor pulsante, barra de rolagem |
 | [`tlist_res.c`](../src/libtutoriallist/tlist_res.c) | 0x08805B0C-0x08805F10 | 9 | 0 | leitura assíncrona de database/tutoriallist.ehp e tabela de recursos por id (qsort, busca binária, cache), letra do idioma |
 | [`tlist_list.c`](../src/libtutoriallist/tlist_list.c) | 0x08805F10-0x088065B0 | 2 | 0 | montagem das duas listas pelas lições concluídas (8-23 na aba 0, 0-7 em "básico"), altura dos títulos, rolagem até a pré-selecionada, entrada do pad |
 
-## libduelrecord (3 arquivos, 26 funções batendo, 1 em asm)
+## libduelrecord (3 arquivos, 27 funções batendo, 0 em asm)
 
 | Arquivo | Faixa | Batendo | Asm | Conteúdo |
 |---|---|---|---|---|
 | [`drec_main.c`](../src/libduelrecord/drec_main.c) | 0x08804000-0x08804690 | 13 | 0 | entrada do registro de duelos (init/update/draw, importada por libtitle, libstory e liblabo): máquina de estados da tela, carga de database/duelrecord.ehp e busca dos arquivos por id |
-| [`drec_draw.c`](../src/libduelrecord/drec_draw.c) | 0x08804690-0x088060A4 | 9 | 1 | desenho: cabeçalho com porcentagem, abas, linhas (número, texto, valor, tempo mm:ss, marca de novo piscando), barra de rolagem |
+| [`drec_draw.c`](../src/libduelrecord/drec_draw.c) | 0x08804690-0x088060A4 | 10 | 0 | desenho: cabeçalho com porcentagem, abas, linhas (número, texto, valor, tempo mm:ss, marca de novo piscando), barra de rolagem |
 | [`drec_build.c`](../src/libduelrecord/drec_build.c) | 0x088060A4-0x08806A2C | 4 | 0 | montagem das três abas a partir do save (40 contadores, 83 itens, 118 itens; aba 2 só com sysflag 7), porcentagem de conclusão, entrada do pad, tabelas de itens |
 
 ## libpassword (4 arquivos, 33 funções batendo, 0 em asm)
@@ -494,12 +494,12 @@ Nenhum (2026-10-30): todo o `.text` de todos os módulos está em `.c`. O que fa
 | [`states.c`](../src/libpassword/states.c) | 0x0880597C-0x08807460 | 8 | 0 | cenas: introdução, teclado de 8 dígitos, conferência da senha (CARD_GetCardIDByPassword, faixa 0xFA7-0x1B2D, 6 ids excluídos), carta encontrada e adicionada, não encontrada, sair |
 | [`keypad.c`](../src/libpassword/keypad.c) | 0x08807460-0x088078D0 | 6 | 0 | layout do teclado 3x4 e cursor, faixas de animação de key.ehf/nixi.ehf, ids de carta excluídos |
 
-## libduel_mgr (5 arquivos, 97 funções batendo, 61 em asm)
+## libduel_mgr (5 arquivos, 158 funções batendo, 0 em asm)
 
 | Arquivo | Faixa | Batendo | Asm | Conteúdo |
 |---|---|---|---|---|
-| [`dmgr_main.c`](../src/libduel_mgr/dmgr_main.c) | 0x08804000-0x08805FF8 | 22 | 1 | entrada da cena 6, thread da cena (carga de libduel_draw e codecs, troca de deck, tutorial, duelo, resultado, rede), callbacks de saída e desenho, preparação do duelo (jogadores, decks, LP, música) |
-| [`dmgr_event.c`](../src/libduel_mgr/dmgr_event.c) | 0x08805FF8-0x08808A20 | 27 | 4 | fila de eventos de apresentação do duelo (cut-ins de personagem por carta-assinatura, música pelo humor dos LP, troca de turno e de parceiro, fim do duelo), despacho do callback do motor e reprodução quadro a quadro |
+| [`dmgr_main.c`](../src/libduel_mgr/dmgr_main.c) | 0x08804000-0x08805FF8 | 23 | 0 | entrada da cena 6, thread da cena (carga de libduel_draw e codecs, troca de deck, tutorial, duelo, resultado, rede), callbacks de saída e desenho, preparação do duelo (jogadores, decks, LP, música) |
+| [`dmgr_event.c`](../src/libduel_mgr/dmgr_event.c) | 0x08805FF8-0x08808A20 | 31 | 0 | fila de eventos de apresentação do duelo (cut-ins de personagem por carta-assinatura, música pelo humor dos LP, troca de turno e de parceiro, fim do duelo), despacho do callback do motor e reprodução quadro a quadro |
 | [`dmgr_janken.c`](../src/libduel_mgr/dmgr_janken.c) | 0x08808A20-0x0880C8E8 | 26 | 0 | menu de início do duelo: pedra-papel-tesoura para o primeiro turno (local ou ad hoc), jogar primeiro ou segundo, troca de decks dos parceiros pela rede, desenho |
 | [`dmgr_partner.c`](../src/libduel_mgr/dmgr_partner.c) | 0x0880C8E8-0x0880F9C0 | 38 | 0 | painel de parceiros e adversários (rostos, nomes, decks, animações EHF), tabela de rostos por personagem, utilitários de texto e sprite |
 | [`dmgr_result.c`](../src/libduel_mgr/dmgr_result.c) | 0x0880F9C0-0x08815888 | 40 | 0 | tela de resultado (bônus, recordes e títulos em páginas com rolagem, pagamento em dinheiro, placar da série, diálogos de revanche e de espera da rede) |
@@ -524,37 +524,37 @@ Nenhum (2026-10-30): todo o `.text` de todos os módulos está em `.c`. O que fa
 | [`sc_word.c`](../src/libselect_card/sc_word.c) | 0x08813CF4-0x08815168 | 11 | 0 | busca por palavra (teclado do sistema, histórico, barra de progresso) |
 | [`sc_move.c`](../src/libselect_card/sc_move.c) | 0x08815168-0x08816DD4 | 14 | 0 | atualização do teclado do sistema, mover carta entre painéis com voo em curva e desfazer, popup de mensagens e confirmação de saída |
 
-## libcardalbum (7 arquivos, 67 funções batendo, 1 em asm)
+## libcardalbum (7 arquivos, 68 funções batendo, 0 em asm)
 
 | Arquivo | Faixa | Batendo | Asm | Conteúdo |
 |---|---|---|---|---|
 | [`ca_main.c`](../src/libcardalbum/ca_main.c) | 0x08804000-0x08804408 | 4 | 0 | entrada, init/update exportados e liberação do álbum |
 | [`ca_res.c`](../src/libcardalbum/ca_res.c) | 0x08804408-0x08804D08 | 13 | 0 | recursos (database/cardalbum.ehp, texturas e modelos por id, leitores CIP, fila de pré-carga de figuras) |
 | [`ca_gfx.c`](../src/libcardalbum/ca_gfx.c) | 0x08804D08-0x08805CA4 | 11 | 0 | parte 3D: estado do GE, luz, câmera, capa, modelos das páginas com as figuras como textura, cursor 3D |
-| [`ca_draw.c`](../src/libcardalbum/ca_draw.c) | 0x08805CA4-0x0880681C | 5 | 1 | parte 2D: fundo, barra de título com percentual, menu de saltos, mão do cursor, dígitos |
+| [`ca_draw.c`](../src/libcardalbum/ca_draw.c) | 0x08805CA4-0x0880681C | 6 | 0 | parte 2D: fundo, barra de título com percentual, menu de saltos, mão do cursor, dígitos |
 | [`ca_input.c`](../src/libcardalbum/ca_input.c) | 0x0880681C-0x08807CD0 | 13 | 0 | entrada (células, cantos, menu), pré-carga dos lados visíveis, carta sob o cursor, virada de página e salto animado |
 | [`ca_list.c`](../src/libcardalbum/ca_list.c) | 0x08807CD0-0x08808E5C | 15 | 0 | lista do álbum em ordem de sort, salto para índice/grupo, tela de detalhe, aceleração de virada, objetos de página |
 | [`ca_index.c`](../src/libcardalbum/ca_index.c) | 0x08808E5C-0x08809B30 | 6 | 0 | janela de índice por letra inicial (kana/alfabeto) e páginas extras |
 
-## libcharalist (4 arquivos, 41 funções batendo, 9 em asm)
+## libcharalist (4 arquivos, 50 funções batendo, 0 em asm)
 
 | Arquivo | Faixa | Batendo | Asm | Conteúdo |
 |---|---|---|---|---|
 | [`cl_res.c`](../src/libcharalist/cl_res.c) | 0x08804000-0x08804810 | 12 | 0 | database/charalist.ehp, recursos por id, bust-ups compactados de field/bustup/ e tabelas de voz |
 | [`cl_main.c`](../src/libcharalist/cl_main.c) | 0x08804810-0x08804F48 | 7 | 0 | entrada, init/update/resultado exportados, sorteio de duelista para a história e liberação |
-| [`cl_draw.c`](../src/libcharalist/cl_draw.c) | 0x08804F48-0x08807F68 | 18 | 3 | janela com três abas, linhas de duelista (rosto, número, nome, nível, estrelas, retrospecto), cursor, barras de rolagem e página de detalhe |
-| [`cl_list.c`](../src/libcharalist/cl_list.c) | 0x08807F68-0x0880A34C | 4 | 6 | abas montadas a partir dos encontros, entrada da lista e do detalhe (roupas, perfil, teste de voz), tabela de personagens e retrato |
+| [`cl_draw.c`](../src/libcharalist/cl_draw.c) | 0x08804F48-0x08807F68 | 21 | 0 | janela com três abas, linhas de duelista (rosto, número, nome, nível, estrelas, retrospecto), cursor, barras de rolagem e página de detalhe |
+| [`cl_list.c`](../src/libcharalist/cl_list.c) | 0x08807F68-0x0880A34C | 10 | 0 | abas montadas a partir dos encontros, entrada da lista e do detalhe (roupas, perfil, teste de voz), tabela de personagens e retrato |
 
-## libconv_machine (4 arquivos, 46 funções batendo, 1 em asm)
+## libconv_machine (4 arquivos, 47 funções batendo, 0 em asm)
 
 | Arquivo | Faixa | Batendo | Asm | Conteúdo |
 |---|---|---|---|---|
 | [`cm_main.c`](../src/libconv_machine/cm_main.c) | 0x08804000-0x08804B50 | 15 | 0 | entrada, init/update exportados, liberação, carga dos pacotes e arquivos por idioma, busca de recursos e modelos |
-| [`cm_draw.c`](../src/libconv_machine/cm_draw.c) | 0x08804B50-0x08805FF8 | 9 | 1 | desenho exportado, fundo, painel da máquina, animações EHF, janela de mensagem, cartas, clarão, escurecimento, nome e dica |
+| [`cm_draw.c`](../src/libconv_machine/cm_draw.c) | 0x08804B50-0x08805FF8 | 10 | 0 | desenho exportado, fundo, painel da máquina, animações EHF, janela de mensagem, cartas, clarão, escurecimento, nome e dica |
 | [`cm_gfx.c`](../src/libconv_machine/cm_gfx.c) | 0x08805FF8-0x08806D4C | 10 | 0 | estado do GE, luzes, câmeras, tampa da máquina, cartas entrando e carta saindo com textura renderizada |
 | [`cm_states.c`](../src/libconv_machine/cm_states.c) | 0x08806D4C-0x08808A38 | 12 | 0 | estados (introdução, escolha das cartas, inserção, conversão, resultado com nome e ficha, pergunta de repetir), sorteio da carta pelo grupo, medidor e slots de animação |
 
-## liblimitlist (8 arquivos, 58 funções batendo, 4 em asm)
+## liblimitlist (8 arquivos, 62 funções batendo, 0 em asm)
 
 | Arquivo | Faixa | Batendo | Asm | Conteúdo |
 |---|---|---|---|---|
@@ -567,16 +567,16 @@ Nenhum (2026-10-30): todo o `.text` de todos os módulos está em `.c`. O que fa
 | [`ll_list.c`](../src/liblimitlist/ll_list.c) | 0x0880740C-0x08808934 | 13 | 0 | montagem das listas, cursor lista/grade com paginação, abas, ficha da carta, verificação dos decks |
 | [`ll_menu.c`](../src/liblimitlist/ll_menu.c) | 0x08808934-0x08809538 | 9 | 0 | menus de ajuda, aviso de carta ilegal, listas (oficial/limpar/dados extras) |
 
-## librecipe_viewer (7 arquivos, 50 funções batendo, 19 em asm)
+## librecipe_viewer (7 arquivos, 69 funções batendo, 0 em asm)
 
 | Arquivo | Faixa | Batendo | Asm | Conteúdo |
 |---|---|---|---|---|
 | [`rv_res.c`](../src/librecipe_viewer/rv_res.c) | 0x08804000-0x08804778 | 9 | 0 | packs deck/all (ou o do chamador) e deck/recipe_view, tabelas id->recurso, CIP, lista de cartas |
 | [`rv_util.c`](../src/librecipe_viewer/rv_util.c) | 0x08804778-0x08804918 | 4 | 0 | índice no fileTbl.dat, busca de par, ícone do tipo, parceiros que têm a carta |
 | [`rv_draw.c`](../src/librecipe_viewer/rv_draw.c) | 0x08804918-0x08805874 | 11 | 0 | dígitos em sprite, números, moldura, figura e marcas da carta, botão com texto, setas, rolagem analógica |
-| [`rv_screen.c`](../src/librecipe_viewer/rv_screen.c) | 0x08805874-0x08807A44 | 11 | 5 | fundo, título por modo, contagem/barras por tipo, grade da receita, listas com barra de rolagem, cursor |
-| [`rv_list.c`](../src/librecipe_viewer/rv_list.c) | 0x08807A44-0x08809274 | 5 | 7 | listas dos dados extras, entrada da lista e da grade, ficha da carta, piscar do menu, animações, montagem da grade |
-| [`rv_menu.c`](../src/librecipe_viewer/rv_menu.c) | 0x08809274-0x0880A248 | 9 | 4 | cartas por linha, entrada sob o cursor, revelação, menus de confirmação/opções, teclado na tela |
+| [`rv_screen.c`](../src/librecipe_viewer/rv_screen.c) | 0x08805874-0x08807A44 | 16 | 0 | fundo, título por modo, contagem/barras por tipo, grade da receita, listas com barra de rolagem, cursor |
+| [`rv_list.c`](../src/librecipe_viewer/rv_list.c) | 0x08807A44-0x08809274 | 12 | 0 | listas dos dados extras, entrada da lista e da grade, ficha da carta, piscar do menu, animações, montagem da grade |
+| [`rv_menu.c`](../src/librecipe_viewer/rv_menu.c) | 0x08809274-0x0880A248 | 13 | 0 | cartas por linha, entrada sob o cursor, revelação, menus de confirmação/opções, teclado na tela |
 | [`rv_main.c`](../src/librecipe_viewer/rv_main.c) | 0x0880A248-0x0880A99C | 4 | 0 | entrada, init (listas, heap de 4 MB), update com resultado, liberação |
 
 ## libtitle (30 arquivos, 434 funções batendo, 0 em asm)
@@ -614,31 +614,31 @@ Nenhum (2026-10-30): todo o `.text` de todos os módulos está em `.c`. O que fa
 | [`t_deckpick.c`](../src/libtitle/t_deckpick.c) | 0x08824DA8-0x0882647C | 13 | 0 | escolha de deck das configurações de duelo (estado 12 e ad hoc): deck próprio e salvos, receitas, arquivos dos dados extras, linhas com dono e registro, repetição acelerada do cursor |
 | [`t_chr.c`](../src/libtitle/t_chr.c) | 0x0882647C-0x08826B8C | 5 | 0 | números com a fonte e com sprites de dígitos, retrato do personagem, tabela de rostos |
 
-## libdeck (21 arquivos, 275 funções batendo, 53 em asm)
+## libdeck (21 arquivos, 328 funções batendo, 0 em asm)
 
 | Arquivo | Faixa | Batendo | Asm | Conteúdo |
 |---|---|---|---|---|
-| [`dk_lists.c`](../src/libdeck/dk_lists.c) | 0x08804000-0x088060B0 | 21 | 2 | listas de cartas do editor (principal, side, extra, baú, view do extra, alugadas ao parceiro): montagem a partir do sysstate, inclusão/remoção, ordem visível, totais, gravar/carregar deck |
+| [`dk_lists.c`](../src/libdeck/dk_lists.c) | 0x08804000-0x088060B0 | 23 | 0 | listas de cartas do editor (principal, side, extra, baú, view do extra, alugadas ao parceiro): montagem a partir do sysstate, inclusão/remoção, ordem visível, totais, gravar/carregar deck |
 | [`dk_move.c`](../src/libdeck/dk_move.c) | 0x088060B0-0x0880931C | 17 | 0 | mover carta entre listas: janela de destino, voo em curva, desfazer, limites de cópias/proibidas, posição dos espaços |
-| [`dk_input.c`](../src/libdeck/dk_input.c) | 0x0880931C-0x0880A694 | 4 | 8 | entrada da tela de listas: despacho pelo estado, teclas de mover/ação/aba/layout, L/R, cursores, rolagem analógica, moldura de foco |
-| [`dk_mode.c`](../src/libdeck/dk_mode.c) | 0x0880A694-0x0880B874 | 7 | 3 | verificação do deck antes de gravar, popup de mensagens, troca de layout dos painéis, abas, animação do fundo |
+| [`dk_input.c`](../src/libdeck/dk_input.c) | 0x0880931C-0x0880A694 | 12 | 0 | entrada da tela de listas: despacho pelo estado, teclas de mover/ação/aba/layout, L/R, cursores, rolagem analógica, moldura de foco |
+| [`dk_mode.c`](../src/libdeck/dk_mode.c) | 0x0880A694-0x0880B874 | 10 | 0 | verificação do deck antes de gravar, popup de mensagens, troca de layout dos painéis, abas, animação do fundo |
 | [`dk_main.c`](../src/libdeck/dk_main.c) | 0x0880B874-0x0880BD30 | 7 | 0 | entrada do módulo, thread da cena (init, laço, fade, gravação), saída, callbacks de desenho |
-| [`dk_pane.c`](../src/libdeck/dk_pane.c) | 0x0880BD30-0x0880C728 | 6 | 4 | sprites da lista, entrada do cursor, texto da carta sob o cursor, troca de lista no painel, limites de rolagem, desfazer |
+| [`dk_pane.c`](../src/libdeck/dk_pane.c) | 0x0880BD30-0x0880C728 | 10 | 0 | sprites da lista, entrada do cursor, texto da carta sob o cursor, troca de lista no painel, limites de rolagem, desfazer |
 | [`dk_scene.c`](../src/libdeck/dk_scene.c) | 0x0880C728-0x0880D6C0 | 9 | 0 | recompensas ao entrar pela história, nome do deck, atualização por quadro e sub-telas (info, ajuda, librecipe_viewer, libdeck_tutorial) |
 | [`dk_res.c`](../src/libdeck/dk_res.c) | 0x0880D6C0-0x0880DBD0 | 9 | 0 | pacote deck/all_%c.ehp assíncrono, leitor de imagens de carta, tabela de recursos e busca por id |
 | [`dk_draw.c`](../src/libdeck/dk_draw.c) | 0x0880DBD0-0x0880E4D0 | 8 | 0 | callback de desenho, camada de popups, bg.ehf, d_window0.ehf, nome do deck, linhas dos painéis |
-| [`dk_panes.c`](../src/libdeck/dk_panes.c) | 0x0880E4D0-0x0880F1E4 | 5 | 1 | cabeçalhos dos painéis, cópias nas abas, cartas do deck por atributo |
+| [`dk_panes.c`](../src/libdeck/dk_panes.c) | 0x0880E4D0-0x0880F1E4 | 6 | 0 | cabeçalhos dos painéis, cópias nas abas, cartas do deck por atributo |
 | [`dk_cards.c`](../src/libdeck/dk_cards.c) | 0x0880F1E4-0x088103A0 | 7 | 0 | cartas em grade ou linhas e faixa da carta sob o cursor com descrição rolando |
-| [`dk_icons.c`](../src/libdeck/dk_icons.c) | 0x088103A0-0x08810CD0 | 7 | 1 | ícones de carta, botão com rótulo, sombra de painel/aba, balão do valor de ordenação |
-| [`dk_sortmenu.c`](../src/libdeck/dk_sortmenu.c) | 0x08810CD0-0x08812510 | 13 | 2 | menu de ordenação (chaves e direção, reordenação ao vivo) e lista de tipos do menu de filtro |
-| [`dk_fmenu.c`](../src/libdeck/dk_fmenu.c) | 0x08812510-0x08813268 | 6 | 2 | janela de valores do filtro, ícones dos valores, marca e rótulo |
-| [`dk_action.c`](../src/libdeck/dk_action.c) | 0x08813268-0x08815280 | 25 | 1 | menu de ações da carta e submenus (info, favorito, ordenar/filtrar/buscar, operações do deck, layout, novidade) |
+| [`dk_icons.c`](../src/libdeck/dk_icons.c) | 0x088103A0-0x08810CD0 | 8 | 0 | ícones de carta, botão com rótulo, sombra de painel/aba, balão do valor de ordenação |
+| [`dk_sortmenu.c`](../src/libdeck/dk_sortmenu.c) | 0x08810CD0-0x08812510 | 15 | 0 | menu de ordenação (chaves e direção, reordenação ao vivo) e lista de tipos do menu de filtro |
+| [`dk_fmenu.c`](../src/libdeck/dk_fmenu.c) | 0x08812510-0x08813268 | 8 | 0 | janela de valores do filtro, ícones dos valores, marca e rótulo |
+| [`dk_action.c`](../src/libdeck/dk_action.c) | 0x08813268-0x08815280 | 26 | 0 | menu de ações da carta e submenus (info, favorito, ordenar/filtrar/buscar, operações do deck, layout, novidade) |
 | [`dk_parts.c`](../src/libdeck/dk_parts.c) | 0x08815280-0x08817D18 | 28 | 0 | peças de desenho comuns (dígitos, molduras, ícones, ATK/DEF, imagem, contadores, barra de rolagem, ajuda dos botões) |
 | [`dk_filter.c`](../src/libdeck/dk_filter.c) | 0x08817D18-0x088192C8 | 20 | 0 | filtros e ordenação das listas (busca incremental, filtros por tipo/raça/nível/limite/gênero, Horspool, ordenação estável por 9 chaves) |
-| [`dk_word.c`](../src/libdeck/dk_word.c) | 0x088192C8-0x0881A69C | 9 | 2 | busca por palavra (janela com histórico, teclado do sistema, barra de progresso) |
+| [`dk_word.c`](../src/libdeck/dk_word.c) | 0x088192C8-0x0881A69C | 11 | 0 | busca por palavra (janela com histórico, teclado do sistema, barra de progresso) |
 | [`dk_osk.c`](../src/libdeck/dk_osk.c) | 0x0881A69C-0x0881AB64 | 2 | 0 | teclado do sistema (SceUtilityOsk) para o nome do deck |
 | [`dk_help_ui.c`](../src/libdeck/dk_help_ui.c) | 0x0881AB64-0x0881D918 | 74 | 0 | widgets da ajuda: barra de botões, lista rolável por callbacks, tópicos, páginas, painel de texto com imagem, sprites em nove/três partes |
-| [`dk_help.c`](../src/libdeck/dk_help.c) | 0x0881D918-0x0881E870 | 17 | 1 | tela de ajuda (duelo e editor): abertura por id, estados com fade, imagem da página lida de help/ |
+| [`dk_help.c`](../src/libdeck/dk_help.c) | 0x0881D918-0x0881E870 | 18 | 0 | tela de ajuda (duelo e editor): abertura por id, estados com fade, imagem da página lida de help/ |
 
 ## libshop (17 arquivos, 223 funções batendo, 0 em asm)
 
@@ -662,25 +662,25 @@ Nenhum (2026-10-30): todo o `.text` de todos os módulos está em `.c`. O que fa
 | [`shop_glow.c`](../src/libshop/shop_glow.c) | 0x08814F58-0x08817DD4 | 18 | 0 | brilho das cartas raras (barra de luz com scissor, efeitos super/ultra), ajudantes de GE e matriz |
 | [`shop_lsort.c`](../src/libshop/shop_lsort.c) | 0x08817DD4-0x08818554 | 5 | 0 | ordenação da lista (13 chaves, qsort estável), valor mostrado na linha |
 
-## libdeck_swap (20 arquivos, 156 funções batendo, 48 em asm)
+## libdeck_swap (20 arquivos, 204 funções batendo, 0 em asm)
 
 | Arquivo | Faixa | Batendo | Asm | Conteúdo |
 |---|---|---|---|---|
 | [`ds_res.c`](../src/libdeck_swap/ds_res.c) | 0x08804000-0x08804608 | 10 | 0 | packs deck/all_%c.ehp e deck/deckswap.ehp, recursos por id, passos da carga e montagem da tela |
-| [`ds_state.c`](../src/libdeck_swap/ds_state.c) | 0x08804608-0x08804E2C | 4 | 4 | entrada do cursor, texto de informação, troca de aba, rolagem, histórico de desfazer |
-| [`ds_lists.c`](../src/libdeck_swap/ds_lists.c) | 0x08804E2C-0x08805E58 | 13 | 1 | listas principal/side/extra montadas do RecipeData com as cartas dos parceiros fixas, totais, gravação do deck |
-| [`ds_mode.c`](../src/libdeck_swap/ds_mode.c) | 0x08805E58-0x08806654 | 3 | 4 | layouts dos painéis, abas, animação da janela e do fluxo de troca |
+| [`ds_state.c`](../src/libdeck_swap/ds_state.c) | 0x08804608-0x08804E2C | 8 | 0 | entrada do cursor, texto de informação, troca de aba, rolagem, histórico de desfazer |
+| [`ds_lists.c`](../src/libdeck_swap/ds_lists.c) | 0x08804E2C-0x08805E58 | 14 | 0 | listas principal/side/extra montadas do RecipeData com as cartas dos parceiros fixas, totais, gravação do deck |
+| [`ds_mode.c`](../src/libdeck_swap/ds_mode.c) | 0x08805E58-0x08806654 | 7 | 0 | layouts dos painéis, abas, animação da janela e do fluxo de troca |
 | [`ds_draw.c`](../src/libdeck_swap/ds_draw.c) | 0x08806654-0x08806F0C | 3 | 0 | export de desenho por quadro, camada de popups, faixa de informação |
-| [`ds_icons.c`](../src/libdeck_swap/ds_icons.c) | 0x08806F0C-0x08807828 | 6 | 2 | ícones, botão com rótulo, sombra do painel, detalhe |
-| [`ds_bg.c`](../src/libdeck_swap/ds_bg.c) | 0x08807828-0x08808A54 | 12 | 1 | fundo, janela do fluxo com a diferença para o tamanho do deck, cabeçalhos e totais, atributos, tempo restante |
-| [`ds_cards.c`](../src/libdeck_swap/ds_cards.c) | 0x08808A54-0x08809804 | 3 | 3 | grade e linhas das cartas, linhas pequenas |
-| [`ds_input.c`](../src/libdeck_swap/ds_input.c) | 0x08809804-0x0880AB28 | 4 | 8 | despacho da entrada, estados de ajuda, cursores, páginas, grupos, rolagem, foco |
-| [`ds_sortmenu.c`](../src/libdeck_swap/ds_sortmenu.c) | 0x0880AB28-0x0880B750 | 8 | 1 | menu de ordenação |
-| [`ds_sort.c`](../src/libdeck_swap/ds_sort.c) | 0x0880B750-0x0880BE1C | 4 | 1 | ordenação estável, valor da chave |
+| [`ds_icons.c`](../src/libdeck_swap/ds_icons.c) | 0x08806F0C-0x08807828 | 8 | 0 | ícones, botão com rótulo, sombra do painel, detalhe |
+| [`ds_bg.c`](../src/libdeck_swap/ds_bg.c) | 0x08807828-0x08808A54 | 13 | 0 | fundo, janela do fluxo com a diferença para o tamanho do deck, cabeçalhos e totais, atributos, tempo restante |
+| [`ds_cards.c`](../src/libdeck_swap/ds_cards.c) | 0x08808A54-0x08809804 | 6 | 0 | grade e linhas das cartas, linhas pequenas |
+| [`ds_input.c`](../src/libdeck_swap/ds_input.c) | 0x08809804-0x0880AB28 | 12 | 0 | despacho da entrada, estados de ajuda, cursores, páginas, grupos, rolagem, foco |
+| [`ds_sortmenu.c`](../src/libdeck_swap/ds_sortmenu.c) | 0x0880AB28-0x0880B750 | 9 | 0 | menu de ordenação |
+| [`ds_sort.c`](../src/libdeck_swap/ds_sort.c) | 0x0880B750-0x0880BE1C | 5 | 0 | ordenação estável, valor da chave |
 | [`ds_move.c`](../src/libdeck_swap/ds_move.c) | 0x0880BE1C-0x0880D23C | 11 | 0 | mover carta entre principal e extra (voo em curva, desfazer), posição das vagas |
 | [`ds_filter.c`](../src/libdeck_swap/ds_filter.c) | 0x0880D23C-0x0880DFFC | 14 | 0 | busca incremental, filtros, busca Horspool |
-| [`ds_word.c`](../src/libdeck_swap/ds_word.c) | 0x0880DFFC-0x0880F3E0 | 9 | 2 | janela da busca por palavra |
-| [`ds_fmenu.c`](../src/libdeck_swap/ds_fmenu.c) | 0x0880F3E0-0x08810D64 | 11 | 3 | menu de filtro e valores |
+| [`ds_word.c`](../src/libdeck_swap/ds_word.c) | 0x0880DFFC-0x0880F3E0 | 11 | 0 | janela da busca por palavra |
+| [`ds_fmenu.c`](../src/libdeck_swap/ds_fmenu.c) | 0x0880F3E0-0x08810D64 | 14 | 0 | menu de filtro e valores |
 | [`ds_action.c`](../src/libdeck_swap/ds_action.c) | 0x08810D64-0x08812510 | 20 | 0 | menu de ações e submenus |
 | [`ds_anim.c`](../src/libdeck_swap/ds_anim.c) | 0x08812510-0x08812880 | 2 | 0 | limite de tempo (popup de tempo esgotado), temporizador do cursor, tela de informação |
 | [`ds_parts.c`](../src/libdeck_swap/ds_parts.c) | 0x08812880-0x08815318 | 28 | 0 | peças de desenho |
@@ -701,27 +701,27 @@ Nenhum (2026-10-30): todo o `.text` de todos os módulos está em `.c`. O que fa
 | [`tut_text.c`](../src/libtutorial/tut_text.c) | 0x08809A5C-0x0880AC6C | 23 | 0 | caixa de fala (texto digitado, páginas, ícone piscando) |
 | [`tut_face.c`](../src/libtutorial/tut_face.c) | 0x0880AC6C-0x0880B284 | 6 | 0 | animação dos rostos (bust-up) |
 
-## libdeck_tutorial (17 arquivos, 224 funções batendo, 69 em asm)
+## libdeck_tutorial (17 arquivos, 293 funções batendo, 0 em asm)
 
 | Arquivo | Faixa | Batendo | Asm | Conteúdo |
 |---|---|---|---|---|
-| [`dt_main.c`](../src/libdeck_tutorial/dt_main.c) | 0x08804000-0x088058E0 | 13 | 1 | init/carga/liberação, quadro, formas de destaque, dicas de botão, quadro de avisos |
+| [`dt_main.c`](../src/libdeck_tutorial/dt_main.c) | 0x08804000-0x088058E0 | 14 | 0 | init/carga/liberação, quadro, formas de destaque, dicas de botão, quadro de avisos |
 | [`dt_res.c`](../src/libdeck_tutorial/dt_res.c) | 0x088058E0-0x08805BE4 | 7 | 0 | pacote do tutorial |
 | [`dt_edraw.c`](../src/libdeck_tutorial/dt_edraw.c) | 0x08805BE4-0x08808C6C | 29 | 0 | desenho do editor (linhas, grade, contadores, informação) |
 | [`dt_parts.c`](../src/libdeck_tutorial/dt_parts.c) | 0x08808C6C-0x0880B704 | 28 | 0 | cópia de sc_parts.c (ícones, dígitos, figura da carta) |
-| [`dt_lists.c`](../src/libdeck_tutorial/dt_lists.c) | 0x0880B704-0x0880CDC8 | 18 | 1 | listas de cartas (cópia de dk_lists.c) |
+| [`dt_lists.c`](../src/libdeck_tutorial/dt_lists.c) | 0x0880B704-0x0880CDC8 | 19 | 0 | listas de cartas (cópia de dk_lists.c) |
 | [`dt_move.c`](../src/libdeck_tutorial/dt_move.c) | 0x0880CDC8-0x088100AC | 17 | 0 | mover/desfazer carta (dk_move.c) mais o contador de metas da lição |
-| [`dt_input.c`](../src/libdeck_tutorial/dt_input.c) | 0x088100AC-0x08811BB8 | 8 | 8 | entrada do editor, cursores, verificação do deck, popup |
-| [`dt_fmenu.c`](../src/libdeck_tutorial/dt_fmenu.c) | 0x08811BB8-0x088135A8 | 11 | 3 | menu de filtro, com entrada da lição e trava de itens |
+| [`dt_input.c`](../src/libdeck_tutorial/dt_input.c) | 0x088100AC-0x08811BB8 | 16 | 0 | entrada do editor, cursores, verificação do deck, popup |
+| [`dt_fmenu.c`](../src/libdeck_tutorial/dt_fmenu.c) | 0x08811BB8-0x088135A8 | 14 | 0 | menu de filtro, com entrada da lição e trava de itens |
 | [`dt_filter.c`](../src/libdeck_tutorial/dt_filter.c) | 0x088135A8-0x08814460 | 15 | 0 | filtros, busca de texto Horspool |
-| [`dt_mode.c`](../src/libdeck_tutorial/dt_mode.c) | 0x08814460-0x08814D44 | 4 | 2 | layouts dos painéis, abas, animação do fundo (sem lista do parceiro) |
-| [`dt_action.c`](../src/libdeck_tutorial/dt_action.c) | 0x08814D44-0x08816C34 | 24 | 1 | menu de ações da carta (sem renomear, sem páginas de ajuda) |
-| [`dt_pane.c`](../src/libdeck_tutorial/dt_pane.c) | 0x08816C34-0x088175FC | 7 | 4 | painéis, troca de aba, histórico de desfazer |
+| [`dt_mode.c`](../src/libdeck_tutorial/dt_mode.c) | 0x08814460-0x08814D44 | 6 | 0 | layouts dos painéis, abas, animação do fundo (sem lista do parceiro) |
+| [`dt_action.c`](../src/libdeck_tutorial/dt_action.c) | 0x08814D44-0x08816C34 | 25 | 0 | menu de ações da carta (sem renomear, sem páginas de ajuda) |
+| [`dt_pane.c`](../src/libdeck_tutorial/dt_pane.c) | 0x08816C34-0x088175FC | 11 | 0 | painéis, troca de aba, histórico de desfazer |
 | [`dt_eres.c`](../src/libdeck_tutorial/dt_eres.c) | 0x088175FC-0x08817B78 | 8 | 0 | atualização do cursor, recursos de deck/all_%c.ehp |
-| [`dt_sort.c`](../src/libdeck_tutorial/dt_sort.c) | 0x08817B78-0x08818E94 | 8 | 6 | menu de ordenação e chaves |
-| [`dt_word.c`](../src/libdeck_tutorial/dt_word.c) | 0x08818E94-0x0881A20C | 9 | 2 | busca por palavra (a lição define a palavra com dt_word_set) |
-| [`dt_lesson.c`](../src/libdeck_tutorial/dt_lesson.c) | 0x0881A20C-0x0881C0E8 | 34 | 3 | cartas da lição, início do editor, interpretador do script (24 opcodes), janelas de mensagem/saída |
-| [`dt_text.c`](../src/libdeck_tutorial/dt_text.c) | 0x0881C0E8-0x0881D318 | 13 | 9 | cópia de tut_text.c |
+| [`dt_sort.c`](../src/libdeck_tutorial/dt_sort.c) | 0x08817B78-0x08818E94 | 14 | 0 | menu de ordenação e chaves |
+| [`dt_word.c`](../src/libdeck_tutorial/dt_word.c) | 0x08818E94-0x0881A20C | 11 | 0 | busca por palavra (a lição define a palavra com dt_word_set) |
+| [`dt_lesson.c`](../src/libdeck_tutorial/dt_lesson.c) | 0x0881A20C-0x0881C0E8 | 37 | 0 | cartas da lição, início do editor, interpretador do script (24 opcodes), janelas de mensagem/saída |
+| [`dt_text.c`](../src/libdeck_tutorial/dt_text.c) | 0x0881C0E8-0x0881D318 | 22 | 0 | cópia de tut_text.c |
 
 ## libfield (44 arquivos, 652 funções batendo, 0 em asm)
 
