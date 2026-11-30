@@ -57,14 +57,20 @@ def main():
     ap.add_argument("--flags", default="-O4,p -sdatathreshold 0 -i include"); ap.add_argument("--build", default=os.environ.get("MWCC_BUILD", "219"))
     ap.add_argument("--size", type=int, default=0)
     a = ap.parse_args()
+    jp = os.environ.get("REGION") == "jp"  # JP build: -DREGION_JP, original from build/jp/elf, the function address is the JP one
+    if jp:
+        a.flags += " -DREGION_JP"
     obj = os.path.join("build", os.path.basename(a.src)[:-2] + f".{a.build}.o")
     env = dict(os.environ, MWCC_BUILD=a.build)
     r = subprocess.run([os.path.join(HERE, "mwcc.sh"), *a.flags.split(), "-c", a.src, "-o", obj], env=env, capture_output=True, text=True)
     if r.returncode != 0:
         print(r.stdout, r.stderr); raise SystemExit("compile failed")
     code, relocs = object_function(obj, a.func)
-    orig = open(os.path.join("build", "elf", a.module + ".elf"), "rb").read()
-    addr = int(a.addr, 16); o = addr - BASE + SEG
+    orig = open(os.path.join("build", "jp/elf" if jp else "elf", a.module + ".elf"), "rb").read()
+    addr = int(a.addr, 16)
+    _by, _secs = elf_sections(orig)
+    _t = next((s for s in _secs if s[1] == 1 and s[3] <= addr < s[3] + s[5]), None)
+    o = _t[4] + addr - _t[3] if _t else addr - BASE + SEG
     n = a.size or len(code)
     want = orig[o:o + n]
     diffs = 0

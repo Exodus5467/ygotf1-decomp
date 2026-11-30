@@ -10,6 +10,7 @@
 int sceUtilityGetSystemParamString(int id, char *out, int size);
 int sceOpenPSIDGetOpenPSID(void *psid);
 int cfg_get_language(void);
+void lang_apply(void);
 void cfg_set_byte0_bits0_2(int);
 void str_to_wide(unsigned short *dst, int max, const char *src);
 void recipe_load(int n, RecipeData *out);
@@ -27,22 +28,33 @@ int card_is_attribute9(int id);
 
 void newgame_init(void)
 {
-    SaveExtra *x;             /* declaration order sets $s-registers and stack slots (first = highest) */
+    SaveExtra *x;            /* declaration order sets $s-registers and stack slots (first = highest) */
     unsigned int i;
     SysSave *s;
+#ifdef REGION_JP
+    int n;
+    unsigned short *src;
+    unsigned short *dst;
+#else
     unsigned short *src;
     unsigned short *dst;
     int n;
     int lang;
+#endif
     RecipeData rec;
     char nick[128];
     unsigned short nick16[32];
 
     s = sysstate_get();
     x = sysstate2_get_ptr_51c();
+#ifdef REGION_JP
+    memset(s, 0, SYSSAVE_USED);
+    lang_apply();
+#else
     lang = cfg_get_language();
-    memset(s, 0, 0xFCA4);
+    memset(s, 0, SYSSAVE_USED);
     cfg_set_byte0_bits0_2(lang);
+#endif
     sceUtilityGetSystemParamString(1, nick, 0x80);
     str_to_wide(nick16, 0x1F, nick);
     n = 0;
@@ -89,7 +101,11 @@ void newgame_init(void)
     newgame_init_inventory();
     x->unk94 = 0x92784;
     x->unk98 = 999;
+#ifdef REGION_JP
+    s->version = 0x10001;
+#else
     s->version = 0x10002;
+#endif
 }
 
 void rand_set_state(unsigned int v)
@@ -123,11 +139,11 @@ int sysstate_checksum(void)
     int changed;
     int i;
 
-    for (i = 0; i < 0x7E4C; i++) {
+    for (i = 0; i < ((SYSSAVE_USED - 0xC) / 2); i++) {
         sum += ((unsigned int)p & 0xFFFF) ^ *p;
         p++;
     }
-    chk = ~sum - 0x7E4C;
+    chk = ~sum - ((SYSSAVE_USED - 0xC) / 2);
     changed = g_game.save_checksum != chk;
     g_game.save_checksum = chk;
     return changed;
@@ -135,7 +151,7 @@ int sysstate_checksum(void)
 
 int sysstate_size(void)
 {
-    return 0xFCA4;
+    return SYSSAVE_USED;
 }
 
 void sysstate_set_name(const void *name)

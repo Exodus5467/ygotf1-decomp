@@ -1,0 +1,7 @@
+# module/file  note -- files edited for JP (#ifdef REGION_JP): region_gen skips the identical-function and reference checks, the build decides
+BOOT/deck  SysSave JP layout, region_get
+BOOT/inv  SysSave JP layout
+BOOT/cfg  SysSave JP layout
+BOOT/save  SysSave JP layout
+BOOT/main  SysSave JP layout
+BOOT/font  FontCtx JP layout

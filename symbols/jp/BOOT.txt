@@ -1648,6 +1648,7 @@ gfx_pool_mem = 0x088F5EC0; // type:data passed to gfx_pool_init
 pack_chr_name = 0x08874AA0; // type:data EHP chr_name_?.bin
 pack_sysgfx = 0x088792F0; // type:data EHP icons/fonts gim
 pack_recipes = 0x088928D0; // type:data EHP RCP*.ydc (357)
+pack_loading = 0x088A16B0; // type:data EHP loading.ehf + gims
 pack_sysmsg = 0x088A75D0; // type:data EHP sysmsg_?.bin
 sysstate_size = 0x0883E570; // type:func jp:close usrc:src/BOOT/save.c returns 0xFCA4
 day_threshold = 0x0883E5CC; // type:func matched src/BOOT/save.c (day) progress needed, 7 then +1/7 per day

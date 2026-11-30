@@ -90,8 +90,8 @@
     "0x8840d08": 142870560,
     "0x8840dc4": 142870748
    },
-   "qualified": false,
-   "why": "deck_cur_get is close"
+   "qualified": true,
+   "why": ""
   },
   "cip": {
    "map": {
@@ -127,8 +127,8 @@
     "0x88ee2f4": 143518692,
     "0x88ee3b8": 143518888
    },
-   "qualified": false,
-   "why": "sysflag_apply is close"
+   "qualified": true,
+   "why": ""
   },
   "dl": {
    "map": {
@@ -284,7 +284,7 @@
     "0x88eea58": 143520584
    },
    "qualified": false,
-   "why": "uses font_half_width, which has no JP address; font_init is large"
+   "why": "uses font_half_width, which has no JP address"
   },
   "fpbit": {
    "map": {
@@ -382,8 +382,8 @@
     "0x883f340": 142863960,
     "0x8840478": 142868368
    },
-   "qualified": false,
-   "why": "sysstate_set_player_name is close"
+   "qualified": true,
+   "why": ""
   },
   "libc_malloc": {
    "map": {
@@ -794,8 +794,8 @@
     "0x88ee0d8": 143518152,
     "0x88ee2f4": 143518692
    },
-   "qualified": false,
-   "why": "uses pack_loading, which has no JP address; loading_screen_init is close"
+   "qualified": true,
+   "why": ""
   },
   "menu": {
    "map": {
@@ -1331,8 +1331,8 @@
     "0x883e670": 142860688,
     "0x883f340": 142863960
    },
-   "qualified": false,
-   "why": "newgame_init is medium"
+   "qualified": true,
+   "why": ""
   },
   "savedata": {
    "map": {

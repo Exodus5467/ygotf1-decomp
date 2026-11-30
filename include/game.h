@@ -66,12 +66,27 @@ typedef struct FlagRec {               /* SysSave +0x8FF0, 48 records (sysflag2)
     unsigned short data[0x14];
 } FlagRec;                             /* 0x2A */
 
+/* JP (ULJM05151): deck names are 24 characters, the save blob 0x100 bytes */
+#ifdef REGION_JP
+#define DECK_NAME_LEN 24
+#define PLAYER_NAME_LEN 64
+#define SAVE_BLOB_LEN 0x100
+#define SAVE_GAP_SHRINK 0x20
+#define SYSSAVE_USED 0xF874
+#else
+#define DECK_NAME_LEN 32
+#define PLAYER_NAME_LEN 64
+#define SAVE_BLOB_LEN 0x200
+#define SAVE_GAP_SHRINK 0
+#define SYSSAVE_USED 0xFCA4
+#endif
+
 typedef struct SaveRec {               /* SysSave +0x4BF8, saved decks (sysstate_rec_get) */
     int used;
-    unsigned short name[32];
+    unsigned short name[DECK_NAME_LEN];
     unsigned char unk44[0x10];
     RecipeData recipe;
-} SaveRec;                             /* 0x15C */
+} SaveRec;                             /* 0x15C (JP 0x14C) */
 
 typedef struct PlayerSlot {            /* GameState +0x120, 4 entries */
     unsigned short type;               /* 0 none, 1 player, <0x98 character id */
@@ -82,7 +97,7 @@ typedef struct PlayerSlot {            /* GameState +0x120, 4 entries */
     unsigned short pad0a;
     int voice_obj;                     /* +0x0C sound object of the character's voices */
     unsigned short name[24];
-    unsigned short deck_name[32];
+    unsigned short deck_name[DECK_NAME_LEN];
     RecipeData recipe;
 } PlayerSlot;                          /* 0x188 */
 
@@ -138,12 +153,12 @@ typedef struct SysSave {               /* 0x08A66B98, 0xFCA4 bytes used (+4 pad 
     unsigned short partner_count;      /* +0x4928 < 4 */
     unsigned short partner_ids[3];     /* +0x492A */
     unsigned short partner_state[3];   /* +0x4930 1..3 */
-    unsigned short deck_name[32];      /* +0x4936 */
-    unsigned char blob[0x200];         /* +0x4976 */
-    unsigned short player_name[64];    /* +0x4B76 */
+    unsigned short deck_name[DECK_NAME_LEN]; /* +0x4936 */
+    unsigned char blob[SAVE_BLOB_LEN]; /* +0x4976 */
+    unsigned short player_name[PLAYER_NAME_LEN]; /* +0x4B76 */
     unsigned char pad4bf6[2];
     SaveRec recs[0x30];                /* +0x4BF8 .. 0x8D08 */
-    unsigned char unk8d38[0x8FF0 - 0x8D38];
+    unsigned char unk8d38[0x8FF0 - 0x8D38 - SAVE_GAP_SHRINK];
     FlagRec flagrec[48];               /* +0x8FF0 */
     unsigned char byte_97d0[0x18];     /* +0x97D0 */
     int unk97e8;                       /* +0x97E8 max stage reached (sysflag_apply) */
