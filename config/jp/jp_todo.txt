@@ -117,3 +117,7 @@ libcardalbum/ca_index data 0x880dcb8-0x880dd08 bytes differ
 libduel_draw/dd_chr_models2 data 0x8878cc0-0x8878ea0 bytes differ
 libduel_draw/dd_chr_models3 data 0x887c9d4-0x887cbd0 bytes differ
 libshop/shop_main data 0x881c2b8-0x881c890 bytes differ
+libfield/f_choice calls YgSys_GetSaleZone (NID 1F190478) where US calls YgSys_GetLang (31454993): real JP call change, not a map error
+libfield/f_dlg calls YgSys_GetSaleZone (NID 1F190478) where US calls YgSys_GetLang (31454993): real JP call change, not a map error
+libfield/f_hud calls YgSys_GetSaleZone (NID 1F190478) where US calls YgSys_GetLang (31454993): real JP call change, not a map error
+libcharalist/cl_draw calls YgFont_PrintLine64 (NID B89D38DC) where US calls YgFont_PrintLineFit64 (2A36F037): real JP call change

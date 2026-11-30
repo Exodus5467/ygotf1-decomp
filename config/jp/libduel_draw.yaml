@@ -56,6 +56,9 @@ segments:
       - [0x13888, asm, text_4]
       - [0x1599C, c, dd_voice]
       - [0x15B30, asm, text_5]
+      - [0x18968, c, dd_scene_mode]
+      - [0x189B0, asm, dd_scene_mode_asm_0881C950]
+      - [0x189BC, c, dd_scene_mode]
       - [0x19ED0, c, dd_task_list]
       - [0x1AADC, c, dd_card_fx]
       - [0x1AFE4, c, dd_card_fx2]
@@ -168,6 +171,7 @@ segments:
       - [0x6BC28, data, data_2]
       - [0x6BC78, .data, dd_voice__rodata]
       - [0x6BCDC, data, data_3]
+      - [0x6BD00, .data, dd_scene_mode__rodata]
       - [0x6BD34, .data, dd_card_fx__rodata]
       - [0x6BD38, .data, dd_field_marks__rodata]
       - [0x6BD58, .data, dd_dice__rodata]
@@ -206,6 +210,7 @@ segments:
       - [0x71614, .data, dd_event]
       - [0x71974, .data, dd_voice]
       - [0x719A0, data, data_15]
+      - [0x71AC4, .data, dd_scene_mode]
       - [0x71BF0, .data, dd_card_fx2]
       - [0x71C10, .data, dd_field_events]
       - [0x71C50, data, data_16]
@@ -254,5 +259,7 @@ segments:
       - { start: 0x78AB0, type: bss, vram: 0x8C5407C, name: bss_1 }
       - { start: 0x78AB0, type: .bss, vram: 0x8C541D8, name: dd_event }
       - { start: 0x78AB0, type: bss, vram: 0x8C541DC, name: bss_2 }
+      - { start: 0x78AB0, type: .bss, vram: 0x8C56E9C, name: dd_scene_mode }
+      - { start: 0x78AB0, type: bss, vram: 0x8C56F24, name: bss_3 }
   - [0x78AB0]
 

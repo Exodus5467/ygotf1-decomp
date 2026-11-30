@@ -50,7 +50,7 @@
     "0x88f0114": 143526004
    },
    "qualified": false,
-   "why": "cardinfo_draw_list_entry is large"
+   "why": "lYgSys_PerfectDetail_DrawAOCGPack is large"
   },
   "cardlist": {
    "map": {
@@ -62,7 +62,7 @@
     "0x88efff8": 143525720
    },
    "qualified": false,
-   "why": "cardlist_draw_at is small"
+   "why": "YgSys_CardDetail_Draw_WithPosition is small"
   },
   "ccc": {
    "map": {
@@ -111,7 +111,7 @@
     "0x8804a0c": 142625348
    },
    "qualified": false,
-   "why": "module_start is large"
+   "why": "_start is large"
   },
   "crt0_gcc": {
    "map": {},
@@ -284,7 +284,7 @@
     "0x88eea58": 143520584
    },
    "qualified": false,
-   "why": "uses font_half_width, which has no JP address; font_init is large"
+   "why": "uses font_half_width, which has no JP address; YgFont_Init is large"
   },
   "fpbit": {
    "map": {
@@ -362,12 +362,12 @@
     "0x881ffb0": 142736080
    },
    "qualified": false,
-   "why": "companion gzip_gcc: build: JP pads 8 zero bytes after gzip_get_comment (deflate_decompress 16-aligned at 0x0881F510; US needs no pad): the gcc object ends 8 bytes early"
+   "why": "companion gzip_gcc: build: JP pads 8 zero bytes after sceGzipGetComment (sceDeflateDecompress 16-aligned at 0x0881F510; US needs no pad): the gcc object ends 8 bytes early"
   },
   "gzip_gcc": {
    "map": {},
    "qualified": false,
-   "why": "build: JP pads 8 zero bytes after gzip_get_comment (deflate_decompress 16-aligned at 0x0881F510; US needs no pad): the gcc object ends 8 bytes early"
+   "why": "build: JP pads 8 zero bytes after sceGzipGetComment (sceDeflateDecompress 16-aligned at 0x0881F510; US needs no pad): the gcc object ends 8 bytes early"
   },
   "heap": {
    "map": {
@@ -625,7 +625,7 @@
     "0x8805ec4": 142630424
    },
    "qualified": false,
-   "why": "sceGuDispBuffer calls another function in JP; uses gu_hooks, which has no JP address; sceGuInit is close"
+   "why": "uses gu_hooks, which has no JP address; sceGuInit is close"
   },
   "libgu_ctx": {
    "map": {
@@ -634,14 +634,10 @@
     "0x8807c6c": 142638044,
     "0x8807fd8": 142638932,
     "0x8808058": 142639060,
-    "0x8808130": 142639276,
-    "0x880823c": 142639544,
-    "0x880847c": 142639980,
-    "0x88086f0": 142640500,
     "0x88087f8": 142640716
    },
    "qualified": false,
-   "why": "uses gu_debug_chars, which has no JP address; gu_ctx_depth_range is small"
+   "why": "uses gu_debug_chars, which has no JP address; sceGupDepthRange is small"
   },
   "libgu_ctx_gcc": {
    "map": {
@@ -669,7 +665,7 @@
     "0x8807070": 142634976
    },
    "qualified": false,
-   "why": "sceGuLight calls another function in JP; sceGuCopyImage is large"
+   "why": "sceGuCopyImage is large"
   },
   "libgu_state_gcc": {
    "map": {},
@@ -827,7 +823,7 @@
     "0x88eeba0": 143520672
    },
    "qualified": false,
-   "why": "data 0x88eea58-0x88eeba0 bytes differ; uses menu_button_labels, which has no JP address; menu_draw_button is small"
+   "why": "data 0x88eea58-0x88eeba0 bytes differ; uses menu_button_labels, which has no JP address; YgSelWnd_DrawButton is small"
   },
   "model": {
    "map": {
@@ -900,7 +896,7 @@
     "0x88f0c94": 143528948
    },
    "qualified": false,
-   "why": "uses net_finish, which has no JP address; netctl_disconnect is medium"
+   "why": "uses net_finish, which has no JP address; net_disconnect is medium"
   },
   "net_main": {
    "map": {
@@ -912,7 +908,7 @@
     "0x88f0908": 143528040
    },
    "qualified": false,
-   "why": "uses net_finish, which has no JP address; net_frame is medium"
+   "why": "uses net_finish, which has no JP address; YgAdh_Update is medium"
   },
   "net_match": {
    "map": {
@@ -929,7 +925,7 @@
   "netsync": {
    "map": {},
    "qualified": false,
-   "why": "range 0x886e0a4-0x886ed2c not mappable; uses netsync_heap_mem, which has no JP address; netsync_queue_pop is small"
+   "why": "range 0x886e0a4-0x886ed2c not mappable; uses netsync_heap_mem, which has no JP address; lAdh_Game_CheckSendQueue2 is small"
   },
   "nl_abs": {
    "map": {},
@@ -1412,7 +1408,7 @@
     "0x8860da4": 143001048
    },
    "qualified": false,
-   "why": "snd_obj_stop is small"
+   "why": "Sndi_StopPlayer is small"
   },
   "snd_rand": {
    "map": {
@@ -1432,7 +1428,7 @@
     "0x88f078c": 143527660
    },
    "qualified": false,
-   "why": "snd_set_volume is medium"
+   "why": "YgSys_SndSetVolume is medium"
   },
   "strtol": {
    "map": {
@@ -1569,7 +1565,7 @@
    "map": {
     "0x881eb0c": 142731596,
     "0x881ee24": 142732388,
-    "0x881f2dc": 142732788,
+    "0x881f14c": 142732388,
     "0x881f6e4": 142733820
    },
    "qualified": false,
@@ -1947,7 +1943,7 @@
     "0x8823940": 142751284
    },
    "qualified": false,
-   "why": "dk_help_draw calls another function in JP; dk_help_draw_header is close"
+   "why": "dk_help_draw_header is close"
   },
   "dk_help_ui": {
    "map": {
@@ -2173,7 +2169,7 @@
     "0x881a2d4": 142713316
    },
    "qualified": false,
-   "why": "ds_fmenu_values calls another function in JP; ds_draw_fmenu_kind is close"
+   "why": "ds_draw_fmenu_kind is close"
   },
   "ds_icons": {
    "map": {
@@ -2202,8 +2198,8 @@
     "0x881a000": 142712592,
     "0x881a014": 142712612
    },
-   "qualified": false,
-   "why": "build: .text 0x08805ab0 orig 0e201276 rebuilt 0e201277"
+   "qualified": true,
+   "why": ""
   },
   "ds_mode": {
    "map": {
@@ -2212,16 +2208,16 @@
     "0x881a014": 142712612,
     "0x881a170": 142712960
    },
-   "qualified": false,
-   "why": "build: .text 0x08806040 orig 0e201276 rebuilt 0e201277"
+   "qualified": true,
+   "why": ""
   },
   "ds_move": {
    "map": {
     "0x880be1c": 142654856,
     "0x880d23c": 142660008
    },
-   "qualified": false,
-   "why": "build: .text 0x0880cc2c orig 0e201276 rebuilt 0e201277"
+   "qualified": true,
+   "why": ""
   },
   "ds_osk": {
    "map": {
@@ -2251,11 +2247,11 @@
     "0x8804608": 142624264,
     "0x8819c00": 142711568,
     "0x8819c08": 142711576,
-    "0x8819cfc": 142711820,
+    "0x8819d00": 142711824,
     "0x881a000": 142712592
    },
-   "qualified": false,
-   "why": "build: layout: ds_packs placed at 0x08819c30, expected 0x08819c34 (object size)"
+   "qualified": true,
+   "why": ""
   },
   "ds_scene": {
    "map": {
@@ -2291,7 +2287,7 @@
     "0x8804e2c": 142626340
    },
    "qualified": false,
-   "why": "ds_select_tab calls another function in JP; ds_layout_scroll is medium; build: layout: ds_layout_scroll placed at 0x088049d8, expected 0x088049dc (object size)"
+   "why": "ds_layout_scroll is medium"
   },
   "ds_word": {
    "map": {
@@ -2475,7 +2471,7 @@
     "0x88210ac": 142741276
    },
    "qualified": false,
-   "why": "range 0x881c0e8-0x881d318 not mappable; dt_text_reset calls another function in JP; dt_text_draw is medium"
+   "why": "range 0x881c0e8-0x881d318 not mappable; dt_text_draw is medium"
   },
   "dt_word": {
    "map": {
@@ -2822,7 +2818,7 @@
   "dd_duel_options": {
    "map": {
     "0x88682ac": 143031956,
-    "0x886a3f4": 143040224,
+    "0x886a3f4": 143040232,
     "0x8872b98": 143074980,
     "0x8872be0": 143075052,
     "0x887cbd0": 143115792,
@@ -3384,7 +3380,7 @@
     "0x887965c": 143102108
    },
    "qualified": false,
-   "why": "rodata 0x88727b4-0x887288c size changed (0xd8 -> 0xc0); hscene_draw calls another function in JP; hscene_draw_top is close"
+   "why": "rodata 0x88727b4-0x887288c size changed (0xd8 -> 0xc0); hscene_draw_top is close"
   },
   "dd_help_text": {
    "map": {
@@ -3498,7 +3494,7 @@
   },
   "dd_pad_guide": {
    "map": {
-    "0x886a3f4": 143040224,
+    "0x886a3f4": 143040232,
     "0x886ae68": 143042756,
     "0x887cf74": 143116724,
     "0x887cff8": 143116856
@@ -3585,8 +3581,8 @@
     "0x8c5745c": 147156636,
     "0x8c574e4": 147156772
    },
-   "qualified": false,
-   "why": "dd_m1_draw calls another function in JP"
+   "qualified": true,
+   "why": ""
   },
   "dd_select_anim": {
    "map": {
@@ -5459,7 +5455,7 @@
     "0x880a5d4": 142648852
    },
    "qualified": false,
-   "why": "duelrecord_draw calls another function in JP; drec_draw_header is medium"
+   "why": "drec_draw_header is medium"
   },
   "drec_main": {
    "map": {
@@ -5538,8 +5534,8 @@
     "0x88392e0": 142838776,
     "0x8839344": 142838876
    },
-   "qualified": false,
-   "why": "build: .text 0x0881f46c orig 0e2081c7 rebuilt 0e2081c5"
+   "qualified": true,
+   "why": ""
   },
   "f_cam": {
    "map": {
@@ -5590,8 +5586,8 @@
     "0x883d67c": 142855988,
     "0x883d690": 142856008
    },
-   "qualified": false,
-   "why": "build: .text 0x0882760c orig 0e209e83 rebuilt 0e209e81"
+   "qualified": true,
+   "why": ""
   },
   "f_date": {
    "map": {
@@ -5633,7 +5629,7 @@
     "0x883d6d8": 142856080
    },
    "qualified": false,
-   "why": "rodata 0x88399e4-0x8839a4c bytes differ; fegg_update calls another function in JP; uses fegg_frame, which has no JP address"
+   "why": "rodata 0x88399e4-0x8839a4c bytes differ; uses fegg_frame, which has no JP address; fegg_start is medium"
   },
   "f_face": {
    "map": {
@@ -5757,7 +5753,7 @@
     "0x8838afc": 142836780
    },
    "qualified": false,
-   "why": "fmsg_reset calls another function in JP; fmsg_draw is medium"
+   "why": "fmsg_draw is medium"
   },
   "f_npc": {
    "map": {
@@ -6217,7 +6213,7 @@
     "0x881b510": 142716820
    },
    "qualified": false,
-   "why": "sc_fmenu_values calls another function in JP; sc_draw_fmenu_kind is close"
+   "why": "sc_draw_fmenu_kind is close"
   },
   "sc_info": {
    "map": {
@@ -6227,7 +6223,7 @@
     "0x881a9d4": 142714852
    },
    "qualified": false,
-   "why": "sc_draw_shade calls another function in JP; sc_draw_info is small"
+   "why": "sc_draw_info is small"
   },
   "sc_input": {
    "map": {
@@ -6239,15 +6235,15 @@
     "0x881b378": 142717320
    },
    "qualified": false,
-   "why": "data 0x881ae58-0x881b378 bytes differ; sc_set_mode calls another function in JP; uses sc_tabs_conv, which has no JP address"
+   "why": "data 0x881ae58-0x881b378 bytes differ; uses sc_tabs_conv, which has no JP address; sc_tab_pos is large"
   },
   "sc_lists": {
    "map": {
     "0x88099cc": 142645524,
     "0x880ad2c": 142650484
    },
-   "qualified": false,
-   "why": "build: .text 0x0880a9a8 orig 0e2033d0 rebuilt 0e2033d1"
+   "qualified": true,
+   "why": ""
   },
   "sc_main": {
    "map": {
@@ -6280,8 +6276,8 @@
     "0x881b51c": 142716832,
     "0x881b528": 142716844
    },
-   "qualified": false,
-   "why": "build: .text 0x08816084 orig 0e2033d0 rebuilt 0e2033d1"
+   "qualified": true,
+   "why": ""
   },
   "sc_panes": {
    "map": {
@@ -6291,7 +6287,7 @@
     "0x881ae58": 142716008
    },
    "qualified": false,
-   "why": "sc_draw_counts calls another function in JP; sc_draw_row is small"
+   "why": "sc_draw_row is small"
   },
   "sc_parts": {
    "map": {
@@ -6319,7 +6315,7 @@
     "0x880d54c": 142660492
    },
    "qualified": false,
-   "why": "sc_select_tab calls another function in JP; sc_layout_scroll is medium"
+   "why": "sc_layout_scroll is medium"
   },
   "sc_word": {
    "map": {
@@ -6350,8 +6346,8 @@
     "0x881c140": 142721120,
     "0x881c15c": 142721148
    },
-   "qualified": false,
-   "why": "build: .text 0x08808384 orig 0e203610 rebuilt 0e20360f"
+   "qualified": true,
+   "why": ""
   },
   "shop_detail": {
    "map": {
@@ -6433,7 +6429,7 @@
     "0x881c178": 142721176
    },
    "qualified": false,
-   "why": "shop_msgwin_reset calls another function in JP; shop_msgwin_draw is medium"
+   "why": "shop_msgwin_draw is medium"
   },
   "shop_open": {
    "map": {
@@ -6946,7 +6942,7 @@
     "0x880c998": 142657656
    },
    "qualified": false,
-   "why": "tmsg_reset calls another function in JP; tmsg_layout is large"
+   "why": "tmsg_layout is large"
   },
   "t_name": {
    "map": {
@@ -7158,7 +7154,7 @@
     "0x880f954": 142670100
    },
    "qualified": false,
-   "why": "tut_text_reset calls another function in JP; tut_text_draw is medium"
+   "why": "tut_text_draw is medium"
   },
   "tut_window": {
    "map": {

@@ -94,6 +94,31 @@ def lis_indices(pairs):
     return keep
 
 
+JR_RA = 0x03E00008
+SNAP = 8  # words searched around the estimate for a function boundary
+
+
+def func_start(U, J, res, fl, q, est):
+    """JP start (word index) of a changed function fl[q]. `est` = first equal word minus its US offset: wrong by
+    the words JP inserted/removed before that word (a changed prologue, an extra argument move). Prefer, in order:
+    the end of the previous function when it is identical (US functions are contiguous by construction); else the
+    word after the nearest `jr ra` + delay slot within SNAP words of the estimate, when the US function also follows
+    a `jr ra` + delay slot; else the estimate."""
+    if q and res[q - 1] and res[q - 1][0] is not None and res[q - 1][1] == "identical":
+        e = res[q - 1][0] + len(fl[q - 1][2])
+        if abs(e - est) <= SNAP:
+            return e
+    b = fl[q][0] // 4
+    if b < 2 or U[b - 2] != JR_RA or (2 <= est < len(J) and J[est - 2] == JR_RA):
+        return est
+    lo = res[q - 1][0] + 1 if q and res[q - 1] and res[q - 1][0] is not None else 0
+    for d in range(1, SNAP + 1):
+        for p in (est - d, est + d):
+            if lo + 2 <= p < len(J) and J[p - 2] == JR_RA:
+                return p
+    return est
+
+
 def map_module(U, J, funcs):
     """Return list of rows (us_addr, name, nwords, jp_addr|None, cls, ndiff)."""
     jb = b"".join(struct.pack("<I", w) for w in J)
@@ -174,13 +199,28 @@ def map_module(U, J, funcs):
             ui, jp = hit[0]
             r = nd / len(w)
             cls = "identical" if nd == 0 else "close" if nd <= 2 else "small" if r <= 0.10 else "medium" if r <= 0.5 else "large"
-            res[q] = (jp - (ui - base), cls, nd)
+            res[q] = (func_start(U, J, res, fl, q, jp - (ui - base)), cls, nd)
         k = k2
     out = []
     for q, (a, nm, w) in enumerate(fl):
         p, cls, nd = res[q]
         out.append((a, nm, len(w), None if p is None else p * 4, cls, nd))
     return out
+
+
+def selftest_func_start():
+    """Synthetic check: a changed function whose JP prologue gained one word before the first equal word."""
+    J0, P = 0x27BDFFF0, 0x11111111  # addiu sp,-16 / filler
+    U = [P, JR_RA, P, J0, 0xA, 0xB, JR_RA, P, J0, 0xC]
+    J = [P, JR_RA, P, J0, 0xE, 0xA, 0xB, JR_RA, P, J0, 0xC]
+    fl = [(0, "f0", U[0:3]), (12, "f1", U[3:8]), (32, "f2", U[8:10])]
+    res = [(0, "identical", 0), None, None]
+    assert func_start(U, J, res, fl, 1, 2) == 3, "previous identical: start = its end"
+    res = [(0, "small", 1), None, None]
+    assert func_start(U, J, res, fl, 1, 4) == 3, "snap to the word after jr ra + delay slot"
+    res = [(0, "small", 1), (3, "small", 1), None]
+    assert func_start(U, J, res, fl, 2, 9) == 9, "estimate already after jr ra: kept"
+    print("selftest func_start: OK")
 
 
 def main():
@@ -193,6 +233,7 @@ def main():
     ap.add_argument("modules", nargs="*")
     a = ap.parse_args()
     if a.selftest:
+        selftest_func_start()
         a.jp = a.us
     if not a.jp:
         ap.error("--jp required")
