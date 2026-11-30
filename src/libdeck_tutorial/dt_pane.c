@@ -23,7 +23,7 @@ typedef struct DtMove {                /* a card moved between the lists, 10 byt
 
 typedef struct DtBlock {               /* dt_blk 0x095D2330 (= dts.list), 0x3D4 bytes cleared by dt_init */
     DtList lists[6];
-    unsigned char pad0c0[0x316 - 0xC0];
+    unsigned char pad0c0[0x316 - 0xC0 - DT_SHRINK];
     unsigned short nhist;              /* +0x316 */
     DtMove hist[8];                    /* +0x318 */
 } DtBlock;

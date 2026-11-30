@@ -3,6 +3,7 @@
 /* Frame drawing: the export called once per frame (clear, background, panes, popups, fade), the
    popup layer over the panes (focus frame, help window, the popup of each state), and the background:
    bg.ehf, the window of the kind, the row lines of the panes and the title. */
+#include "region.h"
 #include "libselect_card.h"
 
 typedef struct ScLineVtx {             /* dl_draw_array vertex: colour + position, 12 bytes */
@@ -94,9 +95,9 @@ void *sc_draw_overlay(void *list)
                     hy = 0xA2;
             } else {
                 if (scv.side == 0)
-                    hx = 0xFE;
+                    hx = HINT_X1;
                 else
-                    hx = 0x0E;
+                    hx = HINT_X0;
                 hy = 0x70;
             }
         } else {
@@ -104,11 +105,11 @@ void *sc_draw_overlay(void *list)
             ScView *v = (ScView *)((char *)&scv + scv.side * sizeof(ScPane));
 
             if (v->pane[0].list_mode == 1)
-                hx = 0xD0;
+                hx = HINT_X2;
             else if (f->x + f->w > v->pane[0].lay.x + v->pane[0].lay.w / 2)
                 hx = v->pane[0].lay.x + 2;
             else
-                hx = 0xD0;
+                hx = HINT_X2;
             if (f->y + f->h / 2 > 0x88)
                 hy = 0x36;
             else

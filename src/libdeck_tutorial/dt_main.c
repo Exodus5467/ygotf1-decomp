@@ -57,7 +57,7 @@ void dt_init(unsigned short lesson, DtCfg *cfg)
     }
     dt.saved_cfg = cfg_get_byte0_hi2();
     cfg_set_byte0_hi2(0);
-    memset(&dts, 0, 0x3D4);
+    memset(&dts, 0, sizeof(dts));
     memset(&dtv, 0, 0x94);
     if (cfg != 0 && cfg->heap != 0) {
         dt.parent_heap = cfg->heap;

@@ -18,6 +18,14 @@
 #define DS_KIND_CONV   1   /* labo/conv_machine.ehp */
 #define DS_KIND_TRADE  2   /* trade.ehp */
 
+/* JP (ULJM05151): the search words are 24 characters (US 32) */
+#ifdef REGION_JP
+#define DS_WORDLEN 24
+#else
+#define DS_WORDLEN 32
+#endif
+#define DS_WORDS_SHRINK ((32 - DS_WORDLEN) * 16)
+
 typedef struct DsEnt {                 /* one card line, 6 bytes */
     unsigned short id;                 /* card id */
     unsigned short key;                /* sort key (row of the sort table, ds_sort_key) */
@@ -140,7 +148,7 @@ typedef struct DsState {               /* ds 0x0881A680, 0x2EC bytes cleared by 
     unsigned short info_step;          /* +0x008 card info screen */
     unsigned short unload_step;        /* +0x00A */
     DsList list[3];                    /* +0x00C */
-    unsigned short words[8][0x20];     /* +0x06C last search words (sysstate blob) */
+    unsigned short words[8][DS_WORDLEN]; /* +0x06C last search words (sysstate blob) */
     unsigned short attr_count[6];      /* +0x26C cards of the deck per attribute icon */
     unsigned short nhist;              /* +0x278 undo history of moves */
     DsMove hist[8];                    /* +0x27A */
@@ -156,7 +164,7 @@ typedef struct DsState {               /* ds 0x0881A680, 0x2EC bytes cleared by 
     void *cip;                         /* +0x2E8 */
 } DsState;
 
-typedef char ds_state_size_check[sizeof(DsState) == 0x2EC ? 1 : -1];
+typedef char ds_state_size_check[sizeof(DsState) == 0x2EC - DS_WORDS_SHRINK ? 1 : -1];
 
 typedef struct DsLoad {                /* ds_load 0x0881B980 */
     unsigned char ready : 1;           /* no read in flight */

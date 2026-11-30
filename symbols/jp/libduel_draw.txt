@@ -1491,6 +1491,7 @@ sel_active = 0x0886AAD8; // type:func matched src/libduel_draw/dd_select_anim.c
 sel_progress = 0x0886AAE8; // type:func matched src/libduel_draw/dd_select_anim.c
 sel_progress_total = 0x0886AC14; // type:func matched src/libduel_draw/dd_select_anim.c
 dd_glow_kind = 0x0886FCD4; // type:data size:0x4
+jtbl_088701F4 = 0x0886FD14; // type:data
 jtbl_088707A4 = 0x088702C8; // type:data
 jtbl_088707FC = 0x08870320; // type:data
 jtbl_08870820 = 0x08870344; // type:data

@@ -5,6 +5,7 @@
    wrappers, the pane shade, the sort value bubble, the frame export (clear, background, panes, focus
    frame and popups), the background (bg.ehf, window, row lines, deck name and card count), the pane
    headers, the copy counts of the tabs, the type bar and the card rows and grid. */
+#include "region.h"
 #include "libdeck_tutorial.h"
 
 typedef struct DtLineVtx {       /* dl_draw_array vertex: colour + position, 12 bytes */
@@ -408,9 +409,9 @@ void *dt_draw_overlay(void *list)
                     hy = 162;
             } else {
                 if (dtv.side == 0)
-                    hx = 254;
+                    hx = HINT_X1;
                 else
-                    hx = 14;
+                    hx = HINT_X0;
                 hy = 112;
             }
         } else {
@@ -418,11 +419,11 @@ void *dt_draw_overlay(void *list)
             DtView *v = (DtView *)((char *)&dtv + dtv.side * sizeof(DtPane));
 
             if (v->pane[0].list_mode == 1)
-                hx = 208;
+                hx = HINT_X2;
             else if (f->x + f->w > v->pane[0].lay.x + v->pane[0].lay.w / 2)
                 hx = v->pane[0].lay.x + 2;
             else
-                hx = 208;
+                hx = HINT_X2;
             if (f->y + f->h / 2 > 136)
                 hy = 54;
             else

@@ -98,9 +98,9 @@ void *dk_draw_overlay(void *list)
                     hy = 162;
             } else {
                 if (dkv.side == 0)
-                    hx = 254;
+                    hx = DK_HINT_X1;
                 else
-                    hx = 14;
+                    hx = DK_HINT_X0;
                 hy = 112;
             }
         } else {
@@ -108,11 +108,11 @@ void *dk_draw_overlay(void *list)
             DkView *v = (DkView *)((char *)&dkv + dkv.side * sizeof(DkPane));
 
             if (v->pane[0].list_mode == 1)
-                hx = 208;
+                hx = DK_HINT_X2;
             else if (f->x + f->w > v->pane[0].lay.x + v->pane[0].lay.w / 2)
                 hx = v->pane[0].lay.x + 2;
             else
-                hx = 208;
+                hx = DK_HINT_X2;
             if (f->y + f->h / 2 > 136)
                 hy = 54;
             else
@@ -196,7 +196,9 @@ void *dk_draw_window(void *list)
     return gfx_end_2d(list);
 }
 
+#ifndef REGION_JP
 short dk_title_x[6] = { 0x19D, 0x1AA, 0x1AA, 0x1AA, 0x1AA, 0x1AA };
+#endif
 
 /* deck name, the "owned" label (strTbl.bin 107) and the count of cards owned */
 void *dk_draw_title(void *list)
@@ -210,7 +212,7 @@ void *dk_draw_title(void *list)
     list = font_text_clear();
     font_set_size(10, 12);
     font_set_color(0xFF000000);
-    return dk_draw_num_text(list, dk_title_x[cfg_get_language()], 5, dk_owned_kinds, 8, 4, 0);
+    return dk_draw_num_text(list, DK_TITLE_X, 5, dk_owned_kinds, 8, 4, 0);
 }
 
 /* separator lines under the rows of the list panes */

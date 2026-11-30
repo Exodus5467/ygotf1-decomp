@@ -156,7 +156,7 @@ void dk_check_rewards(void)
 /* deck name input on the system keyboard */
 void dk_name_input_open(void *a, void *b, void *c)
 {
-    if (dk_osk_open(a, b, 16, c) == 0)
+    if (dk_osk_open(a, b, DK_OSK_MAX, c) == 0)
         dkv.busy = 1;
 }
 

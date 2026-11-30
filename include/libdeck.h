@@ -13,6 +13,27 @@
 #include "card_db.h"
 #include "game.h"
 
+/* JP (ULJM05151): deck names and search words are 24 characters (US 32) */
+#ifdef REGION_JP
+#define DK_NAMELEN 24
+#define DK_OSK_MAX 9
+#define DK_SORT_ITEM_W 0x60
+#define DK_HINT_X0 26
+#define DK_HINT_X1 266
+#define DK_HINT_X2 232
+#define DK_TITLE_X 413
+#else
+#define DK_NAMELEN 32
+#define DK_OSK_MAX 16
+#define DK_SORT_ITEM_W 0x88
+#define DK_HINT_X0 14
+#define DK_HINT_X1 254
+#define DK_HINT_X2 208
+#define DK_TITLE_X dk_title_x[cfg_get_language()]
+#endif
+#define DK_NAMEBYTES (DK_NAMELEN * 2)
+#define DK_BLK_SIZE (0x3D4 - (32 - DK_NAMELEN) * 18)  /* the name and the 8 search words shrink */
+
 typedef struct DkEnt {                 /* one card line, 6 bytes (same layout as libselect_card ScEnt) */
     unsigned short id;                 /* card id */
     unsigned short key;                /* sort key */
@@ -219,7 +240,7 @@ void dk_draw(void);
    original addresses from the dk_lists base */
 typedef struct DkDeck {                /* 0x095D2330 */
     DkList lists[6];                   /* +0x000 0 main, 1 side, 2 extra, 3 trunk, 4 extra (view), 5 rented */
-    unsigned short name[32];           /* +0x0C0 dk_deck_name */
+    unsigned short name[DK_NAMELEN];   /* +0x0C0 dk_deck_name */
     unsigned char pad100[8];
     unsigned short owned_kinds;        /* +0x108 cards owned at least once */
     unsigned short attr_count[6];      /* +0x10A cards of the deck per attribute icon */

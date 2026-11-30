@@ -23,7 +23,7 @@ typedef struct DkMove {                /* a card moved between the lists, 10 byt
 
 typedef struct DkBlock {               /* dk_blk 0x095D2330 (= dk_lists), 0x3D4 bytes cleared by dk_init */
     DkList lists[6];
-    unsigned char pad0c0[0x316 - 0xC0];
+    unsigned char pad0c0[0x316 - 0xC0 - (32 - DK_NAMELEN) * 18];
     unsigned short nhist;              /* +0x316 */
     DkMove hist[8];                    /* +0x318 */
 } DkBlock;

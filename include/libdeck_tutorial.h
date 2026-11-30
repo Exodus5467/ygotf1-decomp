@@ -202,16 +202,24 @@ typedef struct DtView {          /* dtv 0x08823950, 0x94 bytes: the ScView of li
 
 extern DtView dtv;               /* 0x08823950 */
 
+/* JP (ULJM05151): deck name and search words are 24 characters (US 32) */
+#ifdef REGION_JP
+#define DT_NAMELEN 24
+#else
+#define DT_NAMELEN 32
+#endif
+#define DT_SHRINK ((32 - DT_NAMELEN) * 18)
+
 typedef struct DtSt {            /* dts 0x088239F0, 0x3D4 bytes: the editor state */
     DtList list[6];              /* +0x000 0 main, 1 side, 2 extra, 3 trunk, 4 extra (view), 5 rented */
-    unsigned short name[0x20];   /* +0x0C0 deck name */
+    unsigned short name[DT_NAMELEN];   /* +0x0C0 deck name */
     unsigned short state;        /* +0x100 0 idle, 1 sort menu, 2 actions, 3 search, 4 confirm,
                                     5 result, 6/7 help */
     unsigned short unload_step;  /* +0x102 */
     unsigned char pad104[4];
     unsigned short n_owned;      /* +0x108 different cards owned */
     unsigned short n_type[6];    /* +0x10A cards of the deck per attribute icon (side deck in 3) */
-    unsigned char pad116[0x368 - 0x116];
+    unsigned char pad116[0x368 - 0x116 - (32 - DT_NAMELEN) * 16];
     DtRect focus;                /* +0x368 frame around the focused popup */
     unsigned char pad370[0x3BC - 0x370];
     void *heap;                  /* +0x3BC */

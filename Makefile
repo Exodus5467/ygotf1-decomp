@@ -25,6 +25,9 @@ LD      := $(PSPDEV)/bin/psp-ld
 OBJCOPY := $(PSPDEV)/bin/psp-objcopy
 MWCC    := tools/mwcc.sh
 MWCC_FLAGS ?= -O4,p -sdatathreshold 0 -i include
+ifeq ($(REGION),jp)
+MWCC_FLAGS += -DREGION_JP
+endif
 ASFLAGS := -march=allegrex -mabi=eabi -EL -I include -I $(ASMDIR)/$(MODULE)
 SPLAT   := .venv/bin/splat
 

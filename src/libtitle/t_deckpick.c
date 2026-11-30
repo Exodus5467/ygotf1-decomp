@@ -268,7 +268,7 @@ int tdl_deck_set(int seat, int type, int list, int pos)
 
     if (tdl_deck_get(type, list, pos, &idx) != 0) {
         if (list == 2) {
-            memcpy(q->decks[seat].name, e->rec[idx].name, 0x40);
+            memcpy(q->decks[seat].name, e->rec[idx].name, TT_NAMELEN * 2);
             q->decks[seat].recipe = e->rec[idx].recipe;
             tpt_set_all(seat, -1, -1, list, idx, 0, q->decks[seat].name);
         } else {

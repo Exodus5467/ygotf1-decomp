@@ -28,8 +28,8 @@ typedef int (*DkFilterFn)(unsigned short id, unsigned int arg);
 
 /* the search word history: 8 words of 32 characters at +0x116 of the dk_deck block (dk_profile) */
 typedef struct DkWordsView {
-    unsigned char pad[0x116];
-    unsigned short words[8][32];
+    unsigned char pad[0x116 - (32 - DK_NAMELEN) * 2];
+    unsigned short words[8][DK_NAMELEN];
 } DkWordsView;
 #define DK_WORDS (((DkWordsView *)&dk_deck)->words)
 
@@ -137,7 +137,7 @@ void dk_search_finish(DkList *l)
     n = wcslen(dk_search.word);
     len = n;
     k = 7;
-    for (i = 0, v = (DkWordsView *)&dk_deck; i < 8; i++, v = (DkWordsView *)((char *)v + 64)) {
+    for (i = 0, v = (DkWordsView *)&dk_deck; i < 8; i++, v = (DkWordsView *)((char *)v + DK_NAMEBYTES)) {
         if (v->words[0][0] == 0) {
             k = i;
             break;

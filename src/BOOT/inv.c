@@ -192,7 +192,7 @@ void sysstate_set_player_name(const unsigned short *name)
     if (s == 0)
         return;
     memset(s->player_name, 0, sizeof s->player_name);
-    wcsncpy(s->player_name, name, 0x3F);
+    wcsncpy(s->player_name, name, PLAYER_NAME_LEN - 1);
 }
 
 unsigned short *sysstate_get_player_name_ptr(void)

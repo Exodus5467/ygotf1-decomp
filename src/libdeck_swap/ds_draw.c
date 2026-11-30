@@ -3,6 +3,7 @@
 /* Frame drawing: the export called once per frame (clear, background, info strip, panes, popups,
    fade), the popup layer over the panes (focus frame, help window, the popup of each state) and the
    card info strip (same source as libselect_card sc_draw.c and sc_info.c). */
+#include "region.h"
 #include "libdeck_swap.h"
 
 void *ds_draw_bg(void *list);
@@ -89,9 +90,9 @@ void *ds_draw_overlay(void *list)
                     hy = 0xA2;
             } else {
                 if (dsv.side == 0)
-                    hx = 0xFE;
+                    hx = HINT_X1;
                 else
-                    hx = 0x0E;
+                    hx = HINT_X0;
                 hy = 0x70;
             }
         } else {
@@ -99,11 +100,11 @@ void *ds_draw_overlay(void *list)
             DsView *v = (DsView *)((char *)&dsv + dsv.side * sizeof(DsPane));
 
             if (v->pane[0].list_mode == 1)
-                hx = 0xD0;
+                hx = HINT_X2;
             else if (f->x + f->w > v->pane[0].lay.x + v->pane[0].lay.w / 2)
                 hx = v->pane[0].lay.x + 2;
             else
-                hx = 0xD0;
+                hx = HINT_X2;
             if (f->y + f->h / 2 > 0x88)
                 hy = 0x36;
             else

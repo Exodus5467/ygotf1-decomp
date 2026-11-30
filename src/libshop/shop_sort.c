@@ -2,6 +2,7 @@
 // @data 0x08820494-0x088204F4
 /* The sort dialog of the bought list: a window with the nine sort keys and, next to the cursor, a
    small window with the direction; the list is reordered live and restored on cancel. */
+#include "region.h"
 #include "libshop.h"
 
 typedef struct ShopSort {       /* shop_sort 0x08F8EE08, heap allocated */
@@ -93,7 +94,7 @@ void shop_sort_open(void)
         w->style = 2;
         w->count = 13;
         w->rows = 9;
-        w->item_w = 0x88;
+        w->item_w = SORT_MENU_ITEM_W;
         w->item_h = 0x12;
         w->draw_item = (MenuDrawItemFn)shop_sort_key_item;
         menu_open(w);

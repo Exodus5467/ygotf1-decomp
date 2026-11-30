@@ -1,0 +1,119 @@
+# files tried for JP whose functions do not all match yet (module/file  progress); see tools/jp_diff.py
+libduel_mgr/dmgr_janken 25/26 functions match
+libfield/f_player 18/19 functions match
+libhtml_view/html_viewer 3/4 functions match
+liblimitlist/ll_menu 6/9 functions match
+BOOT/cardinfo 24/26 functions match
+BOOT/cardlist 55/58 functions match
+BOOT/crt0 0/28 functions match
+BOOT/crt0_gcc AttributeError: 'NoneType' object has no attribute 'groups'
+BOOT/font 70/72 functions match
+BOOT/gzip 1/7 functions match
+BOOT/gzip_gcc AttributeError: 'NoneType' object has no attribute 'groups'
+BOOT/libc_stdlib 1/8 functions match
+BOOT/libc_stdlib_gcc AttributeError: 'NoneType' object has no attribute 'groups'
+BOOT/libgu 0/41 functions match
+BOOT/libgu_ctx 3/25 functions match
+BOOT/libgu_ctx_gcc AttributeError: 'NoneType' object has no attribute 'groups'
+BOOT/libgu_gcc AttributeError: 'NoneType' object has no attribute 'groups'
+BOOT/libgu_state 0/56 functions match
+BOOT/libgu_state_gcc AttributeError: 'NoneType' object has no attribute 'groups'
+BOOT/menu_widget 16/17 functions match
+BOOT/net_ctl 19/23 functions match
+BOOT/net_main 46/48 functions match
+BOOT/nl_bsearch AttributeError: 'NoneType' object has no attribute 'groups'
+BOOT/nl_callocr AttributeError: 'NoneType' object has no attribute 'groups'
+BOOT/nl_dtoa AttributeError: 'NoneType' object has no attribute 'groups'
+BOOT/nl_errno AttributeError: 'NoneType' object has no attribute 'groups'
+BOOT/nl_exit AttributeError: 'NoneType' object has no attribute 'groups'
+BOOT/snd_play 17/18 functions match
+BOOT/sndapi 58/59 functions match
+BOOT/vfpu_mem 1/9 functions match
+BOOT/vfpu_mem_gcc AttributeError: 'NoneType' object has no attribute 'groups'
+libcharalist/cl_list 9/10 functions match
+libduel_draw/dd_action_menu 31/32 functions match
+libduel_draw/dd_card_declare 7/9 functions match
+libduel_draw/dd_card_popup 6/7 functions match
+libduel_draw/dd_card_select 42/43 functions match
+libduel_draw/dd_chain_menu 8/9 functions match
+libduel_draw/dd_chr_models 208/210 functions match
+libduel_draw/dd_chr_voice 10/11 functions match
+libduel_draw/dd_cutin 6/7 functions match
+libduel_draw/dd_duel_options 13/19 functions match
+libduel_draw/dd_event_cmd 63/65 functions match
+libduel_draw/dd_fx_aura 1/2 functions match
+libduel_draw/dd_fx_cardse 2/3 functions match
+libduel_draw/dd_fx_glow 5/6 functions match
+libduel_draw/dd_fx_times 0/2 functions match
+libduel_draw/dd_help_index 13/16 functions match
+libduel_draw/dd_help_launch 6/8 functions match
+libduel_draw/dd_help_text 8/9 functions match
+libduel_draw/dd_help_window 22/25 functions match
+libduel_draw/dd_lp 16/17 functions match
+libduel_draw/dd_mon_anim 10/11 functions match
+libduel_draw/dd_pad_guide 5/7 functions match
+libduel_draw/dd_pick 14/15 functions match
+libduel_draw/dd_scene 30/31 functions match
+libduel_draw/dd_view 4/5 functions match
+libduel_eng/act_cond2 428/429 functions match
+libduel_eng/ai_08811BDC 1/2 functions match
+libduel_eng/ai_08820618 39/40 functions match
+libduel_eng/ai_08838548 3/4 functions match
+libduel_eng/ai_cond6 10/12 functions match
+libduel_eng/card_desc 24/25 functions match
+libduel_eng/chain_prompt 2/3 functions match
+libduel_eng/duel_finish 3/5 functions match
+libduel_eng/duel_net 10/11 functions match
+libduel_eng/duel_result 6/7 functions match
+libduel_eng/effects_088A8B94 83/84 functions match
+libduel_eng/req_effect 15/16 functions match
+libduel_mgr/dmgr_main 19/23 functions match
+libduel_mgr/dmgr_partner 36/38 functions match
+libduel_mgr/dmgr_result 38/40 functions match
+libduelrecord/drec_draw 8/10 functions match
+libfield/f_amb 2/3 functions match
+libfield/f_bag 16/28 functions match
+libfield/f_bmap 29/31 functions match
+libfield/f_digits 6/7 functions match
+libfield/f_egg 10/14 functions match
+libfield/f_hud3 21/22 functions match
+libfield/f_msg 22/27 functions match
+libfield/f_npc 22/23 functions match
+libfield/f_pdamenu 18/22 functions match
+libfield/f_talk 13/14 functions match
+libpassword/draw 7/8 functions match
+libshop/shop_list 10/13 functions match
+libshop/shop_msgwin 15/20 functions match
+libshop/shop_parts 25/26 functions match
+libstory/s_duel 30/31 functions match
+libtitle/t_cfg 6/8 functions match
+libtitle/t_cfgdraw 3/7 functions match
+libtitle/t_deckpick 12/13 functions match
+libtitle/t_duel 38/39 functions match
+libtitle/t_ext 7/8 functions match
+libtitle/t_fdadhoc 9/10 functions match
+libtitle/t_fddraw 5/8 functions match
+libtitle/t_fdlobby 24/32 functions match
+libtitle/t_fdvscpu 13/24 functions match
+libtitle/t_gfx 32/33 functions match
+libtitle/t_lang 3/6 functions match
+libtitle/t_menu 12/16 functions match
+libtitle/t_msg 8/12 functions match
+libtitle/t_name 13/14 functions match
+libtitle/t_partner 37/39 functions match
+libtitle/t_res 15/16 functions match
+libtitle/t_scene 5/6 functions match
+libtitle/t_screen2 10/11 functions match
+libtitle/t_state 11/13 functions match
+libtitle/t_update 9/10 functions match
+libtutorial/tut_script 49/50 functions match
+libtutorial/tut_text 18/23 functions match
+libtutorial/tut_window 24/25 functions match
+libtutoriallist/tlist_draw 9/10 functions match
+libdeck/dk_draw data 0x8822ed8-0x8822ee4 bytes differ; uses dk_title_x, which has no JP address
+librecipe_viewer/rv_menu data 0x880e8bc-0x880e8d4 bytes differ
+BOOT/modmgr data 0x88efff8-0x88f00e4 bytes differ
+libcardalbum/ca_index data 0x880dcb8-0x880dd08 bytes differ
+libduel_draw/dd_chr_models2 data 0x8878cc0-0x8878ea0 bytes differ
+libduel_draw/dd_chr_models3 data 0x887c9d4-0x887cbd0 bytes differ
+libshop/shop_main data 0x881c2b8-0x881c890 bytes differ

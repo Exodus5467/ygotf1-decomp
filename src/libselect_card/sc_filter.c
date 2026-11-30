@@ -299,7 +299,7 @@ unsigned short sc_search_step(ScList *l)
 /* the search word history seen from the start of sc (words at +0x4C), as the loop walks it */
 typedef struct ScWordsView {
     unsigned char pad[0x4C];
-    unsigned short words[8][32];
+    unsigned short words[8][SC_WORDLEN];
 } ScWordsView;
 
 void sc_search_finish(ScList *l)
@@ -320,7 +320,7 @@ void sc_search_finish(ScList *l)
     n = wcslen(sc_search.word);
     len = n;
     k = 7;
-    for (i = 0, v = (ScWordsView *)&sc; i < 8; i++, v = (ScWordsView *)((char *)v + 64)) {
+    for (i = 0, v = (ScWordsView *)&sc; i < 8; i++, v = (ScWordsView *)((char *)v + SC_WORDLEN * 2)) {
         if (v->words[0][0] == 0) {
             k = i;
             break;

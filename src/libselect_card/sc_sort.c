@@ -2,6 +2,7 @@
 // @data 0x0881B3DC-0x0881B424
 /* The sort menu (state 4): a list of the nine sort keys and a small up/down menu beside it; the
    pane is re-sorted live while the cursor moves, and restored on cancel. Sort/direction icons. */
+#include "region.h"
 #include "libselect_card.h"
 #include "menu.h"
 void sc_list_sort(ScList *l, unsigned short sort, unsigned short dir);
@@ -76,7 +77,7 @@ void sc_input_sort(void)
         m->no_cancel = 1;
         m->style = 2;
         m->count = 9;
-        m->item_w = 0x88;
+        m->item_w = SORT_MENU_ITEM_W;
         m->item_h = 0x12;
         m->draw_item = (MenuDrawItemFn)sc_draw_sort_item;
         menu_open(m);

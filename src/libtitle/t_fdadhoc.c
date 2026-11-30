@@ -809,7 +809,7 @@ void tfd_adhoctop_icon2(void)
         t->step = 0x28;
         if (e->dk == 2) {
             i = e->type != 1;
-            memcpy(q->decks[i].name, e->rec[e->deck].name, 0x40);
+            memcpy(q->decks[i].name, e->rec[e->deck].name, TT_NAMELEN * 2);
             q->decks[i].recipe = e->rec[e->deck].recipe;
         }
         break;

@@ -4,6 +4,7 @@
 /* Recipe grid helpers (cards per row, entry under the cursor, the reveal animation), the menus
    (delete / rename / save / load confirmations, the saved-deck options) and the on-screen
    keyboard used to rename a saved deck. */
+#include "region.h"
 #include "librecipe_viewer.h"
 #include "menu.h"
 #include "card_db.h"
@@ -104,7 +105,7 @@ void rv_rename_deck(void)
     SaveRec *s = sysstate_rec_get(p->top + p->cursor);
 
     if (s->used) {
-        if (rv_osk_open(s->name, table_get_entry(rvres_get(0x8033), 128), 16, 0) == 0)
+        if (rv_osk_open(s->name, table_get_entry(rvres_get(0x8033), 128), OSK_MAX_WORD, 0) == 0)
             rv.busy = 1;
     }
 }

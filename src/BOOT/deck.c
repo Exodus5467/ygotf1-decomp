@@ -310,7 +310,7 @@ int req_flags_any(void)
 unsigned char sysstate_get_byte_97d0(int i)
 {
     unsigned char *p = (unsigned char *)sysstate_get();
-    return p[i + 0x97D0];
+    return p[i + (int)&((SysSave *)0)->byte_97d0];
 }
 
 void sysstate_max_byte_97d0(int i, unsigned char v)
@@ -338,7 +338,11 @@ static int state_noop_exit(void)
 
 int region_get(void)
 {
+#ifdef REGION_JP
+    return 0; /* JP build */
+#else
     return 1; /* US build */
+#endif
 }
 
 unsigned short region_pick_value(int flag)

@@ -18,6 +18,8 @@ html_scene_data = 0x088088D0; // type:data
 html_mem = 0x088088E0; // type:data
 html_state = 0x08E088E0; // type:data
 html_param = 0x08E088E4; // type:data
+html_url = 0x08E0898C; // type:data
+html_savedir = 0x08E08B8C; // type:data
 html_mem_ptr = 0x08E08C10; // type:data
 // --- generated imports below (tools/link_map.py); edit lines above only ---
 str_to_wide = 0x088047F4; // type:func import:libehsys nid:00D1378F

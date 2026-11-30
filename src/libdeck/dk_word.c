@@ -2,6 +2,7 @@
 /* The word search (scene state 5): a window with the word, the last words used and an OK button;
    the word is typed with the name input (system keyboard); the search runs incrementally with a
    progress bar and the matches become the pane's list. */
+#include "region.h"
 #include "libdeck.h"
 #include "menu.h"
 
@@ -11,7 +12,7 @@ typedef struct DkWordWin {             /* dk_word 0x095D2730, 0x54 bytes */
     unsigned char focus : 2;           /* +0x04 0 word, 2 OK */
     unsigned char pad04 : 6;
     unsigned char pad05;
-    unsigned short word[0x20];         /* +0x06 */
+    unsigned short word[WORD_LEN];         /* +0x06 */
     unsigned short progress;           /* +0x46 0..1000 */
     MenuWidget *menu;                  /* +0x48 */
     MenuWidget *hist;                  /* +0x4C */
@@ -19,8 +20,8 @@ typedef struct DkWordWin {             /* dk_word 0x095D2730, 0x54 bytes */
 } DkWordWin;
 
 typedef struct DkWordsView {           /* the same words seen from the dk_deck block (+0x116) */
-    unsigned char pad[0x116];
-    unsigned short words[8][32];
+    unsigned char pad[0x116 - (32 - DK_NAMELEN) * 2];
+    unsigned short words[8][DK_NAMELEN];
 } DkWordsView;
 
 extern DkWordWin *dk_word;

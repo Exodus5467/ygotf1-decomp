@@ -159,7 +159,7 @@ class Anchors:
 def gather_anchors(U, J, rows):
     votes = {}
     for a, nm, n, ja, cls in rows:
-        if cls != "identical" or ja is None:
+        if cls not in ("identical", "close") or ja is None:  # `close` (1-2 words differ) has the same code shape: its pairs vote too
             continue
         ut = U.hilo_targets(a - BASE, a - BASE + 4 * n)
         jt = J.hilo_targets(ja - BASE, ja - BASE + 4 * n)
@@ -386,6 +386,9 @@ def read_asm_list(path):
 # hand-kept list, and the list tools/region_loop.py fills from the real build (differing words, link errors)
 FORCE = read_asm_list("config/jp/force_asm.txt")
 AUTO_ASM = read_asm_list("config/jp/auto_asm.txt")
+# files edited for JP (`#ifdef REGION_JP`, built with -DREGION_JP): the function-class and call/data-reference checks
+# do not apply to them, the byte compare of the build decides (tools/region_loop.py demotes them to auto_asm on failure)
+JP_EDIT = read_asm_list("config/jp/jp_edit.txt")
 # offset check of call_mismatch: "strict" = symbol size, or 0x1000 for unsized symbols; "sized" = only inside a known
 # size (the relaxed check); "off" = no check. tools/region_loop.py relaxes it and lets the build decide.
 OFFSET_CHECK = "strict"
@@ -489,7 +492,8 @@ def gen_ranges(mod, rows, anchors, U, J, stubs=None, bad_names=(), extra=None, d
                     why.append(f"{k} {a:#x}-{b:#x} bytes differ")
             ent["map"][f"{a:#x}"] = ja
             ent["map"][f"{b:#x}"] = jb
-        if rng:
+        edited = f"{mod}/{cname}" in JP_EDIT
+        if rng and not edited:
             why += [x for x in [call_mismatch(rows, anchors, U, J, stubs, ra, rb, holes, dmap)] if x]
         # file statics: every mwcc object with a .bss has `// @bss`, mapped above like @data (a GCC object's .bss
         # enters the link only where the file declares it: tools/fix_ld.py); a misplaced static is a differing word
@@ -506,7 +510,7 @@ def gen_ranges(mod, rows, anchors, U, J, stubs=None, bad_names=(), extra=None, d
             else:
                 extra[d.group(0)] = ja
         for a, nm, n, j, cls in rows:  # the functions the file compiles must be byte-identical
-            if ra <= a < rb and not any(x <= a < y for x, y in holes) and cls != "identical":
+            if ra <= a < rb and not any(x <= a < y for x, y in holes) and cls != "identical" and not edited:
                 why.append(f"{nm} is {cls}")
                 break
         if cname in parent and not res.get(parent[cname], {}).get("qualified"):

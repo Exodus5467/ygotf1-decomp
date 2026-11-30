@@ -56,7 +56,7 @@ void dk_init(void)
 {
     SceneTrans t;
 
-    memset(dk_lists, 0, 0x3D4);
+    memset(dk_lists, 0, DK_BLK_SIZE);
     memset(&dkv, 0, sizeof(dkv));
     scene_get_transition_info(&t);
     dk_scene_arg = t.arg;

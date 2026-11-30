@@ -3,6 +3,7 @@
 /* The sort menu (state 4): a list of the nine sort keys and a small up/down menu beside it; the
    pane is re-sorted live while the cursor moves, and restored on cancel. Sort/direction icons
    (same source as libselect_card sc_sort.c and libdeck dk_sortmenu.c). */
+#include "region.h"
 #include "libdeck_swap.h"
 #include "menu.h"
 
@@ -77,7 +78,7 @@ void ds_sort_menu_open(void)
         m->no_cancel = 1;
         m->style = 2;
         m->count = 9;
-        m->item_w = 0x88;
+        m->item_w = SORT_MENU_ITEM_W;
         m->item_h = 0x12;
         m->draw_item = (MenuDrawItemFn)ds_draw_sort_item;
         menu_open(m);

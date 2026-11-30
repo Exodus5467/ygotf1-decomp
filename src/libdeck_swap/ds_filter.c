@@ -73,7 +73,7 @@ unsigned short ds_search_step(DsList *l)
 /* the search word history seen from the base of ds (the loop walks the base, words at +0x6C) */
 typedef struct DsWordsView {
     unsigned char pad[0x6C];
-    unsigned short words[8][32];
+    unsigned short words[8][DS_WORDLEN];
 } DsWordsView;
 
 /* the matches become the visible order; the word goes on top of the history */
@@ -95,7 +95,7 @@ void ds_search_finish(DsList *l)
     n = wcslen(ds_search.word);
     len = n;
     k = 7;
-    for (i = 0, v = (DsWordsView *)&ds; i < 8; i++, v = (DsWordsView *)((char *)v + 64)) {
+    for (i = 0, v = (DsWordsView *)&ds; i < 8; i++, v = (DsWordsView *)((char *)v + DS_WORDLEN * 2)) {
         if (v->words[0][0] == 0) {
             k = i;
             break;

@@ -116,7 +116,7 @@ void tdl_enter(int state, int sub)
     b->draw = 0;
     tpartner_init(title.heap, title_pack(), 0);
     memset(&title.duel.uf00, 0, 0x4C);
-    memset(&title.duel.tail, 0, 0x1510);
+    memset(&title.duel.tail, 0, sizeof(title.duel.tail));
     title_ehf_load(10, 2, 0, 0x1DF);
     text_ext_reset();
 }
