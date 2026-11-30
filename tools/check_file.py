@@ -7,17 +7,50 @@ import os, re, struct, subprocess, sys
 sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
 from mwcc_check import object_function, BASE, SEG, R_MIPS_26, R_MIPS_HI16, R_MIPS_LO16, R_MIPS_GPREL16, elf_sections
 
+if sys.argv[1:] == ["--selftest"]:  # GCC-track range lookup: every BOOT `@cc gcc` file is named by some `@gcc` range
+    sys.argv[1:] = ["BOOT", "--selftest"]
 module, src = sys.argv[1], sys.argv[2]
 jp = os.environ.get("REGION") == "jp"
 flags = sys.argv[sys.argv.index("--flags") + 1] if "--flags" in sys.argv else "-O4,p -sdatathreshold 0 -i include"
 if jp:
     flags += " -DREGION_JP"
+GCC = re.compile(r"//\s*@gcc\s+0x([0-9A-Fa-f]+)-0x([0-9A-Fa-f]+)(?:[ \t]+(\w+))?")
+
+
+def gcc_ranges(src, module):
+    """A GCC-track file (`// @cc gcc`, no `@range`) covers the `// @gcc lo-hi [name]` ranges of the other files of
+    its module that name it (no name: the range belongs to <that file>_gcc.c), as in tools/region_gen.py."""
+    me = os.path.basename(src)[:-2]
+    out = []
+    for p in sorted(os.listdir(f"src/{module}")):
+        if p.endswith(".c"):
+            for g in GCC.finditer(open(f"src/{module}/{p}").read()):
+                if (g.group(3) or p[:-2] + "_gcc") == me:
+                    out.append((int(g.group(1), 16), int(g.group(2), 16)))
+    return out
+
+
+if src == "--selftest":
+    gcc = [p for p in sorted(os.listdir("src/BOOT")) if p.endswith(".c")
+           and re.search(r"^// @cc gcc", open(f"src/BOOT/{p}").read(), re.M)
+           and not re.search(r"//\s*@range\s", open(f"src/BOOT/{p}").read())]
+    empty = [p for p in gcc if not gcc_ranges(f"src/BOOT/{p}", "BOOT")]
+    print(f"selftest: {len(gcc) - len(empty)}/{len(gcc)} GCC-track BOOT files have @gcc ranges", *empty)
+    sys.exit(1 if empty or not gcc else 0)
 text = open(src).read()
-lo, hi = (int(x, 16) for x in re.search(r"//\s*@range\s+0x([0-9A-Fa-f]+)-0x([0-9A-Fa-f]+)", text).groups())
+rng = re.search(r"//\s*@range\s+0x([0-9A-Fa-f]+)-0x([0-9A-Fa-f]+)", text)
+if rng:
+    ranges = [(int(rng.group(1), 16), int(rng.group(2), 16))]
+elif re.search(r"^// @cc gcc", text, re.M):
+    ranges = gcc_ranges(src, module)
+else:
+    sys.exit(f"{src}: no // @range and not a // @cc gcc file")
 asm = [(int(a, 16), int(b, 16)) for a, b in re.findall(r"//\s*@asm\s+0x([0-9A-Fa-f]+)-0x([0-9A-Fa-f]+)", text)]
+asm += [(int(g.group(1), 16), int(g.group(2), 16)) for g in GCC.finditer(text)]  # @gcc: in the GCC companion
 FUNC = re.compile(r"^(\w+)\s*=\s*(0x[0-9A-Fa-f]+);\s*//\s*type:func", re.M)
 funcs = sorted((int(m.group(2), 16), m.group(1)) for m in FUNC.finditer(open(f"symbols/{module}.txt").read())
-               if lo <= int(m.group(2), 16) < hi and not any(a <= int(m.group(2), 16) < b for a, b in asm))
+               if any(lo <= int(m.group(2), 16) < hi for lo, hi in ranges)
+               and not any(a <= int(m.group(2), 16) < b for a, b in asm))
 if jp:  # same names at their JP addresses (a function that does not exist in JP is skipped)
     jaddr = {m.group(1): int(m.group(2), 16) for m in FUNC.finditer(open(f"symbols/jp/{module}.txt").read())}
     funcs = [(jaddr[n], n) for a, n in funcs if n in jaddr]

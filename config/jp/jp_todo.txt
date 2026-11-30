@@ -5,31 +5,22 @@ libhtml_view/html_viewer 3/4 functions match
 liblimitlist/ll_menu 6/9 functions match
 BOOT/cardinfo 24/26 functions match
 BOOT/cardlist 55/58 functions match
-BOOT/crt0 0/28 functions match
-BOOT/crt0_gcc AttributeError: 'NoneType' object has no attribute 'groups'
+BOOT/crt0 only @gcc ranges (crt0_gcc); asm while crt0_gcc is
+BOOT/crt0_gcc 27/28 functions match (_start differs in JP: 45 words)
 BOOT/font 70/72 functions match
-BOOT/gzip 1/7 functions match
-BOOT/gzip_gcc AttributeError: 'NoneType' object has no attribute 'groups'
-BOOT/libc_stdlib 1/8 functions match
-BOOT/libc_stdlib_gcc AttributeError: 'NoneType' object has no attribute 'groups'
-BOOT/libgu 0/41 functions match
-BOOT/libgu_ctx 3/25 functions match
-BOOT/libgu_ctx_gcc AttributeError: 'NoneType' object has no attribute 'groups'
-BOOT/libgu_gcc AttributeError: 'NoneType' object has no attribute 'groups'
-BOOT/libgu_state 0/56 functions match
-BOOT/libgu_state_gcc AttributeError: 'NoneType' object has no attribute 'groups'
+BOOT/libgu only @gcc ranges (libgu_gcc); asm while libgu_gcc is
+BOOT/libgu_ctx 3/5 functions match (sceGupDepthRange, sceGupDepthOffset)
+BOOT/libgu_ctx_gcc 18/22 functions match (gu_ctx_light, sceGuDebugPrint, sceGuDebugFlush, _sceGuDebugFontInit)
+BOOT/libgu_gcc 34/41 functions match (sceGuInit, sceGuStart, gu_set_display_mode, gu_DrawBuffer, sceGuSpecular, sceGuTexScale, gu_draw_buffer_cur)
+BOOT/libgu_state only @gcc ranges (libgu_state_gcc); asm while libgu_state_gcc is
+BOOT/libgu_state_gcc 49/56 functions match (sceGuCopyImage, sceGuLightAtt, sceGuLightSpot, sceGuTexOffset, sceGuTexSlope, sceGuFog, sceGuMorphWeight)
 BOOT/menu_widget 16/17 functions match
 BOOT/net_ctl 19/23 functions match
 BOOT/net_main 46/48 functions match
-BOOT/nl_bsearch AttributeError: 'NoneType' object has no attribute 'groups'
-BOOT/nl_callocr AttributeError: 'NoneType' object has no attribute 'groups'
-BOOT/nl_dtoa AttributeError: 'NoneType' object has no attribute 'groups'
-BOOT/nl_errno AttributeError: 'NoneType' object has no attribute 'groups'
-BOOT/nl_exit AttributeError: 'NoneType' object has no attribute 'groups'
 BOOT/snd_play 17/18 functions match
 BOOT/sndapi 58/59 functions match
-BOOT/vfpu_mem 1/9 functions match
-BOOT/vfpu_mem_gcc AttributeError: 'NoneType' object has no attribute 'groups'
+BOOT/vfpu_mem vfpu_memmove (its only mwcc function) does not exist in JP: needs an #ifndef REGION_JP and an empty JP range
+BOOT/vfpu_mem_gcc 9/9 functions match; asm only because its parent vfpu_mem is
 libcharalist/cl_list 9/10 functions match
 libduel_draw/dd_action_menu 31/32 functions match
 libduel_draw/dd_card_declare 7/9 functions match
