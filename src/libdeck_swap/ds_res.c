@@ -1,6 +1,6 @@
 // @range 0x08804000-0x08804608
 // @rodata 0x08819C00-0x08819C08
-// @data 0x08819CFC-0x0881A000
+// @data 0x08819D00-0x0881A000
 /* Resources: the deck/all_%c.ehp and deck/deckswap.ehp packs (read asynchronously, language letter
    in the names) and the resources looked up in them by id through tables sorted at startup; the
    load steps and the setup of the screen once the packs are in (same source as libselect_card

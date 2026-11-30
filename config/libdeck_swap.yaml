@@ -65,7 +65,7 @@ segments:
       - [0x15D00, .data, ds_filter__rodata]
       - [0x15D1C, .data, ds_fmenu__rodata]
       - [0x15D3C, .data, ds_parts__rodata]
-      - [0x15D5C, .data, ds_res]
+      - [0x15D60, .data, ds_res]
       - [0x16060, .data, ds_lists]
       - [0x16074, .data, ds_mode]
       - [0x161D0, .data, ds_bg]
