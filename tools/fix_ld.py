@@ -57,10 +57,19 @@ if per_func:
         mm = pat.search(text)
         if not mm: raise SystemExit(f"fix_ld: {nm}.c.o(.text) not found for subsegment {k}")
         repl = "\n".join(f"{mm.group(1)}{mm.group(2)}(.text.{f});" for f in names)
+        # a subsegment that starts on a 16-byte boundary: the original object there (an SDK library, e.g.
+        # sceDeflateDecompress) was 16-aligned; JP pads 8 zero bytes before it where US needs none. No-op when the
+        # layout before it is already right.
+        if names and lo % 16 == 0 and k:
+            repl = f"{mm.group(1)}. = ALIGN(16);\n" + repl
         text = text[:mm.start()] + repl + text[mm.end():]
     print(f"fix_ld: expanded per-function sections for {sorted(per_func)}")
 # every other C object: take all its renamed function sections at once
 text = re.sub(r"(\S+\.c\.o)\(\.text\);", r"\1(.text .text.*);", text)
+# same 16-byte rule as above for an object linked whole (gzip.c after gzip_gcc.c: sceDeflateDecompress)
+for k, (off, typ, nm) in enumerate(subs):
+    if typ == "c" and k and nm not in per_func and (seg_vram + off - seg_off) % 16 == 0:
+        text = re.sub(rf"^(\s*)(\S*/{re.escape(nm)}\.c\.o\(\.text \.text\.\*\);)", r"\1. = ALIGN(16);\n\1\2", text, count=1, flags=re.M)
 def block(name):
     s = text.index(f"{name}_START = .;"); e = text.index(f"{name}_END = .;")
     return s, e

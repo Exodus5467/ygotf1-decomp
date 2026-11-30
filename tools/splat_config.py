@@ -56,6 +56,8 @@ for cf in sorted(glob.glob(f"src/{m}/*.c")):
         asm.sort()
         cur = a
         for x, y, *own in asm:
+            if x == y and not own:  # an @asm hole that is empty in this region (US-only padding): no piece
+                continue
             if x > cur or (cur == a and not own):  # no empty piece before a @gcc hole (fix_ld would hand it the hole's functions)
                 ranges.append((cur, x, cname))
             ranges.append((x, y, own[0] if own else f"{cname}_asm_{x:08X}")); cur = y

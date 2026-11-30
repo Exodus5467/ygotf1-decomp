@@ -1,6 +1,6 @@
 # JP build: editing the shared C so it reproduces the JP bytes
 
-Date: 2026-11-30. State: `make REGION=jp check-all` and `make check-all` -> 23/23 MATCH; **591 of 783** src files are C in the JP build (was 552).
+Date: 2026-11-30. State: `make REGION=jp check-all` and `make check-all` -> 23/23 MATCH; **610 of 783** src files are C in the JP build (591 before the tool fixes below; 552 before the C edits).
 
 ## Mechanism (observed)
 
@@ -33,3 +33,28 @@ Date: 2026-11-30. State: `make REGION=jp check-all` and `make check-all` -> 23/2
   the `*_draw_word_bar` progress bar (`progress * 0xA2 / 1000`, min 4), ds/dt/sc `*_draw_info/row/help` geometry.
 - Files whose `.data` differs (`dk_draw` `dk_title_x` table is absent in JP, `dd_chr_models*`, `shop_main`) need data variants, not only code.
 - Reproduce (WSL, tree on ext4, CRLF -> LF done by the sync): `bash build/_loop2.sh [--max-iter N] [module...]` (see `build/_*.sh` in the main checkout).
+
+## Tool fixes (2026-11-30): 591 -> 610, no C change
+
+- **Start of a changed function** (`tools/region_map.py`, `func_start`): the JP start of a non-identical function was its first equal
+  word minus that word's US offset, wrong by the words JP inserted/removed before it (prologue, argument moves). Now: the end of
+  the previous function when that one is identical (US functions are contiguous by construction); else the word after the nearest
+  `jr ra` + delay slot (within 8 words, only when the US function also follows one). 35 starts moved, among them
+  `pda_draw_options`, `fclk_list_setup`, `shop_draw_list`, `sc_layout_scroll`, `ds_layout_scroll`: the `jal` targets that put
+  f_cal, f_clock, shop_clerk, sc_lists, sc_move, ds_lists/mode/move/state/res in `auto_asm.txt` (+10). The BOOT import names of
+  the gmodules follow (`gu_draw_buffer_cur`).
+  Real call changes, in `jp_todo.txt`: f_choice/f_dlg/f_hud call `YgSys_GetSaleZone` where US calls `YgSys_GetLang`; cl_draw
+  calls `YgFont_PrintLine64` where US calls `YgFont_PrintLineFit64`.
+- **GCC-track files** (`tools/check_file.py`): a `// @cc gcc` file has no `@range`; its functions are the `// @gcc lo-hi [name]`
+  ranges of the files that name it (the `AttributeError` in `jp_todo.txt`). A parent's `@gcc` ranges are now holes too (they
+  were counted against the mwcc object: `BOOT/crt0 0/28`). `check_file.py --selftest` checks the lookup.
+- **Padding is not code** (`region_map.py`): trailing zero words (alignment before a 64-aligned `exit`: 5 words in US, none in
+  JP) no longer make `__errno` "medium"; `region_gen.py` maps a hole that starts inside a function from that function, and
+  `splat_config.py` drops an `@asm` hole that is empty in JP. libc_stdlib + libc_stdlib_gcc + nl_bsearch/callocr/dtoa/errno/exit (+7).
+- **16-aligned subsegment** (`tools/fix_ld.py`): `. = ALIGN(16)` before a C subsegment whose start is 16-aligned (no-op when the
+  layout before it is right): JP pads 8 bytes before `sceDeflateDecompress`, US none. gzip + gzip_gcc (+2).
+- Still asm, with the real JP result in `jp_todo.txt`: crt0_gcc (`_start`), libgu_gcc / libgu_ctx_gcc / libgu_state_gcc
+  (7/4/7 functions differ), vfpu_mem (`vfpu_memmove` does not exist in JP; vfpu_mem_gcc 9/9 matches but follows its parent).
+- Reproduce: after a `region_map.py` change, regenerate `build/region/jp` (`region_map.py --us build/rin/us --jp build/rin/jp`)
+  before `region_loop.py`. A stale `tools/ext/psp_gcc_insand.so` (older than `tools/psp_gcc_insand.c`) makes cc1 hang on the
+  libgu files: rebuild it as `tools/setup_toolchain.sh` does.

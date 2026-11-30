@@ -361,13 +361,13 @@
     "0x881f9f0": 142734608,
     "0x881ffb0": 142736080
    },
-   "qualified": false,
-   "why": "companion gzip_gcc: build: JP pads 8 zero bytes after sceGzipGetComment (sceDeflateDecompress 16-aligned at 0x0881F510; US needs no pad): the gcc object ends 8 bytes early"
+   "qualified": true,
+   "why": ""
   },
   "gzip_gcc": {
    "map": {},
-   "qualified": false,
-   "why": "build: JP pads 8 zero bytes after sceGzipGetComment (sceDeflateDecompress 16-aligned at 0x0881F510; US needs no pad): the gcc object ends 8 bytes early"
+   "qualified": true,
+   "why": ""
   },
   "heap": {
    "map": {
@@ -531,17 +531,17 @@
     "0x880a87c": 142649040,
     "0x880aac4": 142649624,
     "0x880bf10": 142654820,
-    "0x880bf2c": 142654828,
+    "0x880bf2c": 142654848,
     "0x880bf40": 142654848,
     "0x880c040": 142655104
    },
-   "qualified": false,
-   "why": "__errno is medium"
+   "qualified": true,
+   "why": ""
   },
   "libc_stdlib_gcc": {
    "map": {},
-   "qualified": false,
-   "why": "parent libc_stdlib is asm"
+   "qualified": true,
+   "why": ""
   },
   "libc_strcasecmp": {
    "map": {},
@@ -934,21 +934,21 @@
   },
   "nl_bsearch": {
    "map": {},
-   "qualified": false,
-   "why": "parent libc_stdlib is asm"
+   "qualified": true,
+   "why": ""
   },
   "nl_callocr": {
    "map": {},
-   "qualified": false,
-   "why": "parent libc_stdlib is asm"
+   "qualified": true,
+   "why": ""
   },
   "nl_dtoa": {
    "map": {
     "0x8873af0": 143076960,
     "0x8873b70": 143077088
    },
-   "qualified": false,
-   "why": "parent libc_stdlib is asm"
+   "qualified": true,
+   "why": ""
   },
   "nl_ef_asin": {
    "map": {
@@ -984,13 +984,13 @@
   },
   "nl_errno": {
    "map": {},
-   "qualified": false,
-   "why": "parent libc_stdlib is asm"
+   "qualified": true,
+   "why": ""
   },
   "nl_exit": {
    "map": {},
-   "qualified": false,
-   "why": "parent libc_stdlib is asm"
+   "qualified": true,
+   "why": ""
   },
   "nl_fflush": {
    "map": {},

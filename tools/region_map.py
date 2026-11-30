@@ -98,13 +98,13 @@ JR_RA = 0x03E00008
 SNAP = 8  # words searched around the estimate for a function boundary
 
 
-def func_start(U, J, res, fl, q, est):
+def func_start(U, J, res, fl, q, est, padded=()):
     """JP start (word index) of a changed function fl[q]. `est` = first equal word minus its US offset: wrong by
     the words JP inserted/removed before that word (a changed prologue, an extra argument move). Prefer, in order:
-    the end of the previous function when it is identical (US functions are contiguous by construction); else the
+    the end of the previous function when it is identical, padding included (US functions are contiguous by construction); else the
     word after the nearest `jr ra` + delay slot within SNAP words of the estimate, when the US function also follows
     a `jr ra` + delay slot; else the estimate."""
-    if q and res[q - 1] and res[q - 1][0] is not None and res[q - 1][1] == "identical":
+    if q and res[q - 1] and res[q - 1][0] is not None and res[q - 1][1] == "identical" and q - 1 not in padded:
         e = res[q - 1][0] + len(fl[q - 1][2])
         if abs(e - est) <= SNAP:
             return e
@@ -141,6 +141,7 @@ def map_module(U, J, funcs):
     uniq = [(k, c[0]) for k, c in enumerate(cands) if len(c) == 1]
     anchors = lis_indices(uniq) if uniq else set()
     res = [None] * len(fl)  # (jp_word_pos, cls, ndiff)
+    padded = set()  # identical except for trailing padding: their US length does not give the JP end
     for k in anchors:
         res[k] = (cands[k][0], "identical", 0)
     # ambiguous: first candidate inside the gap between neighbouring anchors
@@ -197,9 +198,18 @@ def map_module(U, J, funcs):
                 res[q] = (None, "missing", len(w))
                 continue
             ui, jp = hit[0]
+            # trailing zero words are alignment padding before the next function (64-aligned `exit` after
+            # `__errno`: 5 words in US, none in JP): the code is identical when everything before them is, in one run
+            core = len(w)
+            while core > 1 and w[core - 1] == 0:
+                core -= 1
+            if nd and core < len(w) and all(base + t in eq and eq[base + t] == eq[base] + t for t in range(core)):
+                res[q] = (eq[base], "identical", 0)
+                padded.add(q)
+                continue
             r = nd / len(w)
             cls = "identical" if nd == 0 else "close" if nd <= 2 else "small" if r <= 0.10 else "medium" if r <= 0.5 else "large"
-            res[q] = (func_start(U, J, res, fl, q, jp - (ui - base)), cls, nd)
+            res[q] = (func_start(U, J, res, fl, q, jp - (ui - base), padded), cls, nd)
         k = k2
     out = []
     for q, (a, nm, w) in enumerate(fl):
@@ -220,6 +230,10 @@ def selftest_func_start():
     assert func_start(U, J, res, fl, 1, 4) == 3, "snap to the word after jr ra + delay slot"
     res = [(0, "small", 1), (3, "small", 1), None]
     assert func_start(U, J, res, fl, 2, 9) == 9, "estimate already after jr ra: kept"
+    # map_module: f1 ends in 2 words of padding in US, none in JP; f0 and f2 are unique anchors
+    A, B, C = [0x27BD0001, 0x1, JR_RA, 0x2], [0x27BD0002, 0x3, JR_RA, 0x4, 0, 0], [0x27BD0003, 0x5, JR_RA, 0x6]
+    rows = map_module(A + B + C, A + B[:4] + C, [(0, "f0"), (16, "f1"), (40, "f2")])
+    assert [(r[3], r[4]) for r in rows] == [(0, "identical"), (16, "identical"), (32, "identical")], rows
     print("selftest func_start: OK")
 
 

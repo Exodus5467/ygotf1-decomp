@@ -468,6 +468,8 @@ def gen_ranges(mod, rows, anchors, U, J, stubs=None, bad_names=(), extra=None, d
             k = re.search(r"@(\w+)", kind).group(1)
             if k in ("range", "asm", "gcc"):
                 ja, jb = start(a), end(b)
+                if ja is None and k in ("asm", "gcc"):  # a hole that starts inside a function (its padding)
+                    ja = end(a)
             else:
                 ja, jb = anchors.map(a), anchors.map(b)
                 # one end without an anchor: the other end +/- the size (the byte check below, and the build,
