@@ -4,6 +4,8 @@
  2. the C objects' .rodata is merged right after their .data (the original modules have no .rodata).
 usage: fix_ld.py config/MODULE.yaml build/MODULE.ld"""
 import os, re, sys
+_JP = os.environ.get("REGION", "us") == "jp"
+SYMDIR, ELFDIR = ("symbols/jp", "build/jp/elf") if _JP else ("symbols", "build/elf")
 yaml, ld = sys.argv[1], sys.argv[2]
 order = {}  # object basename -> offset
 for line in open(yaml):
@@ -27,7 +29,7 @@ for line in open(yaml):
     if m: subs.append((int(m.group(1), 16), m.group(2), m.group(3)))
 subs.sort()
 funcs = {}
-for line in open(f"symbols/{module}.txt"):
+for line in open(f"{SYMDIR}/{module}.txt"):
     m = re.match(r"(\w+)\s*=\s*0x([0-9A-Fa-f]+);\s*//\s*type:func", line)
     if m: funcs[int(m.group(2), 16)] = m.group(1)
 c_count = {}
@@ -109,15 +111,28 @@ new = text[:ds] + text[ds:de].splitlines()[0] + "\n" + "\n".join(merged) + "\n  
 # global name, so define it at the function's address; `type:data alias` names a second C view of a global
 # (another struct type for the same object) at the same address
 provides = []
-for line in open(f"symbols/{module}.txt"):
+for line in open(f"{SYMDIR}/{module}.txt"):
     m = re.match(r"(\w+)\s*=\s*(0x[0-9A-Fa-f]+);\s*//\s*type:(?:func static|data alias)", line)
     if m:
         provides.append(f"PROVIDE({m.group(1)} = {m.group(2)});")
+if _JP:
+    # JP: data that moved into a C object (or out of one) leaves asm references without a definition. PROVIDE only
+    # defines a name nothing else defines, so give every data symbol, and splat's auto names (D_<JP addr>), their address
+    have = {p.split("(")[1].split(" ")[0] for p in provides}
+    for line in open(f"{SYMDIR}/{module}.txt", encoding="utf8", errors="replace"):
+        m = re.match(r"(\w+)\s*=\s*(0x[0-9A-Fa-f]+);\s*//\s*type:data", line)
+        if m and m.group(1) not in have:
+            provides.append(f"PROVIDE({m.group(1)} = {m.group(2)});"); have.add(m.group(1))
+    import glob as _g
+    for sf in _g.glob(f"asm/jp/{module}/**/*.s", recursive=True):
+        for dn in re.findall(r"(?<![\w.])D_([0-9A-Fa-f]{8})(?!\w)", open(sf, encoding="utf8", errors="replace").read()):
+            if "D_" + dn not in have:
+                provides.append(f"PROVIDE(D_{dn} = 0x{dn});"); have.add("D_" + dn)
 # variables imported from BOOT (.sceVstub): the converted ELF keeps their references at 0
 if module != "BOOT":
     sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
     from link_map import var_import_names
-    provides += [f"PROVIDE({n} = 0);" for n in var_import_names("build/elf", "symbols", module)]
+    provides += [f"PROVIDE({n} = 0);" for n in var_import_names(ELFDIR, SYMDIR, module)]
 if provides:
     new = new.rstrip("\n") + "\n" + "\n".join(provides) + "\n"
 new = "\n".join(l for l in new.split("\n") if ".c.o(.bss)" not in l or _keep(l))

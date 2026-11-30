@@ -1,0 +1,64 @@
+options:
+  platform: psp
+  compiler: GCC
+  basename: libtutorial
+  base_path: ../..
+  target_path: build/jp/elf/libtutorial.elf
+  asm_path: asm/jp/libtutorial
+  asset_path: assets/jp/libtutorial
+  src_path: src/libtutorial
+  ld_script_path: build/jp/libtutorial.ld
+  symbol_addrs_path: build/jp/libtutorial.syms.txt
+  undefined_funcs_auto_path: build/jp/libtutorial.undefined_funcs_auto.txt
+  undefined_syms_auto_path: build/jp/libtutorial.undefined_syms_auto.txt
+  build_path: build/jp
+  find_file_boundaries: False
+  migrate_rodata_to_functions: False
+  section_order: [".text", ".sceStub.text", ".data", ".rodata", ".bss"]
+  ld_dependencies: False
+  ld_align_section_vram_end: False
+  ld_align_segment_start: 0
+segments:
+  - [0x0, bin, header]
+  - name: libtutorial
+    type: code
+    start: 0x60
+    vram: 0x8804000
+    bss_size: 0x7B10
+    subalign: null
+    subsegments:
+      - [0x60, c, tut_main]
+      - [0x714, c, tut_cmd]
+      - [0x1094, c, tut_res]
+      - [0x1740, asm, text_0]
+      - [0x2C04, c, tut_sprite]
+      - [0x3A54, c, tut_arrow]
+      - [0x3E68, asm, text_1]
+      - [0x6BD0, c, tut_face]
+      - [0x71E8, asm, sceStub_text]
+      - [0x9EF8, bin, lib_ent_top]
+      - [0x9EFC, bin, lib_ent]
+      - [0x9F1C, bin, lib_ent_btm]
+      - [0x9F20, bin, lib_stub_top]
+      - [0x9F24, bin, lib_stub]
+      - [0x9F64, bin, lib_stub_btm]
+      - [0x9F68, bin, rodata_sceModuleInfo]
+      - [0x9F9C, bin, rodata_sceResident]
+      - [0xA010, bin, rodata_sceNid]
+      - [0xB698, bin, rodata_sceVstub]
+      - [0xB6B8, data, data_0]
+      - [0xB6C0, .data, tut_main__rodata]
+      - [0xB700, .data, tut_cmd__rodata]
+      - [0xB780, data, data_1]
+      - [0xB870, .data, tut_arrow__rodata]
+      - [0xB8A4, data, data_2]
+      - [0xB974, .data, tut_res]
+      - [0xBA3C, data, data_3]
+      - [0xBAA8, .data, tut_sprite]
+      - [0xBAB8, .data, tut_arrow]
+      - [0xBAC8, data, data_4]
+      - [0xBAE0, .data, tut_face]
+      - [0xBFC8, data, data_5]
+      - { start: 0xBFE0, type: bss, vram: 0x880FF80, name: bss }
+  - [0xBFE0]
+

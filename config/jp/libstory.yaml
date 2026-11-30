@@ -1,0 +1,90 @@
+options:
+  platform: psp
+  compiler: GCC
+  basename: libstory
+  base_path: ../..
+  target_path: build/jp/elf/libstory.elf
+  asm_path: asm/jp/libstory
+  asset_path: assets/jp/libstory
+  src_path: src/libstory
+  ld_script_path: build/jp/libstory.ld
+  symbol_addrs_path: build/jp/libstory.syms.txt
+  undefined_funcs_auto_path: build/jp/libstory.undefined_funcs_auto.txt
+  undefined_syms_auto_path: build/jp/libstory.undefined_syms_auto.txt
+  build_path: build/jp
+  find_file_boundaries: False
+  migrate_rodata_to_functions: False
+  section_order: [".text", ".sceStub.text", ".data", ".rodata", ".bss"]
+  ld_dependencies: False
+  ld_align_section_vram_end: False
+  ld_align_segment_start: 0
+segments:
+  - [0x0, bin, header]
+  - name: libstory
+    type: code
+    start: 0x60
+    vram: 0x8804000
+    bss_size: 0x2AE110
+    subalign: null
+    subsegments:
+      - [0x60, c, s_main]
+      - [0x2D0, c, s_chr]
+      - [0x54C, asm, s_chr_asm_088044EC]
+      - [0x5D0, c, s_chr]
+      - [0x235C, c, s_player]
+      - [0x2A78, c, s_vm]
+      - [0x3654, c, s_vmcond]
+      - [0x4EC8, c, s_vmops]
+      - [0x7444, c, s_cal]
+      - [0x8788, c, s_res]
+      - [0x8A44, c, s_story]
+      - [0x9EB8, c, s_fldset]
+      - [0xAC98, c, s_mode]
+      - [0xBC44, c, s_modtab]
+      - [0xC580, asm, text_0]
+      - [0xCB0C, c, s_sv]
+      - [0xCD4C, c, s_idmap]
+      - [0xE750, c, s_msg]
+      - [0xF324, c, s_mail]
+      - [0xF8D4, c, s_evlist]
+      - [0xFCAC, c, s_talk]
+      - [0x116CC, c, s_pickup]
+      - [0x11B7C, asm, text_1]
+      - [0x12620, c, s_free]
+      - [0x128B8, c, s_ev]
+      - [0x1321C, c, s_morning]
+      - [0x13528, c, s_mod]
+      - [0x137EC, c, s_bu]
+      - [0x13958, c, s_snd]
+      - [0x13E8C, asm, sceStub_text]
+      - [0x1676C, bin, lib_ent_top]
+      - [0x16770, bin, lib_ent]
+      - [0x16790, bin, lib_ent_btm]
+      - [0x16794, bin, lib_stub_top]
+      - [0x16798, bin, lib_stub]
+      - [0x168A0, bin, lib_stub_btm]
+      - [0x168A4, bin, rodata_sceModuleInfo]
+      - [0x168D8, bin, rodata_sceResident]
+      - [0x169C0, bin, rodata_sceNid]
+      - [0x17E30, bin, rodata_sceVstub]
+      - [0x17E50, .data, s_vm__rodata]
+      - [0x17E78, .data, s_vm]
+      - [0x1810C, .data, s_vmcond]
+      - [0x181C0, .data, s_vmops]
+      - [0x1824C, .data, s_cal__rodata]
+      - [0x1837C, .data, s_story__rodata]
+      - [0x18564, .data, s_mode__rodata]
+      - [0x185F0, .data, s_modtab__rodata]
+      - [0x18630, .data, s_idmap]
+      - [0x1923C, .data, s_ev]
+      - [0x19274, .data, s_snd]
+      - [0x192C0, .data, s_cal]
+      - [0x1940C, .data, s_res]
+      - [0x19410, .data, s_fldset]
+      - [0x196E8, .data, s_modtab]
+      - [0x19890, data, data_0]
+      - [0x198B0, .data, s_msg]
+      - [0x19AC4, data, data_1]
+      - { start: 0x19AE0, type: bss, vram: 0x881DA80, name: bss }
+  - [0x19AE0]
+

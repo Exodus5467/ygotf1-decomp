@@ -1,0 +1,53 @@
+options:
+  platform: psp
+  compiler: GCC
+  basename: librecipe_viewer
+  base_path: ../..
+  target_path: build/jp/elf/librecipe_viewer.elf
+  asm_path: asm/jp/librecipe_viewer
+  asset_path: assets/jp/librecipe_viewer
+  src_path: src/librecipe_viewer
+  ld_script_path: build/jp/librecipe_viewer.ld
+  symbol_addrs_path: build/jp/librecipe_viewer.syms.txt
+  undefined_funcs_auto_path: build/jp/librecipe_viewer.undefined_funcs_auto.txt
+  undefined_syms_auto_path: build/jp/librecipe_viewer.undefined_syms_auto.txt
+  build_path: build/jp
+  find_file_boundaries: False
+  migrate_rodata_to_functions: False
+  section_order: [".text", ".sceStub.text", ".data", ".rodata", ".bss"]
+  ld_dependencies: False
+  ld_align_section_vram_end: False
+  ld_align_segment_start: 0
+segments:
+  - [0x0, bin, header]
+  - name: librecipe_viewer
+    type: code
+    start: 0x60
+    vram: 0x8804000
+    bss_size: 0x1AE0
+    subalign: null
+    subsegments:
+      - [0x60, c, rv_res]
+      - [0x7D8, c, rv_util]
+      - [0x978, c, rv_draw]
+      - [0x18D4, asm, text_0]
+      - [0x69FC, asm, sceStub_text]
+      - [0x9164, bin, lib_ent_top]
+      - [0x9168, bin, lib_ent]
+      - [0x9188, bin, lib_ent_btm]
+      - [0x918C, bin, lib_stub_top]
+      - [0x9190, bin, lib_stub]
+      - [0x91A8, bin, lib_stub_btm]
+      - [0x91AC, bin, rodata_sceModuleInfo]
+      - [0x91E0, bin, rodata_sceResident]
+      - [0x9220, bin, rodata_sceNid]
+      - [0xA5D4, bin, rodata_sceVstub]
+      - [0xA5F4, .data, rv_res__rodata]
+      - [0xA608, .data, rv_util__rodata]
+      - [0xA62C, data, data_0]
+      - [0xA684, .data, rv_res]
+      - [0xA9A8, .data, rv_draw]
+      - [0xA9AC, data, data_1]
+      - { start: 0xAA10, type: bss, vram: 0x880E9B0, name: bss }
+  - [0xAA10]
+

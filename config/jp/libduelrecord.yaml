@@ -1,0 +1,50 @@
+options:
+  platform: psp
+  compiler: GCC
+  basename: libduelrecord
+  base_path: ../..
+  target_path: build/jp/elf/libduelrecord.elf
+  asm_path: asm/jp/libduelrecord
+  asset_path: assets/jp/libduelrecord
+  src_path: src/libduelrecord
+  ld_script_path: build/jp/libduelrecord.ld
+  symbol_addrs_path: build/jp/libduelrecord.syms.txt
+  undefined_funcs_auto_path: build/jp/libduelrecord.undefined_funcs_auto.txt
+  undefined_syms_auto_path: build/jp/libduelrecord.undefined_syms_auto.txt
+  build_path: build/jp
+  find_file_boundaries: False
+  migrate_rodata_to_functions: False
+  section_order: [".text", ".sceStub.text", ".data", ".rodata", ".bss"]
+  ld_dependencies: False
+  ld_align_section_vram_end: False
+  ld_align_segment_start: 0
+segments:
+  - [0x0, bin, header]
+  - name: libduelrecord
+    type: code
+    start: 0x60
+    vram: 0x8804000
+    bss_size: 0x80
+    subalign: null
+    subsegments:
+      - [0x60, c, drec_main]
+      - [0x6F0, asm, text_0]
+      - [0x2078, c, drec_build]
+      - [0x2A00, asm, sceStub_text]
+      - [0x5168, bin, lib_ent_top]
+      - [0x516C, bin, lib_ent]
+      - [0x518C, bin, lib_ent_btm]
+      - [0x5190, bin, lib_stub_top]
+      - [0x5194, bin, lib_stub]
+      - [0x51AC, bin, lib_stub_btm]
+      - [0x51B0, bin, rodata_sceModuleInfo]
+      - [0x51E4, bin, rodata_sceResident]
+      - [0x5220, bin, rodata_sceNid]
+      - [0x65D4, bin, rodata_sceVstub]
+      - [0x65F4, data, data_0]
+      - [0x6600, .data, drec_main]
+      - [0x666C, data, data_1]
+      - [0x6674, .data, drec_build]
+      - { start: 0x6870, type: bss, vram: 0x880A810, name: bss }
+  - [0x6870]
+

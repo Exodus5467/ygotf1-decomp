@@ -1,0 +1,45 @@
+options:
+  platform: psp
+  compiler: GCC
+  basename: libselect_card
+  base_path: ../..
+  target_path: build/jp/elf/libselect_card.elf
+  asm_path: asm/jp/libselect_card
+  asset_path: assets/jp/libselect_card
+  src_path: src/libselect_card
+  ld_script_path: build/jp/libselect_card.ld
+  symbol_addrs_path: build/jp/libselect_card.syms.txt
+  undefined_funcs_auto_path: build/jp/libselect_card.undefined_funcs_auto.txt
+  undefined_syms_auto_path: build/jp/libselect_card.undefined_syms_auto.txt
+  build_path: build/jp
+  find_file_boundaries: False
+  migrate_rodata_to_functions: False
+  section_order: [".text", ".sceStub.text", ".data", ".rodata", ".bss"]
+  ld_dependencies: False
+  ld_align_section_vram_end: False
+  ld_align_segment_start: 0
+segments:
+  - [0x0, bin, header]
+  - name: libselect_card
+    type: code
+    start: 0x60
+    vram: 0x8804000
+    bss_size: 0xED0
+    subalign: null
+    subsegments:
+      - [0x60, asm, text]
+      - [0x12B80, asm, sceStub_text]
+      - [0x152E8, bin, lib_ent_top]
+      - [0x152EC, bin, lib_ent]
+      - [0x1530C, bin, lib_ent_btm]
+      - [0x15310, bin, lib_stub_top]
+      - [0x15314, bin, lib_stub]
+      - [0x1532C, bin, lib_stub_btm]
+      - [0x15330, bin, rodata_sceModuleInfo]
+      - [0x15364, bin, rodata_sceResident]
+      - [0x153A8, bin, rodata_sceNid]
+      - [0x1675C, bin, rodata_sceVstub]
+      - [0x1677C, data, data]
+      - { start: 0x17020, type: bss, vram: 0x881AFC0, name: bss }
+  - [0x17020]
+

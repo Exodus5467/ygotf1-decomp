@@ -1,0 +1,76 @@
+options:
+  platform: psp
+  compiler: GCC
+  basename: libshop
+  base_path: ../..
+  target_path: build/jp/elf/libshop.elf
+  asm_path: asm/jp/libshop
+  asset_path: assets/jp/libshop
+  src_path: src/libshop
+  ld_script_path: build/jp/libshop.ld
+  symbol_addrs_path: build/jp/libshop.syms.txt
+  undefined_funcs_auto_path: build/jp/libshop.undefined_funcs_auto.txt
+  undefined_syms_auto_path: build/jp/libshop.undefined_syms_auto.txt
+  build_path: build/jp
+  find_file_boundaries: False
+  migrate_rodata_to_functions: False
+  section_order: [".text", ".sceStub.text", ".data", ".rodata", ".bss"]
+  ld_dependencies: False
+  ld_align_section_vram_end: False
+  ld_align_segment_start: 0
+segments:
+  - [0x0, bin, header]
+  - name: libshop
+    type: code
+    start: 0x60
+    vram: 0x8804000
+    bss_size: 0x778830
+    subalign: null
+    subsegments:
+      - [0x60, asm, text_0]
+      - [0x1358, c, shop_gfx]
+      - [0x1B14, c, shop_state]
+      - [0x3D0C, asm, text_1]
+      - [0x5CAC, c, shop_points]
+      - [0x68E0, c, shop_packs]
+      - [0x81B8, c, shop_shelf]
+      - [0x9218, asm, text_2]
+      - [0xD670, c, shop_open]
+      - [0xEB18, c, shop_anim]
+      - [0xF6C0, c, shop_detail]
+      - [0xFEAC, asm, text_3]
+      - [0x10AA0, c, shop_dialog]
+      - [0x10E10, c, shop_glow]
+      - [0x13C8C, c, shop_lsort]
+      - [0x1440C, asm, sceStub_text]
+      - [0x16B74, bin, lib_ent_top]
+      - [0x16B78, bin, lib_ent]
+      - [0x16B98, bin, lib_ent_btm]
+      - [0x16B9C, bin, lib_stub_top]
+      - [0x16BA0, bin, lib_stub]
+      - [0x16BB8, bin, lib_stub_btm]
+      - [0x16BBC, bin, rodata_sceModuleInfo]
+      - [0x16BF0, bin, rodata_sceResident]
+      - [0x16C34, bin, rodata_sceNid]
+      - [0x17FE8, bin, rodata_sceVstub]
+      - [0x18058, data, data_0]
+      - [0x18068, .data, shop_state__rodata]
+      - [0x180C0, data, data_1]
+      - [0x180F8, .data, shop_points__rodata]
+      - [0x18170, data, data_2]
+      - [0x18204, .data, shop_open__rodata]
+      - [0x1821C, .data, shop_glow__rodata]
+      - [0x18238, data, data_3]
+      - [0x18810, .data, shop_gfx]
+      - [0x18880, .data, shop_state]
+      - [0x188F0, .data, shop_points]
+      - [0x188F4, data, data_4]
+      - [0x1C310, .data, shop_open]
+      - [0x1C380, .data, shop_anim]
+      - [0x1C3F0, .data, shop_detail]
+      - [0x1C404, data, data_5]
+      - [0x1C464, .data, shop_lsort]
+      - [0x1C474, data, data_6]
+      - { start: 0x1C490, type: bss, vram: 0x8820430, name: bss }
+  - [0x1C490]
+

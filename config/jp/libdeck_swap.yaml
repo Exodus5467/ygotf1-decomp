@@ -1,0 +1,49 @@
+options:
+  platform: psp
+  compiler: GCC
+  basename: libdeck_swap
+  base_path: ../..
+  target_path: build/jp/elf/libdeck_swap.elf
+  asm_path: asm/jp/libdeck_swap
+  asset_path: assets/jp/libdeck_swap
+  src_path: src/libdeck_swap
+  ld_script_path: build/jp/libdeck_swap.ld
+  symbol_addrs_path: build/jp/libdeck_swap.syms.txt
+  undefined_funcs_auto_path: build/jp/libdeck_swap.undefined_funcs_auto.txt
+  undefined_syms_auto_path: build/jp/libdeck_swap.undefined_syms_auto.txt
+  build_path: build/jp
+  find_file_boundaries: False
+  migrate_rodata_to_functions: False
+  section_order: [".text", ".sceStub.text", ".data", ".rodata", ".bss"]
+  ld_dependencies: False
+  ld_align_section_vram_end: False
+  ld_align_segment_start: 0
+segments:
+  - [0x0, bin, header]
+  - name: libdeck_swap
+    type: code
+    start: 0x60
+    vram: 0x8804000
+    bss_size: 0xE80
+    subalign: null
+    subsegments:
+      - [0x60, asm, text_0]
+      - [0x111CC, c, ds_osk]
+      - [0x11694, asm, text_1]
+      - [0x11D88, asm, sceStub_text]
+      - [0x14620, bin, lib_ent_top]
+      - [0x14624, bin, lib_ent]
+      - [0x14644, bin, lib_ent_btm]
+      - [0x14648, bin, lib_stub_top]
+      - [0x1464C, bin, lib_stub]
+      - [0x14678, bin, lib_stub_btm]
+      - [0x1467C, bin, rodata_sceModuleInfo]
+      - [0x146B0, bin, rodata_sceResident]
+      - [0x146FC, bin, rodata_sceNid]
+      - [0x15B48, bin, rodata_sceVstub]
+      - [0x15B68, data, data_0]
+      - [0x16348, .data, ds_osk]
+      - [0x16354, data, data_1]
+      - { start: 0x16370, type: bss, vram: 0x881A310, name: bss }
+  - [0x16370]
+

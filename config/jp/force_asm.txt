@@ -1,0 +1,1 @@
+# module/file  reason  -- files kept as asm in the JP build although the automatic checks accept them

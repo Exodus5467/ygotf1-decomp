@@ -1,0 +1,61 @@
+options:
+  platform: psp
+  compiler: GCC
+  basename: liblimitlist
+  base_path: ../..
+  target_path: build/jp/elf/liblimitlist.elf
+  asm_path: asm/jp/liblimitlist
+  asset_path: assets/jp/liblimitlist
+  src_path: src/liblimitlist
+  ld_script_path: build/jp/liblimitlist.ld
+  symbol_addrs_path: build/jp/liblimitlist.syms.txt
+  undefined_funcs_auto_path: build/jp/liblimitlist.undefined_funcs_auto.txt
+  undefined_syms_auto_path: build/jp/liblimitlist.undefined_syms_auto.txt
+  build_path: build/jp
+  find_file_boundaries: False
+  migrate_rodata_to_functions: False
+  section_order: [".text", ".sceStub.text", ".data", ".rodata", ".bss"]
+  ld_dependencies: False
+  ld_align_section_vram_end: False
+  ld_align_segment_start: 0
+segments:
+  - [0x0, bin, header]
+  - name: liblimitlist
+    type: code
+    start: 0x60
+    vram: 0x8804000
+    bss_size: 0x600
+    subalign: null
+    subsegments:
+      - [0x60, c, ll_util]
+      - [0x188, c, ll_draw]
+      - [0x19A8, c, ll_scroll]
+      - [0x1A60, c, ll_res]
+      - [0x2124, c, ll_main]
+      - [0x24F0, c, ll_screen]
+      - [0x346C, c, ll_list]
+      - [0x4994, asm, text_0]
+      - [0x5598, asm, sceStub_text]
+      - [0x7D00, bin, lib_ent_top]
+      - [0x7D04, bin, lib_ent]
+      - [0x7D24, bin, lib_ent_btm]
+      - [0x7D28, bin, lib_stub_top]
+      - [0x7D2C, bin, lib_stub]
+      - [0x7D44, bin, lib_stub_btm]
+      - [0x7D48, bin, rodata_sceModuleInfo]
+      - [0x7D7C, bin, rodata_sceResident]
+      - [0x7DB8, bin, rodata_sceNid]
+      - [0x916C, bin, rodata_sceVstub]
+      - [0x918C, .data, ll_util__rodata]
+      - [0x91B4, .data, ll_res__rodata]
+      - [0x91BC, .data, ll_main__rodata]
+      - [0x91DC, .data, ll_util]
+      - [0x9350, .data, ll_draw]
+      - [0x93D4, .data, ll_res]
+      - [0x9708, .data, ll_main]
+      - [0x970C, .data, ll_screen]
+      - [0x9754, .data, ll_list]
+      - [0x975C, data, data_0]
+      - { start: 0x9770, type: bss, vram: 0x880D710, name: bss }
+  - [0x9770]
+

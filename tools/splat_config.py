@@ -3,11 +3,30 @@
 usage: splat_config.py MODULE > config/MODULE.yaml
 Target is the relocated static ELF (vram 0x08804000), so splat needs no PRX relocation handling;
 rebuilt sections are compared byte-for-byte against the same ELF (tools/compare_sections.py)."""
+import glob
+import re
 import struct
 import sys
 
 m = sys.argv[1]
-d = open(f"build/elf/{m}.elf", "rb").read()
+# REGION=jp: JP ELF, JP-private paths, and the src markers moved to JP addresses (tools/region_gen.py ->
+# config/jp/ranges.json). A src file that does not qualify contributes no markers, so its range stays asm.
+import json, os
+REGION = os.environ.get("REGION", "us")
+JP = REGION == "jp"
+ELF = f"build/jp/elf/{m}.elf" if JP else f"build/elf/{m}.elf"
+RG = json.load(open("config/jp/ranges.json")).get(m, {}) if JP else {}
+_MARK = re.compile(r"(//\s*@(?:range|asm|gcc|data|rodata|bss)\s+)0x([0-9A-Fa-f]+)-0x([0-9A-Fa-f]+)") if JP else None
+
+
+def to_region(cname, src):
+    ent = RG.get(cname)
+    if not ent or not ent["qualified"]:
+        return ""
+    return _MARK.sub(lambda x: f"{x.group(1)}0x{ent['map'][format(int(x.group(2), 16), '#x')]:08X}-0x{ent['map'][format(int(x.group(3), 16), '#x')]:08X}", src)
+
+
+d = open(ELF, "rb").read()
 shoff = struct.unpack_from("<I", d, 0x20)[0]
 shnum, shstr = struct.unpack_from("<H", d, 0x30)[0], struct.unpack_from("<H", d, 0x32)[0]
 secs = [struct.unpack_from("<IIIIIIIIII", d, shoff + i * 40) for i in range(shnum)]
@@ -19,10 +38,11 @@ text_off, text_vram = alloc[0][1][4], alloc[0][1][3]
 kind = {".text": "asm", ".sceStub.text": "asm", ".data": "data", ".bss": "bss"}
 # C files declare the vram range they cover with a header line `// @range 0xSTART-0xEND`; the .text
 # segment is split around those ranges so the mwcc object lands exactly where the original code was.
-import glob, os, re
 ranges, dranges, branges = [], [], []
 for cf in sorted(glob.glob(f"src/{m}/*.c")):
-    src = open(cf).read()
+    src = open(cf, encoding="utf8", errors="replace").read()
+    if JP:
+        src = to_region(os.path.basename(cf)[:-2], src)
     mm = re.search(r"//\s*@range\s+0x([0-9A-Fa-f]+)-0x([0-9A-Fa-f]+)", src)
     if mm:
         a, b, cname = int(mm.group(1), 16), int(mm.group(2), 16), os.path.basename(cf)[:-2]
@@ -100,19 +120,21 @@ for n, s in alloc:
     subs.append(f"      - [0x{off:X}, {t}, {n.strip('.').replace('.', '_')}]")
 end = max(s[4] + (s[5] if s[1] != 8 else 0) for _, s in alloc)
 bss_size = sum(s[5] for _, s in alloc if s[1] == 8)
+B = "build/jp" if JP else "build"
+BP = "\n  build_path: build/jp" if JP else ""
 print(f"""options:
   platform: psp
   compiler: GCC
   basename: {m}
-  base_path: ..
-  target_path: build/elf/{m}.elf
-  asm_path: asm/{m}
-  asset_path: assets/{m}
+  base_path: {"../.." if JP else ".."}
+  target_path: {ELF}
+  asm_path: asm/{'jp/' if JP else ''}{m}
+  asset_path: assets/{'jp/' if JP else ''}{m}
   src_path: src/{m}
-  ld_script_path: build/{m}.ld
-  symbol_addrs_path: build/{m}.syms.txt
-  undefined_funcs_auto_path: build/{m}.undefined_funcs_auto.txt
-  undefined_syms_auto_path: build/{m}.undefined_syms_auto.txt
+  ld_script_path: {B}/{m}.ld
+  symbol_addrs_path: {B}/{m}.syms.txt
+  undefined_funcs_auto_path: {B}/{m}.undefined_funcs_auto.txt
+  undefined_syms_auto_path: {B}/{m}.undefined_syms_auto.txt{BP}
   find_file_boundaries: False
   migrate_rodata_to_functions: False
   section_order: [".text", ".sceStub.text", ".data", ".rodata", ".bss"]

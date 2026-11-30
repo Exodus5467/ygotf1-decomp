@@ -1,0 +1,54 @@
+options:
+  platform: psp
+  compiler: GCC
+  basename: libconv_machine
+  base_path: ../..
+  target_path: build/jp/elf/libconv_machine.elf
+  asm_path: asm/jp/libconv_machine
+  asset_path: assets/jp/libconv_machine
+  src_path: src/libconv_machine
+  ld_script_path: build/jp/libconv_machine.ld
+  symbol_addrs_path: build/jp/libconv_machine.syms.txt
+  undefined_funcs_auto_path: build/jp/libconv_machine.undefined_funcs_auto.txt
+  undefined_syms_auto_path: build/jp/libconv_machine.undefined_syms_auto.txt
+  build_path: build/jp
+  find_file_boundaries: False
+  migrate_rodata_to_functions: False
+  section_order: [".text", ".sceStub.text", ".data", ".rodata", ".bss"]
+  ld_dependencies: False
+  ld_align_section_vram_end: False
+  ld_align_segment_start: 0
+segments:
+  - [0x0, bin, header]
+  - name: libconv_machine
+    type: code
+    start: 0x60
+    vram: 0x8804000
+    bss_size: 0x66ADD0
+    subalign: null
+    subsegments:
+      - [0x60, c, cm_main]
+      - [0xBB0, c, cm_draw]
+      - [0x2058, c, cm_gfx]
+      - [0x2DAC, c, cm_states]
+      - [0x4A98, asm, sceStub_text]
+      - [0x7220, bin, lib_ent_top]
+      - [0x7224, bin, lib_ent]
+      - [0x7244, bin, lib_ent_btm]
+      - [0x7248, bin, lib_stub_top]
+      - [0x724C, bin, lib_stub]
+      - [0x7278, bin, lib_stub_btm]
+      - [0x727C, bin, rodata_sceModuleInfo]
+      - [0x72B0, bin, rodata_sceResident]
+      - [0x72FC, bin, rodata_sceNid]
+      - [0x86C0, bin, rodata_sceVstub]
+      - [0x8710, .data, cm_main__rodata]
+      - [0x8740, .data, cm_states__rodata]
+      - [0x87A4, .data, cm_main]
+      - [0x8CDC, .data, cm_draw]
+      - [0x8D3C, .data, cm_gfx]
+      - [0x8E40, .data, cm_states]
+      - [0x9434, data, data_0]
+      - { start: 0x9450, type: bss, vram: 0x880D3F0, name: bss }
+  - [0x9450]
+

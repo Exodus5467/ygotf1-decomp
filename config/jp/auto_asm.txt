@@ -1,0 +1,10 @@
+# module/file  reason  -- written by tools/region_loop.py: the JP build of this file as C differs
+BOOT/gzip_gcc  JP pads 8 zero bytes after gzip_get_comment (deflate_decompress 16-aligned at 0x0881F510; US needs no pad): the gcc object ends 8 bytes early
+libdeck_tutorial/dt_input  DtState (dts) layout differs in JP: a field at US dts+0x100 is at JP dts+0xF0 (0x10 removed before +0x100); needs a JP struct
+libselect_card/sc_match  ScState (sc) is 0x80 bytes shorter in JP: US sc+0x384 is JP sc+0x304 (lw 0xb364 vs 0xb3e4); needs a JP struct
+libdeck_swap/ds_anim  DsState (ds) is 0x80 bytes shorter in JP: US ds+0x2E4 is JP ds+0x264 (0xa7f4 vs 0xa874); needs a JP struct
+libdeck_swap/ds_input  DsState (ds) is 0x80 bytes shorter in JP: US ds+0x2E4 is JP ds+0x264 (0xa7f4 vs 0xa874); needs a JP struct
+libdeck_swap/ds_sort  DsState (ds) is 0x80 bytes shorter in JP: US ds+0x2E4 is JP ds+0x264 (0xa7f4 vs 0xa874); needs a JP struct
+libdeck_tutorial/dt_eres  DtState (dts) is 0x90 bytes shorter in JP: dts.cip at US dts+0x3BC is JP dts+0x32C (dt_files_poll lw 0x3b7c vs 0x3c0c); needs a JP struct
+libdeck_swap/ds_res  DsState (ds) is 0x80 bytes shorter in JP: US ds+0x2E4 is JP ds+0x264 (0xa7f4 vs 0xa874); needs a JP struct
+libdeck_tutorial/dt_res  DtState (dts) is 0x90 bytes shorter in JP: dts.cip at US dts+0x3BC is JP dts+0x32C (lw 0x3b7c vs 0x3c0c); needs a JP struct

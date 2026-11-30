@@ -1,24 +1,48 @@
 # usage: make MODULE=libhtml_view   (default)   | make MODULE=... check
 MODULE ?= libhtml_view
+# REGION=jp builds the Japanese release (ULJM05151): same targets, JP ELFs/symbols/configs, objects under build/jp
+# (docs: exdocs/jp-port-feasibility.md; inputs from tools/region_map.py + tools/region_gen.py)
+REGION  ?= us
+export REGION
+ifeq ($(REGION),jp)
+B       := build/jp
+ELFDIR  := build/jp/elf
+SYMDIR  := symbols/jp
+CFGDIR  := config/jp
+ASMDIR  := asm/jp
+ASSETDIR:= assets/jp
+else
+B       := build
+ELFDIR  := build/elf
+SYMDIR  := symbols
+CFGDIR  := config
+ASMDIR  := asm
+ASSETDIR:= assets
+endif
 PSPDEV ?= $(HOME)/opt/pspdev
 AS      := $(PSPDEV)/bin/psp-as
 LD      := $(PSPDEV)/bin/psp-ld
 OBJCOPY := $(PSPDEV)/bin/psp-objcopy
 MWCC    := tools/mwcc.sh
 MWCC_FLAGS ?= -O4,p -sdatathreshold 0 -i include
-ASFLAGS := -march=allegrex -mabi=eabi -EL -I include -I asm/$(MODULE)
+ASFLAGS := -march=allegrex -mabi=eabi -EL -I include -I $(ASMDIR)/$(MODULE)
 SPLAT   := .venv/bin/splat
 
-TARGET   := build/elf/$(MODULE).elf
-LD_SCRIPT:= build/$(MODULE).ld
-OUT      := build/$(MODULE).rebuilt.elf
+TARGET   := $(ELFDIR)/$(MODULE).elf
+LD_SCRIPT:= $(B)/$(MODULE).ld
+OUT      := $(B)/$(MODULE).rebuilt.elf
 
-ASM_SRCS := $(shell find asm/$(MODULE) -name '*.s' 2>/dev/null)
+ASM_SRCS := $(shell find $(ASMDIR)/$(MODULE) -name '*.s' 2>/dev/null)
+ifeq ($(REGION),jp)
+# only the files whose functions and data are unchanged in JP (config/jp/ranges.json); the rest is asm
+C_SRCS   := $(shell python3 tools/region_srcs.py $(MODULE))
+else
 C_SRCS   := $(shell find src/$(MODULE) -name '*.c' 2>/dev/null)
-BIN_SRCS := $(shell find assets/$(MODULE) -maxdepth 1 -name '*.bin' 2>/dev/null)
-ASM_OBJS := $(ASM_SRCS:%.s=build/%.s.o)
-C_OBJS   := $(C_SRCS:%.c=build/%.c.o)
-BIN_OBJS := $(BIN_SRCS:%.bin=build/%.bin.o)
+endif
+BIN_SRCS := $(shell find $(ASSETDIR)/$(MODULE) -maxdepth 1 -name '*.bin' 2>/dev/null)
+ASM_OBJS := $(ASM_SRCS:%.s=$(B)/%.s.o)
+C_OBJS   := $(C_SRCS:%.c=$(B)/%.c.o)
+BIN_OBJS := $(BIN_SRCS:%.bin=$(B)/%.bin.o)
 
 # split first in a sub-make: the object lists above are computed when the Makefile is parsed,
 # so the asm files must already exist when the link rule is evaluated.
@@ -29,21 +53,21 @@ all:
 check: all
 	python3 tools/compare_sections.py $(TARGET) $(OUT)
 
-$(LD_SCRIPT): config/$(MODULE).yaml tools/fix_ld.py
-	python3 tools/splat_symbols.py $(MODULE) > build/$(MODULE).syms.txt
-	rm -rf asm/$(MODULE)
+$(LD_SCRIPT): $(CFGDIR)/$(MODULE).yaml tools/fix_ld.py
+	python3 tools/splat_symbols.py $(MODULE) > $(B)/$(MODULE).syms.txt
+	rm -rf $(ASMDIR)/$(MODULE)
 	$(SPLAT) split $<
 	@# ponytail: spimdisasm emits N64-style `.set gp=64`; psp-as (32-bit) rejects it
-	find asm/$(MODULE) -name '*.s' -exec sed -i '/^\.set gp=64/d' {} +
-	python3 tools/fix_asm.py $(AS) $(ASFLAGS) -- $$(find asm/$(MODULE) -name '*.s')
-	python3 tools/fix_ld.py config/$(MODULE).yaml $(LD_SCRIPT)
+	find $(ASMDIR)/$(MODULE) -name '*.s' -exec sed -i '/^\.set gp=64/d' {} +
+	python3 tools/fix_asm.py $(AS) $(ASFLAGS) -- $$(find $(ASMDIR)/$(MODULE) -name '*.s')
+	python3 tools/fix_ld.py $(CFGDIR)/$(MODULE).yaml $(LD_SCRIPT)
 
-build/%.s.o: %.s
+$(B)/%.s.o: %.s
 	@mkdir -p $(dir $@)
 	$(AS) $(ASFLAGS) -o $@ $<
 	@python3 tools/min_align.py $@
 
-build/%.c.o: %.c
+$(B)/%.c.o: %.c
 	@mkdir -p $(dir $@)
 	$(MWCC) $(MWCC_FLAGS) -c $< -o $@
 	@python3 tools/rename_sections.py $@
@@ -51,34 +75,34 @@ build/%.c.o: %.c
 
 # GCC-track objects (// @cc gcc) also depend on the GCC wrapper/peephole, and a <lib>_gcc.c on the <lib>.c it includes
 GCC_SRCS := $(shell grep -l '@cc gcc' $(C_SRCS) /dev/null 2>/dev/null)
-$(GCC_SRCS:%.c=build/%.c.o): tools/psp_gcc.sh tools/psp_gcc_peep.py $(wildcard tools/ext/psp_gcc_insand.so)
-$(foreach s,$(filter %_gcc.c,$(GCC_SRCS)),$(if $(wildcard $(s:_gcc.c=.c)),$(eval build/$(s).o: $(s:_gcc.c=.c))))
+$(GCC_SRCS:%.c=$(B)/%.c.o): tools/psp_gcc.sh tools/psp_gcc_peep.py $(wildcard tools/ext/psp_gcc_insand.so)
+$(foreach s,$(filter %_gcc.c,$(GCC_SRCS)),$(if $(wildcard $(s:_gcc.c=.c)),$(eval $(B)/$(s).o: $(s:_gcc.c=.c))))
 
-build/%.bin.o: %.bin
+$(B)/%.bin.o: %.bin
 	@mkdir -p $(dir $@)
 	$(LD) -r -b binary -o $@ $<
 	@python3 tools/min_align.py $@
 
 $(OUT): $(LD_SCRIPT) $(ASM_OBJS) $(C_OBJS) $(BIN_OBJS)
-	$(LD) -EL -T $(LD_SCRIPT) -Map build/$(MODULE).map -o $@ $(ASM_OBJS) $(C_OBJS) $(BIN_OBJS)
+	$(LD) -EL -T $(LD_SCRIPT) -Map $(B)/$(MODULE).map -o $@ $(ASM_OBJS) $(C_OBJS) $(BIN_OBJS)
 
 clean:
-	rm -rf build/asm/$(MODULE) build/src/$(MODULE) build/assets/$(MODULE) $(OUT) build/$(MODULE).map $(LD_SCRIPT) asm/$(MODULE) assets/$(MODULE)
+	rm -rf $(B)/asm/$(MODULE) $(B)/src/$(MODULE) $(B)/assets/$(MODULE) $(OUT) $(B)/$(MODULE).map $(LD_SCRIPT) $(ASMDIR)/$(MODULE) $(ASSETDIR)/$(MODULE)
 
 .PHONY: all check check-all clean verify host-check host-lto host-warn host-link host-run
 
 check-all:
-	@for m in $$(ls build/elf | sed 's/\.elf$$//'); do printf '%s: ' $$m; $(MAKE) --no-print-directory MODULE=$$m check 2>&1 | tail -1; done
+	@for m in $$(ls $(ELFDIR) | sed 's/\.elf$$//'); do printf '%s: ' $$m; $(MAKE) --no-print-directory MODULE=$$m check 2>&1 | tail -1; done
 
 # full gate before a commit: regenerate the splat config from the @range/@data headers, re-split,
 # check $(MODULE), refresh the generated imports of every symbols file, check all modules.
 verify:
-	python3 tools/splat_config.py $(MODULE) > config/$(MODULE).yaml
-	rm -rf build/asm/$(MODULE)
+	python3 tools/splat_config.py $(MODULE) > $(CFGDIR)/$(MODULE).yaml
+	rm -rf $(B)/asm/$(MODULE)
 	@$(MAKE) --no-print-directory check 2>&1 | tail -1 | grep -qx MATCH || { echo "$(MODULE) BAD"; exit 1; }
-	python3 tools/link_map.py build/elf symbols tools/psp_nids.txt >/dev/null
+	python3 tools/link_map.py $(ELFDIR) $(SYMDIR) tools/psp_nids.txt >/dev/null
 	python3 tools/asm_status.py
-	@n=$$($(MAKE) --no-print-directory check-all 2>&1 | grep -c ': MATCH$$'); t=$$(ls build/elf/*.elf | wc -l); \
+	@n=$$($(MAKE) --no-print-directory check-all 2>&1 | grep -c ': MATCH$$'); t=$$(ls $(ELFDIR)/*.elf | wc -l); \
 	  [ "$$n" = "$$t" ] || { echo "check-all $$n/$$t"; exit 1; }; echo "ALL MATCH"
 
 # port gate (phase 5): every src/*.c through the host gcc as the PSP sees it (32-bit, NON_MATCHING drafts);
