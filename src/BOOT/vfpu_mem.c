@@ -1,12 +1,16 @@
 // @range 0x0881EB0C-0x0881F6E4
 // @gcc 0x0881EB0C-0x0881EE24
-// @gcc 0x0881F2DC-0x0881F6E4
+// @gcc 0x0881F14C-0x0881F6E4
 /* VFPU block memory routines (copy/move/fill through quad stores to the uncached mirror, 64-byte
    cache lines created without a fetch) and the VFPU register context: the whole register file, the
    prefix/condition control registers and the random generator state saved, restored and reset.
    Hand-written code kept as whole `asm` functions. Outside the PSP build the copies are the libc
    ones, the register file is emulated by a C VfpuContext and the generator state is vfpu_rcx
    (src/BOOT/vfpu_color.c). */
+
+typedef struct {
+    unsigned int s[8];
+} VfpuRandState; /* the "o" operand of sceVfpuRandRestoreContext (SDK: SceVfpuRandContext) */
 
 typedef struct VfpuContext {
     unsigned int regs[128];            /* S000..S733, in sv.q order (C000, C010, ...) */
@@ -496,111 +500,27 @@ void *vfpu_memmove(void *dst, const void *src, unsigned int n)
 
 /* Resets the VFPU to the sceVfpuInitializeContext state; returns 0. */
 #ifdef __MWERKS__
-asm int sceVfpuInit(void)
+int sceVfpuInit(void);
+#endif
+
+int sceVfpuInitializeContext(VfpuContext *ctx);
+int sceVfpuRestoreContext(VfpuContext *ctx);
+
+/* defined ahead of the functions it calls: the GCC inlines them
+   all only in this order */
+#ifndef __MWERKS__
+int sceVfpuInit(void)
 {
-    addiu sp, sp, -576
-    lui v0, 0x7f80
-    ori a0, v0, 0x1
-    move t1, sp
-    move v0, sp
-    addiu v1, zero, 31
-L_0881F164:
-    addiu v1, v1, -1
-    sw a0, 0(v0)
-    sw a0, 4(v0)
-    sw a0, 8(v0)
-    sw a0, 12(v0)
-    bgez v1, L_0881F164
-    addiu v0, v0, 16
-    lui a1, 0x3f80
-    lui a2, 0x3f80
-    lui a3, 0x3f80
-    lui t8, 0x3f80
-    addiu t2, t1, 544
-    lui t3, 0x3f80
-    addiu t6, zero, 228
-    ori t7, a1, 0x1
-    ori t5, a2, 0x2
-    ori t4, a3, 0x4
-    ori a0, t8, 0x8
-    addiu t0, zero, 63
-    sw t7, 544(t1)
-    sw t6, 516(t1)
-    sw t0, 524(t1)
-    sw t6, 512(t1)
-    sw zero, 520(t1)
-    sw zero, 528(t1)
-    sw t3, 28(t2)
-    sw t5, 4(t2)
-    sw t4, 8(t2)
-    sw a0, 12(t2)
-    sw t3, 16(t2)
-    sw t3, 20(t2)
-    sw t3, 24(t2)
-    lv.q C000, 0(sp)
-    lv.q C010, 16(sp)
-    lv.q C020, 32(sp)
-    lv.q C030, 48(sp)
-    lv.q C100, 64(sp)
-    lv.q C110, 80(sp)
-    lv.q C120, 96(sp)
-    lv.q C130, 112(sp)
-    lv.q C200, 128(sp)
-    lv.q C210, 144(sp)
-    lv.q C220, 160(sp)
-    lv.q C230, 176(sp)
-    lv.q C300, 192(sp)
-    lv.q C310, 208(sp)
-    lv.q C320, 224(sp)
-    lv.q C330, 240(sp)
-    lv.q C400, 256(sp)
-    lv.q C410, 272(sp)
-    lv.q C420, 288(sp)
-    lv.q C430, 304(sp)
-    lv.q C500, 320(sp)
-    lv.q C510, 336(sp)
-    lv.q C520, 352(sp)
-    lv.q C530, 368(sp)
-    lv.q C600, 384(sp)
-    lv.q C610, 400(sp)
-    lv.q C620, 416(sp)
-    lv.q C630, 432(sp)
-    lv.q C700, 448(sp)
-    lv.q C710, 464(sp)
-    lv.q C720, 480(sp)
-    lv.q C730, 496(sp)
-    addiu v1, sp, 512
-    lw t0, 0(v1)
-    lw t1, 4(v1)
-    lw t2, 8(v1)
-    lw t3, 12(v1)
-    mtvc t0, $128
-    mtvc t1, $129
-    mtvc t2, $130
-    mtvc t3, $131
-    lw t0, 16(v1)
-    mtvc t0, $132
-    lw t0, 544(sp)
-    mtvc t0, $136
-    lw t0, 548(sp)
-    mtvc t0, $137
-    lw t0, 552(sp)
-    mtvc t0, $138
-    lw t0, 556(sp)
-    mtvc t0, $139
-    lw t0, 560(sp)
-    mtvc t0, $140
-    lw t0, 564(sp)
-    mtvc t0, $141
-    lw t0, 568(sp)
-    mtvc t0, $142
-    lw t0, 572(sp)
-    mtvc t0, $143
-    move v0, zero
-    jr ra
-    addiu sp, sp, 576
+    VfpuContext ctx;
+
+    sceVfpuInitializeContext(&ctx);
+    sceVfpuRestoreContext(&ctx);
+    return 0;
 }
-#endif /* other builds: after sceVfpuRestoreContext, which the SDK's GCC inlines into it */
+#endif
+
+int sceVfpuRandInitializeContext(unsigned int *st);
+int sceVfpuRandRestoreContext(unsigned int *st);
 
 /* Default context: every register NaN (0x7F800001), identity prefixes, all condition bits set and
    the generator seed; returns 0. */
@@ -609,7 +529,6 @@ int sceVfpuInitializeContext(VfpuContext *ctx);
 #else
 int sceVfpuInitializeContext(VfpuContext *ctx)
 {
-    unsigned int *r;
     int i;
 
     /* the SDK's GCC: four words per pass, the counter reversed (unused) */
@@ -624,15 +543,8 @@ int sceVfpuInitializeContext(VfpuContext *ctx)
     ctx->ctrl[2] = 0;
     ctx->ctrl[3] = 0x3F;
     ctx->ctrl[4] = 0;
-    r = ctx->rcx;
-    r[0] = 0x3F800001;
-    r[1] = 0x3F800002;
-    r[2] = 0x3F800004;
-    r[3] = 0x3F800008;
-    r[4] = 0x3F800000;
-    r[5] = 0x3F800000;
-    r[6] = 0x3F800000;
-    r[7] = 0x3F800000;
+    /* called, not written inline; the GCC inlines it */
+    sceVfpuRandInitializeContext(ctx->rcx);
     return 0;
 }
 #endif
@@ -770,48 +682,30 @@ int sceVfpuRestoreContext(VfpuContext *ctx)
         "lv.q C710, 464(%0)\n"
         "lv.q C720, 480(%0)\n"
         "lv.q C730, 496(%0)\n"
-        "addiu $3, %0, 512\n"
-        "lw $8, 0($3)\n"
-        "lw $9, 4($3)\n"
-        "lw $10, 8($3)\n"
-        "lw $11, 12($3)\n"
+        ".set pop\n"
+        :
+        : "r" (&ctx->regs[0])
+        : "memory");
+    /* the control registers through their own operand, then the generator state by call */
+    __asm__ volatile (
+        ".set push\n"
+        ".set noreorder\n"
+        "lw $8, 0(%0)\n"
+        "lw $9, 4(%0)\n"
+        "lw $10, 8(%0)\n"
+        "lw $11, 12(%0)\n"
         "mtvc $8, $128\n"
         "mtvc $9, $129\n"
         "mtvc $10, $130\n"
         "mtvc $11, $131\n"
-        "lw $8, 16($3)\n"
+        "lw $8, 16(%0)\n"
         "mtvc $8, $132\n"
-        "lw $8, 544(%0)\n"
-        "mtvc $8, $136\n"
-        "lw $8, 548(%0)\n"
-        "mtvc $8, $137\n"
-        "lw $8, 552(%0)\n"
-        "mtvc $8, $138\n"
-        "lw $8, 556(%0)\n"
-        "mtvc $8, $139\n"
-        "lw $8, 560(%0)\n"
-        "mtvc $8, $140\n"
-        "lw $8, 564(%0)\n"
-        "mtvc $8, $141\n"
-        "lw $8, 568(%0)\n"
-        "mtvc $8, $142\n"
-        "lw $8, 572(%0)\n"
-        "mtvc $8, $143\n"
         ".set pop\n"
-        : 
-        : "r" (ctx)
-        : "memory", "$8", "$9", "$10", "$11", "$3");
+        :
+        : "r" (&ctx->ctrl[0])
+        : "$8", "$9", "$10", "$11", "memory");
+    sceVfpuRandRestoreContext(ctx->rcx);
     return 0;
-}
-#endif
-
-#ifndef __MWERKS__
-int sceVfpuInit(void)
-{
-    VfpuContext ctx;
-
-    sceVfpuInitializeContext(&ctx);
-    return sceVfpuRestoreContext(&ctx);
 }
 #endif
 
@@ -887,26 +781,26 @@ int sceVfpuRandRestoreContext(unsigned int *st)
     __asm__ volatile (
         ".set push\n"
         ".set noreorder\n"
-        "lw $8, 0(%0)\n"
+        "lw $8, 0 + %0\n"
         "mtvc $8, $136\n"
-        "lw $8, 4(%0)\n"
+        "lw $8, 4 + %0\n"
         "mtvc $8, $137\n"
-        "lw $8, 8(%0)\n"
+        "lw $8, 8 + %0\n"
         "mtvc $8, $138\n"
-        "lw $8, 12(%0)\n"
+        "lw $8, 12 + %0\n"
         "mtvc $8, $139\n"
-        "lw $8, 16(%0)\n"
+        "lw $8, 16 + %0\n"
         "mtvc $8, $140\n"
-        "lw $8, 20(%0)\n"
+        "lw $8, 20 + %0\n"
         "mtvc $8, $141\n"
-        "lw $8, 24(%0)\n"
+        "lw $8, 24 + %0\n"
         "mtvc $8, $142\n"
-        "lw $8, 28(%0)\n"
+        "lw $8, 28 + %0\n"
         "mtvc $8, $143\n"
         ".set pop\n"
-        : 
-        : "r" (st)
-        : "memory", "$8");
+        :
+        : "o" (*(VfpuRandState *)st)
+        : "$8");
     return 0;
 }
 #endif

@@ -78,6 +78,10 @@ static int ins_mask(rtx op, int *pos, int *len)
     if (op->code != C_CONST_INT || (unsigned int)INTVAL(op) <= 0xFFFF)
         return 0;
     z = ~(unsigned int)INTVAL(op);
+    /* M = -1 has no zeros, and the loop below would never end: for `p[0] = c & 0xffff; p[1] = (c >> 16) & 0xffff;`
+       (sceGuDebugFlush ) CSE's fold_rtx tries `(and x (const_int -1))` and cc1 hung (rodada 44) */
+    if (z == 0)
+        return 0;
     while (!(z & 1)) { z >>= 1; p++; }
     while (z & 1) { z >>= 1; l++; }
     *pos = p; *len = l;

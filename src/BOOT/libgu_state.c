@@ -270,23 +270,29 @@ void sceGuLightAtt(float atten0, float atten1, float atten2, int light)
 }
 
 /* SPOTEXP, SPOTCUT and the three LDX/LDY/LDZ direction words of light n */
+/* the sceGupPutLightSpot: inline helpers taking the list and the vector by
+   pointer, one command built and pushed at a time */
+typedef struct {
+    float x, y, z;
+} GuFVector3;
+
+static inline __attribute__((always_inline)) void gu_command(GuList *l, unsigned int cmd)
+{
+    *l->cur++ = cmd;
+}
+
+static inline __attribute__((always_inline)) void gu_put_light_spot(GuList *l, int n, float s, float c, const GuFVector3 *vec)
+{
+    gu_command(l, ((0x87U + n) << 24) | GU_F24(s));
+    gu_command(l, ((0x8BU + n) << 24) | GU_F24(c));
+    gu_command(l, ((0x6FU + n * 3) << 24) | GU_F24(vec->x));
+    gu_command(l, ((0x70U + n * 3) << 24) | GU_F24(vec->y));
+    gu_command(l, ((0x71U + n * 3) << 24) | GU_F24(vec->z));
+}
+
 void sceGuLightSpot(float exponent, float cutoff, int light, const float *direction)
 {
-    GuList *l = g_Libgu.list;
-    int k;
-    unsigned int w0, w1, w2, w3, w4;
-
-    w0 = (unsigned int)(light + 0x87) << 24 | GU_F24(exponent);
-    w1 = (unsigned int)(light + 0x8B) << 24 | GU_F24(cutoff);
-    k = light * 3;
-    w2 = (unsigned int)(k + 0x6F) << 24 | GU_F24(direction[0]);
-    w3 = (unsigned int)(k + 0x70) << 24 | GU_F24(direction[1]);
-    w4 = (unsigned int)(k + 0x71) << 24 | GU_F24(direction[2]);
-    LPUSH(w0);
-    LPUSH(w1);
-    LPUSH(w2);
-    LPUSH(w3);
-    LPUSH(w4);
+    gu_put_light_spot(g_Libgu.list, light, exponent, cutoff, (const GuFVector3 *)direction);
 }
 
 void sceGuLightColor(int light, int component, unsigned int color)

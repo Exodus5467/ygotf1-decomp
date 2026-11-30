@@ -1,11 +1,7 @@
 // @range 0x08807070-0x088087F8
 // @gcc 0x08807070-0x0880763C
 // @gcc 0x08807C6C-0x08807FD8
-// @gcc 0x08808058-0x08808130
-// @asm 0x08808130-0x0880823C
-// @gcc 0x0880823C-0x0880847C
-// @asm 0x0880847C-0x088086F0
-// @gcc 0x088086F0-0x088087F8
+// @gcc 0x08808058-0x088087F8
 /* libgu of the Sony SDK (GCC), context level: the builders that write into a given GuList (state
    enables, matrices, sprites, clear, depth range, lights, ...), the GE signal/finish handlers, the
    context reset, the stall update and the sceGuDebugPrint/Flush text overlay. The builders do not
@@ -1092,55 +1088,73 @@ void *sceGeEdramGetAddr(void);
 void gu_set_display_hooks(void (*pre)(void), void (*post)(void), void (*disp)(int, int, int),
                           void (*draw)(int, unsigned int, int));
 
-/* default settings and the five contexts (none open) */
+/* The SDK's sceGupResetContext/sceGupResetBBox/sceGupResetState, on the
+   2006 layout of the context (state at +0x10, bounding box at +0x74). The SDK clears sizeof(pContext) / 4
+   words -- the size of the pointer, so one word -- and stores that 4 as the size. */
+static inline __attribute__((always_inline)) void gu_reset_state(GuList *l)
+{
+    l->pad10[0] = 100;                 /* sizeof(SceGupState) */
+    l->pad10[1] = 0;
+    l->fbp_psm = 1;
+    l->disp_w = 480;
+    l->disp_h = 272;
+    l->scissor_on = 0;
+    l->scissor[0] = 0;
+    l->scissor[1] = 0;
+    l->scissor[2] = 0;
+    l->scissor[3] = 0;
+    l->pad38[7] = 0;                   /* depth: near, far, offset */
+    l->pad38[8] = 1;
+    l->pad38[9] = 0;
+    l->pad38[0] = 0;                   /* sprite */
+    l->pad38[1] = 0;
+    l->pad38[2] = 0;
+    l->pad38[3] = 0;
+    l->pad38[4] = 0;                   /* clear: color, stencil, depth */
+    l->pad38[5] = 0;
+    l->pad38[6] = 0xFFFF;
+    l->pad38[10] = 0;                  /* texture: tfunc cd, tcc, txf, tmi, tmn */
+    l->pad38[12] = 0;
+    l->pad38[11] = 0;
+    l->pad38[13] = 0;
+    l->pad38[14] = 0;
+}
+
+static inline __attribute__((always_inline)) void gu_reset_context(GuList *l)
+{
+    unsigned int i;
+    unsigned int *p;
+
+    p = (unsigned int *)l;
+    for (i = 0; i < sizeof(l) / 4; i++) {
+        *p++ = 0;
+    }
+    l->pad0 = sizeof(l);
+    l->obj_depth = 0;
+    gu_reset_state(l);
+}
+
+/* default settings and the five contexts (none open); the order of the SDK's libgu.c */
 void _sceGuResetGlobalVariables(void)
 {
     int i;
-    GuList *l;
 
-    g_Libgu.psm = 1;
     g_Libgu.started = 0;
+    g_Libgu.psm = 1;
     g_Libgu.fbw = 480;
-    g_Libgu.width = 480;
     g_Libgu.draw_fbp = 0;
     g_Libgu.disp_fbp = 0;
     g_Libgu.depth_fbp = 0;
     g_Libgu.depth_w = 0;
+    g_Libgu.width = 480;
+    g_Libgu.height = 272;
     g_Libgu.display_on = 0;
     g_Libgu.call_mode = 0;
+    g_Libgu.cid = -1;
     g_Libgu.list = 0;
     g_Libgu.states = 0;
-    g_Libgu.height = 272;
-    g_Libgu.cid = -1;
-    l = g_Libgu.lists;
-    for (i = 0; i < 5; i++, l++) {
-        l->pad0 = 4;
-        l->obj_depth = 0;
-        l->pad10[0] = 100;
-        l->pad10[1] = 0;
-        l->fbp_psm = 1;
-        l->disp_w = 480;
-        l->disp_h = 272;
-        l->scissor_on = 0;
-        l->scissor[0] = 0;
-        l->scissor[1] = 0;
-        l->scissor[2] = 0;
-        l->scissor[3] = 0;
-        l->pad38[7] = 0;
-        l->pad38[8] = 1;
-        l->pad38[9] = 0;
-        l->pad38[0] = 0;
-        l->pad38[1] = 0;
-        l->pad38[2] = 0;
-        l->pad38[3] = 0;
-        l->pad38[4] = 0;
-        l->pad38[5] = 0;
-        l->pad38[6] = 0xFFFF;
-        l->pad38[10] = 0;
-        l->pad38[12] = 0;
-        l->pad38[11] = 0;
-        l->pad38[13] = 0;
-        l->pad38[14] = 0;
+    for (i = 0; i < 5; i++) {
+        gu_reset_context(&g_Libgu.lists[i]);
         g_Libgu.lists[i].next = -1;
     }
     intrParam.signal = 0;
@@ -1173,13 +1187,27 @@ extern int gu_debug_frame;               /* 0x088F1658 */
 extern int gu_debug_init;              /* 0x088F165C */
 extern GuDebugChar gu_debug_chars[2][1024]; /* 0x088F1660 */
 extern int gu_debug_count[2];          /* 0x088F9660 */
-extern unsigned int gu_debug_edram;    /* 0x088F9668 */
+extern unsigned char *gu_debug_edram;  /* 0x088F9668 */
 extern int gu_debug_fpf;               /* 0x088F966C */
 extern unsigned int gu_debug_wbp;      /* 0x088F9670 */
 extern int gu_debug_fbw;               /* 0x088F9674 */
 extern int gu_debug_sw;                 /* 0x088F9678 */
 extern int gu_debug_sh;                 /* 0x088F967C */
-extern const unsigned char gu_debug_font[]; /* 0x08872FF0, 8 bytes per glyph from ' ' */
+/* 0x08872FF0: 8x8 glyphs from ' ', two little-endian words each (rows 0-3, 4-7), one bit per pixel. An int array as
+   the SDK's fonttex: indexing a byte array through a cast makes the SDK's GCC emit 5 more instructions */
+extern const unsigned int gu_debug_font[];
+
+/* the uncached address through a union, not a cast of the ins */
+static inline void *gu_debug_uncached(const void *p)
+{
+    union {
+        unsigned int ui;
+        void *p;
+    } u;
+
+    u.ui = PSP_UNCACHED_PHYS(p);
+    return u.p;
+}
 
 void sceGuDebugFlush(void);
 void _sceGuDebugSwapBuffer(void);
@@ -1189,7 +1217,7 @@ void _sceGuDebugDispBuffer(int psm, int w, int h);
 static void gu_debug_start(void)
 {
     if (!gu_debug_init) {
-        gu_debug_edram = (unsigned int)sceGeEdramGetAddr();
+        gu_debug_edram = (unsigned char *)sceGeEdramGetAddr();
         gu_debug_frame = 0;
         gu_set_display_hooks(sceGuDebugFlush, _sceGuDebugSwapBuffer, (void (*)(int, int, int))_sceGuDebugDispBuffer,
                              _sceGuDebugDrawBuffer);
@@ -1262,65 +1290,63 @@ void sceGuDebugPrint(int x, int y, unsigned int color, const char *str)
     gu_debug_count[gu_debug_frame] = n;
 }
 
+/* the address is recomputed per pixel from the edram
+   base, the draw buffer and (y + v) * fbw + (x + u), and the 32-bit store writes the two halves of the color */
 void sceGuDebugFlush(void)
 {
+    unsigned short *fp;
+    unsigned int data;
+    unsigned int mask;
+    int code;
+    int u, v;
+    int col;
+    int fx, fy;
     int n;
     GuDebugChar *c;
-    unsigned int bits;
-    unsigned int mask;
 
     gu_debug_start();
-    n = gu_debug_count[gu_debug_frame];
     c = gu_debug_chars[gu_debug_frame];
+    n = gu_debug_count[gu_debug_frame];
     if (n == 0) {
         return; /* the count stays as it is */
     }
-    bits = 0;
+    data = 0;
     mask = 0;
-    for (; n != 0; n--, c++) {
-        int x = c->x;
-        int y = c->y;
-        const unsigned int *glyph;
-        unsigned int color;
-        int row;
-
-        if (y + 7 < gu_debug_sh && x + 7 < gu_debug_sw && y >= 0 && x >= 0) {
-            /* the 8 rows of a glyph are two little-endian words, one bit per pixel */
-            glyph = (const unsigned int *)&gu_debug_font[c->ch * 8];
-            color = c->color;
-            for (row = 0; row < 8; row++) {
-                int pos;
-                unsigned int p16;
-                unsigned int p32;
-                int col;
-
-                if (row == 0) {
-                    bits = glyph[0];
+    while (n) {
+        fx = c->x;
+        fy = c->y;
+        if (fy + 7 < gu_debug_sh && fx + 7 < gu_debug_sw && fy >= 0 && fx >= 0) {
+            code = c->ch;
+            col = c->color;
+            for (v = 0; v < 8; v++) {
+                if (v == 0) {
+                    data = gu_debug_font[code * 2];
                     mask = 1;
-                } else if (row == 4) {
-                    bits = glyph[1];
+                } else if (v == 4) {
+                    data = gu_debug_font[code * 2 + 1];
                     mask = 1;
                 }
-                pos = x + (y + row) * gu_debug_fbw;
-                p16 = pos * 2 + gu_debug_edram + gu_debug_wbp;
-                p32 = pos * 4 + gu_debug_edram + gu_debug_wbp;
-                for (col = 0; col < 8; col++) {
+                for (u = 0; u < 8; u++) {
                     if (gu_debug_fpf == 3) {
-                        if (bits & mask) {
-                            unsigned short *q = (unsigned short *)PSP_UNCACHED_PHYS(p32);
-
-                            q[0] = color;
-                            q[1] = (int)color >> 16;
+                        fp = (unsigned short *)gu_debug_uncached(gu_debug_edram + gu_debug_wbp
+                                                                 + ((fy + v) * gu_debug_fbw + (fx + u)) * 4);
+                        if (data & mask) {
+                            fp[0] = col & 0xFFFF;
+                            fp[1] = (col >> 16) & 0xFFFF;
                         }
-                    } else if (bits & mask) {
-                        *(unsigned short *)PSP_UNCACHED_PHYS(p16) = color;
+                    } else {
+                        fp = (unsigned short *)gu_debug_uncached(gu_debug_edram + gu_debug_wbp
+                                                                 + ((fy + v) * gu_debug_fbw + (fx + u)) * 2);
+                        if (data & mask) {
+                            *fp = (unsigned short)col;
+                        }
                     }
-                    mask <<= 1;
-                    p32 += 4;
-                    p16 += 2;
+                    mask = mask << 1;
                 }
             }
         }
+        c++;
+        n--;
     }
     gu_debug_count[gu_debug_frame] = 0;
 }
@@ -1346,7 +1372,7 @@ void _sceGuDebugDrawBuffer(int psm, unsigned int fbp, int fbw)
 /* starts the overlay without printing */
 void _sceGuDebugFontInit(void)
 {
-    gu_debug_edram = (unsigned int)sceGeEdramGetAddr();
+    gu_debug_edram = (unsigned char *)sceGeEdramGetAddr();
     gu_debug_frame = 0;
     gu_set_display_hooks(sceGuDebugFlush, _sceGuDebugSwapBuffer, (void (*)(int, int, int))_sceGuDebugDispBuffer,
                          _sceGuDebugDrawBuffer);

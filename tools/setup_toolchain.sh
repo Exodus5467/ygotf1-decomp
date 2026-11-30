@@ -48,6 +48,9 @@ tools/mwcc.sh -c build.tmp.c -o build.tmp.o
 printf '// @cc gcc\nunsigned f(unsigned a) { return a & 0xffffff; }\n' > build.tmp.c
 tools/mwcc.sh -c build.tmp.c -o build.tmp.o
 grep -q 'ins	$2,$0,24,8' build.tmp.s || { echo "psp_gcc_insand.so: no ins in build.tmp.s" >&2; exit 1; }
+# and it must not hang on an AND with -1, which CSE tries here (rodada 44: sceGuDebugFlush never finished)
+printf '// @cc gcc -O3\nvoid f(unsigned short *p, int c) { p[0] = c & 0xffff; p[1] = (c >> 16) & 0xffff; }\n' > build.tmp.c
+timeout 30 tools/mwcc.sh -c build.tmp.c -o build.tmp.o || { echo "psp_gcc_insand.so: cc1 hangs on x & -1" >&2; exit 1; }
 rm -f build.tmp.c build.tmp.o build.tmp.s
 "$PSPDEV/bin/psp-as" --version | head -1
 echo "toolchain ok"

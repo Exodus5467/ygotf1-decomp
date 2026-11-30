@@ -5,6 +5,7 @@ extracted/
 build/
 __pycache__/
 tools/ext/
+ext/
 .venv/
 asm/
 assets/
