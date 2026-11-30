@@ -2,9 +2,20 @@
 BOOT/gzip_gcc  JP pads 8 zero bytes after gzip_get_comment (deflate_decompress 16-aligned at 0x0881F510; US needs no pad): the gcc object ends 8 bytes early
 libdeck_tutorial/dt_parts  layout: dt_list_alloc placed at 0x0880b678, expected 0x0880b600 (object size)
 libdeck_swap/ds_state  layout: ds_layout_scroll placed at 0x088049d8, expected 0x088049dc (object size)
+libfield/f_player  .text 0x0880b6ac orig 54400002 rebuilt 50400002
+libduel_mgr/dmgr_janken  .text 0x08809128 orig 24c40070 rebuilt 24c40080
+liblimitlist/ll_menu  .text 0x08808a24 orig 240200c8 rebuilt 2402012c
+libhtml_view/html_viewer  .text 0x08804530 orig 24060098 rebuilt 240600a4
+libfield/f_cal  .text 0x0881f46c orig 0e2081c7 rebuilt 0e2081c5
+libfield/f_choice  .text 0x08829fb0 orig 0e20b4bd rebuilt 0e20b4c1
+libfield/f_clock  .text 0x0882760c orig 0e209e83 rebuilt 0e209e81
+libfield/f_dlg  .text 0x0882b114 orig 0e20b4bd rebuilt 0e20b4c1
+libfield/f_hud  .text 0x088123d8 orig 0e20b4bd rebuilt 0e20b4c1
+libshop/shop_clerk  .text 0x08808384 orig 0e203610 rebuilt 0e20360f
 libselect_card/sc_lists  .text 0x0880a9a8 orig 0e2033d0 rebuilt 0e2033d1
 libselect_card/sc_move  .text 0x08816084 orig 0e2033d0 rebuilt 0e2033d1
 libdeck_swap/ds_res  layout: ds_packs placed at 0x08819c30, expected 0x08819c34 (object size)
+libcharalist/cl_draw  .text 0x08806668 orig 0e20302c rebuilt 0e203030
 libdeck_swap/ds_lists  .text 0x08805ab0 orig 0e201276 rebuilt 0e201277
 libdeck_swap/ds_mode  .text 0x08806040 orig 0e201276 rebuilt 0e201277
 libdeck_swap/ds_move  .text 0x0880cc2c orig 0e201276 rebuilt 0e201277

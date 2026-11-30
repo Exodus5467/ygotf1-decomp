@@ -15,6 +15,14 @@
 
 typedef void *(*TMenuDrawFn)(void *list, unsigned short index, int x, int y, int w, int h);
 
+#ifdef REGION_JP
+#define TT_NAMELEN 24  /* JP: deck names are 24 characters */
+#define TT_MSGLEN 0x100
+#else
+#define TT_NAMELEN 32
+#define TT_MSGLEN 0x200
+#endif
+
 typedef struct TMenu {                 /* list of panels with fading items, 0x7C */
     unsigned char state;               /* +0x00 0 start, 1 opening, 2 open, 3 input, 4 accepted, 5 anim, 6 cancel, 7 done */
     unsigned char next;                /* +0x01 state after the running animation */
@@ -100,7 +108,7 @@ typedef struct TColorFade {            /* color interpolation written to *dst */
 
 typedef struct TDeckRec {              /* a deck edited in the free duel setup, 0x148 */
     RecipeData recipe;
-    unsigned short name[0x20];         /* +0x108 */
+    unsigned short name[TT_NAMELEN];   /* +0x108 */
 } TDeckRec;
 
 typedef struct TDuelOpts {             /* free duel options = own entry of the player list (TFdSeat layout), 0x10 */
@@ -155,7 +163,7 @@ typedef struct TExtList {              /* extra data files read from the memory 
     unsigned char pad19[3];
     int n;                             /* +0x1C files found */
     int loaded;                        /* +0x20 */
-    unsigned short deckname[32];       /* +0x24 deck_name_copy_out */
+    unsigned short deckname[TT_NAMELEN]; /* +0x24 deck_name_copy_out */
     TDeckEnt saved[51];                /* +0x064 own deck + 50 saved decks */
     TDeckEnt recipe[351];              /* +0x196 recipes */
     TDeckEnt file[256];                /* +0x9D0 deck files of the extra data */
@@ -188,7 +196,7 @@ typedef struct TFdSeat {               /* a player of the free duel setup list, 
 typedef struct TFdDeck {               /* 0x80 */
     unsigned short *name;              /* +0x00 */
     unsigned short nick[0x18];         /* +0x04 */
-    unsigned short deckname[0x20];     /* +0x34 */
+    unsigned short deckname[TT_NAMELEN]; /* +0x34 */
     unsigned short type;               /* +0x74 */
     unsigned char u76;                 /* +0x76 */
     unsigned char u77;                 /* +0x77 own machine (tfd_adhoctop_update) */
@@ -521,7 +529,7 @@ typedef struct Title {                 /* title 0x094306F0, 0x3454 bytes cleared
     int u3044;                         /* +0x3044 cleared when a list screen starts */
     int u3048;                         /* +0x3048 */
     void *movie_mem;                   /* +0x304C */
-    unsigned short msg_buf[0x200];     /* +0x3050 */
+    unsigned short msg_buf[TT_MSGLEN];     /* +0x3050 */
     short u3450;                       /* +0x3450 frames of the random duelist roll (tfd_adhoctop_handler) */
     short cursor_blink;                /* +0x3452 */
 } Title;

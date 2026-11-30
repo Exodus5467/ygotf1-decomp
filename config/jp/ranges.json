@@ -345,7 +345,7 @@
     "0x88edfc4": 143517876
    },
    "qualified": false,
-   "why": "gfx_init calls another function in JP; uses sceGuSwapBuffers, which has no JP address"
+   "why": "uses sceGuSwapBuffers, which has no JP address"
   },
   "gim": {
    "map": {
@@ -1799,7 +1799,7 @@
     "0x880e138": 142664184
    },
    "qualified": false,
-   "why": "cl_draw_name calls another function in JP"
+   "why": "build: .text 0x08806668 orig 0e20302c rebuilt 0e203030"
   },
   "cl_list": {
    "map": {
@@ -1911,7 +1911,7 @@
     "0x8822ee4": 142748632
    },
    "qualified": false,
-   "why": "data 0x8822ed8-0x8822ee4 bytes differ; uses dk_title_x, which has no JP address"
+   "why": "data 0x8822ed8-0x8822ee4 bytes differ; uses dk_title_x, which has no JP address; dk_draw_overlay is small"
   },
   "dk_filter": {
    "map": {
@@ -5388,8 +5388,8 @@
     "0x881a1d4": 142713460,
     "0x881a6f8": 142714776
    },
-   "qualified": false,
-   "why": "dmgr_ev_start is small"
+   "qualified": true,
+   "why": ""
   },
   "dmgr_janken": {
    "map": {
@@ -5401,7 +5401,7 @@
     "0x881a774": 142714900
    },
    "qualified": false,
-   "why": "dmgr_menu_update is close"
+   "why": "dmgr_menu_update is close; build: .text 0x08809128 orig 24c40070 rebuilt 24c40080"
   },
   "dmgr_main": {
    "map": {
@@ -5539,7 +5539,7 @@
     "0x8839344": 142838876
    },
    "qualified": false,
-   "why": "fcal_draw_page calls another function in JP"
+   "why": "build: .text 0x0881f46c orig 0e2081c7 rebuilt 0e2081c5"
   },
   "f_cam": {
    "map": {
@@ -5561,7 +5561,7 @@
     "0x8839a74": 142840796
    },
    "qualified": false,
-   "why": "fcho_list_setup calls another function in JP"
+   "why": "build: .text 0x08829fb0 orig 0e20b4bd rebuilt 0e20b4c1"
   },
   "f_chr": {
    "map": {
@@ -5591,7 +5591,7 @@
     "0x883d690": 142856008
    },
    "qualified": false,
-   "why": "fclk_open calls another function in JP"
+   "why": "build: .text 0x0882760c orig 0e209e83 rebuilt 0e209e81"
   },
   "f_date": {
    "map": {
@@ -5621,7 +5621,7 @@
     "0x8839ad4": 142840892
    },
    "qualified": false,
-   "why": "fld_dlg_open calls another function in JP"
+   "why": "build: .text 0x0882b114 orig 0e20b4bd rebuilt 0e20b4c1"
   },
   "f_egg": {
    "map": {
@@ -5681,7 +5681,7 @@
     "0x8838948": 142836392
    },
    "qualified": false,
-   "why": "fld_sctab_open calls another function in JP"
+   "why": "build: .text 0x088123d8 orig 0e20b4bd rebuilt 0e20b4c1"
   },
   "f_hud2": {
    "map": {
@@ -5707,7 +5707,7 @@
     "0x883c640": 142851904
    },
    "qualified": false,
-   "why": "uses fld_bgm_volume, which has no JP address; fld_bgm_volume is missing"
+   "why": "uses fld_bgm_volume, which has no JP address"
   },
   "f_main": {
    "map": {
@@ -5823,7 +5823,7 @@
     "0x883a534": 142843556
    },
    "qualified": false,
-   "why": "fld_player_move is close"
+   "why": "fld_player_move is close; build: .text 0x0880b6ac orig 54400002 rebuilt 50400002"
   },
   "f_pool": {
    "map": {
@@ -5929,7 +5929,7 @@
     "0x88047f4": 142624756
    },
    "qualified": false,
-   "why": "html_viewer_start is close"
+   "why": "html_viewer_start is close; build: .text 0x08804530 orig 24060098 rebuilt 240600a4"
   },
   "lang_remap": {
    "map": {
@@ -6011,7 +6011,7 @@
     "0x880d640": 142661376
    },
    "qualified": false,
-   "why": "ll_menu_open_help is close"
+   "why": "ll_menu_open_help is close; build: .text 0x08808a24 orig 240200c8 rebuilt 2402012c"
   },
   "ll_res": {
    "map": {
@@ -6086,8 +6086,8 @@
     "0x880b484": 142652724,
     "0x880b650": 142653184
    },
-   "qualified": false,
-   "why": "password_init is close"
+   "qualified": true,
+   "why": ""
   },
   "states": {
    "map": {
@@ -6096,8 +6096,8 @@
     "0x880b460": 142652688,
     "0x880b484": 142652724
    },
-   "qualified": false,
-   "why": "st_found is close"
+   "qualified": true,
+   "why": ""
   }
  },
  "librecipe_viewer": {
@@ -6116,8 +6116,8 @@
     "0x8807a44": 142637636,
     "0x8809274": 142643828
    },
-   "qualified": false,
-   "why": "rv_input_menu is close"
+   "qualified": true,
+   "why": ""
   },
   "rv_main": {
    "map": {
@@ -6128,8 +6128,8 @@
     "0x880e8d4": 142666132,
     "0x880e8d8": 142666136
    },
-   "qualified": false,
-   "why": "recipe_viewer_init is close"
+   "qualified": true,
+   "why": ""
   },
   "rv_menu": {
    "map": {
@@ -6162,8 +6162,8 @@
     "0x880e88c": 142666060,
     "0x880e8bc": 142666108
    },
-   "qualified": false,
-   "why": "rv_draw_deck_row is close"
+   "qualified": true,
+   "why": ""
   },
   "rv_util": {
    "map": {
@@ -6351,7 +6351,7 @@
     "0x881c15c": 142721148
    },
    "qualified": false,
-   "why": "shop_draw_all calls another function in JP"
+   "why": "build: .text 0x08808384 orig 0e203610 rebuilt 0e20360f"
   },
   "shop_detail": {
    "map": {
@@ -6494,8 +6494,8 @@
     "0x8820494": 142738340,
     "0x88204f4": 142738436
    },
-   "qualified": false,
-   "why": "shop_sort_open is close"
+   "qualified": true,
+   "why": ""
   },
   "shop_state": {
    "map": {
@@ -6857,8 +6857,8 @@
     "0x882f238": 142798540,
     "0x882f290": 142798628
    },
-   "qualified": false,
-   "why": "tfd_duelist_draw is medium"
+   "qualified": true,
+   "why": ""
   },
   "t_fdlobby": {
    "map": {
@@ -6927,8 +6927,8 @@
     "0x882a940": 142779872,
     "0x882a97c": 142779932
    },
-   "qualified": false,
-   "why": "title_init is close"
+   "qualified": true,
+   "why": ""
   },
   "t_menu": {
    "map": {
@@ -6975,8 +6975,8 @@
     "0x882aea0": 142781244,
     "0x882aee8": 142781316
    },
-   "qualified": false,
-   "why": "tframe_cursor is medium"
+   "qualified": true,
+   "why": ""
   },
   "t_partner": {
    "map": {
@@ -7017,8 +7017,8 @@
     "0x882aca0": 142780736,
     "0x882ad1c": 142780860
    },
-   "qualified": false,
-   "why": "title_screen_update is close"
+   "qualified": true,
+   "why": ""
   },
   "t_screen2": {
    "map": {
@@ -7047,8 +7047,8 @@
     "0x882e340": 142794708,
     "0x882e3d4": 142794856
    },
-   "qualified": false,
-   "why": "title_recipe_loaded is close"
+   "qualified": true,
+   "why": ""
   },
   "t_tmenu": {
    "map": {

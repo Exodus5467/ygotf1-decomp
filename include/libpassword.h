@@ -28,6 +28,12 @@
 #define GLYPH_BLANK  10
 #define GLYPH_CURSOR 12
 
+#ifdef REGION_JP
+#define PW_NAMELEN 0x3D  /* JP: card names are shorter */
+#else
+#define PW_NAMELEN 0x45
+#endif
+
 typedef struct KeyCursor {             /* keypad cursor, 2 bytes */
     unsigned char anim : 4;            /* 0 idle, 1 key press animating, 3 after a reset */
     unsigned char col : 4;             /* column 0-2 */
@@ -47,8 +53,8 @@ typedef struct PasswordState {         /* 0x08B0B670, 0x1140 bytes cleared by pa
     unsigned short name_pos;           /* +0x16 */
     unsigned short text_pos;           /* +0x18 glyphs of text shown */
     unsigned short text2_pos;          /* +0x1A glyphs of text2 shown */
-    unsigned short name_shown[0x45];   /* +0x1C card name typed out so far */
-    unsigned short name_full[0x45];    /* +0xA6 */
+    unsigned short name_shown[PW_NAMELEN];   /* +0x1C card name typed out so far */
+    unsigned short name_full[PW_NAMELEN];    /* +0xA6 */
     unsigned short text[0x400];        /* +0x130 message window */
     unsigned short text2[0x400];       /* +0x930 second message */
     unsigned short card_id;            /* +0x1130 */

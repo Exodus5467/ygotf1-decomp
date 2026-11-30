@@ -9,7 +9,6 @@ libdeck/dk_scene  JP struct
 libdeck/dk_sortmenu  JP struct
 libdeck/dk_panes  JP struct
 libdeck/dk_pane  JP struct
-libdeck/dk_draw  JP struct
 libdeck/dk_filter  JP struct
 libdeck/dk_lists  JP struct
 libdeck_swap/ds_anim  JP edit batch
@@ -35,3 +34,24 @@ libselect_card/sc_lists  JP edit batch
 libselect_card/sc_main  JP edit batch
 libselect_card/sc_match  JP edit batch
 libselect_card/sc_move  JP edit batch
+libshop/shop_sort  JP probe
+libpassword/password_main  JP probe
+libpassword/states  JP probe
+librecipe_viewer/rv_main  JP probe
+librecipe_viewer/rv_screen  JP probe
+librecipe_viewer/rv_list  JP probe
+libtitle/t_main  JP probe
+BOOT/gfx  JP edit batch
+libcharalist/cl_draw  JP edit batch
+libduel_mgr/dmgr_event  JP edit batch
+libfield/f_cal  JP edit batch
+libfield/f_choice  JP edit batch
+libfield/f_clock  JP edit batch
+libfield/f_dlg  JP edit batch
+libfield/f_hud  JP edit batch
+libfield/f_item  JP edit batch
+libshop/shop_clerk  JP edit batch
+libtitle/t_fdduelist  JP edit batch
+libtitle/t_panel  JP edit batch
+libtitle/t_screen  JP edit batch
+libtitle/t_sub  JP edit batch

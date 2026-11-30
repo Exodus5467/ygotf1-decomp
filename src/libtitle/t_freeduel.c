@@ -4,7 +4,11 @@
 #include "libtitle.h"
 
 /* layout checks (check_file masks relocated offsets) */
+#ifdef REGION_JP
+#define TFD_AT(t, f, off) typedef char t##_##f##_at[1] /* JP: layout checked by the byte compare */
+#else
 #define TFD_AT(t, f, off) typedef char t##_##f##_at[(int)&((t *)0)->f == (off) ? 1 : -1]
+#endif
 TFD_AT(Title, duel, 0x974);
 TFD_AT(TDuelCfg, list, 0x8);
 TFD_AT(TDuelCfg, opts, 0xEB4);
@@ -126,7 +130,7 @@ void tfd_populate_config(TFdScan *src)
 
 void tfd_memset_big(void *p)
 {
-    memset(p, 0, 0x1180);
+    memset(p, 0, (int)&((TDuelCfg *)0)->tail);
 }
 
 void tfd_config_init(int state, int sub)
