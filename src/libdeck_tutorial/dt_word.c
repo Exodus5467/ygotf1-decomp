@@ -3,6 +3,7 @@
    search (scene state 5): a window with the word, the last words used and an OK button;
    the word is typed with the name input (system keyboard); the search runs incrementally with a
    progress bar and the matches become the pane's list. */
+#include "region.h"
 #include "libdeck_tutorial.h"
 
 typedef struct DtWordWin {             /* dt_word 0x095D2730, 0x54 bytes */
@@ -11,7 +12,7 @@ typedef struct DtWordWin {             /* dt_word 0x095D2730, 0x54 bytes */
     unsigned char focus : 2;           /* +0x04 0 word, 2 OK */
     unsigned char pad04 : 6;
     unsigned char pad05;
-    unsigned short word[0x20];         /* +0x06 */
+    unsigned short word[WORD_LEN];         /* +0x06 */
     unsigned short progress;           /* +0x46 0..1000 */
     MenuWidget *menu;                  /* +0x48 */
     MenuWidget *hist;                  /* +0x4C */
@@ -20,8 +21,8 @@ typedef struct DtWordWin {             /* dt_word 0x095D2730, 0x54 bytes */
 
 /* the search word history: 8 words of 32 characters */
 typedef struct DtWordsView {           /* the same words seen from the dt_deck block (+0x116) */
-    unsigned char pad[0x116];
-    unsigned short words[8][32];
+    unsigned char pad[0x116 - (32 - DT_NAMELEN) * 2];
+    unsigned short words[8][DT_NAMELEN];
 } DtWordsView;
 #define DK_WORDS (((DtWordsView *)&dts)->words)
 
@@ -48,10 +49,10 @@ void dt_word_open(void)
     MenuItemDef *def;
     MenuWidget *m;
 
-    dt_word = heap_alloc(dts.heap, 0x54);
+    dt_word = heap_alloc(dts.heap, sizeof(DtWordWin));
     if (dt_word == 0)
         return;
-    memset(dt_word, 0, 0x54);
+    memset(dt_word, 0, sizeof(DtWordWin));
     dt_word->menu = heap_alloc(dts.heap, 0x120);
     m = dt_word->menu;
     if (m == 0)

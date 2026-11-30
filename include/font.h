@@ -28,8 +28,14 @@ typedef struct FontCtx {               /* 0x51C54 bytes, in .bss; font_ctx_ptr p
     int module_id;                     /* 0x20C00 libfont.prx */
     int lib;                           /* 0x20C04 */
     int font;                          /* 0x20C08 */
+#ifndef REGION_JP
     int font2;                         /* 0x20C0C alternate font (non US/JP regions) */
+#endif
+#ifdef REGION_JP
+    unsigned char scratch[0x28000];    /* JP: 0x20C0C (no font2) */
+#else
     unsigned char scratch[0x30000];    /* 0x20C10 */
+#endif
     unsigned char *scratch_ptr;        /* 0x50C10 */
     unsigned int color;                /* 0x50C14 */
     int line_h;                        /* 0x50C18 26.6 */
@@ -88,6 +94,13 @@ typedef struct FontLayout {            /* 0x48, text layout state passed to font
 } FontLayout;
 
 
+#ifdef REGION_JP
+#define FONT_ALT_CHAR 0x3299
+#define WC_IS_BREAK(c) ((c) > 0)
+#else
+#define FONT_ALT_CHAR 0x25A1
+#define WC_IS_BREAK(c) ((c) == 1)
+#endif
 extern FontCtx *font_ctx_ptr;
 extern unsigned int font_color_table[15];
 

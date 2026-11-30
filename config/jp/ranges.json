@@ -284,7 +284,7 @@
     "0x88eea58": 143520584
    },
    "qualified": false,
-   "why": "uses font_half_width, which has no JP address"
+   "why": "uses font_half_width, which has no JP address; font_init is large"
   },
   "fpbit": {
    "map": {
@@ -1911,7 +1911,7 @@
     "0x8822ee4": 142748632
    },
    "qualified": false,
-   "why": "data 0x8822ed8-0x8822ee4 bytes differ; uses dk_title_x, which has no JP address; dk_draw_overlay is small"
+   "why": "data 0x8822ed8-0x8822ee4 bytes differ; uses dk_title_x, which has no JP address"
   },
   "dk_filter": {
    "map": {
@@ -1922,8 +1922,8 @@
     "0x882313c": 142749232,
     "0x8823178": 142749292
    },
-   "qualified": false,
-   "why": "dk_search_finish is medium"
+   "qualified": true,
+   "why": ""
   },
   "dk_fmenu": {
    "map": {
@@ -1986,8 +1986,8 @@
     "0x8822a00": 142747384,
     "0x8822a24": 142747420
    },
-   "qualified": false,
-   "why": "dk_lists_init uses other data in JP; dk_attr_count_update is close"
+   "qualified": true,
+   "why": ""
   },
   "dk_main": {
    "map": {
@@ -1995,7 +1995,7 @@
     "0x880bd30": 142654756
    },
    "qualified": false,
-   "why": "uses dk_heap_mem, which has no JP address; dk_init is close"
+   "why": "uses dk_heap_mem, which has no JP address"
   },
   "dk_mode": {
    "map": {
@@ -2010,10 +2010,12 @@
   "dk_move": {
    "map": {
     "0x88060b0": 142631088,
-    "0x880931c": 142643984
+    "0x880931c": 142643984,
+    "0x88224e0": 142746096,
+    "0x8822534": 142746180
    },
    "qualified": false,
-   "why": "rodata 0x88224e0-0x8822534 size changed (0x54 -> 0x60); dk_flight_open is close"
+   "why": "dk_flight_open is close"
   },
   "dk_osk": {
    "map": {
@@ -2032,8 +2034,8 @@
     "0x8822be4": 142747876,
     "0x8822bf4": 142747892
    },
-   "qualified": false,
-   "why": "dk_hist_push is small"
+   "qualified": true,
+   "why": ""
   },
   "dk_panes": {
    "map": {
@@ -2042,8 +2044,8 @@
     "0x8822ee4": 142748632,
     "0x8822ef0": 142748644
    },
-   "qualified": false,
-   "why": "dk_draw_attr_counts is close"
+   "qualified": true,
+   "why": ""
   },
   "dk_parts": {
    "map": {
@@ -2078,8 +2080,8 @@
     "0x8822bf4": 142747892,
     "0x8822c24": 142747940
    },
-   "qualified": false,
-   "why": "dk_name_input_open is close"
+   "qualified": true,
+   "why": ""
   },
   "dk_sortmenu": {
    "map": {
@@ -2088,8 +2090,8 @@
     "0x8822f14": 142748680,
     "0x8822f94": 142748808
    },
-   "qualified": false,
-   "why": "dk_sort_menu_open is close"
+   "qualified": true,
+   "why": ""
   },
   "dk_word": {
    "map": {
@@ -2116,8 +2118,8 @@
     "0x8812510": 142681052,
     "0x8812880": 142681932
    },
-   "qualified": false,
-   "why": "build: DsState (ds) is 0x80 bytes shorter in JP: US ds+0x2E4 is JP ds+0x264 (0xa7f4 vs 0xa874); needs a JP struct"
+   "qualified": true,
+   "why": ""
   },
   "ds_bg": {
    "map": {
@@ -2126,8 +2128,8 @@
     "0x881a170": 142712960,
     "0x881a17c": 142712972
    },
-   "qualified": false,
-   "why": "ds_draw_attr_counts is close"
+   "qualified": true,
+   "why": ""
   },
   "ds_cards": {
    "map": {
@@ -2158,8 +2160,8 @@
     "0x881a1f8": 142713096,
     "0x881a224": 142713140
    },
-   "qualified": false,
-   "why": "ds_search_finish is small"
+   "qualified": true,
+   "why": ""
   },
   "ds_fmenu": {
    "map": {
@@ -2190,8 +2192,8 @@
     "0x8819c7c": 142711692,
     "0x8819ca0": 142711728
    },
-   "qualified": false,
-   "why": "build: DsState (ds) is 0x80 bytes shorter in JP: US ds+0x2E4 is JP ds+0x264 (0xa7f4 vs 0xa874); needs a JP struct"
+   "qualified": true,
+   "why": ""
   },
   "ds_lists": {
    "map": {
@@ -2201,7 +2203,7 @@
     "0x881a014": 142712612
    },
    "qualified": false,
-   "why": "ds_lists_clear calls another function in JP; ds_attr_count_update is close"
+   "why": "build: .text 0x08805ab0 orig 0e201276 rebuilt 0e201277"
   },
   "ds_mode": {
    "map": {
@@ -2211,7 +2213,7 @@
     "0x881a170": 142712960
    },
    "qualified": false,
-   "why": "ds_set_mode calls another function in JP"
+   "why": "build: .text 0x08806040 orig 0e201276 rebuilt 0e201277"
   },
   "ds_move": {
    "map": {
@@ -2219,7 +2221,7 @@
     "0x880d23c": 142660008
    },
    "qualified": false,
-   "why": "ds_flight_step calls another function in JP"
+   "why": "build: .text 0x0880cc2c orig 0e201276 rebuilt 0e201277"
   },
   "ds_osk": {
    "map": {
@@ -2249,19 +2251,19 @@
     "0x8804608": 142624264,
     "0x8819c00": 142711568,
     "0x8819c08": 142711576,
-    "0x8819d00": 142711824,
+    "0x8819cfc": 142711820,
     "0x881a000": 142712592
    },
    "qualified": false,
-   "why": "build: DsState (ds) is 0x80 bytes shorter in JP: US ds+0x2E4 is JP ds+0x264 (0xa7f4 vs 0xa874); needs a JP struct"
+   "why": "build: layout: ds_packs placed at 0x08819c30, expected 0x08819c34 (object size)"
   },
   "ds_scene": {
    "map": {
     "0x88157e0": 142693940,
     "0x8815ed4": 142695720
    },
-   "qualified": false,
-   "why": "libdeck_swap_088157E8 is close"
+   "qualified": true,
+   "why": ""
   },
   "ds_sort": {
    "map": {
@@ -2270,8 +2272,8 @@
     "0x881a1e8": 142713080,
     "0x881a1f8": 142713096
    },
-   "qualified": false,
-   "why": "build: DsState (ds) is 0x80 bytes shorter in JP: US ds+0x2E4 is JP ds+0x264 (0xa7f4 vs 0xa874); needs a JP struct"
+   "qualified": true,
+   "why": ""
   },
   "ds_sortmenu": {
    "map": {
@@ -2289,7 +2291,7 @@
     "0x8804e2c": 142626340
    },
    "qualified": false,
-   "why": "ds_select_tab calls another function in JP; ds_layout_scroll is medium"
+   "why": "ds_select_tab calls another function in JP; ds_layout_scroll is medium; build: layout: ds_layout_scroll placed at 0x088049d8, expected 0x088049dc (object size)"
   },
   "ds_word": {
    "map": {
@@ -2332,8 +2334,8 @@
     "0x882226c": 142745804,
     "0x8822520": 142746496
    },
-   "qualified": false,
-   "why": "build: DtState (dts) is 0x90 bytes shorter in JP: dts.cip at US dts+0x3BC is JP dts+0x32C (dt_files_poll lw 0x3b7c vs 0x3c0c); needs a JP struct"
+   "qualified": true,
+   "why": ""
   },
   "dt_filter": {
    "map": {
@@ -2345,7 +2347,7 @@
     "0x8822050": 142745268
    },
    "qualified": false,
-   "why": "uses dt_profile, which has no JP address; dt_search_finish is medium"
+   "why": "uses dt_profile, which has no JP address"
   },
   "dt_fmenu": {
    "map": {
@@ -2368,8 +2370,8 @@
     "0x8821f4c": 142745008,
     "0x8821f74": 142745048
    },
-   "qualified": false,
-   "why": "build: DtState (dts) layout differs in JP: a field at US dts+0x100 is at JP dts+0xF0 (0x10 removed before +0x100); needs a JP struct"
+   "qualified": true,
+   "why": ""
   },
   "dt_lesson": {
    "map": {
@@ -2390,8 +2392,8 @@
     "0x8821f28": 142744972,
     "0x8821f4c": 142745008
    },
-   "qualified": false,
-   "why": "dt_attr_count_update is close"
+   "qualified": true,
+   "why": ""
   },
   "dt_main": {
    "map": {
@@ -2400,8 +2402,8 @@
     "0x88210ac": 142741276,
     "0x8821d18": 142744456
    },
-   "qualified": false,
-   "why": "dt_init is close"
+   "qualified": true,
+   "why": ""
   },
   "dt_mode": {
    "map": {
@@ -2430,8 +2432,8 @@
     "0x882225c": 142745788,
     "0x882226c": 142745804
    },
-   "qualified": false,
-   "why": "dt_hist_push is small"
+   "qualified": true,
+   "why": ""
   },
   "dt_parts": {
    "map": {
@@ -2443,7 +2445,7 @@
     "0x8821f28": 142744972
    },
    "qualified": false,
-   "why": "dt_draw_help is small"
+   "why": "dt_draw_help is small; build: layout: dt_list_alloc placed at 0x0880b678, expected 0x0880b600 (object size)"
   },
   "dt_res": {
    "map": {
@@ -2454,8 +2456,8 @@
     "0x8821d18": 142744456,
     "0x8821e34": 142744740
    },
-   "qualified": false,
-   "why": "build: DtState (dts) is 0x90 bytes shorter in JP: dts.cip at US dts+0x3BC is JP dts+0x32C (lw 0x3b7c vs 0x3c0c); needs a JP struct"
+   "qualified": true,
+   "why": ""
   },
   "dt_sort": {
    "map": {
@@ -2464,8 +2466,8 @@
     "0x8822520": 142746496,
     "0x8822578": 142746584
    },
-   "qualified": false,
-   "why": "dt_sort_menu_open is close"
+   "qualified": true,
+   "why": ""
   },
   "dt_text": {
    "map": {
@@ -3241,12 +3243,10 @@
   "dd_fx_slot": {
    "map": {
     "0x8838cdc": 142838688,
-    "0x88395d4": 142840984,
-    "0x88701f4": 143064344,
-    "0x88707a4": 143065800
+    "0x88395d4": 142840984
    },
    "qualified": false,
-   "why": "dd_fx_start is close"
+   "why": "rodata 0x88701f4-0x88707a4 size changed (0x5b0 -> 0x5b4); dd_fx_start is close"
   },
   "dd_fx_spin": {
    "map": {
@@ -4330,7 +4330,7 @@
     "0x8815e90": 142696068
    },
    "qualified": false,
-   "why": "duel_08815288 is close"
+   "why": "uses duel_ai_cards, which has no JP address; duel_08815288 is close"
   },
   "ai_util": {
    "map": {
@@ -5929,7 +5929,7 @@
     "0x88047f4": 142624756
    },
    "qualified": false,
-   "why": "uses html_savedir, which has no JP address; html_viewer_start is close"
+   "why": "html_viewer_start is close"
   },
   "lang_remap": {
    "map": {
@@ -6204,8 +6204,8 @@
     "0x881b424": 142716584,
     "0x881b454": 142716632
    },
-   "qualified": false,
-   "why": "sc_search_finish is small"
+   "qualified": true,
+   "why": ""
   },
   "sc_fmenu": {
    "map": {
@@ -6247,7 +6247,7 @@
     "0x880ad2c": 142650484
    },
    "qualified": false,
-   "why": "sc_lists_clear calls another function in JP"
+   "why": "build: .text 0x0880a9a8 orig 0e2033d0 rebuilt 0e2033d1"
   },
   "sc_main": {
    "map": {
@@ -6258,8 +6258,8 @@
     "0x881aa10": 142714912,
     "0x881ad70": 142715776
    },
-   "qualified": false,
-   "why": "libselect_card_08804008 is close"
+   "qualified": true,
+   "why": ""
   },
   "sc_match": {
    "map": {
@@ -6270,8 +6270,8 @@
     "0x881b458": 142716636,
     "0x881b460": 142716644
    },
-   "qualified": false,
-   "why": "build: ScState (sc) is 0x80 bytes shorter in JP: US sc+0x384 is JP sc+0x304 (lw 0xb364 vs 0xb3e4); needs a JP struct"
+   "qualified": true,
+   "why": ""
   },
   "sc_move": {
    "map": {
@@ -6281,7 +6281,7 @@
     "0x881b528": 142716844
    },
    "qualified": false,
-   "why": "sc_flight_step calls another function in JP"
+   "why": "build: .text 0x08816084 orig 0e2033d0 rebuilt 0e2033d1"
   },
   "sc_panes": {
    "map": {
@@ -6841,10 +6841,12 @@
     "0x881e0cc": 142728780,
     "0x881f02c": 142732352,
     "0x882b344": 142782424,
-    "0x882b40c": 142782624
+    "0x882b40c": 142782624,
+    "0x882f384": 142798872,
+    "0x882f398": 142798892
    },
    "qualified": false,
-   "why": "data 0x882f384-0x882f398 not mappable; uses tfd_entry_draw, which has no JP address; tfd_sprite_draw is small"
+   "why": "uses tfd_entry_draw, which has no JP address; tfd_sprite_draw is small"
   },
   "t_fdduelist": {
    "map": {

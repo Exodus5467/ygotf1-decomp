@@ -27,7 +27,11 @@ segments:
     bss_size: 0xED0
     subalign: null
     subsegments:
-      - [0x60, asm, text]
+      - [0x60, c, sc_main]
+      - [0xD6C, asm, text_0]
+      - [0xC9AC, c, sc_filter]
+      - [0xD788, c, sc_match]
+      - [0xDF90, asm, text_1]
       - [0x12B80, asm, sceStub_text]
       - [0x152E8, bin, lib_ent_top]
       - [0x152EC, bin, lib_ent]
@@ -39,7 +43,17 @@ segments:
       - [0x15364, bin, rodata_sceResident]
       - [0x153A8, bin, rodata_sceNid]
       - [0x1675C, bin, rodata_sceVstub]
-      - [0x1677C, data, data]
+      - [0x1677C, data, data_0]
+      - [0x16780, .data, sc_main__rodata]
+      - [0x167AC, data, data_1]
+      - [0x16844, .data, sc_match__rodata]
+      - [0x16860, data, data_2]
+      - [0x16880, .data, sc_main]
+      - [0x16BE0, data, data_3]
+      - [0x16F08, .data, sc_filter]
+      - [0x16F38, data, data_4]
+      - [0x16F3C, .data, sc_match]
+      - [0x16F44, data, data_5]
       - { start: 0x17020, type: bss, vram: 0x881AFC0, name: bss }
   - [0x17020]
 

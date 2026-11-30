@@ -3,6 +3,7 @@
 /* The sort menu (the code of libdeck dk_sortmenu.c, first half: a list of the sort keys and a small
    up/down menu beside it; the pane is re-sorted live while the cursor moves and restored on cancel)
    and the stable sort of a list's visible order by one of nine keys (dk_filter.c, second half). */
+#include "region.h"
 #include "libdeck_tutorial.h"
 
 typedef struct DtButton {
@@ -88,7 +89,7 @@ void dt_sort_menu_open(void)
         m->no_cancel = 1;
         m->style = 2;
         m->count = 9;
-        m->item_w = 0x88;
+        m->item_w = SORT_MENU_ITEM_W;
         m->item_h = 0x12;
         m->draw_item = (MenuDrawItemFn)dt_draw_sort_item;
         m->pad = (PadState *)&dt.pad;

@@ -3,6 +3,7 @@
    word is typed in the system on-screen keyboard; the search runs incrementally with a progress
    bar and the matches become the pane's list (same source as libselect_card sc_word.c and libdeck
    dk_word.c). */
+#include "region.h"
 #include "libdeck_swap.h"
 #include "menu.h"
 
@@ -12,7 +13,7 @@ typedef struct DsWordWin {             /* ds_word 0x0881A41C, 0x54 bytes */
     unsigned char focus : 2;           /* +0x04 0 word, 2 OK */
     unsigned char pad04 : 6;
     unsigned char pad05;
-    unsigned short word[0x20];         /* +0x06 */
+    unsigned short word[WORD_LEN];         /* +0x06 */
     unsigned short progress;           /* +0x46 0..1000 */
     MenuWidget *menu;                  /* +0x48 */
     MenuWidget *hist;                  /* +0x4C */
@@ -48,10 +49,10 @@ void ds_word_open(void)
     MenuItemDef *def;
     MenuWidget *m;
 
-    ds_word = heap_alloc(ds.heap, 0x54);
+    ds_word = heap_alloc(ds.heap, sizeof(DsWordWin));
     if (ds_word == 0)
         return;
-    memset(ds_word, 0, 0x54);
+    memset(ds_word, 0, sizeof(DsWordWin));
     ds_word->menu = heap_alloc(ds.heap, 0x120);
     m = ds_word->menu;
     if (m == 0)
@@ -104,7 +105,7 @@ void ds_input_result(void)
         if (pad->b.trig & region_pick_value(0)) {
             switch (ds_word->focus) {
             case 0:
-                if (ds_osk_open(ds_word->word, table_get_entry(res_get(0x8033), 0x19), 0x10, ds_word_input_done) == 0) {
+                if (ds_osk_open(ds_word->word, table_get_entry(res_get(0x8033), 0x19), OSK_MAX_WORD, ds_word_input_done) == 0) {
                     dsv.busy = 1;
                     se_play(0x6213);
                 }

@@ -657,7 +657,7 @@ void dk_deck_load(RecipeData *d, unsigned short *name)
     if (name != 0)
         wcscpy((unsigned short *)dk_deck_name, name);
     else
-        memset(dk_deck_name, 0, 0x40);
+        memset(dk_deck_name, 0, DK_NAMEBYTES);
     dk_deck_clear();
     {
         unsigned short id;

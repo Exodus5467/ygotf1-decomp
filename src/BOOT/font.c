@@ -25,7 +25,10 @@ void font_free_cb(void *data, void *p);
 void font_scratch_reset(void);
 int font_layout_text(FontCtx *f, FontLayout *st, unsigned short *text, int wrap);
 void mem_move(void *dst, void *src, unsigned int n);
-extern const unsigned char font_half_width[0x2300];   /* .rodata 0x08875760: use font2 for these codes */
+#ifndef REGION_JP
+extern const unsigned char font_half_width[0x2300];
+#endif
+//   /* .rodata 0x08875760: use font2 for these codes */
 extern FontCtx font_ctx_storage;
 
 unsigned int font_color_table[15] = {
@@ -39,11 +42,15 @@ int font_init(void *fs)
 {
     int status;
     unsigned int err;
+#ifndef REGION_JP
     SceFontStyle style;
+#endif
     SceFontInfo info;
     FontNewLibParams params;
     FontCtx *f;
+#ifndef REGION_JP
     int best;
+#endif
 
     params = (FontNewLibParams){ 0, 2, 0, font_alloc_cb, font_free_cb, 0, 0, 0, 0, 0, 0 };
     f = font_ctx_ptr;
@@ -54,6 +61,9 @@ int font_init(void *fs)
     memset(f, 0, sizeof(FontCtx));
     font_scratch_reset();
     f->lib = sceFontNewLib(&params, &err);
+#ifdef REGION_JP
+    f->font = sceFontOpen(f->lib, 0, 0, &err);
+#else
     memset(&style, 0, sizeof style);
     style.language = 2;
     style.v = 20.0f;
@@ -71,12 +81,13 @@ int font_init(void *fs)
         f->font2 = sceFontOpen(f->lib, best, 0, &err);
         break;
     }
+#endif
     err = sceFontGetFontInfo(f->font, &info);
     f->max_glyph_w = info.max_glyph_w_i;
     f->line_h = info.max_glyph_h_i;
     f->baseline = info.max_ascender_i + 0x40;
     font_mbs_reset();
-    err = sceFontSetAltCharacterCode(f->lib, 0x25A1);
+    err = sceFontSetAltCharacterCode(f->lib, FONT_ALT_CHAR);
     f->layer = -1;
     f->count = 0;
     f->lru_tail = 0xFFFF;
@@ -396,8 +407,10 @@ unsigned int font_glyph_cache(SceFontGlyphImage *img, unsigned short code)
         f->slots[slot].code = code;
         f->index[pos].code = code;
         f->index[pos].slot = slot;
+#ifndef REGION_JP
         if (code < 0x2300 && font_half_width[code] != 0)
             font = f->font2;
+#endif
         sceFontGetCharInfo(font, code, &ci);
         f->slots[slot].advance = ci.advance_h;
         memset(bitmap, 0, sizeof bitmap);
@@ -449,7 +462,9 @@ int wc_break_class(unsigned short c)
             r = 0;
             break;
         case '!':
+#ifndef REGION_JP
         case ',':
+#endif
         case '.':
         case '/':
         case ':':
@@ -457,10 +472,12 @@ int wc_break_class(unsigned short c)
         case '?':
             r = 1;
             break;
+#ifndef REGION_JP
         case '"':
         case 0x201C:
             r = 2;
             break;
+#endif
         default:
             r = -1;
             break;
@@ -1527,7 +1544,7 @@ int font_run_width(FontCtx *f, FontLayout *st, SceFontGlyphImage *img, unsigned 
             cls = wc_break_class(c);
             if (cls == 0)
                 break;
-            if (cls == 1) {
+            if (WC_IS_BREAK(cls)) {
                 t = wtext_next_char(f, p, 0);
                 if ((f->flags & 0x4000) || upper != 0)
                     font_fold_case(st, &t, &flags, &sx);

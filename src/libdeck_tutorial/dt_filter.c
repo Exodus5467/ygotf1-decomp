@@ -28,8 +28,8 @@ typedef int (*DtFilterFn)(unsigned short id, unsigned int arg);
 
 /* the search word history: 8 words of 32 characters at +0x116 of the dt_deck block (dt_profile) */
 typedef struct DtWordsView {
-    unsigned char pad[0x116];
-    unsigned short words[8][32];
+    unsigned char pad[0x116 - (32 - DT_NAMELEN) * 2];
+    unsigned short words[8][DT_NAMELEN];
 } DtWordsView;
 #define DK_WORDS (((DtWordsView *)&dts)->words)
 
@@ -141,7 +141,7 @@ void dt_search_finish(DtList *l)
     n = wcslen(dt_search.word);
     len = n;
     k = 7;
-    for (i = 0, v = (DtWordsView *)&dts; i < 8; i++, v = (DtWordsView *)((char *)v + 64)) {
+    for (i = 0, v = (DtWordsView *)&dts; i < 8; i++, v = (DtWordsView *)((char *)v + DT_NAMELEN * 2)) {
         if (v->words[0][0] == 0) {
             k = i;
             break;

@@ -88,7 +88,7 @@ void dk_sort_menu_open(void)
         m->no_cancel = 1;
         m->style = 2;
         m->count = 9;
-        m->item_w = 0x88;
+        m->item_w = DK_SORT_ITEM_W;
         m->item_h = 0x12;
         m->draw_item = (MenuDrawItemFn)dk_draw_sort_item;
         menu_open(m);

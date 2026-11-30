@@ -3,6 +3,7 @@
 /* The word search (state 6): a window with the word, the last words used and an OK button; the
    word is typed in the system on-screen keyboard; the search runs incrementally with a progress
    bar and the matches become the pane's list. */
+#include "region.h"
 #include "libselect_card.h"
 #include "menu.h"
 
@@ -12,7 +13,7 @@ typedef struct ScWordWin {             /* sc_word 0x0881B9A0, 0x54 bytes */
     unsigned char focus : 2;           /* +0x04 0 word, 2 OK */
     unsigned char pad04 : 6;
     unsigned char pad05;
-    unsigned short word[0x20];         /* +0x06 */
+    unsigned short word[WORD_LEN];         /* +0x06 */
     unsigned short progress;           /* +0x46 0..1000 */
     MenuWidget *menu;                  /* +0x48 */
     MenuWidget *hist;                  /* +0x4C */
@@ -98,7 +99,7 @@ void sc_input_result(void)
         if (pad->b.trig & region_pick_value(0)) {
             switch (sc_word->focus) {
             case 0:
-                if (sc_osk_open(sc_word->word, table_get_entry(res_get(0x8033), 0x19), 0x10, sc_osk_done) == 0) {
+                if (sc_osk_open(sc_word->word, table_get_entry(res_get(0x8033), 0x19), OSK_MAX_WORD, sc_osk_done) == 0) {
                     scv.busy = 1;
                     se_play(0x6213);
                 }

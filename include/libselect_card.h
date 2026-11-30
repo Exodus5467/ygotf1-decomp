@@ -134,13 +134,20 @@ typedef struct ScRect {
     short x, y, w, h;
 } ScRect;
 
+/* JP (ULJM05151): the search words are 24 characters (US 32) */
+#ifdef REGION_JP
+#define SC_WORDLEN 24
+#else
+#define SC_WORDLEN 32
+#endif
+
 typedef struct ScState {               /* 0x0881B5E0, 0x398 bytes cleared by libselect_card_08804008 */
     int kind;                          /* +0x000 SC_KIND_* */
     int state;                         /* +0x004 libselect_card_088041C4 state */
     unsigned short info_step;          /* +0x008 card info screen (sc_info_anim) */
     unsigned short unload_step;        /* +0x00A */
     ScList list[2];                    /* +0x00C */
-    unsigned short words[8][0x20];     /* +0x04C last search words (sysstate blob) */
+    unsigned short words[8][SC_WORDLEN]; /* +0x04C last search words (sysstate blob) */
     unsigned short nhist;              /* +0x24C undo history of moves */
     ScMove hist[8];                    /* +0x24E */
     ScRect focus;                      /* +0x29E frame around the focused popup */

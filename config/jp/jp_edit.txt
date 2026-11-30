@@ -4,4 +4,34 @@ BOOT/inv  SysSave JP layout
 BOOT/cfg  SysSave JP layout
 BOOT/save  SysSave JP layout
 BOOT/main  SysSave JP layout
-BOOT/font  FontCtx JP layout
+libdeck/dk_main  JP struct
+libdeck/dk_scene  JP struct
+libdeck/dk_sortmenu  JP struct
+libdeck/dk_panes  JP struct
+libdeck/dk_pane  JP struct
+libdeck/dk_draw  JP struct
+libdeck/dk_filter  JP struct
+libdeck/dk_lists  JP struct
+libdeck_swap/ds_anim  JP edit batch
+libdeck_swap/ds_bg  JP edit batch
+libdeck_swap/ds_filter  JP edit batch
+libdeck_swap/ds_input  JP edit batch
+libdeck_swap/ds_lists  JP edit batch
+libdeck_swap/ds_mode  JP edit batch
+libdeck_swap/ds_move  JP edit batch
+libdeck_swap/ds_res  JP edit batch
+libdeck_swap/ds_scene  JP edit batch
+libdeck_swap/ds_sort  JP edit batch
+libdeck_tutorial/dt_eres  JP edit batch
+libdeck_tutorial/dt_filter  JP edit batch
+libdeck_tutorial/dt_input  JP edit batch
+libdeck_tutorial/dt_lists  JP edit batch
+libdeck_tutorial/dt_main  JP edit batch
+libdeck_tutorial/dt_pane  JP edit batch
+libdeck_tutorial/dt_res  JP edit batch
+libdeck_tutorial/dt_sort  JP edit batch
+libselect_card/sc_filter  JP edit batch
+libselect_card/sc_lists  JP edit batch
+libselect_card/sc_main  JP edit batch
+libselect_card/sc_match  JP edit batch
+libselect_card/sc_move  JP edit batch
