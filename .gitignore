@@ -15,3 +15,5 @@ objdiff.json
 # graphify (grafo de conhecimento local, regerável)
 graphify-out/
 /mods/
+# cópias locais do jogo (ISOs e o PRX de debug copiado da ISO)
+ISO/
