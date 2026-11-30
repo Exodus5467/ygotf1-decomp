@@ -8,12 +8,12 @@ int duel_field_attr_is(unsigned int p, int z, int attr);
 unsigned short duel_field_type(unsigned int p, int z);
 int duel_act_check_08853CE8(DuelAct*, unsigned int, int);
 int field_get_card(unsigned int, int);
-unsigned int card_get_type(int);
-int card_is_in_group_1a5c(int id);
-int card_is_1a6c(int id);
+unsigned int CARD_GetType(int);
+int CARD_IsNamedRoid(int id);
+int CARD_IsNamedCocoon(int id);
 unsigned int duel_field_flag9(unsigned int, int);
-int card_get_prop5_hi(int);
-int card_get_kind(int id);
+int CARD_GetIcon(int);
+int CARD_GetAttr(int id);
 int duel_act_immune(DuelAct *a, unsigned int p, int z);
 int duel_act_can_target(DuelAct *a, unsigned int p, int z);
 int duel_act_can_affect(DuelAct *a, unsigned int p, int z, int arg);
@@ -31,7 +31,7 @@ int duel_088A6360(int id, int i);
 int duel_088A62AC(int k, unsigned int p, int z);
 int duel_0885CD48(DuelAct *a, unsigned int p, int z);
 int duel_0885D284(DuelAct *a, unsigned int p, int z);
-int card_attribute_icon_is3(int);
+int CARD_IsThisFusionMonster(int);
 
 int duel_0885E1DC(DuelAct *a, unsigned int p, int z)
 {
@@ -84,9 +84,9 @@ int duel_0885E1DC(DuelAct *a, unsigned int p, int z)
         }
         return 1;
     case 0x1A5B:
-        return card_get_type(duel.players[p & 1].field[z].card.id) == 7 && card_is_in_group_1a5c(field_get_card(p, z)) != 0;
+        return CARD_GetType(duel.players[p & 1].field[z].card.id) == 7 && CARD_IsNamedRoid(field_get_card(p, z)) != 0;
     case 0x1A76:
-        return card_is_1a6c(field_get_card(p, z));
+        return CARD_IsNamedCocoon(field_get_card(p, z));
     }
     return 1;
 }
@@ -98,13 +98,13 @@ int duel_0885E5D4(DuelAct *a, unsigned int p, int z)
     if (z < 5 && duel_field_flag9(p, z) == 0) {
         return 0;
     }
-    if (card_get_type(id) != 0x17) {
+    if (CARD_GetType(id) != 0x17) {
         return 0;
     }
     if (duel.players[p & 1].field[z].faceup == 0) {
         return 0;
     }
-    if (card_get_prop5_hi(id) != 4) {
+    if (CARD_GetIcon(id) != 4) {
         return 0;
     }
     return !(duel.players[p & 1].field[z].flags >> 8 & 1);
@@ -141,13 +141,13 @@ int duel_0885E7D4(DuelAct *a, unsigned int p, int z)
     if (z < 5 && duel_field_flag9(p, z) == 0) {
         return 0;
     }
-    if (card_get_type(id) != 0x16) {
+    if (CARD_GetType(id) != 0x16) {
         return 0;
     }
     if (duel.players[p & 1].field[z].faceup == 0) {
         return 0;
     }
-    if (card_get_prop5_hi(id) != 4) {
+    if (CARD_GetIcon(id) != 4) {
         return 0;
     }
     return !(duel.players[p & 1].field[z].flags >> 8 & 1);
@@ -206,7 +206,7 @@ int duel_0885EB24(DuelAct *a, unsigned int p, int z)
     if (duel.players[p & 1].field[z].faceup == 0) {
         return 0;
     }
-    return duel_field_attr_is(p, z, card_get_kind(a->id)) != 0;
+    return duel_field_attr_is(p, z, CARD_GetAttr(a->id)) != 0;
 }
 
 int duel_0885EBC8(DuelAct *a, unsigned int p, int z)
@@ -301,7 +301,7 @@ int duel_0885EF30(DuelAct *a, unsigned int p, int z)
     if (id == 0) {
         return 0;
     }
-    if (card_attribute_icon_is3((unsigned short)id) == 0) {
+    if (CARD_IsThisFusionMonster((unsigned short)id) == 0) {
         return 0;
     }
     if (duel.players[p & 1].field[z].faceup == 0) {

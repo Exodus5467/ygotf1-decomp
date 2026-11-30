@@ -17,39 +17,39 @@ typedef struct DeckSlot {      /* BOOT, SysSave +0x64 */
     unsigned short value;
 } DeckSlot;
 
-typedef struct CharmapPos {    /* BOOT charmap_lookup2 */
+typedef struct CharmapPos {    /* BOOT YgSys_GetChrComponent */
     unsigned char a;
     unsigned char b;
     unsigned char c : 4;
     unsigned char hi : 4;
 } CharmapPos;
 
-int value_to_tier(int v);
-int charmap_lookup(int ch, int *kind_out);
-int charmap_lookup2(int code, CharmapPos *out);
-DeckSlot *deck_slot_get(int i);
-int deck_slot_get_level(int i);
-int sysflag_test(unsigned int bit);
-void bgm_cmd(int x);
-void bgm_cmd3(int x);
-void bgm_fade(int x);
-int snd_seq_get_u16();
-int snd_count_se();
-void snd_cmd_fef8(void);
-void snd_set_volume(int ch, int vol);
-int cfg_get_byte3_b();
-unsigned short partner_table_lookup(int flag, unsigned short mode, unsigned short idx, unsigned short *table);
-int font_wtext_lines(int w, unsigned short *text);
-unsigned short font_get_flags(void);
-void font_set_flags(unsigned short flags);
-int ehf_get_frame_count(void *e);
-int ehf_get_data_ptr(void *e);
-unsigned int *gim_set_texture(unsigned int *list, void *gim);
-unsigned int *gim_set_texture_sub(unsigned int *list, void *g, int frame, int cell, int pframe, int pcell);
-unsigned int *dl_ambient_color(unsigned int *list, unsigned int color);
-unsigned int *dl_set_tex_filter(unsigned int *list, int min, int mag);
-unsigned int *draw_set_offsets(unsigned int *list, int tw, int th, int w, int h);
-unsigned int *draw_sprite(unsigned int *list, int x, int y, int z, int u, int v, int flip_uv, int flip_xy);
+int YgSys_GetNpcType(int v);
+int YgSys_GetChrPatternID(int ch, int *kind_out);
+int YgSys_GetChrComponent(int code, CharmapPos *out);
+DeckSlot *YgSys_GetUnlockNpcInfo(int i);
+int YgSys_GetNpcPairStatus(int i);
+int YgSys_IsExtra(unsigned int bit);
+void YgSys_SndStopBGMAll_FadeOut(int x);
+void YgSys_SndUnLoadPack(int x);
+void YgSys_SndLoadPack(int x);
+int YgSys_SndGetAssignData();
+int YgSys_SndGetPlayingNumSE();
+void YgSys_SndStopVOICEOnly(void);
+void YgSys_SndSetVolume(int ch, int vol);
+int YgSys_GetSndVolume();
+unsigned short YgSys_GetDuelChrWordsID(int flag, unsigned short mode, unsigned short idx, unsigned short *table);
+int YgFont_GetStrBoxHeight(int w, unsigned short *text);
+unsigned short YgFont_GetDrawOption(void);
+void YgFont_SetDrawOption(unsigned short flags);
+int EhfDraw_GetCurrentFrame(void *e);
+int EhfDraw_GetLastFrame(void *e);
+unsigned int *EhGimPckt_SetTextureSimple(unsigned int *list, void *gim);
+unsigned int *EhGimPckt_SetTextureFrameLevel(unsigned int *list, void *g, int frame, int cell, int pframe, int pcell);
+unsigned int *EhPckt_GuAmbientColor(unsigned int *list, unsigned int color);
+unsigned int *EhPckt_GuTexFilter(unsigned int *list, int min, int mag);
+unsigned int *EhPckt_GuSpriteMode(unsigned int *list, int tw, int th, int w, int h);
+unsigned int *EhPckt_GuDrawSprite(unsigned int *list, int x, int y, int z, int u, int v, int flip_uv, int flip_xy);
 
 unsigned short cl_entries_build(ClEntry *out, ClPair *src, unsigned short n);
 unsigned short cl_entries_simple(ClEntry *out, ClPair *src, unsigned short n);
@@ -171,26 +171,26 @@ void cl_list_build(void)
     int id;
 
     for (i = 0; i < 3; i++) {
-        buf[i] = heap_alloc(cl.heap, 0x260);
+        buf[i] = EhHeap_Alloc(cl.heap, 0x260);
         n[i] = 0;
     }
     num = 1;
     for (id = 2; id < 0x98; id++) {
         rank = 0;
         ok = 0;
-        switch (value_to_tier(id)) {
+        switch (YgSys_GetNpcType(id)) {
         case 1:
         case 2:
             rank = cl_chara_find(id)->u.f.rank;
             break;
         default:
-            charmap_lookup(id, &rank);
+            YgSys_GetChrPatternID(id, &rank);
             break;
         }
         if (rank > 0 && rank < 7) {
             switch (cl.mode) {
             case 3:
-                switch (deck_slot_get_level(id)) {
+                switch (YgSys_GetNpcPairStatus(id)) {
                 case 3:
                 case 2:
                     ok = 1;
@@ -204,12 +204,12 @@ void cl_list_build(void)
             case 0:
             case 1:
             case 2:
-                if (deck_slot_get(id)->count > 0)
+                if (YgSys_GetUnlockNpcInfo(id)->count > 0)
                     ok = 1;
                 break;
             }
             if (ok) {
-                switch (value_to_tier(id)) {
+                switch (YgSys_GetNpcType(id)) {
                 case 1:
                     buf[0][n[0]].num = num;
                     buf[0][n[0]++].id = id;
@@ -231,19 +231,19 @@ void cl_list_build(void)
         if (n[i] == 0)
             cl.list[i] = 0;
         else
-            cl.list[i] = heap_alloc(cl.heap, n[i] << 4);
+            cl.list[i] = EhHeap_Alloc(cl.heap, n[i] << 4);
     }
     cl.count[0] = cl_entries_build(cl.list[0], buf[0], n[0]);
     cl.count[1] = cl_entries_build(cl.list[1], buf[1], n[1]);
     cl.count[2] = cl_entries_simple(cl.list[2], buf[2], n[2]);
     for (i = 0; i < 3; i++)
-        heap_set_level(cl.heap, buf[i]);
+        EhHeap_Free(cl.heap, buf[i]);
 }
 
 /* list input: cancel leaves, confirm opens the detail page (or picks, in the random/labo modes) */
 void cl_input(void)
 {
-    PadState *pad = pad_get();
+    PadState *pad = EhPad_Get();
     unsigned int trig = pad->b.trig;
     ClEntry *e;
     int top;
@@ -252,10 +252,10 @@ void cl_input(void)
     int pos;
     ClInfo *info;
 
-    if (trig & region_pick_value(1)) {
-        fade_start_in(1, 0xFF000000, 16);
+    if (trig & YgSys_GetAssignButton(1)) {
+        YgFade_FadeOut(1, 0xFF000000, 16);
         cl.state = 5;
-        se_play(0x6214);
+        YgSys_SndPlaySE(0x6214);
         switch (cl.mode) {
         case 3:
         case 2:
@@ -263,10 +263,10 @@ void cl_input(void)
             break;
         case 0:
         case 1:
-            bgm_cmd(600);
+            YgSys_SndStopBGMAll_FadeOut(600);
             break;
         }
-    } else if (trig & region_pick_value(0)) {
+    } else if (trig & YgSys_GetAssignButton(0)) {
         e = cl_entry(cl.tab, cl.top[cl.tab] + cl.cursor[cl.tab]);
         if (e != 0) {
             switch (cl.mode) {
@@ -275,7 +275,7 @@ void cl_input(void)
                 if (!e->simple) {
                     cl.state = 3;
                     cl.step = 0;
-                    se_play(0x6213);
+                    YgSys_SndPlaySE(0x6213);
                 }
                 break;
             case 3:
@@ -283,7 +283,7 @@ void cl_input(void)
                 cl.costume = 0;
                 cl.timer = 0;
                 cl.state = 4;
-                se_play(0x6213);
+                YgSys_SndPlaySE(0x6213);
                 break;
             case 2:
                 cl.chosen = e->id;
@@ -303,18 +303,18 @@ void cl_input(void)
                 }
                 cl.timer = 0;
                 cl.state = 4;
-                se_play(0x6213);
+                YgSys_SndPlaySE(0x6213);
                 break;
             }
         } else {
-            se_play(0x6215);
+            YgSys_SndPlaySE(0x6215);
         }
     } else if (trig & 0x100) {
         cl.tab = (cl.tab + 2) % 3;
-        se_play(0x621B);
+        YgSys_SndPlaySE(0x621B);
     } else if (trig & 0x8200) {
         cl.tab = (cl.tab + 1) % 3;
-        se_play(0x621B);
+        YgSys_SndPlaySE(0x621B);
     } else {
         top = cl.top[cl.tab];
         cur = cl.cursor[cl.tab];
@@ -327,7 +327,7 @@ void cl_input(void)
                     cur--;
                 else if (top > 0)
                     top--;
-                se_play(0x6212);
+                YgSys_SndPlaySE(0x6212);
             } else if (trig & 0x10) {
                 if (count < 5) {
                     cur = count - 1;
@@ -335,7 +335,7 @@ void cl_input(void)
                     cur = 3;
                     top = count - 4;
                 }
-                se_play(0x6212);
+                YgSys_SndPlaySE(0x6212);
             }
         } else if (pad->b.rep & 0x40) {
             if (pos < count - 1) {
@@ -343,21 +343,21 @@ void cl_input(void)
                     cur++;
                 else
                     top++;
-                se_play(0x6212);
+                YgSys_SndPlaySE(0x6212);
             } else if (trig & 0x40) {
                 top = 0;
                 cur = 0;
-                se_play(0x6212);
+                YgSys_SndPlaySE(0x6212);
             }
         } else if (pad->b.rep & 0x80) {
             if (e && !e->simple && e->u.info->cur > 0) {
                 e->u.info->cur--;
-                se_play(0x6212);
+                YgSys_SndPlaySE(0x6212);
             }
         } else if (pad->b.rep & 0x20) {
             if (e && !e->simple && e->u.info->cur < e->u.info->n - 1) {
                 e->u.info->cur++;
-                se_play(0x6212);
+                YgSys_SndPlaySE(0x6212);
             }
         }
         pos = top + cur;
@@ -372,7 +372,7 @@ void cl_input(void)
 void cl_detail_update(void)
 {
     ClEntry *e = cl_entry(cl.tab, cl.top[cl.tab] + cl.cursor[cl.tab]);
-    PadState *pad = pad_get();
+    PadState *pad = EhPad_Get();
     int vol;
     int lo;
     int v;
@@ -382,7 +382,7 @@ void cl_detail_update(void)
     short *se;
     int voice;
 
-    if (cl.bgm_wait && snd_seq_get_u16(cl.bgm))
+    if (cl.bgm_wait && YgSys_SndGetAssignData(cl.bgm))
         cl.bgm_wait = 0;
     if (cl.vol_fade) {
         vol = cl.volume;
@@ -398,7 +398,7 @@ void cl_detail_update(void)
                 if (v < lo)
                     v = lo;
             }
-            snd_set_volume(0, v);
+            YgSys_SndSetVolume(0, v);
             break;
         case 2:
             if (cl.timer > 12) {
@@ -409,7 +409,7 @@ void cl_detail_update(void)
                 if (vol < v)
                     v = vol;
             }
-            snd_set_volume(0, v);
+            YgSys_SndSetVolume(0, v);
             break;
         }
     }
@@ -423,7 +423,7 @@ void cl_detail_update(void)
         cl.slide = 0;
         cl_profile_measure(e);
         if (e->u.info->voice) {
-            if (snd_count_se())
+            if (YgSys_SndGetPlayingNumSE())
                 return;
             info = e->u.info;
             d = info->bgm[info->cur];
@@ -433,8 +433,8 @@ void cl_detail_update(void)
                 b = &cl_bgm[d];
                 if (cl.bgm != b->bgm) {
                     if (cl.bgm >= 0)
-                        bgm_cmd3(cl.bgm);
-                    bgm_fade(b->bgm);
+                        YgSys_SndUnLoadPack(cl.bgm);
+                    YgSys_SndLoadPack(b->bgm);
                     cl.bgm = b->bgm;
                     cl.bgm_wait = 1;
                     cl_voices_build(e, 0);
@@ -479,17 +479,17 @@ void cl_detail_update(void)
                 cl.fade = 0;
             }
         }
-        if (pad->b.trig & region_pick_value(1)) {
+        if (pad->b.trig & YgSys_GetAssignButton(1)) {
             cl.step++;
-            se_play(0x6214);
-            if (cl.volume != cfg_get_byte3_b(0)) {
+            YgSys_SndPlaySE(0x6214);
+            if (cl.volume != YgSys_GetSndVolume(0)) {
                 cl.vol_fade = 2;
                 cl.timer = 0;
             }
         } else if (cl.fade == 0 && (pad->b.rep & 0x8000)) {
             cl.fade = 1;
             cl.alpha = 0xEF;
-            se_play(0x621B);
+            YgSys_SndPlaySE(0x621B);
         } else {
             d = 0;
             if (pad->b.analog_y > 0x9E)
@@ -514,21 +514,21 @@ void cl_detail_update(void)
         d = info->bgm[info->cur];
         voice = cl.voice;
         b = &cl_bgm[d];
-        if (cl.se_wait && snd_count_se() == 0) {
-            se_play(cl.se_next);
+        if (cl.se_wait && YgSys_SndGetPlayingNumSE() == 0) {
+            YgSys_SndPlaySE(cl.se_next);
             cl.se_wait = 0;
         }
-        if (pad->b.trig & region_pick_value(0)) {
+        if (pad->b.trig & YgSys_GetAssignButton(0)) {
             if (voice < cl.n_voices) {
-                snd_cmd_fef8();
+                YgSys_SndStopVOICEOnly();
                 cl.se_wait = 0;
                 se = cl_voice_se[cl.voices[voice]];
-                se_play(se[0] + b->se);
+                YgSys_SndPlaySE(se[0] + b->se);
                 if (se[1] >= 0) {
                     cl.se_wait = 1;
                     cl.se_next = se[1] + b->se;
                 }
-                if (cl.volume == cfg_get_byte3_b(0)) {
+                if (cl.volume == YgSys_GetSndVolume(0)) {
                     cl.vol_fade = 1;
                     cl.timer = 0;
                 }
@@ -552,13 +552,13 @@ void cl_detail_update(void)
         }
         if (cl.voice != voice) {
             cl.voice = voice;
-            se_play(0x6212);
+            YgSys_SndPlaySE(0x6212);
         }
         break;
     case 4:
         if (cl.anim-- > 0)
             return;
-        snd_set_volume(0, cl.volume);
+        YgSys_SndSetVolume(0, cl.volume);
         cl.vol_fade = 0;
         cl.timer = 0;
         cl.anim = 0;
@@ -593,13 +593,13 @@ unsigned short cl_entries_build(ClEntry *out, ClPair *src, unsigned short n)
             c = cl_chara_find(id);
             if (c == 0)
                 continue;
-            info = heap_alloc(cl.heap, 0x28);
+            info = EhHeap_Alloc(cl.heap, 0x28);
             memset(info, 0, 0x28);
             v = c->u.f.n;
             switch (cl.mode) {
             case 0:
             case 1:
-                if (region_get() == 0 && deck_slot_get_level(id) == 3)
+                if (YgSys_GetSaleZone() == 0 && YgSys_GetNpcPairStatus(id) == 3)
                     info->voice = 1;
                 break;
             case 3:
@@ -621,12 +621,12 @@ unsigned short cl_entries_build(ClEntry *out, ClPair *src, unsigned short n)
             info->n = v;
             for (i = 0; i < v; i++) {
                 info->rank[i] = c->u.f.rank;
-                info->text[i] = table_get_entry(cl_res_get(CL_STRINGS), cl_profile_text[id][0]);
+                info->text[i] = YgSys_GetStrFromResource(cl_res_get(CL_STRINGS), cl_profile_text[id][0]);
                 if (info->voice)
                     info->bgm[i] = cl_voice_set[id][i];
             }
             if (cl_profile_text[id][1] != 0)
-                info->text[1] = table_get_entry(cl_res_get(CL_STRINGS), cl_profile_text[id][1]);
+                info->text[1] = YgSys_GetStrFromResource(cl_res_get(CL_STRINGS), cl_profile_text[id][1]);
             info->face = c->face.face;
             switch (id) {
             case 6:
@@ -651,7 +651,7 @@ unsigned short cl_entries_build(ClEntry *out, ClPair *src, unsigned short n)
         } while (p++, ++k < n);
     }
     if (alexis) {
-        if (sysflag_test(4) != 0) {
+        if (YgSys_IsExtra(4) != 0) {
             if (alexis->n >= 2)
                 alexis->rank[1] = 3;
         } else {
@@ -669,7 +669,7 @@ unsigned short cl_entries_build(ClEntry *out, ClPair *src, unsigned short n)
             alexis->n = 1;
         }
     }
-    if (zane && sysflag_test(5) == 0) {
+    if (zane && YgSys_IsExtra(5) == 0) {
         zane->bustup[0] = cl_chara_find(0x18)->bustup[1];
         zane->text[0] = zane->text[1];
         if (zane->voice)
@@ -683,7 +683,7 @@ unsigned short cl_entries_build(ClEntry *out, ClPair *src, unsigned short n)
         zane->n = 1;
     }
     if (crowler) {
-        if (sysflag_test(6) != 0) {
+        if (YgSys_IsExtra(6) != 0) {
             if (crowler->n >= 2)
                 crowler->rank[1] = 6;
         } else {
@@ -720,7 +720,7 @@ unsigned short cl_entries_simple(ClEntry *out, ClPair *src, unsigned short n)
             e->id = id;
             e->num = p->num;
             e->simple = 1;
-            e->u.s.card = charmap_lookup(id, &rank);
+            e->u.s.card = YgSys_GetChrPatternID(id, &rank);
             e->u.s.rank = rank;
             count++;
             k++;
@@ -754,14 +754,14 @@ void cl_costume_anim(void)
     body = cl_bustup_get(e, 0);
     if (body == 0)
         return;
-    n = ehf_get_frame_count(body);
-    last = ehf_get_data_ptr(body);
+    n = EhfDraw_GetCurrentFrame(body);
+    last = EhfDraw_GetLastFrame(body);
     f = n + 15 - (n + 15) % 15;
     if (f >= last)
         f = 0;
     end = f + 1;
-    ehf_set_anim(body, f, end);
-    ehf_set_anim(cl_bustup_get(e, 1), f, end);
+    EhfDraw_SetLoopRange(body, f, end);
+    EhfDraw_SetLoopRange(cl_bustup_get(e, 1), f, end);
     if (!e->u.info->voice)
         return;
     set = -1;
@@ -787,11 +787,11 @@ void cl_costume_anim(void)
     if (set < 0)
         return;
     e->u.info->bgm[0] = set;
-    snd_cmd_fef8();
+    YgSys_SndStopVOICEOnly();
     if (cl.bgm != (b = &cl_bgm[set])->bgm) {
         if (cl.bgm >= 0)
-            bgm_cmd3(cl.bgm);
-        bgm_fade(b->bgm);
+            YgSys_SndUnLoadPack(cl.bgm);
+        YgSys_SndLoadPack(b->bgm);
         cl.bgm = b->bgm;
         cl.bgm_wait = 1;
         cl_voices_build(e, alt);
@@ -801,19 +801,19 @@ void cl_costume_anim(void)
 /* height of the profile text, for its scroll bar */
 void cl_profile_measure(ClEntry *e)
 {
-    unsigned short flags = font_get_flags();
+    unsigned short flags = YgFont_GetDrawOption();
     int h;
 
-    font_set_flag4(1);
-    if (cfg_get_language() == 0) {
-        font_set_flag8000(1);
-        font_set_flag1(1);
+    YgFont_SetShadowFlg(1);
+    if (YgSys_GetLang() == 0) {
+        YgFont_SetRubyCharFlg(1);
+        YgFont_SetJpnTabooFlg(1);
     } else {
-        font_set_flag8(1);
+        YgFont_SetWordSeparateFlg(1);
     }
-    font_set_size(14, 14);
-    h = font_wtext_lines(0x4180, e->u.info->text[e->u.info->cur]);
-    font_set_flags(flags);
+    YgFont_SetSize(14, 14);
+    h = YgFont_GetStrBoxHeight(0x4180, e->u.info->text[e->u.info->cur]);
+    YgFont_SetDrawOption(flags);
     h -= 0x2640;                /* the part that does not fit the window */
     if (h > 0)
         cl.scroll_max = h;
@@ -865,18 +865,18 @@ void cl_voices_build(ClEntry *e, int alt)
     for (k = 0, v = cl_voice_se[0]; k < 0x7C; v += 2, k++) {
         a = v[0];
         b = v[1];
-        if (partner_table_lookup(1, 0, a, tbl) == partner_table_lookup(1, 0, b, tbl))
+        if (YgSys_GetDuelChrWordsID(1, 0, a, tbl) == YgSys_GetDuelChrWordsID(1, 0, b, tbl))
             continue;
         for (i = 0; i < n; i++) {
             c = cl_voice_se[cl.voices[i]][0];
             d = cl_voice_se[cl.voices[i]][1];
-            if (partner_table_lookup(1, 0, a, tbl) != partner_table_lookup(1, 0, c, tbl))
+            if (YgSys_GetDuelChrWordsID(1, 0, a, tbl) != YgSys_GetDuelChrWordsID(1, 0, c, tbl))
                 continue;
             if (b == d)
                 break;
             if (b == -1 || d == -1)
                 continue;
-            if (partner_table_lookup(1, 0, b, tbl) == partner_table_lookup(1, 0, d, tbl))
+            if (YgSys_GetDuelChrWordsID(1, 0, b, tbl) == YgSys_GetDuelChrWordsID(1, 0, d, tbl))
                 break;
         }
         if (i == n)
@@ -902,7 +902,7 @@ unsigned int *cl_draw_portrait(unsigned int *list, unsigned short id, int x, int
         return list;
     }
 
-    c = charmap_lookup((unsigned short)(int)id, 0);
+    c = YgSys_GetChrPatternID((unsigned short)(int)id, 0);
     u = 0;
     v = 0;
     switch (c) {
@@ -940,25 +940,25 @@ unsigned int *cl_draw_portrait(unsigned int *list, unsigned short id, int x, int
         whole = 1;
         break;
     default:
-        if (charmap_lookup2(c, (CharmapPos *)m) == 0) {
+        if (YgSys_GetChrComponent(c, (CharmapPos *)m) == 0) {
             return list;
         }
         break;
     }
-    list = dl_ambient_color(list, 0xFFFFFFFF);
-    list = dl_set_tex_filter(list, 1, 1);
+    list = EhPckt_GuAmbientColor(list, 0xFFFFFFFF);
+    list = EhPckt_GuTexFilter(list, 1, 1);
     if (whole) {
-        list = gim_set_texture(list, body);
-        list = draw_set_offsets(list, 0x33, 0x54, scale * 0x33 / 100, scale * 0x54 / 100);
-        return draw_sprite(list, x, y - scale * 6 / 100, 0, v, u, 0, 0);
+        list = EhGimPckt_SetTextureSimple(list, body);
+        list = EhPckt_GuSpriteMode(list, 0x33, 0x54, scale * 0x33 / 100, scale * 0x54 / 100);
+        return EhPckt_GuDrawSprite(list, x, y - scale * 6 / 100, 0, v, u, 0, 0);
     }
-    list = gim_set_texture(list, body);
+    list = EhGimPckt_SetTextureSimple(list, body);
     sw = scale * 0x33 / 100;
-    list = draw_set_offsets(list, 0x33, 0x40, sw, (scale << 6) / 100);
-    list = draw_sprite(list, x, y + (scale << 4) / 100, 0, m[1] * 0x33, 0, 0, 0);
-    list = gim_set_texture_sub(list, head, 0, 0, 0, m[2] & 0xF);
-    list = draw_set_offsets(list, 0x33, 0x32, sw, scale * 0x32 / 100);
-    return draw_sprite(list, x, y, 0, m[0] % 5 * 0x33, m[0] / 5 * 0x32, 0, 0);
+    list = EhPckt_GuSpriteMode(list, 0x33, 0x40, sw, (scale << 6) / 100);
+    list = EhPckt_GuDrawSprite(list, x, y + (scale << 4) / 100, 0, m[1] * 0x33, 0, 0, 0);
+    list = EhGimPckt_SetTextureFrameLevel(list, head, 0, 0, 0, m[2] & 0xF);
+    list = EhPckt_GuSpriteMode(list, 0x33, 0x32, sw, scale * 0x32 / 100);
+    return EhPckt_GuDrawSprite(list, x, y, 0, m[0] % 5 * 0x33, m[0] / 5 * 0x32, 0, 0);
 }
 
 ClChara *cl_chara_find(unsigned short id)

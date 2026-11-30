@@ -62,7 +62,7 @@ int duel_card_protected(int id, int uid)
     for (q = 0; (int)q < 2; q++) {
         for (i = 5; i < 10; i++) {
             if (duel.players[q & 1].field[i].card.id == 0x1368 && SLOT_ACTIVE(&duel.players[q & 1].field[i]) &&
-                card_same_name(id, duel.players[q & 1].field[i].link)) {
+                CARD_IsThisSameCard(id, duel.players[q & 1].field[i].link)) {
                 if (uid < 0) {
                     return 1;
                 }
@@ -137,7 +137,7 @@ int duel_facedown_can_act(unsigned int p, int z)
     }
     if (duel_phase_ok2(p) == 0 || duel_has_st_12be(p) == 0) {
         id = duel.players[p & 1].field[z].card.id;
-        if (card_is_attribute6(id) && card_attribute_icon_in_2_3(id)) {
+        if (CARD_IsThisToonMonster(id) && CARD_IsThisSpecialSummonMonster(id)) {
             return 0;
         }
     }
@@ -155,12 +155,12 @@ int duel_facedown_can_act(unsigned int p, int z)
     case 0x164D:
     case 0x164E:
     case 0x164F:
-        if (duel_card_check_9148(p, card_id_remap_164a(id)) == 0) {
+        if (duel_card_check_9148(p, CARD_GetThisMonstersWeapon(id)) == 0) {
             return 0;
         }
         break;
     case 0x1691:
-        if (duel_count_monsters_fn(p, card_is_in_group_1911) == 0) {
+        if (duel_count_monsters_fn(p, CARD_IsNamedDemon) == 0) {
             return 0;
         }
         break;

@@ -86,7 +86,7 @@ void fld_bu_update(void)
             }
             if (s->blink) {
                 f = fld_anim_frame(s->chara, s->anim);
-                if (ehf_get_frame_count(s->body) >= f->frame + 14) {
+                if (EhfDraw_GetCurrentFrame(s->body) >= f->frame + 14) {
                     s->blink = 0;
                     s->blink_wait = (unsigned short)rand() % 210 + 90;
                     s->body_opts.time = 0;
@@ -118,7 +118,7 @@ void fld_bu_update(void)
 void fld_bu_draw(void)
 {
     FieldBu *b = &field_bu;
-    void *dl = dl_select_layer(3, 0);
+    void *dl = EhPckt_Open(3, 0);
     int i;
     FieldBuSlot *s;
 
@@ -126,27 +126,27 @@ void fld_bu_draw(void)
         s = &b->slot[i];
         if (s->loaded && s->file && *s->file && i != b->speaker) {
             if (s->mouth) {
-                dl = gfx_begin_2d(dl);
-                dl = ehf_draw(dl, s->mouth, &s->mouth_opts);
-                dl = gfx_end_2d(dl);
+                dl = EhfDraw_SetupViewPre(dl);
+                dl = EhfDraw_DrawParam(dl, s->mouth, &s->mouth_opts);
+                dl = EhfDraw_SetupViewPost(dl);
             }
-            dl = gfx_begin_2d(dl);
-            dl = ehf_draw(dl, s->body, &s->body_opts);
-            dl = gfx_end_2d(dl);
+            dl = EhfDraw_SetupViewPre(dl);
+            dl = EhfDraw_DrawParam(dl, s->body, &s->body_opts);
+            dl = EhfDraw_SetupViewPost(dl);
         }
     }
     s = &b->slot[b->speaker];
     if (s->loaded && s->file && *s->file) {
         if (s->mouth) {
-            dl = gfx_begin_2d(dl);
-            dl = ehf_draw(dl, s->mouth, &s->mouth_opts);
-            dl = gfx_end_2d(dl);
+            dl = EhfDraw_SetupViewPre(dl);
+            dl = EhfDraw_DrawParam(dl, s->mouth, &s->mouth_opts);
+            dl = EhfDraw_SetupViewPost(dl);
         }
-        dl = gfx_begin_2d(dl);
-        dl = ehf_draw(dl, s->body, &s->body_opts);
-        dl = gfx_end_2d(dl);
+        dl = EhfDraw_SetupViewPre(dl);
+        dl = EhfDraw_DrawParam(dl, s->body, &s->body_opts);
+        dl = EhfDraw_SetupViewPost(dl);
     }
-    dl_set_list(dl);
+    EhPckt_Close(dl);
 }
 
 /* starts the voice file n (n <= 0 stops a short one that is playing) */
@@ -293,11 +293,11 @@ void fld_bu_set_anim(int i, int anim)
     s->blink = 0;
     s->blink_wait = (unsigned short)rand() % 210 + 90;
     f = fld_anim_frame(s->chara, s->anim);
-    ehf_set_anim(s->body, f->frame + 4, f->frame + 15);
-    ehf_set_frame(s->body, f->frame + 4);
+    EhfDraw_SetLoopRange(s->body, f->frame + 4, f->frame + 15);
+    EhfDraw_SkipFrame(s->body, f->frame + 4);
     if (s->mouth) {
-        ehf_set_anim(s->mouth, f->frame + 4, f->frame + 15);
-        ehf_set_frame(s->mouth, f->frame + 4);
+        EhfDraw_SetLoopRange(s->mouth, f->frame + 4, f->frame + 15);
+        EhfDraw_SkipFrame(s->mouth, f->frame + 4);
     }
 }
 
@@ -316,7 +316,7 @@ void fld_bu_set_talk(int i, int talk)
         if (s->talk != talk) {
             s->talk = talk;
             if (s->mouth)
-                ehf_set_frame(s->mouth, f->frame + 4);
+                EhfDraw_SkipFrame(s->mouth, f->frame + 4);
         }
     } else {
         for (j = 0; j < 3; j++) {
@@ -326,7 +326,7 @@ void fld_bu_set_talk(int i, int talk)
                 if (s->talk != talk) {
                     s->talk = talk;
                     if (s->mouth)
-                        ehf_set_frame(s->mouth, f->frame + 4);
+                        EhfDraw_SkipFrame(s->mouth, f->frame + 4);
                 }
             }
         }
@@ -388,23 +388,23 @@ void fld_bu_loaded(int *file, FieldBuSlot *s)
         if (s != 0) {
             s->file = file;
             src = (void *)*file;
-            if (ehfile_is_gzip(src)) {
-                size = read_u32_before(src, fld_load_size(3, s->chara));
+            if (EhFile_CheckGzip(src)) {
+                size = EhFile_GetGzipSize(src, fld_load_size(3, s->chara));
                 s->pack = fld_alloc(size);
-                gzip_decompress_alias(s->pack, size, src);
+                EhFile_DecompGzip(s->pack, size, src);
                 pack = s->pack;
-                ehp_mount(0, pack);
-                s->body = ehp_find(pack, str_body_ehf, 0);
-                s->mouth = ehp_find(pack, str_mouth_ehf, 0);
+                EhFolder_CreateFromMemory(0, pack);
+                s->body = EhFolder_SearchFile(pack, str_body_ehf, 0);
+                s->mouth = EhFolder_SearchFile(pack, str_mouth_ehf, 0);
                 b->to_load--;
                 s->loaded = 1;
                 fld_bu_set_anim(s->index, s->anim);
                 fld_bu_set_talk(s->index, 0);
-                e = ehf_resolve(s->body);
+                e = EhfDraw_GetDefaultWorkPointer(s->body);
                 y = 240.0f - 0.5f * ((float)(((int *)e[2])[5] - ((int *)e[2])[4]) / 20.0f);
                 ((short *)e)[10] = y;
                 if (s->mouth) {
-                    e = ehf_resolve(s->mouth);
+                    e = EhfDraw_GetDefaultWorkPointer(s->mouth);
                     ((short *)e)[10] = y;
                 }
             } else {

@@ -7,23 +7,23 @@
 #include "libtitle.h"
 
 void *tpt_sprite_def(void *list, int i, short x, short y);
-void font_set_size(int w, int h);
-unsigned int font_set_color(unsigned int c);
-void font_set_flag4(int on);
+void YgFont_SetSize(int w, int h);
+unsigned int YgFont_SetDefaultColor(unsigned int c);
+void YgFont_SetShadowFlg(int on);
 void *title_text_frame(void *list, int x, int y, int w, unsigned short *text, int align);
-void *cip_open_h(void *handle, int bufsize, int prefetch);
-void *cip_open_m(void *handle, int bufsize, int prefetch);
-int cip_is_loaded(void *c);
-unsigned int *cip_get_image(unsigned int *list, void *handle, int id, int variant, int *loaded_out);
-int inv_get_hi(unsigned short id);
-void cardlist_init(TCardListCfg *cfg);
-void cardlist_clear(void);
-void *cardlist_build(void *list, TCardPanel *p);
+void *YgSysCIP_CreateHandle(void *handle, int bufsize, int prefetch);
+void *YgSysCIP_CreateMiddleHandle(void *handle, int bufsize, int prefetch);
+int YgSysCIP_IsCreated(void *c);
+unsigned int *YgSysCIP_SetCardTexture(unsigned int *list, void *handle, int id, int variant, int *loaded_out);
+int YgSys_GetCardOffset(unsigned short id);
+void YgSys_CardDetail_Init(TCardListCfg *cfg);
+void YgSys_CardDetail_Term(void);
+void *YgSys_CardDetail_DrawSimple(void *list, TCardPanel *p);
 void select_card_release(void);
 void libselect_card_08804008(int mode, void *cfg, int *n, unsigned short *cards);
 int libselect_card_088041C4(void);
 void libselect_card_08807630(void);
-PadState *pad_get(void);
+PadState *EhPad_Get(void);
 void *tbox_draw(void *list, TBox *b);
 void *tframe_cursor(void *list, unsigned int color, int x, int y, int w, int h);
 void *tframe_box(void *list, unsigned int color, int x, int y, int w, int h, int kind, int style, int mode);
@@ -31,10 +31,10 @@ void tscroll_calc(short *pos, short *len, TBox *b, short x, short y, short h);
 void *tscroll_draw(void *list, unsigned int color, int x, int y, int h, int pos, int len);
 void tfd_show_msgbox(MenuWidget *w, int msg);
 int tfd_evt_handler(int a, int b);
-int net_get_state(void);
-void inv_set_bit7(unsigned short id);
-void inv_adjust_count(unsigned short id, int dir);
-void bgm_stop(int x);
+int YgAdh_GetState(void);
+void YgSys_SetDelivery(unsigned short id);
+void YgSys_UpdateTrunk(unsigned short id, int dir);
+void YgSys_SndStop(int x);
 void *tfd_draw(void *list);
 void *tfd_cursor_sprite(void *list, int i, int x, int y, int w, int h);
 int tdl_deck_default(int id);
@@ -104,9 +104,9 @@ void *tfd_adhoc_pass_init(void *list, int mode)
             list = tpt_sprite_def(list, i + 0x12, i * 0x74 + 10, 0x36);
             x = i * 0x74 + 0x22;
             if ((name = title.duel.list.deck[i].name) != 0) {
-                font_set_size(11, 11);
-                font_set_color(0xFFFFFFFF);
-                font_set_flag4(1);
+                YgFont_SetSize(11, 11);
+                YgFont_SetDefaultColor(0xFFFFFFFF);
+                YgFont_SetShadowFlg(1);
                 list = title_text_frame(list, x, 0x36, 0x40, name, 2);
             }
         }
@@ -150,8 +150,8 @@ void tfd_pass_update(void)
         t->u86c = 0;
         t->arg = 0;
         t->u87a = 0;
-        ehfile_request_module(2, "libselect_card.prx", tfd_net_cb, 0);
-        gfx_overlay_enable(1);
+        EhFile_NbReadModule(2, "libselect_card.prx", tfd_net_cb, 0);
+        YgSys_SetLoading(1);
         t->step2++;
         break;
     case 1:
@@ -159,12 +159,12 @@ void tfd_pass_update(void)
     case 2:
         if (ps->cip != 0)
             break;
-        ps->mem = heap_alloc(t->heap, 0x132000);
-        ps->cip = cip_open_h(ps->mem, 0x132000, 0);
+        ps->mem = EhHeap_Alloc(t->heap, 0x132000);
+        ps->cip = YgSysCIP_CreateHandle(ps->mem, 0x132000, 0);
         t->step2++;
         break;
     case 3:
-        if (cip_is_loaded(ps->cip)) {
+        if (YgSysCIP_IsCreated(ps->cip)) {
             tfd_net_load_charalist();
             t->step2++;
         }
@@ -172,21 +172,21 @@ void tfd_pass_update(void)
     case 4:
         t->step2 = 4;
         memset(&cfg, 0, sizeof(cfg));
-        cfg.gim = ehp_find(title_pack(), title_gim_name(12), 0);
-        cfg.digits_gim = ehp_find(title_pack(), title_gim_name(13), 0);
-        cfg.frame_ehf = ehp_find(title_pack(), title_ehf_name(3), 0);
-        cfg.attr_gim = ehp_find(title_pack(), title_gim_name(14), 0);
-        cfg.kind_gim = ehp_find(title_pack(), title_gim_name(15), 0);
+        cfg.gim = EhFolder_SearchFile(title_pack(), title_gim_name(12), 0);
+        cfg.digits_gim = EhFolder_SearchFile(title_pack(), title_gim_name(13), 0);
+        cfg.frame_ehf = EhFolder_SearchFile(title_pack(), title_ehf_name(3), 0);
+        cfg.attr_gim = EhFolder_SearchFile(title_pack(), title_gim_name(14), 0);
+        cfg.kind_gim = EhFolder_SearchFile(title_pack(), title_gim_name(15), 0);
         cfg.cip = ps->cip;
-        cardlist_init(&cfg);
+        YgSys_CardDetail_Init(&cfg);
         if (pa->cip == 0) {
-            pa->mem = heap_alloc(t->heap, 0x5E2000);
-            pa->cip = cip_open_m(pa->mem, 0x5E2000, 0);
+            pa->mem = EhHeap_Alloc(t->heap, 0x5E2000);
+            pa->cip = YgSysCIP_CreateMiddleHandle(pa->mem, 0x5E2000, 0);
             t->step2++;
         }
     case 5:
-        if (cip_is_loaded(pa->cip)) {
-            gfx_overlay_enable(0);
+        if (YgSysCIP_IsCreated(pa->cip)) {
+            YgSys_SetLoading(0);
             t->step++;
             t->step2 = 0;
             title_ehf_load(9, 2, 0, 0x1E0);
@@ -210,7 +210,7 @@ void tfd_lobby_update(void)
         t->step = 2;
         break;
     case 2:
-        gfx_overlay_enable(0);
+        YgSys_SetLoading(0);
         title_fade_out(0);
         t->step++;
         break;
@@ -275,10 +275,10 @@ void tfd_lobby_draw(void)
     if (d->psel.loaded) {
         select_card_release();
         title_module_stop();
-        heap_set_level(t->heap, ps->mem);
+        EhHeap_Free(t->heap, ps->mem);
     }
-    cardlist_clear();
-    heap_set_level(t->heap, pa->mem);
+    YgSys_CardDetail_Term();
+    EhHeap_Free(t->heap, pa->mem);
     title_set_state(t->state, 4);
 }
 
@@ -288,17 +288,17 @@ int tfd_lobby_handler(void)
 {
     Title *const t = &title;
     TFdPass *pa = &title.duel.pass;
-    PadState *pad = pad_get();
+    PadState *pad = EhPad_Get();
     unsigned int rep = pad->b.rep;
     unsigned int trig = pad->b.trig;
 
     if (t->u86c == 0) {
         if (t->arg < 5) {
-            if (trig & region_pick_value(0)) {
+            if (trig & YgSys_GetAssignButton(0)) {
                 pa->slot[t->arg].on = 1;
                 return t->arg;
             }
-            if (trig & region_pick_value(1)) {
+            if (trig & YgSys_GetAssignButton(1)) {
                 pa->slot[t->arg].on = 0;
             } else if (rep & 0x20) {
                 if (t->arg < 4)
@@ -314,7 +314,7 @@ int tfd_lobby_handler(void)
                 t->arg += 5;
             }
         } else if (t->arg < 10) {
-            if (!(trig & region_pick_value(0)) && !(trig & region_pick_value(1))) {
+            if (!(trig & YgSys_GetAssignButton(0)) && !(trig & YgSys_GetAssignButton(1))) {
                 if (rep & 0x20) {
                     if (t->arg < 9)
                         t->arg++;
@@ -333,7 +333,7 @@ int tfd_lobby_handler(void)
             }
         }
     } else if (t->u87a == 0) {
-        if (trig & region_pick_value(0)) {
+        if (trig & YgSys_GetAssignButton(0)) {
             /* `case 1: return 1;` compared right after the li v0,1 of the dispatch: the branch goes straight
                to the epilogue and turns on the dead copies after each b (no-cleanup mode) */
             switch (t->u86c) {
@@ -343,7 +343,7 @@ int tfd_lobby_handler(void)
                 t->u87a = 1;
                 break;
             }
-        } else if (trig & region_pick_value(1)) {
+        } else if (trig & YgSys_GetAssignButton(1)) {
             t->u87a = 1;
         } else if (rep & 0x20) {
             if (t->u86c < 2)
@@ -359,11 +359,11 @@ int tfd_lobby_handler(void)
             t->u86c = 0;
         }
     } else {
-        if (trig & region_pick_value(0)) {
+        if (trig & YgSys_GetAssignButton(0)) {
             t->u87a = 0;
             return -2;
         }
-        if (trig & region_pick_value(1))
+        if (trig & YgSys_GetAssignButton(1))
             t->u87a = 0;
     }
     return -1;
@@ -451,10 +451,10 @@ void *tfd_duelinfo_draw(void *list)
             for (i = 0; i < n; i++) {
                 id = ps->card[i];
                 x2 = 0xA6 + i * 0x3C;
-                list = cip_get_image(list, pa->cip, id, inv_get_hi(id), &loaded);
-                list = dl_set_tex_filter(list, 1, 1);
-                list = draw_set_offsets(list, 0x40, 0x40, 0x36, 0x4D);
-                list = draw_sprite(list, x2, y2, 0, 0, 0, 0, 0);
+                list = YgSysCIP_SetCardTexture(list, pa->cip, id, YgSys_GetCardOffset(id), &loaded);
+                list = EhPckt_GuTexFilter(list, 1, 1);
+                list = EhPckt_GuSpriteMode(list, 0x40, 0x40, 0x36, 0x4D);
+                list = EhPckt_GuDrawSprite(list, x2, y2, 0, 0, 0, 0, 0);
             }
         }
     }
@@ -468,18 +468,18 @@ int tfd_duelinfo_check(void)
     TFdPass *pa = &d->pass;
     TFdPassSel *ps = &d->psel;
     int ok = 1;
-    void *list = dl_select_layer(0, 0);
+    void *list = EhPckt_Open(0, 0);
     int i;
     int id;
     int loaded;
 
     for (i = 0; i < ps->n; i++) {
         id = ps->card[i];
-        cip_get_image(list, pa->cip, id, inv_get_hi(id), &loaded);
+        YgSysCIP_SetCardTexture(list, pa->cip, id, YgSys_GetCardOffset(id), &loaded);
         if (loaded == 0)
             ok = loaded;
     }
-    dl_set_list(list);
+    EhPckt_Close(list);
     return ok != 0;
 }
 
@@ -525,7 +525,7 @@ void *tfd_duelinfo_icon(void *list)
 
 void *tfd_duelinfo_stub(void *list)
 {
-    return cardlist_build(list, &title.duel.pass.panel);
+    return YgSys_CardDetail_DrawSimple(list, &title.duel.pass.panel);
 }
 
 /* the confirmation window */
@@ -579,7 +579,7 @@ void tfd_net_event_handler(void)
     case 1:
         t->step = 2;
     case 2:
-        gfx_overlay_enable(1);
+        YgSys_SetLoading(1);
         tfd_net_load_charalist();
         t->step = 0xB;
     case 3:
@@ -591,15 +591,15 @@ void tfd_net_event_handler(void)
     case 0x1D:
     case 0x1E:
         if (tfd_duelinfo_check())
-            gfx_overlay_enable(0);
+            YgSys_SetLoading(0);
         else
-            gfx_overlay_enable(1);
+            YgSys_SetLoading(1);
         t->step = 0x1F;
         break;
     case 0x1F:
         if (tfd_duelinfo_check()) {
             title_fade_out(0);
-            gfx_overlay_enable(0);
+            YgSys_SetLoading(0);
             t->sub = 0xE;
             t->step2 = 0;
             t->step = 3;
@@ -679,16 +679,16 @@ void tfd_vscpu_entry_update(void)
             if (t->sub == 0x13) {
                 card = d->card;
                 if (d->card_ok) {
-                    inv_set_bit7(card);
-                    inv_adjust_count(card, 1);
-                    inv_adjust_count(card, 1);
-                    inv_adjust_count(card, 1);
+                    YgSys_SetDelivery(card);
+                    YgSys_UpdateTrunk(card, 1);
+                    YgSys_UpdateTrunk(card, 1);
+                    YgSys_UpdateTrunk(card, 1);
                     tfd_show_msgbox(w, 0x75);
                 } else {
                     tfd_show_msgbox(w, 0x76);
                 }
                 t->step = 0x14;
-                se_play(0x621A);
+                YgSys_SndPlaySE(0x621A);
             } else {
                 t->step = 0xB;
             }
@@ -699,8 +699,8 @@ void tfd_vscpu_entry_update(void)
             t->step = 0x1B;
         break;
     case 0x14:
-        if (menu_update(w) != -1) {
-            if (net_get_state() == 0x15)
+        if (YgSelWnd_Cont(w) != -1) {
+            if (YgAdh_GetState() == 0x15)
                 tfd_evt_handler(2, 0);
             else
                 tfd_evt_handler(8, 0);
@@ -728,11 +728,11 @@ void tfd_vscpu_entry_update(void)
 
 int tfd_vscpu_entry_draw(void)
 {
-    unsigned int trig = pad_get()->b.trig;
+    unsigned int trig = EhPad_Get()->b.trig;
 
-    if (trig & region_pick_value(0))
+    if (trig & YgSys_GetAssignButton(0))
         return 1;
-    return (trig & region_pick_value(1)) != 0;
+    return (trig & YgSys_GetAssignButton(1)) != 0;
 }
 
 void *tfd_vscpu_entry_draw2(void *list)
@@ -819,32 +819,32 @@ int tfd_config_draw_line(void)
     unsigned int trig;
 
     tfd_config_draw_sprite();
-    trig = pad_get()->b.trig;
+    trig = EhPad_Get()->b.trig;
     if (title.u86c == 0 && p->f2) {
-        menu_update(w);
+        YgSelWnd_Cont(w);
         b->pos = w->scroll + w->cursor;
         b->cursor = w->cursor;
-        if (trig & region_pick_value(0)) {
-            bgm_stop(0x6213);
+        if (trig & YgSys_GetAssignButton(0)) {
+            YgSys_SndStop(0x6213);
             if (title.duel.list.seat[b->pos].side != 0) {
-                se_play(0x6213);
+                YgSys_SndPlaySE(0x6213);
                 return b->pos;
             }
-            se_play(0x6215);
+            YgSys_SndPlaySE(0x6215);
             return -1;
         }
-        if (trig & region_pick_value(1)) {
-            se_play(0x6214);
+        if (trig & YgSys_GetAssignButton(1)) {
+            YgSys_SndPlaySE(0x6214);
             return -2;
         }
         return -1;
     }
-    if (trig & region_pick_value(0)) {
-        se_play(0x6213);
+    if (trig & YgSys_GetAssignButton(0)) {
+        YgSys_SndPlaySE(0x6213);
         return b->count + t->u86c;
     }
-    if (trig & region_pick_value(1)) {
-        se_play(0x6214);
+    if (trig & YgSys_GetAssignButton(1)) {
+        YgSys_SndPlaySE(0x6214);
         return -2;
     }
     return -1;
@@ -855,29 +855,29 @@ int tfd_config_draw_sprite(void)
 {
     Title *t = &title;
     int max = 0;
-    unsigned int trig = pad_get()->b.trig;
+    unsigned int trig = EhPad_Get()->b.trig;
 
     if (title.u86d > 0)
         max = t->u86d - 1;
     if (trig & 0x20) {
-        se_play(0x6212);
+        YgSys_SndPlaySE(0x6212);
         if (t->u86c < max)
             t->u86c++;
         else
             t->u86c = 0;
     } else if (trig & 0x80) {
-        se_play(0x6212);
+        YgSys_SndPlaySE(0x6212);
         if (t->u86c > 0)
             t->u86c--;
         else
             t->u86c = max;
     }
-    if (trig & region_pick_value(0)) {
-        se_play(0x6213);
+    if (trig & YgSys_GetAssignButton(0)) {
+        YgSys_SndPlaySE(0x6213);
         return t->u86c;
     }
-    if (trig & region_pick_value(1)) {
-        se_play(0x6214);
+    if (trig & YgSys_GetAssignButton(1)) {
+        YgSys_SndPlaySE(0x6214);
         return -2;
     }
     return -1;

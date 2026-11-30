@@ -24,11 +24,11 @@ typedef struct DtTab {                 /* a tab button, 10 bytes */
     unsigned short pad08;
 } DtTab;
 
-int card_get_limit(int id);
-int sysflag_test(unsigned int bit);
-unsigned short *wcscpy(unsigned short *d, const unsigned short *s);
-int wsprintf(unsigned short *out, unsigned short *fmt, ...);
-int partner_count_get(void);
+int CARD_GetLimitation(int id);
+int YgSys_IsExtra(unsigned int bit);
+unsigned short *YgSys_wcscpy(unsigned short *d, const unsigned short *s);
+int YgSys_swprintf(unsigned short *out, unsigned short *fmt, ...);
+int YgSys_GetRentalCount(void);
 void dt_layout_scroll(int keep, int cur, unsigned short view, unsigned short total,
                       unsigned short *top, unsigned short *cx, unsigned short *cy);
 void dt_bg_anim_update(void);
@@ -37,7 +37,7 @@ void *dt_eres_get(unsigned short id);
 unsigned short dt_cur_index(unsigned short side);
 void dt_select_tab(unsigned short side, unsigned short tab, unsigned short how);
 void dt_save_panes(unsigned short which);
-int ehf_set_anim(void *e, int target, int limit);
+int EhfDraw_SetLoopRange(void *e, int target, int limit);
 
 DtLayout dt_layouts[5] = {
     { 148, 38, 331, 233, 3, 3, 7, 318, 30, 8, 8, 11, 28, 6, 34 },
@@ -298,6 +298,6 @@ void dt_bg_anim_update(void)
     int k = dt_bg_anim(dtv.pane[0].list->tab, dtv.pane[1].list->tab);
 
     if (e != 0)
-        ehf_set_anim(e, k, k + 1);
+        EhfDraw_SetLoopRange(e, k, k + 1);
 }
 

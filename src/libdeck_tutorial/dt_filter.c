@@ -36,14 +36,14 @@ typedef struct DtWordsView {
 extern DtSearch dt_search;             /* 0x08824704 */
 
 void *dt_eres_get(unsigned short id);
-int inv_get_state(unsigned short id);
-void card_get_genre(int id, unsigned short *g);
+int YgSys_GetMark(unsigned short id);
+void CARD_GetCardGenreFlg(int id, unsigned short *g);
 
-int cfg_get_byte0_hi2(void);
-int wcslen(const unsigned short *s);
-int wcscmp(const unsigned short *a, const unsigned short *b);
-unsigned short *wcscpy(unsigned short *d, const unsigned short *s);
-unsigned short towupper(unsigned short c);
+int YgSys_GetDeckViewMode(void);
+int YgSys_wcslen(const unsigned short *s);
+int YgSys_wcscmp(const unsigned short *a, const unsigned short *b);
+unsigned short *YgSys_wcscpy(unsigned short *d, const unsigned short *s);
+unsigned short YgSys_toupper(unsigned short c);
 void qsort(void *base, unsigned int n, unsigned int size, int (*cmp)(const void *, const void *));
 unsigned short dt_id_count(unsigned short id, DtIdList *l);
 int dt_kind_icon(unsigned short kind);
@@ -73,7 +73,7 @@ unsigned short dt_list_filter_reset(DtList *l)
     int n;
 
     if (l->tab == 3) {
-        m = cfg_get_byte0_hi2();
+        m = YgSys_GetDeckViewMode();
         if (m == 1)
             only = 1;
         if (m == 2) {
@@ -83,7 +83,7 @@ unsigned short dt_list_filter_reset(DtList *l)
     }
     n = 0;
     for (i = 0; i < l->n; i++) {
-        if (!only || want == inv_get_flag7(l->ents[i].id))
+        if (!only || want == YgSys_IsVisible(l->ents[i].id))
             l->order[n++] = i;
     }
     l->count = n;
@@ -99,7 +99,7 @@ void dt_search_start(DtList *l, unsigned short *word)
     dt_search.total = l->count;
     dt_search.word = word;
     if (dt_search.total > 0)
-        dt_search.out = heap_alloc(dts.heap, dt_search.total << 1);
+        dt_search.out = EhHeap_Alloc(dts.heap, dt_search.total << 1);
 }
 
 /* progress 0..1000 */
@@ -134,11 +134,11 @@ void dt_search_finish(DtList *l)
     if (dt_search.out != 0) {
         memcpy(l->order, dt_search.out, dt_search.n << 1);
         l->count = dt_search.n;
-        heap_set_level(dts.heap, dt_search.out);
+        EhHeap_Free(dts.heap, dt_search.out);
         dt_search.out = 0;
     }
     l->filter = 8;
-    n = wcslen(dt_search.word);
+    n = YgSys_wcslen(dt_search.word);
     len = n;
     k = 7;
     for (i = 0, v = (DtWordsView *)&dts; i < 8; i++, v = (DtWordsView *)((char *)v + DT_NAMELEN * 2)) {
@@ -146,14 +146,14 @@ void dt_search_finish(DtList *l)
             k = i;
             break;
         }
-        if (len == wcslen(v->words[0]) && wcscmp(v->words[0], dt_search.word) == 0) {
+        if (len == YgSys_wcslen(v->words[0]) && YgSys_wcscmp(v->words[0], dt_search.word) == 0) {
             k = i;
             break;
         }
     }
     for (; k > 0; k--)
-        wcscpy(DK_WORDS[k], DK_WORDS[k - 1]);
-    wcscpy(DK_WORDS[0], dt_search.word);
+        YgSys_wcscpy(DK_WORDS[k], DK_WORDS[k - 1]);
+    YgSys_wcscpy(DK_WORDS[0], dt_search.word);
 }
 
 DtFilterFn dt_filters[9] = {
@@ -165,7 +165,7 @@ DtFilterFn dt_filters[9] = {
 /* keeps the entries passing filter f (arg its parameter); returns the count */
 int dt_list_filter(DtList *l, unsigned short f, unsigned int *arg)
 {
-    unsigned short *tmp = heap_alloc(dts.heap, l->count << 1);
+    unsigned short *tmp = EhHeap_Alloc(dts.heap, l->count << 1);
     int n;
     int i;
     unsigned short k;
@@ -193,19 +193,19 @@ int dt_list_filter(DtList *l, unsigned short f, unsigned int *arg)
     l->count = n;
     l->filter = f;
     if (tmp != 0)
-        heap_set_level(dts.heap, tmp);
+        EhHeap_Free(dts.heap, tmp);
     return n;
 }
 
 int dt_filter_kind(unsigned short id, unsigned int mask)
 {
-    return (mask & 1 << dt_kind_icon(card_get_attribute_icon(id))) != 0;
+    return (mask & 1 << dt_kind_icon(CARD_GetFrame(id))) != 0;
 }
 
 int dt_filter_type(unsigned short id, unsigned int mask)
 {
-    if (card_is_monster(id)) {
-        if (mask & 1 << card_get_type(id))
+    if (CARD_IsMonster(id)) {
+        if (mask & 1 << CARD_GetType(id))
             return 1;
     }
     return 0;
@@ -213,8 +213,8 @@ int dt_filter_type(unsigned short id, unsigned int mask)
 
 int dt_filter_race(unsigned short id, unsigned int mask)
 {
-    if (card_is_monster(id)) {
-        if (mask & 1 << card_get_kind(id))
+    if (CARD_IsMonster(id)) {
+        if (mask & 1 << CARD_GetAttr(id))
             return 1;
     }
     return 0;
@@ -226,7 +226,7 @@ unsigned short dt_level_masks[3] = { 0x1E, 0x60, 0xFF80 };
 int dt_filter_level(unsigned short id, unsigned int mask)
 {
     unsigned short bits = 0;
-    unsigned short level = card_get_level(id);
+    unsigned short level = CARD_GetLevel(id);
 
     if (mask & 1)
         bits |= dt_level_masks[0];
@@ -234,7 +234,7 @@ int dt_filter_level(unsigned short id, unsigned int mask)
         bits |= dt_level_masks[1];
     if (mask & 4)
         bits |= dt_level_masks[2];
-    if (card_is_monster(id) && (bits & 1 << level))
+    if (CARD_IsMonster(id) && (bits & 1 << level))
         return 1;
     return 0;
 }
@@ -243,9 +243,9 @@ int dt_filter_level(unsigned short id, unsigned int mask)
 /* spell and trap kinds */
 int dt_filter_spelltrap(unsigned short id, unsigned int mask)
 {
-    switch (card_get_attribute_icon(id)) {
+    switch (CARD_GetFrame(id)) {
     case 7:
-        switch (card_get_prop5_hi(id)) {
+        switch (CARD_GetIcon(id)) {
         case 0:
             if (mask & 0x40)
                 return 1;
@@ -273,7 +273,7 @@ int dt_filter_spelltrap(unsigned short id, unsigned int mask)
         }
         break;
     case 8:
-        switch (card_get_prop5_hi(id)) {
+        switch (CARD_GetIcon(id)) {
         case 0:
             if (mask & 0x200)
                 return 1;
@@ -295,7 +295,7 @@ int dt_filter_spelltrap(unsigned short id, unsigned int mask)
 
 int dt_filter_limit(unsigned short id, unsigned int mask)
 {
-    return (mask & 1 << card_get_limit(id)) != 0;
+    return (mask & 1 << CARD_GetLimitation(id)) != 0;
 }
 
 /* genre bits, the "new" cards and the cards with an alternate picture */
@@ -303,9 +303,9 @@ int dt_filter_attr(DtEnt *e, unsigned int *arg)
 {
     unsigned short g[3];
 
-    if ((arg[1] & 8) && inv_get_bit3(e->id) && dt_id_count(e->id, dt_eres_get(0x8032)) > 0)
+    if ((arg[1] & 8) && YgSys_IsReplace(e->id) && dt_id_count(e->id, dt_eres_get(0x8032)) > 0)
         return 1;
-    card_get_genre(e->id, g);
+    CARD_GetCardGenreFlg(e->id, g);
     if (g[0] & (arg[0] & 0xFFFF))
         return 1;
     if (g[1] & (unsigned short)(arg[0] >> 16))
@@ -319,25 +319,25 @@ int dt_text_match(unsigned short id, unsigned short *word)
     unsigned short txt[0x800];
     unsigned short raw[0x800];
     unsigned short w[0x40];
-    unsigned short n = wcslen(word);
+    unsigned short n = YgSys_wcslen(word);
     unsigned short *s;
 
     dt_fold_text(w, word);
-    s = card_get_name(id);
-    wtext_strip_tags(raw, s);
+    s = CARD_GetCardName(id);
+    YgFont_DelRubyFromText(raw, s);
     dt_fold_text(txt, raw);
     if (dt_find_text(txt, w, n))
         return 1;
-    wtext_strip_tags2(raw, s);
+    YgFont_GetRubyFromText(raw, s);
     dt_fold_text(txt, raw);
     if (dt_find_text(txt, w, n))
         return 1;
-    s = card_get_desc(id);
-    wtext_strip_tags(raw, s);
+    s = CARD_GetCardDesc(id);
+    YgFont_DelRubyFromText(raw, s);
     dt_fold_text(txt, raw);
     if (dt_find_text(txt, w, n))
         return 1;
-    wtext_strip_tags2(raw, s);
+    YgFont_GetRubyFromText(raw, s);
     dt_fold_text(txt, raw);
     return dt_find_text(txt, w, n) != 0;
 }
@@ -353,7 +353,7 @@ unsigned short *dt_find_text(unsigned short *text, unsigned short *word, int n)
     unsigned short *t;
     unsigned short *w;
 
-    unsigned char *skip = heap_alloc(dts.heap, 0x10000);
+    unsigned char *skip = EhHeap_Alloc(dts.heap, 0x10000);
 
     if (skip == 0)
         return 0;
@@ -376,7 +376,7 @@ unsigned short *dt_find_text(unsigned short *text, unsigned short *word, int n)
             do {
                 if (j == 0) {
                     if (skip != 0)
-                        heap_set_level(dts.heap, skip);
+                        EhHeap_Free(dts.heap, skip);
                     return &text[k];
                 }
                 t--;
@@ -391,7 +391,7 @@ unsigned short *dt_find_text(unsigned short *text, unsigned short *word, int n)
             k += n - j;
     }
     if (skip != 0)
-        heap_set_level(dts.heap, skip);
+        EhHeap_Free(dts.heap, skip);
     return 0;
 }
 
@@ -407,7 +407,7 @@ void dt_fold_text(unsigned short *dst, unsigned short *src)
         if (c >= 0x30A1 && c <= 0x30F4)
             c += (unsigned short)(0x3041 - 0x30A1);
         else
-            c = towupper(c);
+            c = YgSys_toupper(c);
         *dst++ = c;
     }
     *dst = 0;

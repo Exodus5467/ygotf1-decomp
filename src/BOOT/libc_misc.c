@@ -275,9 +275,9 @@ void libc_cleanup_glue(void *r, void *glue)
 #endif
 
 /* frees the malloc'ed buffers (__SMBF) of r's streams */
-void libc_free_stream_bufs(char *r);
+void reclaim_smbf(char *r);
 #ifndef __MWERKS__ /* PSP: nl_reent.c */
-void libc_free_stream_bufs(char *r)
+void reclaim_smbf(char *r)
 {
     char *g;
 
@@ -352,7 +352,7 @@ void _reclaim_reent(char *r)
     }
     if (*(int *)(r + 0x38) != 0) {
         (*(void (**)(void *))(r + 0x3C))(r);
-        libc_free_stream_bufs(r);
+        reclaim_smbf(r);
         if (*(void **)(r + 0x25C) != 0) {
             libc_cleanup_glue(r, *(void **)(r + 0x25C));
         }

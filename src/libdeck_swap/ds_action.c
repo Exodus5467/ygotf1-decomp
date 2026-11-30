@@ -20,8 +20,8 @@ typedef struct DsLineVtx {             /* see ds_draw.c */
     short pad;
 } DsLineVtx;
 
-int cfg_get_byte0_hi2(void);
-void cfg_set_byte0_hi2(int v);
+int YgSys_GetDeckViewMode(void);
+void YgSys_SetDeckViewMode(int v);
 void *ds_draw_button(void *list, DsButton *b, int x, int y, unsigned int color);
 void ds_lists_reset(void);
 void ds_lists_clear(void);
@@ -64,7 +64,7 @@ void ds_action_open(DsEnt *ent)
     MenuWidget *m;
     MenuItemDef *def;
 
-    ds_action = heap_alloc(ds.heap, 0x18);
+    ds_action = EhHeap_Alloc(ds.heap, 0x18);
     if (ds_action == 0)
         return;
     memset(ds_action, 0, 0x18);
@@ -74,7 +74,7 @@ void ds_action_open(DsEnt *ent)
         dy -= 4;
         ds_action->no_ent = 1;
     }
-    ds_action->menu = heap_alloc(ds.heap, 0x120);
+    ds_action->menu = EhHeap_Alloc(ds.heap, 0x120);
     m = ds_action->menu;
     if (m == 0)
         return;
@@ -92,7 +92,7 @@ void ds_action_open(DsEnt *ent)
     def->pad_b = 2;
     def->show_title = 1;
     def->auto_title = 1;
-    def->title = table_get_entry(res_get(0x8033), 0x8B);
+    def->title = YgSys_GetStrFromResource(res_get(0x8033), 0x8B);
     def->style2 = 2;
     def->title_font_size = 0xC;
     def->title_color = 0xFFFFFFFF;
@@ -110,7 +110,7 @@ void ds_action_open(DsEnt *ent)
         m->disabled |= 0x40;
     if (dsv.pane[dsv.side].list->filter == 0)
         m->disabled |= 0x20;
-    menu_open(m);
+    YgSelWnd_Init(m);
     if (def->w < 0xD4)
         def->w = 0xD4;
     def->h += (short)dy;
@@ -151,23 +151,23 @@ void *ds_draw_action_menu(void *list)
 void ds_action_free(void)
 {
     if (ds_action->sub != 0) {
-        menu_reset(ds_action->sub);
-        heap_set_level(ds.heap, ds_action->sub);
+        YgSelWnd_Term(ds_action->sub);
+        EhHeap_Free(ds.heap, ds_action->sub);
         ds_action->sub = 0;
     }
-    menu_reset(ds_action->menu);
+    YgSelWnd_Term(ds_action->menu);
     if (ds_action->menu != 0) {
-        heap_set_level(ds.heap, ds_action->menu);
+        EhHeap_Free(ds.heap, ds_action->menu);
         ds_action->menu = 0;
     }
-    heap_set_level(ds.heap, ds_action);
+    EhHeap_Free(ds.heap, ds_action);
     ds_action = 0;
 }
 
 /* step 0: the action menu itself */
 void ds_action_step0(void)
 {
-    int r = menu_update(ds_action->menu);
+    int r = YgSelWnd_Cont(ds_action->menu);
     unsigned short id;
 
     if (r == -1)
@@ -178,7 +178,7 @@ void ds_action_step0(void)
     case -2:
     case 5:
     case 6:
-        menu_finish(ds_action->menu);
+        YgSelWnd_ReqestCloseAnim(ds_action->menu);
         ds_action->step = 10;
         return;
     }
@@ -190,25 +190,25 @@ void ds_action_step0(void)
         break;
     case 1:
         id = ds_action->ent->id;
-        if (inv_get_flag7(id))
-            inv_set_flag7(id, 0);
+        if (YgSys_IsVisible(id))
+            YgSys_SetVisible(id, 0);
         else
-            inv_set_flag7(id, 1);
+            YgSys_SetVisible(id, 1);
         ds_action->menu->cancelled = ds_action->menu->accepted = 0;
         break;
     case 2:
         ds_action_menu_sub();
-        se_play(0x6216);
+        YgSys_SndPlaySE(0x6216);
         ds_action->step = 1;
         break;
     case 4:
         ds_action_layout_open();
-        se_play(0x6216);
+        YgSys_SndPlaySE(0x6216);
         ds_action->step = 3;
         break;
     case 3:
         ds_action_clear_open();
-        se_play(0x6216);
+        YgSys_SndPlaySE(0x6216);
         ds_action->step = 2;
         break;
     }
@@ -218,7 +218,7 @@ void ds_action_step0(void)
 /* step 10: wait for the close, then run the chosen action */
 int ds_action_close(void)
 {
-    int r = menu_update(ds_action->menu);
+    int r = YgSelWnd_Cont(ds_action->menu);
     DsList *l;
 
     if (ds_action->menu->state == 5)
@@ -254,7 +254,7 @@ int ds_sub_open(unsigned short title, unsigned short text, unsigned short count,
     MenuItemDef *def;
 
     if (ds_action->sub == 0)
-        ds_action->sub = heap_alloc(ds.heap, 0x120);
+        ds_action->sub = EhHeap_Alloc(ds.heap, 0x120);
     m = ds_action->sub;
     if (m == 0)
         return 0;
@@ -267,7 +267,7 @@ int ds_sub_open(unsigned short title, unsigned short text, unsigned short count,
     def->auto_size = 1;
     def->color = 0xFFFFFFFF;
     if (text != 0)
-        def->text = table_get_entry(res_get(0x8033), text);
+        def->text = YgSys_GetStrFromResource(res_get(0x8033), text);
     def->font_size = 0xC;
     def->text_color = 0xFF000000;
     def->font_flag4 = 1;
@@ -278,7 +278,7 @@ int ds_sub_open(unsigned short title, unsigned short text, unsigned short count,
     def->show_title = 1;
     def->auto_title = 1;
     if (title != 0)
-        def->title = table_get_entry(res_get(0x8033), title);
+        def->title = YgSys_GetStrFromResource(res_get(0x8033), title);
     def->style2 = 2;
     def->title_font_size = 0xC;
     def->title_color = 0xFFFFFFFF;
@@ -299,7 +299,7 @@ void ds_action_menu_sub(void)
 {
     if (ds_sub_open(0x18, 0, 3, (MenuDrawItemFn)ds_draw_sub_item)) {
         ds_action->sub->keep_open = 1;
-        menu_open(ds_action->sub);
+        YgSelWnd_Init(ds_action->sub);
     }
 }
 
@@ -307,38 +307,38 @@ void ds_action_menu_sub(void)
 void ds_action_step1(void)
 {
     MenuWidget *m = ds_action->sub;
-    int r = menu_update(m);
+    int r = YgSelWnd_Cont(m);
 
     if (r == -1)
         return;
     if (m->state == 3) {
-        menu_finish(m);
+        YgSelWnd_ReqestCloseAnim(m);
         switch (r) {
         case 0:
         case 1:
         case 2:
-            menu_finish(ds_action->menu);
+            YgSelWnd_ReqestCloseAnim(ds_action->menu);
             break;
         }
         return;
     }
-    menu_reset(m);
-    heap_set_level(ds.heap, ds_action->sub);
+    YgSelWnd_Term(m);
+    EhHeap_Free(ds.heap, ds_action->sub);
     ds_action->sub = 0;
     switch (r) {
     case 0:
         ds_sort_menu_open();
-        se_play(0x6216);
+        YgSys_SndPlaySE(0x6216);
         ds_action_free();
         break;
     case 1:
         ds_fmenu_open();
-        se_play(0x6216);
+        YgSys_SndPlaySE(0x6216);
         ds_action_free();
         break;
     case 2:
         ds_word_open();
-        se_play(0x6216);
+        YgSys_SndPlaySE(0x6216);
         ds_action_free();
         break;
     case -2:
@@ -352,7 +352,7 @@ void ds_action_step1(void)
 void ds_action_clear_open(void)
 {
     if (ds_sub_open(0x8C, 0, 2, (MenuDrawItemFn)ds_draw_clear_item))
-        menu_open(ds_action->sub);
+        YgSelWnd_Init(ds_action->sub);
 }
 
 /* step 2: clear or reset the list */
@@ -360,12 +360,12 @@ void ds_action_step2(void)
 {
     int done = 0;
     MenuWidget *m = ds_action->sub;
-    int r = menu_update(m);
+    int r = YgSelWnd_Cont(m);
 
     if (r == -1)
         return;
-    menu_reset(m);
-    heap_set_level(ds.heap, ds_action->sub);
+    YgSelWnd_Term(m);
+    EhHeap_Free(ds.heap, ds_action->sub);
     ds_action->sub = 0;
     switch (r) {
     case 0:
@@ -380,7 +380,7 @@ void ds_action_step2(void)
         break;
     }
     if (done) {
-        menu_finish(ds_action->menu);
+        YgSelWnd_ReqestCloseAnim(ds_action->menu);
         ds_action->step = 10;
     } else {
         ds_action->step = 0;
@@ -413,59 +413,59 @@ void ds_action_layout_open(void)
     }
     m->no_input = 1;
     m->draw_all = (MenuDrawRectFn)ds_draw_layouts;
-    menu_open(m);
+    YgSelWnd_Init(m);
 }
 
 /* step 3: the layout picker (d-pad moves in the 4 x 2 grid, the layout is shown live) */
 void ds_action_step3(void)
 {
     MenuWidget *m = ds_action->sub;
-    PadState *pad = pad_get();
+    PadState *pad = EhPad_Get();
 
-    menu_update(m);
+    YgSelWnd_Cont(m);
     if (m->state == 6) {
         if (m->cancelled) {
             ds_set_mode_u(ds_action->mode % 8);
-            menu_reset(m);
-            heap_set_level(ds.heap, ds_action->sub);
+            YgSelWnd_Term(m);
+            EhHeap_Free(ds.heap, ds_action->sub);
             ds_action->sub = 0;
             ds_action->step = 0;
             ds_action->menu->cancelled = ds_action->menu->accepted = 0;
         } else {
             if (ds_action->mode > 1 && dsv.mode < 2)
                 ds_list_filter_reset(&ds.list[ds_action->tab]);
-            menu_finish(ds_action->menu);
+            YgSelWnd_ReqestCloseAnim(ds_action->menu);
             ds_action->step = 10;
         }
         return;
     }
-    if (pad->b.trig & region_pick_value(1)) {
+    if (pad->b.trig & YgSys_GetAssignButton(1)) {
         m->cancelled = 1;
-        menu_finish(m);
-        se_play(0x6214);
+        YgSelWnd_ReqestCloseAnim(m);
+        YgSys_SndPlaySE(0x6214);
         return;
     }
-    if (pad->b.trig & region_pick_value(0)) {
-        menu_set_cursor(m, m->cursor);
-        se_play(0x6213);
+    if (pad->b.trig & YgSys_GetAssignButton(0)) {
+        YgSelWnd_DecideSelect(m, m->cursor);
+        YgSys_SndPlaySE(0x6213);
         return;
     }
     if (pad->b.rep & 0x50) {
         m->cursor = (m->cursor + 4) % 8;
         ds_set_mode_u(m->cursor % 8);
-        se_play(0x6212);
+        YgSys_SndPlaySE(0x6212);
         return;
     }
     if (pad->b.rep & 0x80) {
         m->cursor = (m->cursor % 4 + 3) % 4 + m->cursor / 4 * 4;
         ds_set_mode_u(m->cursor % 8);
-        se_play(0x6212);
+        YgSys_SndPlaySE(0x6212);
         return;
     }
     if (pad->b.rep & 0x20) {
         m->cursor = (m->cursor % 4 + 1) % 4 + m->cursor / 4 * 4;
         ds_set_mode_u(m->cursor % 8);
-        se_play(0x6212);
+        YgSys_SndPlaySE(0x6212);
     }
 }
 
@@ -487,10 +487,10 @@ void *ds_draw_rule(void *list, DsLineVtx *v, int x, int y, int w)
             p->color = 0xFFA9D7E9;
         }
     }
-    list = dl_disable(list, 9);
-    list = dl_draw_array(list, 1, 0x80011C, 2, 0, v);
-    list = dl_draw_array(list, 1, 0x80011C, 2, 0, v + 2);
-    return dl_enable(list, 9);
+    list = EhPckt_GuDisable(list, 9);
+    list = EhPckt_GuDrawArray(list, 1, 0x80011C, 2, 0, v);
+    list = EhPckt_GuDrawArray(list, 1, 0x80011C, 2, 0, v + 2);
+    return EhPckt_GuEnable(list, 9);
 }
 
 /* the items of the action menu: card picture on top, then the buttons with rules */
@@ -519,16 +519,16 @@ void *ds_action_draw_items(void *list, int x, int y, int w, int h)
             break;
         }
         if (m->cursor == i)
-            list = menu_draw_cursor(list, m, m->item_x + (x + dx), y + m->item_y, m->cursor_w - dx, m->cursor_h);
+            list = YgSelWnd_DrawSelectCsr(list, m, m->item_x + (x + dx), y + m->item_y, m->cursor_w - dx, m->cursor_h);
         list = ds_draw_action_item(list, k, x + dx, y);
         y += m->item_h;
         switch (k) {
         case 1:
-            list = ds_draw_rule(list, dl_alloc_inline(&list, 0x30), x, y + 1, m->item_w);
+            list = ds_draw_rule(list, EhPckt_GuGetMemory(&list, 0x30), x, y + 1, m->item_w);
             y += 4;
             break;
         case 4:
-            list = ds_draw_rule(list, dl_alloc_inline(&list, 0x30), x, y + 1, m->item_w);
+            list = ds_draw_rule(list, EhPckt_GuGetMemory(&list, 0x30), x, y + 1, m->item_w);
             y += 4;
             break;
         }
@@ -569,13 +569,13 @@ void *ds_draw_layouts(void *list, int x, int y)
     int u;
     int v;
 
-    list = menu_draw_cursor(list, m, x + c % 4 * 36 - 2, y + c / 4 * 20 - 2, 36, 20);
+    list = YgSelWnd_DrawSelectCsr(list, m, x + c % 4 * 36 - 2, y + c / 4 * 20 - 2, 36, 20);
     if (gim == 0)
         return list;
-    list = dl_ambient_color(list, 0xFFFFFFFF);
-    list = dl_set_tex_filter(list, 0, 0);
-    list = gim_set_texture(list, gim);
-    list = draw_set_offsets(list, 32, 16, 32, 16);
+    list = EhPckt_GuAmbientColor(list, 0xFFFFFFFF);
+    list = EhPckt_GuTexFilter(list, 0, 0);
+    list = EhGimPckt_SetTextureSimple(list, gim);
+    list = EhPckt_GuSpriteMode(list, 32, 16, 32, 16);
     for (i = 0; i < 8; i++, px += 36) {
         u = i / 4 * 32 + 64;
         v = i % 4 * 16 + 64;
@@ -583,7 +583,7 @@ void *ds_draw_layouts(void *list, int x, int y)
             px = x;
             y += 20;
         }
-        list = draw_sprite(list, px, y, 0, u, v, 0, 0);
+        list = EhPckt_GuDrawSprite(list, px, y, 0, u, v, 0, 0);
     }
     return list;
 }

@@ -12,8 +12,8 @@ void duel_field_stats(unsigned int p, int z, DuelStats *st);
 int duel_field_same_name(unsigned int p, int z, int id);
 int duel_field_attr_is(unsigned int p, int z, int attr);
 int duel_bit_count(unsigned int m);
-int card_is_attribute9(int);
-int card_is_in_group_1911(int id);
+int CARD_IsThisToken(int);
+int CARD_IsNamedDemon(int id);
 int duel_0884E690(DuelAct *a, DuelZoneFn fn);
 int duel_0884E698(DuelAct *a, DuelZoneFn fn, unsigned int skip);
 int duel_08855214(DuelAct *a, unsigned int p, int z);
@@ -48,9 +48,9 @@ int duel_08856860(DuelAct *a, unsigned int p, int z)
             }
             break;
         case 0x14EE:
-            return !card_is_attribute9(duel.players[p & 1].field[z].card.id);
+            return !CARD_IsThisToken(duel.players[p & 1].field[z].card.id);
         case 0x169B:
-            if (card_is_in_group_1911(st.id) != 0) {
+            if (CARD_IsNamedDemon(st.id) != 0) {
                 return duel_0884E698(a, duel_0885A15C, LOC(p, z)) > 0;
             }
             break;

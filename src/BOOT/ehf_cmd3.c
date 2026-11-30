@@ -8,7 +8,7 @@
 int rand_next(void);
 
 /* 0x10010: multiplies by bone `idx` of `model`. */
-int ehf_cmd_bone_args(void *ctx, EhfNode *node, EhfCmd *cmd, int phase)
+int Efs_GeomStatic_tgModelBoneVar(void *ctx, EhfNode *node, EhfCmd *cmd, int phase)
 {
     int idx;
     Vec4 model;
@@ -19,15 +19,15 @@ int ehf_cmd_bone_args(void *ctx, EhfNode *node, EhfCmd *cmd, int phase)
     if (phase != 5) {
         return 0;
     }
-    ehf_cmd_args(0, cmd, 0, out, fmt);
-    mtx_push();
-    model_get_bone(*(void **)&model, &m, idx);
-    mtx_mult(&m);
+    EfsNode_GetGeneralParam(0, cmd, 0, out, fmt);
+    EhGum_PushMatrix();
+    tgModel_GetCoordinateL2W(*(void **)&model, &m, idx);
+    EhGum_MultMatrix(&m);
     return 2;
 }
 
 /* 0x10011: scale. */
-int ehf_cmd_scale(void *ctx, EhfNode *node, EhfCmd *cmd, int phase)
+int Efs_GeomScaleVar(void *ctx, EhfNode *node, EhfCmd *cmd, int phase)
 {
     Vec4 s;
     Mat4 m;
@@ -37,20 +37,20 @@ int ehf_cmd_scale(void *ctx, EhfNode *node, EhfCmd *cmd, int phase)
     if (phase != 5) {
         return 0;
     }
-    ehf_cmd_args(0, cmd, 0, out, fmt);
+    EfsNode_GetGeneralParam(0, cmd, 0, out, fmt);
     s.w = 1.0f;
-    mtx_push();
-    mat4_identity(&m);
+    EhGum_PushMatrix();
+    sceVfpuMatrix4Unit(&m);
     m.m[0] = s.x;
     m.m[5] = s.y;
     m.m[10] = s.z;
-    mtx_mult(&m);
+    EhGum_MultMatrix(&m);
     return 2;
 }
 
 /* 0x10012: translation by a random offset within +-range, renewed every `period` seconds (state:
    the offset and, in w, the time it was drawn). */
-int ehf_cmd_jitter(Vec4 *st, EhfNode *node, EhfCmd *cmd, int phase)
+int Efs_GeomRandPosVar(Vec4 *st, EhfNode *node, EhfCmd *cmd, int phase)
 {
     Vec4 range;
     float period;
@@ -69,7 +69,7 @@ int ehf_cmd_jitter(Vec4 *st, EhfNode *node, EhfCmd *cmd, int phase)
         void *out[2] = { &range, &period };
         char fmt[3] = "If";
 
-        ehf_cmd_args(0, cmd, 0, out, fmt);
+        EfsNode_GetGeneralParam(0, cmd, 0, out, fmt);
         dt = node->time - st->w;
         if (st->w < 0.0f || dt < 0.0f || dt >= period * 60.0f) {
             st->x = range.x * (float)rand_next() * 2.0f / 2147483648.0f - range.x;
@@ -88,8 +88,8 @@ int ehf_cmd_jitter(Vec4 *st, EhfNode *node, EhfCmd *cmd, int phase)
         }
         pos = *st;
         pos.w = 1.0f;
-        mtx_push();
-        mtx_translate(&pos);
+        EhGum_PushMatrix();
+        EhGum_Translate(&pos);
         return 2;
     }
     }

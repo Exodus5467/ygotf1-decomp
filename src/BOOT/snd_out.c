@@ -18,41 +18,41 @@ typedef struct SndFx {                 /* 0x08C1AFC8 */
     unsigned short pos;                /* +0x16 in frames */
 } SndFx;
 
-extern short snd_widen_hist[4];        /* 0x08BF64A0 */
-extern short snd_box_hist[32];         /* 0x08BF64A8 */
-extern short snd_mix_buf[2][0x200];    /* 0x08BF6680 */
-extern int snd_mix_idx;                /* 0x08BF6E80 */
-extern int snd_echo_pos;               /* 0x08BEA49C */
-extern short snd_echo_buf[0x6000];     /* 0x08BEA4A0 */
-extern SndFx snd_fx;                   /* 0x08C1AFC8 */
-extern SndFader snd_master;            /* 0x08C1B01C */
-extern int snd_obj_sema;               /* 0x08C1B050 */
-extern int snd_idle_evf;               /* 0x08E1FD84 */
+extern short OutputEffectSurround[4];        /* 0x08BF64A0 */
+extern short OutputEffectFilterBuf[32];         /* 0x08BF64A8 */
+extern short WaveOutBuf[2][0x200];    /* 0x08BF6680 */
+extern int SW_WaveOutBuf;                /* 0x08BF6E80 */
+extern int snd_ReverbTps;               /* 0x08BEA49C */
+extern short snd_ReverbBuf[0x6000];     /* 0x08BEA4A0 */
+extern SndFx snd_OutputEffectParam;                   /* 0x08C1AFC8 */
+extern SndFader snd_SystemMasterVolDlt;            /* 0x08C1B01C */
+extern int snd_SemaID;               /* 0x08C1B050 */
+extern int snd_SeqEvtID;               /* 0x08E1FD84 */
 
-void snd_box_filter(short *hist, short *buf, int n, int taps);
-void snd_stereo_widen(short *hist, short *buf, int n);
-int snd_fader_update(SndFader *f);
-int snd_fader8_update(SndFader8 *f);
-void snd_faders_update(void);
-void snd_voices_update(void);
-void snd_streams_decode(int sas);
-int snd_sas_core(short *buf);
-int snd_sas_core_mix(short *buf, int l, int r);
-int wave_audio_write(int ch, int l, int r, void *buf);
+void Sndi_ThreadAtracLowPassFilter(short *hist, short *buf, int n, int taps);
+void Sndi_ThreadAtracSurroundFilter(short *hist, short *buf, int n);
+int Sndi_ParamDltCtl16(SndFader *f);
+int Sndi_ParamDltCtl8(SndFader8 *f);
+void Sndi_MainThreadProgCommon(void);
+void Sndi_MainThreadProgVag(void);
+void Sndi_MainThreadProgAtrac(int sas);
+int sceSasCore(short *buf);
+int sceSasCoreWithMix(short *buf, int l, int r);
+int sceWaveAudioWriteBlocking(int ch, int l, int r, void *buf);
 int sceKernelDeleteVpl(int vpl);
 
-void snd_fx_apply(short *buf)
+void Sndi_OutputEffectPrg(short *buf)
 {
     short *in;
     short *p;
     int pos;
     int lvl;
     int n;
-    SndFx *fx = &snd_fx;
+    SndFx *fx = &snd_OutputEffectParam;
 
     switch (fx->type) {
     case 1:
-            snd_stereo_widen(snd_widen_hist, buf, 0x100);
+            Sndi_ThreadAtracSurroundFilter(OutputEffectSurround, buf, 0x100);
         break;
     case 2:
         in = buf;
@@ -103,11 +103,11 @@ void snd_fx_apply(short *buf)
         }
         break;
     case 3:
-            snd_box_filter(snd_box_hist, buf, 0x100, fx->amount.cur);
+            Sndi_ThreadAtracLowPassFilter(OutputEffectFilterBuf, buf, 0x100, fx->amount.cur);
         break;
     }
     if (fx->amount.cur != fx->amount.target) {
-        snd_fader8_update(&fx->amount);
+        Sndi_ParamDltCtl8(&fx->amount);
     }
     if (fx->vpl >= 0) {
         short *q;
@@ -145,51 +145,51 @@ void snd_fx_apply(short *buf)
     }
 }
 
-int snd_thread_main(unsigned int args, void *argp)
+int Snd_ThreadMain(unsigned int args, void *argp)
 {
     unsigned char mode;
     int vol;
 
-    snd_mix_idx = 0;
-    snd_echo_pos = 0;
-    memset(snd_echo_buf, 0, 0xC000);
+    SW_WaveOutBuf = 0;
+    snd_ReverbTps = 0;
+    memset(snd_ReverbBuf, 0, 0xC000);
     for (;;) {
-        SndFader *m = &snd_master;
+        SndFader *m = &snd_SystemMasterVolDlt;
 
-        if (snd_master.cur != snd_master.target) {
-            snd_fader_update(m);
+        if (snd_SystemMasterVolDlt.cur != snd_SystemMasterVolDlt.target) {
+            Sndi_ParamDltCtl16(m);
         }
-        mode = snd_fx.mode;
+        mode = snd_OutputEffectParam.mode;
         if (mode != 0x10) {
-            memset(snd_mix_buf[snd_mix_idx], 0, 0x400);
+            memset(WaveOutBuf[SW_WaveOutBuf], 0, 0x400);
         }
-        sceKernelWaitSema(snd_obj_sema, 1, 0);
-        snd_faders_update();
-        snd_voices_update();
+        sceKernelWaitSema(snd_SemaID, 1, 0);
+        Sndi_MainThreadProgCommon();
+        Sndi_MainThreadProgVag();
         if (mode == 0x10) {
-            snd_sas_core(snd_mix_buf[snd_mix_idx]);
-            snd_fx_apply(snd_mix_buf[snd_mix_idx]);
+            sceSasCore(WaveOutBuf[SW_WaveOutBuf]);
+            Sndi_OutputEffectPrg(WaveOutBuf[SW_WaveOutBuf]);
         }
-        snd_streams_decode(mode == 0x10);
-        sceKernelSignalSema(snd_obj_sema, 1);
+        Sndi_MainThreadProgAtrac(mode == 0x10);
+        sceKernelSignalSema(snd_SemaID, 1);
         if (mode != 0x10) {
             if (mode == 0x20) {
-                sceKernelWaitSema(snd_obj_sema, 1, 0);
-                snd_fx_apply(snd_mix_buf[snd_mix_idx]);
-                sceKernelSignalSema(snd_obj_sema, 1);
+                sceKernelWaitSema(snd_SemaID, 1, 0);
+                Sndi_OutputEffectPrg(WaveOutBuf[SW_WaveOutBuf]);
+                sceKernelSignalSema(snd_SemaID, 1);
             }
-            snd_sas_core_mix(snd_mix_buf[snd_mix_idx], 0x1000, 0x1000);
+            sceSasCoreWithMix(WaveOutBuf[SW_WaveOutBuf], 0x1000, 0x1000);
             if (mode == 0x30) {
-                sceKernelWaitSema(snd_obj_sema, 1, 0);
-                snd_fx_apply(snd_mix_buf[snd_mix_idx]);
-                sceKernelSignalSema(snd_obj_sema, 1);
+                sceKernelWaitSema(snd_SemaID, 1, 0);
+                Sndi_OutputEffectPrg(WaveOutBuf[SW_WaveOutBuf]);
+                sceKernelSignalSema(snd_SemaID, 1);
             }
         }
         vol = m->cur << 1;
-        sceKernelSetEventFlag(snd_idle_evf, 1);
-        wave_audio_write(2, vol, vol, snd_mix_buf[snd_mix_idx]);
-        if (++snd_mix_idx >= 2) {
-            snd_mix_idx = 0;
+        sceKernelSetEventFlag(snd_SeqEvtID, 1);
+        sceWaveAudioWriteBlocking(2, vol, vol, WaveOutBuf[SW_WaveOutBuf]);
+        if (++SW_WaveOutBuf >= 2) {
+            SW_WaveOutBuf = 0;
         }
     }
 }

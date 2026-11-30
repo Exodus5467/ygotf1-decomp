@@ -20,7 +20,7 @@ int duel_phase_ok2();
 unsigned int duel_act_target2(DuelAct*, int);
 unsigned int duel_card_locate(unsigned int);
 int duel_grave_card_usable(unsigned int p, unsigned int q, int i);
-int card_get_level(int);
+int CARD_GetLevel(int);
 int duel_0884E5E0(DuelAct *a);
 void duel_0884ACD8(unsigned int p, void *msg);
 int duel_0884E690(DuelAct *a, int (*fn)(DuelAct *a, unsigned int p, int z));
@@ -89,7 +89,7 @@ void duel_088D19B4(DuelAct *a, unsigned int mask);
 void duel_088D2760(DuelAct *a, int i);
 void duel_cmd(unsigned short cmd, unsigned short a, unsigned short b, unsigned short c);
 void duel_08832974(unsigned int p, int a, int b); /* the definition's prototype (int, int): with unsigned short, `a` moves out of $a0 in 0889366C */
-int card_is_monster(int id);
+int CARD_IsMonster(int id);
 void duel_0884ADAC(int a, int b, int c, int d, int e, int f);
 int duel_0888A88C();
 int duel_0888B9A8();
@@ -97,7 +97,7 @@ int duel_0887F8E4();
 int duel_08890A64();
 int duel_08897160();
 void duel_0884C7C0(int i);
-int card_is_attribute7(int);
+int CARD_IsThisSpiritMonster(int);
 void duel_088CC594(unsigned int p, int z, int a, int id);
 void duel_088C8B70(unsigned int p, unsigned short loc, unsigned short t);
 int duel_count_field(unsigned int p);
@@ -129,7 +129,7 @@ int duel_08892554(DuelAct *a, int b)
             i = loc >> 16 & 0xFFFF;
             if (((unsigned short)loc >> 8 & 0xFF) == 0xE) {
                 if (duel_grave_card_usable(a->player, a->player, i) != 0) {
-                    a->w[2] = card_get_level(duel.list[uid].id);
+                    a->w[2] = CARD_GetLevel(duel.list[uid].id);
                     a->w[3] = a->w[0];
                     if (duel_0884E5E0(a) != 0) {
                         return 0x7F;
@@ -564,7 +564,7 @@ int duel_0889366C(DuelAct *a)
             return 0;
         }
         if (duel_player_type[p] == 1) {
-            duel_w_08919624 = !card_is_monster(duel.players[a->id & 1].zone_d[0].id);
+            duel_w_08919624 = !CARD_IsMonster(duel.players[a->id & 1].zone_d[0].id);
         } else {
             duel_0884ADAC(0x126, 0x1B6, 0x1B7, 0, 0, 0xF);
         }
@@ -646,7 +646,7 @@ int duel_08893B80(DuelAct *a)
             return 0;
         }
         for (i = 0; i < duel.players[1 - a->player & 1].n_hand; i++) {
-            if (!card_is_attribute7(duel.players[1 - a->player & 1].hand[i].id)) {
+            if (!CARD_IsThisSpiritMonster(duel.players[1 - a->player & 1].hand[i].id)) {
                 continue;
             }
             duel_08832880(a->player, a->id, 1);

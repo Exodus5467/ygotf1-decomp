@@ -18,7 +18,7 @@ typedef struct Mat4 {
     float m[16];
 } __attribute__((aligned(16))) Mat4;
 
-Vec4 *quat_slerp(Vec4 *out, Vec4 *a, Vec4 *b, float t);
+Vec4 *sceVfpuQuaternionSlerp(Vec4 *out, Vec4 *a, Vec4 *b, float t);
 
 #if !defined(__MWERKS__) || defined(NON_MATCHING)
 float sqrtf(float x);
@@ -79,7 +79,7 @@ static Vec4 *from_euler(Vec4 *out, Vec4 *v, int a0, int a1, int a2)
 /* Quaternion of the rotation part of m (Shoemake: trace or largest diagonal element); the result is built in
    locals and stored at the end (m and out may be the same memory). */
 #ifndef __MWERKS__ /* PSP: vfpu_quat_gcc.c */
-Vec4 *mat3_to_quat(Vec4 *out, Mat4 *m)
+Vec4 *sceVfpuQuaternionFromMatrix(Vec4 *out, Mat4 *m)
 {
     float *e = m->m;
     float t = e[0] + e[5] + e[10] + 1.0f;
@@ -128,14 +128,14 @@ Vec4 *mat3_to_quat(Vec4 *out, Mat4 *m)
     return out;
 }
 #else
-Vec4 *mat3_to_quat(Vec4 *out, Mat4 *m);
+Vec4 *sceVfpuQuaternionFromMatrix(Vec4 *out, Mat4 *m);
 #endif
 
 #ifndef __MWERKS__ /* PSP: vfpu_quat_gcc.c. ya and yb are set in both branches: one variable each at function level,
    as in the original (a global pseudo; per-branch locals move the $f registers, docs/build.md rodada 42) */
 
 /* Euler angles of q for q = qz * qy * qx; near the poles (|sin y| > 0.99995) z is 0. w = 0. */
-Vec4 *quat_to_euler_zyx(Vec4 *out, Vec4 *q)
+Vec4 *sceVfpuQuaternionToRotZYX(Vec4 *out, Vec4 *q)
 {
     float x = q->x;
     float y = q->y;
@@ -176,7 +176,7 @@ Vec4 *quat_to_euler_zyx(Vec4 *out, Vec4 *q)
 }
 
 /* Euler angles of q for q = qx * qy * qz; near the poles z is 0. w = 0. */
-Vec4 *quat_to_euler_xyz(Vec4 *out, Vec4 *q)
+Vec4 *sceVfpuQuaternionToRotXYZ(Vec4 *out, Vec4 *q)
 {
     float x = q->x;
     float y = q->y;
@@ -217,7 +217,7 @@ Vec4 *quat_to_euler_xyz(Vec4 *out, Vec4 *q)
 }
 
 /* Euler angles of q for q = qy * qx * qz; near the poles z is 0. w = 0. */
-Vec4 *quat_to_euler_yxz(Vec4 *out, Vec4 *q)
+Vec4 *sceVfpuQuaternionToRotYXZ(Vec4 *out, Vec4 *q)
 {
     float x = q->x;
     float y = q->y;
@@ -256,22 +256,22 @@ Vec4 *quat_to_euler_yxz(Vec4 *out, Vec4 *q)
     return out;
 }
 #else
-Vec4 *quat_to_euler_zyx(Vec4 *out, Vec4 *q);
-Vec4 *quat_to_euler_xyz(Vec4 *out, Vec4 *q);
-Vec4 *quat_to_euler_yxz(Vec4 *out, Vec4 *q);
+Vec4 *sceVfpuQuaternionToRotZYX(Vec4 *out, Vec4 *q);
+Vec4 *sceVfpuQuaternionToRotXYZ(Vec4 *out, Vec4 *q);
+Vec4 *sceVfpuQuaternionToRotYXZ(Vec4 *out, Vec4 *q);
 #endif
 
 #ifdef __MWERKS__
-Vec4 *quat_identity(Vec4 *out);
+Vec4 *sceVfpuQuaternionUnit(Vec4 *out);
 #elif !defined(__mips__)
-Vec4 *quat_identity(Vec4 *out)
+Vec4 *sceVfpuQuaternionUnit(Vec4 *out)
 {
     out->x = out->y = out->z = 0.0f;
     out->w = 1.0f;
     return out;
 }
 #else
-Vec4 *quat_identity(Vec4 *out)
+Vec4 *sceVfpuQuaternionUnit(Vec4 *out)
 {
     __asm__ (
         ".set push\n"
@@ -287,20 +287,20 @@ Vec4 *quat_identity(Vec4 *out)
 #endif
 
 #ifndef __MWERKS__ /* PSP: vfpu_quat_gcc.c */
-Vec4 *quat_copy(Vec4 *out, Vec4 *q)
+Vec4 *sceVfpuQuaternionCopy(Vec4 *out, Vec4 *q)
 {
     *out = *q;
     return out;
 }
 #else
-Vec4 *quat_copy(Vec4 *out, Vec4 *q);
+Vec4 *sceVfpuQuaternionCopy(Vec4 *out, Vec4 *q);
 #endif
 
 /* Rotation matrix of the unit quaternion q (translation 0). */
 #ifdef __MWERKS__
-Mat4 *quat_to_mat4(Mat4 *out, Vec4 *q);
+Mat4 *sceVfpuQuaternionToMatrix(Mat4 *out, Vec4 *q);
 #elif !defined(__mips__)
-Mat4 *quat_to_mat4(Mat4 *out, Vec4 *q)
+Mat4 *sceVfpuQuaternionToMatrix(Mat4 *out, Vec4 *q)
 {
     float x = q->x;
     float y = q->y;
@@ -323,7 +323,7 @@ Mat4 *quat_to_mat4(Mat4 *out, Vec4 *q)
     return out;
 }
 #else
-Mat4 *quat_to_mat4(Mat4 *out, Vec4 *q)
+Mat4 *sceVfpuQuaternionToMatrix(Mat4 *out, Vec4 *q)
 {
     __asm__ (
         ".set push\n"
@@ -360,9 +360,9 @@ Mat4 *quat_to_mat4(Mat4 *out, Vec4 *q)
 
 /* out = q * v * conj(q) (v rotated by the unit quaternion q, v as a quaternion) */
 #ifdef __MWERKS__
-Vec4 *quat_rotate(Vec4 *out, Vec4 *q, Vec4 *v);
+Vec4 *sceVfpuQuaternionTransform(Vec4 *out, Vec4 *q, Vec4 *v);
 #elif !defined(__mips__)
-Vec4 *quat_rotate(Vec4 *out, Vec4 *q, Vec4 *v)
+Vec4 *sceVfpuQuaternionTransform(Vec4 *out, Vec4 *q, Vec4 *v)
 {
     float c[4];
     float r[4];
@@ -380,7 +380,7 @@ Vec4 *quat_rotate(Vec4 *out, Vec4 *q, Vec4 *v)
     return out;
 }
 #else
-Vec4 *quat_rotate(Vec4 *out, Vec4 *q, Vec4 *v)
+Vec4 *sceVfpuQuaternionTransform(Vec4 *out, Vec4 *q, Vec4 *v)
 {
     __asm__ (
         ".set push\n"
@@ -401,9 +401,9 @@ Vec4 *quat_rotate(Vec4 *out, Vec4 *q, Vec4 *v)
 #endif
 
 #ifdef __MWERKS__
-Vec4 *quat_add(Vec4 *out, Vec4 *a, Vec4 *b);
+Vec4 *sceVfpuQuaternionAdd(Vec4 *out, Vec4 *a, Vec4 *b);
 #elif !defined(__mips__)
-Vec4 *quat_add(Vec4 *out, Vec4 *a, Vec4 *b)
+Vec4 *sceVfpuQuaternionAdd(Vec4 *out, Vec4 *a, Vec4 *b)
 {
     out->x = a->x + b->x;
     out->y = a->y + b->y;
@@ -412,7 +412,7 @@ Vec4 *quat_add(Vec4 *out, Vec4 *a, Vec4 *b)
     return out;
 }
 #else
-Vec4 *quat_add(Vec4 *out, Vec4 *a, Vec4 *b)
+Vec4 *sceVfpuQuaternionAdd(Vec4 *out, Vec4 *a, Vec4 *b)
 {
     __asm__ (
         ".set push\n"
@@ -430,9 +430,9 @@ Vec4 *quat_add(Vec4 *out, Vec4 *a, Vec4 *b)
 #endif
 
 #ifdef __MWERKS__
-Vec4 *quat_sub(Vec4 *out, Vec4 *a, Vec4 *b);
+Vec4 *sceVfpuQuaternionSub(Vec4 *out, Vec4 *a, Vec4 *b);
 #elif !defined(__mips__)
-Vec4 *quat_sub(Vec4 *out, Vec4 *a, Vec4 *b)
+Vec4 *sceVfpuQuaternionSub(Vec4 *out, Vec4 *a, Vec4 *b)
 {
     out->x = a->x - b->x;
     out->y = a->y - b->y;
@@ -441,7 +441,7 @@ Vec4 *quat_sub(Vec4 *out, Vec4 *a, Vec4 *b)
     return out;
 }
 #else
-Vec4 *quat_sub(Vec4 *out, Vec4 *a, Vec4 *b)
+Vec4 *sceVfpuQuaternionSub(Vec4 *out, Vec4 *a, Vec4 *b)
 {
     __asm__ (
         ".set push\n"
@@ -460,9 +460,9 @@ Vec4 *quat_sub(Vec4 *out, Vec4 *a, Vec4 *b)
 
 /* out = a * b */
 #ifdef __MWERKS__
-Vec4 *quat_mul(Vec4 *out, Vec4 *a, Vec4 *b);
+Vec4 *sceVfpuQuaternionMul(Vec4 *out, Vec4 *a, Vec4 *b);
 #elif !defined(__mips__)
-Vec4 *quat_mul(Vec4 *out, Vec4 *a, Vec4 *b)
+Vec4 *sceVfpuQuaternionMul(Vec4 *out, Vec4 *a, Vec4 *b)
 {
     float r[4];
 
@@ -474,7 +474,7 @@ Vec4 *quat_mul(Vec4 *out, Vec4 *a, Vec4 *b)
     return out;
 }
 #else
-Vec4 *quat_mul(Vec4 *out, Vec4 *a, Vec4 *b)
+Vec4 *sceVfpuQuaternionMul(Vec4 *out, Vec4 *a, Vec4 *b)
 {
     __asm__ (
         ".set push\n"
@@ -492,14 +492,14 @@ Vec4 *quat_mul(Vec4 *out, Vec4 *a, Vec4 *b)
 #endif
 
 #ifdef __MWERKS__
-float quat_dot(Vec4 *a, Vec4 *b);
+float sceVfpuQuaternionInnerProduct(Vec4 *a, Vec4 *b);
 #elif !defined(__mips__)
-float quat_dot(Vec4 *a, Vec4 *b)
+float sceVfpuQuaternionInnerProduct(Vec4 *a, Vec4 *b)
 {
     return a->x * b->x + a->y * b->y + a->z * b->z + a->w * b->w;
 }
 #else
-float quat_dot(Vec4 *a, Vec4 *b)
+float sceVfpuQuaternionInnerProduct(Vec4 *a, Vec4 *b)
 {
     float r;
 
@@ -521,9 +521,9 @@ float quat_dot(Vec4 *a, Vec4 *b)
 /* Spherical interpolation along the shorter arc (b negated when dot(a, b) < 0); linear (not
    normalized) when dot(a, b) >= 0.998047, a when sin(angle) < 5e-5. */
 #ifdef __MWERKS__
-Vec4 *quat_slerp(Vec4 *out, Vec4 *a, Vec4 *b, float t);
+Vec4 *sceVfpuQuaternionSlerp(Vec4 *out, Vec4 *a, Vec4 *b, float t);
 #elif !defined(__mips__)
-Vec4 *quat_slerp(Vec4 *out, Vec4 *a, Vec4 *b, float t)
+Vec4 *sceVfpuQuaternionSlerp(Vec4 *out, Vec4 *a, Vec4 *b, float t)
 {
     float d = a->x * b->x + a->y * b->y + a->z * b->z + a->w * b->w;
     float ka = 1.0f - t;
@@ -551,9 +551,9 @@ Vec4 *quat_slerp(Vec4 *out, Vec4 *a, Vec4 *b, float t)
     return out;
 }
 #else
-/* the SDK's C: one asm statement (operands in memory, so quat_squad's inlined copies address its stack temporaries
+/* the SDK's C: one asm statement (operands in memory, so sceVfpuQuaternionSquad's inlined copies address its stack temporaries
    directly) */
-Vec4 *quat_slerp(Vec4 *out, Vec4 *a, Vec4 *b, float t)
+Vec4 *sceVfpuQuaternionSlerp(Vec4 *out, Vec4 *a, Vec4 *b, float t)
 {
     __asm__ (
         ".set push\n"
@@ -607,23 +607,23 @@ Vec4 *quat_slerp(Vec4 *out, Vec4 *a, Vec4 *b, float t)
 }
 #endif
 
-#ifdef NON_MATCHING /* GCC (vfpu_quat_gcc.c): quat_slerp inlined three times, 1.0f from the pool */
+#ifdef NON_MATCHING /* GCC (vfpu_quat_gcc.c): sceVfpuQuaternionSlerp inlined three times, 1.0f from the pool */
 /* squad: slerp(slerp(p, q, t), slerp(a, b, t), 2t(1 - t)) */
-Vec4 *quat_squad(Vec4 *out, Vec4 *p, Vec4 *q, Vec4 *a, Vec4 *b, float t)
+Vec4 *sceVfpuQuaternionSquad(Vec4 *out, Vec4 *p, Vec4 *q, Vec4 *a, Vec4 *b, float t)
 {
     Vec4 u;
     Vec4 v;
-    quat_slerp(&u, p, q, t);
-    quat_slerp(&v, a, b, t);
-    return quat_slerp(out, &u, &v, 2.0f * t * (1.0f - t));
+    sceVfpuQuaternionSlerp(&u, p, q, t);
+    sceVfpuQuaternionSlerp(&v, a, b, t);
+    return sceVfpuQuaternionSlerp(out, &u, &v, 2.0f * t * (1.0f - t));
 }
 #endif
 
 /* q / |q| */
 #ifdef __MWERKS__
-Vec4 *quat_normalize(Vec4 *out, Vec4 *q);
+Vec4 *sceVfpuQuaternionNormalize(Vec4 *out, Vec4 *q);
 #elif !defined(__mips__)
-Vec4 *quat_normalize(Vec4 *out, Vec4 *q)
+Vec4 *sceVfpuQuaternionNormalize(Vec4 *out, Vec4 *q)
 {
     float k = 1.0f / sqrtf(q->x * q->x + q->y * q->y + q->z * q->z + q->w * q->w);
 
@@ -634,7 +634,7 @@ Vec4 *quat_normalize(Vec4 *out, Vec4 *q)
     return out;
 }
 #else
-Vec4 *quat_normalize(Vec4 *out, Vec4 *q)
+Vec4 *sceVfpuQuaternionNormalize(Vec4 *out, Vec4 *q)
 {
     __asm__ (
         ".set push\n"
@@ -654,9 +654,9 @@ Vec4 *quat_normalize(Vec4 *out, Vec4 *q)
 
 /* (-x, -y, -z, w) */
 #ifdef __MWERKS__
-Vec4 *quat_conj(Vec4 *out, Vec4 *q);
+Vec4 *sceVfpuQuaternionConj(Vec4 *out, Vec4 *q);
 #elif !defined(__mips__)
-Vec4 *quat_conj(Vec4 *out, Vec4 *q)
+Vec4 *sceVfpuQuaternionConj(Vec4 *out, Vec4 *q)
 {
     out->x = -q->x;
     out->y = -q->y;
@@ -665,7 +665,7 @@ Vec4 *quat_conj(Vec4 *out, Vec4 *q)
     return out;
 }
 #else
-Vec4 *quat_conj(Vec4 *out, Vec4 *q)
+Vec4 *sceVfpuQuaternionConj(Vec4 *out, Vec4 *q)
 {
     __asm__ (
         ".set push\n"
@@ -683,9 +683,9 @@ Vec4 *quat_conj(Vec4 *out, Vec4 *q)
 
 /* conj(q) / |q|^2 */
 #ifdef __MWERKS__
-Vec4 *quat_inverse(Vec4 *out, Vec4 *q);
+Vec4 *sceVfpuQuaternionInverse(Vec4 *out, Vec4 *q);
 #elif !defined(__mips__)
-Vec4 *quat_inverse(Vec4 *out, Vec4 *q)
+Vec4 *sceVfpuQuaternionInverse(Vec4 *out, Vec4 *q)
 {
     float k = 1.0f / (q->x * q->x + q->y * q->y + q->z * q->z + q->w * q->w);
 
@@ -696,7 +696,7 @@ Vec4 *quat_inverse(Vec4 *out, Vec4 *q)
     return out;
 }
 #else
-Vec4 *quat_inverse(Vec4 *out, Vec4 *q)
+Vec4 *sceVfpuQuaternionInverse(Vec4 *out, Vec4 *q)
 {
     __asm__ (
         ".set push\n"
@@ -718,9 +718,9 @@ Vec4 *quat_inverse(Vec4 *out, Vec4 *q)
 /* Logarithm: (v / |v|) * angle, w = 0, with v = q.xyz. As in the original the angle is computed as
    acos(w / |v|) (asin of sqrt(1 - c^2) when c = w / |v| >= sqrt(1/2)); a zero v gives (0, 0, 0, 0). */
 #ifdef __MWERKS__
-Vec4 *quat_log(Vec4 *out, Vec4 *q);
+Vec4 *sceVfpuQuaternionLn(Vec4 *out, Vec4 *q);
 #elif !defined(__mips__)
-Vec4 *quat_log(Vec4 *out, Vec4 *q)
+Vec4 *sceVfpuQuaternionLn(Vec4 *out, Vec4 *q)
 {
     float l = sqrtf(q->x * q->x + q->y * q->y + q->z * q->z);
     float k = 1.0f;
@@ -738,7 +738,7 @@ Vec4 *quat_log(Vec4 *out, Vec4 *q)
     return out;
 }
 #else
-Vec4 *quat_log(Vec4 *out, Vec4 *q)
+Vec4 *sceVfpuQuaternionLn(Vec4 *out, Vec4 *q)
 {
     __asm__ (
         ".set push\n"
@@ -778,9 +778,9 @@ Vec4 *quat_log(Vec4 *out, Vec4 *q)
 
 /* Exponential of the pure quaternion v: (v / |v| * sin |v|, cos |v|); v = 0 gives (0, 0, 0, 1). */
 #ifdef __MWERKS__
-Vec4 *quat_exp(Vec4 *out, Vec4 *v);
+Vec4 *sceVfpuQuaternionExp(Vec4 *out, Vec4 *v);
 #elif !defined(__mips__)
-Vec4 *quat_exp(Vec4 *out, Vec4 *v)
+Vec4 *sceVfpuQuaternionExp(Vec4 *out, Vec4 *v)
 {
     float l = sqrtf(v->x * v->x + v->y * v->y + v->z * v->z);
     float k = l == 0.0f ? 0.0f : sinf(l) / l;
@@ -792,7 +792,7 @@ Vec4 *quat_exp(Vec4 *out, Vec4 *v)
     return out;
 }
 #else
-Vec4 *quat_exp(Vec4 *out, Vec4 *v)
+Vec4 *sceVfpuQuaternionExp(Vec4 *out, Vec4 *v)
 {
     __asm__ (
         ".set push\n"
@@ -820,14 +820,14 @@ Vec4 *quat_exp(Vec4 *out, Vec4 *v)
 #endif
 
 #ifdef __MWERKS__
-Vec4 *quat_from_euler_zyx(Vec4 *out, Vec4 *v);
+Vec4 *sceVfpuQuaternionFromRotZYX(Vec4 *out, Vec4 *v);
 #elif !defined(__mips__)
-Vec4 *quat_from_euler_zyx(Vec4 *out, Vec4 *v)
+Vec4 *sceVfpuQuaternionFromRotZYX(Vec4 *out, Vec4 *v)
 {
     return from_euler(out, v, 2, 1, 0);
 }
 #else
-Vec4 *quat_from_euler_zyx(Vec4 *out, Vec4 *v)
+Vec4 *sceVfpuQuaternionFromRotZYX(Vec4 *out, Vec4 *v)
 {
     __asm__ (
         ".set push\n"
@@ -856,14 +856,14 @@ Vec4 *quat_from_euler_zyx(Vec4 *out, Vec4 *v)
 #endif
 
 #ifdef __MWERKS__
-Vec4 *quat_from_euler_xyz(Vec4 *out, Vec4 *v);
+Vec4 *sceVfpuQuaternionFromRotXYZ(Vec4 *out, Vec4 *v);
 #elif !defined(__mips__)
-Vec4 *quat_from_euler_xyz(Vec4 *out, Vec4 *v)
+Vec4 *sceVfpuQuaternionFromRotXYZ(Vec4 *out, Vec4 *v)
 {
     return from_euler(out, v, 0, 1, 2);
 }
 #else
-Vec4 *quat_from_euler_xyz(Vec4 *out, Vec4 *v)
+Vec4 *sceVfpuQuaternionFromRotXYZ(Vec4 *out, Vec4 *v)
 {
     __asm__ (
         ".set push\n"
@@ -892,14 +892,14 @@ Vec4 *quat_from_euler_xyz(Vec4 *out, Vec4 *v)
 #endif
 
 #ifdef __MWERKS__
-Vec4 *quat_from_euler_yxz(Vec4 *out, Vec4 *v);
+Vec4 *sceVfpuQuaternionFromRotYXZ(Vec4 *out, Vec4 *v);
 #elif !defined(__mips__)
-Vec4 *quat_from_euler_yxz(Vec4 *out, Vec4 *v)
+Vec4 *sceVfpuQuaternionFromRotYXZ(Vec4 *out, Vec4 *v)
 {
     return from_euler(out, v, 1, 0, 2);
 }
 #else
-Vec4 *quat_from_euler_yxz(Vec4 *out, Vec4 *v)
+Vec4 *sceVfpuQuaternionFromRotYXZ(Vec4 *out, Vec4 *v)
 {
     __asm__ (
         ".set push\n"
@@ -929,9 +929,9 @@ Vec4 *quat_from_euler_yxz(Vec4 *out, Vec4 *v)
 
 /* Rotation by `angle` radians about `axis` (normalized by its 4-component length, w included). */
 #ifdef __MWERKS__
-Vec4 *quat_from_axis_angle(Vec4 *out, Vec4 *axis, float angle);
+Vec4 *sceVfpuQuaternionFromRotate(Vec4 *out, Vec4 *axis, float angle);
 #elif !defined(__mips__)
-Vec4 *quat_from_axis_angle(Vec4 *out, Vec4 *axis, float angle)
+Vec4 *sceVfpuQuaternionFromRotate(Vec4 *out, Vec4 *axis, float angle)
 {
     float k = sinf(angle * 0.5f) / sqrtf(axis->x * axis->x + axis->y * axis->y + axis->z * axis->z + axis->w * axis->w);
 
@@ -942,7 +942,7 @@ Vec4 *quat_from_axis_angle(Vec4 *out, Vec4 *axis, float angle)
     return out;
 }
 #else
-Vec4 *quat_from_axis_angle(Vec4 *out, Vec4 *axis, float angle)
+Vec4 *sceVfpuQuaternionFromRotate(Vec4 *out, Vec4 *axis, float angle)
 {
     __asm__ (
         ".set push\n"

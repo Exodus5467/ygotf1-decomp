@@ -56,7 +56,7 @@ void dd_cursor_move(int key)
         if (cur.player == 0) {
             if (key == 0x10) {
                 dd_cursor_set(c->cur.player, dd_cursor_nearest_slot(c->cur.player, c), 0, 0);
-                se_play(0x6212);
+                YgSys_SndPlaySE(0x6212);
                 return;
             }
             if (key == 0x80)
@@ -66,7 +66,7 @@ void dd_cursor_move(int key)
         } else {
             if (key == 0x40) {
                 dd_cursor_set(c->cur.player, dd_cursor_nearest_slot(c->cur.player, c), 0, 0);
-                se_play(0x6212);
+                YgSys_SndPlaySE(0x6212);
                 return;
             }
             if (key == 0x80)
@@ -74,7 +74,7 @@ void dd_cursor_move(int key)
             if (key == 0x20)
                 step = -1;
         }
-        se_play(0x6212);
+        YgSys_SndPlaySE(0x6212);
         if (cur.idx == 0 && step < 0)
             c->cur.idx = dd_zone_count(c->cur.player, 0xB);
         c->cur.idx += step;
@@ -174,12 +174,12 @@ void dd_cursor_move(int key)
             }
             c->cur.zone = dd_cursor_grid[c->row][c->col].zone;
             c->cur.idx = idx;
-            se_play(0x6212);
+            YgSys_SndPlaySE(0x6212);
             return;
         }
     }
 done:
-    se_play(0x6212);
+    YgSys_SndPlaySE(0x6212);
     c->cur = dd_cursor_grid[c->row][c->col];
 }
 

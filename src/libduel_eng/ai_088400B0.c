@@ -11,9 +11,9 @@ unsigned int duel_slot_effect_arg(unsigned int, int, int);
 void duel_088C89BC(unsigned int p, int z, int id, int c);
 unsigned int duel_zone_faceup(unsigned int, int, int);
 int duel_count_active(int id);
-int card_is_attribute7(int);
-int card_attribute_icon_is3(int);
-int card_is_in_group_1a6f_b(int id);
+int CARD_IsThisSpiritMonster(int);
+int CARD_IsThisFusionMonster(int);
+int CARD_IsNamedNeos(int id);
 void duel_088C4448(unsigned int, int, int);
 int duel_088D1BEC(unsigned int, int, int, int);
 int duel_088D189C(unsigned int, int, unsigned int, int);
@@ -178,7 +178,7 @@ int duel_088406C4(unsigned int p)
         pl = &duel.players[q & 1];
         for (z = 0; z <= 4; z++) {
             id = field_get_card(q, z);
-            if (card_is_attribute7(id) != 0
+            if (CARD_IsThisSpiritMonster(id) != 0
                 && (pl->field[z].flags >> 16 & 1 || pl->field[z].flags >> 17 & 1 || pl->field[z].flags >> 19 & 1)
                 && SLOT_ACTIVE(&pl->field[z])) {
                 duel_0884F30C((q << 31 & 0x80000000) | 0xA200000 | (z << 16 & 0x1F0000) | (id & 0xFFFF),
@@ -231,7 +231,7 @@ int duel_088409B0(unsigned int p, int b)
         z = i % 5;
         id = duel.players[q & 1].field[z].card.id;
         c = field_get_card(q, z);
-        if (card_attribute_icon_is3(id) != 0 && card_is_in_group_1a6f_b(c) != 0
+        if (CARD_IsThisFusionMonster(id) != 0 && CARD_IsNamedNeos(c) != 0
             && SLOT_ACTIVE(&duel.players[q & 1].field[z])
             && duel_0884F30C((q << 31 & 0x80000000) | 0xA200000 | (z << 16 & 0x1F0000) | (c & 0xFFFF),
                              CARD_UID(duel.players[q & 1].field[z].card), b) != 0) {

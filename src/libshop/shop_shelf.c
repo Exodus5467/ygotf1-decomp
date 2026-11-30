@@ -27,7 +27,7 @@ void shop_draw_counter(void)
 {
     unsigned int *list;
 
-    list = dl_select_layer(4, 0);
+    list = EhPckt_Open(4, 0);
     list = shop_dl_2d(list);
     list = shop_clerk_draw(list);
     list = shop_pts_draw(list);
@@ -35,7 +35,7 @@ void shop_draw_counter(void)
     shop_msgwin_draw(&list);
     if (shop.state)
         menu_draw((void **)&list, &shop.menu);
-    dl_set_list(list);
+    EhPckt_Close(list);
 }
 
 /* points spent this visit, under the counter */
@@ -45,23 +45,23 @@ unsigned int *shop_draw_spent(unsigned int *list)
 
     if (gim == 0)
         return list;
-    list = gim_set_texture(list, gim);
-    list = dl_ambient_color(list, 0xFFFFFFFF);
-    list = dl_set_tex_filter(list, 0, 0);
-    list = draw_set_offsets(list, 0x80, 0x40, 0x80, 0x40);
-    list = draw_sprite(list, 0x160, 0x88, 0, 0x80, 0xC0, 0, 0);
-    font_set_size(10, 12);
-    font_set_flag4(0);
-    font_set_color(0xFF0080FF);
+    list = EhGimPckt_SetTextureSimple(list, gim);
+    list = EhPckt_GuAmbientColor(list, 0xFFFFFFFF);
+    list = EhPckt_GuTexFilter(list, 0, 0);
+    list = EhPckt_GuSpriteMode(list, 0x80, 0x40, 0x80, 0x40);
+    list = EhPckt_GuDrawSprite(list, 0x160, 0x88, 0, 0x80, 0xC0, 0, 0);
+    YgFont_SetSize(10, 12);
+    YgFont_SetShadowFlg(0);
+    YgFont_SetDefaultColor(0xFF0080FF);
     list = shop_draw_number(list, 0x1D5, 0x91, shop.spent, 8, 9, 1);
     if (shop.spent) {
         unsigned short minus[2] = { 0 };
-        font_text_set(list);
+        YgFont_SetEhPckt(list);
         minus[0] = '-';
-        font_draw_text(0x5F80, 0x2440, 0x1880, minus);
-        list = font_text_clear();
+        YgFont_PrintLine64(0x5F80, 0x2440, 0x1880, minus);
+        list = YgFont_GetEhPckt();
     }
-    font_set_flag4(1);
+    YgFont_SetShadowFlg(1);
     return list;
 }
 
@@ -76,36 +76,36 @@ unsigned int *shop_menu_draw(unsigned int *list, int x, int y)
 
     if (shop_pack_can_buy(shop.pack) == 0)
         return list;
-    font_set_size(14, 14);
-    font_set_color(0xFFFFFFFF);
-    font_text_set(list);
+    YgFont_SetSize(14, 14);
+    YgFont_SetDefaultColor(0xFFFFFFFF);
+    YgFont_SetEhPckt(list);
     s[0] = '%';
     s[1] = 0;
     px = x + 0x1CC;
-    px -= font_measure_text(s) >> 6;
+    px -= YgFont_GetStrWidth(s) >> 6;
     ty = (y + 1) << 6;
-    font_draw_text((px + 1) << 6, ty, (480 - (px + 1)) << 6, s);
-    font_set_size(12, 14);
-    list = font_text_clear();
+    YgFont_PrintLine64((px + 1) << 6, ty, (480 - (px + 1)) << 6, s);
+    YgFont_SetSize(12, 14);
+    list = YgFont_GetEhPckt();
     list = shop_draw_number(list, px, y + 1, shop_pack_get_complete(shop.pack), 10, 3, 0);
     if (gim) {
-        list = gim_set_texture(list, gim);
-        list = dl_ambient_color(list, 0xFFFFFFFF);
-        list = dl_set_tex_filter(list, 0, 0);
-        list = draw_set_offsets(list, 12, 16, 12, 16);
-        list = draw_sprite(list, px - 0x2B, y - 1, 0, 0x75, 0x91, 0, 0);
+        list = EhGimPckt_SetTextureSimple(list, gim);
+        list = EhPckt_GuAmbientColor(list, 0xFFFFFFFF);
+        list = EhPckt_GuTexFilter(list, 0, 0);
+        list = EhPckt_GuSpriteMode(list, 12, 16, 12, 16);
+        list = EhPckt_GuDrawSprite(list, px - 0x2B, y - 1, 0, 0x75, 0x91, 0, 0);
     }
     s[0] = 'D';
     s[1] = 'P';
     s[2] = 0;
     px -= 0x30;
-    px -= (font_measure_text(s) >> 6) + 1;
-    font_set_color(0xFF00FFFF);
-    font_text_set(list);
-    font_draw_text(px << 6, ty, (480 - px) << 6, s);
-    font_set_size(12, 14);
-    font_set_color(0xFFFFFFFF);
-    list = font_text_clear();
+    px -= (YgFont_GetStrWidth(s) >> 6) + 1;
+    YgFont_SetDefaultColor(0xFF00FFFF);
+    YgFont_SetEhPckt(list);
+    YgFont_PrintLine64(px << 6, ty, (480 - px) << 6, s);
+    YgFont_SetSize(12, 14);
+    YgFont_SetDefaultColor(0xFFFFFFFF);
+    list = YgFont_GetEhPckt();
     list = shop_draw_number(list, px, y + 1, shop_pack_price(shop.pack), 10, 5, 0);
     n = shop_pack_n_cards(shop.pack);
     if (n >= 10) {
@@ -115,37 +115,37 @@ unsigned int *shop_menu_draw(unsigned int *list, int x, int y)
         list = shop_draw_number(list, px - 0x37, y + 1, n, 10, 1, 0);
         px -= 0x43;
     }
-    font_set_size(14, 14);
+    YgFont_SetSize(14, 14);
     s[0] = 'x';
     s[1] = 0;
-    px -= (font_measure_text(s) >> 6) + 1;
-    font_text_set(list);
-    font_draw_text(px << 6, ty, (480 - px) << 6, s);
-    list = font_text_clear();
+    px -= (YgFont_GetStrWidth(s) >> 6) + 1;
+    YgFont_SetEhPckt(list);
+    YgFont_PrintLine64(px << 6, ty, (480 - px) << 6, s);
+    list = YgFont_GetEhPckt();
     if (gim) {
-        list = gim_set_texture(list, gim);
-        list = dl_ambient_color(list, 0xFFFFFFFF);
-        list = dl_set_tex_filter(list, 0, 0);
-        list = draw_set_offsets(list, 10, 16, 10, 16);
-        list = draw_sprite(list, px - 11, y, 0, 0x65, 0x91, 0, 0);
+        list = EhGimPckt_SetTextureSimple(list, gim);
+        list = EhPckt_GuAmbientColor(list, 0xFFFFFFFF);
+        list = EhPckt_GuTexFilter(list, 0, 0);
+        list = EhPckt_GuSpriteMode(list, 10, 16, 10, 16);
+        list = EhPckt_GuDrawSprite(list, px - 11, y, 0, 0x65, 0x91, 0, 0);
     }
     if (gim) {
-        list = gim_set_texture(list, gim);
-        list = dl_ambient_color(list, 0xFFFFFFFF);
-        list = dl_set_tex_filter(list, 0, 0);
-        list = draw_set_offsets(list, 10, 16, 10, 16);
-        list = draw_sprite(list, x, y - 1, 0, 0x53, 0x91, 0, 0);
+        list = EhGimPckt_SetTextureSimple(list, gim);
+        list = EhPckt_GuAmbientColor(list, 0xFFFFFFFF);
+        list = EhPckt_GuTexFilter(list, 0, 0);
+        list = EhPckt_GuSpriteMode(list, 10, 16, 10, 16);
+        list = EhPckt_GuDrawSprite(list, x, y - 1, 0, 0x53, 0x91, 0, 0);
     }
-    font_text_set(list);
-    font_draw_text((x + 12) << 6, ty, (px - 16 - (x + 12)) << 6, shop_pack_name(shop.pack));
-    return font_text_clear();
+    YgFont_SetEhPckt(list);
+    YgFont_PrintLine64((x + 12) << 6, ty, (px - 16 - (x + 12)) << 6, shop_pack_name(shop.pack));
+    return YgFont_GetEhPckt();
 }
 
 void shop_draw_shelf(void)
 {
     unsigned int *list;
 
-    list = dl_select_layer(1, 0);
+    list = EhPckt_Open(1, 0);
     list = shop_dl_2d(list);
     list = shop_shelf_bg(list);
     list = shop_shelf_icons(list);
@@ -163,7 +163,7 @@ void shop_draw_shelf(void)
         list = shop_shelf_tag(list);
         list = shop_shelf_slide(list);
     }
-    dl_set_list(list);
+    EhPckt_Close(list);
 }
 
 unsigned int *shop_shelf_bg(unsigned int *list)
@@ -174,18 +174,18 @@ unsigned int *shop_shelf_bg(unsigned int *list)
 
     if (gim == 0)
         return list;
-    list = gim_set_texture(list, gim);
-    p = dl_ambient_color(list, 0xFFFFFFFF);
-    p = dl_set_tex_filter(p, 0, 0);
-    p = draw_set_offsets(p, 0x40, 0x100, 0x40, 0x100);
+    list = EhGimPckt_SetTextureSimple(list, gim);
+    p = EhPckt_GuAmbientColor(list, 0xFFFFFFFF);
+    p = EhPckt_GuTexFilter(p, 0, 0);
+    p = EhPckt_GuSpriteMode(p, 0x40, 0x100, 0x40, 0x100);
     for (i = 0; i < 7; i++)
-        p = draw_sprite(p, i * 0x40, 0, 0, i * 0x40, 0, 0, 0);
-    p = draw_set_offsets(p, 0x20, 0x100, 0x20, 0x100);
-    p = draw_sprite(p, i * 0x40, 0, 0, i * 0x40, 0, 0, 0);
-    p = draw_set_offsets(p, 0x10, 0x40, 0x40, 0x10);
+        p = EhPckt_GuDrawSprite(p, i * 0x40, 0, 0, i * 0x40, 0, 0, 0);
+    p = EhPckt_GuSpriteMode(p, 0x20, 0x100, 0x20, 0x100);
+    p = EhPckt_GuDrawSprite(p, i * 0x40, 0, 0, i * 0x40, 0, 0, 0);
+    p = EhPckt_GuSpriteMode(p, 0x10, 0x40, 0x40, 0x10);
     for (i = 0; i < 4; i++) {
-        p = draw_sprite(p, 0x100 - (i + 1) * 0x40, 0x100, 0, 0x1E0, i * 0x40, 0, 3);
-        p = draw_sprite(p, 0x200 - (i + 1) * 0x40, 0x100, 0, 0x1F0, i * 0x40, 0, 3);
+        p = EhPckt_GuDrawSprite(p, 0x100 - (i + 1) * 0x40, 0x100, 0, 0x1E0, i * 0x40, 0, 3);
+        p = EhPckt_GuDrawSprite(p, 0x200 - (i + 1) * 0x40, 0x100, 0, 0x1F0, i * 0x40, 0, 3);
     }
     return p;
 }
@@ -203,10 +203,10 @@ unsigned int *shop_shelf_icons(unsigned int *list)
                 pack++;
                 continue;
             case 1:
-                list = dl_ambient_color(list, 0xFF808080);
+                list = EhPckt_GuAmbientColor(list, 0xFF808080);
                 break;
             default:
-                list = dl_ambient_color(list, 0xFFFFFFFF);
+                list = EhPckt_GuAmbientColor(list, 0xFFFFFFFF);
                 break;
             }
             list = shop_shelf_icon(list, 0x56 + col * 0x16, 5 + row * 0x2F, pack);
@@ -223,13 +223,13 @@ unsigned int *shop_shelf_icon(unsigned int *list, int x, int y, int pack)
 
     if (icons == 0 || panel == 0)
         return list;
-    list = gim_set_texture(list, panel);
-    list = dl_set_tex_filter(list, 0, 0);
-    list = draw_set_offsets(list, 0x18, 0x2C, 0x18, 0x2C);
-    list = draw_sprite(list, x, y, 0, 0x32, 0xA4, 0, 0);
-    list = gim_set_texture(list, icons);
-    list = draw_set_offsets(list, 0x14, 0x28, 0x14, 0x28);
-    return draw_sprite(list, x, y, 0, pack % 12 * 0x14, pack / 12 * 0x28, 0, 0);
+    list = EhGimPckt_SetTextureSimple(list, panel);
+    list = EhPckt_GuTexFilter(list, 0, 0);
+    list = EhPckt_GuSpriteMode(list, 0x18, 0x2C, 0x18, 0x2C);
+    list = EhPckt_GuDrawSprite(list, x, y, 0, 0x32, 0xA4, 0, 0);
+    list = EhGimPckt_SetTextureSimple(list, icons);
+    list = EhPckt_GuSpriteMode(list, 0x14, 0x28, 0x14, 0x28);
+    return EhPckt_GuDrawSprite(list, x, y, 0, pack % 12 * 0x14, pack / 12 * 0x28, 0, 0);
 }
 
 unsigned int *shop_shelf_pegs(unsigned int *list)
@@ -241,13 +241,13 @@ unsigned int *shop_shelf_pegs(unsigned int *list)
 
     if (gim == 0)
         return list;
-    list = gim_set_texture(list, gim);
-    p = dl_ambient_color(list, 0xFFFFFFFF);
-    p = dl_set_tex_filter(p, 0, 0);
-    p = draw_set_offsets(p, 2, 8, 2, 8);
+    list = EhGimPckt_SetTextureSimple(list, gim);
+    p = EhPckt_GuAmbientColor(list, 0xFFFFFFFF);
+    p = EhPckt_GuTexFilter(p, 0, 0);
+    p = EhPckt_GuSpriteMode(p, 2, 8, 2, 8);
     for (row = 0; row < 4; row++) {
         for (col = 0; col < 12; col++)
-            p = draw_sprite(p, 0x5F + col * 0x16, 4 + row * 0x2F, 0, 0x83, 0x90, 0, 0);
+            p = EhPckt_GuDrawSprite(p, 0x5F + col * 0x16, 4 + row * 0x2F, 0, 0x83, 0x90, 0, 0);
     }
     return p;
 }
@@ -264,24 +264,24 @@ unsigned int *shop_shelf_cursor(unsigned int *list, int pack)
 
     x = pack % 12 * 0x16 + 0x56;
     y = pack / 12 * 0x2F + 5;
-    d = gfx_get_state()->frame >> 1 & 7;
+    d = EhGe_GetInfo()->frame >> 1 & 7;
     if (d > 4)
         d = 8 - d;
     gim = shop_res_get(0x2002);
     if (gim == 0)
         return list;
-    list = dl_ambient_color(list, 0xFFFFFFFF);
-    list = dl_set_tex_filter(list, 0, 0);
-    list = gim_set_texture(list, gim);
-    list = draw_set_offsets(list, 12, 12, 12, 12);
+    list = EhPckt_GuAmbientColor(list, 0xFFFFFFFF);
+    list = EhPckt_GuTexFilter(list, 0, 0);
+    list = EhGimPckt_SetTextureSimple(list, gim);
+    list = EhPckt_GuSpriteMode(list, 12, 12, 12, 12);
     y0 = y - (d + 2);
     x0 = x - (d + 2);
-    list = draw_sprite(list, x0, y0, 0, 0, 0xD6, 0, 0);
+    list = EhPckt_GuDrawSprite(list, x0, y0, 0, 0, 0xD6, 0, 0);
     x = (d + 2) + (x + 20) - 12U; /* unsigned: the original keeps the - 12 */
-    list = draw_sprite(list, x, y0, 0, 0, 0xD6, 1, 0);
+    list = EhPckt_GuDrawSprite(list, x, y0, 0, 0, 0xD6, 1, 0);
     y = (d + 2) + (y + 40) - 12U;
-    list = draw_sprite(list, x0, y, 0, 0, 0xD6, 2, 0);
-    return draw_sprite(list, x, y, 0, 0, 0xD6, 3, 0);
+    list = EhPckt_GuDrawSprite(list, x0, y, 0, 0, 0xD6, 2, 0);
+    return EhPckt_GuDrawSprite(list, x, y, 0, 0, 0xD6, 3, 0);
 }
 
 /* "now printing": the pack kind is not on sale yet */
@@ -291,10 +291,10 @@ unsigned int *shop_shelf_closed(unsigned int *list)
 
     if (gim == 0)
         return list;
-    list = gim_set_texture(list, gim);
-    list = dl_set_tex_filter(list, 0, 0);
-    list = draw_set_offsets(list, 0x4A, 0xA8, 0x4A, 0xA8);
-    return draw_sprite(list, 1, -17, 0, 0, 0, 0, 0);
+    list = EhGimPckt_SetTextureSimple(list, gim);
+    list = EhPckt_GuTexFilter(list, 0, 0);
+    list = EhPckt_GuSpriteMode(list, 0x4A, 0xA8, 0x4A, 0xA8);
+    return EhPckt_GuDrawSprite(list, 1, -17, 0, 0, 0, 0, 0);
 }
 
 /* the pack picture sliding in from the left */
@@ -305,13 +305,13 @@ unsigned int *shop_shelf_slide(unsigned int *list)
 
     if (gim == 0)
         return list;
-    list = gim_set_texture(list, gim);
-    list = dl_set_tex_filter(list, 1, 1);
+    list = EhGimPckt_SetTextureSimple(list, gim);
+    list = EhPckt_GuTexFilter(list, 1, 1);
     w = 0x48;
     if (shop.slide[1] < 0.0f)
         w -= (int)(shop.slide[1] * 3.0f) / 4;
-    list = draw_set_offsets(list, 0x18, 0x2C, w, 0x8D);
-    return draw_sprite(list, 7, 0x10, 0, 0x32, 0xA4, 0, 0);
+    list = EhPckt_GuSpriteMode(list, 0x18, 0x2C, w, 0x8D);
+    return EhPckt_GuDrawSprite(list, 7, 0x10, 0, 0x32, 0xA4, 0, 0);
 }
 
 /* price tag, or "sold out" */
@@ -325,22 +325,22 @@ unsigned int *shop_shelf_tag(unsigned int *list)
     case 0:
         break;
     case 1:
-        list = gim_set_texture(list, gim);
-        list = dl_set_tex_filter(list, 0, 0);
-        list = draw_set_offsets(list, 0x45, 0x21, 0x45, 0x21);
-        list = draw_sprite(list, 3, 0x9B, 0, 0, 0xDF, 0, 0);
+        list = EhGimPckt_SetTextureSimple(list, gim);
+        list = EhPckt_GuTexFilter(list, 0, 0);
+        list = EhPckt_GuSpriteMode(list, 0x45, 0x21, 0x45, 0x21);
+        list = EhPckt_GuDrawSprite(list, 3, 0x9B, 0, 0, 0xDF, 0, 0);
         break;
     case 2:
-        list = gim_set_texture(list, gim);
-        list = dl_set_tex_filter(list, 0, 0);
-        list = draw_set_offsets(list, 0x45, 0x21, 0x45, 0x21);
-        list = draw_sprite(list, 3, 0x9B, 0, 0, 0xBE, 0, 0);
-        font_set_size(12, 15);
-        font_set_flag4(0);
-        font_set_color(0xFF7E0819);
+        list = EhGimPckt_SetTextureSimple(list, gim);
+        list = EhPckt_GuTexFilter(list, 0, 0);
+        list = EhPckt_GuSpriteMode(list, 0x45, 0x21, 0x45, 0x21);
+        list = EhPckt_GuDrawSprite(list, 3, 0x9B, 0, 0, 0xBE, 0, 0);
+        YgFont_SetSize(12, 15);
+        YgFont_SetShadowFlg(0);
+        YgFont_SetDefaultColor(0xFF7E0819);
         list = shop_draw_number(list, 0x34, 0xA4, shop_pack_price(shop.pack), 9, 5, 0);
         list = shop_draw_number(list, 0x35, 0xA4, shop_pack_price(shop.pack), 9, 5, 0);
-        font_set_flag4(1);
+        YgFont_SetShadowFlg(1);
         break;
     }
     return list;

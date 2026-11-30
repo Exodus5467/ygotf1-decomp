@@ -10,7 +10,7 @@ int duel_act_immune(DuelAct *a, unsigned int p, int z);
 int duel_tributable(unsigned int p, unsigned int q, int z);
 int duel_field_atk(unsigned int p, int z);
 unsigned int duel_slot_e5a48(unsigned int, int);
-int card_is_attribute9(int);
+int CARD_IsThisToken(int);
 unsigned int duel_field_type(unsigned int p, int z);
 #ifdef __MWERKS__
 int duel_slot_ef098(unsigned int p, int z, int id);
@@ -106,7 +106,7 @@ int duel_088571DC(DuelAct *a, unsigned int p, int z)
     if (duel.players[p & 1].field[z].faceup == 0) {
         return 0;
     }
-    if (card_is_attribute9(id) != 0) {
+    if (CARD_IsThisToken(id) != 0) {
         return 0;
     }
     if (duel_act_can_target(a, p, z) == 0) {

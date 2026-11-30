@@ -19,18 +19,18 @@ typedef struct DtELoad {                /* dt_eload 0x095D2710 */
     unsigned char step : 7;
 } DtELoad;
 
-int cfg_get_language(void);
-int region_get(void);
+int YgSys_GetLang(void);
+int YgSys_GetSaleZone(void);
 int sprintf(char *buf, const char *fmt, ...);
 void qsort(void *base, unsigned int n, unsigned int es, int (*cmp)(const void *, const void *));
 
 extern void *dt_epack;                 /* 0x08823DB4 deck/all_%c.ehp */
 extern void *dt_ecip_mem;              /* 0x08823DC0 */
 extern DtELoad dt_eload;               /* 0x08824720 */
-int ehfile_get_size(int dir, const char *name);
-int ehfile_read_async_alias(int dir, const char *name, void *buf, int size, int (*cb)(void *, int), void *arg);
-int ehp_mount(void (*cb)(void *), void *pack);
-void *ehp_find(void *pack, const char *name, int *size);
+int EhFile_GetFileSize(int dir, const char *name);
+int EhFile_NbRead(int dir, const char *name, void *buf, int size, int (*cb)(void *, int), void *arg);
+int EhFolder_CreateFromMemory(void (*cb)(void *), void *pack);
+void *EhFolder_SearchFile(void *pack, const char *name, int *size);
 
 int dt_epack_loaded(void *pack, int size);
 void *dt_epack_get(void);
@@ -117,11 +117,11 @@ int dt_files_poll(void)
             if (dt_epack_get() != 0)
                 dt_eload.step++;
             if (dt_ecip_mem == 0)
-                dt_ecip_mem = heap_alloc(dts.heap, 0xCE000);   /* a smaller reader than libdeck (0xA2E000) */
-            dts.cip = cip_open_h(dt_ecip_mem, 4, 0);
+                dt_ecip_mem = EhHeap_Alloc(dts.heap, 0xCE000);   /* a smaller reader than libdeck (0xA2E000) */
+            dts.cip = YgSysCIP_CreateHandle(dt_ecip_mem, 4, 0);
             break;
         case 1:
-            if (cip_is_loaded(dts.cip))
+            if (YgSysCIP_IsCreated(dts.cip))
                 dt_eload.step++;
             break;
         default:
@@ -141,11 +141,11 @@ void *dt_epack_get(void)
     if (dt_epack != 0)
         return dt_epack;
     if (dt_eload.ready) {
-        sprintf(name, "deck/all_%c.ehp", dt_elang[cfg_get_language()]);
+        sprintf(name, "deck/all_%c.ehp", dt_elang[YgSys_GetLang()]);
         dt_eload.ready = 0;
-        size = ehfile_get_size(3, name);
-        dt_epack = heap_alloc(dts.heap, size);
-        ehfile_read_async_alias(3, name, dt_epack, size, dt_epack_loaded, dt_epack);
+        size = EhFile_GetFileSize(3, name);
+        dt_epack = EhHeap_Alloc(dts.heap, size);
+        EhFile_NbRead(3, name, dt_epack, size, dt_epack_loaded, dt_epack);
     }
     return 0;
 }
@@ -170,11 +170,11 @@ void *dt_eres_get(unsigned short id)
     if (id - 0x8036 < 2u) {
         char lang[7] = "jagfisb";
 
-        sprintf(name, r->name, lang[region_get()]);
+        sprintf(name, r->name, lang[YgSys_GetSaleZone()]);
     } else {
-        sprintf(name, r->name, dt_elang[cfg_get_language()]);
+        sprintf(name, r->name, dt_elang[YgSys_GetLang()]);
     }
-    r->data = ehp_find(pack, name, 0);
+    r->data = EhFolder_SearchFile(pack, name, 0);
     return r->data;
 }
 
@@ -184,7 +184,7 @@ int dt_epack_loaded(void *pack, int size)
 
     if (ok) {
         if (pack != 0)
-            ehp_mount(0, pack);
+            EhFolder_CreateFromMemory(0, pack);
         dt_eload.step++;
     }
     dt_eload.ready = 1;

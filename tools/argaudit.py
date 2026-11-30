@@ -52,7 +52,7 @@ for f in sorted(glob.glob("src/*/*.c")):
             if k!=n and (inm or "--all" in sys.argv):
                 out[f].append(f"{name}: {k} args, def has {n}: {line.strip()[:110]}")
 if "--check" in sys.argv:
-    assert defs.get(("libduel_eng", "duel_0884E398")) == 2 and defs.get(("BOOT", "region_pick_value")) == 1, "definition parser"
+    assert defs.get(("libduel_eng", "duel_0884E398")) == 2 and defs.get(("BOOT", "YgSys_GetAssignButton")) == 1, "definition parser"
     print("argaudit.py: ok"); sys.exit(0)
 for f,v in out.items():
     print("==",f)

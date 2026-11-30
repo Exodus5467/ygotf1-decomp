@@ -53,9 +53,9 @@ typedef struct DuelFlags8 {
 extern DuelFlags8 duel_ev_flags;       /* 0x08914341 */
 extern DuelFlags8 duel_msg_state;      /* 0x08914340 low byte */
 
-int card_is_monster(int id);
-unsigned int card_get_type(int);
-int card_is_attribute7(int);
+int CARD_IsMonster(int id);
+unsigned int CARD_GetType(int);
+int CARD_IsThisSpiritMonster(int);
 int duel_slot_effect_with(unsigned int, int, int, int);
 int duel_088DFCC8(unsigned int uid);
 void duel_088C7BA4(void);
@@ -73,13 +73,13 @@ void duel_088CAB04(unsigned int p, int i, int b);
 void duel_088CACF0(unsigned int p, DuelCard *c, int a);
 void duel_088CB95C(unsigned int p, int z, int uid);
 int duel_rand(int n);
-int card_same_name(int id, int id2);
+int CARD_IsThisSameCard(int id, int id2);
 void duel_088C7810(unsigned int, unsigned int);
 int duel_0880ADF4(unsigned int p, int (*fn)(unsigned int p, int z, int i));
 void duel_0884ACD8();
 void duel_08835978(int (*fn)(unsigned int p, int z, int i));
 int duel_088BFFD8(unsigned int p, int id, int i);
-unsigned short *card_get_name(int id);
+unsigned short *CARD_GetCardName(int id);
 void duel_wfmt_s(unsigned short *dst, int fmt, unsigned short *arg);
 int field_get_card(unsigned int, int);
 void duel_088C87A8(unsigned int p, int z, unsigned short id, unsigned short a, unsigned short b);
@@ -110,13 +110,13 @@ int duel_08832B54(unsigned int p, int z, int i)
     f10 = f & 0x10;
     f20 = f & 0x20;
     id = duel.players[p & 1].hand[i].id;
-    if ((f & 1) && !card_is_monster(id)) {
+    if ((f & 1) && !CARD_IsMonster(id)) {
         return 0;
     }
-    if (f8 && card_get_type(id) != 0x16) {
+    if (f8 && CARD_GetType(id) != 0x16) {
         return 0;
     }
-    if (f4 && card_get_type(id) != 0x17) {
+    if (f4 && CARD_GetType(id) != 0x17) {
         return 0;
     }
     if (duel_slot_effect_with(p, 0xB, 0x12A1, CARD_UID(duel.players[p & 1].hand[i]))) {
@@ -305,7 +305,7 @@ int duel_08833520(unsigned int p, int z, int i)
 
 int duel_08833550(unsigned int p, int z, int i)
 {
-    if (p != duel_w_08919670 && z == 0xB && card_is_attribute7(duel.players[p & 1].hand[i].id)) {
+    if (p != duel_w_08919670 && z == 0xB && CARD_IsThisSpiritMonster(duel.players[p & 1].hand[i].id)) {
         return 0x800;
     }
     return 0;
@@ -313,7 +313,7 @@ int duel_08833550(unsigned int p, int z, int i)
 
 int duel_088335C4(unsigned int p, int z, int i)
 {
-    if (p != duel_w_08919670 && z == 0xB && card_is_monster(duel.players[p & 1].hand[i].id)) {
+    if (p != duel_w_08919670 && z == 0xB && CARD_IsMonster(duel.players[p & 1].hand[i].id)) {
         return 0x800;
     }
     return 0;
@@ -401,14 +401,14 @@ int duel_08833944(unsigned int p, int z, int i)
             r = duel_088BFFD8(p, k, i);
             break;
         case 0x16D3:
-            r = card_same_name(id, duel_ev_data[1]);
+            r = CARD_IsThisSameCard(id, duel_ev_data[1]);
             break;
         case 0x15DC:
         case 0x1888:
             r = !duel_slot_effect_with(p, 0xB, 0x12A1, CARD_UID(duel.players[p & 1].hand[i]));
             break;
         case 0x1A19:
-            r = card_is_monster(id);
+            r = CARD_IsMonster(id);
             break;
         }
         if (r) {
@@ -454,7 +454,7 @@ int duel_08833A88(unsigned int p, int id)
             duel_0884ACD8(p, 0x11E);
             break;
         case 0x16D3:
-            duel_wfmt_s(buf, 0x60, card_get_name(name));
+            duel_wfmt_s(buf, 0x60, CARD_GetCardName(name));
             duel_0884ACD8(p, buf);
             break;
         case 0x15DC:

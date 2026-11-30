@@ -1,5 +1,5 @@
 /* ModuleMgrForUser on the host (port step 4b): every gmodule is already linked in, so loading one only records its
-   name and gives it back the data of a fresh load (below); starting it calls its entry (module_start / module_entry,
+   name and gives it back the data of a fresh load (below); starting it calls its entry (_start / module_entry,
    renamed <module>_<name> by tools/host_link.py and listed in host_mod_syms). Sony modules (USRDIR/module/*.prx:
    libfont, sceATRAC...) load and start as no-ops.
 

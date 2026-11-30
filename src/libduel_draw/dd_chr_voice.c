@@ -38,11 +38,11 @@ extern VoiceEvent voice_event_default; /* 0x0887C970 */
 
 int dd_chara_busy(void);
 int dd_view_tag_get(void);
-int snd_channel_get_u32(int slot);
-int partner_snd_channel(int slot, int se, int delay);
-void snd_cmd_fef8_arg(int arg);
+int YgSys_SndGetDuelVoice_PlayingID(int slot);
+int YgSys_SndEntryDuelVoice(int slot, int se, int delay);
+void YgSys_SndStopVOICEOnly_FadeOut(int arg);
 unsigned int rand_next(void);
-unsigned int card_get_prop5_hi(int id);
+unsigned int CARD_GetIcon(int id);
 
 void voice_pick_cast(ChrModel *m, int ev, unsigned int flags);
 void voice_pick_generic(ChrModel *m, int ev, unsigned int flags);
@@ -82,7 +82,7 @@ void voice_event(ChrModel *m, int ev, void *a, int trigger, int next)
         def.key = ev;
         e = &def;
     }
-    if (m->voice_playing && snd_channel_get_u32(m->snd) == 0)
+    if (m->voice_playing && YgSys_SndGetDuelVoice_PlayingID(m->snd) == 0)
         m->voice_playing = 0;
     if (next != 0) {
         i = m->voice_step + 1;
@@ -90,7 +90,7 @@ void voice_event(ChrModel *m, int ev, void *a, int trigger, int next)
             m->voice_step = i;
             m->voice_a4 = 0;
             for (k = 0; k < 4 && m->voices[i][k] >= 0; k++)
-                partner_snd_channel(m->snd, m->voices[i][k], 8);
+                YgSys_SndEntryDuelVoice(m->snd, m->voices[i][k], 8);
             m->voice_playing = 1;
         }
     }
@@ -104,10 +104,10 @@ void voice_reset(ChrModel *m)
     memset(m->voices, 0xFF, sizeof(m->voices));
 }
 
-void voice_start(ChrModel *m, int ev, unsigned int flags)
+void Snd_PlayVOICE(ChrModel *m, int ev, unsigned int flags)
 {
     voice_reset(m);
-    if (charmap_lookup(m->chr_id, 0) < 0)
+    if (YgSys_GetChrPatternID(m->chr_id, 0) < 0)
         voice_pick_cast(m, ev, flags);
     else
         voice_pick_generic(m, ev, flags);
@@ -121,7 +121,7 @@ int voice_is_playing(ChrModel *m)
 void voice_stop(ChrModel *m)
 {
     if (voice_is_playing(m)) {
-        snd_cmd_fef8_arg(1);
+        YgSys_SndStopVOICEOnly_FadeOut(1);
         m->voice_playing = 0;
     }
 }
@@ -194,18 +194,18 @@ void voice_pick_cast(ChrModel *m, int ev, unsigned int flags)
             *p++ = RND(3) + 0x193;
         else if (flags & 0x20)
             *p++ = 0x179;
-        if (card_is_monster(m->card_id) != 0) {
+        if (CARD_IsMonster(m->card_id) != 0) {
             *p = RND(3) + 0x196;
         } else if (m->card_id == cast->f8) {
             *p = 0x19C;
-        } else if (card_get_attribute_icon(m->card_id) == 8) {
-            switch (card_get_prop5_hi(m->card_id)) {
+        } else if (CARD_GetFrame(m->card_id) == 8) {
+            switch (CARD_GetIcon(m->card_id)) {
             case 0: *p = RND(3) + 0x18A; break;
             case 1: *p = RND(3) + 400; break;
             case 4: *p = RND(3) + 0x18D; break;
             }
-        } else if (card_get_attribute_icon(m->card_id) == 7) {
-            switch (card_get_prop5_hi(m->card_id)) {
+        } else if (CARD_GetFrame(m->card_id) == 7) {
+            switch (CARD_GetIcon(m->card_id)) {
             case 0:
                 *p = RND(4) + 0x17A;
                 if (dd_view_tag_get() == 0) {
@@ -342,16 +342,16 @@ void voice_pick_generic(ChrModel *m, int ev, unsigned int flags)
             *p++ = 0x19;
         else if (flags & 0x20)
             *p++ = 0xE;
-        if (card_is_monster(m->card_id) != 0) {
+        if (CARD_IsMonster(m->card_id) != 0) {
             *p = 0x1A;
-        } else if (card_get_attribute_icon(m->card_id) == 8) {
-            switch (card_get_prop5_hi(m->card_id)) {
+        } else if (CARD_GetFrame(m->card_id) == 8) {
+            switch (CARD_GetIcon(m->card_id)) {
             case 0: *p = 0x16; break;
             case 1: *p = 0x18; break;
             case 4: *p = 0x17; break;
             }
-        } else if (card_get_attribute_icon(m->card_id) == 7) {
-            switch (card_get_prop5_hi(m->card_id)) {
+        } else if (CARD_GetFrame(m->card_id) == 7) {
+            switch (CARD_GetIcon(m->card_id)) {
             case 0:
                 *p = 0xF;
                 if (dd_view_tag_get() == 0) {

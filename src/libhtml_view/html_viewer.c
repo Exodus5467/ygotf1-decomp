@@ -35,7 +35,7 @@ typedef struct {
 
 extern void *memset(void *, int, unsigned int);
 extern int lang_to_dl_index(void);
-extern short region_pick_value(int i);
+extern short YgSys_GetAssignButton(int i);
 extern void html_url_build(char *out);
 extern void save_path_build(char *out);
 extern int sceUtilityHtmlViewerInitStart(SceUtilityHtmlViewerParam *p);
@@ -60,7 +60,7 @@ int html_viewer_start(void *mem)
     memset(p, 0, sizeof *p);
     p->size = sizeof *p;
     p->language = lang_to_dl_index();
-    if ((unsigned short)region_pick_value(0) == 0x2000) {
+    if ((unsigned short)YgSys_GetAssignButton(0) == 0x2000) {
         p->buttonSwap = 0;
     } else {
         p->buttonSwap = 1;

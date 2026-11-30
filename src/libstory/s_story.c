@@ -37,14 +37,14 @@ typedef struct StFldPos {              /* argument of field command 10: player p
     int dir;
 } StFldPos;
 
-void *sysstate_get_ptr_97f0(void);
-void *game_state2_get(void);
-void deck_cur_get_u16_0(short *out);
-void deck_cur_set_bit0(void);
-void sysstate_max_byte_97d0(int i, int v);
-void sysflag_set(unsigned int bit);
-void scene_push(int from, int scene, int arg);
-void scene_pop_to(int from, int arg);
+void *YgSys_GetStoryMemoryPtr(void);
+void *YgSys_GetDuelResultLatestPtr(void);
+void YgSys_GetChapter(short *out);
+void YgSys_SetContinueChapter(void);
+void YgSys_SetTutorialStatus(int i, int v);
+void YgSys_SetExtra(unsigned int bit);
+void YgSys_ModeShift_Call(int from, int scene, int arg);
+void YgSys_ModeShift_Return(int from, int arg);
 
 void st_chr_attach(void *save, void *flags);
 void st_mail_set_list(void *p);
@@ -185,7 +185,7 @@ void st_story_term(void)
 /* hands the save areas to the subsystems, then a new game or the return from a sub-scene */
 int story_start(void)
 {
-    unsigned char *sv = sysstate_get_ptr_97f0();
+    unsigned char *sv = YgSys_GetStoryMemoryPtr();
     StoryCtx *c;
     DeckCur f;
     int i;
@@ -207,9 +207,9 @@ int story_start(void)
     st_ev2_attach(sv + 0x5D5C);
     st_bgm_attach(sv + 0x5D64);
     c = &story_ctx;
-    deck_cur_get_u16_0((short *)&f);
+    YgSys_GetChapter((short *)&f);
     if (story_mode_set(f.which) == 0)
-        deck_cur_get_u16_0((short *)&f);
+        YgSys_GetChapter((short *)&f);
     if (st_msg_open(story_mode_get()) == 0)
         return 0;
     if (st_msg_load_all() == 0)
@@ -231,12 +231,12 @@ int story_start(void)
         case 1:
         default:
             st_field_open();
-            sys_frame_wait();
+            blkVSync();
             c->state = 5;
             break;
         case 2:
             st_field_open();
-            sys_frame_wait();
+            blkVSync();
             c->state = 5;
             break;
         case 3:
@@ -245,8 +245,8 @@ int story_start(void)
         case 4:
         case 5:
             st_field_open();
-            sys_frame_wait();
-            r = game_state2_get();
+            blkVSync();
+            r = YgSys_GetDuelResultLatestPtr();
             switch (r->result) {
             case 1:
                 arg = st_duel_param2();
@@ -270,7 +270,7 @@ int story_start(void)
             break;
         case 6:
             st_field_open();
-            sys_frame_wait();
+            blkVSync();
             st_event_start(0xD, -1, -1);
             st_duel_clear();
             c->state = 0xB;
@@ -281,9 +281,9 @@ int story_start(void)
             break;
         case 8:
             st_field_open();
-            sys_frame_wait();
+            blkVSync();
             st_duel_param1();
-            r = game_state2_get();
+            r = YgSys_GetDuelResultLatestPtr();
             switch (r->result) {
             case 1:
                 arg = st_duel_param2();
@@ -363,7 +363,7 @@ int story_start(void)
     }
     c->state = 4;
     scal_flag_set(0x35, 1);
-    on = sysstate_get()->play_counter & 1;
+    on = YgSys_GetPersonalInfoPtr()->play_counter & 1;
     switch (st_pl_x14_get()) {
     case 0x1C:
     case 0x1D:
@@ -371,7 +371,7 @@ int story_start(void)
         break;
     }
     scal_flag_set(0x15, on);
-    deck_cur_set_bit0();
+    YgSys_SetContinueChapter();
     st_req_set_c(0);
     st_fld_setup(1, 0);
     return 1;
@@ -385,20 +385,20 @@ void story_leave(void)
     case 1:
     case 9:
     default:
-        scene_pop_to(2, st_req_c());
+        YgSys_ModeShift_Return(2, st_req_c());
         break;
     case 2:
-        scene_push(2, 4, 1);
+        YgSys_ModeShift_Call(2, 4, 1);
         break;
     case 3:
-        scene_push(2, 4, 2);
+        YgSys_ModeShift_Call(2, 4, 2);
         break;
     case 4:
     case 5:
     case 6:
     case 7:
     case 8:
-        scene_push(2, 6, 0);
+        YgSys_ModeShift_Call(2, 6, 0);
         break;
     }
 }
@@ -589,7 +589,7 @@ void story_quit(int fade)
 
     if (fade) {
         st_fade(0, 1, 0);
-        gfx_overlay_enable(1);
+        YgSys_SetLoading(1);
     }
     if (st_req_exit() != 3)
         st_snd_stop_all();
@@ -658,7 +658,7 @@ void st_fld_setup(int kind, int arg)
     }
     if (scal_day_changed()) {
         if (scal_after_m1_10())
-            sysstate_max_byte_97d0(2, 1);
+            YgSys_SetTutorialStatus(2, 1);
         same_day = 0;
         st_req_set_8(1);
         if (st_ev2_today())
@@ -667,7 +667,7 @@ void st_fld_setup(int kind, int arg)
             st_ev2_set_4(0);
         st_pl_x150_set(0);
         if (st_room_variant())
-            sysflag_set(4);
+            YgSys_SetExtra(4);
         if (story_mode_is1()) {
             chr = st_pl_x14_get();
             if (chr >= 0) {
@@ -707,7 +707,7 @@ void st_fld_setup_room(void)
     info->points = st_pl_points;
     fld_cmd_start(0, info);
     while (!fld_cmd_poll(0, &res))
-        sys_frame_wait();
+        blkVSync();
 }
 
 /* field command 3: the objects of the room, from the branch table entry of the room */
@@ -761,7 +761,7 @@ void st_fld_setup_objs(void)
     }
     fld_cmd_start(3, &objs);
     while (!fld_cmd_poll(3, &res))
-        sys_frame_wait();
+        blkVSync();
 }
 
 /* field command 10: where the player appears in the room (by the room it came from) */
@@ -890,5 +890,5 @@ void st_fld_setup_items(void)
     st_pl_pos_set(pos.x, pos.z, pos.dir);
     fld_cmd_start(10, &pos);
     while (!fld_cmd_poll(10, &res))
-        sys_frame_wait();
+        blkVSync();
 }

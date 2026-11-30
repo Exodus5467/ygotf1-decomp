@@ -123,7 +123,7 @@ int sceMpegAvcDecode(void *mpeg, void *au, int frame_width, void **buffer, int *
 int sceMpegAvcDecodeStop(void *mpeg, int frame_width, void **buffer, int *got);
 int sceMpegAtracDecode(void *mpeg, void *au, void *buffer, int init);
 int sceMpegFlushAllStream(void *mpeg);
-int sceMpeg_4571CC64(void *mpeg); /* sceMpegAvcDecodeFlush */
+int sceMpegAvcDecodeFlush(void *mpeg); /* sceMpegAvcDecodeFlush */
 int sceDisplaySetMode(int mode, int width, int height);
 int sceDisplaySetFrameBuf(void *top, int buffer_width, int format, int sync);
 float sceDisplayGetFramePerSec(void);

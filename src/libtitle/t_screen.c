@@ -4,7 +4,7 @@
    and the new game prompt window. */
 #include "libtitle.h"
 
-void bgm_fade_out(int x, int ms);
+void YgSys_SndStop_FadeOut(int x, int ms);
 
 void title_start_menu_init(void);
 void title_start_menu_update(void);
@@ -24,7 +24,7 @@ void title_screen_enter(short state, short sub)
 {
     Title *const t = &title;
 
-    cfg_get_language();
+    YgSys_GetLang();
     switch (sub) {
     case 0:
         t->color0 = 0xFFFFFFFF;
@@ -50,13 +50,13 @@ void title_screen_enter(short state, short sub)
     title_ehf_load(0, 2, 0, 89);
     title_ehf_load(1, 2, 0, 119);
     if (sub != 8)
-        bgm_play(4);
+        YgSys_SndPlayBGM(4);
 }
 
 void title_screen_update(void)
 {
     Title *const t = &title;
-    unsigned int trig = pad_get()->b.trig;
+    unsigned int trig = EhPad_Get()->b.trig;
 
     if (title_ehf_frame(0) == 89)
         title_ehf_anim(0, 2, 90, 129);
@@ -67,15 +67,15 @@ void title_screen_update(void)
     case 11:
         break;
     case 1:
-        if (cfg_get_language() == 0) {
+        if (YgSys_GetLang() == 0) {
             t->voice = (int)rand_next() % 43 + 0x61C1;
-            se_play(t->voice);
+            YgSys_SndPlaySE(t->voice);
         }
         t->sub++;
     case 2:
         if (tcfade_step(&t->cfade) == 0) {
-            if ((trig & 8) || (trig & region_pick_value(0))) {
-                se_play(0x6213);
+            if ((trig & 8) || (trig & YgSys_GetAssignButton(0))) {
+                YgSys_SndPlaySE(0x6213);
                 title_ehf_load(1, 2, 120, 164);
                 tcfade_init(&t->cfade, &t->color0, 0xFF404040, 15);
                 tcfade_start(&t->cfade);
@@ -86,12 +86,12 @@ void title_screen_update(void)
                     title_goto_fade(1, 32, 0);
                     t->sub = 0;
                     t->frame = 0;
-                    bgm_cmd(600);
+                    YgSys_SndStopBGMAll_FadeOut(600);
                 } else {
                     title_goto_fade(1, 3, 0);
                     t->sub = 0;
                     t->frame = 0;
-                    bgm_cmd(600);
+                    YgSys_SndStopBGMAll_FadeOut(600);
                 }
             }
         } else {
@@ -131,7 +131,7 @@ void *title_screen_draw(void *list)
     Title *const t = &title;
 
     if (title.sub != 8) {
-        cfg_get_language();
+        YgSys_GetLang();
         list = title_ehf_draw(list, 0);
         switch (t->sub) {
         case 0:
@@ -166,7 +166,7 @@ void title_start_menu_init(void)
 
     tmenu_init(m);
     m->b07 = 0;
-    if (sysvar_get_a94())
+    if (YgSys_IsGameData())
         m->cursor = 1;
     else
         m->cursor = 0;
@@ -184,7 +184,7 @@ void title_start_menu_update(void)
     Title *const t = &title;
     TMenu *const m = &title.tm[0];
 
-    cfg_get_language();
+    YgSys_GetLang();
     switch (title.step) {
     case 0:
     case 1:
@@ -199,7 +199,7 @@ void title_start_menu_update(void)
         case 0:
             title_goto_fade(1, 8, 0);
             t->step = 2;
-            newgame_init();
+            YgSys_InitPersonalInfo();
             break;
         case 1:
             title_goto_fade(1, 0xFFF, 5);
@@ -220,7 +220,7 @@ void title_start_menu_update(void)
         break;
     case 2:
         if (t->voice != 0) {
-            bgm_fade_out(t->voice, 1000);
+            YgSys_SndStop_FadeOut(t->voice, 1000);
             t->voice = 0;
         }
         break;
@@ -239,9 +239,9 @@ void *title_start_label(void *list, int i, int x, int y, int w)
 
     if (m->state >= 2 || (m->fade_color[k] & 0xFF000000) == 0xFF000000) {
         c = tmenu_text_color(m, i);
-        font_set_size(15, 15);
-        font_set_color(c);
-        font_set_flag4(1);
+        YgFont_SetSize(15, 15);
+        YgFont_SetDefaultColor(c);
+        YgFont_SetShadowFlg(1);
         list = title_msg_draw(list, x, ty, w, 0, id, 1);
     }
     return list;

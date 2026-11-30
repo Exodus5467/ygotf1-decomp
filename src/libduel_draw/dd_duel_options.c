@@ -7,7 +7,7 @@
 #include "dd_duelui.h"
 
 typedef struct OptValues {             /* the settings edited by the window, 4 bytes */
-    unsigned char auto_on : 1;         /* cfg_is_mode1 */
+    unsigned char auto_on : 1;         /* YgSys_IsTutolial */
     unsigned char speed : 2;           /* cfg byte0 bits 4-5 */
     unsigned char mode : 2;            /* cfg bits 1, 3, 4 */
     unsigned char flag0 : 1;           /* cfg flag 0 */
@@ -51,26 +51,26 @@ extern int opt_prev_mode;              /* 0x08C5B9BC */
 extern int opt_state;                  /* 0x08C5B9C0 */
 
 
-int cfg_is_mode1(void);
-unsigned int cfg_get_byte0_bits4_5(void);
-int cfg_get_byte3(int i);
-unsigned int cfg_get_bits_1_3_4(void);
-unsigned int cfg_get_flag(int which);
-void cfg_set_byte0_bit3(int on);
-void cfg_set_byte0_bits4_5(int v);
-void snd_set_volume(int channel, int vol);
-void cfg_set_bits_1_3_4(int v);
-void cfg_set_flag(int which, int on);
-void *gim_set_texture_sub(void *list, void *gim, int a, int b, int c, int frame);
-void *dl_clear_color(void *list, unsigned int c);
-void *dl_clear_stencil(void *list, int v);
-void *dl_clear_depth(void *list, int v);
-void *heap_alloc(void *h, int n);
-int heap_set_level(void *h, void *p);
-void *ehp_find(void *pack, const char *name, int *size);
-int font_draw_wtext(int x, int y, int w, unsigned short *text);
-int cfg_get_language(void);
-void fade_start_in(unsigned char type, unsigned int color, unsigned short frames);
+int YgSys_IsTutolial(void);
+unsigned int YgSys_GetMessageSpeed(void);
+int YgSys_SndGetVolume(int i);
+unsigned int YgSys_GetDuelActionSpeed(void);
+unsigned int YgSys_IsDuelOption(int which);
+void YgSys_SetTutolial(int on);
+void YgSys_SetMessageSpeed(int v);
+void YgSys_SndSetVolume(int channel, int vol);
+void YgSys_SetDuelActionSpeed(int v);
+void YgSys_SetDuelOption(int which, int on);
+void *EhGimPckt_SetTextureFrameLevel(void *list, void *gim, int a, int b, int c, int frame);
+void *EhPckt_GuClearColor(void *list, unsigned int c);
+void *EhPckt_GuClearDepth(void *list, int v);
+void *EhPckt_GuClearStencil(void *list, int v);
+void *EhHeap_Alloc(void *h, int n);
+int EhHeap_Free(void *h, void *p);
+void *EhFolder_SearchFile(void *pack, const char *name, int *size);
+int YgFont_PrintLineFit64(int x, int y, int w, unsigned short *text);
+int YgSys_GetLang(void);
+void YgFade_FadeOut(unsigned char type, unsigned int color, unsigned short frames);
 int dd_mode_get(void);
 void dd_mode_push(int mode);
 void dd_mode_set_flag(int mode);
@@ -93,7 +93,7 @@ void opt_init(void *heap, void *pack, int full)
 {
     Options *o;
 
-    o = options = heap_alloc(heap, sizeof(Options));
+    o = options = EhHeap_Alloc(heap, sizeof(Options));
     memset(o, 0, sizeof(Options));
     o->heap = heap;
     o->pack = pack;
@@ -113,33 +113,33 @@ void opt_init(void *heap, void *pack, int full)
 
 void opt_read(OptValues *v)
 {
-    v->auto_on = cfg_is_mode1();
-    v->speed = cfg_get_byte0_bits4_5();
-    v->bgm = cfg_get_byte3(2);
-    v->se = cfg_get_byte3(0);
-    v->voice = cfg_get_byte3(1);
-    v->mode = cfg_get_bits_1_3_4();
-    v->flag2 = cfg_get_flag(2);
-    v->flag0 = cfg_get_flag(0);
-    v->flag3 = cfg_get_flag(3);
+    v->auto_on = YgSys_IsTutolial();
+    v->speed = YgSys_GetMessageSpeed();
+    v->bgm = YgSys_SndGetVolume(2);
+    v->se = YgSys_SndGetVolume(0);
+    v->voice = YgSys_SndGetVolume(1);
+    v->mode = YgSys_GetDuelActionSpeed();
+    v->flag2 = YgSys_IsDuelOption(2);
+    v->flag0 = YgSys_IsDuelOption(0);
+    v->flag3 = YgSys_IsDuelOption(3);
 }
 
 void opt_write(OptValues *v)
 {
-    cfg_set_byte0_bit3(v->auto_on);
-    cfg_set_byte0_bits4_5(v->speed);
-    snd_set_volume(2, v->bgm);
-    snd_set_volume(0, v->se);
-    snd_set_volume(1, v->voice);
-    cfg_set_bits_1_3_4(v->mode);
-    cfg_set_flag(2, v->flag2);
-    cfg_set_flag(0, v->flag0);
-    cfg_set_flag(3, v->flag3);
+    YgSys_SetTutolial(v->auto_on);
+    YgSys_SetMessageSpeed(v->speed);
+    YgSys_SndSetVolume(2, v->bgm);
+    YgSys_SndSetVolume(0, v->se);
+    YgSys_SndSetVolume(1, v->voice);
+    YgSys_SetDuelActionSpeed(v->mode);
+    YgSys_SetDuelOption(2, v->flag2);
+    YgSys_SetDuelOption(0, v->flag0);
+    YgSys_SetDuelOption(3, v->flag3);
 }
 
 void opt_free(void)
 {
-    heap_set_level(options->heap, options);
+    EhHeap_Free(options->heap, options);
 }
 
 /* 1 while open, 2 when closed (the same code as tcfg_update of libtitle) */
@@ -147,7 +147,7 @@ int opt_update(void)
 {
     Options *c = options;
     OptValues *v = &options->cur;
-    PadState *pad = pad_get();
+    PadState *pad = EhPad_Get();
     unsigned int rep;
     unsigned int trig;
     int first;
@@ -158,13 +158,13 @@ int opt_update(void)
         first = 3;
     rep = pad->b.rep;
     trig = pad->b.trig;
-    if (rep & region_pick_value(0)) {
-        se_play(0x6213);
+    if (rep & YgSys_GetAssignButton(0)) {
+        YgSys_SndPlaySE(0x6213);
         opt_write(v);
         return 2;
     }
-    if (rep & region_pick_value(1)) {
-        se_play(0x6214);
+    if (rep & YgSys_GetAssignButton(1)) {
+        YgSys_SndPlaySE(0x6214);
         c->cur = c->saved;
         opt_write(v);
         return 2;
@@ -172,128 +172,128 @@ int opt_update(void)
     if (rep & 0x80) {
         switch (c->cursor) {
         case 0:
-            se_play(0x6212);
+            YgSys_SndPlaySE(0x6212);
             v->auto_on = 1;
             break;
         case 1:
             if (v->speed != 0) {
-                se_play(0x6212);
+                YgSys_SndPlaySE(0x6212);
                 v->speed--;
             }
             break;
         case 2:
             if (v->bgm != 0) {
-                se_play(0x6218);
+                YgSys_SndPlaySE(0x6218);
                 v->bgm--;
             }
-            snd_set_volume(2, v->bgm);
+            YgSys_SndSetVolume(2, v->bgm);
             break;
         case 3:
             if (v->se != 0) {
-                se_play(0x6212);
+                YgSys_SndPlaySE(0x6212);
                 v->se--;
             }
-            snd_set_volume(0, v->se);
+            YgSys_SndSetVolume(0, v->se);
             break;
         case 4:
             if (v->voice != 0) {
-                se_play(0x6212);
+                YgSys_SndPlaySE(0x6212);
                 v->voice--;
             }
-            snd_set_volume(1, v->voice);
+            YgSys_SndSetVolume(1, v->voice);
             break;
         case 5:
             if (v->mode != 0) {
-                se_play(0x6212);
+                YgSys_SndPlaySE(0x6212);
                 v->mode--;
             }
             break;
         case 6:
-            se_play(0x6212);
+            YgSys_SndPlaySE(0x6212);
             v->flag0 = 1;
             break;
         case 7:
-            se_play(0x6212);
+            YgSys_SndPlaySE(0x6212);
             v->flag2 = 1;
             break;
         case 8:
-            se_play(0x6212);
+            YgSys_SndPlaySE(0x6212);
             v->flag3 = 1;
             break;
         }
     } else if (rep & 0x20) {
         switch (c->cursor) {
         case 0:
-            se_play(0x6212);
+            YgSys_SndPlaySE(0x6212);
             v->auto_on = 0;
             break;
         case 1:
             if (v->speed < 2) {
-                se_play(0x6212);
+                YgSys_SndPlaySE(0x6212);
                 v->speed++;
             }
             break;
         case 2:
             if (v->bgm < 15) {
-                se_play(0x6218);
+                YgSys_SndPlaySE(0x6218);
                 v->bgm++;
             }
-            snd_set_volume(2, v->bgm);
+            YgSys_SndSetVolume(2, v->bgm);
             break;
         case 3:
             if (v->se < 15) {
-                se_play(0x6212);
+                YgSys_SndPlaySE(0x6212);
                 v->se++;
             }
-            snd_set_volume(0, v->se);
+            YgSys_SndSetVolume(0, v->se);
             break;
         case 4:
             if (v->voice < 15) {
-                se_play(0x6212);
+                YgSys_SndPlaySE(0x6212);
                 v->voice++;
             }
-            snd_set_volume(1, v->voice);
+            YgSys_SndSetVolume(1, v->voice);
             break;
         case 5:
             if (v->mode < 3) {
-                se_play(0x6212);
+                YgSys_SndPlaySE(0x6212);
                 v->mode++;
             }
             break;
         case 6:
-            se_play(0x6212);
+            YgSys_SndPlaySE(0x6212);
             v->flag0 = 0;
             break;
         case 7:
-            se_play(0x6212);
+            YgSys_SndPlaySE(0x6212);
             v->flag2 = 0;
             break;
         case 8:
-            se_play(0x6212);
+            YgSys_SndPlaySE(0x6212);
             v->flag3 = 0;
             break;
         }
     } else if ((trig & 0x10) || (rep & 0x10)) {
         if (c->cursor > first) {
             if (c->cursor == 3) {
-                se_play(0x6212);
+                YgSys_SndPlaySE(0x6212);
                 c->cursor -= 2;
             } else {
-                se_play(0x6212);
+                YgSys_SndPlaySE(0x6212);
                 c->cursor--;
             }
         } else if (trig & 0x10) {
-            se_play(0x6212);
+            YgSys_SndPlaySE(0x6212);
             c->cursor = 8;
         }
     } else if ((trig & 0x40) || (rep & 0x40)) {
         if (c->cursor < 8) {
-            se_play(0x6212);
+            YgSys_SndPlaySE(0x6212);
             c->cursor++;
-            if (cfg_get_language() != 0 && c->cursor == 2)
+            if (YgSys_GetLang() != 0 && c->cursor == 2)
                 c->cursor++;
         } else if (trig & 0x40) {
-            se_play(0x6212);
+            YgSys_SndPlaySE(0x6212);
             c->cursor = first;
         }
     }
@@ -344,20 +344,20 @@ void *opt_draw(void *list)
     short u, v;
     short base_x, base_y, mw, mh;
 
-    cfg_get_language();
+    YgSys_GetLang();
     if (c->full == 1)
         first = 2;
-    if (cfg_get_language() != 0) {
+    if (YgSys_GetLang() != 0) {
         rows[2] = 3;
         if (c->cursor > 2)
             cur = c->cursor - 1;
     }
     if (c->full == 1) {
-        c->panel_gim = ehp_find(c->pack, gims_alt[0], 0);
-        c->opt_gim = ehp_find(c->pack, gims_alt[1], 0);
+        c->panel_gim = EhFolder_SearchFile(c->pack, gims_alt[0], 0);
+        c->opt_gim = EhFolder_SearchFile(c->pack, gims_alt[1], 0);
     } else {
-        c->panel_gim = ehp_find(c->pack, gims[0], 0);
-        c->opt_gim = ehp_find(c->pack, gims[1], 0);
+        c->panel_gim = EhFolder_SearchFile(c->pack, gims[0], 0);
+        c->opt_gim = EhFolder_SearchFile(c->pack, gims[1], 0);
     }
     /* group and row of the cursor */
     for (g = 0; g < 4; g++) {
@@ -391,7 +391,7 @@ void *opt_draw(void *list)
             top[g] = top[g - 1] + rows[g - 1];
         gx[g] = 131;
         gy[g] = top[g] * 17 + 34 + g * 6;
-        if (cfg_get_language() != 0)
+        if (YgSys_GetLang() != 0)
             gy[g] = top[g] * 17 + 42 + g * 6;
     }
     for (; first < 4; first++) {
@@ -430,8 +430,8 @@ void *opt_draw(void *list)
                 y = gy[first] + (rows[first] - 1) * 17;
                 break;
             }
-            list = draw_set_offsets(list, spr[piece].w, spr[piece].h, rw, rh);
-            list = draw_sprite(list, x, y, 0, u, v, 0, 0);
+            list = EhPckt_GuSpriteMode(list, spr[piece].w, spr[piece].h, rw, rh);
+            list = EhPckt_GuDrawSprite(list, x, y, 0, u, v, 0, 0);
         }
         /* tab of the group title */
         if (rows[first] > 1) {
@@ -459,8 +459,8 @@ void *opt_draw(void *list)
                     break;
                 }
                 rh = spr[(unsigned int)(9 + i)].h;
-                list = draw_set_offsets(list, spr[(unsigned int)(9 + i)].w, spr[(unsigned int)(9 + i)].h, rw, rh);
-                list = draw_sprite(list, x, y, 0, (short)tu, v, 0, 0);
+                list = EhPckt_GuSpriteMode(list, spr[(unsigned int)(9 + i)].w, spr[(unsigned int)(9 + i)].h, rw, rh);
+                list = EhPckt_GuDrawSprite(list, x, y, 0, (short)tu, v, 0, 0);
             }
         }
         /* cursor bar */
@@ -472,8 +472,8 @@ void *opt_draw(void *list)
             rw = 209;
             rh = 14;
             list = opt_tex(list, c->panel_gim);
-            list = draw_set_offsets(list, spr[12].w, spr[12].h, rw, rh);
-            list = draw_sprite(list, x, y, 0, u, v, 0, 0);
+            list = EhPckt_GuSpriteMode(list, spr[12].w, spr[12].h, rw, rh);
+            list = EhPckt_GuDrawSprite(list, x, y, 0, u, v, 0, 0);
         }
         for (i = 0; i < rows[first]; i++) {
             if (first == sel_group && i == sel_row)
@@ -535,8 +535,8 @@ void *opt_draw(void *list)
             break;
         }
         list = opt_tex(list, c->opt_gim);
-        list = draw_set_offsets(list, spr[(unsigned int)(17 + i)].w, spr[(unsigned int)(17 + i)].h, rw, rh);
-        list = draw_sprite(list, x, y, 0, u, v, 0, 0);
+        list = EhPckt_GuSpriteMode(list, spr[(unsigned int)(17 + i)].w, spr[(unsigned int)(17 + i)].h, rw, rh);
+        list = EhPckt_GuDrawSprite(list, x, y, 0, u, v, 0, 0);
     }
     u = spr[26].u;
     v = spr[26].v;
@@ -545,8 +545,8 @@ void *opt_draw(void *list)
     list = opt_tex(list, c->opt_gim);
     /* the two pairs written as different conversions: mwcc does not merge them, extends each of the first pair
        and copies the result into the second (seh a1; seh a2; move a3,a1; move t0,a2) */
-    list = draw_set_offsets(list, (short)(long)rw, (short)(long)rh, (short)(rw << 16 >> 16), (short)(rh << 16 >> 16));
-    list = draw_sprite(list, 12, 250, 0, u, v, 0, 0);
+    list = EhPckt_GuSpriteMode(list, (short)(long)rw, (short)(long)rh, (short)(rw << 16 >> 16), (short)(rh << 16 >> 16));
+    list = EhPckt_GuDrawSprite(list, 12, 250, 0, u, v, 0, 0);
     k = c->cursor + 19;
     switch (c->cursor) {
     case 3:
@@ -556,9 +556,9 @@ void *opt_draw(void *list)
         k = 22;
         break;
     }
-    font_set_size(13, 13);
-    font_set_color(0xFF000000);
-    font_set_flag4(1);
+    YgFont_SetSize(13, 13);
+    YgFont_SetDefaultColor(0xFF000000);
+    YgFont_SetShadowFlg(1);
     list = opt_text_left(list, 29, 251, 436, k);
     c->drawn = 0;
     return list;
@@ -611,7 +611,7 @@ void *opt_row(void *list, Options *c, int group, int row, unsigned char sel, int
     case 2:
         id = row + 3;
         w = 202;
-        if (cfg_get_language() != 0 && id > 3)
+        if (YgSys_GetLang() != 0 && id > 3)
             id++;
         if (id > 3)
             w = 75;
@@ -642,9 +642,9 @@ void *opt_row(void *list, Options *c, int group, int row, unsigned char sel, int
         color = c->color_sel;
     else
         color = c->color;
-    font_set_size(13, 13);
-    font_set_color(color);
-    font_set_flag4(1);
+    YgFont_SetSize(13, 13);
+    YgFont_SetDefaultColor(color);
+    YgFont_SetShadowFlg(1);
     list = opt_text_left(list, tx, ty, w, id);
     switch (group) {
     case 0:
@@ -664,7 +664,7 @@ void *opt_row(void *list, Options *c, int group, int row, unsigned char sel, int
             kind = 1;
         break;
     }
-    font_set_flag4(1);
+    YgFont_SetShadowFlg(1);
     switch (kind) {
     case 0:
         break;
@@ -709,7 +709,7 @@ void *opt_row(void *list, Options *c, int group, int row, unsigned char sel, int
         break;
     case 3:
         cx = x + 94;
-        if (cfg_get_language() != 0) {
+        if (YgSys_GetLang() != 0) {
             switch (row) {
             case 1:
                 level = v->se;
@@ -761,8 +761,8 @@ void *opt_gauge_draw(void *list, Options *c, unsigned char level, int x, int y)
         else
             cur = *(OptRectA *)&off;
         list = opt_tex(list, c->opt_gim);
-        list = draw_set_offsets(list, cur.w, cur.h, w, h);
-        list = draw_sprite(list, sx, sy, 0, cur.u, cur.v, 0, 0);
+        list = EhPckt_GuSpriteMode(list, cur.w, cur.h, w, h);
+        list = EhPckt_GuDrawSprite(list, sx, sy, 0, cur.u, cur.v, 0, 0);
     }
     return list;
 }
@@ -799,9 +799,9 @@ void *opt_arrows_draw(void *list, Options *c, int x, int y, unsigned char pos, u
         if (show) {
             a = c->frame % 16 / 8 ? 0xFF : 0;
             list = opt_tex(list, c->opt_gim);
-            list = dl_color(list, a << 24 | 0xFFFFFF);
-            list = draw_set_offsets(list, cur.w, cur.h, w, h);
-            list = draw_sprite(list, sx, sy, 0, cur.u, cur.v, 0, 0);
+            list = EhPckt_GuColor(list, a << 24 | 0xFFFFFF);
+            list = EhPckt_GuSpriteMode(list, cur.w, cur.h, w, h);
+            list = EhPckt_GuDrawSprite(list, sx, sy, 0, cur.u, cur.v, 0, 0);
         }
     }
     return list;
@@ -828,23 +828,23 @@ void *opt_switch_draw(void *list, Options *c, unsigned char kind, unsigned char 
     if ((unsigned char)on == 0)
         sx = x + 33;
     list = opt_tex(list, c->opt_gim);
-    list = draw_set_offsets(list, cur.w, cur.h, w, h);
-    return draw_sprite(list, sx, sy, 0, cur.u, cur.v, 0, 0);
+    list = EhPckt_GuSpriteMode(list, cur.w, cur.h, w, h);
+    return EhPckt_GuDrawSprite(list, sx, sy, 0, cur.u, cur.v, 0, 0);
 }
 
 void *opt_tex(void *dl, void *gim)
 {
-    dl = dl_clear_color(dl, 0);
-    dl = dl_clear_stencil(dl, 0);
-    dl = dl_clear_depth(dl, 0);
-    dl = dl_set_tex_filter(dl, 0, 0);
-    dl = dl_enable(dl, 9);
-    dl = dl_disable(dl, 1);
-    dl = dl_disable(dl, 10);
-    dl = dl_enable(dl, 4);
-    dl = dl_blend_func(dl, 0, 2, 3, 0, 0);
-    dl = dl_color(dl, 0xFFFFFFFF);
-    return gim_set_texture(dl, gim);
+    dl = EhPckt_GuClearColor(dl, 0);
+    dl = EhPckt_GuClearDepth(dl, 0);
+    dl = EhPckt_GuClearStencil(dl, 0);
+    dl = EhPckt_GuTexFilter(dl, 0, 0);
+    dl = EhPckt_GuEnable(dl, 9);
+    dl = EhPckt_GuDisable(dl, 1);
+    dl = EhPckt_GuDisable(dl, 10);
+    dl = EhPckt_GuEnable(dl, 4);
+    dl = EhPckt_GuBlendFunc(dl, 0, 2, 3, 0, 0);
+    dl = EhPckt_GuColor(dl, 0xFFFFFFFF);
+    return EhGimPckt_SetTextureSimple(dl, gim);
 }
 
 /* caption msg of option_msg_<language>.bin; center: centered in w when narrower */
@@ -857,9 +857,9 @@ void *opt_text(void *dl, int x, int y, int w, int msg, int center)
     unsigned short *text;
     int tw;
 
-    text = table_get_entry(ehp_find(o->pack, names.s[cfg_get_language()], 0), msg);
+    text = YgSys_GetStrFromResource(EhFolder_SearchFile(o->pack, names.s[YgSys_GetLang()], 0), msg);
     if (center != 0) {
-        tw = font_measure_text(text) >> 6;
+        tw = YgFont_GetStrWidth(text) >> 6;
         if (tw < w) {
             int d = w - tw;
 
@@ -867,9 +867,9 @@ void *opt_text(void *dl, int x, int y, int w, int msg, int center)
             x += d / 2;
         }
     }
-    font_text_set(dl);
-    font_draw_wtext(x << 6, y << 6, (w + 2) << 6, text);
-    return font_text_clear();
+    YgFont_SetEhPckt(dl);
+    YgFont_PrintLineFit64(x << 6, y << 6, (w + 2) << 6, text);
+    return YgFont_GetEhPckt();
 }
 
 void *opt_text_left(void *dl, int x, int y, int w, int msg)
@@ -896,7 +896,7 @@ int opt_open(void)
 void opt_start(void)
 {
     opt_state = 1;
-    fade_start_in(1, 0xFF000000, 16);
+    YgFade_FadeOut(1, 0xFF000000, 16);
     opt_init(dd_heap_get(), dd_pack_get(0x80001), 1);
 }
 
@@ -918,7 +918,7 @@ void opt_tick(void)
     case 1:
     case 2:
         r = opt_update();
-        font_set_flag8000(0);
+        YgFont_SetRubyCharFlg(0);
         if (r == 2)
             opt_state = 3;
         break;

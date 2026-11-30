@@ -64,20 +64,20 @@ void *tcfg_draw(void *list)
     short u, v;
     short base_x, base_y, mw, mh;
 
-    cfg_get_language();
+    YgSys_GetLang();
     if (c->mode == 1)
         first = 2;
-    if (cfg_get_language() != 0) {
+    if (YgSys_GetLang() != 0) {
         rows[2] = 3;
         if (c->step > 2)
             cur = c->step - 1;
     }
     if (c->mode == 1) {
-        c->gim = ehp_find(c->pack, gims_alt[0], 0);
-        c->gim2 = ehp_find(c->pack, gims_alt[1], 0);
+        c->gim = EhFolder_SearchFile(c->pack, gims_alt[0], 0);
+        c->gim2 = EhFolder_SearchFile(c->pack, gims_alt[1], 0);
     } else {
-        c->gim = ehp_find(c->pack, gims[0], 0);
-        c->gim2 = ehp_find(c->pack, gims[1], 0);
+        c->gim = EhFolder_SearchFile(c->pack, gims[0], 0);
+        c->gim2 = EhFolder_SearchFile(c->pack, gims[1], 0);
     }
     /* group and row of the cursor */
     for (g = 0; g < 4; g++) {
@@ -111,7 +111,7 @@ void *tcfg_draw(void *list)
             top[g] = top[g - 1] + rows[g - 1];
         gx[g] = 131;
         gy[g] = top[g] * 17 + 34 + g * 6;
-        if (cfg_get_language() != 0)
+        if (YgSys_GetLang() != 0)
             gy[g] = top[g] * 17 + 42 + g * 6;
     }
     for (; first < 4; first++) {
@@ -150,8 +150,8 @@ void *tcfg_draw(void *list)
                 y = gy[first] + (rows[first] - 1) * 17;
                 break;
             }
-            list = draw_set_offsets(list, spr[piece].w, spr[piece].h, rw, rh);
-            list = draw_sprite(list, x, y, 0, u, v, 0, 0);
+            list = EhPckt_GuSpriteMode(list, spr[piece].w, spr[piece].h, rw, rh);
+            list = EhPckt_GuDrawSprite(list, x, y, 0, u, v, 0, 0);
         }
         /* tab of the group title */
         if (rows[first] > 1) {
@@ -179,8 +179,8 @@ void *tcfg_draw(void *list)
                     break;
                 }
                 rh = spr[(unsigned int)(9 + i)].h;
-                list = draw_set_offsets(list, spr[(unsigned int)(9 + i)].w, spr[(unsigned int)(9 + i)].h, rw, rh);
-                list = draw_sprite(list, x, y, 0, (short)tu, v, 0, 0);
+                list = EhPckt_GuSpriteMode(list, spr[(unsigned int)(9 + i)].w, spr[(unsigned int)(9 + i)].h, rw, rh);
+                list = EhPckt_GuDrawSprite(list, x, y, 0, (short)tu, v, 0, 0);
             }
         }
         /* cursor bar */
@@ -192,8 +192,8 @@ void *tcfg_draw(void *list)
             rw = 209;
             rh = 14;
             list = tcfg_gfx(list, c->gim);
-            list = draw_set_offsets(list, spr[12].w, spr[12].h, rw, rh);
-            list = draw_sprite(list, x, y, 0, u, v, 0, 0);
+            list = EhPckt_GuSpriteMode(list, spr[12].w, spr[12].h, rw, rh);
+            list = EhPckt_GuDrawSprite(list, x, y, 0, u, v, 0, 0);
         }
         for (i = 0; i < rows[first]; i++) {
             if (first == sel_group && i == sel_row)
@@ -255,8 +255,8 @@ void *tcfg_draw(void *list)
             break;
         }
         list = tcfg_gfx(list, c->gim2);
-        list = draw_set_offsets(list, spr[(unsigned int)(17 + i)].w, spr[(unsigned int)(17 + i)].h, rw, rh);
-        list = draw_sprite(list, x, y, 0, u, v, 0, 0);
+        list = EhPckt_GuSpriteMode(list, spr[(unsigned int)(17 + i)].w, spr[(unsigned int)(17 + i)].h, rw, rh);
+        list = EhPckt_GuDrawSprite(list, x, y, 0, u, v, 0, 0);
     }
     u = spr[26].u;
     v = spr[26].v;
@@ -265,8 +265,8 @@ void *tcfg_draw(void *list)
     list = tcfg_gfx(list, c->gim2);
     /* the two pairs written as different conversions: mwcc does not merge them, extends each of the first pair
        and copies the result into the second (seh a1; seh a2; move a3,a1; move t0,a2) */
-    list = draw_set_offsets(list, (short)(long)rw, (short)(long)rh, (short)(rw << 16 >> 16), (short)(rh << 16 >> 16));
-    list = draw_sprite(list, 12, 250, 0, u, v, 0, 0);
+    list = EhPckt_GuSpriteMode(list, (short)(long)rw, (short)(long)rh, (short)(rw << 16 >> 16), (short)(rh << 16 >> 16));
+    list = EhPckt_GuDrawSprite(list, 12, 250, 0, u, v, 0, 0);
     k = c->step + 19;
     switch (c->step) {
     case 3:
@@ -276,9 +276,9 @@ void *tcfg_draw(void *list)
         k = 22;
         break;
     }
-    font_set_size(13, 13);
-    font_set_color(0xFF000000);
-    font_set_flag4(1);
+    YgFont_SetSize(13, 13);
+    YgFont_SetDefaultColor(0xFF000000);
+    YgFont_SetShadowFlg(1);
     list = tcfg_label(list, 29, 251, 436, k);
     c->active = 0;
     return list;
@@ -327,7 +327,7 @@ void *tcfg_row(void *list, TCfg *c, int group, int row, unsigned char sel, int x
     case 2:
         id = row + 3;
         w = 202;
-        if (cfg_get_language() != 0 && id > 3)
+        if (YgSys_GetLang() != 0 && id > 3)
             id++;
         if (id > 3)
             w = 75;
@@ -358,9 +358,9 @@ void *tcfg_row(void *list, TCfg *c, int group, int row, unsigned char sel, int x
         color = c->color2;
     else
         color = c->color;
-    font_set_size(13, 13);
-    font_set_color(color);
-    font_set_flag4(1);
+    YgFont_SetSize(13, 13);
+    YgFont_SetDefaultColor(color);
+    YgFont_SetShadowFlg(1);
     list = tcfg_label(list, tx, ty, w, id);
     switch (group) {
     case 0:
@@ -380,7 +380,7 @@ void *tcfg_row(void *list, TCfg *c, int group, int row, unsigned char sel, int x
             kind = 1;
         break;
     }
-    font_set_flag4(1);
+    YgFont_SetShadowFlg(1);
     switch (kind) {
     case 0:
         break;
@@ -425,7 +425,7 @@ void *tcfg_row(void *list, TCfg *c, int group, int row, unsigned char sel, int x
         break;
     case 3:
         cx = x + 94;
-        if (cfg_get_language() != 0) {
+        if (YgSys_GetLang() != 0) {
             switch (row) {
             case 1:
                 level = v->vol[1];
@@ -477,8 +477,8 @@ void *tcfg_meter(void *list, TCfg *c, unsigned char level, int x, int y)
         else
             cur = *(TCfgSprA *)&off;
         list = tcfg_gfx(list, c->gim2);
-        list = draw_set_offsets(list, cur.w, cur.h, w, h);
-        list = draw_sprite(list, sx, sy, 0, cur.u, cur.v, 0, 0);
+        list = EhPckt_GuSpriteMode(list, cur.w, cur.h, w, h);
+        list = EhPckt_GuDrawSprite(list, sx, sy, 0, cur.u, cur.v, 0, 0);
     }
     return list;
 }
@@ -515,9 +515,9 @@ void *tcfg_arrows(void *list, TCfg *c, int x, int y, unsigned char pos, unsigned
         if (show) {
             a = c->blink % 16 / 8 ? 0xFF : 0;
             list = tcfg_gfx(list, c->gim2);
-            list = dl_color(list, a << 24 | 0xFFFFFF);
-            list = draw_set_offsets(list, cur.w, cur.h, w, h);
-            list = draw_sprite(list, sx, sy, 0, cur.u, cur.v, 0, 0);
+            list = EhPckt_GuColor(list, a << 24 | 0xFFFFFF);
+            list = EhPckt_GuSpriteMode(list, cur.w, cur.h, w, h);
+            list = EhPckt_GuDrawSprite(list, sx, sy, 0, cur.u, cur.v, 0, 0);
         }
     }
     return list;
@@ -544,23 +544,23 @@ void *tcfg_check(void *list, TCfg *c, unsigned char kind, unsigned char on, int 
     if ((unsigned char)on == 0)
         sx = x + 33;
     list = tcfg_gfx(list, c->gim2);
-    list = draw_set_offsets(list, cur.w, cur.h, w, h);
-    return draw_sprite(list, sx, sy, 0, cur.u, cur.v, 0, 0);
+    list = EhPckt_GuSpriteMode(list, cur.w, cur.h, w, h);
+    return EhPckt_GuDrawSprite(list, sx, sy, 0, cur.u, cur.v, 0, 0);
 }
 
 void *tcfg_gfx(void *list, void *gim)
 {
-    list = dl_clear_color(list, 0);
-    list = dl_clear_stencil(list, 0);
-    list = dl_clear_depth(list, 0);
-    list = dl_set_tex_filter(list, 0, 0);
-    list = dl_enable(list, 9);
-    list = dl_disable(list, 1);
-    list = dl_disable(list, 10);
-    list = dl_enable(list, 4);
-    list = dl_blend_func(list, 0, 2, 3, 0, 0);
-    list = dl_color(list, 0xFFFFFFFF);
-    return gim_set_texture(list, gim);
+    list = EhPckt_GuClearColor(list, 0);
+    list = EhPckt_GuClearDepth(list, 0);
+    list = EhPckt_GuClearStencil(list, 0);
+    list = EhPckt_GuTexFilter(list, 0, 0);
+    list = EhPckt_GuEnable(list, 9);
+    list = EhPckt_GuDisable(list, 1);
+    list = EhPckt_GuDisable(list, 10);
+    list = EhPckt_GuEnable(list, 4);
+    list = EhPckt_GuBlendFunc(list, 0, 2, 3, 0, 0);
+    list = EhPckt_GuColor(list, 0xFFFFFFFF);
+    return EhGimPckt_SetTextureSimple(list, gim);
 }
 
 /* text `id` of option_msg_X.bin, centered in w when `center` */
@@ -574,9 +574,9 @@ void *tcfg_text(void *list, int x, int y, int w, int id, int center)
     unsigned short *text;
     int n;
 
-    text = table_get_entry(ehp_find(c->pack, names[cfg_get_language()], 0), id);
+    text = YgSys_GetStrFromResource(EhFolder_SearchFile(c->pack, names[YgSys_GetLang()], 0), id);
     if (center) {
-        n = font_measure_text(text) >> 6;
+        n = YgFont_GetStrWidth(text) >> 6;
         if (n < w) {
             int d = w - n;
 
@@ -584,9 +584,9 @@ void *tcfg_text(void *list, int x, int y, int w, int id, int center)
             x += d / 2;
         }
     }
-    font_text_set(list);
-    font_draw_wtext(x << 6, y << 6, (w + 2) << 6, text);
-    return font_text_clear();
+    YgFont_SetEhPckt(list);
+    YgFont_PrintLineFit64(x << 6, y << 6, (w + 2) << 6, text);
+    return YgFont_GetEhPckt();
 }
 
 void *tcfg_label(void *list, int x, int y, int w, int id)

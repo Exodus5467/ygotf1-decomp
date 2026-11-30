@@ -34,8 +34,8 @@ void title_recipe_open(void)
 {
     title.sub = 0;
     title.step = 0;
-    ehfile_request_module(2, "librecipe_viewer.prx", title_recipe_loaded, 0);
-    gfx_overlay_enable(1);
+    EhFile_NbReadModule(2, "librecipe_viewer.prx", title_recipe_loaded, 0);
+    YgSys_SetLoading(1);
 }
 
 int title_recipe_loaded(void *arg, int id)
@@ -44,7 +44,7 @@ int title_recipe_loaded(void *arg, int id)
 
     if (title_module_start(arg, id)) {
         t->sub_mod = id;
-        gfx_overlay_enable(0);
+        YgSys_SetLoading(0);
         t->sub = 1;
         t->sub_shown = 1;
         return 1;
@@ -86,8 +86,8 @@ void title_chara_open(void)
     title.sub = 0;
     title.step = 0;
     title.next_sub = 1;
-    ehfile_request_module(2, "libcharalist.prx", title_chara_loaded, 0);
-    gfx_overlay_enable(1);
+    EhFile_NbReadModule(2, "libcharalist.prx", title_chara_loaded, 0);
+    YgSys_SetLoading(1);
 }
 
 int title_chara_loaded(void *arg, int id)
@@ -97,7 +97,7 @@ int title_chara_loaded(void *arg, int id)
     if (title_module_start(arg, id)) {
         t->sub = 1;
         t->sub_mod = id;
-        gfx_overlay_enable(0);
+        YgSys_SetLoading(0);
         t->sub_shown = 1;
         return 1;
     }
@@ -174,8 +174,8 @@ void title_album_open(void)
     title.sub = 0;
     title.step = 0;
     title.next_sub = 1;
-    ehfile_request_module(2, "libcardalbum.prx", title_album_loaded, 0);
-    gfx_overlay_enable(1);
+    EhFile_NbReadModule(2, "libcardalbum.prx", title_album_loaded, 0);
+    YgSys_SetLoading(1);
 }
 
 int title_album_loaded(void *arg, int id)
@@ -225,8 +225,8 @@ void title_record_open(void)
     title.sub = 0;
     title.step = 0;
     title.next_sub = 1;
-    ehfile_request_module(2, "libduelrecord.prx", title_record_loaded, 0);
-    gfx_overlay_enable(1);
+    EhFile_NbReadModule(2, "libduelrecord.prx", title_record_loaded, 0);
+    YgSys_SetLoading(1);
 }
 
 int title_record_loaded(void *arg, int id)
@@ -277,8 +277,8 @@ void title_limit_open(short state)
     title.sub = 0;
     title.step = 0;
     title.next_sub = 1;
-    ehfile_request_module(2, "liblimitlist.prx", title_limit_loaded, 0);
-    gfx_overlay_enable(1);
+    EhFile_NbReadModule(2, "liblimitlist.prx", title_limit_loaded, 0);
+    YgSys_SetLoading(1);
 }
 
 int title_limit_loaded(void *arg, int id)
@@ -346,8 +346,8 @@ void title_tlist_open(short state, short arg)
     else
         t->arg = (unsigned int)arg;
 
-    ehfile_request_module(2, "libtutoriallist.prx", title_tlist_loaded, 0);
-    gfx_overlay_enable(1);
+    EhFile_NbReadModule(2, "libtutoriallist.prx", title_tlist_loaded, 0);
+    YgSys_SetLoading(1);
 }
 
 int title_tlist_loaded(void *arg, int id)
@@ -414,8 +414,8 @@ void title_dtut_open(short state)
     title.sub = 0;
     title.step = 0;
     title.next_sub = 1;
-    ehfile_request_module(2, "libdeck_tutorial.prx", title_dtut_loaded, 0);
-    gfx_overlay_enable(1);
+    EhFile_NbReadModule(2, "libdeck_tutorial.prx", title_dtut_loaded, 0);
+    YgSys_SetLoading(1);
 }
 
 int title_dtut_loaded(void *arg, int id)

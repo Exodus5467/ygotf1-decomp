@@ -14,27 +14,27 @@ typedef struct DrawSphere {
 } DrawSphere;
 
 extern int mtx_dirty[4];               /* 0x089050C0 */
-extern int mtx_cur_mode;               /* 0x08905104 */
+extern int cur_matrix;               /* 0x08905104 */
 
-void *dl_get_layer(void);
-void dl_set_list(void *p);
-void *dl_select_layer(void *layer, unsigned int *size);
-void dl_set_cur_list_base(void *p);
-void *dl_get_cur_list_base(void);
+void *EhPckt_GetCurType(void);
+void EhPckt_Close(void *p);
+void *EhPckt_Open(void *layer, unsigned int *size);
+void EhPckt_SetPtr(void *p);
+void *EhPckt_GetPtr(void);
 void sceGuStart(int cid, void *list, int size);
 int sceGuFinish(void);
-void *mtx_flush(void *list);
-void *dl_draw_array(void *list, int prim, int vtype, int count, void *indices, void *verts);
-void *dl_draw_array_n(void *list, int a, int b, int c, int d, int e, int f);
-void *dl_draw_bezier(void *list, int a, int b, int c, int d, int e);
-void *dl_draw_spline(void *list, int a, int b, int c, int d, int e, int f, int g);
-void mtx_set_mode(int mode);
-void mtx_get34(float *m);
-void mat4_mul(float *out, float *a, float *b);
-void mat4_transform_vec4(float *out, float *m, float *v);
-float tanf_vfpu(float x);
+void *_EhGum_CheckUpdate(void *list);
+void *EhPckt_GuDrawArray(void *list, int prim, int vtype, int count, void *indices, void *verts);
+void *EhPckt_GuDrawArrayN(void *list, int a, int b, int c, int d, int e, int f);
+void *EhPckt_GuDrawBezier(void *list, int a, int b, int c, int d, int e);
+void *EhPckt_GuDrawSpline(void *list, int a, int b, int c, int d, int e, int f, int g);
+void EhGum_MatrixMode(int mode);
+void EhGum_StoreMatrix(float *m);
+void sceVfpuMatrix4Mul(float *out, float *a, float *b);
+void sceVfpuMatrix4Transform(float *out, float *m, float *v);
+float sceVfpuScalarTan(float x);
 
-void draw_array_now(int prim, int vtype, int count, void *indices, void *verts)
+void EhGum_DrawArray(int prim, int vtype, int count, void *indices, void *verts)
 {
     void *layer;
     void *base;
@@ -44,23 +44,23 @@ void draw_array_now(int prim, int vtype, int count, void *indices, void *verts)
     void *buf;
     unsigned int size;
 
-    layer = dl_get_layer();
-    base = dl_get_cur_list_base();
+    layer = EhPckt_GetCurType();
+    base = EhPckt_GetPtr();
     n = sceGuFinish();
-    dl_set_list((char *)base + n - 8);
-    list = dl_draw_array(mtx_flush(dl_select_layer(layer, 0)), prim, vtype, count, indices, verts);
-    layer2 = dl_get_layer();
-    dl_set_list(list);
-    dl_set_cur_list_base(buf = dl_select_layer(layer2, &size));
+    EhPckt_Close((char *)base + n - 8);
+    list = EhPckt_GuDrawArray(_EhGum_CheckUpdate(EhPckt_Open(layer, 0)), prim, vtype, count, indices, verts);
+    layer2 = EhPckt_GetCurType();
+    EhPckt_Close(list);
+    EhPckt_SetPtr(buf = EhPckt_Open(layer2, &size));
     sceGuStart(2, buf, size);
 }
 
-void *draw_array(void *list, int prim, int vtype, int count, void *indices, void *verts)
+void *EhGumPckt_DrawArray(void *list, int prim, int vtype, int count, void *indices, void *verts)
 {
-    return dl_draw_array(mtx_flush(list), prim, vtype, count, indices, verts);
+    return EhPckt_GuDrawArray(_EhGum_CheckUpdate(list), prim, vtype, count, indices, verts);
 }
 
-void draw_0883A988_now(int a, int b, int c, int d, int e, int f)
+void EhGum_DrawArrayN(int a, int b, int c, int d, int e, int f)
 {
     void *layer;
     void *base;
@@ -70,23 +70,23 @@ void draw_0883A988_now(int a, int b, int c, int d, int e, int f)
     void *buf;
     unsigned int size;
 
-    layer = dl_get_layer();
-    base = dl_get_cur_list_base();
+    layer = EhPckt_GetCurType();
+    base = EhPckt_GetPtr();
     n = sceGuFinish();
-    dl_set_list((char *)base + n - 8);
-    list = dl_draw_array_n(mtx_flush(dl_select_layer(layer, 0)), a, b, c, d, e, f);
-    layer2 = dl_get_layer();
-    dl_set_list(list);
-    dl_set_cur_list_base(buf = dl_select_layer(layer2, &size));
+    EhPckt_Close((char *)base + n - 8);
+    list = EhPckt_GuDrawArrayN(_EhGum_CheckUpdate(EhPckt_Open(layer, 0)), a, b, c, d, e, f);
+    layer2 = EhPckt_GetCurType();
+    EhPckt_Close(list);
+    EhPckt_SetPtr(buf = EhPckt_Open(layer2, &size));
     sceGuStart(2, buf, size);
 }
 
-void *draw_0883A988(void *list, int a, int b, int c, int d, int e, int f)
+void *EhGumPckt_DrawArrayN(void *list, int a, int b, int c, int d, int e, int f)
 {
-    return dl_draw_array_n(mtx_flush(list), a, b, c, d, e, f);
+    return EhPckt_GuDrawArrayN(_EhGum_CheckUpdate(list), a, b, c, d, e, f);
 }
 
-void draw_0883AAC4_now(int a, int b, int c, int d, int e)
+void EhGum_DrawBezier(int a, int b, int c, int d, int e)
 {
     void *layer;
     void *base;
@@ -96,23 +96,23 @@ void draw_0883AAC4_now(int a, int b, int c, int d, int e)
     void *buf;
     unsigned int size;
 
-    layer = dl_get_layer();
-    base = dl_get_cur_list_base();
+    layer = EhPckt_GetCurType();
+    base = EhPckt_GetPtr();
     n = sceGuFinish();
-    dl_set_list((char *)base + n - 8);
-    list = dl_draw_bezier(mtx_flush(dl_select_layer(layer, 0)), a, b, c, d, e);
-    layer2 = dl_get_layer();
-    dl_set_list(list);
-    dl_set_cur_list_base(buf = dl_select_layer(layer2, &size));
+    EhPckt_Close((char *)base + n - 8);
+    list = EhPckt_GuDrawBezier(_EhGum_CheckUpdate(EhPckt_Open(layer, 0)), a, b, c, d, e);
+    layer2 = EhPckt_GetCurType();
+    EhPckt_Close(list);
+    EhPckt_SetPtr(buf = EhPckt_Open(layer2, &size));
     sceGuStart(2, buf, size);
 }
 
-void *draw_0883AAC4(void *list, int a, int b, int c, int d, int e)
+void *EhGumPckt_DrawBezier(void *list, int a, int b, int c, int d, int e)
 {
-    return dl_draw_bezier(mtx_flush(list), a, b, c, d, e);
+    return EhPckt_GuDrawBezier(_EhGum_CheckUpdate(list), a, b, c, d, e);
 }
 
-void draw_0883ABC0_now(int a, int b, int c, int d, int e, int f, int g)
+void EhGum_DrawSpline(int a, int b, int c, int d, int e, int f, int g)
 {
     void *layer;
     void *base;
@@ -122,27 +122,27 @@ void draw_0883ABC0_now(int a, int b, int c, int d, int e, int f, int g)
     void *buf;
     unsigned int size;
 
-    layer = dl_get_layer();
-    base = dl_get_cur_list_base();
+    layer = EhPckt_GetCurType();
+    base = EhPckt_GetPtr();
     n = sceGuFinish();
-    dl_set_list((char *)base + n - 8);
-    list = dl_draw_spline(mtx_flush(dl_select_layer(layer, 0)), a, b, c, d, e, f, g);
-    layer2 = dl_get_layer();
-    dl_set_list(list);
-    dl_set_cur_list_base(buf = dl_select_layer(layer2, &size));
+    EhPckt_Close((char *)base + n - 8);
+    list = EhPckt_GuDrawSpline(_EhGum_CheckUpdate(EhPckt_Open(layer, 0)), a, b, c, d, e, f, g);
+    layer2 = EhPckt_GetCurType();
+    EhPckt_Close(list);
+    EhPckt_SetPtr(buf = EhPckt_Open(layer2, &size));
     sceGuStart(2, buf, size);
 }
 
-void *draw_0883ABC0(void *list, int a, int b, int c, int d, int e, int f, int g)
+void *EhGumPckt_DrawSpline(void *list, int a, int b, int c, int d, int e, int f, int g)
 {
-    return dl_draw_spline(mtx_flush(list), a, b, c, d, e, f, g);
+    return EhPckt_GuDrawSpline(_EhGum_CheckUpdate(list), a, b, c, d, e, f, g);
 }
 
 /* Do asm, com os flags do original (bit 8 = passou em todos os planos; o resto é calculado e descartado).
    Para bater: c[5] relido por ponteiro volatile no 2º teste, e as fases 2 e 3 escritas com a expressão
    inteira (c[1] * (c[2] * v[1]), c[2] * v[0]) em vez de ky/kx (o CSE reaproveita os registradores). */
 /* 1 when the sphere is inside the view frustum of the current projection and view matrices. */
-int draw_sphere_visible(DrawSphere *s)
+int EhGum_CheckInView(DrawSphere *s)
 {
     float c[10];
     float pv[18];
@@ -171,19 +171,19 @@ int draw_sphere_visible(DrawSphere *s)
     c[1] = 1.0f;
     c[3] = 480.0f;
     c[4] = 272.0f;
-    cot = tanf_vfpu(s->fovy / 2.0f);
+    cot = sceVfpuScalarTan(s->fovy / 2.0f);
     c[2] = 0.5f * (c[4] / cot);
     c[5] = s->near;
     c[6] = s->far;
     c[7] = 4186116.0f + c[2] * c[2];
     c[8] = c[3] * c[3] / 4.0f + c[2] * c[2];
     c[9] = c[4] * c[4] / 4.0f + c[2] * c[2];
-    mtx_set_mode(1);
-    mtx_get34(proj);
-    mtx_set_mode(2);
-    mtx_get34(view);
-    mat4_mul(pv, proj, view);
-    mat4_transform_vec4(v, pv, s->pos);
+    EhGum_MatrixMode(1);
+    EhGum_StoreMatrix(proj);
+    EhGum_MatrixMode(2);
+    EhGum_StoreMatrix(view);
+    sceVfpuMatrix4Mul(pv, proj, view);
+    sceVfpuMatrix4Transform(v, pv, s->pos);
     v[2] *= -1.0f;
     do {
         if (c[5] > v[2] + s->radius) {
@@ -297,12 +297,12 @@ int draw_sphere_visible(DrawSphere *s)
     return (flags & 8) != 0;
 }
 
-void mtx_mark_cur_dirty(void)
+void EhGum_TouchMatrix(void)
 {
-    mtx_dirty[mtx_cur_mode] = 1;
+    mtx_dirty[cur_matrix] = 1;
 }
 
-void mtx_clear_dirty(void)
+void EhGum_UntouchAllMatrix(void)
 {
     mtx_dirty[3] = 0;
     mtx_dirty[2] = 0;

@@ -4,7 +4,7 @@
    active field spell, and loops over the monster or spell/trap zones holding a card. */
 #include "duel.h"
 
-int card_is_monster(int id);
+int CARD_IsMonster(int id);
 int duel_count_monster_active_both(int id);
 void duel_088CC718(int id);
 int duel_slot_e8170(unsigned int p, int z, int id);
@@ -80,7 +80,7 @@ void duel_088C01F8(unsigned int p, int id, unsigned int v)
     int z;
     int hi;
 
-    if (card_is_monster(id)) {
+    if (CARD_IsMonster(id)) {
         z = 0;
         hi = 4;
     } else {
@@ -101,7 +101,7 @@ void duel_088C02A4(int id, unsigned int v)
     int lo;
     int hi;
 
-    if (card_is_monster(id)) {
+    if (CARD_IsMonster(id)) {
         lo = 0;
         hi = 4;
     } else {
@@ -125,7 +125,7 @@ int duel_088C0364(int id)
     int lo;
     int hi;
 
-    if (card_is_monster(id)) {
+    if (CARD_IsMonster(id)) {
         lo = 0;
         hi = 4;
     } else {
@@ -151,7 +151,7 @@ void duel_088C050C(unsigned int p, int id)
     int z;
     int hi;
 
-    if (card_is_monster(id)) {
+    if (CARD_IsMonster(id)) {
         z = 0;
         hi = 4;
     } else {
@@ -172,7 +172,7 @@ void duel_088C05B0(int id)
     int lo;
     int hi;
 
-    if (card_is_monster(id)) {
+    if (CARD_IsMonster(id)) {
         lo = 0;
         hi = 4;
     } else {
@@ -196,7 +196,7 @@ int duel_088C0668(int id)
     int lo;
     int hi;
 
-    if (card_is_monster(id)) {
+    if (CARD_IsMonster(id)) {
         lo = 0;
         hi = 4;
     } else {

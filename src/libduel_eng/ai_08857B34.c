@@ -6,7 +6,7 @@ int duel_act_can_target(DuelAct *a, unsigned int p, int z);
 int duel_act_can_affect(DuelAct *a, unsigned int p, int z, int arg);
 int duel_act_immune(DuelAct *a, unsigned int p, int z);
 unsigned int duel_field_flag9(unsigned int, int);
-unsigned int card_get_type(int);
+unsigned int CARD_GetType(int);
 int duel_card_fits_zone(unsigned int p, int z, int id);
 unsigned short duel_slot_e1854(unsigned int, int);
 int duel_slot_can_act(unsigned int p, unsigned int z, int x, int y);
@@ -15,8 +15,8 @@ int duel_count_free_monster_zones(unsigned int p);
 int duel_zone_usable(unsigned int p, unsigned int z);
 int duel_field_same_name(unsigned int p, int z, int id);
 int field_get_card(unsigned int, int);
-int card_is_in_group_18be(int id);
-int card_is_attribute9(int);
+int CARD_IsNamedNinja(int id);
+int CARD_IsThisToken(int);
 int duel_slot_has_effect(unsigned int p, int z, int id);
 
 int duel_08857B34(DuelAct *a, unsigned int p, int z)
@@ -32,7 +32,7 @@ int duel_08857B34(DuelAct *a, unsigned int p, int z)
     if (duel.players[p & 1].field[z].faceup == 0) {
         return 0;
     }
-    if (card_get_type(id) != 0x17) {
+    if (CARD_GetType(id) != 0x17) {
         return 0;
     }
     if (duel.players[p & 1].field[z].flags >> 8 & 1) {
@@ -210,7 +210,7 @@ int duel_08858440(DuelAct *a, unsigned int p, int z)
     case 0x167D:
         return duel_field_same_name(p, z, 0xFC9);
     case 0x1768:
-        return card_is_in_group_18be(field_get_card(p, z));
+        return CARD_IsNamedNinja(field_get_card(p, z));
     }
     return 1;
 }
@@ -246,7 +246,7 @@ int duel_0885861C(DuelAct *a, unsigned int p, int z)
     if (id == 0) {
         return 0;
     }
-    if (card_is_attribute9(id) != 0) {
+    if (CARD_IsThisToken(id) != 0) {
         return 0;
     }
     return !duel_slot_has_effect(p, z, a->id);

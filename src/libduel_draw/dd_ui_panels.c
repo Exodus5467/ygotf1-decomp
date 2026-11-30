@@ -6,7 +6,7 @@
 
 void *ui_sprite(void *dl, int x, int y, int u, int v, int w, int h);
 void *ui_nine_patch(void *dl, int x, int y, int u, int v, int cw, int ch, int w, int h, int sx, int sy);
-float fabsf_vfpu(float x);
+float sceVfpuScalarAbs(float x);
 
 void *ui_bar3(void *dl, int x, int y, int u0, int v0, int w0, int h0, int u1, int v1, int w1, int th1, int h1, int u2, int v2, int w2, int h2);
 void *ui_track(void *dl, int x, int y, int h);
@@ -19,12 +19,12 @@ void *ui_panel(void *dl, void *gim, int x, int y, int w, int h, unsigned int col
 {
     if (color == 0)
         color = 0xFF389DFF;
-    dl = dl_ambient_color(dl, color);
-    dl = dl_blend_func(dl, 0, 2, 3, 0, 0);
-    dl = dl_enable(dl, 4);
-    dl = dl_set_tex_filter(dl, 0, 0);
-    dl = dl_enable(dl, 9);
-    dl = gim_set_texture(dl, gim);
+    dl = EhPckt_GuAmbientColor(dl, color);
+    dl = EhPckt_GuBlendFunc(dl, 0, 2, 3, 0, 0);
+    dl = EhPckt_GuEnable(dl, 4);
+    dl = EhPckt_GuTexFilter(dl, 0, 0);
+    dl = EhPckt_GuEnable(dl, 9);
+    dl = EhGimPckt_SetTextureSimple(dl, gim);
     return ui_nine_patch(dl, x, y, 0, 0x70, 11, 11, w, h, 1, 1);
 }
 
@@ -63,21 +63,21 @@ void *ui_scrollbar(void *dl, void *gim, int x, int y, int h, int pos, int total,
         frac = (float)-pos / (float)(range - view);
     /* same shape as dk_help_scrollbar (libdeck): top is a variable only for the thumb */
     top = y + 6;
-    dl = dl_ambient_color(dl, 0xFFFFFFFF);
-    dl = dl_blend_func(dl, 0, 2, 3, 0, 0);
-    dl = dl_enable(dl, 4);
-    dl = dl_set_tex_filter(dl, 0, 0);
-    dl = dl_enable(dl, 9);
-    dl = gim_set_texture(dl, gim);
+    dl = EhPckt_GuAmbientColor(dl, 0xFFFFFFFF);
+    dl = EhPckt_GuBlendFunc(dl, 0, 2, 3, 0, 0);
+    dl = EhPckt_GuEnable(dl, 4);
+    dl = EhPckt_GuTexFilter(dl, 0, 0);
+    dl = EhPckt_GuEnable(dl, 9);
+    dl = EhGimPckt_SetTextureSimple(dl, gim);
     dl = ui_track(dl, x, y + 6, h - 12);
     dl = ui_track_caps(dl, x + 1, y, x + 1, (y + h) - 6);
     dl = ui_thumb(dl, x + 2, (float)top + frac * ((float)((y + h) - thumb - 6) - (float)top), thumb, active);
     if (active) {
         int up = 0;
         int down = 0;
-        unsigned int alpha = fabsf_vfpu((float)(int)(*gfx_get_state() % 30 - 15) / 15.0f * 255.0f);
+        unsigned int alpha = sceVfpuScalarAbs((float)(int)(*EhGe_GetInfo() % 30 - 15) / 15.0f * 255.0f);
 
-        dl = dl_ambient_color(dl, alpha << 24 | 0xFFFFFF);
+        dl = EhPckt_GuAmbientColor(dl, alpha << 24 | 0xFFFFFF);
         if (range == view) {
             up = 0;
             down = 0;
@@ -98,12 +98,12 @@ void *ui_scrollbar(void *dl, void *gim, int x, int y, int h, int pos, int total,
 /* vertical bar of three pieces: top, stretched middle (h1), bottom */
 void *ui_bar3(void *dl, int x, int y, int u0, int v0, int w0, int h0, int u1, int v1, int w1, int th1, int h1, int u2, int v2, int w2, int h2)
 {
-    dl = draw_set_offsets(dl, w0, h0, w0, h0);
-    dl = draw_sprite(dl, x, y, 0, u0, v0, 0, 0);
-    dl = draw_set_offsets(dl, w1, th1, w1, h1);
-    dl = draw_sprite(dl, x, y + h0, 0, u1, v1, 0, 0);
-    dl = draw_set_offsets(dl, w2, h2, w2, h2);
-    return draw_sprite(dl, x, h1 + (y + h0), 0, u2, v2, 0, 0);
+    dl = EhPckt_GuSpriteMode(dl, w0, h0, w0, h0);
+    dl = EhPckt_GuDrawSprite(dl, x, y, 0, u0, v0, 0, 0);
+    dl = EhPckt_GuSpriteMode(dl, w1, th1, w1, h1);
+    dl = EhPckt_GuDrawSprite(dl, x, y + h0, 0, u1, v1, 0, 0);
+    dl = EhPckt_GuSpriteMode(dl, w2, h2, w2, h2);
+    return EhPckt_GuDrawSprite(dl, x, h1 + (y + h0), 0, u2, v2, 0, 0);
 }
 
 void *ui_track(void *dl, int x, int y, int h)

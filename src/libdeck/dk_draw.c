@@ -7,18 +7,18 @@
    card count, and the row lines of the list panes. */
 #include "libdeck.h"
 
-typedef struct DkLineVtx {             /* dl_draw_array vertex: colour + position, 12 bytes */
+typedef struct DkLineVtx {             /* EhPckt_GuDrawArray vertex: colour + position, 12 bytes */
     unsigned int color;
     unsigned short x, y, z;
     unsigned short pad;
 } DkLineVtx;
 
-void *dl_clear_color(void *list, unsigned int color);
-void *dl_clear_depth(void *list, unsigned int z);
-void *dl_clear_stencil(void *list, unsigned int s);
-void *dl_clear(void *list, unsigned int flags);
-void font_text_set(void *list);
-void *font_text_clear(void);
+void *EhPckt_GuClearColor(void *list, unsigned int color);
+void *EhPckt_GuClearStencil(void *list, unsigned int z);
+void *EhPckt_GuClearDepth(void *list, unsigned int s);
+void *EhPckt_GuClear(void *list, unsigned int flags);
+void YgFont_SetEhPckt(void *list);
+void *YgFont_GetEhPckt(void);
 
 extern unsigned short dk_owned_kinds;   /* 0x095D2438 card kinds owned */
 void *dk_draw_headers(void *list);
@@ -44,38 +44,38 @@ void *dk_draw_frame(void *list, int x, int y, int w, int h, void *gim, int style
 void *dk_draw_help(void *list, int x, int y, int alt, unsigned int flags, void *gim, void *strtbl);
 void *dk_draw_num_text(void *list, short x, short y, unsigned int value, int w, int ndig, int pad);
 
-/* sys_state_set_callbacks draw callback */
+/* EhSys_ChangeMode draw callback */
 void dk_draw_scene(void)
 {
     void *list;
 
-    list = dl_select_layer(0, 0);
-    list = dl_clear_color(list, 0xFF000000);
-    list = dl_clear_depth(list, 0);
-    list = dl_clear_stencil(list, 0);
-    list = dl_clear(list, 0x17);
-    dl_set_list(list);
+    list = EhPckt_Open(0, 0);
+    list = EhPckt_GuClearColor(list, 0xFF000000);
+    list = EhPckt_GuClearStencil(list, 0);
+    list = EhPckt_GuClearDepth(list, 0);
+    list = EhPckt_GuClear(list, 0x17);
+    EhPckt_Close(list);
     if (dkv.loading)
         return;
-    list = dl_select_layer(4, 0);
-    list = dl_enable(list, 9);
-    list = dl_enable(list, 4);
-    list = dl_tex_func(list, 0, 1);
-    list = dl_set_tex_filter(list, 0, 0);
-    list = dl_blend_func(list, 0, 2, 3, 0, 0);
-    list = dl_disable(list, 1);
+    list = EhPckt_Open(4, 0);
+    list = EhPckt_GuEnable(list, 9);
+    list = EhPckt_GuEnable(list, 4);
+    list = EhPckt_GuTexFunc(list, 0, 1);
+    list = EhPckt_GuTexFilter(list, 0, 0);
+    list = EhPckt_GuBlendFunc(list, 0, 2, 3, 0, 0);
+    list = EhPckt_GuDisable(list, 1);
     list = dk_draw_bg(list);
     list = dk_draw_info(list, &dkv.cursor);
     list = dk_draw_panes(list);
     list = dk_draw_overlay(list);
-    dl_set_list(list);
+    EhPckt_Close(list);
     if (dkv.busy) {
         dk_name_input_update();
     } else {
-        list = dl_select_layer(5, 0);
-        list = dl_disable(list, 1);
-        fade_apply(&list);
-        dl_set_list(list);
+        list = EhPckt_Open(5, 0);
+        list = EhPckt_GuDisable(list, 1);
+        YgFade_Draw(&list);
+        EhPckt_Close(list);
     }
 }
 
@@ -119,7 +119,7 @@ void *dk_draw_overlay(void *list)
                 hy = 162;
         }
     case 0:
-        list = dk_draw_frame(list, f->x, f->y, f->w, f->h, dk_res_get(0x8006), *(int *)gfx_get_state());
+        list = dk_draw_frame(list, f->x, f->y, f->w, f->h, dk_res_get(0x8006), *(int *)EhGe_GetInfo());
     }
     switch (dk_state) {
     case 0:
@@ -172,13 +172,13 @@ void *dk_draw_bg_ehf(void *list)
     if (e == 0)
         return list;
     memset(opts, 0, sizeof(opts));
-    opts[0] = gfx_get_state()[0];
-    list = gfx_begin_2d(list);
-    list = ehf_draw(list, e, opts);
-    list = gfx_end_2d(list);
-    list = dl_enable(list, 4);
-    list = dl_tex_func(list, 0, 1);
-    return dl_blend_func(list, 0, 2, 3, 0, 0);
+    opts[0] = EhGe_GetInfo()[0];
+    list = EhfDraw_SetupViewPre(list);
+    list = EhfDraw_DrawParam(list, e, opts);
+    list = EhfDraw_SetupViewPost(list);
+    list = EhPckt_GuEnable(list, 4);
+    list = EhPckt_GuTexFunc(list, 0, 1);
+    return EhPckt_GuBlendFunc(list, 0, 2, 3, 0, 0);
 }
 
 /* the editor window (d_window0.ehf) */
@@ -190,10 +190,10 @@ void *dk_draw_window(void *list)
     if (e == 0)
         return list;
     memset(opts, 0, sizeof(opts));
-    opts[0] = gfx_get_state()[0];
-    list = gfx_begin_2d(list);
-    list = ehf_draw(list, e, opts);
-    return gfx_end_2d(list);
+    opts[0] = EhGe_GetInfo()[0];
+    list = EhfDraw_SetupViewPre(list);
+    list = EhfDraw_DrawParam(list, e, opts);
+    return EhfDraw_SetupViewPost(list);
 }
 
 #ifndef REGION_JP
@@ -203,22 +203,22 @@ short dk_title_x[6] = { 0x19D, 0x1AA, 0x1AA, 0x1AA, 0x1AA, 0x1AA };
 /* deck name, the "owned" label (strTbl.bin 107) and the count of cards owned */
 void *dk_draw_title(void *list)
 {
-    font_text_set(list);
-    font_set_size(12, 12);
-    font_set_color(0xFFFFFFFF);
-    font_draw_wtext(0x2980, 320, 0x1BC0, (unsigned short *)dk_deck_name);
-    font_set_size(11, 11);
-    font_draw_wtext(0x7040, 0x300, 0x740, table_get_entry(dk_res_get(0x8033), 107));
-    list = font_text_clear();
-    font_set_size(10, 12);
-    font_set_color(0xFF000000);
+    YgFont_SetEhPckt(list);
+    YgFont_SetSize(12, 12);
+    YgFont_SetDefaultColor(0xFFFFFFFF);
+    YgFont_PrintLineFit64(0x2980, 320, 0x1BC0, (unsigned short *)dk_deck_name);
+    YgFont_SetSize(11, 11);
+    YgFont_PrintLineFit64(0x7040, 0x300, 0x740, YgSys_GetStrFromResource(dk_res_get(0x8033), 107));
+    list = YgFont_GetEhPckt();
+    YgFont_SetSize(10, 12);
+    YgFont_SetDefaultColor(0xFF000000);
     return dk_draw_num_text(list, DK_TITLE_X, 5, dk_owned_kinds, 8, 4, 0);
 }
 
 /* separator lines under the rows of the list panes */
 void *dk_draw_grid_lines(void *list, unsigned short mode)
 {
-    DkLineVtx *v = dl_alloc_inline(&list, 0x240);
+    DkLineVtx *v = EhPckt_GuGetMemory(&list, 0x240);
     DkLineVtx *p = v;
     unsigned short n = 0;
     unsigned short y;
@@ -245,10 +245,10 @@ void *dk_draw_grid_lines(void *list, unsigned short mode)
             n += 4;
         }
     }
-    list = dl_ambient_color(list, 0xFFFFFFFF);
-    list = dl_disable(list, 9);
-    list = dl_draw_array(list, 1, 0x80011C, n, 0, v);
-    list = dl_enable(list, 9);
+    list = EhPckt_GuAmbientColor(list, 0xFFFFFFFF);
+    list = EhPckt_GuDisable(list, 9);
+    list = EhPckt_GuDrawArray(list, 1, 0x80011C, n, 0, v);
+    list = EhPckt_GuEnable(list, 9);
     return list;
 }
 

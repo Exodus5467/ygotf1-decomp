@@ -70,7 +70,7 @@ int duel_088CB4BC(unsigned int p, unsigned int uid)
     int k;
 
     if ((int)duel_f_find_uid(p, uid) >= 0) {
-        k = card_attribute_icon_is3(duel.list[uid].id) ? 0xC : 0xD;
+        k = CARD_IsThisFusionMonster(duel.list[uid].id) ? 0xC : 0xD;
         duel_cmd(0x3F, (uid & 0x3FF) << 6 | ((p & 1) | 0x1E), (p & 1) | (k & 0x1F) << 1, 0);
         return 1;
     }
@@ -328,11 +328,11 @@ void duel_088CBB64(unsigned int p, int z, unsigned int on)
         }
     }
     if (on) {
-        if (card_get_group_value_1983(id)) {
+        if (CARD_GetMagicCounterCapacity(id)) {
             if (duel.players[p & 1].field[z].link != 0) {
                 duel_088CC284(p, z, -duel.players[p & 1].field[z].link);
             }
-        } else if (card_is_in_group_1a0c(id)) {
+        } else if (CARD_IsThisCounterUseCard(id)) {
             if (duel.players[p & 1].field[z].link != 0) {
                 duel_088CC4B4(p, z, -duel.players[p & 1].field[z].link);
             }

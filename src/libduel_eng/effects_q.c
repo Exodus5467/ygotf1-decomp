@@ -40,8 +40,8 @@ int duel_088619FC(DuelAct *a, int b);
 void duel_088C87A8(unsigned int p, int z, unsigned short id, unsigned short a, unsigned short b);
 int duel_08865258(DuelAct *a, unsigned int p, int z);
 int duel_0884E9E8(DuelAct *a, int b);
-int card_get_attribute_icon(int id);
-unsigned int card_get_type(int);
+int CARD_GetFrame(int id);
+unsigned int CARD_GetType(int);
 void duel_0884AD40(int msg, int uid);
 int duel_0886CFE0(DuelAct *a, int b);
 int duel_slot_efb84(unsigned int p, int z);
@@ -348,7 +348,7 @@ int duel_08865838(DuelAct *a, int b)
             if (duel_chain.kinds[i] == 0x19) {
                 struct DuelActX *x = &duel_chain.srcs[i];
 
-                if (x->s_player == a->player && card_get_attribute_icon(duel.list[x->s_uid].id) == 0 && duel_hand_find_uid(a->player, x->s_uid) >= 0) {
+                if (x->s_player == a->player && CARD_GetFrame(duel.list[x->s_uid].id) == 0 && duel_hand_find_uid(a->player, x->s_uid) >= 0) {
                     a->w[0] = x->s_uid;
                     duel_w_08914904++;
                     return 0;
@@ -411,7 +411,7 @@ unsigned int duel_08865ABC(unsigned int p, int z, int i)
         if (duel_088DFCC8(CARD_UID(duel.players[p & 1].hand[i])) == 0) {
             return 0;
         }
-        switch (card_get_type(duel.players[p & 1].hand[i].id)) {
+        switch (CARD_GetType(duel.players[p & 1].hand[i].id)) {
         case 0xB:
         case 0xC:
         case 0x10:

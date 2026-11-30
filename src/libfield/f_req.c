@@ -119,16 +119,16 @@ int fld_req_read_gim(FieldResEnt *e)
     int size;
 
     sprintf(path, str_path_fmt, e->dir, e->file);
-    size = ehfile_get_size(3, path);
+    size = EhFile_GetFileSize(3, path);
     if (size <= 0)
         return 0;
     e->buf = fld_alloc(size);
     if (e->buf == 0)
         return 0;
     if (e->pack)
-        ehfile_read_async_alias(3, path, e->buf, size, fld_req_step, e->buf);
+        EhFile_NbRead(3, path, e->buf, size, fld_req_step, e->buf);
     else
-        ehfile_read_async_alias(3, path, e->buf, size, fld_req_step, 0);
+        EhFile_NbRead(3, path, e->buf, size, fld_req_step, 0);
     q->busy = 1;
     return 1;
 }
@@ -140,16 +140,16 @@ int fld_req_read_pool(FieldPoolDesc *d, void **buf, int i)
     int size;
 
     sprintf(path, str_path_fmt, d->dir, d->names[i]);
-    size = ehfile_get_size(3, path);
+    size = EhFile_GetFileSize(3, path);
     if (size <= 0)
         return 0;
     *buf = fld_alloc(size);
     if (*buf == 0)
         return 0;
     if (d->x10)
-        ehfile_read_async_alias(3, path, *buf, size, fld_req_step, *buf);
+        EhFile_NbRead(3, path, *buf, size, fld_req_step, *buf);
     else
-        ehfile_read_async_alias(3, path, *buf, size, fld_req_step, 0);
+        EhFile_NbRead(3, path, *buf, size, fld_req_step, 0);
     q->busy = 1;
     return 1;
 }
@@ -178,7 +178,7 @@ int fld_day_part(void)
     } u;
     short t[2];
 
-    deck_cur_get_u16_0(t);
+    YgSys_GetChapter(t);
     u.s = t[0];
     return u.c.part;
 }
@@ -235,7 +235,7 @@ float fld_stick_axis(int v)
 
 float fld_vec3_len(Vec3 *v)
 {
-    return fabsf_vfpu(sqrtf_vfpu(v->z * v->z + (v->x * v->x + v->y * v->y)));
+    return sceVfpuScalarAbs(sceVfpuScalarSqrt(v->z * v->z + (v->x * v->x + v->y * v->y)));
 }
 
 /* the text after the first "." of s */
@@ -254,10 +254,10 @@ unsigned int fld_color_lerp(float t, unsigned int a, unsigned int b)
     float cb[4];
     float c[4];
 
-    color_unpack(ca, a);
-    color_unpack(cb, b);
+    sceVfpuColorFromRGBA8888(ca, a);
+    sceVfpuColorFromRGBA8888(cb, b);
     vec4_lerp2(t, c, ca, cb);
-    return color_pack(c);
+    return sceVfpuColorToRGBA8888(c);
 }
 
 void *fld_draw_cell1(void *list, int x, int y, int u, int v, int w, int h)
@@ -267,8 +267,8 @@ void *fld_draw_cell1(void *list, int x, int y, int u, int v, int w, int h)
 
 void *fld_draw_cell(void *list, int x, int y, int u, int v, int sw, int sh, int dw, int dh)
 {
-    list = draw_set_offsets(list, sw, sh, dw, dh);
-    return draw_sprite(list, x, y, 0, u, v, 0, 0);
+    list = EhPckt_GuSpriteMode(list, sw, sh, dw, dh);
+    return EhPckt_GuDrawSprite(list, x, y, 0, u, v, 0, 0);
 }
 
 /* nine-patch: the sprite (u, v, w, h) drawn as a frame of w2 x h2 at (x, y), keeping the corners

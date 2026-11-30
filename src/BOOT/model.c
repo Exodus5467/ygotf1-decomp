@@ -94,15 +94,15 @@ typedef struct ModelDraw {             /* 0x089033C4 default */
 extern float model_blend_rate[10];     /* 0x08874FC0 1/n for animations shorter than 10 frames */
 extern ModelDraw model_draw_def;       /* 0x089033C4 */
 
-void *tms_alloc(unsigned int size);
-void tms_free(void *p);
-TmsCore *tms_relocate(void *p);
-int tms_visible(TmsCore *t);
-unsigned int *tms_draw(unsigned int *list, TmsCore *t, Mat4 *bones, unsigned int mode, TmsHooks *h, ModelDraw *c);
-TgmtCore *tgm_relocate(void *p);
-int is_gzip(const void *p);
-int gzip_decompress(void *dst, int dst_len, const void *src, int *out_size);
-void mat4_mul(Mat4 *out, Mat4 *a, Mat4 *b);
+void *l_tgModel_Malloc16(unsigned int size);
+void l_tgModel_Free16(void *p);
+TmsCore *tgMesh_Setup(void *p);
+int tgMesh_Draw_CheckInView(TmsCore *t);
+unsigned int *tgMesh_Draw(unsigned int *list, TmsCore *t, Mat4 *bones, unsigned int mode, TmsHooks *h, ModelDraw *c);
+TgmtCore *tgMotion_Setup(void *p);
+int sceGzipIsValid(const void *p);
+int sceGzipDecompress(void *dst, int dst_len, const void *src, int *out_size);
+void sceVfpuMatrix4Mul(Mat4 *out, Mat4 *a, Mat4 *b);
 #ifdef __MWERKS__
 void anim_eval(TgmtCore *a, TmsCore *t, Mat4 *bones, float *dt, float frame);
 #else
@@ -115,23 +115,23 @@ void anim_blend(TgmtCore *a, TmsCore *t, Mat4 *bones, TgmtCore *prev, float *dt,
 void anim_blend(TgmtCore *a, TmsCore *t, Mat4 *bones, float frame, TgmtCore *prev, float prev_frame, float w, float *dt);
 #define anim_blend(a, t, bones, prev, dt, frame, prev_frame, w) anim_blend(a, t, bones, frame, prev, prev_frame, w, dt) /* port: argument order of the definition */
 #endif
-void tgma_apply(TgmaCore *anim, TmsCore *model, void *mats, void *uv, float t);
-void mtx_mark_cur_dirty(void);
-unsigned int *dl_enable(unsigned int *list, int state);
-unsigned int *dl_disable(unsigned int *list, int state);
-unsigned int *dl_stencil_op(unsigned int *list, int fail, int zfail, int zpass);
-unsigned int *dl_stencil_func(unsigned int *list, int func, int ref, int mask);
-unsigned int *model_outline_begin(unsigned int *list, Model *m, ModelDraw *c);
-unsigned int *model_outline_end(unsigned int *list, Model *m);
-int model_anim_frame_count(Model *m);
-int model_set_buf_size(Model *m, int size);
-void model_free(Model *m);
-void model_mtx_dirty(void);
-unsigned int *model_stencil_begin(unsigned int *list);
-unsigned int *model_stencil_end(unsigned int *list);
+void tgMtrlAnim_Evaluate(TgmaCore *anim, TmsCore *model, void *mats, void *uv, float t);
+void EhGum_TouchMatrix(void);
+unsigned int *EhPckt_GuEnable(unsigned int *list, int state);
+unsigned int *EhPckt_GuDisable(unsigned int *list, int state);
+unsigned int *EhPckt_GuStencilFunc(unsigned int *list, int fail, int zfail, int zpass);
+unsigned int *EhPckt_GuStencilOp(unsigned int *list, int func, int ref, int mask);
+unsigned int *ltgModel_Draw_DynamicToonTexUse_Pre(unsigned int *list, Model *m, ModelDraw *c);
+unsigned int *ltgModel_Draw_DynamicToonTexUse_Post(unsigned int *list, Model *m);
+int tgModel_GetCurrentFrameEnd(Model *m);
+int tgModel_ChangeGzipMotionBufferSize(Model *m, int size);
+void tgModel_Free(Model *m);
+void ltgModel_TouchCurGumMatrix(void);
+unsigned int *ltgModel_Draw_DrawOutline_Pre(unsigned int *list);
+unsigned int *ltgModel_Draw_DrawOutline_Post(unsigned int *list);
 
 /* Current animation from raw TGMT data, or inflated into the buffer not holding the previous one. */
-void model_set_anim_data(Model *m, void *data)
+void l_tgModel_SetCurMotion(Model *m, void *data)
 {
     int k;
     int size;
@@ -144,43 +144,43 @@ void model_set_anim_data(Model *m, void *data)
         m->cur = data;
         return;
     }
-    if (is_gzip(data) == 0) {
+    if (sceGzipIsValid(data) == 0) {
         return;
     }
     if (m->buf_size == 0) {
-        model_set_buf_size(m, 0x18000);
+        tgModel_ChangeGzipMotionBufferSize(m, 0x18000);
     }
     k = m->buf[0] == m->prev;
     m->cur = m->buf[k];
-    m->len[k] = gzip_decompress(m->cur, m->buf_size, data, &size);
-    m->cur = tgm_relocate(m->cur);
+    m->len[k] = sceGzipDecompress(m->cur, m->buf_size, data, &size);
+    m->cur = tgMotion_Setup(m->cur);
 }
 
-void *(*model_alloc)(unsigned int size) = tms_alloc;
-void (*model_freefn)(void *p) = tms_free;
+void *(*l_tgModel_AllocFunc)(unsigned int size) = l_tgModel_Malloc16;
+void (*l_tgModel_FreeFunc)(void *p) = l_tgModel_Free16;
 
-void model_set_allocator(void *(*alloc)(unsigned int size), void (*freefn)(void *p))
+void tgModel_SetAllocFunc(void *(*alloc)(unsigned int size), void (*freefn)(void *p))
 {
     if (alloc == 0) {
-        model_alloc = tms_alloc;
-        model_freefn = tms_free;
+        l_tgModel_AllocFunc = l_tgModel_Malloc16;
+        l_tgModel_FreeFunc = l_tgModel_Free16;
     } else {
-        model_alloc = alloc;
-        model_freefn = freefn;
+        l_tgModel_AllocFunc = alloc;
+        l_tgModel_FreeFunc = freefn;
     }
 }
 
 /* Model of a TGMS file with the animation list `anims` (-1 terminated) or none. */
-Model *model_load(void *data, void **anims)
+Model *tgModel_Create(void *data, void **anims)
 {
-    TmsCore *t = tms_relocate(data);
+    TmsCore *t = tgMesh_Setup(data);
     Model *m;
     int i;
 
     if (t == 0) {
         return 0;
     }
-    m = model_alloc(0x68);
+    m = l_tgModel_AllocFunc(0x68);
     if (m == 0) {
         return 0;
     }
@@ -189,11 +189,11 @@ Model *model_load(void *data, void **anims)
     if (t->nbones > 0) {
         MatRows id = { 1.0f, 0.0f, 0.0f, 0.0f, 0.0f, 1.0f, 0.0f, 0.0f, 0.0f, 0.0f, 1.0f, 0.0f, 0.0f, 0.0f, 0.0f, 1.0f };
 
-        m->bones = model_alloc(t->nbones << 6);
+        m->bones = l_tgModel_AllocFunc(t->nbones << 6);
         if (m->bones == 0) {
             goto fail;
         }
-        m->skin = model_alloc(t->nbones << 6);
+        m->skin = l_tgModel_AllocFunc(t->nbones << 6);
         if (m->skin == 0) {
             goto fail;
         }
@@ -203,7 +203,7 @@ Model *model_load(void *data, void **anims)
         }
     }
     if (t->nmats2 > 0) {
-        m->mats = model_alloc(t->nmats2 * 0xA4);
+        m->mats = l_tgModel_AllocFunc(t->nmats2 * 0xA4);
         if (m->mats == 0) {
             goto fail;
         }
@@ -218,7 +218,7 @@ Model *model_load(void *data, void **anims)
         }
     }
     if (t->ntexs2 > 0) {
-        m->texs = model_alloc(t->ntexs2 * 0x28);
+        m->texs = l_tgModel_AllocFunc(t->ntexs2 * 0x28);
         if (m->texs == 0) {
             goto fail;
         }
@@ -255,7 +255,7 @@ Model *model_load(void *data, void **anims)
             i++;
         }
         m->nanims = i;
-        model_set_anim_data(m, anims[0]);
+        l_tgModel_SetCurMotion(m, anims[0]);
         m->index = 0;
         m->frame = 0.0f;
         m->prev_index = 0;
@@ -266,38 +266,38 @@ Model *model_load(void *data, void **anims)
     return m;
 fail:
     if (m != 0) {
-        model_free(m);
+        tgModel_Free(m);
     }
     return 0;
 }
 
-void model_free(Model *m)
+void tgModel_Free(Model *m)
 {
     if (m != 0) {
         if (m->buf[0] != 0) {
-            model_freefn(m->buf[0]);
+            l_tgModel_FreeFunc(m->buf[0]);
         }
         if (m->buf[1] != 0) {
-            model_freefn(m->buf[1]);
+            l_tgModel_FreeFunc(m->buf[1]);
         }
         if (m->bones != 0) {
-            model_freefn(m->bones);
+            l_tgModel_FreeFunc(m->bones);
         }
         if (m->skin != 0) {
-            model_freefn(m->skin);
+            l_tgModel_FreeFunc(m->skin);
         }
         if (m->mats != 0) {
-            model_freefn(m->mats);
+            l_tgModel_FreeFunc(m->mats);
         }
         if (m->texs != 0) {
-            model_freefn(m->texs);
+            l_tgModel_FreeFunc(m->texs);
         }
-        model_freefn(m);
+        l_tgModel_FreeFunc(m);
     }
 }
 
 /* Starts animation n of the list; flag 1 cross-fades from the current one, 2 loops. */
-int model_anim_play(Model *m, int n, unsigned int flags)
+int tgModel_SetCurrentMotion(Model *m, int n, unsigned int flags)
 {
     void *data;
 
@@ -314,19 +314,19 @@ int model_anim_play(Model *m, int n, unsigned int flags)
         m->prev_frame = m->frame;
     }
     m->flags = flags;
-    model_set_anim_data(m, data);
+    l_tgModel_SetCurMotion(m, data);
     m->index = n;
     m->frame = 0.0f;
     return 0;
 }
 
-int model_anim_index(Model *m)
+int tgModel_GetCurrentMotion(Model *m)
 {
     return m->index;
 }
 
 /* Single animation from data (none when null). */
-void model_anim_set(Model *m, void *data)
+void tgModel_SetUniqueMotion(Model *m, void *data)
 {
     if (data == 0) {
         m->anims = 0;
@@ -337,20 +337,20 @@ void model_anim_set(Model *m, void *data)
         m->prev_index = 0;
         m->prev_frame = 0.0f;
         m->anims = (void **)&m->cur;
-        model_set_anim_data(m, data);
+        l_tgModel_SetCurMotion(m, data);
         m->index = 0;
         m->frame = 0.0f;
     }
 }
 
-void model_set_tgma(Model *m, TgmaCore *a)
+void tgModel_SetCurrentMaterialAnimation(Model *m, TgmaCore *a)
 {
     m->tgma = a;
     m->tgma_time = 0.0f;
 }
 
 /* Advances the animations by *dt frames (1 when null) and rebuilds the skin matrices. */
-void model_update(Model *m, float *dt)
+void tgModel_Animate(Model *m, float *dt)
 {
     TmsCore *t = m->tms;
     TgmtCore *a = m->cur;
@@ -366,7 +366,7 @@ void model_update(Model *m, float *dt)
         d = 1.0f;
     }
     if (a != 0) {
-        int n = model_anim_frame_count(m);
+        int n = tgModel_GetCurrentFrameEnd(m);
         int i;
 
         m->frame += d;
@@ -398,7 +398,7 @@ void model_update(Model *m, float *dt)
             }
         }
         for (i = 0; i < m->tms->nbones; i++) {
-            mat4_mul(&m->skin[i], &m->bones[i], &t->inv[i]);
+            sceVfpuMatrix4Mul(&m->skin[i], &m->bones[i], &t->inv[i]);
         }
     }
     if (ma != 0) {
@@ -406,12 +406,12 @@ void model_update(Model *m, float *dt)
         while (m->tgma_time > (float)ma->len) {
             m->tgma_time -= (float)ma->len;
         }
-        tgma_apply(ma, t, m->mats, m->texs, m->tgma_time);
+        tgMtrlAnim_Evaluate(ma, t, m->mats, m->texs, m->tgma_time);
     }
 }
 
 /* Opaque pass on layer[0], translucent pass on layer[1]. */
-void model_draw(Model *m, ModelDraw *c)
+void tgModel_Draw(Model *m, ModelDraw *c)
 {
     unsigned int *list;
 
@@ -421,48 +421,48 @@ void model_draw(Model *m, ModelDraw *c)
     if (c == 0) {
         c = &model_draw_def;
     }
-    if (c->cull != 0 && tms_visible(m->tms) == 0) {
+    if (c->cull != 0 && tgMesh_Draw_CheckInView(m->tms) == 0) {
         return;
     }
-    list = (unsigned int *)dl_select_layer(c->layer[0], 0);
+    list = (unsigned int *)EhPckt_Open(c->layer[0], 0);
     if (c->outline) {
-        list = model_outline_begin(list, m, c);
+        list = ltgModel_Draw_DynamicToonTexUse_Pre(list, m, c);
     }
     if (c->stencil) {
-        list = model_stencil_begin(list);
+        list = ltgModel_Draw_DrawOutline_Pre(list);
     }
-    list = tms_draw(list, m->tms, m->skin, 1, &m->hooks, c);
+    list = tgMesh_Draw(list, m->tms, m->skin, 1, &m->hooks, c);
     if (c->stencil) {
-        list = model_stencil_end(list);
+        list = ltgModel_Draw_DrawOutline_Post(list);
     }
     if (c->outline) {
-        list = model_outline_end(list, m);
+        list = ltgModel_Draw_DynamicToonTexUse_Post(list, m);
     }
-    dl_set_list(list);
-    model_mtx_dirty();
-    list = (unsigned int *)dl_select_layer(c->layer[1], 0);
+    EhPckt_Close(list);
+    ltgModel_TouchCurGumMatrix();
+    list = (unsigned int *)EhPckt_Open(c->layer[1], 0);
     if (c->outline) {
-        list = model_outline_begin(list, m, c);
+        list = ltgModel_Draw_DynamicToonTexUse_Pre(list, m, c);
     }
     if (c->stencil) {
-        list = model_stencil_begin(list);
+        list = ltgModel_Draw_DrawOutline_Pre(list);
     }
-    list = tms_draw(list, m->tms, m->skin, 2, &m->hooks, c);
+    list = tgMesh_Draw(list, m->tms, m->skin, 2, &m->hooks, c);
     if (c->stencil) {
-        list = model_stencil_end(list);
+        list = ltgModel_Draw_DrawOutline_Post(list);
     }
     if (c->outline) {
-        list = model_outline_end(list, m);
+        list = ltgModel_Draw_DynamicToonTexUse_Post(list, m);
     }
-    dl_set_list(list);
+    EhPckt_Close(list);
 }
 
-void model_get_bone(void *model, Mat4 *out, int i)
+void tgModel_GetCoordinateL2W(void *model, Mat4 *out, int i)
 {
     memcpy(out, &((Model *)model)->bones[i], 0x40);
 }
 
-float model_anim_frame(Model *m)
+float tgModel_GetCurrentFrame(Model *m)
 {
     if (m == 0) {
         return -1.0f;
@@ -470,7 +470,7 @@ float model_anim_frame(Model *m)
     return m->frame;
 }
 
-int model_anim_frame_count(Model *m)
+int tgModel_GetCurrentFrameEnd(Model *m)
 {
     if (m == 0) {
         return -1;
@@ -481,18 +481,18 @@ int model_anim_frame_count(Model *m)
     return m->cur->nframes - ((m->flags & 2) != 0);
 }
 
-void model_set_mask(Model *m, unsigned int mask)
+void tgModel_SetOptionModelVisible(Model *m, unsigned int mask)
 {
     m->hooks.mask = mask;
 }
 
-unsigned int model_get_mask(Model *m)
+unsigned int tgModel_GetOptionModelVisible(Model *m)
 {
     return m->hooks.mask;
 }
 
 /* Reallocates the two animation buffers. */
-int model_set_buf_size(Model *m, int size)
+int tgModel_ChangeGzipMotionBufferSize(Model *m, int size)
 {
     int i;
 
@@ -500,7 +500,7 @@ int model_set_buf_size(Model *m, int size)
         return 1;
     }
     for (i = 0; i < 2; i++) {
-        void *p = model_alloc(size);
+        void *p = l_tgModel_AllocFunc(size);
 
         memcpy(p, m->buf[i], m->len[i]);
         if (m->cur == m->buf[i]) {
@@ -510,7 +510,7 @@ int model_set_buf_size(Model *m, int size)
             m->prev = p;
         }
         if (m->buf[i] != 0) {
-            model_freefn(m->buf[i]);
+            l_tgModel_FreeFunc(m->buf[i]);
         }
         m->buf[i] = p;
     }
@@ -519,7 +519,7 @@ int model_set_buf_size(Model *m, int size)
 }
 
 /* Texture (0) or draw (1) hook; v != -1 sets it. Returns the previous one. */
-void *model_hook(Model *m, int which, void *v)
+void *tgModel_SetUserCallBack(Model *m, int which, void *v)
 {
     void *old;
 
@@ -539,19 +539,19 @@ void *model_hook(Model *m, int which, void *v)
     }
 }
 
-void model_mtx_dirty(void)
+void ltgModel_TouchCurGumMatrix(void)
 {
-    mtx_mark_cur_dirty();
+    EhGum_TouchMatrix();
 }
 
-unsigned int *model_stencil_begin(unsigned int *list)
+unsigned int *ltgModel_Draw_DrawOutline_Pre(unsigned int *list)
 {
-    list = dl_stencil_op(list, 1, 0xFF, 0xFF);
-    list = dl_stencil_func(list, 0, 0, 2);
-    return dl_enable(list, 3);
+    list = EhPckt_GuStencilFunc(list, 1, 0xFF, 0xFF);
+    list = EhPckt_GuStencilOp(list, 0, 0, 2);
+    return EhPckt_GuEnable(list, 3);
 }
 
-unsigned int *model_stencil_end(unsigned int *list)
+unsigned int *ltgModel_Draw_DrawOutline_Post(unsigned int *list)
 {
-    return dl_disable(list, 3);
+    return EhPckt_GuDisable(list, 3);
 }

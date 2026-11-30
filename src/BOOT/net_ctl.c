@@ -9,13 +9,13 @@
 #include "net.h"
 
 extern unsigned int netctl_flags;      /* 0x08E309F8 handler events, bit per event */
-extern int netctl_error;               /* 0x08E309FC */
+extern int error_code;               /* 0x08E309FC */
 extern unsigned char ptp_buf[];        /* 0x08E30A00 int count, then 6-byte MACs */
-extern unsigned char net_group[8];     /* 0x08E20084 group name / matching opt data */
+extern unsigned char game_group_name[8];     /* 0x08E20084 group name / matching opt data */
 
-int netctl_handler_id = -1;
-int ptp_listen_id = -1;
-int ptp_conn_id = -1;
+int handlerId = -1;
+int ptp_sock_id0 = -1;
+int ptp_sock_id = -1;
 
 void dbg_printf(const char *fmt, ...);
 int memcmp2(const void *a, const void *b, int n);
@@ -42,92 +42,92 @@ int sceNetAdhocPtpFlush(int id, unsigned int timeout, int nonblock);
 int sceNetAdhocPtpClose(int id, int unk);
 int sceWlanGetEtherAddr(unsigned char *mac);
 
-void netctl_term(void);
-int netconf_connect(void *arg);
-int netconf_create(void *arg);
-int netconf_join(void *arg);
-int netconf_poll(int *result);
-int net_dialog_error(int code);
-void net_dialog_poll(int *result);
-int net_match_init(void);
-void net_match_term(void);
-int net_match_start_guest(void);
-void net_match_events(void);
-void net_peer_drop(int i);
+void net_term(void);
+int utility_net_connect(void *arg);
+int utility_net_create(void *arg);
+int utility_net_join(void *arg);
+int utility_check_connect_completed(int *result);
+int utility_msgdialog(int code);
+void utility_check_msgdialog_completed(int *result);
+int matching_start(void);
+void matching_term(void);
+int matching_restart_to_create_room(void);
+void process_matching_event(void);
+void clear_minfo(int i);
 void net_finish(void);
-int netsync_open(void);
-int netsync_close(void);
-int netsync_exchange(void);
-void ptp_close(void);
-void ptp_listen(void);
-void ptp_open(void);
-int ptp_connect(void);
-int ptp_send_peers(void);
-int ptp_flush(void);
-int ptp_accept(void);
-int ptp_update(void);
+int YgAdh_Game_net_init(void);
+int YgAdh_Game_net_term(void);
+int YgAdh_Game_send_recv(void);
+void net_delete_ptp(void);
+void net_create_listen_socket(void);
+void net_create_connect_socket(void);
+int net_connect_socket(void);
+int net_send_members_ptp(void);
+int net_flush_members_ptp(void);
+int net_recv_members_ptp(void);
+int net_update_multi_player(void);
 
-static int (*const netconf_modes[3])(void *) = { netconf_connect, netconf_create, netconf_join };
+static int (*const net_dialog_func[3])(void *) = { utility_net_connect, utility_net_create, utility_net_join };
 
-void netctl_reset(void)
+void clear_evf(void)
 {
     netctl_flags = 0;
-    netctl_error = 0;
+    error_code = 0;
 }
 
-void netctl_handler(int event, int error, void *arg)
+void adhocctl_handler(int event, int error, void *arg)
 {
     if (event == 0) {
-        netctl_error = error;
+        error_code = error;
         netctl_flags |= 1;
     } else if (event == 1) {
-        netctl_error = 0;
+        error_code = 0;
         netctl_flags |= 2;
     } else if (event == 2) {
-        netctl_error = 0;
+        error_code = 0;
         netctl_flags |= 4;
     } else if (event == 3) {
-        netctl_error = 0;
+        error_code = 0;
         netctl_flags |= 8;
     } else if (event == 4) {
-        netctl_error = 0;
+        error_code = 0;
         netctl_flags |= 0x10;
     }
 }
 
-int netctl_take_error(void)
+int polling_error(void)
 {
     if (netctl_flags & 1) {
         netctl_flags &= ~1;
-        return netctl_error;
+        return error_code;
     }
     return 0;
 }
 
-int netctl_init(void)
+int net_init(void)
 {
     int r;
 
     r = sceNetInit(0x20000, 0x28, 0, 0x28, 0);
     if (r >= 0 && (r = sceNetAdhocInit()) >= 0 && (r = sceNetAdhocctlInit(0x1C00, 0x30, &net_product)) >= 0) {
-        netctl_reset();
-        r = sceNetAdhocctlAddHandler(netctl_handler, 0);
+        clear_evf();
+        r = sceNetAdhocctlAddHandler(adhocctl_handler, 0);
         if (r >= 0) {
-            netctl_handler_id = r;
+            handlerId = r;
             memset(&net.hello, 0, 0x94);
             net.hello.max_peers = 9;
             return 0;
         }
     }
-    netctl_term();
+    net_term();
     return -1;
 }
 
-void netctl_term(void)
+void net_term(void)
 {
-    if (netctl_handler_id >= 0) {
-        sceNetAdhocctlDelHandler(netctl_handler_id);
-        netctl_handler_id = -1;
+    if (handlerId >= 0) {
+        sceNetAdhocctlDelHandler(handlerId);
+        handlerId = -1;
     }
     sceNetAdhocctlTerm();
     sceNetAdhocTerm();
@@ -141,54 +141,54 @@ int netctl_scan(void)
     netctl_flags = 0;
     r = sceNetAdhocctlScan();
     if (r < 0) {
-        net_state_enter(0);
+        change_state(0);
     } else {
         switch (net.state) {
         case 1:
-            net_state_enter(2);
+            change_state(2);
             break;
         }
     }
     return r;
 }
 
-int netctl_connect(void)
+int net_connect(void)
 {
-    int r = netconf_modes[0](0);
+    int r = net_dialog_func[0](0);
 
     if (r < 0) {
-        net_state_enter(-1);
+        change_state(-1);
     } else {
-        net_state_enter(5);
+        change_state(5);
     }
     return r;
 }
 
-int netctl_disconnect(void)
+int net_disconnect(void)
 {
-    ptp_close();
-    net_match_term();
-    netsync_close();
+    net_delete_ptp();
+    matching_term();
+    YgAdh_Game_net_term();
     if (sceNetAdhocctlDisconnect() >= 0) {
         switch (net.state) {
         case 0x12:
-            net_state_enter(7);
+            change_state(7);
             break;
         case 0x13:
-            net_state_enter(9);
+            change_state(9);
             break;
         case 0x21:
-            net_state_enter(0x22);
+            change_state(0x22);
             break;
         case 0x24:
-            net_state_enter(0x25);
+            change_state(0x25);
             break;
         }
     }
     return 0;
 }
 
-int netctl_wait_scan(void)
+int check_adhocctl_scan_completed(void)
 {
     int r = 0;
     int st;
@@ -196,45 +196,45 @@ int netctl_wait_scan(void)
     if ((netctl_flags & 1) || (netctl_flags & 8)) {
         r = sceNetAdhocctlGetState(&st);
         if (r >= 0 && st != 2) {
-            r = netctl_take_error();
+            r = polling_error();
             if (r < 0) {
-                r = net_dialog_error(r);
+                r = utility_msgdialog(r);
                 if (r >= 0) {
-                    net_state_enter(10);
+                    change_state(10);
                 }
             } else {
-                net_state_enter(3);
+                change_state(3);
             }
         }
     }
     return r;
 }
 
-int netctl_wait_netconf(void)
+int check_adhocctl_connect_completed(void)
 {
     unsigned char mac[8];
     int res = 0;
     int r = 0;
 
-    netconf_poll(&res);
+    utility_check_connect_completed(&res);
     if (res > 0) {
         switch (net.state) {
         case 5:
             sceWlanGetEtherAddr(mac);
             memcpy(net.mac, mac, 6);
-            r = net_match_init();
+            r = matching_start();
             if (r < 0) {
-                net_state_enter(0x21);
+                change_state(0x21);
             } else {
-                net_state_enter(0xB);
+                change_state(0xB);
             }
             break;
         case 8:
-            r = netsync_open();
+            r = YgAdh_Game_net_init();
             if (r < 0) {
-                net_state_enter(0x21);
+                change_state(0x21);
             } else {
-                net_state_enter(0x1F);
+                change_state(0x1F);
             }
             break;
         }
@@ -244,7 +244,7 @@ int netctl_wait_netconf(void)
     return r;
 }
 
-int netctl_wait_disconnect(void)
+int check_adhocctl_disconnect_completed(void)
 {
     int r;
     int st;
@@ -253,24 +253,24 @@ int netctl_wait_disconnect(void)
     if (r >= 0 && st == 0) {
         switch (net.state) {
         case 9:
-            net_state_enter(0);
+            change_state(0);
             break;
         case 0x22:
-            net_state_enter(-1);
+            change_state(-1);
             break;
         case 0x25:
             net_finish();
             break;
         case 7:
             if (net.hello.role == 1) {
-                r = netconf_modes[1](net_group);
+                r = net_dialog_func[1](game_group_name);
             } else {
-                r = netconf_modes[2](net_group);
+                r = net_dialog_func[2](game_group_name);
             }
             if (r < 0) {
-                net_state_enter(0);
+                change_state(0);
             } else {
-                net_state_enter(8);
+                change_state(8);
             }
             break;
         }
@@ -278,29 +278,29 @@ int netctl_wait_disconnect(void)
     return r;
 }
 
-int netctl_check_error(void)
+int check_adhocctl_connected_error(void)
 {
-    int r = netctl_take_error();
+    int r = polling_error();
 
     if (r != 0) {
-        r = net_dialog_error(r);
+        r = utility_msgdialog(r);
         if (r >= 0) {
-            net_state_enter(10);
+            change_state(10);
         }
     }
     return r;
 }
 
-int netctl_wait_dialog(void)
+int check_error_dialog_closed(void)
 {
     int res = 0;
 
-    net_dialog_poll(&res);
+    utility_check_msgdialog_completed(&res);
     if (res != 0) {
         if (net.state == 0x26) {
-            net_state_enter(-1);
+            change_state(-1);
         } else {
-            net_state_enter(0x21);
+            change_state(0x21);
         }
         net.failed = 1;
     }
@@ -315,48 +315,48 @@ int net_update(void)
         netctl_scan();
         break;
     case 2:
-        netctl_wait_scan();
+        check_adhocctl_scan_completed();
         break;
     case 4:
-        netctl_connect();
+        net_connect();
         break;
     case 5:
     case 8:
-        netctl_wait_netconf();
+        check_adhocctl_connect_completed();
         break;
     case 0x13:
     case 0x12:
     case 0x21:
     case 0x24:
-        netctl_disconnect();
+        net_disconnect();
         break;
     case 7:
     case 9:
     case 0x22:
     case 0x25:
-        netctl_wait_disconnect();
+        check_adhocctl_disconnect_completed();
         break;
     case 0x1F:
-        netsync_exchange();
+        YgAdh_Game_send_recv();
         break;
     case 10:
     case 0x26:
-        netctl_wait_dialog();
+        check_error_dialog_closed();
         break;
     default:
-        ptp_update();
+        net_update_multi_player();
         break;
     }
     if (net.state >= 11) {
-        net_match_events();
-        netctl_check_error();
+        process_matching_event();
+        check_adhocctl_connected_error();
     }
     return 0;
 }
 
-int net_match_select(unsigned char *mac)
+int matching_parent_select(unsigned char *mac)
 {
-    int r = sceNetAdhocMatchingSelectTarget(net.match_id, mac, 8, net_group);
+    int r = sceNetAdhocMatchingSelectTarget(net.match_id, mac, 8, game_group_name);
 
     if (r < 0) {
         dbg_printf("sceNetAdhocMatchingSelectTarget() failed. ret = 0x%x\n", r);
@@ -364,58 +364,58 @@ int net_match_select(unsigned char *mac)
     return r;
 }
 
-void ptp_listen(void)
+void net_create_listen_socket(void)
 {
-    if (ptp_listen_id < 0) {
-        ptp_listen_id = sceNetAdhocPtpListen(net.mac, 0x42, 0x4000, 200000, 200000, 1, 0);
-        if (ptp_listen_id < 0) {
-            dbg_printf("sceNetAdhocPtpListen() failed. ret = 0x%x\n", ptp_listen_id);
-            net_fail();
+    if (ptp_sock_id0 < 0) {
+        ptp_sock_id0 = sceNetAdhocPtpListen(net.mac, 0x42, 0x4000, 200000, 200000, 1, 0);
+        if (ptp_sock_id0 < 0) {
+            dbg_printf("sceNetAdhocPtpListen() failed. ret = 0x%x\n", ptp_sock_id0);
+            YgAdh_StartErrorDialog();
         } else {
-            net_state_enter(0x15);
+            change_state(0x15);
         }
     }
 }
 
-void ptp_open(void)
+void net_create_connect_socket(void)
 {
     int i;
 
-    if (ptp_listen_id < 0) {
+    if (ptp_sock_id0 < 0) {
         for (i = 0; i < 9; i++) {
-            if (net_peers[i].state == 5) {
+            if (minfo[i].state == 5) {
                 break;
             }
         }
         if (i == 9) {
-            net_state_enter(0x12);
+            change_state(0x12);
         } else {
             net.ptp_peer = i;
-            ptp_listen_id = sceNetAdhocPtpOpen(net.mac, 0, net_peers[i].mac, 0x42, 0x4000, 200000, 200000, 0);
-            if (ptp_listen_id < 0) {
-                dbg_printf("sceNetAdhocPtpOpen() failed. ret = 0x%x\n", ptp_listen_id);
-                net_fail();
+            ptp_sock_id0 = sceNetAdhocPtpOpen(net.mac, 0, minfo[i].mac, 0x42, 0x4000, 200000, 200000, 0);
+            if (ptp_sock_id0 < 0) {
+                dbg_printf("sceNetAdhocPtpOpen() failed. ret = 0x%x\n", ptp_sock_id0);
+                YgAdh_StartErrorDialog();
             } else {
-                net_state_enter(0x17);
+                change_state(0x17);
             }
             net.t_open = sceKernelGetSystemTimeWide();
         }
     }
 }
 
-void ptp_close(void)
+void net_delete_ptp(void)
 {
-    if (ptp_conn_id >= 0) {
-        sceNetAdhocPtpClose(ptp_conn_id, 0);
+    if (ptp_sock_id >= 0) {
+        sceNetAdhocPtpClose(ptp_sock_id, 0);
     }
-    ptp_conn_id = -1;
-    if (ptp_listen_id >= 0) {
-        sceNetAdhocPtpClose(ptp_listen_id, 0);
+    ptp_sock_id = -1;
+    if (ptp_sock_id0 >= 0) {
+        sceNetAdhocPtpClose(ptp_sock_id0, 0);
     }
-    ptp_listen_id = -1;
+    ptp_sock_id0 = -1;
 }
 
-int ptp_connect(void)
+int net_connect_socket(void)
 {
     int r;
 
@@ -423,18 +423,18 @@ int ptp_connect(void)
         return 0;
     }
     if ((unsigned long long)(sceKernelGetSystemTimeWide() - net.t_open) > 5000000) {
-        net_peer_drop(net.ptp_peer);
-        ptp_close();
-        net_state_enter(0x16);
+        clear_minfo(net.ptp_peer);
+        net_delete_ptp();
+        change_state(0x16);
         return 0;
     }
-    r = sceNetAdhocPtpConnect(ptp_listen_id, 0, 1);
+    r = sceNetAdhocPtpConnect(ptp_sock_id0, 0, 1);
     if (r == 0x80410709) {
         return 0;
     }
     if (r == 0x80410718) {
-        ptp_close();
-        net_state_enter(0x1C);
+        net_delete_ptp();
+        change_state(0x1C);
         net.t_retry = sceKernelGetSystemTimeWide();
         return 0;
     }
@@ -442,14 +442,14 @@ int ptp_connect(void)
         dbg_printf("sceNetAdhocPtpConnect() failed. ret = 0x%x\n", r);
     }
     if (r < 0) {
-        net_fail();
+        YgAdh_StartErrorDialog();
     } else {
-        net_state_enter(0x18);
+        change_state(0x18);
     }
     return r;
 }
 
-int ptp_send_peers(void)
+int net_send_members_ptp(void)
 {
     int len = 0;
     int n;
@@ -465,10 +465,10 @@ int ptp_send_peers(void)
     memcpy(net.macs[0], net.mac, 6);
     n = 1;
     for (i = 0; i < 9; i++) {
-        if (net_peers[i].state != 5 && net_peers[i].state != 6) {
+        if (minfo[i].state != 5 && minfo[i].state != 6) {
         } else {
-            memcpy(ptp_buf + 4 + n * 6, net_peers[i].mac, 6);
-            memcpy(net.macs[n], net_peers[i].mac, 6);
+            memcpy(ptp_buf + 4 + n * 6, minfo[i].mac, 6);
+            memcpy(net.macs[n], minfo[i].mac, 6);
             n++;
         }
     }
@@ -478,7 +478,7 @@ int ptp_send_peers(void)
     memcpy(ptp_buf, &n, 4);
     net.peer_count = n;
     len = n * 6 + 4;
-    r = sceNetAdhocPtpSend(ptp_listen_id, ptp_buf, &len, 0, 1);
+    r = sceNetAdhocPtpSend(ptp_sock_id0, ptp_buf, &len, 0, 1);
     if (r == 0x80410709) {
         return 0;
     }
@@ -488,14 +488,14 @@ int ptp_send_peers(void)
         net.t_open = sceKernelGetSystemTimeWide();
     }
     if (r < 0) {
-        net_fail();
+        YgAdh_StartErrorDialog();
     } else {
-        net_state_enter(0x19);
+        change_state(0x19);
     }
     return r;
 }
 
-int ptp_flush(void)
+int net_flush_members_ptp(void)
 {
     int r;
 
@@ -503,31 +503,31 @@ int ptp_flush(void)
         return 0;
     }
     if ((unsigned long long)(sceKernelGetSystemTimeWide() - net.t_open) > 5000000) {
-        net_peer_drop(net.ptp_peer);
-        ptp_close();
-        net_state_enter(0x16);
+        clear_minfo(net.ptp_peer);
+        net_delete_ptp();
+        change_state(0x16);
         return 0;
     } else {
-        r = sceNetAdhocPtpFlush(ptp_listen_id, 0, 1);
+        r = sceNetAdhocPtpFlush(ptp_sock_id0, 0, 1);
         if (r == 0x80410709) {
             return 0;
         }
         if (r < 0) {
             dbg_printf("sceNetAdhocPtpFlush() failed. ret = 0x%x\n", r);
         } else {
-            net_peers[net.ptp_peer].state = 6;
+            minfo[net.ptp_peer].state = 6;
         }
-        ptp_close();
+        net_delete_ptp();
         if (r < 0) {
-            net_fail();
+            YgAdh_StartErrorDialog();
         } else {
-            net_state_enter(0x16);
+            change_state(0x16);
         }
     }
     return r;
 }
 
-int ptp_accept(void)
+int net_recv_members_ptp(void)
 {
     unsigned char mac[6];
     int len;
@@ -538,21 +538,21 @@ int ptp_accept(void)
     if (net.state != 0x15) {
         return 0;
     }
-    if (ptp_conn_id < 0) {
-        r = sceNetAdhocPtpAccept(ptp_listen_id, mac, 0, 0, 1);
+    if (ptp_sock_id < 0) {
+        r = sceNetAdhocPtpAccept(ptp_sock_id0, mac, 0, 0, 1);
         if (r == 0x80410709) {
             return 0;
         }
         if (r < 0) {
             goto done;
         }
-        if (memcmp2(net_peers[net.peer_sel].mac, mac, 6) != 0) {
+        if (memcmp2(minfo[net.peer_sel].mac, mac, 6) != 0) {
             return 0;
         }
-        ptp_conn_id = r;
+        ptp_sock_id = r;
     }
     len = 0x4000;
-    r = sceNetAdhocPtpRecv(ptp_conn_id, ptp_buf, &len, 0, 1);
+    r = sceNetAdhocPtpRecv(ptp_sock_id, ptp_buf, &len, 0, 1);
     if (r == 0x80410709) {
         return 0;
     }
@@ -574,49 +574,49 @@ int ptp_accept(void)
     net.peer_count = n;
 done:
     if (r < 0) {
-        net_fail();
+        YgAdh_StartErrorDialog();
     } else {
-        net_state_enter(0x12);
+        change_state(0x12);
     }
     return r;
 }
 
-int ptp_update(void)
+int net_update_multi_player(void)
 {
     switch (net.state) {
     case 0x1D:
-        if (net_match_start_guest() < 0) {
-            net_state_enter(0x13);
+        if (matching_restart_to_create_room() < 0) {
+            change_state(0x13);
         } else {
-            net_state_enter(0x1E);
+            change_state(0x1E);
         }
         break;
     case 0x14:
-        ptp_listen();
+        net_create_listen_socket();
         break;
     case 0x15:
-        ptp_accept();
+        net_recv_members_ptp();
         break;
     case 0x16:
-        ptp_open();
+        net_create_connect_socket();
         break;
     case 0x17:
-        ptp_connect();
+        net_connect_socket();
         break;
     case 0x18:
-        ptp_send_peers();
+        net_send_members_ptp();
         break;
     case 0x19:
-        ptp_flush();
+        net_flush_members_ptp();
         break;
     case 0x1A:
     case 0x1B:
         break;
     case 0x1C:
         if (++net.retry >= 0x1E) {
-            net_state_enter(0x23);
+            change_state(0x23);
         } else if ((unsigned long long)(sceKernelGetSystemTimeWide() - net.t_retry) > 200000) {
-            net_state_enter(0x16);
+            change_state(0x16);
             net.t_open = sceKernelGetSystemTimeWide();
         }
         break;

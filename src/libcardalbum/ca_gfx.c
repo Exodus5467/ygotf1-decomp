@@ -42,32 +42,32 @@ typedef struct Mat4 {
 
 extern Light ca_light;
 
-unsigned int *dl_offset(unsigned int *list, int x, int y);
-unsigned int *dl_viewport(unsigned int *list, int cx, int cy, int w, int h);
-unsigned int *dl_depth_range(unsigned int *list, int near, int far);
-unsigned int *dl_blend_func(unsigned int *list, int op, int src, int dst, unsigned int srcfix, unsigned int dstfix);
-unsigned int *dl_disable(unsigned int *list, int state);
-unsigned int *dl_enable(unsigned int *list, int state);
-unsigned int *dl_scissor(unsigned int *list, int x, int y, int w, int h);
-unsigned int *dl_alpha_test(unsigned int *list, int func, int ref, int mask);
-unsigned int *dl_depth_func(unsigned int *list, int func);
-unsigned int *dl_front_face(unsigned int *list, int cw);
-unsigned int *dl_shade_model(unsigned int *list, int mode);
-unsigned int *dl_color(unsigned int *list, unsigned int color);
-unsigned int *view_init(unsigned int *list);
-unsigned int *lighting_enable(unsigned int *list);
-unsigned int *light_enable(unsigned int *list, int n);
-unsigned int *light_set(unsigned int *list, int n, Light *l);
-unsigned int *light_set_ambient(unsigned int *list, unsigned int color);
-unsigned int *dl_material_colors(unsigned int *list, unsigned int emissive, unsigned int ambient, unsigned int diffuse, unsigned int specular);
-unsigned int *dl_color_material(unsigned int *list, int comps);
+unsigned int *EhPckt_GuOffset(unsigned int *list, int x, int y);
+unsigned int *EhPckt_GuViewport(unsigned int *list, int cx, int cy, int w, int h);
+unsigned int *EhPckt_GuDepthRange(unsigned int *list, int near, int far);
+unsigned int *EhPckt_GuBlendFunc(unsigned int *list, int op, int src, int dst, unsigned int srcfix, unsigned int dstfix);
+unsigned int *EhPckt_GuDisable(unsigned int *list, int state);
+unsigned int *EhPckt_GuEnable(unsigned int *list, int state);
+unsigned int *EhPckt_GuScissor(unsigned int *list, int x, int y, int w, int h);
+unsigned int *EhPckt_GuAlphaFunc(unsigned int *list, int func, int ref, int mask);
+unsigned int *EhPckt_GuDepthFunc(unsigned int *list, int func);
+unsigned int *EhPckt_GuFrontFace(unsigned int *list, int cw);
+unsigned int *EhPckt_GuShadeModel(unsigned int *list, int mode);
+unsigned int *EhPckt_GuColor(unsigned int *list, unsigned int color);
+unsigned int *tgDraw_Init(unsigned int *list);
+unsigned int *tgLight_EnableLighting(unsigned int *list);
+unsigned int *tgLight_Enable(unsigned int *list, int n);
+unsigned int *tgLight_Set(unsigned int *list, int n, Light *l);
+unsigned int *tgLight_Ambient(unsigned int *list, unsigned int color);
+unsigned int *EhPckt_GuModelColor(unsigned int *list, unsigned int emissive, unsigned int ambient, unsigned int diffuse, unsigned int specular);
+unsigned int *EhPckt_GuColorMaterial(unsigned int *list, int comps);
 unsigned int *dl_specular_power(float p, unsigned int *list);
-unsigned int *dl_fog(float near, float far, unsigned int *list, unsigned int color);
-unsigned int *dl_clear_color(unsigned int *list, unsigned int color);
-unsigned int *dl_clear_depth(unsigned int *list, unsigned int z);
-unsigned int *dl_clear_stencil(unsigned int *list, unsigned int s);
-unsigned int *dl_set_tex_filter(unsigned int *list, int min, int mag);
-unsigned int *dl_tex_func(unsigned int *list, int func, int comp);
+unsigned int *EhPckt_GuFog(float near, float far, unsigned int *list, unsigned int color);
+unsigned int *EhPckt_GuClearColor(unsigned int *list, unsigned int color);
+unsigned int *EhPckt_GuClearStencil(unsigned int *list, unsigned int z);
+unsigned int *EhPckt_GuClearDepth(unsigned int *list, unsigned int s);
+unsigned int *EhPckt_GuTexFilter(unsigned int *list, int min, int mag);
+unsigned int *EhPckt_GuTexFunc(unsigned int *list, int func, int comp);
 #ifdef __MWERKS__
 unsigned int *dl_tex_offset(unsigned int *list, float u, float v);
 #else
@@ -75,15 +75,15 @@ unsigned int *dl_tex_offset(float u, float v, unsigned int *list);
 #define dl_tex_offset(list, u, v) dl_tex_offset(u, v, list) /* port: argument order of the definition */
 #endif
 unsigned int *dl_tex_scale(float u, float v, unsigned int *list);
-unsigned int *dl_bone_matrix(unsigned int *list, int index, float *m);
-Mat4 *mat4_identity(Mat4 *out);
-void mtx_set_mode(int mode);
-void mtx_identity(void);
-void mtx_translate(Vec3 *v);
-void mtx_perspective(float fovy, float aspect, float near, float far);
-void camera_set(Vec4 *pos, Vec4 *target, Vec4 *up);
-void camera_load_view(void);
-GfxState *gfx_get_state(void);
+unsigned int *EhPckt_GuBoneMatrix(unsigned int *list, int index, float *m);
+Mat4 *sceVfpuMatrix4Unit(Mat4 *out);
+void EhGum_MatrixMode(int mode);
+void EhGum_LoadIdentity(void);
+void EhGum_Translate(Vec3 *v);
+void EhGum_Perspective(float fovy, float aspect, float near, float far);
+void tgCamera_SetParams(Vec4 *pos, Vec4 *target, Vec4 *up);
+void tgCamera_SetCurMatrix(void);
+GfxState *EhGe_GetInfo(void);
 
 void *ca_model_alloc(unsigned int size);
 void ca_model_free(void *p);
@@ -105,63 +105,63 @@ void ca_gfx_init(void)
     Mat4 m __attribute__((aligned(16)));  /* 16-byte aligned for the VFPU */
     int i;
 
-    list = dl_select_layer(0, 0);
-    list = dl_offset(list, 0x710, 0x778);
-    list = dl_viewport(list, 0x800, 0x800, 480, 272);
-    list = dl_depth_range(list, 0xFFFF, 0);
-    list = dl_blend_func(list, 0, 2, 3, 0, 0);
-    list = dl_disable(list, 4);
-    list = dl_scissor(list, 0, 0, 480, 272);
-    list = dl_enable(list, 2);
-    list = dl_alpha_test(list, 6, 0, 0xFF);
-    list = dl_disable(list, 0);
-    list = dl_depth_func(list, 7);
-    list = dl_enable(list, 1);
-    list = dl_front_face(list, 1);
-    list = dl_enable(list, 5);
-    list = dl_disable(list, 9);
-    list = dl_shade_model(list, 1);
-    list = dl_enable(list, 8);
-    list = dl_disable(list, 3);
-    list = dl_disable(list, 6);
-    list = dl_disable(list, 0x12);
-    list = dl_disable(list, 0x11);
-    list = dl_disable(list, 0x15);
-    list = dl_color(list, 0xFF0000FF);
-    list = view_init(list);
-    model_set_allocator(ca_model_alloc, ca_model_free);
+    list = EhPckt_Open(0, 0);
+    list = EhPckt_GuOffset(list, 0x710, 0x778);
+    list = EhPckt_GuViewport(list, 0x800, 0x800, 480, 272);
+    list = EhPckt_GuDepthRange(list, 0xFFFF, 0);
+    list = EhPckt_GuBlendFunc(list, 0, 2, 3, 0, 0);
+    list = EhPckt_GuDisable(list, 4);
+    list = EhPckt_GuScissor(list, 0, 0, 480, 272);
+    list = EhPckt_GuEnable(list, 2);
+    list = EhPckt_GuAlphaFunc(list, 6, 0, 0xFF);
+    list = EhPckt_GuDisable(list, 0);
+    list = EhPckt_GuDepthFunc(list, 7);
+    list = EhPckt_GuEnable(list, 1);
+    list = EhPckt_GuFrontFace(list, 1);
+    list = EhPckt_GuEnable(list, 5);
+    list = EhPckt_GuDisable(list, 9);
+    list = EhPckt_GuShadeModel(list, 1);
+    list = EhPckt_GuEnable(list, 8);
+    list = EhPckt_GuDisable(list, 3);
+    list = EhPckt_GuDisable(list, 6);
+    list = EhPckt_GuDisable(list, 0x12);
+    list = EhPckt_GuDisable(list, 0x11);
+    list = EhPckt_GuDisable(list, 0x15);
+    list = EhPckt_GuColor(list, 0xFF0000FF);
+    list = tgDraw_Init(list);
+    tgModel_SetAllocFunc(ca_model_alloc, ca_model_free);
     memset(&ca_light, 0, sizeof(ca_light));
     ca_light.type = 0;
     ca_light.ambient = 0xFF000000;
     ca_light.diffuse = 0xFFFFFFFF;
     ca_light.specular = 0;
     ca_light.pos = (Vec3){ -0.3301596f, 0.8549623f, -0.4000427f };
-    list = lighting_enable(list);
-    list = light_enable(list, 0);
-    list = light_set_ambient(list, 0xFF333333);
-    list = dl_material_colors(list, 0, 0xFFFFFFFF, 0xFFFFFFFF, 0xFFFFFFFF);
-    list = dl_color_material(list, 7);
+    list = tgLight_EnableLighting(list);
+    list = tgLight_Enable(list, 0);
+    list = tgLight_Ambient(list, 0xFF333333);
+    list = EhPckt_GuModelColor(list, 0, 0xFFFFFFFF, 0xFFFFFFFF, 0xFFFFFFFF);
+    list = EhPckt_GuColorMaterial(list, 7);
     list = dl_specular_power(10.0f, list);
-    list = dl_fog(50.0f, 100.0f, list, 0x404040);
-    list = dl_disable(list, 7);
-    mtx_set_mode(0);
-    mtx_identity();
-    mtx_perspective(0.19970527f, 1.7647059f, 10.0f, 40.0f);
-    mtx_set_mode(1);
-    mtx_identity();
-    mtx_set_mode(2);
-    mtx_identity();
-    list = dl_clear_color(list, 0xFF770000);
-    list = dl_clear_stencil(list, 0);
-    list = dl_clear_depth(list, 0);
-    list = dl_set_tex_filter(list, 1, 1);
+    list = EhPckt_GuFog(50.0f, 100.0f, list, 0x404040);
+    list = EhPckt_GuDisable(list, 7);
+    EhGum_MatrixMode(0);
+    EhGum_LoadIdentity();
+    EhGum_Perspective(0.19970527f, 1.7647059f, 10.0f, 40.0f);
+    EhGum_MatrixMode(1);
+    EhGum_LoadIdentity();
+    EhGum_MatrixMode(2);
+    EhGum_LoadIdentity();
+    list = EhPckt_GuClearColor(list, 0xFF770000);
+    list = EhPckt_GuClearDepth(list, 0);
+    list = EhPckt_GuClearStencil(list, 0);
+    list = EhPckt_GuTexFilter(list, 1, 1);
     list = dl_tex_offset(list, 0.0f, 0.0f);
     list = dl_tex_scale(1.0f, -1.0f, list);
-    list = dl_enable(list, 9);
-    mat4_identity(&m);
+    list = EhPckt_GuEnable(list, 9);
+    sceVfpuMatrix4Unit(&m);
     for (i = 0; i < 8; i++)
-        list = dl_bone_matrix(list, i, m.m);
-    dl_set_list(list);
+        list = EhPckt_GuBoneMatrix(list, i, m.m);
+    EhPckt_Close(list);
 }
 
 /* per frame: lit 3D layer, camera pulled sideways while the cover opens */
@@ -170,50 +170,50 @@ void ca_gfx_begin3d(void)
     unsigned int *list;
     Vec3 v;
 
-    list = dl_select_layer(1, 0);
-    list = light_set(list, 0, &ca_light);
-    list = lighting_enable(list);
-    list = light_enable(list, 0);
-    list = light_set_ambient(list, 0xFF333333);
-    list = dl_offset(list, 0x710, 0x778);
-    list = dl_viewport(list, 0x800, 0x800, 480, 272);
-    list = dl_depth_range(list, 0xFFFF, 0);
-    list = dl_blend_func(list, 0, 2, 3, 0, 0);
-    list = dl_disable(list, 4);
-    list = dl_scissor(list, 0, 0, 480, 272);
-    list = dl_enable(list, 2);
-    list = dl_alpha_test(list, 6, 0, 0xFF);
-    list = dl_disable(list, 0);
-    list = dl_depth_func(list, 7);
-    list = dl_enable(list, 1);
-    list = dl_front_face(list, 1);
-    list = dl_enable(list, 5);
-    list = dl_disable(list, 9);
-    list = dl_shade_model(list, 1);
-    list = dl_enable(list, 8);
-    list = dl_color(list, 0xFF0000FF);
-    list = dl_fog(50.0f, 100.0f, list, 0x404040);
-    list = dl_disable(list, 7);
-    list = dl_set_tex_filter(list, 1, 1);
-    dl_set_list(list);
-    mtx_set_mode(0);
-    mtx_identity();
+    list = EhPckt_Open(1, 0);
+    list = tgLight_Set(list, 0, &ca_light);
+    list = tgLight_EnableLighting(list);
+    list = tgLight_Enable(list, 0);
+    list = tgLight_Ambient(list, 0xFF333333);
+    list = EhPckt_GuOffset(list, 0x710, 0x778);
+    list = EhPckt_GuViewport(list, 0x800, 0x800, 480, 272);
+    list = EhPckt_GuDepthRange(list, 0xFFFF, 0);
+    list = EhPckt_GuBlendFunc(list, 0, 2, 3, 0, 0);
+    list = EhPckt_GuDisable(list, 4);
+    list = EhPckt_GuScissor(list, 0, 0, 480, 272);
+    list = EhPckt_GuEnable(list, 2);
+    list = EhPckt_GuAlphaFunc(list, 6, 0, 0xFF);
+    list = EhPckt_GuDisable(list, 0);
+    list = EhPckt_GuDepthFunc(list, 7);
+    list = EhPckt_GuEnable(list, 1);
+    list = EhPckt_GuFrontFace(list, 1);
+    list = EhPckt_GuEnable(list, 5);
+    list = EhPckt_GuDisable(list, 9);
+    list = EhPckt_GuShadeModel(list, 1);
+    list = EhPckt_GuEnable(list, 8);
+    list = EhPckt_GuColor(list, 0xFF0000FF);
+    list = EhPckt_GuFog(50.0f, 100.0f, list, 0x404040);
+    list = EhPckt_GuDisable(list, 7);
+    list = EhPckt_GuTexFilter(list, 1, 1);
+    EhPckt_Close(list);
+    EhGum_MatrixMode(0);
+    EhGum_LoadIdentity();
     v = (Vec3){ 0.14f, 0.0f, 0.0f };
     v.x += ca.book_x;
-    mtx_translate(&v);
-    mtx_perspective(0.19970527f, 1.7647059f, 10.0f, 40.0f);
-    mtx_set_mode(1);
-    mtx_identity();
+    EhGum_Translate(&v);
+    EhGum_Perspective(0.19970527f, 1.7647059f, 10.0f, 40.0f);
+    EhGum_MatrixMode(1);
+    EhGum_LoadIdentity();
     {
         Vec4 pos, target, up;
         up = ca_cam_up;
         target = ca_cam_target;
         pos = ca_cam_pos;
-        camera_set(&pos, &target, &up);
+        tgCamera_SetParams(&pos, &target, &up);
     }
-    camera_load_view();
-    mtx_set_mode(2);
-    mtx_identity();
+    tgCamera_SetCurMatrix();
+    EhGum_MatrixMode(2);
+    EhGum_LoadIdentity();
 }
 
 /* camera of the binder */
@@ -279,17 +279,17 @@ void ca_page_set_kind(CaPage *p, int kind, float speed)
         } else if (kind == 1 && i < 9) {
             j = 2 - i % 3 + i / 3 * 3;   /* the cell facing it on the other side */
             id = p->cards[j + 9];
-            if (id != 0 && cip_query(ca.cip_m, id, inv_get_hi(id)) == 0)
+            if (id != 0 && YgSysCIP_GetCardStatus(ca.cip_m, id, YgSys_GetCardOffset(id)) == 0)
                 mask |= 1 << (i + 11);
         } else if (kind == 2 && i >= 9) {
             j = 2 - i % 3 + i / 3 * 3;
             id = p->cards[j - 9];
-            if (id != 0 && cip_query(ca.cip_m, id, inv_get_hi(id)) == 0)
+            if (id != 0 && YgSysCIP_GetCardStatus(ca.cip_m, id, YgSys_GetCardOffset(id)) == 0)
                 mask |= 1 << (i + 12);
         }
     }
-    model_set_mask(m, mask);
-    model_hook(m, 0, ca_page_tex_hook);
+    tgModel_SetOptionModelVisible(m, mask);
+    tgModel_SetUserCallBack(m, 0, ca_page_tex_hook);
     p->model.frame = k->start;
     if (k->start == k->end)
         p->speed = 0.0f;
@@ -305,16 +305,16 @@ void ca_book_draw(void)
     float dt[4];
     Model *m;
 
-    mtx_set_mode(2);
+    EhGum_MatrixMode(2);
     memset(&d, 0, sizeof(d));
     d.layer[0] = 1;
     d.layer[1] = 1;
-    mtx_identity();
+    EhGum_LoadIdentity();
     m = ca_model_get(CA_COVER);
     memset(dt, 0, sizeof(dt));
     if (ca.book != 0)
         dt[0] = 1.0f;
-    model_update(m, dt);
+    tgModel_Animate(m, dt);
     switch (ca.book) {
     case 0:
         m->frame = 0.0f;
@@ -337,7 +337,7 @@ void ca_book_draw(void)
         }
         break;
     }
-    model_draw(m, &d);
+    tgModel_Draw(m, &d);
 }
 
 void ca_pages_draw(void)
@@ -361,21 +361,21 @@ void ca_page_draw(CaPage *p)
     Model *m;
     CaKind *k;
 
-    mtx_set_mode(2);
+    EhGum_MatrixMode(2);
     memset(&d, 0, sizeof(d));
     d.layer[0] = 1;
     d.layer[1] = 1;
     d.user = p;
-    mtx_identity();
+    EhGum_LoadIdentity();
     m = &p->model;
     memset(dt, 0, sizeof(dt));
     v.x = p->pos[0];
     v.y = p->pos[1];
     v.z = p->pos[2];
-    mtx_translate(&v);
+    EhGum_Translate(&v);
     dt[0] = p->speed;
-    model_update(m, dt);
-    model_draw(m, &d);
+    tgModel_Animate(m, dt);
+    tgModel_Draw(m, &d);
     if (p->speed > 0.0f) {
         k = &ca_kinds[p->kind];
         if (m->frame > k->end) {
@@ -399,31 +399,31 @@ void ca_cursor3d_draw(int pos)
     float dt[4];
     Model *m;
 
-    mtx_set_mode(2);
+    EhGum_MatrixMode(2);
     memset(&d, 0, sizeof(d));
     d.layer[0] = 1;
     d.layer[1] = 1;
-    mtx_identity();
+    EhGum_LoadIdentity();
     m = ca_model_get(CA_CURSOR);
     m->flags |= 2;
     memset(dt, 0, sizeof(dt));
     v.x = ca_cells[pos].x;
     v.y = 0.0f;
     v.z = ca_cells[pos].z;
-    mtx_translate(&v);
+    EhGum_Translate(&v);
     dt[0] = 1.0f;
-    model_update(m, dt);
-    model_draw(m, &d);
+    tgModel_Animate(m, dt);
+    tgModel_Draw(m, &d);
 }
 
 void *ca_model_alloc(unsigned int size)
 {
-    return heap_alloc(ca.heap, size);
+    return EhHeap_Alloc(ca.heap, size);
 }
 
 void ca_model_free(void *p)
 {
-    heap_set_level(ca.heap, p);
+    EhHeap_Free(ca.heap, p);
 }
 
 /* texture hook of the page models: textures 18..35 are the card cells; a card whose picture is still
@@ -442,10 +442,10 @@ int ca_page_tex_hook(unsigned int **list, int a1, int tex, int a3, ModelDraw *d)
     if (id == 0)
         return 0;
     l = *list;
-    if (cip_query(ca.cip_m, id, inv_get_hi(id)) == 0)
-        l = cip_get_image(l, ca.cip_m, id, inv_get_hi(id), &loaded);
+    if (YgSysCIP_GetCardStatus(ca.cip_m, id, YgSys_GetCardOffset(id)) == 0)
+        l = YgSysCIP_SetCardTexture(l, ca.cip_m, id, YgSys_GetCardOffset(id), &loaded);
     if (loaded == 0) {
-        switch ((unsigned short)((gfx_get_state()->frame >> 2) % 3)) {
+        switch ((unsigned short)((EhGe_GetInfo()->frame >> 2) % 3)) {
         case 0:
             gim = ca_res_get(0x100C);
             break;
@@ -455,10 +455,10 @@ int ca_page_tex_hook(unsigned int **list, int a1, int tex, int a3, ModelDraw *d)
         default:
             return 0;
         }
-        l = gim_set_texture(l, gim);
-        l = dl_tex_func(l, 0, 1);
+        l = EhGimPckt_SetTextureSimple(l, gim);
+        l = EhPckt_GuTexFunc(l, 0, 1);
     } else {
-        l = dl_tex_func(l, 0, 0);
+        l = EhPckt_GuTexFunc(l, 0, 0);
     }
     l = dl_tex_offset(l, 0.0f, 1.0f);
     l = dl_tex_scale(1.0f, -1.0f, l);

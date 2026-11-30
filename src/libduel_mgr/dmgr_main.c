@@ -108,7 +108,7 @@ int dmgr_exit(void);
 
 int module_entry(void)
 {
-    ehscript_register(dmgr_main, dmgr_exit, dmgr_scene_data);
+    EhScript_RegisterScript(dmgr_main, dmgr_exit, dmgr_scene_data);
     return 0;
 }
 
@@ -122,17 +122,17 @@ int dmgr_main(void)
     int loaded;
     int r;
 
-    from = scene_stack_peek_arg(6);
-    pad = pad_get();
-    gs = (DmgrGameHdr *)game_state_get();
-    res = game_state2_get();
-    save = sysstate_get();
+    from = YgSys_ModeShift_GetFromID(6);
+    pad = EhPad_Get();
+    gs = (DmgrGameHdr *)YgSys_GetDuelSettingPtr();
+    res = YgSys_GetDuelResultLatestPtr();
+    save = YgSys_GetPersonalInfoPtr();
     sceKernelChangeCurrentThreadAttr(0, 0x4000);
-    rand_seed_from_rtc();
+    YgSys_srandRTC();
     memset(&dmgr, 0, sizeof dmgr);
-    dmgr.heap_big = heap_create(dmgr_heap_big, 0x938000);
-    dmgr.heap = heap_create(dmgr_heap_mem, 0x1C8000);
-    sys_state_set_callbacks(6, dmgr_draw, dmgr_state_exit);
+    dmgr.heap_big = EhHeap_Create(dmgr_heap_big, 0x938000);
+    dmgr.heap = EhHeap_Create(dmgr_heap_mem, 0x1C8000);
+    EhSys_ChangeMode(6, dmgr_draw, dmgr_state_exit);
     dmgr_sound_reset();
     switch (from) {
     case 13:
@@ -151,7 +151,7 @@ int dmgr_main(void)
         }
         break;
     case 1:
-        gfx_overlay_enable(0);
+        YgSys_SetLoading(0);
         dmgr.state = 12;
         break;
     case 2:
@@ -183,25 +183,25 @@ int dmgr_main(void)
     }
     if (gs->kind == 5) {
         memcpy(dmgr.cfg_save, &save->cfg, 8);
-        cfg_set_bits_1_3_4(2);
-        cfg_set_flag(0, 1);
-        cfg_set_flag(2, 0);
-        sysvar_set_a8c(1);
+        YgSys_SetDuelActionSpeed(2);
+        YgSys_SetDuelOption(0, 1);
+        YgSys_SetDuelOption(2, 0);
+        YgSys_SetAutoDuel(1);
     }
     memcpy(dmgr.gs_save, gs, 0x740);
     while (!dmgr.quit) {
         switch (dmgr.state) {
         case 2:
-            gfx_overlay_enable(1);
+            YgSys_SetLoading(1);
             dmgr_voices_load();
-            bgm_fade(0x151);
+            YgSys_SndLoadPack(0x151);
             switch (gs->bgm_set) {
             case 4:
             case 5:
-                bgm_fade(13);
+                YgSys_SndLoadPack(13);
                 break;
             default:
-                bgm_fade(12);
+                YgSys_SndLoadPack(12);
                 break;
             }
             if (gs->kind2 == 2 && res->n_duels != 0) {
@@ -215,7 +215,7 @@ int dmgr_main(void)
         case 3:
             dmgr_start_load();
             while (!dmgr.start_loaded) {
-                sys_frame_wait();
+                blkVSync();
             }
             dmgr_menu_init(dmgr.start_buf, dmgr.heap);
             dmgr.state = 4;
@@ -232,7 +232,7 @@ int dmgr_main(void)
                 }
                 if (r > 0) {
                     gs->side = r - 1;
-                    if (sysvar_get_a98() != 0 && netsync_local_side() == 1) {
+                    if (YgSys_IsNetActive() != 0 && YgAdh_Game_GetMyTeam() == 1) {
                         gs->side ^= 1;
                     }
                 }
@@ -247,15 +247,15 @@ int dmgr_main(void)
                     dmgr.state = 18;
                     goto next;
                 }
-                sys_frame_wait();
+                blkVSync();
             }
         case 5:
             dmgr_start_free();
-            while (snd_count_bgm() != 0) {
-                sys_frame_wait();
+            while (YgSys_SndGetPlayingNumBGM() != 0) {
+                blkVSync();
             }
-            snd_cmd_fefa();
-            bgm_cmd3(0x151);
+            YgSys_SndUnLoadBGMAll();
+            YgSys_SndUnLoadPack(0x151);
             dmgr_start_duel();
             break;
         case 1:
@@ -269,7 +269,7 @@ int dmgr_main(void)
                 case 5: {
                     unsigned short mask;
 
-                    switch (scene_stack_peek_arg(6)) {
+                    switch (YgSys_ModeShift_GetFromID(6)) {
                     case 13:
                         mask = 0xFFFF;
                         dmgr.timer++;
@@ -290,7 +290,7 @@ int dmgr_main(void)
             dd_api_draw();
             break;
         case 6:
-            netsync_set_mode(0);
+            YgAdh_Game_SetRunningDuel(0);
             dd_api_view_end();
             if (duel_finish() != 0) {
                 dmgr_result_init();
@@ -298,10 +298,10 @@ int dmgr_main(void)
             } else {
                 r = 0;
                 do {
-                    snd_channel_update(r);
+                    YgSys_SndCancelDuelVoice(r);
                     r++;
                 } while (r < 4);
-                bgm_cmd(200);
+                YgSys_SndStopBGMAll_FadeOut(200);
                 dmgr.state = 18;
             }
             break;
@@ -336,17 +336,17 @@ int dmgr_main(void)
         case 9:
             dmgr_load_draw();
             while (!dmgr.draw_loaded) {
-                if (modmgr_none_loading() != 0) {
+                if (EhModule_IsAllLoaded() != 0) {
                     dd_api_init(dmgr.heap_big, dmgr.heap);
                     dmgr.draw_loaded = 1;
                 }
-                sys_frame_wait();
+                blkVSync();
             }
             if (!dmgr.mod8_loaded) {
-                modmgr_load_by_id(8);
+                EhModule_Load(8);
                 while (!dmgr.mod8_loaded) {
-                    dmgr.mod8_loaded = modmgr_none_loading();
-                    sys_frame_wait();
+                    dmgr.mod8_loaded = EhModule_IsAllLoaded();
+                    blkVSync();
                 }
             }
             dmgr.state = 10;
@@ -355,64 +355,64 @@ int dmgr_main(void)
             dmgr_tutorial();
             break;
         case 18:
-            if (sysvar_get_a98() != 0) {
-                if (net_get_state() == 0x1F) {
-                    net_set_state(0x21);
+            if (YgSys_IsNetActive() != 0) {
+                if (YgAdh_GetState() == 0x1F) {
+                    YgAdh_ChangeState(0x21);
                     break;
                 }
-                if (net_get_state() != -1) {
+                if (YgAdh_GetState() != -1) {
                     break;
                 }
-                netsync_set_mode(0);
+                YgAdh_Game_SetRunningDuel(0);
             }
             dmgr.state = 19;
             break;
         case 19:
             dmgr.quit = 1;
-            gfx_overlay_enable(1);
+            YgSys_SetLoading(1);
             break;
         }
     next:
         if (dmgr.state < 18 && dmgr_net_lost()) {
             dmgr.state = 18;
         }
-        sys_frame_wait();
+        blkVSync();
     }
-    sys_state_set_callbacks(0, 0, 0);
-    sys_frame_wait();
-    if (scene_stack_peek_arg(6) == 2 && gs->rematch == 1 && duel_series_result() == 2) {
-        scene_reset_to(6, 13, 1);
+    EhSys_ChangeMode(0, 0, 0);
+    blkVSync();
+    if (YgSys_ModeShift_GetFromID(6) == 2 && gs->rematch == 1 && duel_series_result() == 2) {
+        YgSys_ModeShift_ForceJump(6, 13, 1);
     } else {
-        scene_pop_to(6, 0);
+        YgSys_ModeShift_Return(6, 0);
     }
 }
 
 int dmgr_exit(void)
 {
-    DmgrGameHdr *gs = (DmgrGameHdr *)game_state_get();
-    SysSave *save = sysstate_get();
+    DmgrGameHdr *gs = (DmgrGameHdr *)YgSys_GetDuelSettingPtr();
+    SysSave *save = YgSys_GetPersonalInfoPtr();
 
     if (dmgr.swap_loaded) {
-        modmgr_update(10);
+        EhModule_Unload(10);
     }
     if (dmgr.codecs_loaded) {
-        duel_modules_unload();
+        movie_unload_prx();
     }
     if (dmgr.mod8_loaded) {
-        modmgr_update(8);
+        EhModule_Unload(8);
     }
     if (dmgr.draw_loaded) {
         dd_api_term();
-        modmgr_update(9);
+        EhModule_Unload(9);
     }
-    if (sysvar_get_a98() != 0) {
-        net_adhoc_stop();
+    if (YgSys_IsNetActive() != 0) {
+        YgAdh_Term();
     }
     if (gs->kind == 5) {
         memcpy(&save->cfg, dmgr.cfg_save, 8);
     }
-    sysvar_set_a8c(0);
-    snd_mute_off();
+    YgSys_SetAutoDuel(0);
+    YgSys_SndSilentOFF();
 }
 
 int dmgr_draw(void)
@@ -421,20 +421,20 @@ int dmgr_draw(void)
     unsigned int *list;
     int n;
 
-    dl_set_cur_list_base(list = dl_select_layer(0, &size));
+    EhPckt_SetPtr(list = EhPckt_Open(0, &size));
     sceGuStart(2, list, size);
-    gu_set_color_mask(0);
-    gu_set_param_50(0);
-    gu_set_param_4c(0);
-    gu_set_param_494(0x17);
-    n = (int)dl_get_cur_list_base();
-    dl_set_list((unsigned int *)(n + sceGuFinish() - 8));
-    font_set_color(0xFFFFFFFF);
+    sceGuClearColor(0);
+    sceGuClearDepth(0);
+    sceGuClearStencil(0);
+    sceGuClear(0x17);
+    n = (int)EhPckt_GetPtr();
+    EhPckt_Close((unsigned int *)(n + sceGuFinish() - 8));
+    YgFont_SetDefaultColor(0xFFFFFFFF);
     dmgr.frame++;
     switch (dmgr.state) {
     case 1:
         dmgr.answered = duel_0884D874();
-        req_flags_clear();
+        YgSys_xDuel_ResetBusyALL();
         dd_api_nop1();
         dd_api_update();
         dd_api_nop2(1.0f / 30.0f);
@@ -445,7 +445,7 @@ int dmgr_draw(void)
         if (dmgr.sub == 1) {
             tut_frame();
             duel_0884D874();
-            req_flags_clear();
+            YgSys_xDuel_ResetBusyALL();
             dd_api_nop1();
             dd_api_update();
             dd_api_nop2(1.0f / 30.0f);
@@ -493,7 +493,7 @@ int dmgr_start_read_done(void *arg, int r)
 void dmgr_start_free(void)
 {
     if (dmgr.start_buf) {
-        heap_set_level(dmgr.heap, dmgr.start_buf);
+        EhHeap_Free(dmgr.heap, dmgr.start_buf);
         dmgr.start_buf = 0;
     }
     dmgr.start_loaded = 0;
@@ -501,16 +501,16 @@ void dmgr_start_free(void)
 
 void dmgr_start_load(void)
 {
-    game_state_get();
+    YgSys_GetDuelSettingPtr();
     dmgr_start_free();
-    dmgr.start_buf = heap_alloc(dmgr.heap, ehfile_get_size(4, "start/start_all.ehp"));
-    ehfile_read_async_alias(4, "start/start_all.ehp", dmgr.start_buf, 0x1C8000, dmgr_start_read_done,
+    dmgr.start_buf = EhHeap_Alloc(dmgr.heap, EhFile_GetFileSize(4, "start/start_all.ehp"));
+    EhFile_NbRead(4, "start/start_all.ehp", dmgr.start_buf, 0x1C8000, dmgr_start_read_done,
                             dmgr.start_buf);
 }
 
 int dmgr_start_lp(void)
 {
-    DmgrGameHdr *gs = (DmgrGameHdr *)game_state_get();
+    DmgrGameHdr *gs = (DmgrGameHdr *)YgSys_GetDuelSettingPtr();
     int lp;
 
     switch (gs->lp_level) {
@@ -535,7 +535,7 @@ int dmgr_start_lp(void)
 
 int dmgr_view_player(void)
 {
-    DmgrGameHdr *gs = (DmgrGameHdr *)game_state_get();
+    DmgrGameHdr *gs = (DmgrGameHdr *)YgSys_GetDuelSettingPtr();
     int i;
     unsigned int sides = 0;
     int n = 2;
@@ -564,16 +564,16 @@ void dmgr_sound_reset(void)
 {
     int n;
 
-    memset(game_state2_get(), 0, 0x2A0);
-    snd_cmd_fefb_0();
-    n = snd_count_bgm();
-    while (n + snd_count_se() != 0) {
-        sys_frame_wait();
-        n = snd_count_bgm();
+    memset(YgSys_GetDuelResultLatestPtr(), 0, 0x2A0);
+    YgSys_SndStopAll();
+    n = YgSys_SndGetPlayingNumBGM();
+    while (n + YgSys_SndGetPlayingNumSE() != 0) {
+        blkVSync();
+        n = YgSys_SndGetPlayingNumBGM();
     }
-    snd_cmd_fefb();
-    bgm_fade(0x14A);
-    bgm_fade(0x14C);
+    YgSys_SndUnLoadPackAll();
+    YgSys_SndLoadPack(0x14A);
+    YgSys_SndLoadPack(0x14C);
 }
 
 void dmgr_load_draw(void)
@@ -588,13 +588,13 @@ void dmgr_load_draw(void)
         dmgr.mod_args.c = 0;
         dmgr.mod_args.d = 0;
         argp = 0;
-        modmgr_load_ex(9, 4, &argp, &status, &dmgr.mod_args);
+        EhModule_LoadEx(9, 4, &argp, &status, &dmgr.mod_args);
     }
 }
 
 int dmgr_load_modules(void)
 {
-    DmgrGameHdr *gs = (DmgrGameHdr *)game_state_get();
+    DmgrGameHdr *gs = (DmgrGameHdr *)YgSys_GetDuelSettingPtr();
     DmgrDrawSetup setup;
     PlayerSlot *s;
     int i;
@@ -607,7 +607,7 @@ int dmgr_load_modules(void)
     case 1:
         if (dmgr.draw_loaded) {
             dmgr.load_step++;
-        } else if (modmgr_none_loading() != 0) {
+        } else if (EhModule_IsAllLoaded() != 0) {
             dd_api_init(dmgr.heap_big, dmgr.heap);
             dmgr.draw_loaded = 1;
         } else {
@@ -616,14 +616,14 @@ int dmgr_load_modules(void)
         break;
     case 2:
         if (!dmgr.mod8_loaded) {
-            modmgr_load_by_id(8);
+            EhModule_Load(8);
         }
         dmgr.load_step++;
         break;
     case 3:
         if (dmgr.mod8_loaded) {
             dmgr.load_step++;
-        } else if (modmgr_none_loading() != 0) {
+        } else if (EhModule_IsAllLoaded() != 0) {
             dmgr.mod8_loaded = 1;
         } else {
             dmgr.busy = 1;
@@ -631,21 +631,21 @@ int dmgr_load_modules(void)
         break;
     case 4:
         if (!dmgr.codecs_loaded) {
-            duel_modules_load(0, 1);
+            movie_load_prx(0, 1);
         }
         dmgr.load_step++;
         break;
     case 5:
         if (dmgr.codecs_loaded) {
             dmgr.load_step++;
-        } else if (modmgr_none_loading_alias() != 0) {
+        } else if (movie_is_loaded_prx() != 0) {
             dmgr.codecs_loaded = 1;
         } else {
             dmgr.busy = 1;
         }
         break;
     case 6:
-        if (sysvar_get_a98() != 0) {
+        if (YgSys_IsNetActive() != 0) {
             if (dmgr_partner_sync() == 0) {
                 break;
             }
@@ -704,24 +704,24 @@ int dmgr_load_modules(void)
 
 void dmgr_deck_swap(void)
 {
-    DmgrGameHdr *gs = (DmgrGameHdr *)game_state_get();
+    DmgrGameHdr *gs = (DmgrGameHdr *)YgSys_GetDuelSettingPtr();
 
     dmgr.busy = 0;
     switch (dmgr.sub) {
     case 0:
-        if (sysvar_get_a98() != 0) {
-            local_record_set0(5);
+        if (YgSys_IsNetActive() != 0) {
+            YgAdh_Game_SendPhase(5);
         }
-        gfx_overlay_enable(1);
+        YgSys_SetLoading(1);
         dd_api_free_cutins();
-        modmgr_load_by_id(10);
+        EhModule_Load(10);
         dmgr.sub++;
         break;
     case 1:
         if (dmgr.swap_loaded) {
-            libdeck_swap_088157E8(gs, partner_count_get(), gs->extra);
+            libdeck_swap_088157E8(gs, YgSys_GetRentalCount(), gs->extra);
             dmgr.sub++;
-        } else if (modmgr_none_loading() != 0) {
+        } else if (EhModule_IsAllLoaded() != 0) {
             dmgr.swap_loaded = 1;
         } else {
             dmgr.busy = 1;
@@ -733,8 +733,8 @@ void dmgr_deck_swap(void)
         }
         break;
     case 3:
-        modmgr_update(10);
-        gfx_overlay_enable(1);
+        EhModule_Unload(10);
+        YgSys_SetLoading(1);
         dmgr.swap_loaded = 0;
         dmgr.state = dmgr.next_state;
         break;
@@ -749,17 +749,17 @@ void dmgr_tutorial_start_cb(void)
 
 void dmgr_tutorial(void)
 {
-    DmgrGameHdr *gs = (DmgrGameHdr *)game_state_get();
+    DmgrGameHdr *gs = (DmgrGameHdr *)YgSys_GetDuelSettingPtr();
     DmgrSeq *q = &dmgr.seq;
     int done;
 
     switch (dmgr.sub) {
     case 0:
-        gfx_overlay_enable(1);
-        sys_frame_wait();
-        modmgr_load_by_id(11);
-        while (!modmgr_none_loading()) {
-            sys_frame_wait();
+        YgSys_SetLoading(1);
+        blkVSync();
+        EhModule_Load(11);
+        while (!EhModule_IsAllLoaded()) {
+            blkVSync();
         }
         tut_init(gs->tutorial, dmgr_tutorial_start_cb, dmgr_host_cb);
         for (done = 0; done < 3; done++) {
@@ -779,8 +779,8 @@ void dmgr_tutorial(void)
         break;
     case 2:
         tut_term();
-        modmgr_update(11);
-        gfx_overlay_enable(1);
+        EhModule_Unload(11);
+        YgSys_SetLoading(1);
         dmgr.sub = 0;
         dmgr.state = dmgr.next_state;
         break;
@@ -789,8 +789,8 @@ void dmgr_tutorial(void)
 
 void dmgr_answer_time_reset(void)
 {
-    DmgrGameHdr *gs = (DmgrGameHdr *)game_state_get();
-    int *t = game_state2_get();
+    DmgrGameHdr *gs = (DmgrGameHdr *)YgSys_GetDuelSettingPtr();
+    int *t = YgSys_GetDuelResultLatestPtr();
     int n;
 
     if (gs->kind == 2) {
@@ -823,17 +823,17 @@ void dmgr_answer_time_reset(void)
 
 void dmgr_voices_load(void)
 {
-    DmgrGameHdr *gs = (DmgrGameHdr *)game_state_get();
+    DmgrGameHdr *gs = (DmgrGameHdr *)YgSys_GetDuelSettingPtr();
     int i;
     int v;
     int j;
     int n;
 
-    snd_cmd_fefa();
+    YgSys_SndUnLoadBGMAll();
     for (i = 0; i < 4; i++) {
         PlayerSlot *s = &gs->slot[i];
         if (s->voice_obj != 0) {
-            bgm_cmd3(s->voice_obj);
+            YgSys_SndUnLoadPack(s->voice_obj);
             s->voice_obj = 0;
         }
     }
@@ -843,9 +843,9 @@ void dmgr_voices_load(void)
         if (s->type < 2) {
             s->voice_obj = 0;
         } else {
-            s->voice_obj = v = partner_voice_id(s->type, s->type2);
+            s->voice_obj = v = YgSys_SndGetCvPack_UseID(s->type, s->type2);
             if (v != 0) {
-                bgm_fade(v);
+                YgSys_SndLoadPack(v);
             }
         }
     }
@@ -853,7 +853,7 @@ void dmgr_voices_load(void)
 
 void dmgr_start_duel(void)
 {
-    DmgrGameHdr *gs = (DmgrGameHdr *)game_state_get();
+    DmgrGameHdr *gs = (DmgrGameHdr *)YgSys_GetDuelSettingPtr();
     DmgrSeq *q = &dmgr.seq;
     int order[2];
     int i;
@@ -863,17 +863,17 @@ void dmgr_start_duel(void)
         q->bgm.a[i] = dmgr_bgm_sets[gs->bgm_set].a[i];
         q->bgm.b[i] = dmgr_bgm_sets[gs->bgm_set].b[i];
     }
-    bgm_fade(q->bgm.a[0]);
-    gfx_overlay_enable(0);
+    YgSys_SndLoadPack(q->bgm.a[0]);
+    YgSys_SetLoading(0);
     duel_log_init(0, 0);
     duel_host_cb_set(dmgr_host_cb);
     duel_view_player_set(2);
     duel_setup_mode_set(gs->mode);
     duel_setup_10_set(gs->side);
-    if (sysvar_get_a98() != 0) {
-        netsync_init();
-        netsync_set_mode(1);
-        i = netsync_local_side();
+    if (YgSys_IsNetActive() != 0) {
+        YgAdh_Game_InitSendQueue();
+        YgAdh_Game_SetRunningDuel(1);
+        i = YgAdh_Game_GetMyTeam();
         if (i >= 2) {
             duel_view_player_set(0);
         } else {
@@ -906,7 +906,7 @@ void dmgr_start_duel(void)
             duel_player_type_set(i, 0);
             break;
         default:
-            if (sysvar_get_a98() != 0 && i != netsync_local_side()) {
+            if (YgSys_IsNetActive() != 0 && i != YgAdh_Game_GetMyTeam()) {
                 duel_player_type_set(i, 2);
             } else {
                 duel_player_type_set(i, 1);
@@ -945,7 +945,7 @@ void dmgr_start_duel(void)
     dd_event_dispatch(13, 0, dmgr_start_lp(), 0);
     dd_event_dispatch(13, 1, dmgr_start_lp(), 0);
     dmgr_event_reset();
-    req_flags_clear();
+    YgSys_xDuel_ResetBusyALL();
     dmgr.answered = 0;
     dmgr.timer = 0;
     dmgr.fade = 6;
@@ -968,25 +968,25 @@ void dmgr_fade_update(void)
 {
     unsigned int *list;
 
-    game_state2_get();
+    YgSys_GetDuelResultLatestPtr();
     if (dmgr.fade != 0) {
         switch (dmgr.fade) {
         case 5:
-            fade_start_in(1, 0xFF000000, 0x40);
+            YgFade_FadeOut(1, 0xFF000000, 0x40);
             dmgr.fade = 2;
             return;
         case 6:
-            fade_start(1, 0xFFFFFFFF, 0x10);
+            YgFade_FadeIn(1, 0xFFFFFFFF, 0x10);
             dmgr.fade = 3;
             dmgr.state = 1;
             break;
         case 7:
-            fade_start(1, 0xFFFFFFFF, 0x10);
+            YgFade_FadeIn(1, 0xFFFFFFFF, 0x10);
             break;
         }
-        list = dl_select_layer(9, 0);
-        list = dl_disable(list, 1);
-        if (fade_apply(&list) != 0) {
+        list = EhPckt_Open(9, 0);
+        list = EhPckt_GuDisable(list, 1);
+        if (YgFade_Draw(&list) != 0) {
             switch (dmgr.fade) {
             case 1:
                 dmgr.fade = 0;
@@ -999,30 +999,30 @@ void dmgr_fade_update(void)
                 dmgr.fade = 0;
                 break;
             case 4:
-                fade_start(1, 0xFFFFFFFF, 0x10);
+                YgFade_FadeIn(1, 0xFFFFFFFF, 0x10);
                 dmgr.fade = 3;
                 dmgr.state = 1;
                 break;
             }
         }
-        dl_set_list(list);
+        EhPckt_Close(list);
     }
 }
 
 void dmgr_answer_time_update(void)
 {
-    int *t = game_state2_get();
-    DmgrGameHdr *gs = (DmgrGameHdr *)game_state_get();
+    int *t = YgSys_GetDuelResultLatestPtr();
+    DmgrGameHdr *gs = (DmgrGameHdr *)YgSys_GetDuelSettingPtr();
     int i;
     int k;
     int id;
     int *p;
 
-    if (sysvar_get_a98() != 0) {
+    if (YgSys_IsNetActive() != 0) {
         for (i = 0; i < 2; i++) {
             k = duel_tag_slot(i);
             id = gs->slot[k].net_id;
-            if (id == peer_self_get()) {
+            if (id == YgAdh_Game_GetMyID()) {
                 if (duel_must_answer(i) != 0) {
                     p = &t[k];
                     if (*p > 0) {
@@ -1042,9 +1042,9 @@ void dmgr_answer_time_update(void)
                         }
                     }
                 }
-                local_record_set_u32(t[k]);
+                YgAdh_Game_SendRemainderTime(t[k]);
             } else {
-                t[k] = peer_self_u32(id);
+                t[k] = YgAdh_Game_RecvRemainderTime(id);
             }
         }
     } else {
@@ -1077,14 +1077,14 @@ void dmgr_answer_time_update(void)
 
 int dmgr_net_lost(void)
 {
-    if (sysvar_get_a98() == 0) {
+    if (YgSys_IsNetActive() == 0) {
         return 0;
     }
-    switch (net_get_state()) {
+    switch (YgAdh_GetState()) {
     case -1:
     case 10:
-        snd_cmd_fefb_0();
-        return !ehfile_busy();
+        YgSys_SndStopAll();
+        return !EhFile_IsNbReading();
     }
     return 0;
 }

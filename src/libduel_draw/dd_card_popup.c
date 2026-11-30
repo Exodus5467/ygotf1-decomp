@@ -58,7 +58,7 @@ void popup_open(DdPopupArg *arg)
         func_088259FC(popup_select);
         func_088259E4(popup_track);
         func_08825B7C(1);
-        se_play(0x6216);
+        YgSys_SndPlaySE(0x6216);
     }
 }
 
@@ -87,9 +87,9 @@ void popup_build(void)
     }
     p->count = n;
     p->text_w = 0;
-    font_set_size(12, 12);
+    YgFont_SetSize(12, 12);
     for (i = 0; i < n; i++) {
-        w = font_measure_text(dd_text(popup_items[p->items[i]].msg)) >> 6;
+        w = YgFont_GetStrWidth(dd_text(popup_items[p->items[i]].msg)) >> 6;
         if (p->text_w < w)
             p->text_w = w;
     }
@@ -175,17 +175,17 @@ void popup_place(MenuWidget *w, int side, int zone, int index)
         pos = *(DdVec4A *)(e + 0x10);
         rot = *(DdVec4A *)(e + 0x40);
     }
-    mtx_set_mode(2);
-    mtx_get34(&proj);
-    mtx_set_mode(1);
-    mtx_get34(&view);
-    mtx_set_mode(0);
-    mtx_get34(&model);
-    mat4_mul(&vp, &view, &proj);
-    mat4_mul(&vp, &model, &vp);
-    mtx_set_mode(2);
+    EhGum_MatrixMode(2);
+    EhGum_StoreMatrix(&proj);
+    EhGum_MatrixMode(1);
+    EhGum_StoreMatrix(&view);
+    EhGum_MatrixMode(0);
+    EhGum_StoreMatrix(&model);
+    sceVfpuMatrix4Mul(&vp, &view, &proj);
+    sceVfpuMatrix4Mul(&vp, &model, &vp);
+    EhGum_MatrixMode(2);
     pos.w = 1.0f;
-    mat4_transform_vec4(&scr, &vp, &pos);
+    sceVfpuMatrix4Transform(&scr, &vp, &pos);
     scr.x = scr.x * 480.0f / scr.w;
     scr.y = -272.0f * scr.y / scr.w;
     scr.x += 2122.0f;
@@ -224,15 +224,15 @@ void *popup_draw_item(void *dl, int index, int x, int y)
     PopupItem *it = &popup_items[item];
     void *msg;
 
-    dl = dl_ambient_color(dl, 0xFFFFFFFF);
-    dl = dl_set_tex_filter(dl, 0, 1);
-    dl = gim_set_texture(dl, dd_gim_get(0x40005));
-    dl = draw_set_offsets(dl, 13, 13, 13, 13);
-    dl = draw_sprite(dl, x, y + 1, 0, it->u, it->v, 0, 0);
-    font_set_size(12, 12);
+    dl = EhPckt_GuAmbientColor(dl, 0xFFFFFFFF);
+    dl = EhPckt_GuTexFilter(dl, 0, 1);
+    dl = EhGimPckt_SetTextureSimple(dl, dd_gim_get(0x40005));
+    dl = EhPckt_GuSpriteMode(dl, 13, 13, 13, 13);
+    dl = EhPckt_GuDrawSprite(dl, x, y + 1, 0, it->u, it->v, 0, 0);
+    YgFont_SetSize(12, 12);
     msg = dd_text(it->msg);
-    font_text_set(dl);
-    font_set_color(0xFF000000);
-    font_draw_text((x + 15) << 6, (y + 1) << 6, (480 - (x + 15)) << 6, msg);
-    return font_text_clear();
+    YgFont_SetEhPckt(dl);
+    YgFont_SetDefaultColor(0xFF000000);
+    YgFont_PrintLine64((x + 15) << 6, (y + 1) << 6, (480 - (x + 15)) << 6, msg);
+    return YgFont_GetEhPckt();
 }

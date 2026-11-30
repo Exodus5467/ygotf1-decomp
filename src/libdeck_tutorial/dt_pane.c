@@ -5,7 +5,7 @@
    the panes' scroll into their lists, and the undo history of moves. */
 #include "libdeck_tutorial.h"
 
-typedef struct DtCardListCfg {         /* BOOT cardlist_init */
+typedef struct DtCardListCfg {         /* BOOT YgSys_CardDetail_Init */
     void *gim;
     void *digits_gim;
     void *frame_ehf;
@@ -30,10 +30,10 @@ typedef struct DtBlock {               /* dt_blk 0x095D2330 (= dts.list), 0x3D4 
 
 extern DtBlock dt_blk;
 
-void cardlist_init(void *cfg);
-unsigned short *card_get_desc(int id);
-int font_measure_text(unsigned short *text);
-int partner_count_get(void);
+void YgSys_CardDetail_Init(void *cfg);
+unsigned short *CARD_GetCardDesc(int id);
+int YgFont_GetStrWidth(unsigned short *text);
+int YgSys_GetRentalCount(void);
 
 void dt_bg_anim_update(void);
 void dt_layout_scroll(unsigned short keep, int count, unsigned short view, unsigned short total, unsigned short *top, unsigned short *cx, unsigned short *cy);
@@ -50,7 +50,7 @@ void dt_cardlist_setup(void)
     cfg.attr_gim = dt_eres_get(0x8011);
     cfg.kind_gim = dt_eres_get(0x8010);
     cfg.cip = dts.cip;
-    cardlist_init(&cfg);
+    YgSys_CardDetail_Init(&cfg);
     dt_info_update();
 }
 
@@ -103,8 +103,8 @@ void dt_info_update(void)
     dtv.cursor.id = id;
     dtv.cursor.key = e->key;
     dtv.cursor.ent = e;
-    font_set_size(12, 12);
-    m = font_measure_text(card_get_desc(id)) - 0x4F40;
+    YgFont_SetSize(12, 12);
+    m = YgFont_GetStrWidth(CARD_GetCardDesc(id)) - 0x4F40;
     dtv.scroll_pos = 0;
     if (m <= 0)
         dtv.scroll_max = 0;
@@ -204,7 +204,7 @@ unsigned short *dt_list_name(unsigned short tab)
 {
     if (tab >= 6)
         return (unsigned short *)L"";
-    return table_get_entry(dt_eres_get(0x8033), dt_list_name_ids[tab]);
+    return YgSys_GetStrFromResource(dt_eres_get(0x8033), dt_list_name_ids[tab]);
 }
 
 /* clamps a pane's scroll (top, cx, cy) to total entries in a view of view & 0xFF columns and

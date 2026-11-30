@@ -5,23 +5,23 @@
    are commons, and three late packs favour cards the player does not own yet. */
 #include "libshop.h"
 
-int sysflag_get2(int id);
-void sysflag_set2(int id, int v);
-int sysflag_test(unsigned int bit);
-unsigned char sysflag_rec_get_byte0(int id);
-void sysflag_rec_set_byte0(int id, unsigned char v);
-unsigned short *sysflag_rec_get_data(int id);
-void sysflag_rec_set_u16(int id, int i, unsigned short v);
-int inv_get_state(unsigned short id);
-int inv_get_count(unsigned short id);
-int card_get_flag31(int id);
-void deck_cur_get_u16_0(short *out);
-unsigned short deck_slot_get_value(int i);
-unsigned short inv_collection_permille(void);
-int day_next(void);
-unsigned char *sysstate2_get_ptr_51c(void);
-int value_to_tier(int v);
-unsigned int rand_next_alias(void);
+int YgSys_GetBoxStatus(int id);
+void YgSys_SetBoxStatus(int id, int v);
+int YgSys_IsExtra(unsigned int bit);
+unsigned char YgSys_GetBoxStock(int id);
+void YgSys_SetBoxStock(int id, unsigned char v);
+unsigned short *YgSys_GetBoxLogPtr(int id);
+void YgSys_SetBoxLog(int id, int i, unsigned short v);
+int YgSys_GetMark(unsigned short id);
+int YgSys_GetTrunk(unsigned short id);
+int CARD_GetCardExistFlag(int id);
+void YgSys_GetChapter(short *out);
+unsigned short YgSys_GetTrust(int i);
+unsigned short YgSys_GetAlbumCardCollect(void);
+int YgSys_GetLevel(void);
+unsigned char *YgSys_GetDuelRecordPtr(void);
+int YgSys_GetNpcType(int v);
+unsigned int YgSys_rand(void);
 
 typedef struct ShopFlagEnt {    /* entry of a recipe/character table: bit 0 counts */
     unsigned char on;
@@ -44,9 +44,9 @@ void shop_packs_refresh(void)
 
     shop_packs_unlock();
     for (i = 0; i < 48; i++) {
-        shop_pack_defs[i].state = sysflag_get2(i);
+        shop_pack_defs[i].state = YgSys_GetBoxStatus(i);
         shop_pack_defs[i].complete = shop_pack_complete(shop_pack_defs[i].lists);
-        shop.stock[i] = sysflag_rec_get_byte0(i);
+        shop.stock[i] = YgSys_GetBoxStock(i);
     }
 }
 
@@ -56,7 +56,7 @@ void shop_stock_save(void)
     int i;
 
     for (i = 0; i < 48; i++)
-        sysflag_rec_set_byte0(i, shop.stock[i]);
+        YgSys_SetBoxStock(i, shop.stock[i]);
 }
 
 /* name of pack `pack` */
@@ -124,7 +124,7 @@ unsigned short shop_pack_complete(ShopCardList *lists)
         int n = l->n;
         if (id) {
             for (i = 0; i < n; i++, id++) {
-                if (inv_get_state(*id))
+                if (YgSys_GetMark(*id))
                     own++;
             }
             all += n;
@@ -166,7 +166,7 @@ void shop_pack_open(int pack, unsigned short *out)
     left[1] = shop_rarity_slots[1];
     left[2] = shop_rarity_slots[2];
     left[3] = shop_rarity_slots[3];
-    save = sysflag_rec_get_data(pack);
+    save = YgSys_GetBoxLogPtr(pack);
     for (k = 0, i = 0; i < 20; k++, i++) {
         if (save[i] <= 0 || save[i] >= 4)
             break;
@@ -186,15 +186,15 @@ void shop_pack_open(int pack, unsigned short *out)
         slots[m++] = 2;
     for (i = 0; i < (unsigned short)left[1]; i++)
         slots[m++] = 1;
-    rarity = slots[(int)rand_next_alias() % m];
-    sysflag_rec_set_u16(pack, 20 - m, rarity);
+    rarity = slots[(int)YgSys_rand() % m];
+    YgSys_SetBoxLog(pack, 20 - m, rarity);
     switch (pack) {
     case 15: case 28: case 47:
-      own = heap_alloc(shop.heap, 0x20);
+      own = EhHeap_Alloc(shop.heap, 0x20);
       if (own != 0) {
         for (k = 0; k < 4; k++) {
             if (d->lists[k].n > 0)
-                own[k].ids = heap_alloc(shop.heap, d->lists[k].n * 2);
+                own[k].ids = EhHeap_Alloc(shop.heap, d->lists[k].n * 2);
         }
         for (k = 0; k < 4; k++) {
             own[k].n = 0;
@@ -203,7 +203,7 @@ void shop_pack_open(int pack, unsigned short *out)
                 i = 0;
                 for (j = 0; j < d->lists[k].n; j++) {
                     unsigned short id = d->lists[k].ids[j];
-                    if (inv_get_count(id) <= 0)
+                    if (YgSys_GetTrunk(id) <= 0)
                         own[k].ids[i++] = id;
                 }
                 own[k].n = i;
@@ -215,7 +215,7 @@ void shop_pack_open(int pack, unsigned short *out)
                 i = 0;
                 for (j = 0; j < d->lists[k].n; j++) {
                     unsigned short id = d->lists[k].ids[j];
-                    if (inv_get_count(id) < 3)
+                    if (YgSys_GetTrunk(id) < 3)
                         own[k].ids[i++] = id;
                 }
                 own[k].n = i;
@@ -224,7 +224,7 @@ void shop_pack_open(int pack, unsigned short *out)
       }
     }
     for (; rarity >= 0; rarity--) {
-        if (own && own[rarity].ids && own[rarity].n > 0 && (int)rand_next_alias() % 10 < 5) {
+        if (own && own[rarity].ids && own[rarity].n > 0 && (int)YgSys_rand() % 10 < 5) {
             ids = own[rarity].ids;
             cnt = own[rarity].n;
         } else {
@@ -232,7 +232,7 @@ void shop_pack_open(int pack, unsigned short *out)
             cnt = d->lists[rarity].n;
         }
         if (cnt > 0) {
-            out[0] = ids[(int)rand_next_alias() % cnt];
+            out[0] = ids[(int)YgSys_rand() % cnt];
             n++;
             break;
         }
@@ -254,11 +254,11 @@ void shop_pack_open(int pack, unsigned short *out)
     }
     while (n < d->n_cards) {
         unsigned short id;
-        if (own && own[k].ids && own[k].n > 0 && (int)rand_next_alias() % 10 < 3)
-            id = own[k].ids[(int)rand_next_alias() % own[k].n];
+        if (own && own[k].ids && own[k].n > 0 && (int)YgSys_rand() % 10 < 3)
+            id = own[k].ids[(int)YgSys_rand() % own[k].n];
         else
-            id = ids[(int)rand_next_alias() % cnt];
-        if (card_get_flag31(id) && !shop_card_in(id, out, n))
+            id = ids[(int)YgSys_rand() % cnt];
+        if (CARD_GetCardExistFlag(id) && !shop_card_in(id, out, n))
             out[n++] = id;
     }
     r = out[0];
@@ -267,9 +267,9 @@ void shop_pack_open(int pack, unsigned short *out)
     if (own) {
         for (k = 0; k < 4; k++) {
             if (own[k].ids)
-                heap_set_level(shop.heap, own[k].ids);
+                EhHeap_Free(shop.heap, own[k].ids);
         }
-        heap_set_level(shop.heap, own);
+        EhHeap_Free(shop.heap, own);
     }
 }
 
@@ -285,7 +285,7 @@ int shop_card_in(unsigned short id, unsigned short *list, unsigned short n)
     return 0;
 }
 
-typedef struct ShopDeckFlags {         /* deck_cur_get_u16_0 (DeckFlags of libtitle.h) */
+typedef struct ShopDeckFlags {         /* YgSys_GetChapter (DeckFlags of libtitle.h) */
     unsigned short b0 : 1;
     unsigned short kind : 3;
     unsigned short chara : 8;
@@ -300,7 +300,7 @@ void shop_packs_unlock(void)
     int k;
     int i;
 
-    if (sysflag_get2(6) != 2 || sysflag_get2(7) != 2 || sysflag_get2(8) != 2) {
+    if (YgSys_GetBoxStatus(6) != 2 || YgSys_GetBoxStatus(7) != 2 || YgSys_GetBoxStatus(8) != 2) {
         unsigned short own = 0, all = 0;
         for (i = 3; i <= 5; i++) {
             int j;
@@ -310,7 +310,7 @@ void shop_packs_unlock(void)
                 int n = l->n;
                 if (id) {
                     for (j = 0; j < n; j++, id++) {
-                        if (inv_get_state(*id))
+                        if (YgSys_GetMark(*id))
                             own++;
                     }
                     all += n;
@@ -318,58 +318,58 @@ void shop_packs_unlock(void)
             }
         }
         if (own >= all * 80 / 100) {
-            sysflag_set2(6, 2);
-            sysflag_set2(7, 2);
-            sysflag_set2(8, 2);
+            YgSys_SetBoxStatus(6, 2);
+            YgSys_SetBoxStatus(7, 2);
+            YgSys_SetBoxStatus(8, 2);
         }
     }
-    deck_cur_get_u16_0((short *)&deck);
+    YgSys_GetChapter((short *)&deck);
     if (deck.kind == 1 && shop.arg == 1)
-        sysflag_set2(9, 2);
+        YgSys_SetBoxStatus(9, 2);
     else
-        sysflag_set2(9, 1);
+        YgSys_SetBoxStatus(9, 1);
     if (deck.kind == 1 && shop.arg == 2)
-        sysflag_set2(10, 2);
+        YgSys_SetBoxStatus(10, 2);
     else
-        sysflag_set2(10, 1);
+        YgSys_SetBoxStatus(10, 1);
     if (deck.kind == 1 && shop.arg == 3)
-        sysflag_set2(11, 2);
+        YgSys_SetBoxStatus(11, 2);
     else
-        sysflag_set2(11, 1);
+        YgSys_SetBoxStatus(11, 1);
     if (deck.kind == 1 && shop.arg == 4)
-        sysflag_set2(12, 2);
+        YgSys_SetBoxStatus(12, 2);
     else
-        sysflag_set2(12, 1);
+        YgSys_SetBoxStatus(12, 1);
     if (deck.kind == 1 && shop.arg == 5)
-        sysflag_set2(13, 2);
+        YgSys_SetBoxStatus(13, 2);
     else
-        sysflag_set2(13, 1);
+        YgSys_SetBoxStatus(13, 1);
     if (deck.kind == 1 && shop.arg == 6)
-        sysflag_set2(14, 2);
+        YgSys_SetBoxStatus(14, 2);
     else
-        sysflag_set2(14, 1);
-    if (day_next() >= 5)
-        sysflag_set2(16, 2);
-    if (day_next() >= 10)
-        sysflag_set2(17, 2);
-    if (day_next() >= 15)
-        sysflag_set2(18, 2);
-    if (day_next() >= 20)
-        sysflag_set2(19, 2);
-    if (day_next() >= 25)
-        sysflag_set2(20, 2);
-    if (day_next() >= 30)
-        sysflag_set2(21, 2);
-    if (day_next() >= 35)
-        sysflag_set2(22, 2);
-    if (day_next() >= 40)
-        sysflag_set2(23, 2);
-    if (day_next() >= 45)
-        sysflag_set2(24, 2);
-    if (day_next() >= 50)
-        sysflag_set2(0x1C, 2);
-    if (sysflag_get2(0x1A) != 2) {
-        unsigned char *x = sysstate2_get_ptr_51c();
+        YgSys_SetBoxStatus(14, 1);
+    if (YgSys_GetLevel() >= 5)
+        YgSys_SetBoxStatus(16, 2);
+    if (YgSys_GetLevel() >= 10)
+        YgSys_SetBoxStatus(17, 2);
+    if (YgSys_GetLevel() >= 15)
+        YgSys_SetBoxStatus(18, 2);
+    if (YgSys_GetLevel() >= 20)
+        YgSys_SetBoxStatus(19, 2);
+    if (YgSys_GetLevel() >= 25)
+        YgSys_SetBoxStatus(20, 2);
+    if (YgSys_GetLevel() >= 30)
+        YgSys_SetBoxStatus(21, 2);
+    if (YgSys_GetLevel() >= 35)
+        YgSys_SetBoxStatus(22, 2);
+    if (YgSys_GetLevel() >= 40)
+        YgSys_SetBoxStatus(23, 2);
+    if (YgSys_GetLevel() >= 45)
+        YgSys_SetBoxStatus(24, 2);
+    if (YgSys_GetLevel() >= 50)
+        YgSys_SetBoxStatus(0x1C, 2);
+    if (YgSys_GetBoxStatus(0x1A) != 2) {
+        unsigned char *x = YgSys_GetDuelRecordPtr();
         unsigned short got = 0, all = 0;
         for (i = 0; i < 40; i++) {
             if (shop_tab_a[i].on & 1) {
@@ -392,97 +392,97 @@ void shop_packs_unlock(void)
             }
         }
         if (got >= all * 50 / 100)
-            sysflag_set2(0x1A, 2);
+            YgSys_SetBoxStatus(0x1A, 2);
     }
     if (deck.kind == 1) {
         best = 0;
         for (i = 2; i <= 8; i++) {
-            if (deck_slot_get_value(i) > best)
-                best = deck_slot_get_value(i);
+            if (YgSys_GetTrust(i) > best)
+                best = YgSys_GetTrust(i);
         }
     }
-    if (sysflag_get2(31))
-        sysflag_set2(31, 1);
+    if (YgSys_GetBoxStatus(31))
+        YgSys_SetBoxStatus(31, 1);
     if (deck.kind == 1) {
-        if (best == deck_slot_get_value(2) && best > 0)
-            sysflag_set2(31, 2);
+        if (best == YgSys_GetTrust(2) && best > 0)
+            YgSys_SetBoxStatus(31, 2);
     } else if (deck.chara == 2) {
-        sysflag_set2(31, 2);
+        YgSys_SetBoxStatus(31, 2);
     }
-    if (sysflag_get2(32))
-        sysflag_set2(32, 1);
+    if (YgSys_GetBoxStatus(32))
+        YgSys_SetBoxStatus(32, 1);
     if (deck.kind == 1) {
-        if (best == deck_slot_get_value(3) && best > 0)
-            sysflag_set2(32, 2);
+        if (best == YgSys_GetTrust(3) && best > 0)
+            YgSys_SetBoxStatus(32, 2);
     } else if (deck.chara == 3) {
-        sysflag_set2(32, 2);
+        YgSys_SetBoxStatus(32, 2);
     }
-    if (sysflag_get2(33))
-        sysflag_set2(33, 1);
+    if (YgSys_GetBoxStatus(33))
+        YgSys_SetBoxStatus(33, 1);
     if (deck.kind == 1) {
-        if (best == deck_slot_get_value(4) && best > 0)
-            sysflag_set2(33, 2);
+        if (best == YgSys_GetTrust(4) && best > 0)
+            YgSys_SetBoxStatus(33, 2);
     } else if (deck.chara == 4) {
-        sysflag_set2(33, 2);
+        YgSys_SetBoxStatus(33, 2);
     }
-    if (sysflag_get2(34))
-        sysflag_set2(34, 1);
+    if (YgSys_GetBoxStatus(34))
+        YgSys_SetBoxStatus(34, 1);
     if (deck.kind == 1) {
-        if (best == deck_slot_get_value(5) && best > 0)
-            sysflag_set2(34, 2);
+        if (best == YgSys_GetTrust(5) && best > 0)
+            YgSys_SetBoxStatus(34, 2);
     } else if (deck.chara == 5) {
-        sysflag_set2(34, 2);
+        YgSys_SetBoxStatus(34, 2);
     }
-    if (sysflag_get2(35))
-        sysflag_set2(35, 1);
+    if (YgSys_GetBoxStatus(35))
+        YgSys_SetBoxStatus(35, 1);
     if (deck.kind == 1) {
-        if (best == deck_slot_get_value(6) && best > 0)
-            sysflag_set2(35, 2);
+        if (best == YgSys_GetTrust(6) && best > 0)
+            YgSys_SetBoxStatus(35, 2);
     } else if (deck.chara == 6) {
-        sysflag_set2(35, 2);
+        YgSys_SetBoxStatus(35, 2);
     }
-    if (sysflag_get2(36))
-        sysflag_set2(36, 1);
+    if (YgSys_GetBoxStatus(36))
+        YgSys_SetBoxStatus(36, 1);
     if (deck.kind == 1) {
-        if (best == deck_slot_get_value(7) && best > 0)
-            sysflag_set2(36, 2);
+        if (best == YgSys_GetTrust(7) && best > 0)
+            YgSys_SetBoxStatus(36, 2);
     } else if (deck.chara == 7) {
-        sysflag_set2(36, 2);
+        YgSys_SetBoxStatus(36, 2);
     }
-    if (sysflag_get2(37))
-        sysflag_set2(37, 1);
+    if (YgSys_GetBoxStatus(37))
+        YgSys_SetBoxStatus(37, 1);
     if (deck.kind == 1) {
-        if (best == deck_slot_get_value(8) && best > 0)
-            sysflag_set2(37, 2);
+        if (best == YgSys_GetTrust(8) && best > 0)
+            YgSys_SetBoxStatus(37, 2);
     } else if (deck.chara == 8) {
-        sysflag_set2(37, 2);
+        YgSys_SetBoxStatus(37, 2);
     }
-    if (sysflag_get2(0x26))
-        sysflag_set2(0x26, 1);
-    if (deck.kind > 1 && value_to_tier(deck.chara) == 2)
-        sysflag_set2(0x26, 2);
-    if (sysflag_get2(0x27))
-        sysflag_set2(0x27, 1);
-    if (deck.kind > 1 && value_to_tier(deck.chara) == 3)
-        sysflag_set2(0x27, 2);
-    if (sysflag_get2(0x28))
-        sysflag_set2(0x28, 1);
+    if (YgSys_GetBoxStatus(0x26))
+        YgSys_SetBoxStatus(0x26, 1);
+    if (deck.kind > 1 && YgSys_GetNpcType(deck.chara) == 2)
+        YgSys_SetBoxStatus(0x26, 2);
+    if (YgSys_GetBoxStatus(0x27))
+        YgSys_SetBoxStatus(0x27, 1);
+    if (deck.kind > 1 && YgSys_GetNpcType(deck.chara) == 3)
+        YgSys_SetBoxStatus(0x27, 2);
+    if (YgSys_GetBoxStatus(0x28))
+        YgSys_SetBoxStatus(0x28, 1);
     if (deck.kind - 2 < 2u)
-        sysflag_set2(0x28, 2);
-    if (sysflag_get2(0x2B)) {
-        sysflag_set2(0x2B, 1);
+        YgSys_SetBoxStatus(0x28, 2);
+    if (YgSys_GetBoxStatus(0x2B)) {
+        YgSys_SetBoxStatus(0x2B, 1);
         if (shop_clerk.alt == 0)
-            sysflag_set2(0x2B, 2);
+            YgSys_SetBoxStatus(0x2B, 2);
     }
-    if (sysflag_get2(0x2C)) {
-        sysflag_set2(0x2C, 1);
+    if (YgSys_GetBoxStatus(0x2C)) {
+        YgSys_SetBoxStatus(0x2C, 1);
         if (shop_clerk.alt == 1)
-            sysflag_set2(0x2C, 2);
+            YgSys_SetBoxStatus(0x2C, 2);
     }
     if (shop.code_done)
-        sysflag_set2(0x2D, 2);
-    if (sysflag_test(1))
-        sysflag_set2(0x2E, 2);
-    if (inv_collection_permille() >= 900)
-        sysflag_set2(0x2F, 2);
+        YgSys_SetBoxStatus(0x2D, 2);
+    if (YgSys_IsExtra(1))
+        YgSys_SetBoxStatus(0x2E, 2);
+    if (YgSys_GetAlbumCardCollect() >= 900)
+        YgSys_SetBoxStatus(0x2F, 2);
 }

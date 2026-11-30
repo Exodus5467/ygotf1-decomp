@@ -60,14 +60,14 @@ def relocate(img, rels, base):
 
 
 def find_module_start(img, secs, names, base, seg_off):
-    """Walk .lib.ent -> syslib entry table -> NID module_start -> function address."""
+    """Walk .lib.ent -> syslib entry table -> NID _start -> function address."""
     ent = next((s for s in secs if names[s[0]] == ".lib.ent"), None)
     if ent is None:
         return 0
     for e in range(ent[4], ent[4] + ent[5], 16):
         name_ptr, _, _, length, vcount, fcount, table = struct.unpack_from("<IHHBBHI", img, e)
         if name_ptr != 0:
-            continue  # only the nameless syslib exports module_start
+            continue  # only the nameless syslib exports _start
         table = table - base + seg_off  # vaddr -> file offset
         for k in range(fcount):
             if u32(img, table + 4 * k) == NID_MODULE_START:
@@ -130,8 +130,8 @@ def convert(src, dst, base):
         img += struct.pack("<IIIIIIIIII", *s)
 
     struct.pack_into("<H", img, 0x10, ET_EXEC)
-    # PSP kernel semantics: syslib module_start if exported, else the (relocated) ELF e_entry.
-    # gmodules have no module_start and e_entry 0, so their entry is the first function of .text.
+    # PSP kernel semantics: syslib _start if exported, else the (relocated) ELF e_entry.
+    # gmodules have no _start and e_entry 0, so their entry is the first function of .text.
     entry = find_module_start(img, secs, names, base, u32(img, phoff + 4)) or (u32(img, 0x18) + base)
     w32(img, 0x18, entry)
     w32(img, 0x20, new_shoff)

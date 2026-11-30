@@ -20,8 +20,8 @@ typedef struct ScLineVtx {             /* see sc_draw.c */
     short pad;
 } ScLineVtx;
 
-int cfg_get_byte0_hi2(void);
-void cfg_set_byte0_hi2(int v);
+int YgSys_GetDeckViewMode(void);
+void YgSys_SetDeckViewMode(int v);
 void *sc_draw_button(void *list, ScButton *b, int x, int y, unsigned int color);
 void sc_lists_reset(void);
 void sc_lists_clear(void);
@@ -49,23 +49,23 @@ void *sc_draw_mark_item(void *list, unsigned short i, int x, int y);
 void sc_action_free(void)
 {
     if (sc_action->sub != 0) {
-        menu_reset(sc_action->sub);
-        heap_set_level(sc.heap, sc_action->sub);
+        YgSelWnd_Term(sc_action->sub);
+        EhHeap_Free(sc.heap, sc_action->sub);
         sc_action->sub = 0;
     }
-    menu_reset(sc_action->menu);
+    YgSelWnd_Term(sc_action->menu);
     if (sc_action->menu != 0) {
-        heap_set_level(sc.heap, sc_action->menu);
+        EhHeap_Free(sc.heap, sc_action->menu);
         sc_action->menu = 0;
     }
-    heap_set_level(sc.heap, sc_action);
+    EhHeap_Free(sc.heap, sc_action);
     sc_action = 0;
 }
 
 /* step 0: the action menu itself */
 void sc_action_step0(void)
 {
-    int r = menu_update(sc_action->menu);
+    int r = YgSelWnd_Cont(sc_action->menu);
     unsigned short id;
 
     if (r == -1)
@@ -76,7 +76,7 @@ void sc_action_step0(void)
     case -2:
     case 5:
     case 6:
-        menu_finish(sc_action->menu);
+        YgSelWnd_ReqestCloseAnim(sc_action->menu);
         sc_action->step = 10;
         return;
     }
@@ -88,25 +88,25 @@ void sc_action_step0(void)
         break;
     case 1:
         id = sc_action->ent->id;
-        if (inv_get_flag7(id))
-            inv_set_flag7(id, 0);
+        if (YgSys_IsVisible(id))
+            YgSys_SetVisible(id, 0);
         else
-            inv_set_flag7(id, 1);
+            YgSys_SetVisible(id, 1);
         sc_action->menu->cancelled = sc_action->menu->accepted = 0;
         break;
     case 2:
         sc_action_menu_sub();
-        se_play(0x6216);
+        YgSys_SndPlaySE(0x6216);
         sc_action->step = 1;
         break;
     case 4:
         sc_action_layout_open();
-        se_play(0x6216);
+        YgSys_SndPlaySE(0x6216);
         sc_action->step = 3;
         break;
     case 3:
         sc_action_clear_open();
-        se_play(0x6216);
+        YgSys_SndPlaySE(0x6216);
         sc_action->step = 2;
         break;
     }
@@ -115,7 +115,7 @@ void sc_action_step0(void)
 /* step 10: wait for the close, then run the chosen action */
 int sc_action_close(void)
 {
-    int r = menu_update(sc_action->menu);
+    int r = YgSelWnd_Cont(sc_action->menu);
     ScList *l;
 
     if (sc_action->menu->state == 5)
@@ -150,7 +150,7 @@ int sc_sub_open(unsigned short title, unsigned short text, unsigned short count,
     MenuItemDef *def;
 
     if (sc_action->sub == 0)
-        sc_action->sub = heap_alloc(sc.heap, 0x120);
+        sc_action->sub = EhHeap_Alloc(sc.heap, 0x120);
     m = sc_action->sub;
     if (m == 0)
         return 0;
@@ -163,7 +163,7 @@ int sc_sub_open(unsigned short title, unsigned short text, unsigned short count,
     def->auto_size = 1;
     def->color = 0xFFFFFFFF;
     if (text != 0)
-        def->text = table_get_entry(res_get(0x8033), text);
+        def->text = YgSys_GetStrFromResource(res_get(0x8033), text);
     def->font_size = 0xC;
     def->text_color = 0xFF000000;
     def->font_flag4 = 1;
@@ -174,7 +174,7 @@ int sc_sub_open(unsigned short title, unsigned short text, unsigned short count,
     def->show_title = 1;
     def->auto_title = 1;
     if (title != 0)
-        def->title = table_get_entry(res_get(0x8033), title);
+        def->title = YgSys_GetStrFromResource(res_get(0x8033), title);
     def->style2 = 2;
     def->title_font_size = 0xC;
     def->title_color = 0xFFFFFFFF;
@@ -199,7 +199,7 @@ void sc_action_menu_sub(void)
         n -= 1;
     if (sc_sub_open(0x18, 0, n & 0xFFFF, (MenuDrawItemFn)sc_draw_sub_item)) {
         sc_action->sub->keep_open = 1;
-        menu_open(sc_action->sub);
+        YgSelWnd_Init(sc_action->sub);
     }
 }
 
@@ -207,43 +207,43 @@ void sc_action_menu_sub(void)
 void sc_action_step1(void)
 {
     MenuWidget *m = sc_action->sub;
-    int r = menu_update(m);
+    int r = YgSelWnd_Cont(m);
 
     if (r == -1)
         return;
     if (m->state == 3) {
-        menu_finish(m);
+        YgSelWnd_ReqestCloseAnim(m);
         switch (r) {
         case 0:
         case 1:
         case 2:
-            menu_finish(sc_action->menu);
+            YgSelWnd_ReqestCloseAnim(sc_action->menu);
             break;
         }
         return;
     }
-    menu_reset(m);
-    heap_set_level(sc.heap, sc_action->sub);
+    YgSelWnd_Term(m);
+    EhHeap_Free(sc.heap, sc_action->sub);
     sc_action->sub = 0;
     switch (r) {
     case 0:
         sc_input_sort();
-        se_play(0x6216);
+        YgSys_SndPlaySE(0x6216);
         sc_action_free();
         break;
     case 1:
         sc_input_filter();
-        se_play(0x6216);
+        YgSys_SndPlaySE(0x6216);
         sc_action_free();
         break;
     case 2:
         sc_input_mark();
-        se_play(0x6216);
+        YgSys_SndPlaySE(0x6216);
         sc_action_free();
         break;
     case 3:
         sc_action_mark_open();
-        se_play(0x6216);
+        YgSys_SndPlaySE(0x6216);
         sc_action->step = 4;
         break;
     case -2:
@@ -256,7 +256,7 @@ void sc_action_step1(void)
 void sc_action_clear_open(void)
 {
     if (sc_sub_open(0x94, 0, 2, (MenuDrawItemFn)sc_draw_clear_item))
-        menu_open(sc_action->sub);
+        YgSelWnd_Init(sc_action->sub);
 }
 
 /* step 2: clear the list (1) or reset it (0) */
@@ -264,12 +264,12 @@ void sc_action_step2(void)
 {
     int done = 0;
     MenuWidget *m = sc_action->sub;
-    int r = menu_update(m);
+    int r = YgSelWnd_Cont(m);
 
     if (r == -1)
         return;
-    menu_reset(m);
-    heap_set_level(sc.heap, sc_action->sub);
+    YgSelWnd_Term(m);
+    EhHeap_Free(sc.heap, sc_action->sub);
     sc_action->sub = 0;
     switch (r) {
     case 0:
@@ -284,7 +284,7 @@ void sc_action_step2(void)
         break;
     }
     if (done) {
-        menu_finish(sc_action->menu);
+        YgSelWnd_ReqestCloseAnim(sc_action->menu);
         sc_action->step = 10;
     } else {
         sc_action->step = 0;
@@ -316,57 +316,57 @@ void sc_action_layout_open(void)
     }
     m->no_input = 1;
     m->draw_all = (MenuDrawRectFn)sc_draw_layouts;
-    menu_open(m);
+    YgSelWnd_Init(m);
 }
 
 /* step 3: d-pad picks a layout (previewed at once), accept keeps it, cancel restores */
 void sc_action_step3(void)
 {
     MenuWidget *m = sc_action->sub;
-    PadState *pad = pad_get();
+    PadState *pad = EhPad_Get();
     unsigned int rep;
     int c;
 
-    menu_update(m);
+    YgSelWnd_Cont(m);
     if (m->state == 6) {
         if (m->cancelled) {
             sc_set_mode_u(sc_action->mode % 8);
-            menu_reset(m);
-            heap_set_level(sc.heap, sc_action->sub);
+            YgSelWnd_Term(m);
+            EhHeap_Free(sc.heap, sc_action->sub);
             sc_action->sub = 0;
             sc_action->step = 0;
             sc_action->menu->cancelled = sc_action->menu->accepted = 0;
         } else {
             if (sc_action->mode > 1 && scv.mode < 2)
                 sc_list_filter_reset(&sc.list[sc_action->tab]);
-            menu_finish(sc_action->menu);
+            YgSelWnd_ReqestCloseAnim(sc_action->menu);
             sc_action->step = 10;
         }
         return;
     }
-    if (pad->b.trig & region_pick_value(1)) {
+    if (pad->b.trig & YgSys_GetAssignButton(1)) {
         m->cancelled = 1;
-        menu_finish(m);
-        se_play(0x6214);
-    } else if (pad->b.trig & region_pick_value(0)) {
-        menu_set_cursor(m, m->cursor);
-        se_play(0x6213);
+        YgSelWnd_ReqestCloseAnim(m);
+        YgSys_SndPlaySE(0x6214);
+    } else if (pad->b.trig & YgSys_GetAssignButton(0)) {
+        YgSelWnd_DecideSelect(m, m->cursor);
+        YgSys_SndPlaySE(0x6213);
     } else {
         rep = pad->b.rep;
         if (rep & 0x50) {
             m->cursor = (m->cursor + 4) % 8;
             sc_set_mode_u(m->cursor % 8);
-            se_play(0x6212);
+            YgSys_SndPlaySE(0x6212);
         } else if (rep & 0x80) {
             c = m->cursor;
             m->cursor = (c % 4 + 3) % 4 + (unsigned char)c / 4 * 4;
             sc_set_mode_u(m->cursor % 8);
-            se_play(0x6212);
+            YgSys_SndPlaySE(0x6212);
         } else if (rep & 0x20) {
             c = m->cursor;
             m->cursor = (c % 4 + 1) % 4 + (unsigned char)c / 4 * 4;
             sc_set_mode_u(m->cursor % 8);
-            se_play(0x6212);
+            YgSys_SndPlaySE(0x6212);
         }
     }
 }
@@ -380,8 +380,8 @@ void sc_action_mark_open(void)
         m = sc_action->sub;
         m->def.max_w = 0xF4;
         m->item_w = 0xF4;
-        m->selected = 1 << cfg_get_byte0_hi2();
-        menu_open(m);
+        m->selected = 1 << YgSys_GetDeckViewMode();
+        YgSelWnd_Init(m);
     }
 }
 
@@ -389,11 +389,11 @@ void sc_action_mark_open(void)
 void sc_action_step4(void)
 {
     MenuWidget *m = sc_action->sub;
-    int r = menu_update(m);
+    int r = YgSelWnd_Cont(m);
 
     if (r == -1)
         return;
-    menu_reset(m);
+    YgSelWnd_Term(m);
     switch (r) {
     case -2:
         sc_action_menu_sub();
@@ -402,7 +402,7 @@ void sc_action_step4(void)
     default:
         sc_action->mark = r;
         sc_action_confirm_open();
-        se_play(0x621A);
+        YgSys_SndPlaySE(0x621A);
         sc_action->step = 5;
         break;
     }
@@ -416,7 +416,7 @@ void sc_action_confirm_open(void)
     int x;
 
     if (sc_action->sub == 0)
-        sc_action->sub = heap_alloc(sc.heap, 0x120);
+        sc_action->sub = EhHeap_Alloc(sc.heap, 0x120);
     m = sc_action->sub;
     if (m == 0)
         return;
@@ -434,7 +434,7 @@ void sc_action_confirm_open(void)
     def->pad_b = 0;
     def->font_size = 0xC;
     def->text_color = 0xFF000000;
-    def->text = table_get_entry(res_get(0x8033), 0x53);
+    def->text = YgSys_GetStrFromResource(res_get(0x8033), 0x53);
     def->open_anim = 2;
     def->close_anim = 2;
     m->heap = sc.heap;
@@ -442,7 +442,7 @@ void sc_action_confirm_open(void)
     m->buttons = 3;
     m->initial = 3;
     m->cancel_resets = 1;
-    menu_open(m);
+    YgSelWnd_Init(m);
     x = 0x1E0 - def->w;
     def->x = x / 2;
     x = 0x110 - def->h;
@@ -453,14 +453,14 @@ void sc_action_confirm_open(void)
 void sc_action_step5(void)
 {
     MenuWidget *m = sc_action->sub;
-    int r = menu_update(m);
+    int r = YgSelWnd_Cont(m);
     ScList *l;
     int a;
     int b;
 
     if (r == -1)
         return;
-    menu_reset(m);
+    YgSelWnd_Term(m);
     switch (r) {
     case -2:
     case 3:
@@ -468,7 +468,7 @@ void sc_action_step5(void)
         sc_action->menu->cancelled = sc_action->menu->accepted = 0;
         break;
     case 2:
-        cfg_set_byte0_hi2(sc_action->mark);
+        YgSys_SetDeckViewMode(sc_action->mark);
         l = 0;
         a = 0;
         b = 0;
@@ -502,9 +502,9 @@ void sc_action_step5(void)
             }
             l->u18 = l->u1a = l->u1c_lo = l->u1c_hi = 0;
         }
-        heap_set_level(sc.heap, sc_action->sub);
+        EhHeap_Free(sc.heap, sc_action->sub);
         sc_action->sub = 0;
-        menu_finish(sc_action->menu);
+        YgSelWnd_ReqestCloseAnim(sc_action->menu);
         sc_action->step = 10;
         break;
     }
@@ -527,10 +527,10 @@ void *sc_draw_rule(void *list, ScLineVtx *v, int x, int y, int w)
             p->color = 0xFFA9D7E9;
         }
     }
-    list = dl_disable(list, 9);
-    list = dl_draw_array(list, 1, 0x80011C, 2, 0, v);
-    list = dl_draw_array(list, 1, 0x80011C, 2, 0, v + 2);
-    return dl_enable(list, 9);
+    list = EhPckt_GuDisable(list, 9);
+    list = EhPckt_GuDrawArray(list, 1, 0x80011C, 2, 0, v);
+    list = EhPckt_GuDrawArray(list, 1, 0x80011C, 2, 0, v + 2);
+    return EhPckt_GuEnable(list, 9);
 }
 
 /* the items of the action menu: card picture on top, then the buttons with rules */
@@ -559,16 +559,16 @@ void *sc_action_draw_items(void *list, int x, int y, int w, int h)
             break;
         }
         if (m->cursor == i)
-            list = menu_draw_cursor(list, m, m->item_x + (x + dx), y + m->item_y, m->cursor_w - dx, m->cursor_h);
+            list = YgSelWnd_DrawSelectCsr(list, m, m->item_x + (x + dx), y + m->item_y, m->cursor_w - dx, m->cursor_h);
         list = sc_draw_action_item(list, k, x + dx, y);
         y += m->item_h;
         switch (k) {
         case 1:
-            list = sc_draw_rule(list, dl_alloc_inline(&list, 0x30), x, y + 1, m->item_w);
+            list = sc_draw_rule(list, EhPckt_GuGetMemory(&list, 0x30), x, y + 1, m->item_w);
             y += 4;
             break;
         case 4:
-            list = sc_draw_rule(list, dl_alloc_inline(&list, 0x30), x, y + 1, m->item_w);
+            list = sc_draw_rule(list, EhPckt_GuGetMemory(&list, 0x30), x, y + 1, m->item_w);
             y += 4;
             break;
         }
@@ -609,13 +609,13 @@ void *sc_draw_layouts(void *list, int x, int y)
     int u;
     int v;
 
-    list = menu_draw_cursor(list, m, x + c % 4 * 36 - 2, y + (unsigned char)c / 4 * 20 - 2, 36, 20);
+    list = YgSelWnd_DrawSelectCsr(list, m, x + c % 4 * 36 - 2, y + (unsigned char)c / 4 * 20 - 2, 36, 20);
     if (gim == 0)
         return list;
-    list = dl_ambient_color(list, 0xFFFFFFFF);
-    list = dl_set_tex_filter(list, 0, 0);
-    list = gim_set_texture(list, gim);
-    list = draw_set_offsets(list, 32, 16, 32, 16);
+    list = EhPckt_GuAmbientColor(list, 0xFFFFFFFF);
+    list = EhPckt_GuTexFilter(list, 0, 0);
+    list = EhGimPckt_SetTextureSimple(list, gim);
+    list = EhPckt_GuSpriteMode(list, 32, 16, 32, 16);
     for (i = 0; i < 8; i++) {
         u = i / 4 * 32 + 64;
         v = i % 4 * 16 + 64;
@@ -623,7 +623,7 @@ void *sc_draw_layouts(void *list, int x, int y)
             px = x;
             y += 20;
         }
-        list = draw_sprite(list, px, y, 0, u, v, 0, 0);
+        list = EhPckt_GuDrawSprite(list, px, y, 0, u, v, 0, 0);
         px += 36;
     }
     return list;

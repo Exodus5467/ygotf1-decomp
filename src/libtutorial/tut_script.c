@@ -135,9 +135,9 @@ void dd_api_view_locs(TutZoneRef *a, TutZoneRef *b);
 void dd_api_show_turn_phase(void);
 void dd_api_cobjs_sync_set(int on);
 void dd_event_dispatch(int kind, int a, int b, int c);
-void gfx_overlay_enable(int on);
-void gamestate_load(const void *src);
-unsigned short *wcscpy(unsigned short *d, const unsigned short *s);
+void YgSys_SetLoading(int on);
+void YgSys_DuelOrder(const void *src);
+unsigned short *YgSys_wcscpy(unsigned short *d, const unsigned short *s);
 int memcmp(const void *a, const void *b, unsigned int n);
 int sscanf(const char *s, const char *fmt, ...);
 TutFace *tut_face_load(void *heap, unsigned short chara);
@@ -490,7 +490,7 @@ void tut_event_hook(void)
             if (tut_ev_kind == 4) {
                 tut_ev_saved = ev;
                 if (ev.arg[1] >= 0x1000) {
-                    wcscpy(tut_ev_text, (unsigned short *)ev.arg[1]);
+                    YgSys_wcscpy(tut_ev_text, (unsigned short *)ev.arg[1]);
                     tut_ev_saved.arg[1] = (int)tut_ev_text;
                 }
                 tut_ev_clear();
@@ -577,12 +577,12 @@ void tut_wait_update(void)
     TutWait *const w = &tut_wait;
     int r;
 
-    pad_get();
+    EhPad_Get();
     switch (w->mode) {
     case 0:
         break;
     case 1:
-        if (req_flag_get(0x31) == 0) {
+        if (YgSys_xDuel_IsBusy(0x31) == 0) {
             r = duel_w624_get_thunk();
             if (w->val[1] != r) {
                 duel_w624_set_thunk(-1);
@@ -598,7 +598,7 @@ void tut_wait_update(void)
     case 2:
         break;
     case 3:
-        if (req_flag_get(0x31) == 0) {
+        if (YgSys_xDuel_IsBusy(0x31) == 0) {
             if (duel_w624_get_thunk() == 0)
                 tut_act_reject_cb();
             else
@@ -608,7 +608,7 @@ void tut_wait_update(void)
         }
         break;
     case 4:
-        if (req_flag_get(0x31) == 0) {
+        if (YgSys_xDuel_IsBusy(0x31) == 0) {
             if (duel_w624_get_thunk() == 0) {
                 duel_w624_set_thunk(-1);
                 tut_replay_event();
@@ -767,7 +767,7 @@ void tut_setup_parse(char *text, TutDuelSetup *setup)
    callbacks; start() is libduel_mgr's, host its event sink */
 void tut_duel_start(void (*start)(void), void (*host)(void), int lesson)
 {
-    GameState *gs = game_state_get();
+    GameState *gs = YgSys_GetDuelSettingPtr();
     GameState g;
     TutDuelSetup setup;
     TutDeckSetup decks[2];
@@ -788,9 +788,9 @@ void tut_duel_start(void (*start)(void), void (*host)(void), int lesson)
         if (i == 1)
             g.slot[i].type = tutbox.faces[0].chara;
     }
-    gamestate_load(&g);
-    cfg_set_flag(0, 0);
-    cfg_set_flag(2, 0);
+    YgSys_DuelOrder(&g);
+    YgSys_SetDuelOption(0, 0);
+    YgSys_SetDuelOption(2, 0);
     memset(&setup, 0, 0x40);
     memset(decks, 0, 0x210);
     setup.mode = 2;
@@ -807,13 +807,13 @@ void tut_duel_start(void (*start)(void), void (*host)(void), int lesson)
     dd_api_set_param(&setup);
     dd_api_load_start();
     while (!dd_api_load_ready())
-        sys_frame_wait();
+        blkVSync();
     dd_api_df40(tut_action_filter);
     dd_api_212b8(tut_card_filter);
     dd_api_set_de9c(1);
     dd_api_cobjs_sync_set(1);
     dd_api_view_start();
-    gfx_overlay_enable(0);
+    YgSys_SetLoading(0);
     duel_host_cb_set(tut_event_hook);
     start();
     tut_hold_events(1);
@@ -909,7 +909,7 @@ void tut_script_check_busy(void)
         return;
     }
     for (i = 0; i <= 0x4A; i++) {
-        if ((i != 0x31 || tut_allow == 0) && req_flag_get(i) != 0) {
+        if ((i != 0x31 || tut_allow == 0) && YgSys_xDuel_IsBusy(i) != 0) {
             tut_hold_timer = 5;
             tut_busy = 1;
             return;
@@ -947,7 +947,7 @@ void tut_script_update(void)
 {
     tut_script_check_busy();
     if (tut_answer_flag != 0)
-        req_flag_set(0);
+        YgSys_xDuel_SetBusy(0);
     tut_script_tick();
     tut_wait_update();
     tut_act_poll();
@@ -1128,7 +1128,7 @@ void tut_script_preload_faces(void)
             b->faces[i].chara = c;
             *pf = tut_face_load(tut_heap_get(), c);
             if (tut_face_ready(*pf))
-                sys_frame_wait();
+                blkVSync();
             i++;
             if (i >= 8)
                 done = 1;

@@ -7,8 +7,8 @@
 
 #define PT(x, y) ((unsigned short)(x) | (unsigned short)(y) << 16)
 
-int cfg_get_byte0_hi2(void);
-int partner_count_get(void);
+int YgSys_GetDeckViewMode(void);
+int YgSys_GetRentalCount(void);
 void *dk_draw_sort_icon(void *list, int sort, int x, int y);
 void *dk_draw_dir_icon(void *list, int dir, int x, int y);
 void *dk_draw_filter_icon(void *list, int filter, int x, int y);
@@ -49,7 +49,7 @@ void *dk_draw_headers(void *list)
     list = dk_draw_dir_icon(list, l->dir, x + 18, y);
     if (l->filter != 0) {
         show = 1;
-        if (dkv.popup == 6 && dkv.side == 0 && (gfx_get_state()[0] >> 2 & 1))
+        if (dkv.popup == 6 && dkv.side == 0 && (EhGe_GetInfo()[0] >> 2 & 1))
             show = 0;
         if (show) {
             list = dk_draw_filter_icon(list, l->filter, x + 37, y);
@@ -64,7 +64,7 @@ void *dk_draw_headers(void *list)
         }
     }
     fx = lay->x + lay->w - 20;
-    if (l->tab == 3 && (mark = cfg_get_byte0_hi2()) != 0)
+    if (l->tab == 3 && (mark = YgSys_GetDeckViewMode()) != 0)
         list = dk_draw_flag_icon(list, PT(fx, y + 3), mark, dk_res_get(0x800A));
     /* pane 0 keeps x, top and height of the scroll bar in by, h and fx: which variable holds each value decides
        the $s registers ((id = 0x8007, id) keeps id as a u16 spilled to the stack, as in the original) */
@@ -94,7 +94,7 @@ void *dk_draw_headers(void *list)
         list = dk_draw_dir_icon(list, l->dir, x + 18, y);
         if (l->filter != 0) {
             show = 1;
-            if (dkv.popup == 6 && dkv.side == 1 && (gfx_get_state()[0] >> 2 & 1))
+            if (dkv.popup == 6 && dkv.side == 1 && (EhGe_GetInfo()[0] >> 2 & 1))
                 show = 0;
             if (show) {
                 list = dk_draw_filter_icon(list, l->filter, x + 37, y);
@@ -109,7 +109,7 @@ void *dk_draw_headers(void *list)
             }
         }
         fx = lay->x + lay->w - 20;
-        if (l->tab == 3 && (mark = cfg_get_byte0_hi2()) != 0)
+        if (l->tab == 3 && (mark = YgSys_GetDeckViewMode()) != 0)
             list = dk_draw_flag_icon(list, PT(fx, y + 3), mark, dk_res_get(0x800A));
         sx = lay->x + lay->w - 10;
         by = lay->y + 12;
@@ -139,7 +139,7 @@ void *dk_draw_counts(void *list)
     unsigned short x;
     DkRect r;
 
-    if (partner_count_get() <= 0)
+    if (YgSys_GetRentalCount() <= 0)
         n--;
     if (dkv.mode < 2) {
         for (i = 0; i < n; i++) {
@@ -173,12 +173,12 @@ void *dk_draw_count(void *list, unsigned short x, DkRect *r, unsigned short ndig
 {
     if (r->w <= 0 || r->h <= 0)
         return list;
-    list = dl_scissor(list, r->x, r->y, r->w, r->h);
-    list = dl_enable(list, 2);
-    font_set_size(11, 12);
-    font_set_color(0xFF000000);
+    list = EhPckt_GuScissor(list, r->x, r->y, r->w, r->h);
+    list = EhPckt_GuEnable(list, 2);
+    YgFont_SetSize(11, 12);
+    YgFont_SetDefaultColor(0xFF000000);
     list = dk_draw_num_text(list, (short)x, (short)(r->y + 1), value, 8, ndig, 0);
-    return dl_disable(list, 2);
+    return EhPckt_GuDisable(list, 2);
 }
 
 /* the deck's cards per attribute icon */
@@ -252,9 +252,9 @@ void *dk_draw_attr_bar(void *list, int x, int y, int len, int dir, int i)
 
     if (gim == 0)
         return list;
-    list = dl_ambient_color(list, 0xFFFFFFFF);
-    list = dl_set_tex_filter(list, 0, 0);
-    list = gim_set_texture(list, gim);
+    list = EhPckt_GuAmbientColor(list, 0xFFFFFFFF);
+    list = EhPckt_GuTexFilter(list, 0, 0);
+    list = EhGimPckt_SetTextureSimple(list, gim);
     switch (dir) {
     case 1:
     case 3:
@@ -265,6 +265,6 @@ void *dk_draw_attr_bar(void *list, int x, int y, int len, int dir, int i)
         w = 3;
         break;
     }
-    list = draw_set_offsets(list, 3, 1, w, len);
-    return draw_sprite(list, x, y, 0, 0, i + 122, 0, dir);
+    list = EhPckt_GuSpriteMode(list, 3, 1, w, len);
+    return EhPckt_GuDrawSprite(list, x, y, 0, 0, i + 122, 0, dir);
 }

@@ -30,17 +30,17 @@ extern TutSlot *tut_cur_slot;    /* 0x08810220 */
 extern TutSlot tut_slots[9];
 extern void *tut_tex[4];         /* 0x08812EDC tuto_duel01, window02, tuto_bigwin01 (+ sprites) */
 
-void font_set_line_extra(int v);
-int font_draw_wtext(int x, int y, int w, unsigned short *text);
-unsigned short *chara_get_name(int i, int j);
-void *gim_set_texture(void *list, void *g);
-void *draw_set_offsets(void *list, int tw, int th, int w, int h);
-void *draw_sprite(void *list, int x, int y, int z, int u, int v, int flip_uv, int flip_xy);
-void *dl_scissor(void *list, int x, int y, int w, int h);
-void *dl_enable(void *list, int state);
-void *dl_disable(void *list, int state);
-void *dl_ambient_color(void *list, unsigned int color);
-void *dl_set_tex_filter(void *list, int min, int mag);
+void YgFont_SetLinePitch(int v);
+int YgFont_PrintLineFit64(int x, int y, int w, unsigned short *text);
+unsigned short *YgSys_GetChrNameFromID(int i, int j);
+void *EhGimPckt_SetTextureSimple(void *list, void *g);
+void *EhPckt_GuSpriteMode(void *list, int tw, int th, int w, int h);
+void *EhPckt_GuDrawSprite(void *list, int x, int y, int z, int u, int v, int flip_uv, int flip_xy);
+void *EhPckt_GuScissor(void *list, int x, int y, int w, int h);
+void *EhPckt_GuEnable(void *list, int state);
+void *EhPckt_GuDisable(void *list, int state);
+void *EhPckt_GuAmbientColor(void *list, unsigned int color);
+void *EhPckt_GuTexFilter(void *list, int min, int mag);
 int wstr_copy(unsigned short *d, int n, const unsigned short *s);
 void tut_text_expand(unsigned short *src, unsigned short *dst, int n);
 void duel_w624_set_thunk(int v);
@@ -124,8 +124,8 @@ void tut_box_setup(int kind, MenuWidget *w, TutSlot *s)
         d->pad_t = 2;
         d->pad_b = 2;
         d->text_color = 0xFF000000;
-        if (cfg_get_language() == 0)
-            font_set_line_extra(0xC0);
+        if (YgSys_GetLang() == 0)
+            YgFont_SetLinePitch(0xC0);
     } else {
         d->style = 0;
         d->x = 0x28;
@@ -141,7 +141,7 @@ void tut_box_setup(int kind, MenuWidget *w, TutSlot *s)
         d->pad_t = 12;
         d->pad_b = 4;
         d->text_color = 0xFF000000;
-        if (cfg_get_language() == 0)
+        if (YgSys_GetLang() == 0)
             d->font_flag8000 = 1;
     }
     d->title = 0;
@@ -176,8 +176,8 @@ void tut_box_setup(int kind, MenuWidget *w, TutSlot *s)
         if (s->pic > 0)
             w->draw_all = tut_board_pics[s->pic];
     }
-    menu_open(w);
-    font_set_line_extra(0);
+    YgSelWnd_Init(w);
+    YgFont_SetLinePitch(0);
 }
 
 static TutSlot *tut_slot(int i)
@@ -214,12 +214,12 @@ void *tut_choice_draw_item(void *list, int index, int x, int y)
         if (q == 0)
             return list;
         wstr_copy(buf, q - p, p);
-        font_text_set(list);
-        font_set_size(14, 14);
-        font_set_color(0xFF000000);
-        font_set_flag4(1);
-        font_draw_wtext(tx << 6, (y - 0x18) << 6, 0x4A00, buf);
-        list = font_text_clear();
+        YgFont_SetEhPckt(list);
+        YgFont_SetSize(14, 14);
+        YgFont_SetDefaultColor(0xFF000000);
+        YgFont_SetShadowFlg(1);
+        YgFont_PrintLineFit64(tx << 6, (y - 0x18) << 6, 0x4A00, buf);
+        list = YgFont_GetEhPckt();
     }
     n = 0;
     for (i = 0; i <= (unsigned short)index; i++) {
@@ -233,12 +233,12 @@ void *tut_choice_draw_item(void *list, int index, int x, int y)
             n = 0xFF;
     }
     wstr_copy(buf, n, p);
-    font_text_set(list);
-    font_set_size(14, 14);
-    font_set_color(0xFF000000);
-    font_set_flag4(1);
-    font_draw_wtext(tx << 6, ty << 6, 0x4A00, buf);
-    return font_text_clear();
+    YgFont_SetEhPckt(list);
+    YgFont_SetSize(14, 14);
+    YgFont_SetDefaultColor(0xFF000000);
+    YgFont_SetShadowFlg(1);
+    YgFont_PrintLineFit64(tx << 6, ty << 6, 0x4A00, buf);
+    return YgFont_GetEhPckt();
 }
 
 /* talk windows 0..5: face, typing animation, wait for the button */
@@ -246,8 +246,8 @@ void *tut_talk_update(void *list, int i, TutSlot *s)
 {
     TutFaceRef *f = &tutbox.faces[tutbox.cur_face];
 
-    pad_get();
-    region_pick_value(0);
+    EhPad_Get();
+    YgSys_GetAssignButton(0);
     switch (s->state) {
     case 0:
     case 1:
@@ -302,8 +302,8 @@ void *tut_box_update(void *list, int kind, TutSlot *s)
     MenuWidget *w = &tutbox.box;
     int r;
 
-    pad_get();
-    region_pick_value(0);
+    EhPad_Get();
+    YgSys_GetAssignButton(0);
     switch (s->state) {
     case 3:
     case 4:
@@ -316,7 +316,7 @@ void *tut_box_update(void *list, int kind, TutSlot *s)
         }
     case 5:
         if (kind == 6) {
-            r = menu_update(w);
+            r = YgSelWnd_Cont(w);
             switch (r) {
             case -3:
                 break;
@@ -333,10 +333,10 @@ void *tut_box_update(void *list, int kind, TutSlot *s)
                 break;
             }
         } else if (kind == 8) {
-            unsigned int trig = pad_get()->b.trig;
+            unsigned int trig = EhPad_Get()->b.trig;
 
-            menu_update(w);
-            if (w->state == 3 && (trig & region_pick_value(0)))
+            YgSelWnd_Cont(w);
+            if (w->state == 3 && (trig & YgSys_GetAssignButton(0)))
                 s->state = 7;
         }
         break;
@@ -344,15 +344,15 @@ void *tut_box_update(void *list, int kind, TutSlot *s)
         break;
     case 7:
         if (kind == 7 || kind == 8) {
-            menu_finish(w);
-            menu_update(w);
+            YgSelWnd_ReqestCloseAnim(w);
+            YgSelWnd_Cont(w);
             s->state = 8;
         }
         break;
     case 8:
-        menu_update(w);
+        YgSelWnd_Cont(w);
         if (w->state == 6) {
-            menu_reset(w);
+            YgSelWnd_Term(w);
             if (kind != 8) {
                 s->busy = 0;
                 s->state = 0;
@@ -388,10 +388,10 @@ void tut_windows_init(void)
     tut_text_init(tut_heap_get(), 0x27, 400, 14, 1, 3);
     pack = tut_pack;
     if (pack != 0) {
-        tut_tex[0] = ehp_find(pack, "tuto_duel01.gim", 0);
+        tut_tex[0] = EhFolder_SearchFile(pack, "tuto_duel01.gim", 0);
         tut_text_set_icon(tut_tex[0]);
-        tut_tex[1] = ehp_find(pack, "window02.gim", 0);
-        tut_tex[2] = ehp_find(pack, "tuto_bigwin01.gim", 0);
+        tut_tex[1] = EhFolder_SearchFile(pack, "window02.gim", 0);
+        tut_tex[2] = EhFolder_SearchFile(pack, "tuto_bigwin01.gim", 0);
     }
     tut_text_update();
     tut_slots[6].update = tut_box_update;
@@ -463,7 +463,7 @@ void tut_talk_start(int i)
 
         if (c == 11)
             c = 6;
-        name = chara_get_name(0, c);
+        name = YgSys_GetChrNameFromID(0, c);
     }
     }
     switch (i) {
@@ -520,7 +520,7 @@ void *tut_face_draw(void *list, int i)
     int fy;
 
     if (tut_pack != 0) {
-        list = gim_set_texture(list, tut_tex[0]);
+        list = EhGimPckt_SetTextureSimple(list, tut_tex[0]);
         list = tut_dl_reset(list);
         switch (i) {
         case 0:
@@ -542,15 +542,15 @@ void *tut_face_draw(void *list, int i)
             y = 200;
             break;
         }
-        list = draw_set_offsets(list, 0x47, 0x47, 0x47, 0x47);
-        list = draw_sprite(list, x, y, 0, 0, 0, 0, 0);
+        list = EhPckt_GuSpriteMode(list, 0x47, 0x47, 0x47, 0x47);
+        list = EhPckt_GuDrawSprite(list, x, y, 0, 0, 0, 0, 0);
     }
     fx = x + 3;
     fy = y + 3;
-    list = dl_scissor(list, fx, fy, 0x40, 0x40);
-    list = dl_enable(list, 2);
+    list = EhPckt_GuScissor(list, fx, fy, 0x40, 0x40);
+    list = EhPckt_GuEnable(list, 2);
     list = tut_face_render(list, face, fx - 14, fy);
-    return dl_disable(list, 2);
+    return EhPckt_GuDisable(list, 2);
 }
 
 void tut_windows_draw(void)
@@ -564,24 +564,24 @@ void tut_windows_draw(void)
     TutSlot *t;
     int j;
 
-    list = dl_select_layer(8, 0);
+    list = EhPckt_Open(8, 0);
     list = tut_dl_reset(list);
-    dl_set_list(list);
+    EhPckt_Close(list);
     tut_windows_start();
     for (i = 0, s = tut_slots; i < 9; i++, s++) {
         if (s->update != 0)
             list = s->update(list, i, s);
     }
     tut_text_update();
-    list = dl_select_layer(8, 0);
+    list = EhPckt_Open(8, 0);
     for (j = 6, t = &tut_slots[6]; j <= 8; j++, t++) {
         if (t->state >= 3 && t->state < 9) {
             switch (j) {
             case 7:
-                if (cfg_get_language() == 0) {
-                    font_set_line_extra(0xC0);
+                if (YgSys_GetLang() == 0) {
+                    YgFont_SetLinePitch(0xC0);
                     menu_draw(&list, w);
-                    font_set_line_extra(0);
+                    YgFont_SetLinePitch(0);
                 } else {
                     menu_draw(&list, w);
                 }
@@ -601,7 +601,7 @@ void tut_windows_draw(void)
         if (u->state >= 3 && u->state < 8)
             list = tut_face_draw(list, k);
     }
-    dl_set_list(list);
+    EhPckt_Close(list);
 }
 
 /* face = character * 100 + expression (character 0 = 2) */
@@ -740,15 +740,15 @@ void *tut_board_pic(void *list, int x, int y, int w, int h, int n)
     if (pack == 0)
         return list;
     sprintf(name, "tuto_duelimg%02d.gim", n);
-    pack = ehp_find(pack, name, 0);
+    pack = EhFolder_SearchFile(pack, name, 0);
     if (pack == 0)
         return list;
-    list = dl_ambient_color(list, 0xFFFFFFFF);
-    list = dl_set_tex_filter(list, 0, 0);
-    list = gim_set_texture(list, pack);
+    list = EhPckt_GuAmbientColor(list, 0xFFFFFFFF);
+    list = EhPckt_GuTexFilter(list, 0, 0);
+    list = EhGimPckt_SetTextureSimple(list, pack);
     ph = 0x5C;
     if (n == 1)
         ph += 0x16;
-    list = draw_set_offsets(list, 0x100, ph, 0x100, ph);
-    return draw_sprite(list, x + (w - 0x100) / 2, y + (h - ph) / 2, 0, 0, 0, 0, 0);
+    list = EhPckt_GuSpriteMode(list, 0x100, ph, 0x100, ph);
+    return EhPckt_GuDrawSprite(list, x + (w - 0x100) / 2, y + (h - ph) / 2, 0, 0, 0, 0, 0);
 }

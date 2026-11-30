@@ -92,18 +92,18 @@ int dd_disc_tex_hook(unsigned int **plist, int *mdl, int mesh, int part, int *ar
         return 1;
     } else
         return 0;
-    list = gfx_set_draw_target(*plist, 0x160000, -1, 0x80, 0x100, 3);
-    list = dl_disable(list, 1);
-    list = card_draw(list, 0, 0, (int)st);
-    list = dl_enable(list, 1);
-    list = gfx_set_default_target(list);
-    list = dl_tex_flush(list);
-    list = dl_tex_func(list, 0, 0);
-    list = dl_tex_mode(list, 3, 0, 0, 0);
-    list = dl_tex_image(list, 0, 0x80, 0x100, 0x80, (void *)((char *)sceGeEdramGetAddr() + 0x160000));
+    list = EhGe_StartRenderBuffer(*plist, 0x160000, -1, 0x80, 0x100, 3);
+    list = EhPckt_GuDisable(list, 1);
+    list = YgSys_CardDetail_DrawSimpleFace(list, 0, 0, (int)st);
+    list = EhPckt_GuEnable(list, 1);
+    list = EhGe_FinishRenderBuffer(list);
+    list = EhPckt_GuTexFlush(list);
+    list = EhPckt_GuTexFunc(list, 0, 0);
+    list = EhPckt_GuTexMode(list, 3, 0, 0, 0);
+    list = EhPckt_GuTexImage(list, 0, 0x80, 0x100, 0x80, (void *)((char *)sceGeEdramGetAddr() + 0x160000));
     list = dl_tex_offset(0.0f, 0.6015625f, list);
     list = dl_tex_scale(0.84375f, -0.6015625f, list);
-    *plist = dl_tex_wrap(list, 0, 0);
+    *plist = EhPckt_GuTexWrap(list, 0, 0);
     return 1;
 }
 
@@ -125,7 +125,7 @@ void dd_hook_bone(int bone, void *arg, int *ctx)
     float *mtx;
 
     if (o->bone_cb != 0 && o->active != 0) {
-        if (charmap_lookup(o->id, 0) < 0) {
+        if (YgSys_GetChrPatternID(o->id, 0) < 0) {
             switch (o->kind) {
             case 1:
             case 0x10:
@@ -134,10 +134,10 @@ void dd_hook_bone(int bone, void *arg, int *ctx)
                 return;
             }
         }
-        h = snd_channel_get_u32(o->snd);
+        h = YgSys_SndGetDuelVoice_PlayingID(o->snd);
         if (h == 0)
             return;
-        if (bgm_query(h, 1) < 10)
+        if (YgSys_SndGetWaveVolumeVoice(h, 1) < 10)
             still = 1;
         a = dd_hook_anim(o);
         mats = a->mats;
@@ -146,7 +146,7 @@ void dd_hook_bone(int bone, void *arg, int *ctx)
             mtx = mats + idx * 16;
         else
             mtx = &ident.xx;
-        o->bone_cb(o, arg, mtx, bone, still ? 0.0f : o->speed * (float)(int)gfx_get_state()[1]);
+        o->bone_cb(o, arg, mtx, bone, still ? 0.0f : o->speed * (float)(int)EhGe_GetInfo()[1]);
     }
 }
 
@@ -164,15 +164,15 @@ int dd_hook_8147d0(void *c)
 unsigned int *dd_disc_material(unsigned int *list, DdTexMat *m, void *gim)
 {
     if (m != 0 && gim != 0) {
-        list = dl_enable(list, 9);
-        list = gim_set_texture_frame(list, gim, 0);
-        list = dl_tex_func(list, m->func, m->comp);
-        list = dl_tex_env_color(list, m->env);
-        list = dl_tex_wrap(list, m->wrap_u, m->wrap_v);
+        list = EhPckt_GuEnable(list, 9);
+        list = EhGimPckt_SetTextureFrame(list, gim, 0);
+        list = EhPckt_GuTexFunc(list, m->func, m->comp);
+        list = EhPckt_GuTexEnvColor(list, m->env);
+        list = EhPckt_GuTexWrap(list, m->wrap_u, m->wrap_v);
         list = dl_tex_offset(m->u, 1.0f - m->v, list);
         return dl_tex_scale(m->su, -m->sv, list);
     }
-    return dl_disable(list, 9);
+    return EhPckt_GuDisable(list, 9);
 }
 
 DdPose dd_pose_a[5] = {

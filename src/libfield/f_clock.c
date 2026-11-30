@@ -6,9 +6,9 @@
 #include "libfield.h"
 
 FieldStory *fld_story_get(void);
-void *syspack_get(void);
+void *YgSys_GetResourceHandle(void);
 int fmsg_done(void);
-int menu_update(MenuWidget *w);
+int YgSelWnd_Cont(MenuWidget *w);
 void fld_dlg_open(unsigned short *text, int a, int b);
 int fld_dlg_update(void);
 void *fld_dlg_draw(void *list);
@@ -33,8 +33,8 @@ void fclk_open(void)
     field_hour_menu.open = 1;
     fclk_time_to_index(&field_hour_menu.min_sel, *(int *)st->w[3], *(int *)st->w[4]);
     field_hour_menu.sel = ++field_hour_menu.min_sel;
-    field_hour_menu.gim = ehp_find(syspack_get(), "buttom_icon1.gim", 0);
-    menu_init(&field_hour_menu.menu, fld_heap_get());
+    field_hour_menu.gim = EhFolder_SearchFile(YgSys_GetResourceHandle(), "buttom_icon1.gim", 0);
+    ygBasicWindow_Init(&field_hour_menu.menu, fld_heap_get());
     fclk_title_setup();
     fclk_list_setup();
     fld_story_flag(0x6216, 0);
@@ -67,7 +67,7 @@ int fclk_update(void)
         }
         break;
     case 5:
-        fld_dlg_open(table_get_entry(fld_gim_get(5), 0x67), 3, 2);
+        fld_dlg_open(YgSys_GetStrFromResource(fld_gim_get(5), 0x67), 3, 2);
         c->state = 6;
         break;
     case 6:
@@ -84,7 +84,7 @@ int fclk_update(void)
         }
         break;
     case 7:
-        fld_dlg_open(table_get_entry(fld_gim_get(5), 0x68), 3, 2);
+        fld_dlg_open(YgSys_GetStrFromResource(fld_gim_get(5), 0x68), 3, 2);
         c->state = 8;
         break;
     case 8:
@@ -108,8 +108,8 @@ int fclk_update(void)
         if (fclk_closed() != 0) {
             c->state = 11;
         } else {
-            menu_update(&c->w[0]);
-            menu_update(&c->w[1]);
+            YgSelWnd_Cont(&c->w[0]);
+            YgSelWnd_Cont(&c->w[1]);
         }
         break;
     case 11:
@@ -125,7 +125,7 @@ void *fclk_draw(void *list)
     FieldHourMenu *c = &field_hour_menu;
     int i;
 
-    menu_layout(&list, &field_hour_menu.menu);
+    ygBasicWindow_Draw(&list, &field_hour_menu.menu);
     for (i = 0; i < 2; i++)
         menu_draw(&list, &c->w[i]);
     list = fld_dlg_draw(list);

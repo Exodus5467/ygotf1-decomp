@@ -24,9 +24,9 @@ int duel_slot_affected(unsigned int p, int z, int id);
 int duel_slot_affected_ex(unsigned int p, int z, int id);
 int duel_slot_effect_with(unsigned int, int, int, int);
 int duel_slot_effect_sum(unsigned int p, int z, unsigned int id);
-int card_is_in_group_1a90(int id);
-int card_is_in_group_1a6f(int id);
-int card_is_in_group_1a6x(int id);
+int CARD_IsNamedArien(int id);
+int CARD_IsNamedEHero(int id);
+int CARD_IsNamedDHero(int id);
 int duel_slot_counter_1a90(unsigned int p, int z);
 int duel_count_1a90(void);
 unsigned int duel_slot_immunity(unsigned int p, int z);
@@ -179,7 +179,7 @@ void duel_08846584(int mode, int view)
     if (duel_slot_has_effect(ap, 0xB, 0x1846) != 0) {
         add += duel_slot_affected_ex(ap, duel_special.zone[0], 0x1846) * 1500;
     }
-    if (duel_special.unk8 == 0 && card_is_in_group_1a90(ta->id) != 0) {
+    if (duel_special.unk8 == 0 && CARD_IsNamedArien(ta->id) != 0) {
         c = duel_slot_counter_1a90(ap, duel_special.zone[0]);
         x = c * duel_count_1a90() * 300;
         add -= x;
@@ -278,7 +278,7 @@ void duel_08846584(int mode, int view)
             }
         }
         add += duel_slot_effect_sum(tp, duel_special.zone[1], 0x1853);
-        if (card_is_in_group_1a90(aa->id) != 0) {
+        if (CARD_IsNamedArien(aa->id) != 0) {
             c = duel_slot_counter_1a90(tp, duel_special.zone[1]);
             x = c * duel_count_1a90() * 300;
             add -= x;
@@ -314,11 +314,11 @@ void duel_08846584(int mode, int view)
             }
         }
         /* 0x18FF / 0x1A66: +1000 when weaker than the target (once) */
-        if (card_is_in_group_1a6f(aa->id) != 0 &&
+        if (CARD_IsNamedEHero(aa->id) != 0 &&
             duel_effect_applies(0x18FF, ap, duel_slot_immunity(ap, duel_special.zone[0])) != 0) {
             once = 1;
         }
-        if (card_is_in_group_1a6x(aa->id) != 0 &&
+        if (CARD_IsNamedDHero(aa->id) != 0 &&
             duel_effect_applies(0x1A66, ap, duel_slot_immunity(ap, duel_special.zone[0])) != 0) {
             once = 1;
         }

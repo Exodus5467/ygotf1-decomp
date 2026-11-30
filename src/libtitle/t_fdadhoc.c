@@ -6,7 +6,7 @@
 int tfd_adhoctop_icon(int i);
 int tfd_adhoctop_enter_init(int on);
 
-unsigned short *wcsncpy(unsigned short *dst, const unsigned short *src, int n);
+unsigned short *YgSys_wcsncpy(unsigned short *dst, const unsigned short *src, int n);
 void tpt_set_name(short i, int kind, int type2, int src, int deck, void *name);
 void tpt_set_all(short i, int kind, int type2, int src, int deck, void *name, void *deckname);
 void tfd_duelist_sprite(int *id, int *costume, int *x, int *y);
@@ -22,19 +22,19 @@ int tfd_adhoctop_sprite(int r);
 void tfd_adhoctop_draw(int step);
 void tfd_adhoctop_icon2(void);
 void tfd_adhoctop_draw2(void);
-void extdata_open(void *heap);
-int extdata_scan(int kind, int *count);
-int extdata_load(void *out, int *count);
+void YgSysDLFile_LoadInit(void *heap);
+int YgSysDLFile_CheckFile(int kind, int *count);
+int YgSysDLFile_GetFileList(void *out, int *count);
 void tdl_decks_clear(void);
 void tdl_decks_build(int type);
 int tdl_deck_input(int type, int *dk, int *deck);
-int peer_count_get(void);
+int YgAdh_Game_GetMemberTotal(void);
 int tfd_get_seat(int i);
 void *tpt_draw_frames(void *list, int mode);
 void *tpt_sprite_def(void *list, int i, short x, short y);
 void *tpartner_draw(void *list);
 void *tframe_cursor(void *list, unsigned int color, int x, int y, int w, int h);
-void *extdata_draw();
+void *YgSysDLFile_Draw();
 void *tfd_show_duelinfo(void *list, int i, int x, int y, int w, int h);
 void *tfd_sprite_anim(void *list, int i, int x, int y, int w, int h);
 void *tfd_adhoc_pass_init(void *list, int n);
@@ -59,13 +59,13 @@ void tfd_adhoctop_init(void)
 
     type = 2;
     var = 0;
-    deck_name_copy_out(e->deckname);
+    YgSys_GetDeckName(e->deckname);
     k = &l->deck[d->u001];
     type = 1;
     k->kind = 1;
     var = d->u001;
     deck = 0;
-    wcsncpy(k->deckname, e->deckname, 0x18);
+    YgSys_wcsncpy(k->deckname, e->deckname, 0x18);
     k->side = 0;
     k->type = type;
     k->u76 = var;
@@ -77,7 +77,7 @@ void tfd_adhoctop_init(void)
     k->kind = 1;
     tfd_duelist_sprite(&type, &var, &deck, &y);
     if (type == 1 || type == 0x29) {
-        wcsncpy(k->deckname, e->deckname, 0x18);
+        YgSys_wcsncpy(k->deckname, e->deckname, 0x18);
         k->dk = 0;
     } else {
         k->dk = 1;
@@ -103,7 +103,7 @@ void tfd_adhoctop_init(void)
     k->kind = 1;
     tfd_duelist_sprite(&type, &var, &deck, &y);
     if (type == 1 || type == 0x29) {
-        wcsncpy(k->deckname, e->deckname, 0x18);
+        YgSys_wcsncpy(k->deckname, e->deckname, 0x18);
         k->dk = 0;
     } else {
         k->dk = 1;
@@ -235,7 +235,7 @@ void tfd_adhoctop_update(void)
             }
             switch (t->arg) {
             case 0:
-                se_play(0x6213);
+                YgSys_SndPlaySE(0x6213);
                 break;
             case 2:
                 if (title_any_deck()) {
@@ -243,9 +243,9 @@ void tfd_adhoctop_update(void)
                     q->u002 = t->arg;
                     t->next_sub = 0xFFF;
                     t->next_step = 0x2E;
-                    se_play(0x6213);
+                    YgSys_SndPlaySE(0x6213);
                 } else {
-                    se_play(0x6215);
+                    YgSys_SndPlaySE(0x6215);
                     tframe_cursor_mode(0);
                 }
                 break;
@@ -254,7 +254,7 @@ void tfd_adhoctop_update(void)
                 t->next_sub = 0xFFF;
                 q->u002 = t->arg;
                 t->next_step = 0x22;
-                se_play(0x6213);
+                YgSys_SndPlaySE(0x6213);
                 break;
             case 3:
                 if (title_any_deck()) {
@@ -262,9 +262,9 @@ void tfd_adhoctop_update(void)
                     q->u002 = t->arg;
                     t->next_sub = 0xFFF;
                     t->next_step = 0x22;
-                    se_play(0x6213);
+                    YgSys_SndPlaySE(0x6213);
                 } else {
-                    se_play(0x6215);
+                    YgSys_SndPlaySE(0x6215);
                     tframe_cursor_mode(0);
                 }
                 break;
@@ -360,8 +360,8 @@ void tfd_adhoctop_draw(int step)
     int ok = 0;
     int size;
 
-    fade_start(1, 0xFF000000, 0x10);
-    fade_finish();
+    YgFade_FadeIn(1, 0xFF000000, 0x10);
+    YgFade_DoFadeFinish();
     tpt_get_ent(&s, t->duel.list.deck[title.duel.u000].side);
     switch (s.kind) {
     case 1:
@@ -373,18 +373,18 @@ void tfd_adhoctop_draw(int step)
         switch (t->step) {
         case 0x22:
             tdl_ext_free(0);
-            extdata_open(t->heap);
+            YgSysDLFile_LoadInit(t->heap);
             t->step = 0x23;
             break;
         case 0x23:
-            if (extdata_scan(1, &e->n))
+            if (YgSysDLFile_CheckFile(1, &e->n))
                 t->step = 0x24;
             break;
         case 0x24:
             if (e->n != 0) {
                 size = e->n * sizeof(TExtRec);
                 tdl_ext_free(0);
-                e->rec = heap_alloc(t->heap, size);
+                e->rec = EhHeap_Alloc(t->heap, size);
                 memset(e->rec, 0, size);
                 e->b0 = 1;
                 e->stage = 1;
@@ -394,7 +394,7 @@ void tfd_adhoctop_draw(int step)
             }
             break;
         case 0x25:
-            if (extdata_load(e->rec, &e->loaded)) {
+            if (YgSysDLFile_GetFileList(e->rec, &e->loaded)) {
                 if (e->loaded >= 0x100)
                     e->loaded = 0x100;
                 t->step = 0x26;
@@ -406,8 +406,8 @@ void tfd_adhoctop_draw(int step)
         t->step = 0x26;
     }
     if (t->step == 0x26) {
-        fade_start_in(1, 0xFF000000, 0x10);
-        fade_finish();
+        YgFade_FadeOut(1, 0xFF000000, 0x10);
+        YgFade_DoFadeFinish();
         tfd_adhoctop_draw2();
     }
 }
@@ -424,7 +424,7 @@ int tfd_adhoctop_handler(int tag)
     TFdDeck *me = &l->deck[d->u000];
     int n = 0;
     int moved = 0;
-    PadState *pad = pad_get();
+    PadState *pad = EhPad_Get();
     unsigned int trig = pad->b.trig;
     unsigned int rep = pad->b.rep;
     TFdDeck *o;
@@ -439,14 +439,14 @@ int tfd_adhoctop_handler(int tag)
         if (tag) {
             if (t->step2 == 0) {
                 if ((rep & 0x20) || (rep & 0x80)) {
-                    se_play(0x6212);
+                    YgSys_SndPlaySE(0x6212);
                     if (t->arg / 2)
                         t->arg -= 2;
                     else
                         t->arg += 2;
                     moved = 1;
-                } else if (trig & region_pick_value(0)) {
-                    se_play(0x6213);
+                } else if (trig & YgSys_GetAssignButton(0)) {
+                    YgSys_SndPlaySE(0x6213);
                     r = t->arg;
                     t->u86c = 0;
                     t->step2 = 1;
@@ -473,42 +473,42 @@ int tfd_adhoctop_handler(int tag)
                             tfd_duelist_sprite(&type, &var, &deck, &y);
                             tframe_cursor_mode(1);
                             t->u3450 = 1;
-                            se_play(0x6213);
+                            YgSys_SndPlaySE(0x6213);
                         } else {
-                            se_play(0x6215);
+                            YgSys_SndPlaySE(0x6215);
                         }
                     } else {
-                        se_play(0x6215);
+                        YgSys_SndPlaySE(0x6215);
                     }
                 } else if (rep & 0x20) {
-                    se_play(0x6212);
+                    YgSys_SndPlaySE(0x6212);
                     t->arg += 2;
                     t->arg %= 4;
                 } else if (rep & 0x80) {
-                    se_play(0x6212);
+                    YgSys_SndPlaySE(0x6212);
                     if (t->arg < 2)
                         t->arg += 2;
                     else
                         t->arg -= 2;
                 } else if ((trig & 0x40) && (rep & 0x40)) {
-                    se_play(0x6212);
+                    YgSys_SndPlaySE(0x6212);
                     if (t->arg % 2)
                         t->u86c = n;
                     else
                         t->arg++;
                 } else if ((trig & 0x10) && (rep & 0x10)) {
-                    se_play(0x6212);
+                    YgSys_SndPlaySE(0x6212);
                     if (t->arg % 2)
                         t->arg--;
                     else if (trig & 0x10)
                         t->u86c = n;
                 }
-                if ((trig & region_pick_value(0)) && t->arg != 0) {
+                if ((trig & YgSys_GetAssignButton(0)) && t->arg != 0) {
                     tframe_cursor_mode(1);
                     return 4;
                 }
-                if ((trig & region_pick_value(1)) || ((trig & region_pick_value(0)) && t->arg == 0)) {
-                    se_play(0x6213);
+                if ((trig & YgSys_GetAssignButton(1)) || ((trig & YgSys_GetAssignButton(0)) && t->arg == 0)) {
+                    YgSys_SndPlaySE(0x6213);
                     k = &l->deck[d->u001];
                     tpt_set_name(l->deck[d->u004].side, 0, 0, 3, 0, 0);
                     t->step2 = 0;
@@ -517,22 +517,22 @@ int tfd_adhoctop_handler(int tag)
                 }
             } else {
                 if (trig & 0x40) {
-                    se_play(0x6212);
+                    YgSys_SndPlaySE(0x6212);
                     t->u86c = 0;
                     if (t->arg < 2)
                         t->arg = 0;
                     else
                         t->arg = 2;
                 } else if (rep & 0x10) {
-                    se_play(0x6212);
+                    YgSys_SndPlaySE(0x6212);
                     t->u86c = 0;
                     if (t->arg < 2)
                         t->arg = 1;
                     else
                         t->arg = 3;
-                } else if (trig & region_pick_value(0)) {
+                } else if (trig & YgSys_GetAssignButton(0)) {
                     tframe_cursor_mode(1);
-                    se_play(0x6213);
+                    YgSys_SndPlaySE(0x6213);
                     return 5;
                 }
             }
@@ -562,14 +562,14 @@ int tfd_adhoctop_handler(int tag)
                         t->arg--;
                 }
             }
-            if (trig & region_pick_value(0)) {
+            if (trig & YgSys_GetAssignButton(0)) {
                 t->step2++;
                 r = t->arg;
                 t->u86c = 0;
                 t->arg = 0;
                 return r;
             }
-            if (trig & region_pick_value(1))
+            if (trig & YgSys_GetAssignButton(1))
                 return -2;
         } else if (tfd_adhoctop_enter_init(1)) {
             c = t->u86c;
@@ -623,9 +623,9 @@ int tfd_adhoctop_handler(int tag)
                     t->u86c = n;
                 }
             }
-            if (trig & region_pick_value(0))
+            if (trig & YgSys_GetAssignButton(0))
                 return t->u86c + 4;
-            if (trig & region_pick_value(1)) {
+            if (trig & YgSys_GetAssignButton(1)) {
                 t->step2--;
                 t->arg = tfd_adhoctop_icon(me->side);
                 tpt_set_name(me->side, 0, 0, 3, 0, 0);
@@ -648,9 +648,9 @@ int tfd_adhoctop_handler(int tag)
                 else
                     t->u86c = n;
             }
-            if (trig & region_pick_value(0))
+            if (trig & YgSys_GetAssignButton(0))
                 return t->u86c + 4;
-            if (trig & region_pick_value(1)) {
+            if (trig & YgSys_GetAssignButton(1)) {
                 t->step2--;
                 t->arg = tfd_adhoctop_icon(me->side);
                 tpt_set_name(me->side, 0, 0, 3, 0, 0);
@@ -665,7 +665,7 @@ int tfd_adhoctop_handler(int tag)
         tfd_duelist_sprite(&type, &var, &deck, &y);
         tpt_set_all(side, type, var, y, deck, 0, 0);
         if (t->u3450 < 0x3C) {
-            se_play(0x6212);
+            YgSys_SndPlaySE(0x6212);
             t->u3450++;
         } else {
             tframe_cursor_mode(0);
@@ -673,7 +673,7 @@ int tfd_adhoctop_handler(int tag)
             l->sel.u02 = var;
             l->sel.deck = deck;
             l->sel.dk = y;
-            se_play(0x6213);
+            YgSys_SndPlaySE(0x6213);
             t->u3450 = 0;
             return 6;
         }
@@ -834,9 +834,9 @@ void *tfd_adhoctop_handler2(void *list)
             }
             list = title_ehf_draw(list, 0xC);
             if (title_ehf_frame(0xC) == 0x7B)
-                se_play(0x628C);
+                YgSys_SndPlaySE(0x628C);
             else if (title_ehf_frame(0xC) == 0xAF)
-                se_play(0x628D);
+                YgSys_SndPlaySE(0x628D);
             if (t->step >= 11) {
                 list = tbox_header(list, tfd_show_duelinfo);
                 list = tbox_corner(list, tfd_sprite_anim);
@@ -865,7 +865,7 @@ void *tfd_adhoctop_handler2(void *list)
                     } else {
                         mode = 0;
                         seat = tfd_get_seat(i);
-                        if (peer_count_get() > 2)
+                        if (YgAdh_Game_GetMemberTotal() > 2)
                             seat = tfd_get_seat(title.duel.list.deck[i].side);
                         icon = tfd_adhoctop_icon(seat);
                     }
@@ -912,7 +912,7 @@ void *tfd_adhoctop_handler2(void *list)
             }
         } else if (t->step < 0x2E) {
             if (t->step >= 0x23 && t->step < 0x26)
-                list = extdata_draw(list);
+                list = YgSysDLFile_Draw(list);
             else if (t->step > 0x26)
                 list = tdl_deck_draw(title_ehf_draw(list, 10));
         }

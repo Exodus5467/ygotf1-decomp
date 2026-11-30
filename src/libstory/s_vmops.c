@@ -17,11 +17,11 @@ void st_chr_flag_set(int i, unsigned int bit, int on);
 void st_chr_level_up(int i);
 void st_pl_room_set(int room);
 #ifndef __MWERKS__ /* port: the original calls these without a prototype; one here changes the mwcc object */
-void inv_adjust_count(unsigned short id, int dir);
-void inv_set_bit3(unsigned short id);
+void YgSys_UpdateTrunk(unsigned short id, int dir);
+void YgSys_SetReplace(unsigned short id);
 void st_duel_set_rule(int mode, unsigned char x, int rule);
 void st_duel_set_x11e(unsigned char a, unsigned char b);
-void sysstate_max_byte_97d0(int i, unsigned char v);
+void YgSys_SetTutorialStatus(int i, unsigned char v);
 void st_chr_x70_set(int i, unsigned short v);
 void st_chr_x72_set(int i, unsigned short v);
 void st_chr_x74_set(int i, unsigned short a, unsigned short b);
@@ -34,7 +34,7 @@ void st_chr_x7a_set(int i, unsigned short a, unsigned short b);
 #endif
 int st_id_to_rec(int id);
 void st_mail_receive(int id);
-void sysflag_set2(int id, int v);
+void YgSys_SetBoxStatus(int id, int v);
 void st_fade(int out, int wait, int frames);
 void st_chr_away_set(int i, int on);
 int st_chr_x(int chr);
@@ -69,7 +69,7 @@ void st_ev2_set_0(int v);
 void st_chr_named_set(int n);
 void st_chr_name_real(int i);
 int st_chr_costume(int chr);
-void sysflag_set(unsigned int bit);
+void YgSys_SetExtra(unsigned int bit);
 void st_pl_x150_set(int v);
 int st_remap_812498(int id);
 int st_remap_8124b0(int id);
@@ -102,9 +102,9 @@ int st_chr_is_away(int i);
 void st_fld_setup(int kind, int arg);
 void st_se_play(int id);
 void st_snd_load(int id);
-void deck_slot_add_card(int i, unsigned int id);
-void deck_name_set(int i, int c);
-void deck_slot_set_level(int i, int n);
+void YgSys_AddNpcRecipe(int i, unsigned int id);
+void YgSys_ReciveRecipeFromNpc(int i, int c);
+void YgSys_SetNpcPairStatus(int i, int n);
 int st_free_state0(void);
 int st_pl_room_get(void);
 int st_pl_x150_get(void);
@@ -181,7 +181,7 @@ void op_money_get(void)
 
     if (fld_cmd_start(0x1A, &n)) {
         while (!fld_cmd_poll(0x1A, res))
-            sys_frame_wait();
+            blkVSync();
     }
 }
 
@@ -192,7 +192,7 @@ void op_money_lose(void)
 
     if (fld_cmd_start(0x1A, &n)) {
         while (!fld_cmd_poll(0x1A, res))
-            sys_frame_wait();
+            blkVSync();
     }
 }
 
@@ -206,7 +206,7 @@ void op_points(void)
     n = v;
     if (fld_cmd_start(0x1B, &n)) {
         while (!fld_cmd_poll(0x1B, res))
-            sys_frame_wait();
+            blkVSync();
         switch (vm->script[vm->pc].op) {
         case 0xC3A8:
             st_pl_points_add(v);
@@ -298,7 +298,7 @@ void op_card_get(void)
 
     if (fld_cmd_start(0x19, &id)) {
         while (!fld_cmd_poll(0x19, res))
-            sys_frame_wait();
+            blkVSync();
         switch (vm->script[vm->pc].b) {
         case 1:
             dir = 1;
@@ -307,13 +307,13 @@ void op_card_get(void)
             dir = 0;
             break;
         }
-        inv_adjust_count(vm->script[vm->pc].a, dir);
+        YgSys_UpdateTrunk(vm->script[vm->pc].a, dir);
     }
 }
 
 void op_card_seen(void)
 {
-    inv_set_bit3(CMD.a);
+    YgSys_SetReplace(CMD.a);
 }
 
 void op_deck_name(void)
@@ -321,8 +321,8 @@ void op_deck_name(void)
     int rec = st_id_to_rec(CMD.a);
     int c = CMD.b;
 
-    deck_slot_add_card(rec, c);
-    deck_name_set(c, rec);
+    YgSys_AddNpcRecipe(rec, c);
+    YgSys_ReciveRecipeFromNpc(c, rec);
 }
 
 void op_mail(void)
@@ -332,7 +332,7 @@ void op_mail(void)
 
 void op_sysflag2(void)
 {
-    sysflag_set2(CMD.a, CMD.b);
+    YgSys_SetBoxStatus(CMD.a, CMD.b);
 }
 
 void op_field_mode(void)
@@ -394,7 +394,7 @@ void op_bgm(void)
     }
     if (fld_cmd_start(0x15, &id)) {
         while (!fld_cmd_poll(0x15, res))
-            sys_frame_wait();
+            blkVSync();
     }
 }
 
@@ -464,7 +464,7 @@ void op_chr_show(void)
     }
     if (fld_cmd_start(9, &arg)) {
         while (!fld_cmd_poll(9, res))
-            sys_frame_wait();
+            blkVSync();
     }
 }
 
@@ -494,7 +494,7 @@ void op_wait(int unused, int n)
     arg.mode = n;
     if (fld_cmd_start(0x16, &arg) && arg.frames != 0) {
         while (!fld_cmd_poll(0x16, res))
-            sys_frame_wait();
+            blkVSync();
     }
 }
 
@@ -505,7 +505,7 @@ void op_field_17(void)
 
     if (fld_cmd_start(0x17, arg)) {
         while (!fld_cmd_poll(0x17, res))
-            sys_frame_wait();
+            blkVSync();
     }
 }
 
@@ -516,7 +516,7 @@ void op_field_1d(void)
 
     if (fld_cmd_start(0x1D, &id)) {
         while (!fld_cmd_poll(0x1D, res))
-            sys_frame_wait();
+            blkVSync();
     }
 }
 
@@ -589,7 +589,7 @@ void op_lesson(void)
     st_lesson_set_a(*story_vm_slot);
     st_lesson_set_b(CMD.b);
     st_free_state2_set(CMD.a);
-    sysstate_max_byte_97d0(st_remap_812628(CMD.b), 2);
+    YgSys_SetTutorialStatus(st_remap_812628(CMD.b), 2);
 }
 
 void op_lesson_duel(void)
@@ -624,7 +624,7 @@ void op_deck_select(void)
         mode = 3;
         break;
     }
-    deck_slot_set_level(deck, mode);
+    YgSys_SetNpcPairStatus(deck, mode);
     switch (story_mode_get()) {
     case 1:
     default:
@@ -705,10 +705,10 @@ void op_sysflag(void)
 {
     switch (CMD.a) {
     case 0xF:
-        sysflag_set(6);
+        YgSys_SetExtra(6);
         break;
     case 0x17:
-        sysflag_set(5);
+        YgSys_SetExtra(5);
         break;
     }
 }
@@ -735,11 +735,11 @@ void op_shop(void)
     arg.rec = st_id_to_rec(vm->script[vm->pc].a);
     if (fld_cmd_start(0x1C, &arg)) {
         while (!fld_cmd_poll(0x1C, &res))
-            sys_frame_wait();
+            blkVSync();
         switch (res) {
         case 0x32:
             st_pl_x150_set(1);
-            sysflag_set(1);
+            YgSys_SetExtra(1);
             break;
         }
     }
@@ -895,7 +895,7 @@ void op_partner_join(void)
     arg.model = st_chr_model(chr);
     if (st_pl_x14_get() == -1 && fld_cmd_start(0xB, &arg)) {
         while (!fld_cmd_poll(0xB, res))
-            sys_frame_wait();
+            blkVSync();
         st_pl_x14_set(st_id_to_chr(vm->script[vm->pc].a));
     }
 }
@@ -912,7 +912,7 @@ void op_partner_leave(void)
     arg.model = 0;
     if (st_pl_x14_get() != -1 && fld_cmd_start(0xB, &arg)) {
         while (!fld_cmd_poll(0xB, res))
-            sys_frame_wait();
+            blkVSync();
         st_pl_x14_set(-1);
     }
 }

@@ -60,10 +60,10 @@ void duel_cmd(unsigned short cmd, unsigned short a, unsigned short b, unsigned s
 void duel_msg_send(unsigned short cmd, int arg, void *data, int len);
 void duel_memcpy(void *dst, void *src, int n);
 int field_get_card(unsigned int, int);
-int card_is_monster(int id);
-unsigned int card_get_type(int);
-int card_get_prop5_hi(int);
-int card_is_in_group_1983(int id);
+int CARD_IsMonster(int id);
+unsigned int CARD_GetType(int);
+int CARD_GetIcon(int);
+int CARD_IsThisMagicCounterGenerateCard(int id);
 int duel_special_get_id(DuelSlot *s);
 
 int duel_08850164(void)
@@ -112,20 +112,20 @@ int duel_08850164(void)
                     }
                     card = field_get_card(q, z);
                     r = 0;
-                    if (card_is_monster(card) != 0) {
+                    if (CARD_IsMonster(card) != 0) {
                         if (z >= 5) {
                             continue;
                         }
                     } else if (z <= 4) {
                         continue;
                     }
-                    if (card_get_type(cur->id) == 0x16) {
-                        if (card_is_in_group_1983(card) != 0) {
+                    if (CARD_GetType(cur->id) == 0x16) {
+                        if (CARD_IsThisMagicCounterGenerateCard(card) != 0) {
                             r = 1;
                         }
                         switch (card) {
                         case 0x1520:
-                            switch (card_get_prop5_hi(cur->id)) {
+                            switch (CARD_GetIcon(cur->id)) {
                             case 0:
                             case 5:
                                 r = 1;
@@ -140,10 +140,10 @@ int duel_08850164(void)
                             break;
                         case 0x1964:
                         case 0x1982:
-                            r = card_get_prop5_hi(cur->id) == 0;
+                            r = CARD_GetIcon(cur->id) == 0;
                             break;
                         }
-                    } else if (card_get_type(cur->id) == 0x17) {
+                    } else if (CARD_GetType(cur->id) == 0x17) {
                         switch (card) {
                         case 0x184F:
                             r = 1;
@@ -151,7 +151,7 @@ int duel_08850164(void)
                         case 0x1A22:
                         case 0x1A26:
                         case 0x1A37:
-                            r = card_get_prop5_hi(cur->id) == 1;
+                            r = CARD_GetIcon(cur->id) == 1;
                             break;
                         }
                     }
@@ -281,7 +281,7 @@ int duel_08850164(void)
         if (duel_chain.unk480 >= 16 || duel_0884FA28(last) == 0) {
             goto dflt;
         }
-        if (card_is_monster(last->id) != 0) {
+        if (CARD_IsMonster(last->id) != 0) {
             unsigned int uid;
             unsigned int q;
             int z;

@@ -5,17 +5,17 @@
    are drawn by the code that follows (0x0881FFEC on). */
 #include "libfield.h"
 
-void *gim_set_texture(void *list, void *gim);
-void *dl_ambient_color(void *list, unsigned int color);
-void *dl_set_tex_filter(void *list, int min, int mag);
-void *dl_tex_func(void *list, int func, int comp);
-void *dl_blend_func(void *list, int op, int src, int dst, unsigned int fixa, unsigned int fixb);
-void font_set_flag1(int on);
-void font_set_flag2(int on);
-void font_set_flag8(int on);
-void font_set_flag8000(int on);
-int font_draw_wtext_ex(int x, int y, int w, int h, unsigned short *text, int max_glyphs);
-PadState *pad_get(void);
+void *EhGimPckt_SetTextureSimple(void *list, void *gim);
+void *EhPckt_GuAmbientColor(void *list, unsigned int color);
+void *EhPckt_GuTexFilter(void *list, int min, int mag);
+void *EhPckt_GuTexFunc(void *list, int func, int comp);
+void *EhPckt_GuBlendFunc(void *list, int op, int src, int dst, unsigned int fixa, unsigned int fixb);
+void YgFont_SetJpnTabooFlg(int on);
+void YgFont_SetChColorFlg(int on);
+void YgFont_SetWordSeparateFlg(int on);
+void YgFont_SetRubyCharFlg(int on);
+int YgFont_PrintBox64(int x, int y, int w, int h, unsigned short *text, int max_glyphs);
+PadState *EhPad_Get(void);
 FieldStory *fld_story_get(void);
 
 /* the story hooks (f_scene.c copies them from the story module) */
@@ -72,7 +72,7 @@ void fcal_open(void *heap, int pack, int mode)
     FieldCalEvent *src;
 
     if (field_pda == 0)
-        field_pda = heap_alloc(heap, sizeof(FieldPda));
+        field_pda = EhHeap_Alloc(heap, sizeof(FieldPda));
     memset(field_pda, 0, sizeof(FieldPda));
     field_pda->heap = heap;
     field_pda->gim = fpda_pack_gim(pack);
@@ -96,7 +96,7 @@ void fcal_open(void *heap, int pack, int mode)
     if (field_story_ext.events != 0) {
         src = field_story_ext.events(&n);
         if (n > 0) {
-            field_pda->cal_events = heap_alloc(heap, n * sizeof(FieldCalEvent));
+            field_pda->cal_events = EhHeap_Alloc(heap, n * sizeof(FieldCalEvent));
             if (field_pda->cal_events == 0) {
                 n = 0;
             } else {
@@ -117,7 +117,7 @@ void fcal_open(void *heap, int pack, int mode)
     default:
         field_pda->x = -0x120;
         field_pda->state = 1;
-        se_play(0x6263);
+        YgSys_SndPlaySE(0x6263);
         break;
     }
 }
@@ -131,7 +131,7 @@ int fcal_update(void)
     if (field_pda == 0)
         return 1;
     if (field_pda->dlg) {
-        r = menu_update(&field_pda->menu);
+        r = YgSelWnd_Cont(&field_pda->menu);
         if (r == -1)
             return 0;
         if (r == 2)
@@ -149,7 +149,7 @@ int fcal_update(void)
         if (field_pda->t >= 10) {
             field_pda->state = 2;
             field_pda->x = field_pda->x_home;
-            se_play(0x6264);
+            YgSys_SndPlaySE(0x6264);
         }
         break;
     case 2:
@@ -168,8 +168,8 @@ int fcal_update(void)
         fpda_reader_update();
         break;
     case 4:
-        if (pad_get()->b.trig & 0x6000) {
-            se_play(0x6214);
+        if (EhPad_Get()->b.trig & 0x6000) {
+            YgSys_SndPlaySE(0x6214);
             field_pda->state = 2;
         }
         break;
@@ -210,22 +210,22 @@ void fcal_draw(void)
 
     if (field_pda == 0)
         return;
-    font_set_flag4(1);
-    font_set_flag2(1);
-    if (cfg_get_language() == 0) {
-        font_set_flag1(1);
-        font_set_flag8(0);
+    YgFont_SetShadowFlg(1);
+    YgFont_SetChColorFlg(1);
+    if (YgSys_GetLang() == 0) {
+        YgFont_SetJpnTabooFlg(1);
+        YgFont_SetWordSeparateFlg(0);
     } else {
-        font_set_flag1(0);
-        font_set_flag8(1);
+        YgFont_SetJpnTabooFlg(0);
+        YgFont_SetWordSeparateFlg(1);
     }
-    list = dl_select_layer(3, 0);
-    list = dl_enable(list, 9);
-    list = dl_enable(list, 4);
-    list = dl_tex_func(list, 0, 1);
-    list = dl_set_tex_filter(list, 0, 0);
-    list = dl_blend_func(list, 0, 2, 3, 0, 0);
-    list = dl_disable(list, 1);
+    list = EhPckt_Open(3, 0);
+    list = EhPckt_GuEnable(list, 9);
+    list = EhPckt_GuEnable(list, 4);
+    list = EhPckt_GuTexFunc(list, 0, 1);
+    list = EhPckt_GuTexFilter(list, 0, 0);
+    list = EhPckt_GuBlendFunc(list, 0, 2, 3, 0, 0);
+    list = EhPckt_GuDisable(list, 1);
     list = fcal_draw_page(list, field_pda->x, field_pda->y);
     list = fcal_draw_frame(list, field_pda->x, field_pda->y);
     if (field_pda->dlg) {
@@ -234,14 +234,14 @@ void fcal_draw(void)
         gim = field_pda->gim;
         menu_draw(&list, &field_pda->menu);
         if (gim != 0) {
-            list = gim_set_texture(list, gim);
-            list = dl_ambient_color(list, 0xFFFFFFFF);
-            list = dl_set_tex_filter(list, 0, 0);
-            list = draw_set_offsets(list, 0x10, 0x10, 0x10, 0x10);
-            list = draw_sprite(list, field_pda->menu.def.x + 6, field_pda->menu.def.y - 0xE, 0, 0xC7, 0x2F, 0, 0);
+            list = EhGimPckt_SetTextureSimple(list, gim);
+            list = EhPckt_GuAmbientColor(list, 0xFFFFFFFF);
+            list = EhPckt_GuTexFilter(list, 0, 0);
+            list = EhPckt_GuSpriteMode(list, 0x10, 0x10, 0x10, 0x10);
+            list = EhPckt_GuDrawSprite(list, field_pda->menu.def.x + 6, field_pda->menu.def.y - 0xE, 0, 0xC7, 0x2F, 0, 0);
         }
     }
-    dl_set_list(list);
+    EhPckt_Close(list);
     fpda_cover_begin();
     fpda_cover_draw();
 }
@@ -252,10 +252,10 @@ void fcal_free(void)
 
     fpda_cover_free();
     if (field_pda->cal_events != 0) {
-        heap_set_level(heap, field_pda->cal_events);
+        EhHeap_Free(heap, field_pda->cal_events);
         field_pda->cal_events = 0;
     }
-    heap_set_level(heap, field_pda);
+    EhHeap_Free(heap, field_pda);
     field_pda = 0;
 }
 
@@ -277,18 +277,18 @@ void *fcal_draw_frame(void *list, int x, int y)
 
     if (field_pda->gim == 0)
         return list;
-    list = gim_set_texture(list, field_pda->gim);
-    list = dl_ambient_color(list, 0xFFFFFFFF);
-    list = dl_set_tex_filter(list, 0, 0);
+    list = EhGimPckt_SetTextureSimple(list, field_pda->gim);
+    list = EhPckt_GuAmbientColor(list, 0xFFFFFFFF);
+    list = EhPckt_GuTexFilter(list, 0, 0);
     side = y + 8;
-    list = draw_set_offsets(list, 0x29, 0x100, 0x29, 0x100);
-    list = draw_sprite(list, x, side, 0, 0, 0, 0, 0);
-    list = draw_set_offsets(list, 0x1E, 0x100, 0x1E, 0x100);
-    list = draw_sprite(list, x + 0x102, side, 0, 0x29, 0, 0, 0);
-    list = draw_set_offsets(list, 0x120, 8, 0x120, 8);
-    list = draw_sprite(list, x, y, 0, 0x47, 0, 0, 0);
-    list = draw_set_offsets(list, 0x120, 8, 0x120, 8);
-    return draw_sprite(list, x, y + 0x108, 0, 0x47, 8, 0, 0);
+    list = EhPckt_GuSpriteMode(list, 0x29, 0x100, 0x29, 0x100);
+    list = EhPckt_GuDrawSprite(list, x, side, 0, 0, 0, 0, 0);
+    list = EhPckt_GuSpriteMode(list, 0x1E, 0x100, 0x1E, 0x100);
+    list = EhPckt_GuDrawSprite(list, x + 0x102, side, 0, 0x29, 0, 0, 0);
+    list = EhPckt_GuSpriteMode(list, 0x120, 8, 0x120, 8);
+    list = EhPckt_GuDrawSprite(list, x, y, 0, 0x47, 0, 0, 0);
+    list = EhPckt_GuSpriteMode(list, 0x120, 8, 0x120, 8);
+    return EhPckt_GuDrawSprite(list, x, y + 0x108, 0, 0x47, 8, 0, 0);
 }
 
 /* the page of the current state and its title */
@@ -305,40 +305,40 @@ void *fcal_draw_page(void *list, int x, int y)
         break;
     case 2:
         list = fcal_draw_tabs(list, px, py, field_pda->timer);
-        title = table_get_entry(fld_gim_get(5), 0x31);
+        title = YgSys_GetStrFromResource(fld_gim_get(5), 0x31);
         break;
     case 3:
     case 11:
         list = fcal_draw_tabs(list, px, py, 12);
-        title = table_get_entry(fld_gim_get(5), 0x31);
+        title = YgSys_GetStrFromResource(fld_gim_get(5), 0x31);
         break;
     case 4:
         list = pda_draw_status(list, px, py);
-        title = table_get_entry(fld_gim_get(5), 0x34);
+        title = YgSys_GetStrFromResource(fld_gim_get(5), 0x34);
         break;
     case 8:
         list = pda_draw_tabs(list, px, py, field_pda->timer);
-        title = table_get_entry(fld_gim_get(5), 0x35);
+        title = YgSys_GetStrFromResource(fld_gim_get(5), 0x35);
         break;
     case 9:
         list = pda_draw_tabs(list, px, py, 4);
-        title = table_get_entry(fld_gim_get(5), 0x35);
+        title = YgSys_GetStrFromResource(fld_gim_get(5), 0x35);
         break;
     case 10:
         list = pda_draw_options(list, px, py);
-        title = table_get_entry(fld_gim_get(5), 0x36);
+        title = YgSys_GetStrFromResource(fld_gim_get(5), 0x36);
         break;
     case 7:
-        title = table_get_entry(fld_gim_get(5), 0x32);
+        title = YgSys_GetStrFromResource(fld_gim_get(5), 0x32);
         list = pda_draw_mail(list, px, py);
         break;
     case 6:
         list = pda_draw_mail_list(list, px, py);
-        title = table_get_entry(fld_gim_get(5), 0x32);
+        title = YgSys_GetStrFromResource(fld_gim_get(5), 0x32);
         break;
     case 5:
         list = pda_draw_calendar(list, px, py);
-        title = table_get_entry(fld_gim_get(5), 0x33);
+        title = YgSys_GetStrFromResource(fld_gim_get(5), 0x33);
         break;
     }
     return fcal_draw_title(list, px, py, title);
@@ -351,13 +351,13 @@ void *fcal_draw_lines(void *list, int x, int y)
 
     if (field_pda->gim == 0)
         return list;
-    list = gim_set_texture(list, field_pda->gim);
-    list = dl_ambient_color(list, 0xFFFFFFFF);
-    list = dl_set_tex_filter(list, 0, 0);
+    list = EhGimPckt_SetTextureSimple(list, field_pda->gim);
+    list = EhPckt_GuAmbientColor(list, 0xFFFFFFFF);
+    list = EhPckt_GuTexFilter(list, 0, 0);
     i = 0;
-    list = draw_set_offsets(list, 0x10, 0x10, 0xDD, 0x10);
+    list = EhPckt_GuSpriteMode(list, 0x10, 0x10, 0xDD, 0x10);
     do {
-        list = draw_sprite(list, x, y + 0x11 + i, 0, 0xF0, 0x2F, 0, 0);
+        list = EhPckt_GuDrawSprite(list, x, y + 0x11 + i, 0, 0xF0, 0x2F, 0, 0);
         i += 0x10;
     } while (i < 0xF7);
     return list;
@@ -368,18 +368,18 @@ void *fcal_draw_title(void *list, int x, int y, unsigned short *text)
 {
     if (field_pda->gim == 0)
         return list;
-    list = gim_set_texture(list, field_pda->gim);
-    list = dl_ambient_color(list, 0xFFFFFFFF);
-    list = dl_set_tex_filter(list, 0, 0);
-    list = draw_set_offsets(list, 1, 1, 0xDD, 0x11);
-    list = draw_sprite(list, x, y, 0, 0xB4, 0x20, 0, 0);
+    list = EhGimPckt_SetTextureSimple(list, field_pda->gim);
+    list = EhPckt_GuAmbientColor(list, 0xFFFFFFFF);
+    list = EhPckt_GuTexFilter(list, 0, 0);
+    list = EhPckt_GuSpriteMode(list, 1, 1, 0xDD, 0x11);
+    list = EhPckt_GuDrawSprite(list, x, y, 0, 0xB4, 0x20, 0, 0);
     if (text == 0)
         return list;
-    font_text_set(list);
-    font_set_size(0xD, 0xD);
-    font_set_color(0xFFEDEED4);
-    font_draw_text((x + 6) * 64, (y + 2) * 64, 0x3440, text);
-    return font_text_clear();
+    YgFont_SetEhPckt(list);
+    YgFont_SetSize(0xD, 0xD);
+    YgFont_SetDefaultColor(0xFFEDEED4);
+    YgFont_PrintLine64((x + 6) * 64, (y + 2) * 64, 0x3440, text);
+    return YgFont_GetEhPckt();
 }
 
 /* the note box at the bottom of the page (kept under its address: the pages call it) */
@@ -387,21 +387,21 @@ void *func_0881FBCC(void *list, int x, int y, unsigned short *text)
 {
     if (field_pda->gim == 0)
         return list;
-    list = gim_set_texture(list, field_pda->gim);
-    list = dl_ambient_color(list, 0xFFFFFFFF);
-    list = dl_set_tex_filter(list, 0, 0);
+    list = EhGimPckt_SetTextureSimple(list, field_pda->gim);
+    list = EhPckt_GuAmbientColor(list, 0xFFFFFFFF);
+    list = EhPckt_GuTexFilter(list, 0, 0);
     list = pda_draw_frame(list, x + 3, y + 0xD1, 0xD8, 0x36, 0x580047);
     if (text == 0)
         return list;
-    font_text_set(list);
-    if (cfg_get_language() == 0)
-        font_set_flag8000(1);
-    font_set_size(0xE, 0xE);
-    font_set_color(0xFF492B02);
-    font_draw_wtext_ex((x + 0xB) * 64, (y + 0xD5) * 64, 0x3200, 0xC80, text, -1);
-    if (cfg_get_language() == 0)
-        font_set_flag8000(0);
-    return font_text_clear();
+    YgFont_SetEhPckt(list);
+    if (YgSys_GetLang() == 0)
+        YgFont_SetRubyCharFlg(1);
+    YgFont_SetSize(0xE, 0xE);
+    YgFont_SetDefaultColor(0xFF492B02);
+    YgFont_PrintBox64((x + 0xB) * 64, (y + 0xD5) * 64, 0x3200, 0xC80, text, -1);
+    if (YgSys_GetLang() == 0)
+        YgFont_SetRubyCharFlg(0);
+    return YgFont_GetEhPckt();
 }
 
 #define FCAL_XY(x, y) ((unsigned short)(x) | (unsigned short)(y) << 16)
@@ -432,7 +432,7 @@ void *fcal_draw_tabs(void *list, int x, int y, int step)
         unfolding = 1;
         last = (step - 1) / 2;
     } else {
-        text = table_get_entry(fld_gim_get(5), fcal_tab_titles[field_pda->tab]);
+        text = YgSys_GetStrFromResource(fld_gim_get(5), fcal_tab_titles[field_pda->tab]);
     }
     list = func_0881FBCC(list, x, y, text);
     for (i = last; i >= 0; i--) {
@@ -446,9 +446,9 @@ void *fcal_draw_tabs(void *list, int x, int y, int step)
         }
         if (lit) {
             list = pda_draw_tab(list, FCAL_XY(x, y + 0x11 + i * 32), FCAL_XY(0x16E, fcal_tab_v[i] * 24), 0xFF,
-                                 table_get_entry(fld_gim_get(5), fcal_tab_text[i]), 1, 1);
+                                 YgSys_GetStrFromResource(fld_gim_get(5), fcal_tab_text[i]), 1, 1);
         } else {
-            text = table_get_entry(fld_gim_get(5), fcal_tab_text[i]);
+            text = YgSys_GetStrFromResource(fld_gim_get(5), fcal_tab_text[i]);
             if (unfolding && i == last && step <= (int)(i * 2 + 2u)) {
                 d = i * 2 + 2u - step;
                 if (d != 0) {

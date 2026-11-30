@@ -20,10 +20,10 @@ void tlist_build(void)
     int j;
     int h;
 
-    font_set_size(14, 14);
-    line_h = font_line_height();
+    YgFont_SetSize(14, 14);
+    line_h = YgFont_GetStrHeight();
     for (i = 0; i < TL_LESSONS; i++) {
-        if (sysstate_get_byte_97d0(i) == 2) {
+        if (YgSys_GetTutorialStatus(i) == 2) {
             if (i >= 8) {
                 tl.list[0][tl.count[0]++] = i;
                 if (i == tl.selected) {
@@ -37,7 +37,7 @@ void tlist_build(void)
                     sel_pos = tl.count[1] - 1;
                 }
             }
-            tl.lines[i] = (font_wtext_lines(0x4400, table_get_entry(tlres_get(0x1020), i + 4)) + 64) / line_h;
+            tl.lines[i] = (YgFont_GetStrBoxHeight(0x4400, YgSys_GetStrFromResource(tlres_get(0x1020), i + 4)) + 64) / line_h;
         }
     }
     tl.lines[TL_NONE] = 1;
@@ -64,7 +64,7 @@ void tlist_build(void)
 
 void tlist_input(void)
 {
-    PadState *pad = pad_get();
+    PadState *pad = EhPad_Get();
     unsigned int trig = pad->b.trig;
     int tab;
     int pos;
@@ -74,36 +74,36 @@ void tlist_input(void)
     int i;
     int h;
 
-    if (trig & region_pick_value(1)) {         /* cancel (circle/cross by region) */
+    if (trig & YgSys_GetAssignButton(1)) {         /* cancel (circle/cross by region) */
         tl.cancelled = 1;
-        fade_start_in(1, 0xFF000000, 16);
-        bgm_cmd(600);
+        YgFade_FadeOut(1, 0xFF000000, 16);
+        YgSys_SndStopBGMAll_FadeOut(600);
         tl.state = 3;
-        se_play(0x6214);
+        YgSys_SndPlaySE(0x6214);
         return;
     }
-    if (trig & region_pick_value(0)) {         /* confirm */
+    if (trig & YgSys_GetAssignButton(0)) {         /* confirm */
         tab = tl.tab;
         pos = tl.top[tab] + tl.cursor[tab];
         if (TL_ENTRY(tab, pos) < TL_NONE) {
             tl.selected = TL_ENTRY(tab, pos);
-            fade_start_in(1, 0xFF000000, 16);
+            YgFade_FadeOut(1, 0xFF000000, 16);
             if (tl.selected >= 8)
-                bgm_cmd(600);
+                YgSys_SndStopBGMAll_FadeOut(600);
             tl.state = 3;
-            se_play(0x6213);
+            YgSys_SndPlaySE(0x6213);
         }
     } else if (trig & 0x83A0) {                /* left/right/L/R/square: other tab */
         tl.tab = (tl.tab + 1) & 1;
-        se_play(0x621B);
+        YgSys_SndPlaySE(0x621B);
     } else if (pad->b.rep & 0x10) {            /* up */
         tab = tl.tab;
         if (tl.cursor[tab] > 0) {
             tl.cursor[tab]--;
-            se_play(0x6212);
+            YgSys_SndPlaySE(0x6212);
         } else if (tl.top[tab] > 0) {
             tl.top[tab]--;
-            se_play(0x6212);
+            YgSys_SndPlaySE(0x6212);
         }
     } else if (pad->b.rep & 0x40) {            /* down */
         pos = tl.top[tl.tab] + tl.cursor[tl.tab];
@@ -121,7 +121,7 @@ void tlist_input(void)
                 tl.top[tl.tab]++;
             else
                 tl.cursor[tl.tab]++;
-            se_play(0x6212);
+            YgSys_SndPlaySE(0x6212);
         }
     }
 }

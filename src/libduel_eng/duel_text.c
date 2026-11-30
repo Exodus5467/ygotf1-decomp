@@ -4,9 +4,9 @@
 
 #define TEXT_ID(p) (((unsigned int)(p) & 0xFFFE0000) == 0)
 
-unsigned short *dlg_get_text(int i);
-unsigned short *wcscpy(unsigned short *dst, const unsigned short *src);
-unsigned short *wcscat(unsigned short *dst, const unsigned short *src);
+unsigned short *DIALOG_GetDialogText(int i);
+unsigned short *YgSys_wcscpy(unsigned short *dst, const unsigned short *src);
+unsigned short *YgSys_wcscat(unsigned short *dst, const unsigned short *src);
 
 void duel_bzero(void *p, int n)
 {
@@ -21,17 +21,17 @@ void duel_memcpy(void *dst, void *src, int n)
 void duel_wcscpy(unsigned short *dst, unsigned short *src)
 {
     if (TEXT_ID(src)) {
-        src = dlg_get_text((int)src);
+        src = DIALOG_GetDialogText((int)src);
     }
-    wcscpy(dst, src);
+    YgSys_wcscpy(dst, src);
 }
 
 void duel_wcscat(unsigned short *dst, unsigned short *src)
 {
     if (TEXT_ID(src)) {
-        src = dlg_get_text((int)src);
+        src = DIALOG_GetDialogText((int)src);
     }
-    wcscat(dst, src);
+    YgSys_wcscat(dst, src);
 }
 
 /* Append n in decimal. */
@@ -63,10 +63,10 @@ void duel_wfmt_s(char *dst, char *fmt, unsigned short *arg)
     d[1] = 0;
     d[0] = 0;
     if (TEXT_ID(f)) {
-        f = (char *)dlg_get_text((int)f);
+        f = (char *)DIALOG_GetDialogText((int)f);
     }
     if (TEXT_ID(a)) {
-        a = dlg_get_text((int)a);
+        a = DIALOG_GetDialogText((int)a);
     }
     if (f == 0) {
         return;
@@ -99,7 +99,7 @@ void duel_wfmt_d(char *dst, char *fmt, int n)
     d[1] = 0;
     d[0] = 0;
     if (TEXT_ID(f)) {
-        f = (char *)dlg_get_text((int)f);
+        f = (char *)DIALOG_GetDialogText((int)f);
     }
     while ((c = f[0]) != 0 || f[1] != 0) {
         if (c == '%' && f[1] == 0 && f[2] == 'd' && f[3] == 0) {

@@ -9,40 +9,40 @@
 #include "game.h"
 #include "menu.h"
 
-void *heap_alloc(void *heap, int size);
-void heap_set_level(void *heap, void *p);
-void *dl_alloc_inline(void *list, int bytes);
-void *dl_draw_array(void *list, int prim, int vtype, int count, void *indices, void *verts);
-void *dl_clear_stencil(void *list, int s);
-void *dl_clear(void *list, int flags);
-void *dl_blend_func(void *list, int op, int src, int dst, unsigned int fixa, unsigned int fixb);
-void *dl_enable(void *list, int state);
-void *dl_disable(void *list, int state);
-void *dl_alpha_test(void *list, int func, int ref, int mask);
-void *dl_depth_func(void *list, int func);
-void *dl_depth_mask(void *list, int mask);
-void *dl_tex_mode(void *list, int pixfmt, int maxmips, int a2, int swizzle);
-void *dl_tex_func(void *list, int func, int rgba);
-void *dl_tex_wrap(void *list, int u, int v);
-void *dl_ambient_color(void *list, unsigned int color);
-void *dl_set_tex_filter(void *list, int min, int mag);
-void *gim_set_texture(void *list, void *gim);
-void font_set_size(int w, int h);
-int font_get_flag4(void);
-int font_get_flag8000(void);
-void font_set_flag4(int v);
-void font_set_flag8000(int v);
-void font_set_color(unsigned int c);
-int font_measure_wtext2(int maxw, int maxh, unsigned short *text);
-int font_measure_text(unsigned short *text);
-int font_line_height(void);
-void font_text_set(void *list);
-void *font_text_clear(void);
-void font_draw_wtext_ex(int x, int y, int w, int h, unsigned short *text, unsigned int color);
-int font_draw_text(int x, int y, int w, unsigned short *text);
-float ceilf_vfpu(float f);
-void color_unpack(float *out, unsigned int rgba);
-unsigned int color_pack(float *v);
+void *EhHeap_Alloc(void *heap, int size);
+void EhHeap_Free(void *heap, void *p);
+void *EhPckt_GuGetMemory(void *list, int bytes);
+void *EhPckt_GuDrawArray(void *list, int prim, int vtype, int count, void *indices, void *verts);
+void *EhPckt_GuClearDepth(void *list, int s);
+void *EhPckt_GuClear(void *list, int flags);
+void *EhPckt_GuBlendFunc(void *list, int op, int src, int dst, unsigned int fixa, unsigned int fixb);
+void *EhPckt_GuEnable(void *list, int state);
+void *EhPckt_GuDisable(void *list, int state);
+void *EhPckt_GuAlphaFunc(void *list, int func, int ref, int mask);
+void *EhPckt_GuDepthFunc(void *list, int func);
+void *EhPckt_GuDepthMask(void *list, int mask);
+void *EhPckt_GuTexMode(void *list, int pixfmt, int maxmips, int a2, int swizzle);
+void *EhPckt_GuTexFunc(void *list, int func, int rgba);
+void *EhPckt_GuTexWrap(void *list, int u, int v);
+void *EhPckt_GuAmbientColor(void *list, unsigned int color);
+void *EhPckt_GuTexFilter(void *list, int min, int mag);
+void *EhGimPckt_SetTextureSimple(void *list, void *gim);
+void YgFont_SetSize(int w, int h);
+int YgFont_GetShadowFlg(void);
+int YgFont_GetRubyCharFlg(void);
+void YgFont_SetShadowFlg(int v);
+void YgFont_SetRubyCharFlg(int v);
+void YgFont_SetDefaultColor(unsigned int c);
+int YgFont_GetStrBoxSize(int maxw, int maxh, unsigned short *text);
+int YgFont_GetStrWidth(unsigned short *text);
+int YgFont_GetStrHeight(void);
+void YgFont_SetEhPckt(void *list);
+void *YgFont_GetEhPckt(void);
+void YgFont_PrintBox64(int x, int y, int w, int h, unsigned short *text, unsigned int color);
+int YgFont_PrintLine64(int x, int y, int w, unsigned short *text);
+float sceVfpuScalarCeil(float f);
+void sceVfpuColorFromRGBA8888(float *out, unsigned int rgba);
+unsigned int sceVfpuColorToRGBA8888(float *v);
 #ifdef __MWERKS__
 void vec4_lerp2(float t, float *out, float *a, float *b);
 #else
@@ -57,7 +57,7 @@ extern short wside_w;                  /* 0x088EE8C0 */
 extern short wside_h;                  /* 0x088EE8C2 */
 
 /* State machine of one item; (re)builds its frame when the definition changed. */
-void menu_item_build(void **dl, MenuItem *it, Menu *m)
+void ygBasicWindow_Update1Window(void **dl, MenuItem *it, Menu *m)
 {
     MenuItemDef *d = it->def;
     int st = it->state;
@@ -80,7 +80,7 @@ void menu_item_build(void **dl, MenuItem *it, Menu *m)
         /* fall through */
     case 2:
     case 4:
-        if (mem_differs(it->def, &it->cur, sizeof(MenuItemDef))) {
+        if (ygBasicWindow_IsDifference(it->def, &it->cur, sizeof(MenuItemDef))) {
             if (d->auto_size != 0) {
                 if (d->text != 0) {
                     mw = d->pad_r + 2 + d->pad_l;
@@ -89,38 +89,38 @@ void menu_item_build(void **dl, MenuItem *it, Menu *m)
                     mh = d->pad_b + 2 + d->pad_t;
                     mh += MENU_PAD_Y;
                     mh += MENU_PAD_H;
-                    f4 = font_get_flag4();
-                    f8 = font_get_flag8000();
-                    font_set_size(d->font_size, d->font_size);
-                    font_set_flag4(d->font_flag4);
-                    font_set_flag8000(d->font_flag8000);
+                    f4 = YgFont_GetShadowFlg();
+                    f8 = YgFont_GetRubyCharFlg();
+                    YgFont_SetSize(d->font_size, d->font_size);
+                    YgFont_SetShadowFlg(d->font_flag4);
+                    YgFont_SetRubyCharFlg(d->font_flag8000);
                     cw = d->max_w != 0 ? d->max_w - mw : 480 - mw;
                     ch = d->max_h != 0 ? d->max_h - mh : 272 - mh;
-                    sz = font_measure_wtext2(cw << 6, ch << 6, d->text);
+                    sz = YgFont_GetStrBoxSize(cw << 6, ch << 6, d->text);
                     fw = (float)(int)((sz >> 16) & 0xFFFF) / 64.0f;
                     fh = (float)(int)(sz & 0xFFFF) / 64.0f;
-                    d->w = (short)(int)((float)mw + ceilf_vfpu(fw));
-                    d->h = (short)(int)((float)mh + ceilf_vfpu(fh));
-                    font_set_flag4(f4);
-                    font_set_flag8000(f8);
+                    d->w = (short)(int)((float)mw + sceVfpuScalarCeil(fw));
+                    d->h = (short)(int)((float)mh + sceVfpuScalarCeil(fh));
+                    YgFont_SetShadowFlg(f4);
+                    YgFont_SetRubyCharFlg(f8);
                 }
                 d->w = ALLEGREX_MAX(d->w, d->min_w);
                 d->h = ALLEGREX_MAX(d->h, d->min_h);
             }
             if (d->auto_title != 0 && d->title != 0) {
-                f4 = font_get_flag4();
-                f8 = font_get_flag8000();
-                font_set_size(d->title_font_size, d->title_font_size);
-                font_set_flag4(d->font_flag4);
-                font_set_flag8000(0);
-                tw = font_measure_text(d->title);
+                f4 = YgFont_GetShadowFlg();
+                f8 = YgFont_GetRubyCharFlg();
+                YgFont_SetSize(d->title_font_size, d->title_font_size);
+                YgFont_SetShadowFlg(d->font_flag4);
+                YgFont_SetRubyCharFlg(0);
+                tw = YgFont_GetStrWidth(d->title);
                 fw = 1.0f + (float)tw / 64.0f;
-                th = font_line_height();
+                th = YgFont_GetStrHeight();
                 fh = 1.0f + (float)th / 64.0f;
-                d->title_w = (short)(int)((float)wtitle[2].w + ((float)wtitle[1].w + (4.0f + ceilf_vfpu(fw))));
-                d->title_h = (short)(int)(-1.0f + ((float)wtitle[0].h + ceilf_vfpu(fh)));
-                font_set_flag4(f4);
-                font_set_flag8000(f8);
+                d->title_w = (short)(int)((float)c_spriteUvInfoCaption[2].w + ((float)c_spriteUvInfoCaption[1].w + (4.0f + sceVfpuScalarCeil(fw))));
+                d->title_h = (short)(int)(-1.0f + ((float)c_spriteUvInfoCaption[0].h + sceVfpuScalarCeil(fh)));
+                YgFont_SetShadowFlg(f4);
+                YgFont_SetRubyCharFlg(f8);
             }
         }
         break;
@@ -139,7 +139,7 @@ void menu_item_build(void **dl, MenuItem *it, Menu *m)
                 it->x2 = d->x;
                 it->y2 = d->y;
                 it->scale_y2 = 0.75f;
-                it->color2 = color_lerp(0.5f, d->color & 0xFFFFFF, d->color);
+                it->color2 = ygBasicWindow_ColorLerp(0.5f, d->color & 0xFFFFFF, d->color);
                 it->saved_text = d->text;
                 it->saved_title = d->title;
                 d->text = 0;
@@ -155,10 +155,10 @@ void menu_item_build(void **dl, MenuItem *it, Menu *m)
                 d->title = it->saved_title;
                 c = d->text_color;
                 it->saved_text_color = c;
-                d->text_color = color_lerp(0.5f, c & 0xFFFFFF, c);
+                d->text_color = ygBasicWindow_ColorLerp(0.5f, c & 0xFFFFFF, c);
                 c = d->title_color;
                 it->saved_title_color = c;
-                d->title_color = color_lerp(0.5f, c & 0xFFFFFF, c);
+                d->title_color = ygBasicWindow_ColorLerp(0.5f, c & 0xFFFFFF, c);
                 break;
             case 3:
                 d->text_color = it->saved_text_color;
@@ -184,7 +184,7 @@ void menu_item_build(void **dl, MenuItem *it, Menu *m)
                 it->y2 = (short)(int)((float)it->saved_y + (float)d->h * 0.125f);
                 it->scale_x2 = 1.0f;
                 it->scale_y2 = 0.75f;
-                it->color2 = color_lerp(0.5f, d->color & 0xFFFFFF, d->color);
+                it->color2 = ygBasicWindow_ColorLerp(0.5f, d->color & 0xFFFFFF, d->color);
                 it->saved_text = d->text;
                 it->saved_title = d->title;
                 d->text = 0;
@@ -201,10 +201,10 @@ void menu_item_build(void **dl, MenuItem *it, Menu *m)
                 d->title = it->saved_title;
                 c = d->text_color;
                 it->saved_text_color = c;
-                d->text_color = color_lerp(0.5f, c & 0xFFFFFF, c);
+                d->text_color = ygBasicWindow_ColorLerp(0.5f, c & 0xFFFFFF, c);
                 c = d->title_color;
                 it->saved_title_color = c;
-                d->title_color = color_lerp(0.5f, c & 0xFFFFFF, c);
+                d->title_color = ygBasicWindow_ColorLerp(0.5f, c & 0xFFFFFF, c);
                 break;
             case 3:
                 d->text_color = it->saved_text_color;
@@ -225,10 +225,10 @@ void menu_item_build(void **dl, MenuItem *it, Menu *m)
             case 0:
                 c = d->text_color;
                 it->saved_text_color = c;
-                d->text_color = color_lerp(0.5f, c & 0xFFFFFF, c);
+                d->text_color = ygBasicWindow_ColorLerp(0.5f, c & 0xFFFFFF, c);
                 c = d->title_color;
                 it->saved_title_color = c;
-                d->title_color = color_lerp(0.5f, c & 0xFFFFFF, c);
+                d->title_color = ygBasicWindow_ColorLerp(0.5f, c & 0xFFFFFF, c);
                 break;
             case 1:
                 it->saved_text = d->text;
@@ -248,7 +248,7 @@ void menu_item_build(void **dl, MenuItem *it, Menu *m)
                 it->y2 = d->y;
                 it->scale_x2 = 1.0f;
                 it->scale_y2 = 0.75f;
-                it->color2 = color_lerp(0.5f, d->color & 0xFFFFFF, d->color);
+                it->color2 = ygBasicWindow_ColorLerp(0.5f, d->color & 0xFFFFFF, d->color);
                 break;
             case 3:
                 d->visible = 0;
@@ -266,10 +266,10 @@ void menu_item_build(void **dl, MenuItem *it, Menu *m)
             case 0:
                 c = d->text_color;
                 it->saved_text_color = c;
-                d->text_color = color_lerp(0.5f, c & 0xFFFFFF, c);
+                d->text_color = ygBasicWindow_ColorLerp(0.5f, c & 0xFFFFFF, c);
                 c = d->title_color;
                 it->saved_title_color = c;
-                d->title_color = color_lerp(0.5f, c & 0xFFFFFF, c);
+                d->title_color = ygBasicWindow_ColorLerp(0.5f, c & 0xFFFFFF, c);
                 break;
             case 1:
                 it->saved_text = d->text;
@@ -291,7 +291,7 @@ void menu_item_build(void **dl, MenuItem *it, Menu *m)
                 it->y2 = (short)(int)((float)it->saved_y + (float)d->h * 0.125f);
                 it->scale_x2 = 1.0f;
                 it->scale_y2 = 0.75f;
-                it->color2 = color_lerp(0.5f, d->color & 0xFFFFFF, d->color);
+                it->color2 = ygBasicWindow_ColorLerp(0.5f, d->color & 0xFFFFFF, d->color);
                 break;
             case 3:
                 d->visible = 0;
@@ -309,13 +309,13 @@ void menu_item_build(void **dl, MenuItem *it, Menu *m)
         it->counter++;
         break;
     }
-    menu_item_build_frame(dl, it, m, 0);
+    ygBasicWindow_UpdateVtxBuffer(dl, it, m, 0);
     if (it->ghost != 0)
-        menu_item_build_frame(dl, it, m, 1);
+        ygBasicWindow_UpdateVtxBuffer(dl, it, m, 1);
 }
 
 /* Emits the GE state, the frame sprites and the texts of one item into the display list. */
-void menu_item_build_text(void **dl, MenuItem *it, Menu *m)
+void ygBasicWindow_Draw1Window(void **dl, MenuItem *it, Menu *m)
 {
     MenuItemDef *d = it->def;
     float tl[2], br[2];
@@ -323,64 +323,64 @@ void menu_item_build_text(void **dl, MenuItem *it, Menu *m)
     int ww, hh;
     float fx, fy;
 
-    menu_anchor_rect(tl, br, d->x, d->y, (int)((float)d->w * d->scale_x), (int)((float)d->h * d->scale_y), d->anchor);
-    *dl = dl_clear_stencil(*dl, 0);
-    *dl = dl_clear(*dl, 0x14);
-    *dl = dl_blend_func(*dl, 0, 2, 3, 0, 0);
-    *dl = dl_enable(*dl, 4);
-    *dl = dl_alpha_test(*dl, 6, 0, 0xFF);
-    *dl = dl_enable(*dl, 0);
-    *dl = dl_depth_func(*dl, 7);
-    *dl = dl_enable(*dl, 1);
-    *dl = dl_depth_mask(*dl, 0);
-    *dl = dl_enable(*dl, 9);
-    *dl = dl_tex_mode(*dl, 3, 0, 0, 0);
-    *dl = dl_tex_func(*dl, 0, 1);
-    *dl = dl_tex_wrap(*dl, 0, 0);
-    *dl = dl_ambient_color(*dl, 0xFFFFFFFF);
-    *dl = dl_set_tex_filter(*dl, 0, 0);
+    ygBasicWindow_GetLTAndRB(tl, br, d->x, d->y, (int)((float)d->w * d->scale_x), (int)((float)d->h * d->scale_y), d->anchor);
+    *dl = EhPckt_GuClearDepth(*dl, 0);
+    *dl = EhPckt_GuClear(*dl, 0x14);
+    *dl = EhPckt_GuBlendFunc(*dl, 0, 2, 3, 0, 0);
+    *dl = EhPckt_GuEnable(*dl, 4);
+    *dl = EhPckt_GuAlphaFunc(*dl, 6, 0, 0xFF);
+    *dl = EhPckt_GuEnable(*dl, 0);
+    *dl = EhPckt_GuDepthFunc(*dl, 7);
+    *dl = EhPckt_GuEnable(*dl, 1);
+    *dl = EhPckt_GuDepthMask(*dl, 0);
+    *dl = EhPckt_GuEnable(*dl, 9);
+    *dl = EhPckt_GuTexMode(*dl, 3, 0, 0, 0);
+    *dl = EhPckt_GuTexFunc(*dl, 0, 1);
+    *dl = EhPckt_GuTexWrap(*dl, 0, 0);
+    *dl = EhPckt_GuAmbientColor(*dl, 0xFFFFFFFF);
+    *dl = EhPckt_GuTexFilter(*dl, 0, 0);
     if (d->gim != 0)
-        *dl = gim_set_texture(*dl, d->gim);
+        *dl = EhGimPckt_SetTextureSimple(*dl, d->gim);
     else
-        *dl = gim_set_texture(*dl, m->window_gim);
+        *dl = EhGimPckt_SetTextureSimple(*dl, m->window_gim);
     if (it->ghost != 0)
-        *dl = dl_draw_array(*dl, 6, 0x80011E, it->nverts2, 0, it->verts2);
-    *dl = dl_draw_array(*dl, 6, 0x80011E, it->nverts, 0, it->verts);
-    *dl = dl_disable(*dl, 1);
-    font_text_set(*dl);
+        *dl = EhPckt_GuDrawArray(*dl, 6, 0x80011E, it->nverts2, 0, it->verts2);
+    *dl = EhPckt_GuDrawArray(*dl, 6, 0x80011E, it->nverts, 0, it->verts);
+    *dl = EhPckt_GuDisable(*dl, 1);
+    YgFont_SetEhPckt(*dl);
     if (d->text != 0) {
-        f4 = font_get_flag4();
-        f8 = font_get_flag8000();
-        font_set_size(d->font_size, d->font_size);
-        font_set_flag4(d->font_flag4);
-        font_set_flag8000(d->font_flag8000);
-        font_set_color(d->text_color);
+        f4 = YgFont_GetShadowFlg();
+        f8 = YgFont_GetRubyCharFlg();
+        YgFont_SetSize(d->font_size, d->font_size);
+        YgFont_SetShadowFlg(d->font_flag4);
+        YgFont_SetRubyCharFlg(d->font_flag8000);
+        YgFont_SetDefaultColor(d->text_color);
         fx = (float)(MENU_PAD_X + 1) + (tl[0] + (float)d->pad_l);
         fy = (float)(MENU_PAD_Y + 1) + (tl[1] + (float)d->pad_t);
         ww = -2 - MENU_PAD_W - MENU_PAD_X - d->pad_r - d->pad_l;
         hh = -2 - MENU_PAD_H - MENU_PAD_Y - d->pad_b - d->pad_t;
-        font_draw_wtext_ex((int)fx << 6, (int)fy << 6, (ww + d->w) * 64, (hh + d->h) * 64, d->text, 0xFFFFFFFF);
-        font_set_flag4(f4);
-        font_set_flag8000(f8);
+        YgFont_PrintBox64((int)fx << 6, (int)fy << 6, (ww + d->w) * 64, (hh + d->h) * 64, d->text, 0xFFFFFFFF);
+        YgFont_SetShadowFlg(f4);
+        YgFont_SetRubyCharFlg(f8);
     }
     if (d->title != 0 && d->show_title != 0) {
-        f4 = font_get_flag4();
-        f8 = font_get_flag8000();
-        font_set_size(d->title_font_size, d->title_font_size);
-        font_set_flag4(d->font_flag4);
-        font_set_flag8000(0);
-        font_set_color(d->title_color);
-        font_draw_text((int)(tl[0] + 2.0f + (float)wtitle[1].w) << 6,
-                       (int)((float)wtitle[0].h + (tl[1] - (float)d->title_h)) << 6,
-                       (d->title_w - 4 - wtitle[1].w - wtitle[2].w) * 64, d->title);
-        font_set_flag4(f4);
-        font_set_flag8000(f8);
+        f4 = YgFont_GetShadowFlg();
+        f8 = YgFont_GetRubyCharFlg();
+        YgFont_SetSize(d->title_font_size, d->title_font_size);
+        YgFont_SetShadowFlg(d->font_flag4);
+        YgFont_SetRubyCharFlg(0);
+        YgFont_SetDefaultColor(d->title_color);
+        YgFont_PrintLine64((int)(tl[0] + 2.0f + (float)c_spriteUvInfoCaption[1].w) << 6,
+                       (int)((float)c_spriteUvInfoCaption[0].h + (tl[1] - (float)d->title_h)) << 6,
+                       (d->title_w - 4 - c_spriteUvInfoCaption[1].w - c_spriteUvInfoCaption[2].w) * 64, d->title);
+        YgFont_SetShadowFlg(f4);
+        YgFont_SetRubyCharFlg(f8);
     }
-    *dl = font_text_clear();
+    *dl = YgFont_GetEhPckt();
 }
 
 /* Builds the frame sprites (and the ghost copy when `ghost`) into inline display-list memory. */
-void menu_item_build_frame(void *dl, MenuItem *it, Menu *m, int ghost)
+void ygBasicWindow_UpdateVtxBuffer(void *dl, MenuItem *it, Menu *m, int ghost)
 {
     const WPiece *fr;
     int n;
@@ -400,16 +400,16 @@ void menu_item_build_frame(void *dl, MenuItem *it, Menu *m, int ghost)
     float tx, tyf;
 
     d = it->def;
-    k = menu_item_sprite_count(it, ghost);
+    k = ygBasicWindow_GetVtxCount(it, ghost);
     if (ghost == 0) {
-        v = it->verts = dl_alloc_inline(dl, k << 4);
+        v = it->verts = EhPckt_GuGetMemory(dl, k << 4);
         x = d->x;
         y = d->y;
         sx = d->scale_x;
         sy = d->scale_y;
         color = d->color;
     } else {
-        v = it->verts2 = dl_alloc_inline(dl, k << 4);
+        v = it->verts2 = EhPckt_GuGetMemory(dl, k << 4);
         x = it->x2;
         y = it->y2;
         sx = it->scale_x2;
@@ -418,38 +418,38 @@ void menu_item_build_frame(void *dl, MenuItem *it, Menu *m, int ghost)
     }
     w = (int)((float)d->w * sx);
     h = (int)((float)d->h * sy);
-    menu_anchor_rect(tl, br, x, y, w, h, d->anchor);
+    ygBasicWindow_GetLTAndRB(tl, br, x, y, w, h, d->anchor);
     switch (d->style) {
     case 0:
     case 1:
     case 2:
     case 3:
-        fr = wframe_a;
-        uv[0] = wstep_a[0] * d->style;
-        uv[1] = wstep_a[1] * d->style;
+        fr = c_spriteUvInfoNormal;
+        uv[0] = c_ivec2UvOffsetNormal[0] * d->style;
+        uv[1] = c_ivec2UvOffsetNormal[1] * d->style;
         break;
     case 4:
     case 5:
     case 6:
     case 7:
-        fr = wframe_b;
-        uv[0] = wstep_b[0] * d->style;
-        uv[1] = wstep_b[1] * d->style;
+        fr = c_spriteUvInfoEmphasis;
+        uv[0] = c_ivec2UvOffsetEmphasis[0] * d->style;
+        uv[1] = c_ivec2UvOffsetEmphasis[1] * d->style;
         break;
     }
-    uvt[0] = wstep_a[0] * d->style2;
-    uvt[1] = wstep_a[1] * d->style2;
+    uvt[0] = c_ivec2UvOffsetNormal[0] * d->style2;
+    uvt[1] = c_ivec2UvOffsetNormal[1] * d->style2;
     n = 0;
     /* corners */
-    menu_sprite(v, m->heap, &fr[0], (int)tl[0], (int)tl[1], d->z + 1, -1, -1, color, uv, 0);
-    menu_sprite(v + 2, m->heap, &fr[1], (int)(br[0] - (float)fr[1].w), (int)tl[1], d->z + 1, -1, -1, color, uv, 0);
-    menu_sprite(v + 4, m->heap, &fr[2], (int)tl[0], (int)(br[1] - (float)fr[2].h), d->z + 1, -1, -1, color, uv, 0);
-    menu_sprite(v + 6, m->heap, &fr[3], (int)(br[0] - (float)fr[3].w), (int)(br[1] - (float)fr[3].h), d->z + 1, -1, -1, color, uv, 0);
+    ygBasicWindow_SetVtxs(v, m->heap, &fr[0], (int)tl[0], (int)tl[1], d->z + 1, -1, -1, color, uv, 0);
+    ygBasicWindow_SetVtxs(v + 2, m->heap, &fr[1], (int)(br[0] - (float)fr[1].w), (int)tl[1], d->z + 1, -1, -1, color, uv, 0);
+    ygBasicWindow_SetVtxs(v + 4, m->heap, &fr[2], (int)tl[0], (int)(br[1] - (float)fr[2].h), d->z + 1, -1, -1, color, uv, 0);
+    ygBasicWindow_SetVtxs(v + 6, m->heap, &fr[3], (int)(br[0] - (float)fr[3].w), (int)(br[1] - (float)fr[3].h), d->z + 1, -1, -1, color, uv, 0);
     /* top, left, right, bottom edges */
-    menu_sprite(v + 8, m->heap, &fr[4], (int)(tl[0] + (float)fr[0].w), (int)tl[1], d->z + 1, w - fr[0].w - fr[1].w, -1, color, uv, 0);
-    menu_sprite(v + 10, m->heap, &fr[5], (int)tl[0], (int)(tl[1] + (float)fr[0].h), d->z + 1, -1, h - fr[0].h - fr[2].h, color, uv, 0);
-    menu_sprite(v + 12, m->heap, &fr[6], (int)(br[0] - (float)fr[6].w), (int)(tl[1] + (float)fr[1].h), d->z + 1, -1, h - fr[1].h - fr[3].h, color, uv, 0);
-    menu_sprite(v + 14, m->heap, &fr[7], (int)(tl[0] + (float)fr[2].w), (int)(br[1] - (float)fr[7].h), d->z + 1, w - fr[2].w - fr[3].w, -1, color, uv, 0);
+    ygBasicWindow_SetVtxs(v + 8, m->heap, &fr[4], (int)(tl[0] + (float)fr[0].w), (int)tl[1], d->z + 1, w - fr[0].w - fr[1].w, -1, color, uv, 0);
+    ygBasicWindow_SetVtxs(v + 10, m->heap, &fr[5], (int)tl[0], (int)(tl[1] + (float)fr[0].h), d->z + 1, -1, h - fr[0].h - fr[2].h, color, uv, 0);
+    ygBasicWindow_SetVtxs(v + 12, m->heap, &fr[6], (int)(br[0] - (float)fr[6].w), (int)(tl[1] + (float)fr[1].h), d->z + 1, -1, h - fr[1].h - fr[3].h, color, uv, 0);
+    ygBasicWindow_SetVtxs(v + 14, m->heap, &fr[7], (int)(tl[0] + (float)fr[2].w), (int)(br[1] - (float)fr[7].h), d->z + 1, w - fr[2].w - fr[3].w, -1, color, uv, 0);
     n += 16;
     /* center, in rows of 8 texels */
     cw = w - fr[0].w - fr[1].w;
@@ -468,7 +468,7 @@ void menu_item_build_frame(void *dl, MenuItem *it, Menu *m, int ghost)
             side.x = fr[8].x;
             side.y = fr[8].y;
             side.h = rest;
-            menu_sprite(&v[n], m->heap, &side, (int)(tl[0] + (float)fr[0].w), (int)((float)k + (tl[1] + (float)fr[0].h)), d->z + 1, cw, rest, color, uv, 0);
+            ygBasicWindow_SetVtxs(&v[n], m->heap, &side, (int)(tl[0] + (float)fr[0].w), (int)((float)k + (tl[1] + (float)fr[0].h)), d->z + 1, cw, rest, color, uv, 0);
             k += 8;
             n += 2;
             rows++;
@@ -494,20 +494,20 @@ void menu_item_build_frame(void *dl, MenuItem *it, Menu *m, int ghost)
             taby = (int)((float)fr[4].h + (tl[1] - (float)fr[9].h));
             break;
         }
-        menu_sprite(&v[n], m->heap, &fr[9], (int)(tl[0] + (float)d->tab_x), taby, d->z + 1, -1, -1, color, uv, tabflip);
+        ygBasicWindow_SetVtxs(&v[n], m->heap, &fr[9], (int)(tl[0] + (float)d->tab_x), taby, d->z + 1, -1, -1, color, uv, tabflip);
         n += 2;
     }
     /* title bar */
     if (d->title != 0 && d->show_title != 0) {
-        ttw = wtitle[1].w;
+        ttw = c_spriteUvInfoCaption[1].w;
         tx = tl[0];
         tyf = tl[1] - (float)d->title_h;
-        tth = wtitle[2].w;
+        tth = c_spriteUvInfoCaption[2].w;
         tty = (int)tyf;
-        menu_sprite(&v[n], m->heap, &wtitle[0], (int)(tx + (float)ttw), tty, d->z, d->title_w - ttw - tth, -1, color, uvt, 0);
-        menu_sprite(&v[n + 2], m->heap, &wtitle[1], (int)tx, tty, d->z, -1, -1, color, uvt, 0);
-        menu_sprite(&v[n + 4], m->heap, &wtitle[2], (int)((tx + (float)d->title_w) - (float)tth), tty, d->z, -1, -1, color, uvt, 0);
-        menu_sprite(&v[n + 6], m->heap, &wtitle[3], (int)(tx + (float)ttw), (int)(tyf + (float)wtitle[0].h), d->z, d->title_w - ttw - tth, wtitle[1].h - wtitle[0].h, color, uvt, 0);
+        ygBasicWindow_SetVtxs(&v[n], m->heap, &c_spriteUvInfoCaption[0], (int)(tx + (float)ttw), tty, d->z, d->title_w - ttw - tth, -1, color, uvt, 0);
+        ygBasicWindow_SetVtxs(&v[n + 2], m->heap, &c_spriteUvInfoCaption[1], (int)tx, tty, d->z, -1, -1, color, uvt, 0);
+        ygBasicWindow_SetVtxs(&v[n + 4], m->heap, &c_spriteUvInfoCaption[2], (int)((tx + (float)d->title_w) - (float)tth), tty, d->z, -1, -1, color, uvt, 0);
+        ygBasicWindow_SetVtxs(&v[n + 6], m->heap, &c_spriteUvInfoCaption[3], (int)(tx + (float)ttw), (int)(tyf + (float)c_spriteUvInfoCaption[0].h), d->z, d->title_w - ttw - tth, c_spriteUvInfoCaption[1].h - c_spriteUvInfoCaption[0].h, color, uvt, 0);
         n += 8;
     }
     if (ghost == 0)
@@ -517,7 +517,7 @@ void menu_item_build_frame(void *dl, MenuItem *it, Menu *m, int ghost)
 }
 
 /* Number of sprites (2 vertices each) the frame needs. */
-int menu_item_sprite_count(MenuItem *it, int ghost)
+int ygBasicWindow_GetVtxCount(MenuItem *it, int ghost)
 {
     MenuItemDef *d = it->def;
     float sy;
@@ -534,13 +534,13 @@ int menu_item_sprite_count(MenuItem *it, int ghost)
     case 1:
     case 2:
     case 3:
-        fr = wframe_a;
+        fr = c_spriteUvInfoNormal;
         break;
     case 4:
     case 5:
     case 6:
     case 7:
-        fr = wframe_b;
+        fr = c_spriteUvInfoEmphasis;
         break;
     }
     n = 0;
@@ -560,7 +560,7 @@ int menu_item_sprite_count(MenuItem *it, int ghost)
 }
 
 /* Top-left and bottom-right of a w x h box placed at (x, y) according to the anchor mode. */
-void menu_anchor_rect(float *tl, float *br, int x, int y, int w, int h, int anchor)
+void ygBasicWindow_GetLTAndRB(float *tl, float *br, int x, int y, int w, int h, int anchor)
 {
     switch (anchor) {
     case 0:
@@ -597,7 +597,7 @@ void menu_anchor_rect(float *tl, float *br, int x, int y, int w, int h, int anch
 }
 
 /* One textured sprite (2 vertices) of piece `p` at (x, y); w/h < 0 use the piece size; flip 1/2/3 mirrors u/v/both. */
-void menu_sprite(WVertex *v, void *heap, const WPiece *p, int x, int y, int z, int w, int h, unsigned int color, const int *uvoff, int flip)
+void ygBasicWindow_SetVtxs(WVertex *v, void *heap, const WPiece *p, int x, int y, int z, int w, int h, unsigned int color, const int *uvoff, int flip)
 {
     if (w < 0)
         w = p->w;
@@ -619,19 +619,19 @@ void menu_sprite(WVertex *v, void *heap, const WPiece *p, int x, int y, int z, i
     case 0:
         break;
     case 1:
-        mem_swap(heap, &v[0].u, &v[1].u, 2);
+        ygBasicWindow_Swap(heap, &v[0].u, &v[1].u, 2);
         break;
     case 2:
-        mem_swap(heap, &v[0].v, &v[1].v, 2);
+        ygBasicWindow_Swap(heap, &v[0].v, &v[1].v, 2);
         break;
     case 3:
-        mem_swap(heap, &v[0].u, &v[1].u, 2);
-        mem_swap(heap, &v[0].v, &v[1].v, 2);
+        ygBasicWindow_Swap(heap, &v[0].u, &v[1].u, 2);
+        ygBasicWindow_Swap(heap, &v[0].v, &v[1].v, 2);
         break;
     }
 }
 
-int menu_find_free(Menu *m)
+int ygBasicWindow_SearchEmptyWindow(Menu *m)
 {
     int i;
 
@@ -642,7 +642,7 @@ int menu_find_free(Menu *m)
     return -1;
 }
 
-int menu_find_item(Menu *m, MenuItemDef *def)
+int ygBasicWindow_SearchWindow(Menu *m, MenuItemDef *def)
 {
     int i;
 
@@ -654,7 +654,7 @@ int menu_find_item(Menu *m, MenuItemDef *def)
 }
 
 /* OR of the byte differences between a and b (0 when equal). */
-int mem_differs(const void *a, const void *b, unsigned int n)
+int ygBasicWindow_IsDifference(const void *a, const void *b, unsigned int n)
 {
     const unsigned char *pa = a;
     const unsigned char *pb = b;
@@ -666,23 +666,23 @@ int mem_differs(const void *a, const void *b, unsigned int n)
     return r;
 }
 
-void mem_swap(void *heap, void *a, void *b, int n)
+void ygBasicWindow_Swap(void *heap, void *a, void *b, int n)
 {
-    void *t = heap_alloc(heap, n);
+    void *t = EhHeap_Alloc(heap, n);
 
     memcpy(t, a, n);
     memcpy(a, b, n);
     memcpy(b, t, n);
     if (t != 0)
-        heap_set_level(heap, t);
+        EhHeap_Free(heap, t);
 }
 
-unsigned int color_lerp(float t, unsigned int a, unsigned int b)
+unsigned int ygBasicWindow_ColorLerp(float t, unsigned int a, unsigned int b)
 {
     float va[4], vb[4], vo[4];
 
-    color_unpack(va, a);
-    color_unpack(vb, b);
+    sceVfpuColorFromRGBA8888(va, a);
+    sceVfpuColorFromRGBA8888(vb, b);
     vec4_lerp2(t, vo, va, vb);
-    return color_pack(vo);
+    return sceVfpuColorToRGBA8888(vo);
 }

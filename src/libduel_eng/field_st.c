@@ -97,7 +97,7 @@ int duel_count_free_st_zones(unsigned int p)
 /* Player p has room for spell/trap `id` (field spells go to zone 10). */
 int duel_can_place_st(unsigned int p, int id)
 {
-    if (card_get_prop5_hi(id) == 2) {
+    if (CARD_GetIcon(id) == 2) {
         if (duel_count_active(0x16DF) != 0 && duel.players[p & 1].field[10].card.id == 0 && duel_count_field(p) >= 5) {
             return 0;
         }
@@ -112,7 +112,7 @@ int duel_has_faceup_attr6(unsigned int p)
     DuelPlayer *pl = &duel.players[p & 1];
 
     for (i = 0; i < 5; i++) {
-        if (pl->field[i].card.id != 0 && pl->field[i].faceup != 0 && card_is_attribute6(pl->field[i].card.id)) {
+        if (pl->field[i].card.id != 0 && pl->field[i].faceup != 0 && CARD_IsThisToonMonster(pl->field[i].card.id)) {
             return 1;
         }
     }
@@ -141,7 +141,7 @@ int duel_count_faceup_traps(unsigned int p)
 
     for (i = 0; i < 10; i++) {
         if (pl->field[i].card.id != 0 && pl->field[i].faceup != 0 && (i >= 5 || duel_field_flag9(p, i)) &&
-            card_get_type(pl->field[i].card.id) == 0x17) {
+            CARD_GetType(pl->field[i].card.id) == 0x17) {
             n++;
         }
     }
@@ -170,7 +170,7 @@ int duel_count_grave_type(unsigned int p, unsigned int type)
 
     p &= 1;
     for (i = 0; i < duel.players[p].n_grave; i++) {
-        if (type == card_get_type(duel.players[p].grave[i].id)) {
+        if (type == CARD_GetType(duel.players[p].grave[i].id)) {
             n++;
         }
     }
@@ -184,14 +184,14 @@ int duel_count_grave_kind(unsigned int p, int kind)
 
     p &= 1;
     for (i = 0; i < duel.players[p].n_grave; i++) {
-        if (kind == card_get_kind(duel.players[p].grave[i].id)) {
+        if (kind == CARD_GetAttr(duel.players[p].grave[i].id)) {
             n++;
         }
     }
     return n;
 }
 
-/* Spells in player p's graveyard of spell type `st` (card_get_prop5_hi). */
+/* Spells in player p's graveyard of spell type `st` (CARD_GetIcon). */
 int duel_count_grave_spells(unsigned int p, unsigned int st)
 {
     unsigned int i;
@@ -201,7 +201,7 @@ int duel_count_grave_spells(unsigned int p, unsigned int st)
     for (i = 0; i < duel.players[p].n_grave; i++) {
         int id = duel.players[p].grave[i].id;
 
-        if (card_get_type(id) == 0x16 && st == card_get_prop5_hi(id)) {
+        if (CARD_GetType(id) == 0x16 && st == CARD_GetIcon(id)) {
             n++;
         }
     }
@@ -217,7 +217,7 @@ int duel_count_grave_traps(unsigned int p, unsigned int st)
     for (i = 0; i < duel.players[p].n_grave; i++) {
         int id = duel.players[p].grave[i].id;
 
-        if (card_get_type(id) == 0x17 && st == card_get_prop5_hi(id)) {
+        if (CARD_GetType(id) == 0x17 && st == CARD_GetIcon(id)) {
             n++;
         }
     }
@@ -231,7 +231,7 @@ int duel_count_zone_f_type(unsigned int p, unsigned int type)
 
     p &= 1;
     for (i = 0; i < duel.players[p].n_f; i++) {
-        if (type == card_get_type(duel.players[p].zone_f[i].id)) {
+        if (type == CARD_GetType(duel.players[p].zone_f[i].id)) {
             n++;
         }
     }

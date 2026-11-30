@@ -22,18 +22,18 @@ int dd_cutin_looping(void);
 void dd_scene_flags(int id, int on);
 int dv_phase(void);
 int dv_08835924(void);
-void sys_frame_wait(void);
+void blkVSync(void);
 
-int sysvar_get_a98(void);
-int req_flag_get(int i);
-int cfg_get_language(void);
-int fade_is_done(void);
-void fade_start(unsigned char type, unsigned int color, unsigned short frames);
-void fade_start_in(unsigned char type, unsigned int color, unsigned short frames);
-int fade_apply(void **list);
-int dl_get_layer(void);
-int dl_set_list(void *list);
-void *dl_select_layer(int layer, unsigned int *size);
+int YgSys_IsNetActive(void);
+int YgSys_xDuel_IsBusy(int i);
+int YgSys_GetLang(void);
+int YgFade_IsFadeFinish(void);
+void YgFade_FadeIn(unsigned char type, unsigned int color, unsigned short frames);
+void YgFade_FadeOut(unsigned char type, unsigned int color, unsigned short frames);
+int YgFade_Draw(void **list);
+int EhPckt_GetCurType(void);
+int EhPckt_Close(void *list);
+void *EhPckt_Open(int layer, unsigned int *size);
 void hscene_init(int category, void *heap, void *frame_gim, void *texts, void *pack);
 int hscene_update(void);
 void *hscene_draw(void *dl);
@@ -78,13 +78,13 @@ void hl_start(void)
         cat = 9;
     hl_category = cat;
     hl_state = 0;
-    fade_start_in(1, 0xFF000000, 16);
+    YgFade_FadeOut(1, 0xFF000000, 16);
 }
 
 void hl_term(void)
 {
     while (!hscene_term())
-        sys_frame_wait();
+        blkVSync();
 }
 
 void *hl_draw(void *dl)
@@ -95,20 +95,20 @@ void *hl_draw(void *dl)
     case 0:
     case 2:
         dl = dd_mode_draw_one(dl, hl_prev_mode);
-        layer = dl_get_layer();
-        dl_set_list(dl);
-        dl = dl_select_layer(9, 0);
-        dl = dl_disable(dl, 1);
-        fade_apply(&dl);
-        dl = dl_enable(dl, 1);
-        dl_set_list(dl);
-        dl = dl_select_layer(layer, 0);
+        layer = EhPckt_GetCurType();
+        EhPckt_Close(dl);
+        dl = EhPckt_Open(9, 0);
+        dl = EhPckt_GuDisable(dl, 1);
+        YgFade_Draw(&dl);
+        dl = EhPckt_GuEnable(dl, 1);
+        EhPckt_Close(dl);
+        dl = EhPckt_Open(layer, 0);
         break;
     case 1:
-        dl = dl_disable(dl, 1);
+        dl = EhPckt_GuDisable(dl, 1);
         dl = hscene_draw(dl);
-        dl = dl_enable(dl, 1);
-        font_set_flag8000(0);
+        dl = EhPckt_GuEnable(dl, 1);
+        YgFont_SetRubyCharFlg(0);
         break;
     }
     return dl;
@@ -124,22 +124,22 @@ void hl_update(void)
     dd_mode_set_flag(0);
     switch (hl_state) {
     case 0:
-        if (fade_is_done()) {
+        if (YgFade_IsFadeFinish()) {
             hl_state = 1;
             dd_scene_flags(0x87, 0);
             heap = dd_heap_get();
             gim = dd_gim_get(0x40020);
-            texts = dd_bin_get(cfg_get_language() + 0x80017);
-            hscene_init(hl_category, heap, gim, texts, dd_bin_get(cfg_get_language() + 0x8001E));
+            texts = dd_bin_get(YgSys_GetLang() + 0x80017);
+            hscene_init(hl_category, heap, gim, texts, dd_bin_get(YgSys_GetLang() + 0x8001E));
         }
         break;
     case 2:
-        if (fade_is_done())
+        if (YgFade_IsFadeFinish())
             dd_mode_pop();
         break;
     case 1:
         done = hscene_update();
-        font_set_flag8000(0);
+        YgFont_SetRubyCharFlg(0);
         if (done)
             hl_close();
         break;
@@ -161,7 +161,7 @@ int hl_allowed(void)
 {
     int m;
 
-    if (game_state_get()->pad10e[0x118 - 0x10E] == 5)
+    if (YgSys_GetDuelSettingPtr()->pad10e[0x118 - 0x10E] == 5)
         return 0;
     m = dd_mode_get();
     switch (m) {
@@ -170,18 +170,18 @@ int hl_allowed(void)
     case 5:
         return 0;
     }
-    if (sysvar_get_a98() != 0)
+    if (YgSys_IsNetActive() != 0)
         return 0;
     if (dd_is_tag_duel() != 0)
         return 0;
     if (dd_cutin_looping() != 0)
         return 0;
-    return !req_flag_get(2);
+    return !YgSys_xDuel_IsBusy(2);
 }
 
 void hl_close(void)
 {
     hl_state = 2;
     dd_scene_flags(0x87, 1);
-    fade_start(1, 0xFF000000, 16);
+    YgFade_FadeIn(1, 0xFF000000, 16);
 }

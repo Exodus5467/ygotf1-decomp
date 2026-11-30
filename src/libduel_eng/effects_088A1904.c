@@ -10,8 +10,8 @@ extern int duel_order_ctr;
 
 void duel_088327F8(unsigned int p, int a, int b);
 int duel_088DFCC8(unsigned int uid);
-int card_is_monster(int id);
-int card_get_level(int);
+int CARD_IsMonster(int id);
+int CARD_GetLevel(int);
 int duel_088C4604(DuelAct*, unsigned int, int);
 void duel_088D1438(unsigned int p, int z, int a, int b);
 void duel_088CC4B4(unsigned int p, int z, int a);
@@ -103,8 +103,8 @@ int duel_088A1904(DuelAct *a)
     case 0x7F:
         if (duel_088DFCC8(duel_w_0891968C) != 0) {
             id = duel.list[duel_w_0891968C].id;
-            if (card_is_monster(id)) {
-                duel_088C4604(a, 1 - a->player, card_get_level(id) * 100);
+            if (CARD_IsMonster(id)) {
+                duel_088C4604(a, 1 - a->player, CARD_GetLevel(id) * 100);
             }
         }
         return 0;

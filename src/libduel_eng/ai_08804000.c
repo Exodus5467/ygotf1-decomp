@@ -148,7 +148,7 @@ int duel_08804008(unsigned int p, int z)
             }
             break;
         }
-        return card_get_special_group(id);
+        return CARD_IsThisReverseMonster(id);
     }
     return 0;
 }
@@ -559,7 +559,7 @@ void duel_08805378(unsigned int p, int z, DuelStats *st)
             duel_field_stats(p, z, st);
             duel.players[p & 1].field[z].faceup = 0;
         } else {
-            st->level = card_get_level(id);
+            st->level = CARD_GetLevel(id);
             if (st->level < 5) {
                 st->atk = 1200;
                 st->def = 1000;
@@ -767,7 +767,7 @@ int duel_08805810(unsigned int p, int z)
             }
             break;
         }
-        if (card_get_special_group(id) != 0 && duel.players[p & 1].field[z].faceup == 0) {
+        if (CARD_IsThisReverseMonster(id) != 0 && duel.players[p & 1].field[z].faceup == 0) {
             return 1;
         }
     }
@@ -788,7 +788,7 @@ int duel_08805810(unsigned int p, int z)
 /* Cards the computer prefers to set face down. */
 int duel_08805C88(int id)
 {
-    if (card_get_special_group(id) != 0) {
+    if (CARD_IsThisReverseMonster(id) != 0) {
         return 1;
     }
     switch (id) {
@@ -811,7 +811,7 @@ int duel_08805D18(unsigned int p, int id, int a, int dflt)
     if (r != -1) {
         return r;
     }
-    r = duel_088055A0(p, card_get_atk(id), card_get_def(id));
+    r = duel_088055A0(p, CARD_GetAtk(id), CARD_GetDef(id));
     if (r != -1) {
         return r;
     }
@@ -926,7 +926,7 @@ int duel_08805DA4(unsigned int p, int id, int set, int tribute)
         break;
     case 0x1612:
         for (z = 0; z < 10; z++) {
-            n = card_get_group_value_1983(field_get_card(p, z));
+            n = CARD_GetMagicCounterCapacity(field_get_card(p, z));
             if (n != 0 && duel_slot_e68a0(p, z) < n) {
                 return 0;
             }
@@ -946,7 +946,7 @@ int duel_08805DA4(unsigned int p, int id, int set, int tribute)
     case 0x1755:
     case 0x1756:
     case 0x1863:
-        if (set == 0 && duel_count_type(p, card_get_type(id)) >= duel_count_monsters(1 - p)) {
+        if (set == 0 && duel_count_type(p, CARD_GetType(id)) >= duel_count_monsters(1 - p)) {
             return 0;
         }
         break;
@@ -1226,7 +1226,7 @@ int duel_08806730(unsigned int p, int n, unsigned short id)
             return !(duel_hand_count_name(p, 0x18F6) || duel_count_name(p, 0x18F6) || duel_0880AF74(p, 0x19B5)) &&
                    !duel_count_name(p, 0x1870);
         case 0x1A1E:
-            return !duel_count_monsters_fn(p, card_is_in_group_183f);
+            return !duel_count_monsters_fn(p, CARD_IsNamedHarpie);
         }
     }
     return 0;

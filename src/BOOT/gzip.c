@@ -14,10 +14,10 @@
 
 extern unsigned char D_08874F00[];     /* decoder tables (fixed literal/distance codes) */
 
-int gzip_get_info(const void *buf, const void **extra, const char **name, const char **comment,
+int sceGzipGetInfo(const void *buf, const void **extra, const char **name, const char **comment,
                   unsigned short *crc16, const void **data);
-const void *gzip_get_data(const void *buf);
-int deflate_decompress(void *dst, unsigned int dst_len, const void *src, const void **next);
+const void *sceGzipGetCompressedData(const void *buf);
+int sceDeflateDecompress(void *dst, unsigned int dst_len, const void *src, const void **next);
 
 #ifndef __MWERKS__
 typedef struct Inflate {
@@ -224,9 +224,9 @@ static int inf_fixed(Inflate *s, Huffman *lit, Huffman *dist)
    against the trailer's ISIZE) or an error. *crc32 (if crc32 != 0) receives the trailer's CRC-32,
    which is not verified. */
 #ifndef __MWERKS__ /* PSP: gzip_gcc.c */
-int gzip_decompress(void *dst, unsigned int dst_len, const void *src, unsigned int *crc32)
+int sceGzipDecompress(void *dst, unsigned int dst_len, const void *src, unsigned int *crc32)
 {
-    const unsigned char *data = gzip_get_data(src);
+    const unsigned char *data = sceGzipGetCompressedData(src);
     const unsigned char *tail;
     struct { unsigned int crc, size; } t;
     int n;
@@ -237,7 +237,7 @@ int gzip_decompress(void *dst, unsigned int dst_len, const void *src, unsigned i
     if (((const unsigned char *)src)[2] != 8) {
         return (int)DEFLT_ERR_METHOD;
     }
-    n = deflate_decompress(dst, dst_len, data, (const void **)&tail);
+    n = sceDeflateDecompress(dst, dst_len, data, (const void **)&tail);
     if (n < 0) {
         return n;
     }
@@ -251,7 +251,7 @@ int gzip_decompress(void *dst, unsigned int dst_len, const void *src, unsigned i
     return n;
 }
 #else
-int gzip_decompress(void *dst, unsigned int dst_len, const void *src, unsigned int *crc32);
+int sceGzipDecompress(void *dst, unsigned int dst_len, const void *src, unsigned int *crc32);
 #endif
 
 /* Parses the gzip header at buf: each non-null output receives the FEXTRA field (pointing at its
@@ -261,7 +261,7 @@ int gzip_decompress(void *dst, unsigned int dst_len, const void *src, unsigned i
 /* the fixed 10-byte member header, copied to the stack before it is read (RFC 1952) */
 typedef struct { unsigned char id[2], cm, flg, mtime[4]; char xfl, os; } GzHdr;
 
-int gzip_get_info(const void *buf, const void **extra, const char **name, const char **comment,
+int sceGzipGetInfo(const void *buf, const void **extra, const char **name, const char **comment,
                   unsigned short *crc16, const void **data)
 {
     const unsigned char *h = buf;
@@ -330,25 +330,25 @@ int gzip_get_info(const void *buf, const void **extra, const char **name, const 
     return 0;
 }
 #else
-int gzip_get_info(const void *buf, const void **extra, const char **name, const char **comment,
+int sceGzipGetInfo(const void *buf, const void **extra, const char **name, const char **comment,
                   unsigned short *crc16, const void **data);
 #endif
 
 /* start of the compressed data, 0 on a bad header */
 #ifndef __MWERKS__ /* PSP: gzip_gcc.c */
-const void *gzip_get_data(const void *buf)
+const void *sceGzipGetCompressedData(const void *buf)
 {
     const void *p;
 
-    return gzip_get_info(buf, 0, 0, 0, 0, &p) < 0 ? 0 : p;
+    return sceGzipGetInfo(buf, 0, 0, 0, 0, &p) < 0 ? 0 : p;
 }
 #else
-const void *gzip_get_data(const void *buf);
+const void *sceGzipGetCompressedData(const void *buf);
 #endif
 
 /* 1 when buf starts with the gzip magic 1F 8B */
 #ifndef __MWERKS__ /* PSP: gzip_gcc.c */
-int is_gzip(const void *buf)
+int sceGzipIsValid(const void *buf)
 {
     const unsigned char *h = buf;
 
@@ -360,37 +360,37 @@ int is_gzip(const void *buf)
     return 0;
 }
 #else
-int is_gzip(const void *buf);
+int sceGzipIsValid(const void *buf);
 #endif
 
 /* FNAME of the header, 0 when absent or on a bad header */
 #ifndef __MWERKS__ /* PSP: gzip_gcc.c */
-const char *gzip_get_name(const void *buf)
+const char *sceGzipGetName(const void *buf)
 {
     const char *p;
 
-    return gzip_get_info(buf, 0, &p, 0, 0, 0) < 0 ? 0 : p;
+    return sceGzipGetInfo(buf, 0, &p, 0, 0, 0) < 0 ? 0 : p;
 }
 #else
-const char *gzip_get_name(const void *buf);
+const char *sceGzipGetName(const void *buf);
 #endif
 
 /* FCOMMENT of the header, 0 when absent or on a bad header */
 #ifndef __MWERKS__ /* PSP: gzip_gcc.c */
-const char *gzip_get_comment(const void *buf)
+const char *sceGzipGetComment(const void *buf)
 {
     const char *p;
 
-    return gzip_get_info(buf, 0, 0, &p, 0, 0) < 0 ? 0 : p;
+    return sceGzipGetInfo(buf, 0, 0, &p, 0, 0) < 0 ? 0 : p;
 }
 #else
-const char *gzip_get_comment(const void *buf);
+const char *sceGzipGetComment(const void *buf);
 #endif
 
 /* Decodes the raw deflate stream at src into dst (at most dst_len bytes); returns the size or an
    error. On success *next (if next != 0) receives the first byte after the stream. */
 #ifdef __MWERKS__
-asm int deflate_decompress(void *dst, unsigned int dst_len, const void *src, const void **next)
+asm int sceDeflateDecompress(void *dst, unsigned int dst_len, const void *src, const void **next)
 {
     addiu sp, sp, -896
     sw s4, 776(sp)
@@ -816,7 +816,7 @@ L_0881FFA4:
     ori v0, v0, 0x104
 }
 #else
-int deflate_decompress(void *dst, unsigned int dst_len, const void *src, const void **next)
+int sceDeflateDecompress(void *dst, unsigned int dst_len, const void *src, const void **next)
 {
     Inflate s;
     Huffman lit;

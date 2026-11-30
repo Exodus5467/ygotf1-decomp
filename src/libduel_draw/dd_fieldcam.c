@@ -6,12 +6,12 @@
 #include "dd_d1.h"
 
 float keyframe_eval(void *track, float t);
-void anim_eval_track(DdXyzw *out, void *tms, void *tr, float t);
-void quat_to_mat4(DdMtx *out, DdXyzw *q);
-DdXyzw *mat4_transform_xyz(DdXyzw *out, DdMtx *m, DdXyzw *v);
-DdXyzw *vec3_add_w(DdXyzw *out, DdXyzw *a, DdXyzw *b);
+void tgChanQuat_Evaluate(DdXyzw *out, void *tms, void *tr, float t);
+void sceVfpuQuaternionToMatrix(DdMtx *out, DdXyzw *q);
+DdXyzw *sceVfpuMatrix4TransformXYZ(DdXyzw *out, DdMtx *m, DdXyzw *v);
+DdXyzw *sceVfpuVector4AddXYZ(DdXyzw *out, DdXyzw *a, DdXyzw *b);
 float atanf(float x);
-float cosf_vfpu(float x);
+float sceVfpuScalarCos(float x);
 unsigned int dd_track_rgb(void *tracks, int k, float t);
 
 /* other ranges of libduel_draw */
@@ -82,11 +82,11 @@ void dd_fcam_from_tms(DdCam *cam, void *in, float t)
     pos.x = keyframe_eval(tr, t);
     pos.y = keyframe_eval(tr + 1, t);
     pos.z = keyframe_eval(tr + 2, t);
-    anim_eval_track(&q, tms, &tms->rtracks[bone[1]], t);
-    quat_to_mat4(&mat, &q);
-    mat4_transform_xyz(&up, &mat, &dd_axis_y);
-    mat4_transform_xyz(&dir, &mat, &dd_axis_nz);
-    vec3_add_w(&at, &pos, &dir);
+    tgChanQuat_Evaluate(&q, tms, &tms->rtracks[bone[1]], t);
+    sceVfpuQuaternionToMatrix(&mat, &q);
+    sceVfpuMatrix4TransformXYZ(&up, &mat, &dd_axis_y);
+    sceVfpuMatrix4TransformXYZ(&dir, &mat, &dd_axis_nz);
+    sceVfpuVector4AddXYZ(&at, &pos, &dir);
     cam->eye = pos;
     cam->up = up;
     cam->at = at;
@@ -114,9 +114,9 @@ void dd_fcam_from_tms(DdCam *cam, void *in, float t)
         pos.x = keyframe_eval(tr, t);
         pos.y = keyframe_eval(tr + 1, t);
         pos.z = keyframe_eval(tr + 2, t);
-        anim_eval_track(&q, tms, &tms->rtracks[bone[1]], t);
-        quat_to_mat4(&mat, &q);
-        mat4_transform_xyz(&dir, &mat, &dd_axis_z);
+        tgChanQuat_Evaluate(&q, tms, &tms->rtracks[bone[1]], t);
+        sceVfpuQuaternionToMatrix(&mat, &q);
+        sceVfpuMatrix4TransformXYZ(&dir, &mat, &dd_axis_z);
         switch (l.type) {
         case 0:
             l.pos = *(DdXyz *)&dir;
@@ -132,7 +132,7 @@ void dd_fcam_from_tms(DdCam *cam, void *in, float t)
             l.pos.y = pos.y;
             l.pos.z = pos.z;
             l.spot_exp = keyframe_eval(TRACK(k + 15), t);
-            l.spot_cutoff = cosf_vfpu(keyframe_eval(TRACK(k + 14), t) / 2.0f);
+            l.spot_cutoff = sceVfpuScalarCos(keyframe_eval(TRACK(k + 14), t) / 2.0f);
             break;
         }
         cam->light[i] = l;
@@ -218,7 +218,7 @@ void dd_field_on_clear(void)
 void dd_field_on_load(void)
 {
     dd_field.loaded = 1;
-    dl_set_list(dl_clear(dl_clear_stencil(dl_clear_depth(dl_clear_color(dl_select_layer(2, 0), 0xFF000000), 0), 0), 0x17));
+    EhPckt_Close(EhPckt_GuClear(EhPckt_GuClearDepth(EhPckt_GuClearStencil(EhPckt_GuClearColor(EhPckt_Open(2, 0), 0xFF000000), 0), 0), 0x17));
 }
 
 /* starts the effect of the field spell `id` shown with the background */

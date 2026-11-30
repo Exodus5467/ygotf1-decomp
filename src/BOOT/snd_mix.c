@@ -7,56 +7,56 @@
 #include "libc.h"
 #include "snd.h"
 
-typedef struct SndStreamRef {          /* snd_streams_sorted output */
+typedef struct SndStreamRef {          /* Sndi_MainThreadProgAtracSetOrder output */
     SndObj *obj;
     int left;                          /* samples still decodable (+0x4000 when not looping) */
 } SndStreamRef;
 
-extern SndList snd_stream_list;        /* 0x08C1AFEC */
-extern SndList snd_sas_list;           /* 0x08C1AFF8 */
-extern SndList snd_active;             /* 0x08C1B004 */
-extern SndFader snd_bgm_master;        /* 0x08C1B010 */
+extern SndList snd_ListPlayerAtrac;        /* 0x08C1AFEC */
+extern SndList snd_ListPlayerVag;           /* 0x08C1AFF8 */
+extern SndList snd_ListPlayerAll;             /* 0x08C1B004 */
+extern SndFader snd_SystemBGMATTDlt;        /* 0x08C1B010 */
 extern SndVoiceSlot snd_voice_slots[32]; /* 0x08C1B058 */
-extern int snd_echo_pos;               /* 0x08BEA49C in frames */
-extern short snd_echo_buf[0x6000];     /* 0x08BEA4A0 */
-extern short snd_filter_hist[][16][2]; /* 0x08BF64E8 per stream */
-extern short snd_mix_buf[2][0x200];    /* 0x08BF6680 */
-extern int snd_mix_idx;                /* 0x08BF6E80 */
-extern unsigned char snd_voice_pcm[][0x6000]; /* 0x08BF6EC0 per stream: 0x1000-frame ring + overflow */
-extern int snd_atrac_sema;             /* 0x08C1B048 */
+extern int snd_ReverbTps;               /* 0x08BEA49C in frames */
+extern short snd_ReverbBuf[0x6000];     /* 0x08BEA4A0 */
+extern short AtracFilterBuf[][16][2]; /* 0x08BF64E8 per stream */
+extern short WaveOutBuf[2][0x200];    /* 0x08BF6680 */
+extern int SW_WaveOutBuf;                /* 0x08BF6E80 */
+extern unsigned char AtracOutBuf[][0x6000]; /* 0x08BF6EC0 per stream: 0x1000-frame ring + overflow */
+extern int snd_AtracDecodeSema;             /* 0x08C1B048 */
 
-int snd_fader_update(SndFader *f);
-int snd_obj_volume(SndObj *o, int sq);
-int snd_obj_pitch(SndObj *o);
-void snd_obj_pan_lr(SndObj *o, short *l, short *r, int ang);
-void snd_obj_send_lr(SndObj *o, short *l, short *r);
-int snd_voice_set_volume(int v, int l, int r, int el, int er);
-int snd_voice_set_pitch(int v, int pitch);
-int snd_voice_key_on(int v);
-unsigned int snd_sas_end_flags(void);
-int snd_fader8_update(SndFader8 *f);
+int Sndi_ParamDltCtl16(SndFader *f);
+int Sndi_ParamGetRealVolFromPlayer(SndObj *o, int sq);
+int Sndi_ParamGetRealPitchFromPlayer(SndObj *o);
+void Sndi_ParamSetPanVolFromPlayer(SndObj *o, short *l, short *r, int ang);
+void Sndi_ParamSetPanWetVolFromPlayer(SndObj *o, short *l, short *r);
+int sceSasSetVolume(int v, int l, int r, int el, int er);
+int sceSasSetPitch(int v, int pitch);
+int sceSasSetKeyOn(int v);
+unsigned int sceSasGetEndFlag(void);
+int Sndi_ParamDltCtl8(SndFader8 *f);
 int sceAtracResetPlayPosition(int id, int sample, int a, int b);
 int sceAtracSetLoopNum(int id, int n);
 int sceAtracGetLoopStatus(int id, int *loops, int *status);
 int sceAtracDecodeData(int id, short *out, int *n, int *end, int *remain);
-void snd_voice_free(unsigned int mask, int reset);
+void Sndi_CloseVagChannelBit(unsigned int mask, int reset);
 
-void snd_faders_update(void)
+void Sndi_MainThreadProgCommon(void)
 {
     SndObj *o;
     int master = 0;
-    SndFader *m = &snd_bgm_master;
+    SndFader *m = &snd_SystemBGMATTDlt;
     SndFader *f;
     unsigned int upd;
     int i;
 
-    if (snd_bgm_master.cur != snd_bgm_master.target) {
-        snd_fader_update(m);
+    if (snd_SystemBGMATTDlt.cur != snd_SystemBGMATTDlt.target) {
+        Sndi_ParamDltCtl16(m);
         master = 1;
     }
     o = 0;
     for (;;) {
-        o = snd_list_next(&snd_active, o);
+        o = Snd_FndGetNextListObject(&snd_ListPlayerAll, o);
         if (o == 0) {
             break;
         }
@@ -66,31 +66,31 @@ void snd_faders_update(void)
         }
         if (upd) {
             for (f = o->fade, i = 0; i < 8; i++, f++) {
-                snd_fader_update(f);
+                Sndi_ParamDltCtl16(f);
             }
-            o->volA2 = snd_obj_volume(o, 0);
-            o->volA6 = snd_obj_pitch(o);
+            o->volA2 = Sndi_ParamGetRealVolFromPlayer(o, 0);
+            o->volA6 = Sndi_ParamGetRealPitchFromPlayer(o);
         }
     }
 }
 
-void snd_voice_apply(SndObj *o, SndVoiceSlot *v)
+void Sndi_ThreadSetVagParam(SndObj *o, SndVoiceSlot *v)
 {
     short l;
     short r;
     short el;
     short er;
 
-    snd_obj_pan_lr(o, &l, &r, v->angle);
-    snd_obj_send_lr(o, &el, &er);
+    Sndi_ParamSetPanVolFromPlayer(o, &l, &r, v->angle);
+    Sndi_ParamSetPanWetVolFromPlayer(o, &el, &er);
     if (!(o->state & 0x10)) {
-        snd_voice_set_volume(v->voice, l, r, el, er);
-        snd_voice_set_pitch(v->voice, snd_obj_pitch(o));
+        sceSasSetVolume(v->voice, l, r, el, er);
+        sceSasSetPitch(v->voice, Sndi_ParamGetRealPitchFromPlayer(o));
     }
 }
 
 /* Keys on newly started voices and frees the ones the SAS reports finished. */
-void snd_voices_update(void)
+void Sndi_MainThreadProgVag(void)
 {
     SndVoiceSlot *v;
     int i;
@@ -104,17 +104,17 @@ void snd_voices_update(void)
         if (o != 0 && (o->state & 0x2000) && !(o->state & 0x10)) {
             if (!(v->flags & 0x40)) {
                 v->flags |= 0x40;
-                snd_voice_apply(o, v);
-                snd_voice_key_on(i);
+                Sndi_ThreadSetVagParam(o, v);
+                sceSasSetKeyOn(i);
             } else {
                 o->frames++;
                 if (o->state & 0x100) {
-                    snd_voice_apply(o, v);
+                    Sndi_ThreadSetVagParam(o, v);
                 }
-                end = snd_sas_end_flags();
+                end = sceSasGetEndFlag();
                 if (end & bit) {
                     o->s.atrac |= bit;
-                    snd_voice_free(bit, 1);
+                    Sndi_CloseVagChannelBit(bit, 1);
                 }
             }
         }
@@ -122,18 +122,18 @@ void snd_voices_update(void)
 }
 
 /* Adds 0x100 frames of `in` to the echo buffer at the object's delay and level. */
-void snd_echo_add(SndObj *o, short *in)
+void Sndi_ThreadReverbSetSamples(SndObj *o, short *in)
 {
     int lvl = o->s.e4 * 0x40A0 >> 14;
     int pos = (o->s.e5 * 0x40A0 >> 14) * 0x2F00 >> 7;
     short *p;
     int n;
 
-    pos += snd_echo_pos;
+    pos += snd_ReverbTps;
     if (pos >= 0x3000) {
         pos -= 0x3000;
     }
-    p = &snd_echo_buf[pos * 2];
+    p = &snd_ReverbBuf[pos * 2];
     n = 0x200;
     if (pos + 0x100 > 0x3000) {
         n = (0x3000 - pos) * 2;
@@ -154,7 +154,7 @@ void snd_echo_add(SndObj *o, short *in)
             p++;
         }
         n = (pos - 0x2F00) * 2;
-        p = snd_echo_buf;
+        p = snd_ReverbBuf;
     }
     while (--n >= 0) {
         int v = *in * lvl >> 7;
@@ -175,14 +175,14 @@ void snd_echo_add(SndObj *o, short *in)
 }
 
 /* Mixes the echo at the read position into `out` (0x100 frames), halving what stays in the buffer. */
-#ifdef __MWERKS__ /* static: snd_streams_decode mantém $t/$v0 vivos através do jal (no original este arquivo e snd_out.c são uma unidade só; symbols: type:func static) */
+#ifdef __MWERKS__ /* static: Sndi_MainThreadProgAtrac mantém $t/$v0 vivos através do jal (no original este arquivo e snd_out.c são uma unidade só; symbols: type:func static) */
 static
 #endif
-void snd_echo_mix(short *out)
+void Sndi_ThreadAtracReverbMixProg(short *out)
 {
     int i;
     int v;
-    short *p = &snd_echo_buf[snd_echo_pos * 2];
+    short *p = &snd_ReverbBuf[snd_ReverbTps * 2];
 
     for (i = 0; i < 0x200; i++) {
         v = *p >> 1;
@@ -200,19 +200,19 @@ void snd_echo_mix(short *out)
         p++;
         out++;
     }
-    i = snd_echo_pos + 0x100;
+    i = snd_ReverbTps + 0x100;
     if (i >= 0x3000) {
         i = 0;
     }
-    snd_echo_pos = i;
+    snd_ReverbTps = i;
 }
 
 /* Widens the stereo image: adds the L-R difference of the frame two back; `hist` carries the last two
    differences across blocks. Each sum is clamped to 16 bits on the side its sign can overflow. */
-#ifdef __MWERKS__ /* static: snd_streams_decode mantém $t/$v0 vivos através do jal (no original este arquivo e snd_out.c são uma unidade só; symbols: type:func static) */
+#ifdef __MWERKS__ /* static: Sndi_MainThreadProgAtrac mantém $t/$v0 vivos através do jal (no original este arquivo e snd_out.c são uma unidade só; symbols: type:func static) */
 static
 #endif
-void snd_stereo_widen(short *hist, short *buf, int n)
+void Sndi_ThreadAtracSurroundFilter(short *hist, short *buf, int n)
 {
     short save[2];
     short *p;
@@ -268,10 +268,10 @@ void snd_stereo_widen(short *hist, short *buf, int n)
 }
 
 /* Box filter of `taps` frames over `n` stereo frames; `hist` holds the 16 frames before the block. */
-#ifdef __MWERKS__ /* static: snd_streams_decode mantém $t/$v0 vivos através do jal (no original este arquivo e snd_out.c são uma unidade só; symbols: type:func static) */
+#ifdef __MWERKS__ /* static: Sndi_MainThreadProgAtrac mantém $t/$v0 vivos através do jal (no original este arquivo e snd_out.c são uma unidade só; symbols: type:func static) */
 static
 #endif
-void snd_box_filter(short *hist, short *buf, int n, int taps)
+void Sndi_ThreadAtracLowPassFilter(short *hist, short *buf, int n, int taps)
 {
     short save[32];
     int k;
@@ -319,7 +319,7 @@ void snd_box_filter(short *hist, short *buf, int n, int taps)
 }
 
 /* Playing streams ordered by samples left, 0-terminated; returns their number. */
-int snd_streams_sorted(SndStreamRef *out)
+int Sndi_MainThreadProgAtracSetOrder(SndStreamRef *out)
 {
     int n = 0;
     SndObj *o = 0;
@@ -330,7 +330,7 @@ int snd_streams_sorted(SndStreamRef *out)
     int j;
 
     for (;;) {
-        o = snd_list_next(&snd_stream_list, o);
+        o = Snd_FndGetNextListObject(&snd_ListPlayerAtrac, o);
         if (o == 0) {
             break;
         }
@@ -378,7 +378,7 @@ int snd_streams_sorted(SndStreamRef *out)
 }
 
 /* Mean absolute level of the left channel of 0x100 stereo frames. */
-int snd_block_level(short *p)
+int Sndi_MainThreadProgAtrac_GetAtracVol(short *p)
 {
     int sum;
     int v;
@@ -402,7 +402,7 @@ int snd_block_level(short *p)
    `budget` frames, less when many SAS voices are active) and mixes 0x100 frames of each into the
    current output block: copied when it is the only stream of the first pass, else added with
    saturation. Handles the loop points and the end of the stream. */
-void snd_streams_decode(int mix)
+void Sndi_MainThreadProgAtrac(int mix)
 {
     short l;
     short r;
@@ -435,8 +435,8 @@ void snd_streams_decode(int mix)
     int lo;
     int sum;
 
-    sceKernelWaitSema(snd_atrac_sema, 1, 0);
-    tmp = snd_sas_list.count;
+    sceKernelWaitSema(snd_AtracDecodeSema, 1, 0);
+    tmp = snd_ListPlayerVag.count;
     budget = 0xC00;
     if (tmp >= 4) {
         budget = 0x800;
@@ -445,7 +445,7 @@ void snd_streams_decode(int mix)
         }
     }
     e = list;
-    n = snd_streams_sorted(e);
+    n = Sndi_MainThreadProgAtracSetOrder(e);
     e--;
     for (;;) {
         e++;
@@ -456,7 +456,7 @@ void snd_streams_decode(int mix)
             continue;
         }
         v = o->index - 0x1C;
-        snd_obj_pan_lr(o, &l, &r, 0x40);
+        Sndi_ParamSetPanVolFromPlayer(o, &l, &r, 0x40);
         id = o->s.atrac;
         s = &o->s;
         if (!(s->sflags & 0x80)) {
@@ -486,13 +486,13 @@ void snd_streams_decode(int mix)
             continue;
         }
         if (s->fade8.cur != s->fade8.target) {
-            snd_fader8_update(&s->fade8);
+            Sndi_ParamDltCtl8(&s->fade8);
         }
         rd0 = s->u.st.rd;
         filled = 0;
-        pcm = (unsigned int *)snd_voice_pcm[v];
-        pcm_hi = (unsigned int *)(snd_voice_pcm[v] + 0x4000);
-        hist = snd_filter_hist[v];
+        pcm = (unsigned int *)AtracOutBuf[v];
+        pcm_hi = (unsigned int *)(AtracOutBuf[v] + 0x4000);
+        hist = AtracFilterBuf[v];
         do {
             decoded = 0;
             x = budget - s->u.st.c4;
@@ -511,7 +511,7 @@ void snd_streams_decode(int mix)
                     goto next;
                 }
                 if (o->state & 0x20) {
-                    tmp = snd_block_level((short *)dst);
+                    tmp = Sndi_MainThreadProgAtrac_GetAtracVol((short *)dst);
                     if (s->sflags & 0x10) {
                         s->sflags &= ~0x10;
                         s->meter = tmp;
@@ -536,7 +536,7 @@ void snd_streams_decode(int mix)
             }
             rd = s->u.st.rd;
             b = pcm + rd;
-            dst = (unsigned int *)snd_mix_buf[snd_mix_idx] + filled;
+            dst = (unsigned int *)WaveOutBuf[SW_WaveOutBuf] + filled;
             a = b;
             cnt = s->decoded - s->pos;
             wrap = 0;
@@ -557,11 +557,11 @@ void snd_streams_decode(int mix)
             switch (s->e6) {
             case 1:
                 if ((lo = s->fade8.cur) != 0) {
-                    snd_box_filter((short *)hist, (short *)a, cnt, (signed char)lo);
+                    Sndi_ThreadAtracLowPassFilter((short *)hist, (short *)a, cnt, (signed char)lo);
                 }
                 break;
             case 2:
-                snd_stereo_widen((short *)hist, (short *)a, cnt);
+                Sndi_ThreadAtracSurroundFilter((short *)hist, (short *)a, cnt);
                 break;
             }
             if (r != 0 || l != 0) {
@@ -684,10 +684,10 @@ void snd_streams_decode(int mix)
             s->u.st.start = 0;
         }
         if (s->e4) {
-            snd_echo_add(o, (short *)(pcm + rd0));
+            Sndi_ThreadReverbSetSamples(o, (short *)(pcm + rd0));
         }
     next:;
     }
-    sceKernelSignalSema(snd_atrac_sema, 1);
-    snd_echo_mix(snd_mix_buf[snd_mix_idx]);
+    sceKernelSignalSema(snd_AtracDecodeSema, 1);
+    Sndi_ThreadAtracReverbMixProg(WaveOutBuf[SW_WaveOutBuf]);
 }

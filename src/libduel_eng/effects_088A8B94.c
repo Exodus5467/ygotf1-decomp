@@ -33,15 +33,15 @@ void duel_088CB8EC(unsigned int p, int z, int uid, int n);
 int field_get_card(unsigned int, int);
 void duel_088C87A8(unsigned int p, int z, unsigned short id, unsigned short a, unsigned short b);
 void duel_wfmt_s(void *dst, void *fmt, void *arg);
-unsigned short *card_get_name(int id);
-unsigned short *card_db_table_sel(int i);
+unsigned short *CARD_GetCardName(int id);
+unsigned short *DIALOG_GetNameOfType(int i);
 void duel_0884ACD8(unsigned int p, void *msg);
 int duel_08835AC0(void);
 int duel_0884E5E0(DuelAct *a);
 int duel_0884E3E4(DuelAct *a, unsigned int p, int z);
 void duel_088359E8(unsigned int p, int id, int (*fn)(DuelAct *a, unsigned int p, int z));
 int duel_08817598(DuelAct *a, int b, int id);
-int card_get_level(int);
+int CARD_GetLevel(int);
 unsigned short duel_slot_e1854(unsigned int, int);
 int duel_field_atk(unsigned int p, int z);
 int duel_088BFFD8(unsigned int p, int id, int i);
@@ -243,7 +243,7 @@ void duel_088A9360(DuelAct *a, int b)
         msg = (void *)0x112;
         break;
     case 0x13E9:
-        duel_wfmt_s(buf, (void *)0x45, card_get_name(0x13EA));
+        duel_wfmt_s(buf, (void *)0x45, CARD_GetCardName(0x13EA));
         msg = buf;
         break;
     case 0x1298:
@@ -511,36 +511,36 @@ void duel_088A9360(DuelAct *a, int b)
         msg = (void *)0x96;
         break;
     case 0x1475:
-        duel_wfmt_s(tmp, (void *)0x97, card_get_name(0xFBC));
-        duel_wfmt_s(buf, tmp, card_db_table_sel(0x13));
+        duel_wfmt_s(tmp, (void *)0x97, CARD_GetCardName(0xFBC));
+        duel_wfmt_s(buf, tmp, DIALOG_GetNameOfType(0x13));
         msg = buf;
         break;
     case 0x13B0:
-        duel_wfmt_s(buf, (void *)0x98, card_db_table_sel(7));
+        duel_wfmt_s(buf, (void *)0x98, DIALOG_GetNameOfType(7));
         msg = buf;
         break;
     case 0x14CD:
-        duel_wfmt_s(buf, (void *)0x98, card_db_table_sel(3));
+        duel_wfmt_s(buf, (void *)0x98, DIALOG_GetNameOfType(3));
         msg = buf;
         break;
     case 0x14CE:
-        duel_wfmt_s(buf, (void *)0x98, card_db_table_sel(1));
+        duel_wfmt_s(buf, (void *)0x98, DIALOG_GetNameOfType(1));
         msg = buf;
         break;
     case 0x1402:
-        duel_wfmt_s(buf, (void *)0x99, card_get_name(0x13C7));
+        duel_wfmt_s(buf, (void *)0x99, CARD_GetCardName(0x13C7));
         msg = buf;
         break;
     case 0x143B:
-        duel_wfmt_s(buf, (void *)0x99, card_get_name(0x1439));
+        duel_wfmt_s(buf, (void *)0x99, CARD_GetCardName(0x1439));
         msg = buf;
         break;
     case 0x14FC:
-        duel_wfmt_s(buf, (void *)0x127, card_get_name(0x1414));
+        duel_wfmt_s(buf, (void *)0x127, CARD_GetCardName(0x1414));
         msg = buf;
         break;
     case 0x17F6:
-        duel_wfmt_s(buf, (void *)0x127, card_get_name(0xFF8));
+        duel_wfmt_s(buf, (void *)0x127, CARD_GetCardName(0xFF8));
         msg = buf;
         break;
     case 0x1412:
@@ -647,7 +647,7 @@ int duel_088AA224(DuelAct *a)
     case 0x1A03:
         return a->zone;
     case 0x169F:
-        return card_get_level(duel.list[a->src.uid].id);
+        return CARD_GetLevel(duel.list[a->src.uid].id);
     case 0x17F5:
     case 0x198E:
     case 0x19DC:
@@ -678,7 +678,7 @@ int duel_088AA224(DuelAct *a)
         return v;
 
     case 0x1A16:
-        return card_get_level(duel.list[a->src.uid].id);
+        return CARD_GetLevel(duel.list[a->src.uid].id);
     case 0x1A98:
         return a->w[2];
     }
@@ -1250,7 +1250,7 @@ int duel_088ABC04(DuelAct *a, DuelAct *b)
     }
     switch (duel_w_08914908) {
     case 0:
-        duel_wfmt_s(buf, (void *)0x8A, card_get_name(b->id));
+        duel_wfmt_s(buf, (void *)0x8A, CARD_GetCardName(b->id));
         duel_0884ACD8(a->player, buf);
         duel_w_089147DC = b;
         duel_088359E8(a->player, a->id, fn);
@@ -1328,7 +1328,7 @@ int duel_088ABE60(DuelAct *a)
 
             sz = (unsigned int)(t & 0xFFFF) >> 8 & 0xFF;
             sp = t & 0xFF;
-            duel_wfmt_s(buf, (void *)0x8C, card_get_name(ZSLOT(sp, sz)->card.id));
+            duel_wfmt_s(buf, (void *)0x8C, CARD_GetCardName(ZSLOT(sp, sz)->card.id));
         }
         duel_0884ACD8(a->player, buf);
         duel_088359E8(a->player, a->id, duel_088ABD7C);
@@ -2232,7 +2232,7 @@ int duel_088AE348(DuelAct *a)
 
 /* Card effect handlers (DuelAct *a): target selection on duel_w_08914908, after effects_088ACCF8.c. */
 
-int card_is_attribute9(int);
+int CARD_IsThisToken(int);
 int duel_field_e5ae0(unsigned int p, int z);
 int duel_act_immune(DuelAct *a, unsigned int p, int z);
 void duel_088D1AC8(unsigned int, int);
@@ -2261,7 +2261,7 @@ int duel_088AE378(DuelAct *a, int b)
                 return duel_08817598(a, b, a->id);
             }
             t = duel_act_target(a, 0);
-            duel_wfmt_s(buf, (char *)0x45, card_get_name(field_get_card(t & 0xFF, (unsigned short)t >> 8 & 0xFF)));
+            duel_wfmt_s(buf, (char *)0x45, CARD_GetCardName(field_get_card(t & 0xFF, (unsigned short)t >> 8 & 0xFF)));
             duel_0884ACD8(a->player, buf);
             duel_088359E8(a->player, a->id, duel_0884E3E4);
             duel_w_08914908++;
@@ -2417,7 +2417,7 @@ int duel_088AE9A8(DuelAct *a, int b)
     n = 0;
     for (z = 0; z <= 4; z++) {
         id = duel.players[a->player & 1].field[z].card.id;
-        if (z != tz && id != 0 && card_is_attribute9(id) == 0 && duel_field_e5ae0(a->player, z) != 0 &&
+        if (z != tz && id != 0 && CARD_IsThisToken(id) == 0 && duel_field_e5ae0(a->player, z) != 0 &&
             duel_act_immune(a, a->player, z) == 0) {
             duel_088D1AC8(a->player, z);
             n++;
@@ -2438,7 +2438,7 @@ int duel_0884EB90(DuelAct *a, int b);
 int duel_pick_st_zone(unsigned int p);
 int duel_0885FB0C(DuelAct *a, unsigned int p, int z);
 int duel_088601AC(DuelAct *a, unsigned int p, int z);
-unsigned int card_get_type(int);
+unsigned int CARD_GetType(int);
 int duel_0886CE90(DuelAct *a, int b);
 
 int duel_088AEB24(DuelAct *a)
@@ -2650,10 +2650,10 @@ int duel_088AF1BC(DuelAct *a)
 
 int duel_088AF2FC(DuelAct *a, int b)
 {
-    if (card_get_type(a->idx) == 0x16) {
+    if (CARD_GetType(a->idx) == 0x16) {
         return 1;
     }
-    if (card_get_type(a->idx) == 0x17) {
+    if (CARD_GetType(a->idx) == 0x17) {
         return duel_088AA1C0(a, b);
     }
     if (duel_0886CE90(a, b) != 0) {

@@ -45,10 +45,10 @@ int duel_eff_fa288(DuelAct *a)
             unsigned char q = t;
 
             a->w[1] = ZSLOT(q, z)->card.id;
-            if (card_attribute_icon_is3(a->w[1])) {
+            if (CARD_IsThisFusionMonster(a->w[1])) {
                 return 0;
             }
-            if (card_is_attribute9(a->w[1])) {
+            if (CARD_IsThisToken(a->w[1])) {
                 return 0;
             }
             return 0x7F;
@@ -67,7 +67,7 @@ int duel_eff_fa288(DuelAct *a)
         duel_088CB554(a->player, duel_0884C7CC());
         return 100;
     case 0x78:
-        if (duel_count_owned_name(a->player, a->w[1]) < card_get_limit(a->w[1])) {
+        if (duel_count_owned_name(a->player, a->w[1]) < CARD_GetLimitation(a->w[1])) {
             duel_088328FC(1 - a->player);
         }
         return 100;

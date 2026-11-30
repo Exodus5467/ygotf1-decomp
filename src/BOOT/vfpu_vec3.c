@@ -29,7 +29,7 @@ static float sgn(float x)
 
 /* sceVfpuVector3Set */
 #ifndef __MWERKS__ /* PSP: vfpu_vec3_gcc.c */
-ScePspFVector3 *vec3_set(ScePspFVector3 *out, float x, float y, float z)
+ScePspFVector3 *sceVfpuVector3Set(ScePspFVector3 *out, float x, float y, float z)
 {
     out->x = x;
     out->y = y;
@@ -37,20 +37,20 @@ ScePspFVector3 *vec3_set(ScePspFVector3 *out, float x, float y, float z)
     return out;
 }
 #else
-ScePspFVector3 *vec3_set(ScePspFVector3 *out, float x, float y, float z);
+ScePspFVector3 *sceVfpuVector3Set(ScePspFVector3 *out, float x, float y, float z);
 #endif
 
 /* sceVfpuVector3Copy */
 #ifdef __MWERKS__
-ScePspFVector3 *vec3_copy(ScePspFVector3 *out, const ScePspFVector3 *v);
+ScePspFVector3 *sceVfpuVector3Copy(ScePspFVector3 *out, const ScePspFVector3 *v);
 #elif !defined(__mips__)
-ScePspFVector3 *vec3_copy(ScePspFVector3 *out, const ScePspFVector3 *v)
+ScePspFVector3 *sceVfpuVector3Copy(ScePspFVector3 *out, const ScePspFVector3 *v)
 {
     *out = *v;
     return out;
 }
 #else
-ScePspFVector3 *vec3_copy(ScePspFVector3 *out, const ScePspFVector3 *v)
+ScePspFVector3 *sceVfpuVector3Copy(ScePspFVector3 *out, const ScePspFVector3 *v)
 {
     out->x = v->x;
     out->y = v->y;
@@ -61,7 +61,7 @@ ScePspFVector3 *vec3_copy(ScePspFVector3 *out, const ScePspFVector3 *v)
 
 /* sceVfpuVector3PositiveZero */
 #ifndef __MWERKS__ /* PSP: vfpu_vec3_gcc.c */
-ScePspFVector3 *vec3_zero(ScePspFVector3 *out)
+ScePspFVector3 *sceVfpuVector3PositiveZero(ScePspFVector3 *out)
 {
     out->x = 0.0f;
     out->y = 0.0f;
@@ -69,14 +69,14 @@ ScePspFVector3 *vec3_zero(ScePspFVector3 *out)
     return out;
 }
 #else
-ScePspFVector3 *vec3_zero(ScePspFVector3 *out);
+ScePspFVector3 *sceVfpuVector3PositiveZero(ScePspFVector3 *out);
 #endif
 
 /* sceVfpuVector3NegativeZero */
 #ifdef __MWERKS__
-ScePspFVector3 *vec3_neg_zero(ScePspFVector3 *out);
+ScePspFVector3 *sceVfpuVector3NegativeZero(ScePspFVector3 *out);
 #elif !defined(__mips__)
-ScePspFVector3 *vec3_neg_zero(ScePspFVector3 *out)
+ScePspFVector3 *sceVfpuVector3NegativeZero(ScePspFVector3 *out)
 {
     out->x = -0.0f;
     out->y = -0.0f;
@@ -84,7 +84,7 @@ ScePspFVector3 *vec3_neg_zero(ScePspFVector3 *out)
     return out;
 }
 #else
-ScePspFVector3 *vec3_neg_zero(ScePspFVector3 *out)
+ScePspFVector3 *sceVfpuVector3NegativeZero(ScePspFVector3 *out)
 {
     unsigned int *p = (unsigned int *)out;
 
@@ -95,11 +95,11 @@ ScePspFVector3 *vec3_neg_zero(ScePspFVector3 *out)
 }
 #endif
 
-/* sceVfpuVector3Ceil: vf2id, rounds down [?] (see vec2_ceil). */
+/* sceVfpuVector3Ceil: vf2id, rounds down [?] (see sceVfpuVector2Ceil). */
 #ifdef __MWERKS__
-ScePspIVector3 *vec3_ceil(ScePspIVector3 *out, const ScePspFVector3 *v);
+ScePspIVector3 *sceVfpuVector3Ceil(ScePspIVector3 *out, const ScePspFVector3 *v);
 #elif !defined(__mips__)
-ScePspIVector3 *vec3_ceil(ScePspIVector3 *out, const ScePspFVector3 *v)
+ScePspIVector3 *sceVfpuVector3Ceil(ScePspIVector3 *out, const ScePspFVector3 *v)
 {
     out->x = (int)floorf(v->x);
     out->y = (int)floorf(v->y);
@@ -107,7 +107,7 @@ ScePspIVector3 *vec3_ceil(ScePspIVector3 *out, const ScePspFVector3 *v)
     return out;
 }
 #else
-ScePspIVector3 *vec3_ceil(ScePspIVector3 *out, const ScePspFVector3 *v)
+ScePspIVector3 *sceVfpuVector3Ceil(ScePspIVector3 *out, const ScePspFVector3 *v)
 {
     __asm__ (
         ".set push\n"
@@ -129,9 +129,9 @@ ScePspIVector3 *vec3_ceil(ScePspIVector3 *out, const ScePspFVector3 *v)
 
 /* sceVfpuVector3Trunc (vf2iz) */
 #ifdef __MWERKS__
-ScePspIVector3 *vec3_trunc(ScePspIVector3 *out, const ScePspFVector3 *v);
+ScePspIVector3 *sceVfpuVector3Trunc(ScePspIVector3 *out, const ScePspFVector3 *v);
 #elif !defined(__mips__)
-ScePspIVector3 *vec3_trunc(ScePspIVector3 *out, const ScePspFVector3 *v)
+ScePspIVector3 *sceVfpuVector3Trunc(ScePspIVector3 *out, const ScePspFVector3 *v)
 {
     out->x = (int)v->x;
     out->y = (int)v->y;
@@ -139,7 +139,7 @@ ScePspIVector3 *vec3_trunc(ScePspIVector3 *out, const ScePspFVector3 *v)
     return out;
 }
 #else
-ScePspIVector3 *vec3_trunc(ScePspIVector3 *out, const ScePspFVector3 *v)
+ScePspIVector3 *sceVfpuVector3Trunc(ScePspIVector3 *out, const ScePspFVector3 *v)
 {
     __asm__ (
         ".set push\n"
@@ -161,9 +161,9 @@ ScePspIVector3 *vec3_trunc(ScePspIVector3 *out, const ScePspFVector3 *v)
 
 /* sceVfpuVector3Round (vf2in) */
 #ifdef __MWERKS__
-ScePspIVector3 *vec3_round(ScePspIVector3 *out, const ScePspFVector3 *v);
+ScePspIVector3 *sceVfpuVector3Round(ScePspIVector3 *out, const ScePspFVector3 *v);
 #elif !defined(__mips__)
-ScePspIVector3 *vec3_round(ScePspIVector3 *out, const ScePspFVector3 *v)
+ScePspIVector3 *sceVfpuVector3Round(ScePspIVector3 *out, const ScePspFVector3 *v)
 {
     out->x = (int)rintf(v->x);
     out->y = (int)rintf(v->y);
@@ -171,7 +171,7 @@ ScePspIVector3 *vec3_round(ScePspIVector3 *out, const ScePspFVector3 *v)
     return out;
 }
 #else
-ScePspIVector3 *vec3_round(ScePspIVector3 *out, const ScePspFVector3 *v)
+ScePspIVector3 *sceVfpuVector3Round(ScePspIVector3 *out, const ScePspFVector3 *v)
 {
     __asm__ (
         ".set push\n"
@@ -191,11 +191,11 @@ ScePspIVector3 *vec3_round(ScePspIVector3 *out, const ScePspFVector3 *v)
 }
 #endif
 
-/* sceVfpuVector3Floor: vf2iu, rounds up [?] (see vec2_ceil). */
+/* sceVfpuVector3Floor: vf2iu, rounds up [?] (see sceVfpuVector2Ceil). */
 #ifdef __MWERKS__
-ScePspIVector3 *vec3_floor(ScePspIVector3 *out, const ScePspFVector3 *v);
+ScePspIVector3 *sceVfpuVector3Floor(ScePspIVector3 *out, const ScePspFVector3 *v);
 #elif !defined(__mips__)
-ScePspIVector3 *vec3_floor(ScePspIVector3 *out, const ScePspFVector3 *v)
+ScePspIVector3 *sceVfpuVector3Floor(ScePspIVector3 *out, const ScePspFVector3 *v)
 {
     out->x = (int)ceilf(v->x);
     out->y = (int)ceilf(v->y);
@@ -203,7 +203,7 @@ ScePspIVector3 *vec3_floor(ScePspIVector3 *out, const ScePspFVector3 *v)
     return out;
 }
 #else
-ScePspIVector3 *vec3_floor(ScePspIVector3 *out, const ScePspFVector3 *v)
+ScePspIVector3 *sceVfpuVector3Floor(ScePspIVector3 *out, const ScePspFVector3 *v)
 {
     __asm__ (
         ".set push\n"
@@ -225,7 +225,7 @@ ScePspIVector3 *vec3_floor(ScePspIVector3 *out, const ScePspFVector3 *v)
 
 /* sceVfpuVector3FromIVector */
 #ifndef __MWERKS__ /* PSP: vfpu_vec3_gcc.c */
-ScePspFVector3 *vec3_from_ivec(ScePspFVector3 *out, const ScePspIVector3 *v)
+ScePspFVector3 *sceVfpuVector3FromIVector(ScePspFVector3 *out, const ScePspIVector3 *v)
 {
     out->x = (float)v->x;
     out->y = (float)v->y;
@@ -233,14 +233,14 @@ ScePspFVector3 *vec3_from_ivec(ScePspFVector3 *out, const ScePspIVector3 *v)
     return out;
 }
 #else
-ScePspFVector3 *vec3_from_ivec(ScePspFVector3 *out, const ScePspIVector3 *v);
+ScePspFVector3 *sceVfpuVector3FromIVector(ScePspFVector3 *out, const ScePspIVector3 *v);
 #endif
 
 /* sceVfpuVector3Add */
 #ifdef __MWERKS__
-ScePspFVector3 *vec3_add(ScePspFVector3 *out, const ScePspFVector3 *a, const ScePspFVector3 *b);
+ScePspFVector3 *sceVfpuVector3Add(ScePspFVector3 *out, const ScePspFVector3 *a, const ScePspFVector3 *b);
 #elif !defined(__mips__)
-ScePspFVector3 *vec3_add(ScePspFVector3 *out, const ScePspFVector3 *a, const ScePspFVector3 *b)
+ScePspFVector3 *sceVfpuVector3Add(ScePspFVector3 *out, const ScePspFVector3 *a, const ScePspFVector3 *b)
 {
     out->x = a->x + b->x;
     out->y = a->y + b->y;
@@ -248,7 +248,7 @@ ScePspFVector3 *vec3_add(ScePspFVector3 *out, const ScePspFVector3 *a, const Sce
     return out;
 }
 #else
-ScePspFVector3 *vec3_add(ScePspFVector3 *out, const ScePspFVector3 *a, const ScePspFVector3 *b)
+ScePspFVector3 *sceVfpuVector3Add(ScePspFVector3 *out, const ScePspFVector3 *a, const ScePspFVector3 *b)
 {
     __asm__ (
         ".set push\n"
@@ -273,9 +273,9 @@ ScePspFVector3 *vec3_add(ScePspFVector3 *out, const ScePspFVector3 *a, const Sce
 
 /* sceVfpuVector3Sub */
 #ifdef __MWERKS__
-ScePspFVector3 *vec3_sub(ScePspFVector3 *out, const ScePspFVector3 *a, const ScePspFVector3 *b);
+ScePspFVector3 *sceVfpuVector3Sub(ScePspFVector3 *out, const ScePspFVector3 *a, const ScePspFVector3 *b);
 #elif !defined(__mips__)
-ScePspFVector3 *vec3_sub(ScePspFVector3 *out, const ScePspFVector3 *a, const ScePspFVector3 *b)
+ScePspFVector3 *sceVfpuVector3Sub(ScePspFVector3 *out, const ScePspFVector3 *a, const ScePspFVector3 *b)
 {
     out->x = a->x - b->x;
     out->y = a->y - b->y;
@@ -283,7 +283,7 @@ ScePspFVector3 *vec3_sub(ScePspFVector3 *out, const ScePspFVector3 *a, const Sce
     return out;
 }
 #else
-ScePspFVector3 *vec3_sub(ScePspFVector3 *out, const ScePspFVector3 *a, const ScePspFVector3 *b)
+ScePspFVector3 *sceVfpuVector3Sub(ScePspFVector3 *out, const ScePspFVector3 *a, const ScePspFVector3 *b)
 {
     __asm__ (
         ".set push\n"
@@ -308,9 +308,9 @@ ScePspFVector3 *vec3_sub(ScePspFVector3 *out, const ScePspFVector3 *a, const Sce
 
 /* sceVfpuVector3Mul */
 #ifdef __MWERKS__
-ScePspFVector3 *vec3_mul(ScePspFVector3 *out, const ScePspFVector3 *a, const ScePspFVector3 *b);
+ScePspFVector3 *sceVfpuVector3Mul(ScePspFVector3 *out, const ScePspFVector3 *a, const ScePspFVector3 *b);
 #elif !defined(__mips__)
-ScePspFVector3 *vec3_mul(ScePspFVector3 *out, const ScePspFVector3 *a, const ScePspFVector3 *b)
+ScePspFVector3 *sceVfpuVector3Mul(ScePspFVector3 *out, const ScePspFVector3 *a, const ScePspFVector3 *b)
 {
     out->x = a->x * b->x;
     out->y = a->y * b->y;
@@ -318,7 +318,7 @@ ScePspFVector3 *vec3_mul(ScePspFVector3 *out, const ScePspFVector3 *a, const Sce
     return out;
 }
 #else
-ScePspFVector3 *vec3_mul(ScePspFVector3 *out, const ScePspFVector3 *a, const ScePspFVector3 *b)
+ScePspFVector3 *sceVfpuVector3Mul(ScePspFVector3 *out, const ScePspFVector3 *a, const ScePspFVector3 *b)
 {
     __asm__ (
         ".set push\n"
@@ -343,9 +343,9 @@ ScePspFVector3 *vec3_mul(ScePspFVector3 *out, const ScePspFVector3 *a, const Sce
 
 /* sceVfpuVector3Div */
 #ifdef __MWERKS__
-ScePspFVector3 *vec3_div(ScePspFVector3 *out, const ScePspFVector3 *a, const ScePspFVector3 *b);
+ScePspFVector3 *sceVfpuVector3Div(ScePspFVector3 *out, const ScePspFVector3 *a, const ScePspFVector3 *b);
 #elif !defined(__mips__)
-ScePspFVector3 *vec3_div(ScePspFVector3 *out, const ScePspFVector3 *a, const ScePspFVector3 *b)
+ScePspFVector3 *sceVfpuVector3Div(ScePspFVector3 *out, const ScePspFVector3 *a, const ScePspFVector3 *b)
 {
     out->x = a->x / b->x;
     out->y = a->y / b->y;
@@ -353,7 +353,7 @@ ScePspFVector3 *vec3_div(ScePspFVector3 *out, const ScePspFVector3 *a, const Sce
     return out;
 }
 #else
-ScePspFVector3 *vec3_div(ScePspFVector3 *out, const ScePspFVector3 *a, const ScePspFVector3 *b)
+ScePspFVector3 *sceVfpuVector3Div(ScePspFVector3 *out, const ScePspFVector3 *a, const ScePspFVector3 *b)
 {
     __asm__ (
         ".set push\n"
@@ -378,9 +378,9 @@ ScePspFVector3 *vec3_div(ScePspFVector3 *out, const ScePspFVector3 *a, const Sce
 
 /* sceVfpuVector3Neg (flips the sign bits) */
 #ifdef __MWERKS__
-ScePspFVector3 *vec3_neg(ScePspFVector3 *out, const ScePspFVector3 *v);
+ScePspFVector3 *sceVfpuVector3Neg(ScePspFVector3 *out, const ScePspFVector3 *v);
 #elif !defined(__mips__)
-ScePspFVector3 *vec3_neg(ScePspFVector3 *out, const ScePspFVector3 *v)
+ScePspFVector3 *sceVfpuVector3Neg(ScePspFVector3 *out, const ScePspFVector3 *v)
 {
     out->x = -v->x;
     out->y = -v->y;
@@ -388,7 +388,7 @@ ScePspFVector3 *vec3_neg(ScePspFVector3 *out, const ScePspFVector3 *v)
     return out;
 }
 #else
-ScePspFVector3 *vec3_neg(ScePspFVector3 *out, const ScePspFVector3 *v)
+ScePspFVector3 *sceVfpuVector3Neg(ScePspFVector3 *out, const ScePspFVector3 *v)
 {
     unsigned int *p = (unsigned int *)out;
     const unsigned int *q = (const unsigned int *)v;
@@ -402,9 +402,9 @@ ScePspFVector3 *vec3_neg(ScePspFVector3 *out, const ScePspFVector3 *v)
 
 /* sceVfpuVector3Abs (clears the sign bits) */
 #ifdef __MWERKS__
-ScePspFVector3 *vec3_abs(ScePspFVector3 *out, const ScePspFVector3 *v);
+ScePspFVector3 *sceVfpuVector3Abs(ScePspFVector3 *out, const ScePspFVector3 *v);
 #elif !defined(__mips__)
-ScePspFVector3 *vec3_abs(ScePspFVector3 *out, const ScePspFVector3 *v)
+ScePspFVector3 *sceVfpuVector3Abs(ScePspFVector3 *out, const ScePspFVector3 *v)
 {
     out->x = fabsf(v->x);
     out->y = fabsf(v->y);
@@ -412,7 +412,7 @@ ScePspFVector3 *vec3_abs(ScePspFVector3 *out, const ScePspFVector3 *v)
     return out;
 }
 #else
-ScePspFVector3 *vec3_abs(ScePspFVector3 *out, const ScePspFVector3 *v)
+ScePspFVector3 *sceVfpuVector3Abs(ScePspFVector3 *out, const ScePspFVector3 *v)
 {
     unsigned int *p = (unsigned int *)out;
     const unsigned int *q = (const unsigned int *)v;
@@ -463,12 +463,12 @@ ScePspFVector3 *vec3_lerp(ScePspFVector3 *out, const ScePspFVector3 *a, const Sc
 }
 #endif
 
-/* Cubic Hermite, as vec2_hermite. */
+/* Cubic Hermite, as sceVfpuVector2Hermite. */
 #ifdef __MWERKS__
-ScePspFVector3 *vec3_hermite(ScePspFVector3 *out, const ScePspFVector3 *p0, const ScePspFVector3 *v0,
+ScePspFVector3 *sceVfpuVector3Hermite(ScePspFVector3 *out, const ScePspFVector3 *p0, const ScePspFVector3 *v0,
                              const ScePspFVector3 *p1, const ScePspFVector3 *v1, float t);
 #elif !defined(__mips__)
-ScePspFVector3 *vec3_hermite(ScePspFVector3 *out, const ScePspFVector3 *p0, const ScePspFVector3 *v0,
+ScePspFVector3 *sceVfpuVector3Hermite(ScePspFVector3 *out, const ScePspFVector3 *p0, const ScePspFVector3 *v0,
                              const ScePspFVector3 *p1, const ScePspFVector3 *v1, float t)
 {
     float t2 = t * t;
@@ -484,7 +484,7 @@ ScePspFVector3 *vec3_hermite(ScePspFVector3 *out, const ScePspFVector3 *p0, cons
     return out;
 }
 #else
-ScePspFVector3 *vec3_hermite(ScePspFVector3 *out, const ScePspFVector3 *p0, const ScePspFVector3 *v0,
+ScePspFVector3 *sceVfpuVector3Hermite(ScePspFVector3 *out, const ScePspFVector3 *p0, const ScePspFVector3 *v0,
                              const ScePspFVector3 *p1, const ScePspFVector3 *v1, float t)
 {
     __asm__ (
@@ -563,9 +563,9 @@ ScePspFVector3 *vec3_scale(ScePspFVector3 *out, const ScePspFVector3 *v, float s
 
 /* sceVfpuVector3Clamp: min(max(v, lo), hi) */
 #ifdef __MWERKS__
-ScePspFVector3 *vec3_clamp(ScePspFVector3 *out, const ScePspFVector3 *v, float lo, float hi);
+ScePspFVector3 *sceVfpuVector3Clamp(ScePspFVector3 *out, const ScePspFVector3 *v, float lo, float hi);
 #elif !defined(__mips__)
-ScePspFVector3 *vec3_clamp(ScePspFVector3 *out, const ScePspFVector3 *v, float lo, float hi)
+ScePspFVector3 *sceVfpuVector3Clamp(ScePspFVector3 *out, const ScePspFVector3 *v, float lo, float hi)
 {
     float x = v->x > lo ? v->x : lo;
     float y = v->y > lo ? v->y : lo;
@@ -577,7 +577,7 @@ ScePspFVector3 *vec3_clamp(ScePspFVector3 *out, const ScePspFVector3 *v, float l
     return out;
 }
 #else
-ScePspFVector3 *vec3_clamp(ScePspFVector3 *out, const ScePspFVector3 *v, float lo, float hi)
+ScePspFVector3 *sceVfpuVector3Clamp(ScePspFVector3 *out, const ScePspFVector3 *v, float lo, float hi)
 {
     __asm__ (
         ".set push\n"
@@ -606,9 +606,9 @@ ScePspFVector3 *vec3_clamp(ScePspFVector3 *out, const ScePspFVector3 *v, float l
 
 /* sceVfpuVector3Max */
 #ifdef __MWERKS__
-ScePspFVector3 *vec3_max(ScePspFVector3 *out, const ScePspFVector3 *a, const ScePspFVector3 *b);
+ScePspFVector3 *sceVfpuVector3Max(ScePspFVector3 *out, const ScePspFVector3 *a, const ScePspFVector3 *b);
 #elif !defined(__mips__)
-ScePspFVector3 *vec3_max(ScePspFVector3 *out, const ScePspFVector3 *a, const ScePspFVector3 *b)
+ScePspFVector3 *sceVfpuVector3Max(ScePspFVector3 *out, const ScePspFVector3 *a, const ScePspFVector3 *b)
 {
     out->x = a->x > b->x ? a->x : b->x;
     out->y = a->y > b->y ? a->y : b->y;
@@ -616,7 +616,7 @@ ScePspFVector3 *vec3_max(ScePspFVector3 *out, const ScePspFVector3 *a, const Sce
     return out;
 }
 #else
-ScePspFVector3 *vec3_max(ScePspFVector3 *out, const ScePspFVector3 *a, const ScePspFVector3 *b)
+ScePspFVector3 *sceVfpuVector3Max(ScePspFVector3 *out, const ScePspFVector3 *a, const ScePspFVector3 *b)
 {
     __asm__ (
         ".set push\n"
@@ -641,9 +641,9 @@ ScePspFVector3 *vec3_max(ScePspFVector3 *out, const ScePspFVector3 *a, const Sce
 
 /* sceVfpuVector3Min */
 #ifdef __MWERKS__
-ScePspFVector3 *vec3_min(ScePspFVector3 *out, const ScePspFVector3 *a, const ScePspFVector3 *b);
+ScePspFVector3 *sceVfpuVector3Min(ScePspFVector3 *out, const ScePspFVector3 *a, const ScePspFVector3 *b);
 #elif !defined(__mips__)
-ScePspFVector3 *vec3_min(ScePspFVector3 *out, const ScePspFVector3 *a, const ScePspFVector3 *b)
+ScePspFVector3 *sceVfpuVector3Min(ScePspFVector3 *out, const ScePspFVector3 *a, const ScePspFVector3 *b)
 {
     out->x = a->x < b->x ? a->x : b->x;
     out->y = a->y < b->y ? a->y : b->y;
@@ -651,7 +651,7 @@ ScePspFVector3 *vec3_min(ScePspFVector3 *out, const ScePspFVector3 *a, const Sce
     return out;
 }
 #else
-ScePspFVector3 *vec3_min(ScePspFVector3 *out, const ScePspFVector3 *a, const ScePspFVector3 *b)
+ScePspFVector3 *sceVfpuVector3Min(ScePspFVector3 *out, const ScePspFVector3 *a, const ScePspFVector3 *b)
 {
     __asm__ (
         ".set push\n"
@@ -676,14 +676,14 @@ ScePspFVector3 *vec3_min(ScePspFVector3 *out, const ScePspFVector3 *a, const Sce
 
 /* sceVfpuVector3InnerProduct */
 #ifdef __MWERKS__
-float vec3_dot(const ScePspFVector3 *a, const ScePspFVector3 *b);
+float sceVfpuVector3InnerProduct(const ScePspFVector3 *a, const ScePspFVector3 *b);
 #elif !defined(__mips__)
-float vec3_dot(const ScePspFVector3 *a, const ScePspFVector3 *b)
+float sceVfpuVector3InnerProduct(const ScePspFVector3 *a, const ScePspFVector3 *b)
 {
     return a->x * b->x + a->y * b->y + a->z * b->z;
 }
 #else
-float vec3_dot(const ScePspFVector3 *a, const ScePspFVector3 *b)
+float sceVfpuVector3InnerProduct(const ScePspFVector3 *a, const ScePspFVector3 *b)
 {
     float r;
 
@@ -708,9 +708,9 @@ float vec3_dot(const ScePspFVector3 *a, const ScePspFVector3 *b)
 
 /* sceVfpuVector3OuterProduct: a x b */
 #ifdef __MWERKS__
-ScePspFVector3 *vec3_cross_nw(ScePspFVector3 *out, const ScePspFVector3 *a, const ScePspFVector3 *b);
+ScePspFVector3 *sceVfpuVector3OuterProduct(ScePspFVector3 *out, const ScePspFVector3 *a, const ScePspFVector3 *b);
 #elif !defined(__mips__)
-ScePspFVector3 *vec3_cross_nw(ScePspFVector3 *out, const ScePspFVector3 *a, const ScePspFVector3 *b)
+ScePspFVector3 *sceVfpuVector3OuterProduct(ScePspFVector3 *out, const ScePspFVector3 *a, const ScePspFVector3 *b)
 {
     float x = a->y * b->z - a->z * b->y;
     float y = a->z * b->x - a->x * b->z;
@@ -722,7 +722,7 @@ ScePspFVector3 *vec3_cross_nw(ScePspFVector3 *out, const ScePspFVector3 *a, cons
     return out;
 }
 #else
-ScePspFVector3 *vec3_cross_nw(ScePspFVector3 *out, const ScePspFVector3 *a, const ScePspFVector3 *b)
+ScePspFVector3 *sceVfpuVector3OuterProduct(ScePspFVector3 *out, const ScePspFVector3 *a, const ScePspFVector3 *b)
 {
     __asm__ (
         ".set push\n"
@@ -747,14 +747,14 @@ ScePspFVector3 *vec3_cross_nw(ScePspFVector3 *out, const ScePspFVector3 *a, cons
 
 /* sceVfpuVector3Funnel: sum of the components */
 #ifdef __MWERKS__
-float vec3_funnel(const ScePspFVector3 *v);
+float sceVfpuVector3Funnel(const ScePspFVector3 *v);
 #elif !defined(__mips__)
-float vec3_funnel(const ScePspFVector3 *v)
+float sceVfpuVector3Funnel(const ScePspFVector3 *v)
 {
     return v->x + v->y + v->z;
 }
 #else
-float vec3_funnel(const ScePspFVector3 *v)
+float sceVfpuVector3Funnel(const ScePspFVector3 *v)
 {
     float r;
 
@@ -776,14 +776,14 @@ float vec3_funnel(const ScePspFVector3 *v)
 
 /* sceVfpuVector3Average */
 #ifdef __MWERKS__
-float vec3_average(const ScePspFVector3 *v);
+float sceVfpuVector3Average(const ScePspFVector3 *v);
 #elif !defined(__mips__)
-float vec3_average(const ScePspFVector3 *v)
+float sceVfpuVector3Average(const ScePspFVector3 *v)
 {
     return (v->x + v->y + v->z) / 3.0f;
 }
 #else
-float vec3_average(const ScePspFVector3 *v)
+float sceVfpuVector3Average(const ScePspFVector3 *v)
 {
     float r;
 
@@ -805,14 +805,14 @@ float vec3_average(const ScePspFVector3 *v)
 
 /* sceVfpuVector3IsEqual */
 #ifdef __MWERKS__
-int vec3_is_equal(const ScePspFVector3 *a, const ScePspFVector3 *b);
+int sceVfpuVector3IsEqual(const ScePspFVector3 *a, const ScePspFVector3 *b);
 #elif !defined(__mips__)
-int vec3_is_equal(const ScePspFVector3 *a, const ScePspFVector3 *b)
+int sceVfpuVector3IsEqual(const ScePspFVector3 *a, const ScePspFVector3 *b)
 {
     return a->x == b->x && a->y == b->y && a->z == b->z;
 }
 #else
-int vec3_is_equal(const ScePspFVector3 *a, const ScePspFVector3 *b)
+int sceVfpuVector3IsEqual(const ScePspFVector3 *a, const ScePspFVector3 *b)
 {
     int r;
 
@@ -840,14 +840,14 @@ int vec3_is_equal(const ScePspFVector3 *a, const ScePspFVector3 *b)
 
 /* sceVfpuVector3IsZero: every component +0 or -0 */
 #ifdef __MWERKS__
-int vec3_is_zero(const ScePspFVector3 *v);
+int sceVfpuVector3IsZero(const ScePspFVector3 *v);
 #elif !defined(__mips__)
-int vec3_is_zero(const ScePspFVector3 *v)
+int sceVfpuVector3IsZero(const ScePspFVector3 *v)
 {
     return v->x == 0.0f && v->y == 0.0f && v->z == 0.0f;
 }
 #else
-int vec3_is_zero(const ScePspFVector3 *v)
+int sceVfpuVector3IsZero(const ScePspFVector3 *v)
 {
     const unsigned int *p = (const unsigned int *)v;
 
@@ -857,9 +857,9 @@ int vec3_is_zero(const ScePspFVector3 *v)
 
 /* sceVfpuVector3SignFloat */
 #ifdef __MWERKS__
-ScePspFVector3 *vec3_sign_float(ScePspFVector3 *out, const ScePspFVector3 *v);
+ScePspFVector3 *sceVfpuVector3SignFloat(ScePspFVector3 *out, const ScePspFVector3 *v);
 #elif !defined(__mips__)
-ScePspFVector3 *vec3_sign_float(ScePspFVector3 *out, const ScePspFVector3 *v)
+ScePspFVector3 *sceVfpuVector3SignFloat(ScePspFVector3 *out, const ScePspFVector3 *v)
 {
     out->x = sgn(v->x);
     out->y = sgn(v->y);
@@ -867,7 +867,7 @@ ScePspFVector3 *vec3_sign_float(ScePspFVector3 *out, const ScePspFVector3 *v)
     return out;
 }
 #else
-ScePspFVector3 *vec3_sign_float(ScePspFVector3 *out, const ScePspFVector3 *v)
+ScePspFVector3 *sceVfpuVector3SignFloat(ScePspFVector3 *out, const ScePspFVector3 *v)
 {
     __asm__ (
         ".set push\n"
@@ -889,9 +889,9 @@ ScePspFVector3 *vec3_sign_float(ScePspFVector3 *out, const ScePspFVector3 *v)
 
 /* sceVfpuVector3SignInt */
 #ifdef __MWERKS__
-ScePspIVector3 *vec3_sign_int(ScePspIVector3 *out, const ScePspFVector3 *v);
+ScePspIVector3 *sceVfpuVector3SignInt(ScePspIVector3 *out, const ScePspFVector3 *v);
 #elif !defined(__mips__)
-ScePspIVector3 *vec3_sign_int(ScePspIVector3 *out, const ScePspFVector3 *v)
+ScePspIVector3 *sceVfpuVector3SignInt(ScePspIVector3 *out, const ScePspFVector3 *v)
 {
     out->x = (int)sgn(v->x);
     out->y = (int)sgn(v->y);
@@ -899,7 +899,7 @@ ScePspIVector3 *vec3_sign_int(ScePspIVector3 *out, const ScePspFVector3 *v)
     return out;
 }
 #else
-ScePspIVector3 *vec3_sign_int(ScePspIVector3 *out, const ScePspFVector3 *v)
+ScePspIVector3 *sceVfpuVector3SignInt(ScePspIVector3 *out, const ScePspFVector3 *v)
 {
     __asm__ (
         ".set push\n"
@@ -922,9 +922,9 @@ ScePspIVector3 *vec3_sign_int(ScePspIVector3 *out, const ScePspFVector3 *v)
 
 /* sceVfpuVector3Normalize: 0 for a zero vector, components saturated to [-1, 1] */
 #ifdef __MWERKS__
-ScePspFVector3 *vec3_normalize(ScePspFVector3 *out, const ScePspFVector3 *v);
+ScePspFVector3 *sceVfpuVector3Normalize(ScePspFVector3 *out, const ScePspFVector3 *v);
 #elif !defined(__mips__)
-ScePspFVector3 *vec3_normalize(ScePspFVector3 *out, const ScePspFVector3 *v)
+ScePspFVector3 *sceVfpuVector3Normalize(ScePspFVector3 *out, const ScePspFVector3 *v)
 {
     float s = rsq0(v->x * v->x + v->y * v->y + v->z * v->z);
 
@@ -934,7 +934,7 @@ ScePspFVector3 *vec3_normalize(ScePspFVector3 *out, const ScePspFVector3 *v)
     return out;
 }
 #else
-ScePspFVector3 *vec3_normalize(ScePspFVector3 *out, const ScePspFVector3 *v)
+ScePspFVector3 *sceVfpuVector3Normalize(ScePspFVector3 *out, const ScePspFVector3 *v)
 {
     __asm__ (
         ".set push\n"
@@ -962,14 +962,14 @@ ScePspFVector3 *vec3_normalize(ScePspFVector3 *out, const ScePspFVector3 *v)
 
 /* sceVfpuVector3Length */
 #ifdef __MWERKS__
-float vec3_length(const ScePspFVector3 *v);
+float sceVfpuVector3Length(const ScePspFVector3 *v);
 #elif !defined(__mips__)
-float vec3_length(const ScePspFVector3 *v)
+float sceVfpuVector3Length(const ScePspFVector3 *v)
 {
     return sqrtf(v->x * v->x + v->y * v->y + v->z * v->z);
 }
 #else
-float vec3_length(const ScePspFVector3 *v)
+float sceVfpuVector3Length(const ScePspFVector3 *v)
 {
     float r;
 
@@ -992,9 +992,9 @@ float vec3_length(const ScePspFVector3 *v)
 
 /* sceVfpuVector3Distance */
 #ifdef __MWERKS__
-float vec3_distance(const ScePspFVector3 *a, const ScePspFVector3 *b);
+float sceVfpuVector3Distance(const ScePspFVector3 *a, const ScePspFVector3 *b);
 #elif !defined(__mips__)
-float vec3_distance(const ScePspFVector3 *a, const ScePspFVector3 *b)
+float sceVfpuVector3Distance(const ScePspFVector3 *a, const ScePspFVector3 *b)
 {
     float x = a->x - b->x;
     float y = a->y - b->y;
@@ -1003,7 +1003,7 @@ float vec3_distance(const ScePspFVector3 *a, const ScePspFVector3 *b)
     return sqrtf(x * x + y * y + z * z);
 }
 #else
-float vec3_distance(const ScePspFVector3 *a, const ScePspFVector3 *b)
+float sceVfpuVector3Distance(const ScePspFVector3 *a, const ScePspFVector3 *b)
 {
     float r;
 
@@ -1030,10 +1030,10 @@ float vec3_distance(const ScePspFVector3 *a, const ScePspFVector3 *b)
 
 /* n if dot(i, nref) < 0, else -n */
 #ifdef __MWERKS__
-ScePspFVector3 *vec3_faceforward(ScePspFVector3 *out, const ScePspFVector3 *n, const ScePspFVector3 *i,
+ScePspFVector3 *sceVfpuVector3FaceForward(ScePspFVector3 *out, const ScePspFVector3 *n, const ScePspFVector3 *i,
                                  const ScePspFVector3 *nref);
 #elif !defined(__mips__)
-ScePspFVector3 *vec3_faceforward(ScePspFVector3 *out, const ScePspFVector3 *n, const ScePspFVector3 *i,
+ScePspFVector3 *sceVfpuVector3FaceForward(ScePspFVector3 *out, const ScePspFVector3 *n, const ScePspFVector3 *i,
                                  const ScePspFVector3 *nref)
 {
     float s = i->x * nref->x + i->y * nref->y + i->z * nref->z < 0.0f ? 1.0f : -1.0f;
@@ -1044,7 +1044,7 @@ ScePspFVector3 *vec3_faceforward(ScePspFVector3 *out, const ScePspFVector3 *n, c
     return out;
 }
 #else
-ScePspFVector3 *vec3_faceforward(ScePspFVector3 *out, const ScePspFVector3 *n, const ScePspFVector3 *i,
+ScePspFVector3 *sceVfpuVector3FaceForward(ScePspFVector3 *out, const ScePspFVector3 *n, const ScePspFVector3 *i,
                                  const ScePspFVector3 *nref)
 {
     __asm__ (
@@ -1077,9 +1077,9 @@ ScePspFVector3 *vec3_faceforward(ScePspFVector3 *out, const ScePspFVector3 *n, c
 
 /* normalize(v - 2 dot(v, n) n) */
 #ifdef __MWERKS__
-ScePspFVector3 *vec3_reflect(ScePspFVector3 *out, const ScePspFVector3 *v, const ScePspFVector3 *n);
+ScePspFVector3 *sceVfpuVector3Reflect(ScePspFVector3 *out, const ScePspFVector3 *v, const ScePspFVector3 *n);
 #elif !defined(__mips__)
-ScePspFVector3 *vec3_reflect(ScePspFVector3 *out, const ScePspFVector3 *v, const ScePspFVector3 *n)
+ScePspFVector3 *sceVfpuVector3Reflect(ScePspFVector3 *out, const ScePspFVector3 *v, const ScePspFVector3 *n)
 {
     float d = -2.0f * (v->x * n->x + v->y * n->y + v->z * n->z);
     float x = v->x + n->x * d;
@@ -1093,7 +1093,7 @@ ScePspFVector3 *vec3_reflect(ScePspFVector3 *out, const ScePspFVector3 *v, const
     return out;
 }
 #else
-ScePspFVector3 *vec3_reflect(ScePspFVector3 *out, const ScePspFVector3 *v, const ScePspFVector3 *n)
+ScePspFVector3 *sceVfpuVector3Reflect(ScePspFVector3 *out, const ScePspFVector3 *v, const ScePspFVector3 *n)
 {
     __asm__ (
         ".set push\n"
@@ -1127,11 +1127,11 @@ ScePspFVector3 *vec3_reflect(ScePspFVector3 *out, const ScePspFVector3 *v, const
 }
 #endif
 
-/* normalize(eta v + (eta dot(v, n) - eta^2) n), zero when that is not finite (see vec2_refract). */
+/* normalize(eta v + (eta dot(v, n) - eta^2) n), zero when that is not finite (see sceVfpuVector2Refract). */
 #ifdef __MWERKS__
-ScePspFVector3 *vec3_refract(ScePspFVector3 *out, const ScePspFVector3 *v, const ScePspFVector3 *n, float eta);
+ScePspFVector3 *sceVfpuVector3Refract(ScePspFVector3 *out, const ScePspFVector3 *v, const ScePspFVector3 *n, float eta);
 #elif !defined(__mips__)
-ScePspFVector3 *vec3_refract(ScePspFVector3 *out, const ScePspFVector3 *v, const ScePspFVector3 *n, float eta)
+ScePspFVector3 *sceVfpuVector3Refract(ScePspFVector3 *out, const ScePspFVector3 *v, const ScePspFVector3 *n, float eta)
 {
     float d = v->x * n->x + v->y * n->y + v->z * n->z;
     float k = eta * d - eta * eta;
@@ -1152,7 +1152,7 @@ ScePspFVector3 *vec3_refract(ScePspFVector3 *out, const ScePspFVector3 *v, const
     return out;
 }
 #else
-ScePspFVector3 *vec3_refract(ScePspFVector3 *out, const ScePspFVector3 *v, const ScePspFVector3 *n, float eta)
+ScePspFVector3 *sceVfpuVector3Refract(ScePspFVector3 *out, const ScePspFVector3 *v, const ScePspFVector3 *n, float eta)
 {
     __asm__ (
         ".set push\n"

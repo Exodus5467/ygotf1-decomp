@@ -3,7 +3,7 @@
    disc0:/ and umd0:/ map to the root of the extracted ISO (env TAGFORCE_ROOT, default the current directory),
    ms0:/ to the save directory (env TAGFORCE_SAVE, default $HOME/.local/share/tagforce/ms0). A path without a device
    is relative to disc0:/PSP_GAME/SYSDIR, the directory of the EBOOT.
-   umd1: is the raw disc, read in 2048-byte sectors: ehfile_build_lbn_table reads the volume descriptor and the
+   umd1: is the raw disc, read in 2048-byte sectors: EhFileUMD_CreatePathTable reads the volume descriptor and the
    root directory from it to turn names into sector numbers. The host serves an empty volume (descriptor, path
    table and a root directory without entries), so every lookup misses and the game keeps opening files by name.
    The Async calls run synchronously and keep the result for sceIoWaitAsync/sceIoPollAsync. */

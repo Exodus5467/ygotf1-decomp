@@ -87,14 +87,14 @@ int dd_fx_lpjump_update(int state, DdFxLpJump *fx)
     int w;
     int y;
 
-    list = dl_select_layer(6, 0);
+    list = EhPckt_Open(6, 0);
     list = dd_depth_enable(list, 0, 0);
     list = dd_tex_enable(list, 1, 1, 1, 0, 1, 1, 1);
     list = dd_tex_pack(list, 24);
     list = dd_blend_enable(list, 1, 0, 2, 3, 0, 0);
     al = out * ((float)fx->a * in);
-    list = dl_color(list, fx->r | (fx->g << 8 | (al << 24 | fx->b << 16)));
-    dl_set_list(list);
+    list = EhPckt_GuColor(list, fx->r | (fx->g << 8 | (al << 24 | fx->b << 16)));
+    EhPckt_Close(list);
     dd_cue_se(fx->value > 0 ? 0x6245 : 0x6244, fx->phase, 0, &fx->se, 1);
     if (state == 1) {
         v = int_abs(fx->value);

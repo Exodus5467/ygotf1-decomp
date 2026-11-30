@@ -50,9 +50,9 @@ extern DkFlight *dk_flight;            /* 0x08823950 */
 extern unsigned short dk_flight_last_side; /* 0x08823954 destination of the last move */
 extern unsigned short dk_flight_last_list; /* 0x08823956 */
 
-int sysflag_test(unsigned int bit);
-int wsprintf(unsigned short *out, unsigned short *fmt, ...);
-unsigned short *wcscpy(unsigned short *d, const unsigned short *s);
+int YgSys_IsExtra(unsigned int bit);
+int YgSys_swprintf(unsigned short *out, unsigned short *fmt, ...);
+unsigned short *YgSys_wcscpy(unsigned short *d, const unsigned short *s);
 unsigned short dk_deck_count_forbidden(void);
 void dk_hist_push(DkHist *h);
 int dk_hist_pop(DkHist *h);
@@ -81,7 +81,7 @@ void dk_flight_text(void);
 #define DK_FLIGHT_FAIL(r)                       \
     do {                                        \
         if (dk_flight != 0) {                   \
-            heap_set_level(dk_heap, dk_flight); \
+            EhHeap_Free(dk_heap, dk_flight); \
             dk_flight = 0;                      \
         }                                       \
         return r;                               \
@@ -97,7 +97,7 @@ int dk_flight_open(void)
     int lim;
     int n;
 
-    dk_flight = heap_alloc(dk_heap, 0x244);
+    dk_flight = EhHeap_Alloc(dk_heap, 0x244);
     if (dk_flight == 0)
         return 8;
     memset(dk_flight, 0, 0x244);
@@ -141,7 +141,7 @@ int dk_flight_open(void)
         break;
     case 3:
     case 5:
-        if (card_get_attribute_icon(e->id) == 3) {
+        if (CARD_GetFrame(e->id) == 3) {
             if ((unsigned int)dk_lists[1].total >= 0x23)
                 DK_FLIGHT_FULL();
             DK_FLIGHT_ADD(1);
@@ -157,14 +157,14 @@ int dk_flight_open(void)
         n = (unsigned short)(n + dk_list_count_id(&dk_lists[0], e->id, 1));
         if ((unsigned short)(n + dk_list_count_id(&dk_lists[2], e->id, 1)) >= 3)
             DK_FLIGHT_FAIL(4);
-        lim = (unsigned short)card_get_limit(e->id);
+        lim = (unsigned short)CARD_GetLimitation(e->id);
         n = (unsigned short)dk_list_count_id(&dk_lists[1], e->id, 0);
         n = (unsigned short)(n + dk_list_count_id(&dk_lists[0], e->id, 0));
         n = (unsigned short)(n + dk_list_count_id(&dk_lists[2], e->id, 0));
         if (n >= (unsigned short)lim) {
             switch ((unsigned short)lim) {
             case 0:
-                lim = sysflag_test(0) != 0;
+                lim = YgSys_IsExtra(0) != 0;
                 if (dk_deck_count_forbidden() >= lim)
                     DK_FLIGHT_FAIL(5);
                 break;
@@ -196,7 +196,7 @@ int dk_flight_open(void)
     dk_flight_text();
     dk_flight_window_pos();
     dk_flight->dtab = dkv.pane[dk_flight->dside].list->tab;
-    dk_flight->item = heap_alloc(dk_heap, 0x78);
+    dk_flight->item = EhHeap_Alloc(dk_heap, 0x78);
     it = dk_flight->item;
     if (it == 0)
         DK_FLIGHT_FAIL(8);
@@ -221,8 +221,8 @@ int dk_flight_open(void)
     it->text_color = 0xFFFFFFFF;
     it->open_anim = 1;
     it->close_anim = 2;
-    menu_add_item(&dk_menu, it);
-    menu_item_open(&dk_menu, it);
+    ygBasicWindow_Create(&dk_menu, it);
+    ygBasicWindow_ReqestOpenAnim(&dk_menu, it);
     dk_state = 1;
     dk_flight->cur[1] = -100;
     dk_flight->step = 1;
@@ -252,7 +252,7 @@ int dk_flight_undo(void)
 
     if (dk_hist_pop(&h) == 0)
         return 0;
-    dk_flight = heap_alloc(dk_heap, 0x244);
+    dk_flight = EhHeap_Alloc(dk_heap, 0x244);
     if (dk_flight == 0)
         return 0;
     memset(dk_flight, 0, 0x244);
@@ -331,7 +331,7 @@ int dk_flight_quick(void)
     int n;
     int lim;
 
-    dk_flight = heap_alloc(dk_heap, 0x244);
+    dk_flight = EhHeap_Alloc(dk_heap, 0x244);
     if (dk_flight == 0)
         return 0;
     memset(dk_flight, 0, 0x244);
@@ -357,7 +357,7 @@ int dk_flight_quick(void)
         break;
     case 3:
     case 5:
-        if (card_get_attribute_icon(e->id) == 3) {
+        if (CARD_GetFrame(e->id) == 3) {
             if ((unsigned int)dk_lists[1].total >= 0x23)
                 DK_FLIGHT_FAIL(0);
             DK_FLIGHT_ADD(1);
@@ -371,7 +371,7 @@ int dk_flight_quick(void)
         n = (unsigned short)(n + dk_list_count_id(&dk_lists[0], e->id, 1));
         if ((unsigned short)(n + dk_list_count_id(&dk_lists[2], e->id, 1)) >= 3)
             DK_FLIGHT_FAIL(0);
-        lim = (unsigned short)card_get_limit(e->id);
+        lim = (unsigned short)CARD_GetLimitation(e->id);
         n = (unsigned short)dk_list_count_id(&dk_lists[1], e->id, 0);
         n = (unsigned short)(n + dk_list_count_id(&dk_lists[0], e->id, 0));
         n = (unsigned short)(n + dk_list_count_id(&dk_lists[2], e->id, 0));
@@ -415,7 +415,7 @@ int dk_flight_update(PadBits *pad)
         dk_flight_take_step();
         break;
     case 2:
-        if (menu_item_is_open(&dk_menu, dk_flight->item))
+        if (ygBasicWindow_IsFinishAnim(&dk_menu, dk_flight->item))
             dk_flight->step = 3;
         break;
     case 3:
@@ -425,7 +425,7 @@ int dk_flight_update(PadBits *pad)
         if (++dk_flight->timer >= dk_flight->frames) {
             f = dk_flight;
             if (dk_slot_pos(f->to, f->dside, f->dst[f->sel], dk_dst_pos(f->dst[f->sel], f->ent.id), 1)) {
-                menu_item_close(&dk_menu, dk_flight->item);
+                ygBasicWindow_ReqestCloseAnim(&dk_menu, dk_flight->item);
                 dk_flight->phase = 0;
                 dk_flight->shown = 1;
                 dk_flight->cur[0] = dk_flight->from[0];
@@ -439,7 +439,7 @@ int dk_flight_update(PadBits *pad)
         }
         break;
     case 4:
-        if (menu_item_is_open(&dk_menu, dk_flight->item)) {
+        if (ygBasicWindow_IsFinishAnim(&dk_menu, dk_flight->item)) {
             l = &dk_lists[dk_flight->src];
             memcpy(&e, &dk_flight->ent, 6);
             e.count = 1;
@@ -450,7 +450,7 @@ int dk_flight_update(PadBits *pad)
         }
         break;
     case 5:
-        if (menu_item_is_open(&dk_menu, dk_flight->item)) {
+        if (ygBasicWindow_IsFinishAnim(&dk_menu, dk_flight->item)) {
             dk_flight->step = 7;
             dk_flight->shown = 0;
         }
@@ -486,7 +486,7 @@ void dk_flight_window_input(PadBits *pad)
     if ((unsigned short)sel != dk_flight->sel) {
         dk_flight_window_pos();
         dk_select_tab(dk_flight->dside, dk_flight->dst[dk_flight->sel], 2);
-        se_play(0x6212);
+        YgSys_SndPlaySE(0x6212);
     }
     if (pad->rep & 0x50) {
         p = &dkv.pane[dk_flight->dside];
@@ -502,9 +502,9 @@ void dk_flight_window_input(PadBits *pad)
             p->top = top + page;
         }
     }
-    if (pad->trig & region_pick_value(0)) {
+    if (pad->trig & YgSys_GetAssignButton(0)) {
         if (dk_flight->full[dk_flight->sel] != 0) {
-            se_play(0x6215);
+            YgSys_SndPlaySE(0x6215);
         } else {
             h.src = dk_flight->src;
             h.dst = dk_flight->dst[dk_flight->sel];
@@ -514,12 +514,12 @@ void dk_flight_window_input(PadBits *pad)
             dk_flight->step = 6;
             dk_flight->frames = 0;
             dk_flight->timer = 0;
-            se_play(0x6213);
+            YgSys_SndPlaySE(0x6213);
         }
-    } else if (pad->trig & region_pick_value(1)) {
+    } else if (pad->trig & YgSys_GetAssignButton(1)) {
         dk_flight->step = 4;
-        menu_item_close(&dk_menu, dk_flight->item);
-        se_play(0x6214);
+        ygBasicWindow_ReqestCloseAnim(&dk_menu, dk_flight->item);
+        YgSys_SndPlaySE(0x6214);
     }
 }
 
@@ -677,13 +677,13 @@ void dk_flight_put_step(void)
 
 void dk_flight_free(void)
 {
-    menu_remove_item(&dk_menu, dk_flight->item);
+    ygBasicWindow_DeleteWindow(&dk_menu, dk_flight->item);
     if (dk_flight->item != 0) {
-        heap_set_level(dk_heap, dk_flight->item);
+        EhHeap_Free(dk_heap, dk_flight->item);
         dk_flight->item = 0;
     }
     if (dk_flight != 0)
-        heap_set_level(dk_heap, dk_flight);
+        EhHeap_Free(dk_heap, dk_flight);
     dk_flight = 0;
 }
 
@@ -715,7 +715,7 @@ void *dk_flight_draw_window(void *list, int card)
     unsigned int st;
 
     list = dk_draw_shade(list, dk_flight->dside, dk_flight->dst[dk_flight->sel], 0);
-    menu_layout(&list, &dk_menu);
+    ygBasicWindow_Draw(&list, &dk_menu);
     switch (dk_flight->step) {
     case 2:
         st = dk_flight_window_state();
@@ -917,9 +917,9 @@ void dk_flight_text(void)
     if (dk_flight == 0)
         return;
     if (dk_flight->full[dk_flight->sel] != 0) {
-        wcscpy(dk_flight->text, table_get_entry(dk_res_get(0x8033), 0x84));
+        YgSys_wcscpy(dk_flight->text, YgSys_GetStrFromResource(dk_res_get(0x8033), 0x84));
     } else {
         name = dk_list_name(dk_flight->dst[dk_flight->sel]);
-        wsprintf(dk_flight->text, table_get_entry(dk_res_get(0x8033), 0x83), name);
+        YgSys_swprintf(dk_flight->text, YgSys_GetStrFromResource(dk_res_get(0x8033), 0x83), name);
     }
 }

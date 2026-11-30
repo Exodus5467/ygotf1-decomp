@@ -7,10 +7,10 @@
 extern unsigned int duel_view_player;
 extern int duel_err;                   /* 0x0891965C reason of the last refused action */
 
-int card_is_monster(int id);
+int CARD_IsMonster(int id);
 int duel_card_protected(int id, int uid);
 int duel_can_pay(unsigned int p, int id);
-int card_is_group_b(int id);
+int CARD_IsThisNormalSummonMonster(int id);
 int duel_count_active(int id);
 int duel_can_special_summon(unsigned int p);
 int duel_can_activate(unsigned int p);
@@ -19,14 +19,14 @@ int duel_08827CEC(unsigned int p, int b);
 int duel_count_tributes(unsigned int p, int id, int flag);
 int duel_count_free_monster_zones(unsigned int p);
 int duel_count_monsters_fn(unsigned int p, int (*fn)(int id));
-int card_is_in_group_1911(int id);
-int card_id_remap_164a(int id);
+int CARD_IsNamedDemon(int id);
+int CARD_GetThisMonstersWeapon(int id);
 int duel_card_check_9148(unsigned int p, int id);
 int duel_count_monsters(unsigned int p);
 int duel_08827934(unsigned int p, int id);
-int card_is_in_group_1a6f(int id);
-int card_is_in_group_19bb(int id);
-unsigned int card_get_type(int);
+int CARD_IsNamedEHero(int id);
+int CARD_IsNamedAntique(int id);
+unsigned int CARD_GetType(int);
 int duel_08827B80(unsigned int p, int i);
 int duel_08827BF0(unsigned int p, int i);
 int duel_08827C80(unsigned int p, int i);
@@ -72,7 +72,7 @@ unsigned int duel_08827DA4(unsigned int p, int uid, int mode, int tribute)
     if (id == 0) {
         return 0;
     }
-    if (card_is_monster(id) == 0) {
+    if (CARD_IsMonster(id) == 0) {
         return 0;
     }
     if (duel_card_protected(id, -1) != 0) {
@@ -87,7 +87,7 @@ unsigned int duel_08827DA4(unsigned int p, int uid, int mode, int tribute)
         }
         return 0;
     }
-    if (card_is_group_b(id) == 0) {
+    if (CARD_IsThisNormalSummonMonster(id) == 0) {
         return 0;
     }
     if (duel_count_active(0x135D) != 0) {
@@ -161,12 +161,12 @@ unsigned int duel_08827DA4(unsigned int p, int uid, int mode, int tribute)
     case 0x164D:
     case 0x164E:
     case 0x164F:
-        if (duel_card_check_9148(p, card_id_remap_164a(id)) == 0) {
+        if (duel_card_check_9148(p, CARD_GetThisMonstersWeapon(id)) == 0) {
             sum = 0;
         }
         break;
     case 0x1691:
-        if (duel_count_monsters_fn(p, card_is_in_group_1911) == 0) {
+        if (duel_count_monsters_fn(p, CARD_IsNamedDemon) == 0) {
             sum = 0;
         }
         break;
@@ -239,16 +239,16 @@ unsigned int duel_08827DA4(unsigned int p, int uid, int mode, int tribute)
         break;
     }
     if (tribute == 0 && mode != 0) {
-        if (card_is_in_group_1a6f(id) != 0 && duel_08827B80(p, uid) != 0) {
+        if (CARD_IsNamedEHero(id) != 0 && duel_08827B80(p, uid) != 0) {
             r |= sum;
         }
-        if (card_is_in_group_19bb(id) != 0 && duel_08827BF0(p, uid) != 0) {
+        if (CARD_IsNamedAntique(id) != 0 && duel_08827BF0(p, uid) != 0) {
             r |= sum | set;
         }
-        if (card_get_type(id) == 9 && duel_08827C80(p, uid) != 0) {
+        if (CARD_GetType(id) == 9 && duel_08827C80(p, uid) != 0) {
             r |= sum;
         }
-        if (mode != 2 && card_is_in_group_19bb(id) != 0 && duel_slot_effect_with(p, 0xB, 0x19AD, uid) != 0 &&
+        if (mode != 2 && CARD_IsNamedAntique(id) != 0 && duel_slot_effect_with(p, 0xB, 0x19AD, uid) != 0 &&
             duel_count_free_monster_zones(p) != 0) {
             r |= sum;
         }
@@ -336,7 +336,7 @@ int duel_08828740(unsigned int p, int uid)
     if (id == 0) {
         return 0;
     }
-    if (card_is_monster(id) == 0) {
+    if (CARD_IsMonster(id) == 0) {
         return 0;
     }
     if (duel_card_protected(id, -1) != 0) {

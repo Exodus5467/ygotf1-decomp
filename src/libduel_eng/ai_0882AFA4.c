@@ -32,14 +32,14 @@ void duel_088C4448(unsigned int, int, int);
 void duel_088C77D4(unsigned int p, unsigned short id, unsigned short a, unsigned short b);
 void duel_088C448C(int p, int a);
 void duel_088D1AC8(unsigned int, int);
-int card_is_in_group_19bb(int id);
+int CARD_IsNamedAntique(int id);
 int duel_count_free_monster_zones(unsigned int p);
-unsigned short *card_get_name(int id);
+unsigned short *CARD_GetCardName(int id);
 void duel_wfmt_s();
 int duel_summon_tributes(void);
 int duel_0882A680(unsigned int p, int z, int i);
 int duel_0882AA10(unsigned int p, int z, int i);
-unsigned int card_get_type(int);
+unsigned int CARD_GetType(int);
 void duel_088C4564(unsigned int p, int n);
 void duel_088CABA8(int p, unsigned int i);
 extern int duel_w_0891962C;            /* picked card (uid) */
@@ -314,7 +314,7 @@ int duel_0882BBB4(void)
         return 0;
     case 1:
         if (duel_w_08919624 == 0) {
-            if (duel_summon.kind == 0 && card_is_in_group_19bb(duel_summon.id)
+            if (duel_summon.kind == 0 && CARD_IsNamedAntique(duel_summon.id)
                 && duel_slot_effect_with(duel_summon.player, 0xB, 0x19AD, duel_summon.uid)
                 && duel_count_free_monster_zones(duel_summon.player)) {
                 duel_summon.n = 0;
@@ -323,7 +323,7 @@ int duel_0882BBB4(void)
             duel_summon.step = 0;
             break;
         } else {
-            duel_wfmt_s(buf, 0x13, card_get_name(0x19B2));
+            duel_wfmt_s(buf, 0x13, CARD_GetCardName(0x19B2));
             duel_0884ACD8(duel_summon.player, (int)buf);
             if (duel_player_type[duel_summon.player] == 1) {
                 duel_0881956C(duel_summon.player, 1, duel_0882AAA0);
@@ -399,8 +399,8 @@ int duel_0882C0C0(void)
         if (duel_player_type[duel_summon.player] == 1) {
             duel_0881956C(duel_summon.player, duel_summon.id, duel_088297A0);
         } else {
-            duel_wfmt_s(tmp, 0xD1, card_get_name(duel_summon.id));
-            duel_wfmt_s(msg, tmp, card_get_name(0x10BC));
+            duel_wfmt_s(tmp, 0xD1, CARD_GetCardName(duel_summon.id));
+            duel_wfmt_s(msg, tmp, CARD_GetCardName(0x10BC));
             duel_0884ACD8(duel_summon.player, (int)msg);
             duel_08835978(duel_088297A0);
         }
@@ -574,7 +574,7 @@ int duel_0882C8C0(void)
         if (duel_player_type[duel_summon.player] == 1) {
             duel_0881956C(duel_summon.player, duel_summon.id, duel_0882A018);
         } else {
-            duel_wfmt_s(msg, 0xD2, card_get_name(duel_summon.n + 0x1119));
+            duel_wfmt_s(msg, 0xD2, CARD_GetCardName(duel_summon.n + 0x1119));
             duel_0884ACD8(duel_summon.player, (int)msg);
             duel_08835978(duel_0882A018);
         }

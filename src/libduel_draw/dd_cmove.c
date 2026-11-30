@@ -7,12 +7,12 @@
 void dd_zone_sync(int player, int zone);
 
 unsigned int rand_next(void);
-void se_play(int id);
+void YgSys_SndPlaySE(int id);
 int memcmp2(const void *a, const void *b, int n);
 void vec3_lerp_w(DdXyzw *out, DdXyzw *a, DdXyzw *b, float t);
-void quat_slerp(DdXyzw *out, DdXyzw *a, DdXyzw *b, float t);
-unsigned int cfg_get_bits_1_3_4(void);
-void req_flag_set(int i);
+void sceVfpuQuaternionSlerp(DdXyzw *out, DdXyzw *a, DdXyzw *b, float t);
+unsigned int YgSys_GetDuelActionSpeed(void);
+void YgSys_xDuel_SetBusy(int i);
 void dd_cobj_goto(DdPos from, DdPos to, int uid, int kind);
 void dd_cobjs_dirty(void);
 int dv_phase(void);
@@ -76,7 +76,7 @@ void dd_cobj_move(float dur, DdCobj *o, DdXyzw *pos, DdXyzw *rot, int sound)
     o->b6 = 0;
     o->c0 = 0;
     if (sound && (memcmp2(&o->pos0, &o->pos1, 16) || memcmp2(&o->rot0, &o->rot1, 16)))
-        se_play((int)rand_next() % 5 + 0x623D);
+        YgSys_SndPlaySE((int)rand_next() % 5 + 0x623D);
 }
 
 void dd_cobj_done(DdCobj *o);
@@ -124,7 +124,7 @@ void dd_cobj_tick(DdCobj *o, float dt)
         }
         if (o->a0) {
             if (!o->a7 && !o->a6 && !o->b0) {
-                req_flag_set(0);
+                YgSys_xDuel_SetBusy(0);
                 o->a0 = 0;
                 dd_cobj_goto(o->dest, *(DdPos *)&o->home, o->uid, o->dest_kind);
                 return;
@@ -144,19 +144,19 @@ void dd_cobj_tick(DdCobj *o, float dt)
         }
         if (o->a5) {
             o->a5 = 0;
-            se_play((int)rand_next() % 5 + 0x623D);
+            YgSys_SndPlaySE((int)rand_next() % 5 + 0x623D);
         }
         return;
     }
     o->t += dt;
-    if ((!o->b6 && (o->t < o->dur * 0.5f || o->a0 || (int)cfg_get_bits_1_3_4() <= 1)) || o->c1)
-        req_flag_set(0);
+    if ((!o->b6 && (o->t < o->dur * 0.5f || o->a0 || (int)YgSys_GetDuelActionSpeed() <= 1)) || o->c1)
+        YgSys_xDuel_SetBusy(0);
     if (o->b7)
-        req_flag_set(0x1D);
+        YgSys_xDuel_SetBusy(0x1D);
     if (o->a3)
-        req_flag_set(0x33);
+        YgSys_xDuel_SetBusy(0x33);
     if (o->a4)
-        req_flag_set(0x34);
+        YgSys_xDuel_SetBusy(0x34);
     t = o->t;
     if (t >= o->dur && (!o->a7 || t >= dd_move_time() * 2.0f)) {
         o->pos = o->pos1;
@@ -175,7 +175,7 @@ void dd_cobj_tick(DdCobj *o, float dt)
         o->rot = o->rot1;
     } else {
         vec3_lerp_w(&o->pos, &o->pos0, &o->pos1, t / dur);
-        quat_slerp(&o->rot, &o->rot0, &o->rot1, o->t / dur);
+        sceVfpuQuaternionSlerp(&o->rot, &o->rot0, &o->rot1, o->t / dur);
         t = o->t;
         arc = t * -360.0f * t / dur / dur + t * 360.0f / dur;
         if (o->b1) {
@@ -221,7 +221,7 @@ float dd_speed_moves[4] = { 0.5f, 0.375f, 0.25f, 0.1f };
 /* duration of a card move for the animation speed option */
 float dd_move_time(void)
 {
-    return dd_speed_moves[cfg_get_bits_1_3_4()];
+    return dd_speed_moves[YgSys_GetDuelActionSpeed()];
 }
 
 /* 1 when the monster at `at` shows its counter (main phase, face up) */

@@ -48,19 +48,19 @@ typedef struct DtText {         /* dt_tb 0x0882472C, 0x180 bytes */
 extern DtText dt_tb;
 
 void *vec2_lerp(float *out, const float *a, const float *b, float t);
-unsigned int cfg_get_byte0_bits4_5(void);
-int region_get(void);
-int sysflag_test(unsigned int bit);
-unsigned int *gfx_get_state(void);
-void font_set_line_extra(int v);
-unsigned int wcslen(const unsigned short *s);
-void *gim_set_texture(void *list, void *g);
-void *draw_set_offsets(void *list, int tw, int th, int w, int h);
-void *draw_sprite(void *list, int x, int y, int z, int u, int v, int flip_uv, int flip_xy);
-void *dl_scissor(void *list, int x, int y, int w, int h);
-void *dl_enable(void *list, int state);
-void *dl_disable(void *list, int state);
-void *dl_ambient_color(void *list, unsigned int color);
+unsigned int YgSys_GetMessageSpeed(void);
+int YgSys_GetSaleZone(void);
+int YgSys_IsExtra(unsigned int bit);
+unsigned int *EhGe_GetInfo(void);
+void YgFont_SetLinePitch(int v);
+unsigned int YgSys_wcslen(const unsigned short *s);
+void *EhGimPckt_SetTextureSimple(void *list, void *g);
+void *EhPckt_GuSpriteMode(void *list, int tw, int th, int w, int h);
+void *EhPckt_GuDrawSprite(void *list, int x, int y, int z, int u, int v, int flip_uv, int flip_xy);
+void *EhPckt_GuScissor(void *list, int x, int y, int w, int h);
+void *EhPckt_GuEnable(void *list, int state);
+void *EhPckt_GuDisable(void *list, int state);
+void *EhPckt_GuAmbientColor(void *list, unsigned int color);
 
 void dt_text_reset(int x, int w, int size, int wait, int style);
 void dt_text_build(void);
@@ -102,7 +102,7 @@ void dt_text_reset(int x, int w, int size, int wait, int style)
 
     dt_tb.lines = 0;
     dt_tb.text = 0;
-    dt_tb.speed = cfg_get_byte0_bits4_5();
+    dt_tb.speed = YgSys_GetMessageSpeed();
     dt_tb.wait = wait;
     dt_tb.style = style;
     memset(dt_tb.line, 0, 0x48);
@@ -120,7 +120,7 @@ void dt_text_reset(int x, int w, int size, int wait, int style)
     dt_tb.pos2[0] = x;
     dt_tb.pos2[1] = 300.0f;
     dt_tb.def.x = x;
-    if (region_get() == 0) {
+    if (YgSys_GetSaleZone() == 0) {
         t->lines = 2;
         t->flag8000 = 1;
     } else {
@@ -137,7 +137,7 @@ void dt_text_reset(int x, int w, int size, int wait, int style)
 void dt_text_term(void)
 {
     dt_tb.icon = 0;
-    menu_free_items(&dt_tb.menu);
+    ygBasicWindow_Term(&dt_tb.menu);
     memset(&dt_tb, 0, 0x180);
 }
 
@@ -146,12 +146,12 @@ void dt_text_term(void)
 int dt_text_update(void)
 {
     DtText *t = &dt_tb;
-    unsigned int trig = pad_get()->b.trig;
+    unsigned int trig = EhPad_Get()->b.trig;
     int i;
     int skip;
     int step;
 
-    dt_tb.speed = cfg_get_byte0_bits4_5();
+    dt_tb.speed = YgSys_GetMessageSpeed();
     switch (dt_tb.state) {
     case 0:
         break;
@@ -174,16 +174,16 @@ int dt_text_update(void)
         }
         dt_text_blink();
         if (t->wait != 0) {
-            if (sysflag_test(7) && (pad_get()->b.down & 0x200) &&
-                (pad_get()->b.down & region_pick_value(0)) && *gfx_get_state() % 3 == 0)
+            if (YgSys_IsExtra(7) && (EhPad_Get()->b.down & 0x200) &&
+                (EhPad_Get()->b.down & YgSys_GetAssignButton(0)) && *EhGe_GetInfo() % 3 == 0)
                 skip = 1;
             else
                 skip = 0;
-            if (t->no_skip == 0 && ((trig & region_pick_value(0)) || skip)) {
+            if (t->no_skip == 0 && ((trig & YgSys_GetAssignButton(0)) || skip)) {
                 if (t->finished != 0) {
                     if (t->done == 0) {
                         t->done = 1;
-                        se_play(0x6219);
+                        YgSys_SndPlaySE(0x6219);
                     }
                 } else if (t->page_full != 0) {
                     dt_text_layout();
@@ -191,7 +191,7 @@ int dt_text_update(void)
                     dt_text_paginate();
                     t->page_full = 0;
                     t->page++;
-                    se_play(0x6219);
+                    YgSys_SndPlaySE(0x6219);
                 } else {
                     i = 0;
                     if (t->lines > 0) {
@@ -242,13 +242,13 @@ void dt_text_draw(void **list)
 
     if (dt_tb.state == 0)
         return;
-    font_set_flag8000(0);
-    menu_layout(list, &t->menu);
+    YgFont_SetRubyCharFlg(0);
+    ygBasicWindow_Draw(list, &t->menu);
     if (t->text != 0) {
         flags = dt_text_font_begin();
         for (i = 0; i <= t->cur; i++) {
             l = &t->line[i];
-            switch (region_get()) {
+            switch (YgSys_GetSaleZone()) {
             default:
                 g = 3;
                 y = l->y - 2;
@@ -264,18 +264,18 @@ void dt_text_draw(void **list)
             if (l->w > 0) {
                 if (y < 0x110) {
                     h = y + h < 0x110 ? h : 0x110 - y;
-                    *list = dl_scissor(*list, l->x, y, l->w + 1, h);
-                    *list = dl_enable(*list, 2);
+                    *list = EhPckt_GuScissor(*list, l->x, y, l->w + 1, h);
+                    *list = EhPckt_GuEnable(*list, 2);
                 }
                 if (y < 0x110) {
-                    fh = font_line_height() / 64.0f;
+                    fh = YgFont_GetStrHeight() / 64.0f;
                     off = -(int)(t->page * (t->lines * (fh + g)));
-                    menu_item_rect(&t->menu, &t->def, &x0, &y0, &w0, &h0);
-                    font_text_set(*list);
-                    font_draw_wtext_ex(x0 << 6, (y0 + off) << 6, w0 << 6, 0x4400, t->text, -1);
-                    *list = font_text_clear();
+                    ygBasicWindow_GetWndStringRect(&t->menu, &t->def, &x0, &y0, &w0, &h0);
+                    YgFont_SetEhPckt(*list);
+                    YgFont_PrintBox64(x0 << 6, (y0 + off) << 6, w0 << 6, 0x4400, t->text, -1);
+                    *list = YgFont_GetEhPckt();
                 }
-                *list = dl_disable(*list, 2);
+                *list = EhPckt_GuDisable(*list, 2);
             }
         }
         dt_text_font_end(flags);
@@ -283,8 +283,8 @@ void dt_text_draw(void **list)
     if (t->wait != 0 && dt_text_typing() == 0 && dt_text_anim_busy() == 0 && t->icon != 0) {
         y = d->x + d->w;
         h = d->y + d->h;
-        *list = dl_ambient_color(*list, 0xFFFFFFFF);
-        *list = gim_set_texture(*list, t->icon);
+        *list = EhPckt_GuAmbientColor(*list, 0xFFFFFFFF);
+        *list = EhGimPckt_SetTextureSimple(*list, t->icon);
         dt_text_icon(list, y + dt_text_icon_spr.dx, h + dt_text_icon_spr.dy, 0, dt_text_icon_spr.u, dt_text_icon_spr.v,
                      dt_text_icon_spr.w, dt_text_icon_spr.h, (t->blink / 10) & 1);
     }
@@ -378,7 +378,7 @@ void dt_text_build(void)
 {
     MenuItemDef *d = &dt_tb.def;
 
-    menu_init(&dt_tb.menu, dt_tb.heap);
+    ygBasicWindow_Init(&dt_tb.menu, dt_tb.heap);
     memset(d, 0, 0x78);
     d->visible = 1;
     d->auto_title = 1;
@@ -400,7 +400,7 @@ void dt_text_build(void)
     d->pad_l = 4;
     d->title_font_size = dt_tb.size;
     d->pad_r = 0x14;
-    menu_add_item(&dt_tb.menu, d);
+    ygBasicWindow_Create(&dt_tb.menu, d);
     dt_text_reset(dt_tb.x, dt_tb.w, dt_tb.size, dt_tb.wait, dt_tb.style);
 }
 
@@ -430,9 +430,9 @@ void dt_text_advance(void)
     if (t->page_full != 0)
         return;
     l = &t->line[t->cur];
-    font_get_flag8000();
+    YgFont_GetRubyCharFlg();
     flags = dt_text_font_begin();
-    w = (font_measure_text(t->text + l->start) >> 6) + 1;
+    w = (YgFont_GetStrWidth(t->text + l->start) >> 6) + 1;
     w = (w < t->text_w) ? w : t->text_w;
     dt_text_font_end(flags);
     n = dt_text_speeds[t->speed];
@@ -444,7 +444,7 @@ void dt_text_advance(void)
         return;
     t->next_pos += t->line[t->cur].count;
     n = t->next_pos - 1;
-    if (n == wcslen(t->text)) {
+    if (n == YgSys_wcslen(t->text)) {
         t->blink = 0;
         t->finished = 1;
     } else if (t->cur == t->lines - 1) {
@@ -465,7 +465,7 @@ void dt_text_layout(void)
     int lh;
     int i;
 
-    switch (region_get()) {
+    switch (YgSys_GetSaleZone()) {
     case 0:
     case 1:
         g = 1;
@@ -475,16 +475,16 @@ void dt_text_layout(void)
     }
     t->cur = 0;
     t->pos = 0;
-    menu_item_rect(&t->menu, d, &x, &y, &w, &h);
+    ygBasicWindow_GetWndStringRect(&t->menu, d, &x, &y, &w, &h);
     t->text_w = w;
-    lh = font_line_height() >> 6;
+    lh = YgFont_GetStrHeight() >> 6;
     for (i = 0; i < t->lines; i++) {
         t->line[i].x = x;
         t->line[i].y = y + i * lh;
         t->line[i].w = 0;
         t->line[i].h = lh;
         t->line[i].start = 0;
-        if (region_get() != 0)
+        if (YgSys_GetSaleZone() != 0)
             t->line[i].y += i * g;
     }
     dt_text_font_end(flags);
@@ -500,7 +500,7 @@ void dt_text_relayout(void)
     int i;
     int g;
 
-    switch (region_get()) {
+    switch (YgSys_GetSaleZone()) {
     case 0:
     case 1:
         g = 1;
@@ -510,12 +510,12 @@ void dt_text_relayout(void)
     }
     t->def.x = (int)t->pos2[0];
     t->def.y = (int)t->pos2[1];
-    menu_item_rect(&t->menu, d, &x, &y, &w, &h);
-    lh = (font_line_height() >> 6) + 1;
+    ygBasicWindow_GetWndStringRect(&t->menu, d, &x, &y, &w, &h);
+    lh = (YgFont_GetStrHeight() >> 6) + 1;
     for (i = 0; i < t->lines; i++) {
         t->line[i].x = x;
         t->line[i].y = y + i * lh;
-        if (region_get() != 0)
+        if (YgSys_GetSaleZone() != 0)
             t->line[i].y += i * g;
     }
     dt_text_font_end(flags);
@@ -524,8 +524,8 @@ void dt_text_relayout(void)
 /* frame-th w x h cell of a strip */
 void dt_text_icon(void **list, int x, int y, int z, int u, int v, int w, int h, int frame)
 {
-    *list = draw_set_offsets(*list, w, h, w, h);
-    *list = draw_sprite(*list, x, y, z, u + w * frame, v, 0, 0);
+    *list = EhPckt_GuSpriteMode(*list, w, h, w, h);
+    *list = EhPckt_GuDrawSprite(*list, x, y, z, u + w * frame, v, 0, 0);
 }
 
 /* font state of the box; returns the previous flags for dt_text_font_end */
@@ -536,8 +536,8 @@ unsigned short dt_text_font_begin(void)
     unsigned short flags;
     int g;
 
-    flags = font_get_flags();
-    switch (region_get()) {
+    flags = YgFont_GetDrawOption();
+    switch (YgSys_GetSaleZone()) {
     case 0:
     case 1:
         g = 1;
@@ -545,25 +545,25 @@ unsigned short dt_text_font_begin(void)
     default:
         g = 3;
     }
-    if (region_get() == 0) {
-        font_set_flag1(1);
-        font_set_flag8000(t->flag8000);
+    if (YgSys_GetSaleZone() == 0) {
+        YgFont_SetJpnTabooFlg(1);
+        YgFont_SetRubyCharFlg(t->flag8000);
     } else {
-        font_set_flag8(1);
-        font_set_flag8000(0);
+        YgFont_SetWordSeparateFlg(1);
+        YgFont_SetRubyCharFlg(0);
     }
-    font_set_flag2(1);
-    font_set_size(d->font_size, d->font_size);
-    font_set_flag4(d->font_flag4);
-    font_set_color(d->text_color);
-    font_set_line_extra(g << 6);
+    YgFont_SetChColorFlg(1);
+    YgFont_SetSize(d->font_size, d->font_size);
+    YgFont_SetShadowFlg(d->font_flag4);
+    YgFont_SetDefaultColor(d->text_color);
+    YgFont_SetLinePitch(g << 6);
     return flags;
 }
 
 void dt_text_font_end(unsigned short flags)
 {
-    font_set_flags(flags);
-    font_set_line_extra(0);
+    YgFont_SetDrawOption(flags);
+    YgFont_SetLinePitch(0);
 }
 
 /* split the text from pos into the lines of a page (a space at a line end is skipped) */
@@ -578,15 +578,15 @@ void dt_text_paginate(void)
     if (dt_tb.text == 0)
         return;
     flags = dt_text_font_begin();
-    font_set_color(0);
+    YgFont_SetDefaultColor(0);
     pos = t->pos;
     for (i = 0; i < t->lines; i++) {
         DtLine *l = &t->line[i];
 
         l->start = pos;
-        l->count = font_draw_wtext_ex(l->x << 6, l->y << 6, t->text_w << 6, (l->h + 2) << 6, t->text + pos, -1);
+        l->count = YgFont_PrintBox64(l->x << 6, l->y << 6, t->text_w << 6, (l->h + 2) << 6, t->text + pos, -1);
         e = pos + l->count;
-        if (e < wcslen(t->text)) {
+        if (e < YgSys_wcslen(t->text)) {
             if (t->text[e] == ' ')
                 l->count++;
         }

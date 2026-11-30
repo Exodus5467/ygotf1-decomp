@@ -18,7 +18,7 @@ typedef struct DuelNetMsg {            /* 0x100, record of one player; sent from
     unsigned char data[0xF0];          /* +0x10 */
 } DuelNetMsg;
 
-typedef struct DuelNetRec {            /* 0x104, copy of peer_get(i) */
+typedef struct DuelNetRec {            /* 0x104, copy of YgAdh_Game_GetRcvPtr(i) */
     DuelNetMsg m;
     int pad100;
 } DuelNetRec;
@@ -30,14 +30,14 @@ extern unsigned char duel_net_last[4][8]; /* 0x08919BD0 */
 extern unsigned char duel_net_seq;     /* 0x08919BF0 */
 extern unsigned char duel_req[];         /* 0x08914A30 */
 
-void* game_state2_get(void);
-int peer_count_get(void);
-int peer_self_get(void);
-void *peer_get(int i);
-int sysvar_get_a98(void);
+void* YgSys_GetDuelResultLatestPtr(void);
+int YgAdh_Game_GetMemberTotal(void);
+int YgAdh_Game_GetMyID(void);
+void *YgAdh_Game_GetRcvPtr(int i);
+int YgSys_IsNetActive(void);
 int memcmp2(const void *a, const void *b, int n);
-int netsync_local_side(void);
-void netsync_queue_push(void *rec, int size);
+int YgAdh_Game_GetMyTeam(void);
+void YgAdh_Game_SendQueue(void *rec, int size);
 int duel_msg_class(int cmd);
 int duel_tag_slot(int side);
 void duel_memcpy(void *dst, void *src, int n);
@@ -57,16 +57,16 @@ int duel_net_poll(void)
     int found;
     int cnt;
 
-    game_state_get();
-    n = peer_count_get();
+    YgSys_GetDuelSettingPtr();
+    n = YgAdh_Game_GetMemberTotal();
     found = 0;
     sel = -1;
     for (i = 0; i < n; i++) {
-        if (i == peer_self_get()) {
+        if (i == YgAdh_Game_GetMyID()) {
             continue;
         }
-        if (duel_net_in[i].m.kind == 6 && duel_net_in[i].m.from != peer_self_get() &&
-            (duel_net_in[i].m.mask & 1 << peer_self_get()) && memcmp2(duel_net_last[i], &duel_net_in[i].m.kind, 8) != 0) {
+        if (duel_net_in[i].m.kind == 6 && duel_net_in[i].m.from != YgAdh_Game_GetMyID() &&
+            (duel_net_in[i].m.mask & 1 << YgAdh_Game_GetMyID()) && memcmp2(duel_net_last[i], &duel_net_in[i].m.kind, 8) != 0) {
             memcpy(duel_net_last[i], &duel_net_in[i].m.kind, 8);
             switch (duel_net_in[i].m.cls) {
             case 0:
@@ -86,7 +86,7 @@ int duel_net_poll(void)
     if (found != 0) {
         cnt = 0;
         for (i = 0; i < n; i++) {
-            if (i == peer_self_get()) {
+            if (i == YgAdh_Game_GetMyID()) {
                 continue;
             }
             if (duel_net_done[i] != 0) {
@@ -105,7 +105,7 @@ clear:
 
 int duel_net_sysvar(void)
 {
-    return sysvar_get_a98();
+    return YgSys_IsNetActive();
 }
 
 /* Queue a duel message (cmd words) for the other players. */
@@ -117,8 +117,8 @@ int duel_msg_post(unsigned short *buf, int size)
     DuelNetMsg *p;
 
     p = &m;
-    g = game_state_get();
-    game_state2_get();
+    g = YgSys_GetDuelSettingPtr();
+    YgSys_GetDuelResultLatestPtr();
     memset(p, 0, 0x100);
     m.kind = 6;
     m.cls = duel_msg_class(buf[0]);
@@ -129,21 +129,21 @@ int duel_msg_post(unsigned short *buf, int size)
     case 1:
         from = duel_net_cur.m.from;
         m.mask = 1 << from;
-        if (from == peer_self_get()) {
+        if (from == YgAdh_Game_GetMyID()) {
             return 0;
         }
         break;
     case 2:
         /* g->slot[k].net_id; the original adds the base first */
-        m.mask = 1 << *(unsigned short *)((char *)g + duel_tag_slot(netsync_local_side() ^ 1) * 0x188 + 0x128);
+        m.mask = 1 << *(unsigned short *)((char *)g + duel_tag_slot(YgAdh_Game_GetMyTeam() ^ 1) * 0x188 + 0x128);
         break;
     }
-    m.side = netsync_local_side();
-    m.from = peer_self_get();
+    m.side = YgAdh_Game_GetMyTeam();
+    m.from = YgAdh_Game_GetMyID();
     m.seq = duel_net_seq++;
     m.size = size;
     memcpy(p->data, buf, size);
-    netsync_queue_push(&p->kind, size + 0xC);
+    YgAdh_Game_SendQueue(&p->kind, size + 0xC);
     return 1;
 }
 
@@ -156,7 +156,7 @@ int duel_net_recv(void *buf)
     DuelNetRec *r;
 
     for (i = 0; i < 4; i++) {
-        memcpy(&duel_net_in[i], peer_get(i), 0x104);
+        memcpy(&duel_net_in[i], YgAdh_Game_GetRcvPtr(i), 0x104);
     }
     k = duel_net_poll();
     if (k < 0) {

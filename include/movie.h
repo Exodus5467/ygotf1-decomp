@@ -1,7 +1,7 @@
 #ifndef MOVIE_H
 #define MOVIE_H
 /* PMF (PSMF) movie player, from Sony's sample code: a control block followed by the display,
-   sound, reader and video objects, all carved from the memory block set by movie_set_memory. */
+   sound, reader and video objects, all carved from the memory block set by movie_set_workarea. */
 #include "psp.h"
 
 typedef struct MovieCtrl {      /* first object of the movie block; every object is 64-byte aligned */
@@ -18,7 +18,7 @@ typedef struct MovieDisp {      /* decoded frame ring (0x28) */
     int rd;                     /* +14 */
     int count;                  /* +18 */
     int nframes;                /* +1C */
-    int state;                  /* +20 1 normal, 2 ahead, 4 behind, 0xFF abort (vid_sync_state) */
+    int state;                  /* +20 1 normal, 2 ahead, 4 behind, 0xFF abort (avsync_Compare) */
     MovieCtrl *ctrl;            /* +24 */
 } MovieDisp;
 
@@ -66,28 +66,28 @@ typedef struct MovieAu {        /* at the start of the memory block, before Movi
 } MovieAu;
 
 /* pmf_umd.c */
-int pmf_reader_attach(PmfReader *s, void *rb, MovieCtrl *ctrl);
-int pmf_reader_start(PmfReader *s, int total);
-int pmf_reader_term(PmfReader *s);
-int pmf_reader_get_state(PmfReader *s);
-int pmf_reader_set_state(PmfReader *s, int state);
-int pmf_reader_is_paused(PmfReader *s);
-int pmf_reader_idle(PmfReader *s);
-int pmf_reader_available(PmfReader *s);
-int pmf_reader_thread(SceSize args, void *argp);
-int umd_retry_init(void);
-int umd_retry_term(void);
+int read_create(PmfReader *s, void *rb, MovieCtrl *ctrl);
+int read_reset(PmfReader *s, int total);
+int read_delete(PmfReader *s);
+int read_getStatus(PmfReader *s);
+int read_setStatus(PmfReader *s, int state);
+int read_isEnd(PmfReader *s);
+int read_isFull(PmfReader *s);
+int read_getCapacity(PmfReader *s);
+int read_func(SceSize args, void *argp);
+int DvdUmdIoInit(void);
+int DvdUmdIoTerm(void);
 int DvdUmdRetryOpenCB(const char *path, int flags, int mode);
 int DvdUmdRetryRead(SceUID fd, void *buf, SceSize size);
 int DvdUmdRetryReadCB(SceUID fd, void *buf, SceSize size);
-int pmf_read_blocks(void *buf, int blocks, void *file);
-void movie_set_memory(unsigned int base, unsigned int size);
+int ringbufferCallBack(void *buf, int blocks, void *file);
+void movie_set_workarea(unsigned int base, unsigned int size);
 
 /* movie.c */
-int movie_evf_status(MovieCtrl *c, unsigned int *out);
-int movie_evf_set(MovieCtrl *c, unsigned int bits);
-int movie_read(MovieFile *f, void *buf, int size);
-int movie_run(const char *path, unsigned int flags, int volume, int packets);
-void movie_exit_cleanup(void);
+int control_getCondition(MovieCtrl *c, unsigned int *out);
+int control_setCondition(MovieCtrl *c, unsigned int bits);
+int strFileRead(MovieFile *f, void *buf, int size);
+int movie_play_simple2(const char *path, unsigned int flags, int volume, int packets);
+void movie_destroy_force(void);
 
 #endif

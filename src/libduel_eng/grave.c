@@ -21,10 +21,10 @@ int duel_card_fits_zone(unsigned int p, int z, int id)
     if (id == 0) {
         return 0;
     }
-    if (z >= 5 && z <= 9 && card_is_monster(id)) {
+    if (z >= 5 && z <= 9 && CARD_IsMonster(id)) {
         return 1;
     }
-    if (card_get_prop5_hi(id) == 3) {
+    if (CARD_GetIcon(id) == 3) {
         if (z < 5) {
             return 0;
         }
@@ -92,7 +92,7 @@ void duel_add_counters(unsigned int p, int id, int n)
     int lo;
     int hi;
 
-    if (card_is_monster(id)) {
+    if (CARD_IsMonster(id)) {
         lo = 0;
         hi = 4;
     } else {
@@ -111,7 +111,7 @@ void duel_set_flag4(unsigned int p, int id)
     int lo;
     int hi;
 
-    if (card_is_monster(id)) {
+    if (CARD_IsMonster(id)) {
         lo = 0;
         hi = 4;
     } else {
@@ -132,7 +132,7 @@ void duel_grave_add(DuelCard *c)
     DuelCard *dst = &duel.players[p].grave[duel.players[p].n_grave];
     int id = c->id;
 
-    if (id != 0 && card_is_attribute9((unsigned short)id) == 0) {
+    if (id != 0 && CARD_IsThisToken((unsigned short)id) == 0) {
         duel_card_copy(dst, c);
         duel.players[p].n_grave++;
     }
@@ -145,7 +145,7 @@ void duel_zone_f_add(DuelCard *c, unsigned short mark)
     DuelCard *dst = &duel.players[p].zone_f[i];
     int id = c->id;
 
-    if (id != 0 && card_is_attribute9((unsigned short)id) == 0) {
+    if (id != 0 && CARD_IsThisToken((unsigned short)id) == 0) {
         duel_card_copy(dst, c);
         duel.players[p].marks[i] = mark;
         duel.players[p].n_f++;
@@ -223,7 +223,7 @@ int duel_grave_find_name(unsigned int p, int id)
     int i;
 
     for (i = duel.players[p & 1].n_grave - 1; i >= 0; i--) {
-        if (card_same_name(duel.players[p & 1].grave[i].id, id)) {
+        if (CARD_IsThisSameCard(duel.players[p & 1].grave[i].id, id)) {
             return i;
         }
     }
@@ -346,7 +346,7 @@ int duel_grave_count_monsters(unsigned int p)
     i = 0;
     n = 0;
     for (; i < duel.players[p].n_grave; i++) {
-        if (card_is_monster(duel.players[p].grave[i].id)) {
+        if (CARD_IsMonster(duel.players[p].grave[i].id)) {
             n++;
         }
     }
@@ -362,7 +362,7 @@ int duel_grave_count_1a6f(unsigned int p)
     i = 0;
     n = 0;
     for (; i < duel.players[p].n_grave; i++) {
-        if (card_is_in_group_1a6f(duel.players[p].grave[i].id)) {
+        if (CARD_IsNamedEHero(duel.players[p].grave[i].id)) {
             n++;
         }
     }
@@ -382,7 +382,7 @@ int duel_zone_f_count_monsters(unsigned int p)
             break;
         case 0x40:
         default:
-            if (card_is_monster(duel.players[p].zone_f[i].id)) {
+            if (CARD_IsMonster(duel.players[p].zone_f[i].id)) {
                 n++;
             }
             break;

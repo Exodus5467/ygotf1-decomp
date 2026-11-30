@@ -27,8 +27,8 @@ int duel_slot_ef098(unsigned int p, int z);
 #define duel_slot_ef098(a0, a1, a2) duel_slot_ef098(a0, a1) /* port: the definition takes 2 arguments, the rest are not read */
 #endif
 unsigned short duel_slot_src_attr8(unsigned int p, int z, int active);
-unsigned int card_get_type(int);
-int card_is_monster(int id);
+unsigned int CARD_GetType(int);
+int CARD_IsMonster(int id);
 
 int duel_08853340(void)
 {
@@ -157,9 +157,9 @@ int duel_088537F4(DuelAct *a, unsigned int p, int z)
         return 0;
     }
     if (duel.players[p & 1].field[z].faceup != 0) {
-        return card_get_type(id) == 0x17;
+        return CARD_GetType(id) == 0x17;
     }
-    return !card_is_monster(id);
+    return !CARD_IsMonster(id);
 }
 
 int duel_0885395C(DuelAct *a, unsigned int p, int z)

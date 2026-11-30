@@ -16,7 +16,7 @@ int title_update(void)
     Title *const t = &title;
     int r;
 
-    title.pad = pad_get();
+    title.pad = EhPad_Get();
     title.prev_state = title.state;
     title.prev_sub = title.sub;
     r = title_transition();
@@ -128,23 +128,23 @@ void title_boot_update(void)
 
     switch (title.sub) {
     case 0:
-        gfx_overlay_enable(1);
+        YgSys_SetLoading(1);
         title_sound_reset(1);
         t->sub++;
-        gfx_overlay_enable(0);
+        YgSys_SetLoading(0);
         break;
     case 1:
-        if (msd_open(1, t->heap))
+        if (YgSys_Ms_UtilityInit(1, t->heap))
             t->sub++;
         break;
     case 2:
-        if (msd_update() != 1) {
-            card_db_request_load();
+        if (YgSys_Ms_UtilityAct() != 1) {
+            DuelCard_Init();
             t->sub++;
         }
         break;
     case 3:
-        if (card_db_load())
+        if (DuelCard_IsReady())
             title_set_state(2, 0);
         break;
     }
@@ -168,7 +168,7 @@ void title_wait_update(void)
 
     switch (title.sub) {
     case 0:
-        gfx_overlay_enable(1);
+        YgSys_SetLoading(1);
         title_sound_reset(0);
         title_lang_load(0);
         t->sub++;
@@ -176,7 +176,7 @@ void title_wait_update(void)
     case 1:
         break;
     case 2:
-        gfx_overlay_enable(0);
+        YgSys_SetLoading(0);
         title_set_state(t->next_state, t->next_sub);
         break;
     }
@@ -198,11 +198,11 @@ void title_logo_enter(int state, int sub)
 void title_logo_update(void)
 {
     Title *const t = &title;
-    unsigned int trig = pad_get()->b.trig;
+    unsigned int trig = EhPad_Get()->b.trig;
 
-    if (title.skip == 0 && t->sub >= 3 && ((trig & 8) || (trig & region_pick_value(0))))
+    if (title.skip == 0 && t->sub >= 3 && ((trig & 8) || (trig & YgSys_GetAssignButton(0))))
         t->skip = 1;
-    if (t->skippable && ((trig & 8) || (trig & region_pick_value(0))))
+    if (t->skippable && ((trig & 8) || (trig & YgSys_GetAssignButton(0))))
         t->skip = 1;
     switch (t->sub) {
     case 0:
@@ -214,8 +214,8 @@ void title_logo_update(void)
         break;
     case 1:
         if (t->skip) {
-            fade_finish();
-            t->fade_state = 0;
+            YgFade_DoFadeFinish();
+            t->yfl = 0;
             t->frame = 0;
             title_goto_fade_n(1, 7, 5, 0);
             t->frame = 0;
@@ -228,12 +228,12 @@ void title_logo_update(void)
         }
         break;
     case 2:
-        if (t->fade_state == 0) {
+        if (t->yfl == 0) {
             if (t->skip) {
                 title_goto_fade_n(1, 30, 5, 0);
                 t->frame = 0;
             } else {
-                if (cfg_get_language() == 0)
+                if (YgSys_GetLang() == 0)
                     title_goto_fade_n(3, 30, 0xFFF, 0xFFE);
                 else
                     title_goto_fade_n(1, 30, 4, 0);
@@ -243,7 +243,7 @@ void title_logo_update(void)
         break;
     case 3:
         t->skippable = 1;
-        if (t->fade_state == 0) {
+        if (t->yfl == 0) {
             title_goto_fade_n(2, 30, 0xFFF, 0xFFE);
             t->frame = 0;
         }
@@ -254,8 +254,8 @@ void title_logo_update(void)
         break;
     case 4:
         if (t->skip) {
-            fade_finish();
-            t->fade_state = 0;
+            YgFade_DoFadeFinish();
+            t->yfl = 0;
             t->frame = 0;
             title_goto_fade_n(1, 7, 5, 0);
             t->frame = 0;
@@ -302,11 +302,11 @@ void title_movie_enter(int state, int sub)
     title.next_sub = 0;
     title.step = 0;
     title.frame = 0;
-    title.movie_mem = heap_alloc(title.heap, 0x500000);
-    duel_modules_load(0, 1);
-    while (!modmgr_none_loading_alias())
-        sys_frame_wait();
-    movie_set_memory((unsigned int)t->movie_mem, 0x500000);
+    title.movie_mem = EhHeap_Alloc(title.heap, 0x500000);
+    movie_load_prx(0, 1);
+    while (!movie_is_loaded_prx())
+        blkVSync();
+    movie_set_workarea((unsigned int)t->movie_mem, 0x500000);
 }
 
 void title_movie_play(void)
@@ -314,12 +314,12 @@ void title_movie_play(void)
     char path[256];
     const char *name = "movie/opening_a.pmf";
 
-    ehfile_make_path_alias(path, 3, name);
-    movie_play(path, 3, 64);
+    EhFile_MakeFileName(path, 3, name);
+    YgSys_Movie_PlayFile(path, 3, 64);
     memset(sceGeEdramGetAddr(), 0, 0x110000);
-    movie_set_memory(0, 0);
-    heap_set_level(title.heap, title.movie_mem);
-    duel_modules_unload();
+    movie_set_workarea(0, 0);
+    EhHeap_Free(title.heap, title.movie_mem);
+    movie_unload_prx();
     title.sub = 1;
     title.no_movie = 1;
 }
@@ -329,12 +329,12 @@ void title_draw(void)
     Title *const t = &title;
     void *list;
 
-    list = dl_select_layer(0, 0);
-    list = dl_clear(list, 23);
+    list = EhPckt_Open(0, 0);
+    list = EhPckt_GuClear(list, 23);
     list = tmenu_gfx_setup(list, 0);
-    list = dl_color(list, 0xFFFFFFFF);
-    font_set_flag1(1);
-    font_set_flag4(1);
+    list = EhPckt_GuColor(list, 0xFFFFFFFF);
+    YgFont_SetJpnTabooFlg(1);
+    YgFont_SetShadowFlg(1);
     switch (title.prev_state) {
     case 0:
         break;
@@ -395,24 +395,24 @@ void title_draw(void)
         list = title_load_draw(list);
         break;
     }
-    if (fade_apply(&list) == 1 && t->fade_state == 1)
-        t->fade_state = 2;
-    dl_set_list(list);
+    if (YgFade_Draw(&list) == 1 && t->yfl == 1)
+        t->yfl = 2;
+    EhPckt_Close(list);
     switch (t->prev_state) {
     case 0:
         if (t->sub < 3)
-            msd_update_dialog();
+            YgSys_Ms_UtilityDraw();
         break;
     case 36:
         if (t->sub == 1 || t->sub == 4)
-            msd_update_dialog();
+            YgSys_Ms_UtilityDraw();
     case 5:
         if (t->sub == 5 && t->step == 3)
-            msd_update_dialog();
+            YgSys_Ms_UtilityDraw();
         break;
     case 9:
         if (t->sub == 9 && t->step == 3)
-            msd_update_dialog();
+            YgSys_Ms_UtilityDraw();
         break;
     case 8:
         switch (t->sub) {
@@ -421,7 +421,7 @@ void title_draw(void)
             break;
         case 3:
             if (t->step == 3)
-                msd_update_dialog();
+                YgSys_Ms_UtilityDraw();
             break;
         }
         break;

@@ -78,7 +78,7 @@ typedef struct DmgrDrawSetup {         /* passed to dd_api_set_param, 0x40 */
     int pad3c;
 } DmgrDrawSetup;
 
-typedef struct DmgrModArgs {           /* modmgr_load_ex option block */
+typedef struct DmgrModArgs {           /* EhModule_LoadEx option block */
     int size;
     int a, b, c, d;
 } DmgrModArgs;
@@ -105,7 +105,7 @@ typedef struct DuelMgr {               /* dmgr 0x0931BCB0, 0x92C bytes zeroed by
     int busy;                          /* +0x1C4 a module is still loading */
     int draw_loaded;                   /* +0x1C8 libduel_draw */
     int mod8_loaded;                   /* +0x1CC module 8 */
-    int codecs_loaded;                 /* +0x1D0 duel_modules_load */
+    int codecs_loaded;                 /* +0x1D0 movie_load_prx */
     int swap_loaded;                   /* +0x1D4 libdeck_swap */
     int load_step;                     /* +0x1D8 */
     unsigned char cfg_save[8];         /* +0x1DC SysSave +0x5C during free duels */
@@ -277,67 +277,67 @@ inline PlayerSlot *dmgr_slot(DmgrGameHdr *gs, int k)
 /* BOOT */
 void *memset(void *, int, unsigned int);
 void *memcpy(void *, const void *, unsigned int);
-void *game_state2_get(void);
-void *heap_create(void *mem, unsigned int size);
-void *heap_alloc(void *heap, int size);
-void heap_set_level(void *heap, void *p);
-unsigned short scene_stack_peek_arg(unsigned short scene);
-void scene_reset_to(unsigned short from, unsigned short scene, unsigned short arg);
-void scene_pop_to(unsigned short from, unsigned short arg);
-int sysvar_get_a98(void);
-void sysvar_set_a8c(int v);
-void cfg_set_bits_1_3_4(int v);
-void cfg_set_flag(int which, int on);
-void gfx_overlay_enable(int on);
-void rand_seed_from_rtc(void);
+void *YgSys_GetDuelResultLatestPtr(void);
+void *EhHeap_Create(void *mem, unsigned int size);
+void *EhHeap_Alloc(void *heap, int size);
+void EhHeap_Free(void *heap, void *p);
+unsigned short YgSys_ModeShift_GetFromID(unsigned short scene);
+void YgSys_ModeShift_ForceJump(unsigned short from, unsigned short scene, unsigned short arg);
+void YgSys_ModeShift_Return(unsigned short from, unsigned short arg);
+int YgSys_IsNetActive(void);
+void YgSys_SetAutoDuel(int v);
+void YgSys_SetDuelActionSpeed(int v);
+void YgSys_SetDuelOption(int which, int on);
+void YgSys_SetLoading(int on);
+void YgSys_srandRTC(void);
 void sceKernelChangeCurrentThreadAttr(int unk, int attr);
-int net_get_state(void);
-void net_set_state(int s);
-int net_adhoc_stop(void);
-void netsync_init(void);
-void netsync_set_mode(int mode);
-int netsync_local_side(void);
-void local_record_set0(unsigned char v);
-void local_record_set_u32(int v);
-int peer_self_get(void);
-int peer_self_u32();
-void req_flags_clear(void);
-int partner_count_get(void);
-int partner_voice_id(unsigned int chr, unsigned int variant);
-void bgm_fade(int x);
-void bgm_cmd3(int x);
-void bgm_cmd(int x);
-void snd_cmd_fefa(void);
-void snd_cmd_fefb(void);
-void snd_cmd_fefb_0(void);
-int snd_count_bgm(void);
-int snd_count_se(void);
-void snd_channel_update(int slot);
-void snd_mute_off(void);
-int duel_modules_load();
-int duel_modules_unload(void);
-int modmgr_load_by_id(int id);
-int modmgr_load_ex(int id, int argsize, void *argp, int *status, void *opt);
-int modmgr_update(int id);
-int modmgr_none_loading(void);
-int modmgr_none_loading_alias(void);
-int ehfile_get_size(int dir, const char *name);
-int ehfile_read_async_alias(int dir, const char *name, void *buf, int size, int (*cb)(void *, int), void *arg);
-int ehfile_busy(void);
-unsigned int *dl_select_layer(int layer, unsigned int *size);
-int dl_set_list(unsigned int *list);
-void dl_set_cur_list_base(void *p);
-void *dl_get_cur_list_base(void);
-unsigned int *dl_disable(unsigned int *list, int state);
+int YgAdh_GetState(void);
+void YgAdh_ChangeState(int s);
+int YgAdh_Term(void);
+void YgAdh_Game_InitSendQueue(void);
+void YgAdh_Game_SetRunningDuel(int mode);
+int YgAdh_Game_GetMyTeam(void);
+void YgAdh_Game_SendPhase(unsigned char v);
+void YgAdh_Game_SendRemainderTime(int v);
+int YgAdh_Game_GetMyID(void);
+int YgAdh_Game_RecvRemainderTime();
+void YgSys_xDuel_ResetBusyALL(void);
+int YgSys_GetRentalCount(void);
+int YgSys_SndGetCvPack_UseID(unsigned int chr, unsigned int variant);
+void YgSys_SndLoadPack(int x);
+void YgSys_SndUnLoadPack(int x);
+void YgSys_SndStopBGMAll_FadeOut(int x);
+void YgSys_SndUnLoadBGMAll(void);
+void YgSys_SndUnLoadPackAll(void);
+void YgSys_SndStopAll(void);
+int YgSys_SndGetPlayingNumBGM(void);
+int YgSys_SndGetPlayingNumSE(void);
+void YgSys_SndCancelDuelVoice(int slot);
+void YgSys_SndSilentOFF(void);
+int movie_load_prx();
+int movie_unload_prx(void);
+int EhModule_Load(int id);
+int EhModule_LoadEx(int id, int argsize, void *argp, int *status, void *opt);
+int EhModule_Unload(int id);
+int EhModule_IsAllLoaded(void);
+int movie_is_loaded_prx(void);
+int EhFile_GetFileSize(int dir, const char *name);
+int EhFile_NbRead(int dir, const char *name, void *buf, int size, int (*cb)(void *, int), void *arg);
+int EhFile_IsNbReading(void);
+unsigned int *EhPckt_Open(int layer, unsigned int *size);
+int EhPckt_Close(unsigned int *list);
+void EhPckt_SetPtr(void *p);
+void *EhPckt_GetPtr(void);
+unsigned int *EhPckt_GuDisable(unsigned int *list, int state);
 int sceGuStart(int cid, void *list, int arg);
 int sceGuFinish(void);
-void gu_set_color_mask(unsigned int color);
-void gu_set_param_50(unsigned int depth);
-void gu_set_param_4c(unsigned int stencil);
-void gu_set_param_494(int flags);
-unsigned int font_set_color(unsigned int c);
-void fade_start(unsigned char type, unsigned int color, unsigned short frames);
-void fade_start_in(unsigned char type, unsigned int color, unsigned short frames);
-int fade_apply(unsigned int **list);
+void sceGuClearColor(unsigned int color);
+void sceGuClearDepth(unsigned int depth);
+void sceGuClearStencil(unsigned int stencil);
+void sceGuClear(int flags);
+unsigned int YgFont_SetDefaultColor(unsigned int c);
+void YgFade_FadeIn(unsigned char type, unsigned int color, unsigned short frames);
+void YgFade_FadeOut(unsigned char type, unsigned int color, unsigned short frames);
+int YgFade_Draw(unsigned int **list);
 
 #endif

@@ -11,9 +11,9 @@ extern int duel_tokens_089117A0[4];    /* tokens summoned by 0x12D2 */
 extern int duel_tokens_089117B0[2];    /* tokens summoned by 0x1710 */
 
 unsigned int duel_act_target(DuelAct *a, int i);
-int card_is_attribute9(int);
-int card_same_name(int a, int b);
-int card_attribute_icon_is3(int);
+int CARD_IsThisToken(int);
+int CARD_IsThisSameCard(int a, int b);
+int CARD_IsThisFusionMonster(int);
 DuelCard *duel_field_card_deb2c(unsigned int p, int z, int i);
 void duel_088C7478(unsigned int p, int i, DuelCard *c, int a);
 void duel_088C7490(unsigned int p, int i, int a);
@@ -37,7 +37,7 @@ void duel_088328E8(unsigned int, unsigned short, int);
 int duel_act_immune(DuelAct *a, unsigned int p, int z);
 int duel_088D1B78(DuelAct *a, unsigned int p, int z);
 int duel_088C4604(DuelAct*, unsigned int, int);
-int card_get_atk(int);
+int CARD_GetAtk(int);
 void duel_088263A8(unsigned int p, DuelCard *c, int a, unsigned int b);
 void duel_088328FC(unsigned int p);
 int duel_088BFF78(unsigned int, int, int);
@@ -63,30 +63,30 @@ int duel_08884F18(DuelAct *a)
     }
     switch (duel_step) {
     case 0x80:
-        if (card_is_attribute9(id) != 0) {
+        if (CARD_IsThisToken(id) != 0) {
             return 0;
         }
     case 0x7F:
         for (i = duel.players[p & 1].n_hand - 1; i >= 0; i--) {
-            if (card_same_name(duel.players[p & 1].hand[i].id, id) != 0) {
+            if (CARD_IsThisSameCard(duel.players[p & 1].hand[i].id, id) != 0) {
                 duel_088C7478(p, i, duel_field_card_deb2c(p, 0xB, i), p != a->player);
             }
         }
         return 0x7E;
     case 0x7E:
         for (i = duel.players[p & 1].n_d - 1; i >= 0; i--) {
-            if (card_same_name(duel.players[p & 1].zone_d[i].id, id) != 0) {
+            if (CARD_IsThisSameCard(duel.players[p & 1].zone_d[i].id, id) != 0) {
                 duel_088C7490(p, i, p != a->player);
             }
         }
         for (i = duel.players[p & 1].n_18 - 1; i >= 0; i--) {
-            if (card_same_name(duel.players[p & 1].zone_c[i].id, id) != 0) {
+            if (CARD_IsThisSameCard(duel.players[p & 1].zone_c[i].id, id) != 0) {
                 duel_088C74EC(p, i, p != a->player);
             }
         }
         return 0x7D;
     case 0x7D:
-        if (card_attribute_icon_is3(id) == 0) {
+        if (CARD_IsThisFusionMonster(id) == 0) {
             duel_088C7B90(0xF);
             duel_088C78E0(p);
         }
@@ -237,7 +237,7 @@ int duel_088856CC(DuelAct *a)
     case 0x7F:
         p = duel_w_0891968C & 0xFF;
         z = duel_w_0891968C >> 8 & 0xFF;
-        atk = card_get_atk(duel.players[p & 1].field[z].card.id);
+        atk = CARD_GetAtk(duel.players[p & 1].field[z].card.id);
         if (duel_act_immune(a, p, z) != 0) {
             return 0;
         }

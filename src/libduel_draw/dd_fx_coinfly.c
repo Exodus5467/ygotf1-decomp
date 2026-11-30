@@ -5,7 +5,7 @@
 #define DD_FX
 #include "dd_d3.h"
 
-typedef struct DdFlyDraw {             /* BOOT model_draw options, 0x34 */
+typedef struct DdFlyDraw {             /* BOOT tgModel_Draw options, 0x34 */
     int layer[2];
     int pad[11];
 } DdFlyDraw;
@@ -24,15 +24,15 @@ typedef struct DdFxCoinFly {           /* 0x90 */
     float rot;                         /* +0x40 */
     void *model;                       /* +0x44 */
     DdFlyDraw draw;                    /* +0x48 */
-    float anim[4];                     /* +0x7C model_update parameters */
+    float anim[4];                     /* +0x7C tgModel_Animate parameters */
 } DdFxCoinFly;
 
-FxVec4 *vec4_copy(FxVec4 *out, FxVec4 *v);
-FxVec4 *vec4_set(FxVec4 *out, float x, float y, float z, float w);
+FxVec4 *sceVfpuVector4Copy(FxVec4 *out, FxVec4 *v);
+FxVec4 *sceVfpuVector4Set(FxVec4 *out, float x, float y, float z, float w);
 FxVec4 *vec3_lerp_w(FxVec4 *out, FxVec4 *a, FxVec4 *b, float t);
 void *dd_model_get(int id);
-void model_update(void *m, float *a);
-void model_draw(void *m, DdFlyDraw *c);
+void tgModel_Animate(void *m, float *a);
+void tgModel_Draw(void *m, DdFlyDraw *c);
 float dd_anim_speed(void);
 unsigned int *dd_rstate_reset(int layer);
 int dd_model_anim_done(void *m);
@@ -68,14 +68,14 @@ int dd_fx_coinfly_update(int state, DdFxCoinFly *fx)
         if (fx->side == 1) {
             FxVec4 a = { 315.0f, 0.0f, 240.0f, 1.0f };
 
-            vec4_copy(&fx->from, &a);
-            vec4_set(&fx->to, 0.0f, 0.0f, 0.0f, 1.0f);
+            sceVfpuVector4Copy(&fx->from, &a);
+            sceVfpuVector4Set(&fx->to, 0.0f, 0.0f, 0.0f, 1.0f);
             fx->rot = 0.0f;
         } else {
             FxVec4 b = { -315.0f, 0.0f, -240.0f, 1.0f };
 
-            vec4_copy(&fx->from, &b);
-            vec4_set(&fx->to, 0.0f, 0.0f, 0.0f, 1.0f);
+            sceVfpuVector4Copy(&fx->from, &b);
+            sceVfpuVector4Set(&fx->to, 0.0f, 0.0f, 0.0f, 1.0f);
             fx->rot = 3.1415927f;
         }
         fx->draw.layer[0] = 4;
@@ -123,17 +123,17 @@ int dd_fx_coinfly_update(int state, DdFxCoinFly *fx)
     h = (float)fx->height / 40.0f;
     s = 1.0f + 2.0f * t;
     vec3_lerp_w(&p, &fx->from, &fx->to, t);
-    mtx_set_mode(2);
-    mtx_push();
-    mtx_identity();
+    EhGum_MatrixMode(2);
+    EhGum_PushMatrix();
+    EhGum_LoadIdentity();
     dd_translate3(p.x, p.y, p.z);
-    mtx_rotate_y(rot);
+    EhGum_RotateY(rot);
     dd_scale3(s, s, s);
     dd_scale3(1.0f, h, 1.0f);
-    model_draw(fx->model, &fx->draw);
+    tgModel_Draw(fx->model, &fx->draw);
     if (spinning == 1)
-        model_update(fx->model, fx->anim);
-    mtx_pop();
+        tgModel_Animate(fx->model, fx->anim);
+    EhGum_PopMatrix();
     dd_rstate_reset(4);
     return (fx->phase == 2 && fx->grow == 0.0f) ? 4 : 2;
 }

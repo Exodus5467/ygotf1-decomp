@@ -32,8 +32,8 @@ unsigned int duel_08827DA4(unsigned int, int, int, int);
 void duel_0884AD40(int msg, int uid);
 int duel_0884ACD8(unsigned int p, int msg);
 int duel_summon_tributes(void);
-unsigned int card_get_type(int);
-int card_get_kind(int id);
+unsigned int CARD_GetType(int);
+int CARD_GetAttr(int id);
 void duel_088C7BA4(void);
 void duel_088C7CF0(void);
 int duel_088D1608(int p, int z, int flags);
@@ -42,8 +42,8 @@ DuelCard *duel_0884CCBC(int i);
 void duel_088CB400(unsigned int, DuelCard*, int);
 int duel_08827544(int id);
 int duel_slot_has_effect(unsigned int p, int z, int id);
-unsigned short *card_db_table_sel(int i);
-unsigned short *dlg_table_sel(int i);
+unsigned short *DIALOG_GetNameOfType(int i);
+unsigned short *DIALOG_GetNameOfAttr(int i);
 int duel_0882A550(unsigned int p, int z, int i);
 int duel_0882A838(unsigned int p, int z, int i);
 int duel_0882A940(unsigned int p, int z, int i);
@@ -52,7 +52,7 @@ int field_get_card(unsigned int, int);
 int duel_field_protected(unsigned int p, int z);
 int duel_count_free_monster_zones(unsigned int p);
 int duel_zone_usable(unsigned int p, unsigned int z);
-int card_is_in_group_1a6f_b(int id);
+int CARD_IsNamedNeos(int id);
 unsigned int duel_card_locate(unsigned int);
 void duel_088D19C0(unsigned int p, int z, int a, int b);
 void duel_088C78E0(unsigned int p);
@@ -70,15 +70,15 @@ int duel_0882EA4C(unsigned int p, int z, int i);
     case 0x1466:                                                                 \
     case 0x18B4:                                                                 \
     case 0x19CA:                                                                 \
-        name = card_db_table_sel(card_get_type(duel_summon.id));                 \
+        name = DIALOG_GetNameOfType(CARD_GetType(duel_summon.id));                 \
         break;                                                                   \
     case 0x16C9:                                                                 \
     case 0x16CB:                                                                 \
     case 0x16E4:                                                                 \
-        name = dlg_table_sel(duel_summon.step3 ? 2 : 1);                         \
+        name = DIALOG_GetNameOfAttr(duel_summon.step3 ? 2 : 1);                         \
         break;                                                                   \
     default:                                                                     \
-        name = dlg_table_sel(card_get_kind(duel_summon.id));                     \
+        name = DIALOG_GetNameOfAttr(CARD_GetAttr(duel_summon.id));                     \
         break;                                                                   \
     }
 
@@ -446,7 +446,7 @@ int duel_0882E1B8(void)
             break;
         }
         duel_w_089149F8 = 0;
-        if (card_is_in_group_1a6f_b(duel_summon.id) != 0) {
+        if (CARD_IsNamedNeos(duel_summon.id) != 0) {
             duel_0884ACD8(duel_summon.player, 0x4C);
         } else {
             duel_0884ACD8(duel_summon.player, 0x46);
@@ -502,7 +502,7 @@ int duel_0882E1B8(void)
         loc = duel_card_locate(duel_chain.uids[(duel_chain.uids_head + CHAIN_I) & 0x7F]);
         z = (unsigned char)((loc & 0xFFFF) >> 8) + (unsigned short)(loc >> 16);
         if (z < 0xB) {
-            if (card_is_in_group_1a6f_b(duel_summon.id) != 0) {
+            if (CARD_IsNamedNeos(duel_summon.id) != 0) {
                 duel_summon.step2 |= (unsigned char)(1 << duel.players[duel_summon.player & 1].field[z].card.owner);
                 duel_088D19C0(duel_summon.player, z, 0, 0);
             } else {
@@ -603,7 +603,7 @@ int duel_0882EA4C(unsigned int p, int z, int i)
                 if (k == zz) {
                     continue;
                 }
-                if (duel_field_attr_is(p, k, card_get_kind(duel_summon.id)) != 0) {
+                if (duel_field_attr_is(p, k, CARD_GetAttr(duel_summon.id)) != 0) {
                     if (duel_count_free_monster_zones(p) != 0 || duel_zone_usable(p, zz) != 0 || duel_zone_usable(p, k) != 0) {
                         return 0x800;
                     }
@@ -612,7 +612,7 @@ int duel_0882EA4C(unsigned int p, int z, int i)
         }
     } else if (duel_summon.locs[0] != (unsigned short)((unsigned char)p | (unsigned char)zz << 8)
                && duel.players[p & 1].field[zz].faceup != 0
-               && duel_field_attr_is(p, zz, card_get_kind(duel_summon.id)) != 0) {
+               && duel_field_attr_is(p, zz, CARD_GetAttr(duel_summon.id)) != 0) {
         if (duel_count_free_monster_zones(p) != 0 || duel_zone_usable(p, zz) != 0) {
             return 0x800;
         }

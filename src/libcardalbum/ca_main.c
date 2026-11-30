@@ -18,21 +18,21 @@ void cardalbum_init(int mode, void *heap)
     if (heap == 0) {
         ca.fpl = sceKernelCreateFpl("", 2, 0, 0x800000, 1, 0);
         sceKernelAllocateFpl(ca.fpl, &ca.fpl_mem, 0);
-        ca.heap = heap_create(ca.fpl_mem, 0x800000);
+        ca.heap = EhHeap_Create(ca.fpl_mem, 0x800000);
     } else {
         ca.heap = heap;
     }
     sceKernelChangeCurrentThreadAttr(0, 0x4000);
     ca_gfx_init();
     ca_res_init();
-    font_set_flag4(1);
-    font_set_flag2(1);
-    if (cfg_get_language() == 0) {
-        font_set_flag1(1);
-        font_set_flag8(0);
+    YgFont_SetShadowFlg(1);
+    YgFont_SetChColorFlg(1);
+    if (YgSys_GetLang() == 0) {
+        YgFont_SetJpnTabooFlg(1);
+        YgFont_SetWordSeparateFlg(0);
     } else {
-        font_set_flag1(0);
-        font_set_flag8(1);
+        YgFont_SetJpnTabooFlg(0);
+        YgFont_SetWordSeparateFlg(1);
     }
 }
 
@@ -45,12 +45,12 @@ int cardalbum_update(void)
             ca_build();
             ca.state = 1;
             ca.timer = 0;
-            fade_start(1, 0xFF000000, 16);
-            gfx_overlay_enable(0);
+            YgFade_FadeIn(1, 0xFF000000, 16);
+            YgSys_SetLoading(0);
         }
         return 0;
     case 1:
-        if (fade_is_done() && ca.timer++ > 32) {
+        if (YgFade_IsFadeFinish() && ca.timer++ > 32) {
             ca_book_open();
             ca_skipmenu_anim(6);
             ca.state = 2;
@@ -93,13 +93,13 @@ int ca_term(void)
     switch (ca.step) {
     case 0:
         busy = 0;
-        cardlist_clear();
+        YgSys_CardDetail_Term();
         if (ca.cip_h) {
-            cip_close(ca.cip_h);
+            YgSysCIP_DestroyHandle(ca.cip_h);
             busy = 1;
         }
         if (ca.cip_m) {
-            cip_close(ca.cip_m);
+            YgSysCIP_DestroyHandle(ca.cip_m);
             busy = 1;
         }
         if (busy)
@@ -108,7 +108,7 @@ int ca_term(void)
             ca.step = 2;
         break;
     case 1:
-        if (cip_is_idle(ca.cip_h) && cip_is_idle(ca.cip_m))
+        if (YgSysCIP_IsDestroyed(ca.cip_h) && YgSysCIP_IsDestroyed(ca.cip_m))
             ca.step++;
         break;
     case 2:

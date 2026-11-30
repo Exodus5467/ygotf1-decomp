@@ -12,7 +12,7 @@
 
 typedef struct NetScanEntry {          /* 0x40: one joined player as listed by the host */
     int valid;
-    int joined;                        /* also in net_scan.picked */
+    int joined;                        /* also in s_YPRM.picked */
     int index;                         /* 1.. among the picked ones */
     int tag;                           /* hello.ver_id */
     unsigned char name[0x30];
@@ -49,21 +49,21 @@ typedef struct SceNetAdhocctlPeerInfo {
     unsigned long long timestamp;
 } SceNetAdhocctlPeerInfo;
 
-extern int snd_idle_evf;               /* 0x08E1FD84 */
-extern int net_ver_match;              /* 0x08E1FD88 */
-extern int net_ver_seen;               /* 0x08E1FD8C */
-extern unsigned int net_frame_count;   /* 0x08E1FD90 */
-extern int net_hold_fpl;               /* 0x08E1FD94 */
+extern int snd_SeqEvtID;               /* 0x08E1FD84 */
+extern int s_DeliveryCard;              /* 0x08E1FD88 */
+extern int s_DeliveryEnter;               /* 0x08E1FD8C */
+extern unsigned int g_YGADH_frame_count;   /* 0x08E1FD90 */
+extern int s_HoldFplID;               /* 0x08E1FD94 */
 extern int net_umd_count;              /* 0x08E1FD98 */
 extern int net_pad_count;              /* 0x08E1FD9C */
 extern int net_wait;                   /* 0x08E1FDA0 */
-extern int net_alive;                  /* 0x08E1FDA4 */
-extern int net_watch_on;               /* 0x08E1FDA8 */
-extern NetWatch net_watch_tab[4];      /* 0x08E1FDAC */
-extern NetScan net_scan;               /* 0x08E1FDCC */
-extern unsigned char net_group[8];     /* 0x08E20084 */
-extern SndList snd_idle_list;          /* 0x08C1AFE0 */
-extern int snd_sema;                   /* 0x08C1B044 */
+extern int s_AliveMembers;                  /* 0x08E1FDA4 */
+extern int s_IsCheckKeepAlive;               /* 0x08E1FDA8 */
+extern NetWatch s_WATCH[4];      /* 0x08E1FDAC */
+extern NetScan s_YPRM;               /* 0x08E1FDCC */
+extern unsigned char game_group_name[8];     /* 0x08E20084 */
+extern SndList snd_ListPlayerSeq;          /* 0x08C1AFE0 */
+extern int snd_SeqSemaID;                   /* 0x08C1B044 */
 
 SceNetAdhocctlAdhocId net_product = { 0, "ULJM05151" };
 
@@ -85,67 +85,67 @@ int sceUtilityMsgDialogShutdownStart(void);
 int sceUtilityLoadNetModule(int module);
 int sceUtilityUnloadNetModule(int module);
 void sceGuSync(int a, int b);
-int sysvar_get_a98(void);
-void sysvar_set_a98(int v);
-int cfg_get_language(void);
-unsigned short region_pick_value(int flag);
-unsigned short *sysmsg_get(int i);
-void wcs_to_utf8(char *dst, int size, unsigned short *src);
-void *snd_list_next(SndList *l, void *node);
-void ptp_close(void);
+int YgSys_IsNetActive(void);
+void YgSys_SetNetActiveState(int v);
+int YgSys_GetLang(void);
+unsigned short YgSys_GetAssignButton(int flag);
+unsigned short *YgSys_GetSysMessage(int i);
+void sceCccUTF16toUTF8(char *dst, int size, unsigned short *src);
+void *Snd_FndGetNextListObject(SndList *l, void *node);
+void net_delete_ptp(void);
 void net_update(void);
-int net_match_request(int i);
-int net_match_cancel(int i);
-int net_match_reject(int i);
-int net_peer_drop(int i);
-int netctl_init(void);
-void netctl_term(void);
-void net_scan_prune(void);
-int net_scan_pick_find(unsigned char *mac);
-void net_scan_unpick(int i);
-void net_watch(void);
-int net_load_modules(void);
-int net_unload_modules(void);
-void net_hold_create(void);
-void net_hold_delete(void);
-int net_lang(void);
-int net_swap_buttons(void);
-int net_dialog_message(int msg);
-void net_set_state(int s);
-int net_get_state(void);
-int netconf_update(void);
-int net_dialog_update(void);
+int matching_select(int i);
+int matching_cancel(int i);
+int matching_cancel_parent(int i);
+int clear_minfo(int i);
+int net_init(void);
+void net_term(void);
+void lAdh_UpdateLockAddr(void);
+int lAdh_GetLockAddrIndex(unsigned char *mac);
+void lAdh_DeleteLockAddr(int i);
+void lAdh_check_alive_game_players(void);
+int load_required_modules(void);
+int unload_required_modules(void);
+void YgAdh_CreateFpl(void);
+void YgAdh_DeleteFpl(void);
+int utility_get_lang(void);
+int utility_get_button(void);
+int utility_msgdialog_sysmsg(int msg);
+void YgAdh_ChangeState(int s);
+int YgAdh_GetState(void);
+int utility_update_netconf(void);
+int utility_update_msgdialog(void);
 
 /* Sound side: wakes on the event flag and walks the idle list under the sound semaphore. */
-int snd_idle_thread(unsigned int args, void *argp)
+int Snd_SeqThreadMain(unsigned int args, void *argp)
 {
     void *p;
 
     for (;;) {
-        if (sceKernelWaitEventFlag(snd_idle_evf, 1, 0x11, 0, 0) != 0) {
+        if (sceKernelWaitEventFlag(snd_SeqEvtID, 1, 0x11, 0, 0) != 0) {
             continue;
         }
-        sceKernelWaitSema(snd_sema, 1, 0);
+        sceKernelWaitSema(snd_SeqSemaID, 1, 0);
         p = 0;
         for (;;) {
-            p = snd_list_next(&snd_idle_list, p);
+            p = Snd_FndGetNextListObject(&snd_ListPlayerSeq, p);
             switch ((int)p) {
             case 0:
                 goto out;
             }
         }
     out:
-        sceKernelSignalSema(snd_sema, 1);
+        sceKernelSignalSema(snd_SeqSemaID, 1);
     }
 }
 
-void net_state_enter(int s)
+void change_state(int s)
 {
     int i;
 
     switch (s) {
     case 0xB:
-        ptp_close();
+        net_delete_ptp();
         break;
     case 0x1F:
         for (i = 0; i < net.peer_count; i++) {
@@ -153,9 +153,9 @@ void net_state_enter(int s)
                 net.self = i;
             }
         }
-        memset(net_watch_tab, 0, 0x20);
-        net_watch_on = 1;
-        net_alive = net.peer_count;
+        memset(s_WATCH, 0, 0x20);
+        s_IsCheckKeepAlive = 1;
+        s_AliveMembers = net.peer_count;
         break;
     }
     net.state = s;
@@ -163,23 +163,23 @@ void net_state_enter(int s)
 }
 
 /* Counts guests that run our version (host side). */
-void net_peer_flag(int i)
+void lAdh_UpdateDelivery(int i)
 {
     if (net.hello.ver[0] == 1) {
-        net_ver_seen++;
-        if (net.hello.ver_id == net_peers[i].hello.ver_id) {
-            net_ver_match++;
+        s_DeliveryEnter++;
+        if (net.hello.ver_id == minfo[i].hello.ver_id) {
+            s_DeliveryCard++;
         }
     }
 }
 
 /* 1 when `mac` belongs to a joined peer. */
-int net_peer_joined(unsigned char *mac)
+int lAdh_IsAliveAddr(unsigned char *mac)
 {
     int i;
     NetPeer *p;
 
-    for (i = 0, p = net_peers; i < 9; i++, p++) {
+    for (i = 0, p = minfo; i < 9; i++, p++) {
         if (p->state == 5 && memcmp2(mac, p->mac, 6) == 0) {
             return 1;
         }
@@ -187,52 +187,52 @@ int net_peer_joined(unsigned char *mac)
     return 0;
 }
 
-void net_scan_unpick(int i)
+void lAdh_DeleteLockAddr(int i)
 {
     int j;
 
-    if (net_scan.npicked == 0 || net_scan.npicked <= i) {
+    if (s_YPRM.npicked == 0 || s_YPRM.npicked <= i) {
         return;
     }
     for (j = i; j < 8; j++) {
-        memcpy(net_scan.picked[j], net_scan.picked[j + 1], 6);
+        memcpy(s_YPRM.picked[j], s_YPRM.picked[j + 1], 6);
     }
-    memset(net_scan.picked[8], 0, 6);
-    net_scan.npicked--;
+    memset(s_YPRM.picked[8], 0, 6);
+    s_YPRM.npicked--;
 }
 
-int net_scan_pick_find(unsigned char *mac)
+int lAdh_GetLockAddrIndex(unsigned char *mac)
 {
     int i;
 
-    for (i = 0; i < net_scan.npicked; i++) {
-        if (memcmp2(mac, net_scan.picked[i], 6) == 0) {
+    for (i = 0; i < s_YPRM.npicked; i++) {
+        if (memcmp2(mac, s_YPRM.picked[i], 6) == 0) {
             return i;
         }
     }
     return -1;
 }
 
-void net_scan_prune(void)
+void lAdh_UpdateLockAddr(void)
 {
     int i;
 
-    for (i = 0; i < net_scan.npicked; i++) {
-        if (net_peer_joined(net_scan.picked[i]) == 0) {
-            net_scan_unpick(i);
+    for (i = 0; i < s_YPRM.npicked; i++) {
+        if (lAdh_IsAliveAddr(s_YPRM.picked[i]) == 0) {
+            lAdh_DeleteLockAddr(i);
         }
     }
 }
 
-void net_peer_timeouts(void)
+void lAdh_check_alive_group(void)
 {
     int i = 0;
-    NetPeer *p = net_peers;
+    NetPeer *p = minfo;
 
     do {
         if (p->state == 2) {
             if (p->timeout <= 0) {
-                net_peer_drop(i);
+                clear_minfo(i);
             } else {
                 p->timeout--;
             }
@@ -242,22 +242,22 @@ void net_peer_timeouts(void)
     } while (i < 9);
 }
 
-/* Host lobby: rebuild net_scan from the joined peers. */
-void net_scan_build(void)
+/* Host lobby: rebuild s_YPRM from the joined peers. */
+void lAdh_create_parent_room_members(void)
 {
     NetScanEntry *e;
     int i;
     int picked;
     NetPeer *p;
 
-    net_scan_prune();
-    net_scan.count = 0;
+    lAdh_UpdateLockAddr();
+    s_YPRM.count = 0;
     picked = 1;
-    for (i = 0, p = net_peers; i < 9; i++, p++) {
+    for (i = 0, p = minfo; i < 9; i++, p++) {
         if (p->state == 5) {
-            e = &net_scan.e[net_scan.count];
+            e = &s_YPRM.e[s_YPRM.count];
             e->valid = 1;
-            if (net_scan_pick_find(p->mac) >= 0) {
+            if (lAdh_GetLockAddrIndex(p->mac) >= 0) {
                 e->joined = 1;
                 e->index = picked;
                 picked++;
@@ -267,14 +267,14 @@ void net_scan_build(void)
             }
             e->tag = p->hello.ver_id;
             memcpy(e->name, p->hello.name, 0x30);
-            memcpy(net_scan.macs[net_scan.count], p->mac, 6);
-            net_scan.count++;
+            memcpy(s_YPRM.macs[s_YPRM.count], p->mac, 6);
+            s_YPRM.count++;
         }
     }
 }
 
 /* Link watchdog while the game runs: every other player must stay visible. */
-void net_watch(void)
+void lAdh_check_alive_game_players(void)
 {
     SceNetAdhocctlPeerInfo info;
     int i;
@@ -284,13 +284,13 @@ void net_watch(void)
     if (net.peer_count < 2) {
         goto fail;
     }
-    net_alive = 0;
+    s_AliveMembers = 0;
     for (i = 0; i < net.peer_count; i++) {
         if (i == net.self) {
-            net_alive++;
+            s_AliveMembers++;
         } else {
             r = sceNetAdhocctlGetPeerInfo(net.macs[i], 0x98, &info);
-            w = &net_watch_tab[i];
+            w = &s_WATCH[i];
             if (r == 0x80410716) {
                 w->miss++;
                 if (w->seen != 0) {
@@ -310,34 +310,34 @@ void net_watch(void)
                     goto fail;
                 }
             }
-            net_alive++;
+            s_AliveMembers++;
         }
     }
     return;
 fail:
-    if (net_watch_on != 0) {
-        net_fail();
+    if (s_IsCheckKeepAlive != 0) {
+        YgAdh_StartErrorDialog();
     }
 }
 
 /* Called from main every frame while ad hoc is on. */
-void net_frame(void)
+void YgAdh_Update(void)
 {
-    PadState *pad = pad_get();
+    PadState *pad = EhPad_Get();
 
-    if (sysvar_get_a98() == 0) {
+    if (YgSys_IsNetActive() == 0) {
         return;
     }
-    net_frame_count++;
+    g_YGADH_frame_count++;
     sceGuSync(0, 0);
     switch (net.state) {
     case 5:
     case 8:
-        netconf_update();
+        utility_update_netconf();
         break;
     case 10:
     case 0x26:
-        net_dialog_update();
+        utility_update_msgdialog();
         break;
     case 0x24:
     case 0x25:
@@ -348,7 +348,7 @@ void net_frame(void)
     default:
         if (pad->b.down & 1) {
             if (++net_pad_count >= 90) {
-                net_state_enter(0x24);
+                change_state(0x24);
                 net_pad_count = 0;
             }
         } else {
@@ -356,7 +356,7 @@ void net_frame(void)
         }
         if (sceUmdGetDriveStat() & 0xD) {
             if (++net_umd_count >= 900) {
-                net_state_enter(0x24);
+                change_state(0x24);
                 net_umd_count = 0;
             }
         } else {
@@ -367,17 +367,17 @@ void net_frame(void)
     net_update();
     switch (net.state) {
     case 0xB:
-        net_peer_timeouts();
+        lAdh_check_alive_group();
         break;
     case 0x1E:
-        net_scan_build();
+        lAdh_create_parent_room_members();
         break;
     case 0x15:
         net_wait++;
-        switch (net_peers[net.peer_sel].state) {
+        switch (minfo[net.peer_sel].state) {
         case 0:
             if (net_wait++ >= 150) {
-                net_state_enter(0x11);
+                change_state(0x11);
             }
             break;
         case 5:
@@ -386,89 +386,89 @@ void net_frame(void)
         }
         break;
     case 0x1F:
-        net_watch();
+        lAdh_check_alive_game_players();
         break;
     }
 }
 
-int net_get_param(unsigned char *mac);
+int get_bssid(unsigned char *mac);
 
-int net_get_param_export(unsigned char *mac)
+int YgAdh_GetBssStr(unsigned char *mac)
 {
-    return net_get_param(mac);
+    return get_bssid(mac);
 }
 
 /* Exported. */
-void net_get_mac_str(int i, char *out)
+void YgAdh_GetMemberAddr(int i, char *out)
 {
     strcpy(out, (char *)net.macs[i]);
 }
 
-void net_get_own_mac_str(char *out)
+void YgAdh_GetLocalAddr(char *out)
 {
     strcpy(out, (char *)net.mac);
 }
 
-int net_get_alive(void)
+int YgAdh_Game_GetAliveMembers(void)
 {
-    return net_alive;
+    return s_AliveMembers;
 }
 
-void net_set_watch(int on)
+void YgAdh_Game_SetKeepAliveCheck(int on)
 {
-    net_watch_on = on;
+    s_IsCheckKeepAlive = on;
 }
 
 /* Exported: load the net modules and start sceNetAdhocctl; 1 on success. */
-int net_adhoc_start(void)
+int YgAdh_Init(void)
 {
-    if (sysvar_get_a98() != 0) {
+    if (YgSys_IsNetActive() != 0) {
         return 0;
     }
-    net_hold_delete();
-    if (net_load_modules() < 0) {
+    YgAdh_DeleteFpl();
+    if (load_required_modules() < 0) {
         return 0;
     }
-    memset(net_group, 0, 8);
+    memset(game_group_name, 0, 8);
     memset(&net, 0, 0x110);
-    memset(net_peers, 0, 0x33E4);
-    net_state_enter(0);
-    if (netctl_init() < 0) {
+    memset(minfo, 0, 0x33E4);
+    change_state(0);
+    if (net_init() < 0) {
         return 0;
     }
-    sysvar_set_a98(1);
+    YgSys_SetNetActiveState(1);
     net_umd_count = 0;
     net_pad_count = 0;
     return 1;
 }
 
 /* Exported: stop ad hoc and unload the modules. */
-int net_adhoc_stop(void)
+int YgAdh_Term(void)
 {
     int r;
 
-    if (sysvar_get_a98() == 0) {
+    if (YgSys_IsNetActive() == 0) {
         return 0;
     }
-    sysvar_set_a98(0);
-    netctl_term();
-    r = net_unload_modules();
-    net_hold_create();
+    YgSys_SetNetActiveState(0);
+    net_term();
+    r = unload_required_modules();
+    YgAdh_CreateFpl();
     return r >= 0;
 }
 
-int net_get_state(void)
+int YgAdh_GetState(void)
 {
     return net.state;
 }
 
-void net_set_state(int s)
+void YgAdh_ChangeState(int s)
 {
-    net_state_enter(s);
+    change_state(s);
 }
 
 /* Exported: hosts in hello state (guest lobby). */
-void net_get_hosts(int *out)
+void YgAdh_Lobby_GetGroupList(int *out)
 {
     NetPeerInfo *e;
     int i;
@@ -476,10 +476,10 @@ void net_get_hosts(int *out)
     int *q;
 
     memset(out, 0, 0x220);
-    if (net_get_state() != 0xB) {
+    if (YgAdh_GetState() != 0xB) {
         return;
     }
-    for (i = 0, p = net_peers, q = out; i < 9; i++, p++, q += 15) {
+    for (i = 0, p = minfo, q = out; i < 9; i++, p++, q += 15) {
         if (p->state == 2) {
             e = (NetPeerInfo *)(q + 1);
             e->valid = 1;
@@ -496,9 +496,9 @@ void net_get_hosts(int *out)
 }
 
 /* Exported: become host with our lobby info. */
-int net_host(NetPeerInfo *me)
+int YgAdh_Lobby_CreateGroup(NetPeerInfo *me)
 {
-    if (net_get_state() != 0xB) {
+    if (YgAdh_GetState() != 0xB) {
         return 0;
     }
     memcpy(net.hello.name, me->name, 0x30);
@@ -508,105 +508,105 @@ int net_host(NetPeerInfo *me)
     net.hello.ver[3] = me->ver[3];
     net.hello.ver[4] = me->ver[4];
     net.hello.ver_id = me->ver_id;
-    memset(&net_scan, 0, 0x2B8);
-    net_ver_match = 0;
-    net_ver_seen = 0;
-    net_set_state(0x1D);
+    memset(&s_YPRM, 0, 0x2B8);
+    s_DeliveryCard = 0;
+    s_DeliveryEnter = 0;
+    YgAdh_ChangeState(0x1D);
     return 1;
 }
 
 /* Exported: ask host i to let us in. */
-int net_join(int i, NetScanEntry *me)
+int YgAdh_Lobby_EnterGroup(int i, NetScanEntry *me)
 {
-    if (net_get_state() != 0xB) {
+    if (YgAdh_GetState() != 0xB) {
         return 0;
     }
-    if (net_peers[i].state != 2) {
+    if (minfo[i].state != 2) {
         return 0;
     }
     memset(net.hello.name, 0, 0x80);
     memcpy(net.hello.name, me->name, 0x30);
-    net_match_request(i);
-    net_state_enter(0xD);
+    matching_select(i);
+    change_state(0xD);
     return 1;
 }
 
-int net_join_tagged(int i, unsigned short *me)
+int YgAdh_Lobby_EnterGroup2(int i, unsigned short *me)
 {
-    if (net_get_state() != 0xB) {
+    if (YgAdh_GetState() != 0xB) {
         return 0;
     }
-    if (net_peers[i].state != 2) {
+    if (minfo[i].state != 2) {
         return 0;
     }
     memset(net.hello.name, 0, 0x80);
     memcpy(net.hello.name, me + 2, 0x30);
     net.hello.ver_id = *me;
-    net_match_request(i);
-    net_state_enter(0xD);
+    matching_select(i);
+    change_state(0xD);
     return 1;
 }
 
 /* Exported (host lobby): the scan list. */
-void net_get_scan(int *out)
+void YgAdh_Parent_GetMemberList(int *out)
 {
     NetScanEntry *d;
     int i;
 
     memset(out, 0, 0x244);
-    if (net_get_state() != 0x1E) {
+    if (YgAdh_GetState() != 0x1E) {
         return;
     }
-    for (i = 0; i < net_scan.count; i++) {
+    for (i = 0; i < s_YPRM.count; i++) {
         d = (NetScanEntry *)(out + 1);
-        d->valid = net_scan.e[i].valid;
-        d->joined = net_scan.e[i].joined;
-        d->index = net_scan.e[i].index;
-        d->tag = net_scan.e[i].tag;
-        memcpy(d->name, net_scan.e[i].name, 0x30);
+        d->valid = s_YPRM.e[i].valid;
+        d->joined = s_YPRM.e[i].joined;
+        d->index = s_YPRM.e[i].index;
+        d->tag = s_YPRM.e[i].tag;
+        memcpy(d->name, s_YPRM.e[i].name, 0x30);
         out += 0x10;
     }
 }
 
 /* Exported (host lobby): toggle player i in the picked list. */
-void net_toggle_pick(int i)
+void YgAdh_Parent_LockOnMember(int i)
 {
     unsigned char *mac;
     int r;
     int n;
 
-    if (net_get_state() != 0x1E || net_scan.count <= i) {
+    if (YgAdh_GetState() != 0x1E || s_YPRM.count <= i) {
         return;
     }
-    mac = net_scan.macs[i];
-    r = net_scan_pick_find(mac);
+    mac = s_YPRM.macs[i];
+    r = lAdh_GetLockAddrIndex(mac);
     if (r >= 0) {
-        net_scan_unpick(r);
-    } else if (net_scan.npicked < 8) {
-        n = net_scan.npicked;
-        net_scan.npicked = n + 1;
-        memcpy(net_scan.picked[n], mac, 6);
+        lAdh_DeleteLockAddr(r);
+    } else if (s_YPRM.npicked < 8) {
+        n = s_YPRM.npicked;
+        s_YPRM.npicked = n + 1;
+        memcpy(s_YPRM.picked[n], mac, 6);
     }
 }
 
 /* Exported (host): drop joined players that were not picked and start the PTP handshake. */
-void net_start_game(void)
+void YgAdh_Parent_EnterGameGroup(void)
 {
     int i;
     NetPeer *p;
 
-    net_scan_prune();
-    for (i = 0, p = net_peers; i < 9; i++, p++) {
-        if (p->state == 5 && net_scan_pick_find(p->mac) < 0) {
-            net_match_reject(i);
+    lAdh_UpdateLockAddr();
+    for (i = 0, p = minfo; i < 9; i++, p++) {
+        if (p->state == 5 && lAdh_GetLockAddrIndex(p->mac) < 0) {
+            matching_cancel_parent(i);
         }
     }
     net.retry = 0;
-    net_set_state(0x16);
+    YgAdh_ChangeState(0x16);
 }
 
 /* Exported (guest): which players the host reports, as a scan list. */
-void net_get_host_players(int *out)
+void YgAdh_Child_GetMemberList(int *out)
 {
     int *e;
     int i;
@@ -615,10 +615,10 @@ void net_get_host_players(int *out)
     int *q;
 
     memset(out, 0, 0x244);
-    if (net_get_state() != 0x15) {
+    if (YgAdh_GetState() != 0x15) {
         return;
     }
-    for (i = 0, p = net_peers; i < 9; i++, p++) {
+    for (i = 0, p = minfo; i < 9; i++, p++) {
         if (memcmp2(net.host_mac, p->mac, 6) == 0) {
             for (j = 0, q = out; j < 9; j++, q += 0x10) {
                 e = q + 1;
@@ -632,67 +632,67 @@ void net_get_host_players(int *out)
 }
 
 /* Exported (guest): our host's lobby info. */
-void net_get_host_info(NetPeerInfo *out)
+void YgAdh_Child_GetParentInfo(NetPeerInfo *out)
 {
     memset(out, 0, 0x3C);
     out->valid = 1;
-    memcpy(out->name, net_peers[net.peer_sel].hello.name, 0x30);
-    out->ver[0] = net_peers[net.peer_sel].hello.ver[0];
-    out->ver[1] = net_peers[net.peer_sel].hello.ver[1];
-    out->ver[2] = net_peers[net.peer_sel].hello.ver[2];
-    out->ver[3] = net_peers[net.peer_sel].hello.ver[3];
-    out->ver[4] = net_peers[net.peer_sel].hello.ver[4];
+    memcpy(out->name, minfo[net.peer_sel].hello.name, 0x30);
+    out->ver[0] = minfo[net.peer_sel].hello.ver[0];
+    out->ver[1] = minfo[net.peer_sel].hello.ver[1];
+    out->ver[2] = minfo[net.peer_sel].hello.ver[2];
+    out->ver[3] = minfo[net.peer_sel].hello.ver[3];
+    out->ver[4] = minfo[net.peer_sel].hello.ver[4];
 }
 
-int net_leave(void)
+int YgAdh_Child_Cancel(void)
 {
-    net_match_cancel(net.peer_sel);
+    matching_cancel(net.peer_sel);
     return 1;
 }
 
-void net_fail(void)
+void YgAdh_StartErrorDialog(void)
 {
-    if (net_dialog_message(0x16) < 0) {
-        net_state_enter(0x21);
+    if (utility_msgdialog_sysmsg(0x16) < 0) {
+        change_state(0x21);
     } else {
-        net_state_enter(10);
+        change_state(10);
     }
 }
 
 void net_finish(void)
 {
-    if (net_dialog_message(0x1A) < 0) {
-        net_state_enter(0x26);
+    if (utility_msgdialog_sysmsg(0x1A) < 0) {
+        change_state(0x26);
     } else {
-        net_state_enter(10);
+        change_state(10);
     }
 }
 
 /* Reserve the memory the net modules need while ad hoc is off. */
-void net_hold_create(void)
+void YgAdh_CreateFpl(void)
 {
     int opt[2];
 
     opt[0] = 8;
     opt[1] = 0x40;
-    net_hold_fpl = sceKernelCreateFpl("ygadh_hold", 2, 0, 0x5F000, 1, opt);
+    s_HoldFplID = sceKernelCreateFpl("ygadh_hold", 2, 0, 0x5F000, 1, opt);
 }
 
-void net_hold_delete(void)
+void YgAdh_DeleteFpl(void)
 {
-    sceKernelDeleteFpl(net_hold_fpl);
+    sceKernelDeleteFpl(s_HoldFplID);
 }
 
-void net_get_ver_counts(int *seen, int *match)
+void YgAdh_GetDeliveryInfo(int *seen, int *match)
 {
-    *seen = net_ver_seen;
-    *match = net_ver_match;
+    *seen = s_DeliveryEnter;
+    *match = s_DeliveryCard;
 }
 
 /* sceUtility language from the game language. */
-int net_lang(void)
+int utility_get_lang(void)
 {
-    switch (cfg_get_language()) {
+    switch (YgSys_GetLang()) {
     case 0:
         return 0;
     case 2:
@@ -709,9 +709,9 @@ int net_lang(void)
     }
 }
 
-int net_swap_buttons(void)
+int utility_get_button(void)
 {
-    return region_pick_value(0) != 0x2000;
+    return YgSys_GetAssignButton(0) != 0x2000;
 }
 
 typedef struct NetconfAdhoc {
@@ -752,12 +752,12 @@ typedef struct MsgDialog {             /* 0x244 */
 #define CONF ((NetconfAdhoc *)net.adhoc_conf)
 #define DIALOG ((MsgDialog *)net.dialog)
 
-int netconf_start(int action, char *group)
+int utility_init_netconf(int action, char *group)
 {
     memset(NETCONF, 0, 0x40);
     NETCONF->base.size = 0x40;
-    NETCONF->base.buttonSwap = net_swap_buttons();
-    NETCONF->base.language = net_lang();
+    NETCONF->base.buttonSwap = utility_get_button();
+    NETCONF->base.language = utility_get_lang();
     NETCONF->base.graphicsThread = 0x11;
     NETCONF->base.accessThread = 0x13;
     NETCONF->base.fontThread = 0x12;
@@ -774,7 +774,7 @@ int netconf_start(int action, char *group)
     return sceUtilityNetconfInitStart(NETCONF);
 }
 
-int netconf_update(void)
+int utility_update_netconf(void)
 {
     int r = 0;
 
@@ -786,22 +786,22 @@ int netconf_update(void)
     return r;
 }
 
-int netconf_connect(char *group)
+int utility_net_connect(char *group)
 {
-    return netconf_start(2, group);
+    return utility_init_netconf(2, group);
 }
 
-int netconf_create(char *group)
+int utility_net_create(char *group)
 {
-    return netconf_start(4, group);
+    return utility_init_netconf(4, group);
 }
 
-int netconf_join(char *group)
+int utility_net_join(char *group)
 {
-    return netconf_start(5, group);
+    return utility_init_netconf(5, group);
 }
 
-int netconf_poll(int *result)
+int utility_check_connect_completed(int *result)
 {
     int st = sceUtilityNetconfGetStatus();
 
@@ -817,11 +817,11 @@ int netconf_poll(int *result)
                 break;
             case 2:
                 *result = -1;
-                net_fail();
+                YgAdh_StartErrorDialog();
                 break;
             default:
                 *result = -1;
-                net_state_enter(-1);
+                change_state(-1);
                 break;
             }
             break;
@@ -830,12 +830,12 @@ int netconf_poll(int *result)
     return st;
 }
 
-int net_dialog_error(int code)
+int utility_msgdialog(int code)
 {
     memset(DIALOG, 0, 0x244);
     DIALOG->base.size = 0x244;
-    DIALOG->base.buttonSwap = net_swap_buttons();
-    DIALOG->base.language = net_lang();
+    DIALOG->base.buttonSwap = utility_get_button();
+    DIALOG->base.language = utility_get_lang();
     DIALOG->base.graphicsThread = 0x11;
     DIALOG->base.accessThread = 0x13;
     DIALOG->base.fontThread = 0x12;
@@ -845,7 +845,7 @@ int net_dialog_error(int code)
     return sceUtilityMsgDialogInitStart(DIALOG);
 }
 
-int net_dialog_update(void)
+int utility_update_msgdialog(void)
 {
     int r = 0;
 
@@ -857,7 +857,7 @@ int net_dialog_update(void)
     return r;
 }
 
-void net_dialog_poll(int *result)
+void utility_check_msgdialog_completed(int *result)
 {
     int st = sceUtilityMsgDialogGetStatus();
 
@@ -877,23 +877,23 @@ void net_dialog_poll(int *result)
     }
 }
 
-int net_dialog_message(int msg)
+int utility_msgdialog_sysmsg(int msg)
 {
     memset(DIALOG, 0, 0x244);
     DIALOG->base.size = 0x244;
-    DIALOG->base.buttonSwap = net_swap_buttons();
-    DIALOG->base.language = net_lang();
+    DIALOG->base.buttonSwap = utility_get_button();
+    DIALOG->base.language = utility_get_lang();
     DIALOG->base.graphicsThread = 0x11;
     DIALOG->base.accessThread = 0x13;
     DIALOG->base.fontThread = 0x12;
     DIALOG->base.soundThread = 0x10;
     DIALOG->error = 0;
     DIALOG->mode = 1;
-    wcs_to_utf8(DIALOG->text, 0x40, sysmsg_get(msg));
+    sceCccUTF16toUTF8(DIALOG->text, 0x40, YgSys_GetSysMessage(msg));
     return sceUtilityMsgDialogInitStart(DIALOG);
 }
 
-int net_load_modules(void)
+int load_required_modules(void)
 {
     int r = sceUtilityLoadNetModule(1);
 
@@ -907,11 +907,11 @@ int net_load_modules(void)
             return r;
         }
     }
-    net_unload_modules();
+    unload_required_modules();
     return r;
 }
 
-int net_unload_modules(void)
+int unload_required_modules(void)
 {
     int r = sceUtilityUnloadNetModule(2);
 

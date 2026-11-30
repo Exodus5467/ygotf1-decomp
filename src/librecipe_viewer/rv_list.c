@@ -5,18 +5,18 @@
 #include "librecipe_viewer.h"
 #include "card_db.h"
 
-int extdata_scan(int kind, int *count);
-int extdata_load(void *out, int *count);
-void pad_set_repeat_from_fps(void);
-void pad_set_repeat(int delay, int rate);
-unsigned int pad_get_repeat(void);
-unsigned short region_pick_value(int flag);
-int ehf_set_anim(void *e, int target, int limit);
-int cardinfo_open(unsigned short card_id, void *window_gim, void *bg_gim);
-void cardinfo_set_lists(void *list_gim, void *text_pack, void *index);
-int cardinfo_update(void);
-int cardinfo_has_alt_pict(void);
-int inv_get_count(unsigned short id);
+int YgSysDLFile_CheckFile(int kind, int *count);
+int YgSysDLFile_GetFileList(void *out, int *count);
+void EhPad_SetRepCountDefault(void);
+void EhPad_SetRepCount(int delay, int rate);
+unsigned int EhPad_GetRepCount(void);
+unsigned short YgSys_GetAssignButton(int flag);
+int EhfDraw_SetLoopRange(void *e, int target, int limit);
+int YgSys_PerfectDetail_Init(unsigned short card_id, void *window_gim, void *bg_gim);
+void YgSys_PerfectDetail_SetViewOCGPackList(void *list_gim, void *text_pack, void *index);
+int YgSys_PerfectDetail_Main(void);
+int YgSys_PerfectDetail_SetPictChange(void);
+int YgSys_GetTrunk(unsigned short id);
 unsigned short rv_file_index(unsigned short id, unsigned short *tab);
 int rv_kind_icon(unsigned short kind);
 int rv_partner_count(int id);
@@ -41,7 +41,7 @@ void rv_load_lists(void)
 
     switch (rv.step) {
     case 0:
-        if (extdata_scan(1, &rv.n_ext))
+        if (YgSysDLFile_CheckFile(1, &rv.n_ext))
             rv.step++;
         break;
     case 1:
@@ -49,13 +49,13 @@ void rv_load_lists(void)
             rv.step = 4;
         } else {
             if (rv.ext == 0)
-                rv.ext = heap_alloc(rv.heap, 0x20800);
+                rv.ext = EhHeap_Alloc(rv.heap, 0x20800);
             memset(rv.ext, 0, 0x20800);
             rv.step++;
         }
         break;
     case 2:
-        if (extdata_load(rv.ext, &rv.n_ext))
+        if (YgSysDLFile_GetFileList(rv.ext, &rv.n_ext))
             rv.step++;
         break;
     case 3:
@@ -74,7 +74,7 @@ void rv_load_lists(void)
 /* list state: cancel, accept, tabs, cursor */
 void rv_input_list(void)
 {
-    PadState *pad = pad_get();
+    PadState *pad = EhPad_Get();
     RvPos *p = &rv.pos[rv.tab];
     int changed = 0;
     unsigned int trig;
@@ -89,61 +89,61 @@ void rv_input_list(void)
         {
             rate -= rv.hold_time / 30;
             if (rate > 0)
-                pad_set_repeat((unsigned short)(pad_get_repeat() >> 16), rate);
+                EhPad_SetRepCount((unsigned short)(EhPad_GetRepCount() >> 16), rate);
         }
     } else {
         if (rv.held) {
             rv.held = 0;
             rv.hold_time = 0;
-            pad_set_repeat_from_fps();
+            EhPad_SetRepCountDefault();
         }
         rv.held = pad->b.down & 0x50;
     }
     trig = pad->b.trig;
-    if (trig & region_pick_value(1)) {
+    if (trig & YgSys_GetAssignButton(1)) {
         rv.cancelled = 1;
         rv.state = 6;
-        fade_start_in(1, 0xFF000000, 16);
-        se_play(0x6214);
+        YgFade_FadeOut(1, 0xFF000000, 16);
+        YgSys_SndPlaySE(0x6214);
         if (rv.mode == 0)
-            bgm_cmd(600);
-    } else if (trig & region_pick_value(0)) {
+            YgSys_SndStopBGMAll_FadeOut(600);
+    } else if (trig & YgSys_GetAssignButton(0)) {
         switch (rv.mode) {
         case 0:
-            if (rv.tab == 0 && ((SaveRec *)sysstate_rec_get(p->top + p->cursor))->used) {
+            if (rv.tab == 0 && ((SaveRec *)YgSys_GetUserRecipePtr(p->top + p->cursor))->used) {
                 rv_menu_open(5);
-                se_play(0x6216);
+                YgSys_SndPlaySE(0x6216);
             }
             break;
         case 2:
             switch (rv.tab) {
             case 0:
-                if (((SaveRec *)sysstate_rec_get(p->top + p->cursor))->used) {
+                if (((SaveRec *)YgSys_GetUserRecipePtr(p->top + p->cursor))->used) {
                     rv_menu_open(1);
-                    se_play(0x621A);
+                    YgSys_SndPlaySE(0x621A);
                 }
                 break;
             case 1:
                 if (p->top + p->cursor < rv.n_recipes) {
                     rv_menu_open(1);
-                    se_play(0x621A);
+                    YgSys_SndPlaySE(0x621A);
                 }
                 break;
             case 2:
                 if (p->top + p->cursor < rv.n_ext) {
                     rv_menu_open(1);
-                    se_play(0x621A);
+                    YgSys_SndPlaySE(0x621A);
                 }
                 break;
             }
             break;
         case 1:
-            if (((SaveRec *)sysstate_rec_get(p->top + p->cursor))->used) {
+            if (((SaveRec *)YgSys_GetUserRecipePtr(p->top + p->cursor))->used) {
                 rv_menu_open(2);
-                se_play(0x621A);
+                YgSys_SndPlaySE(0x621A);
             } else {
                 rv.state = 5;
-                se_play(0x6213);
+                YgSys_SndPlaySE(0x6213);
             }
             break;
         }
@@ -155,7 +155,7 @@ void rv_input_list(void)
             rv.tab = t;
             changed = 1;
             rv_set_tab_anim();
-            se_play(0x621B);
+            YgSys_SndPlaySE(0x621B);
         }
     } else if (trig & 0x100) {
         if (rv.mode != 1) {
@@ -165,11 +165,11 @@ void rv_input_list(void)
             rv.tab = t;
             changed = 1;
             rv_set_tab_anim();
-            se_play(0x621B);
+            YgSys_SndPlaySE(0x621B);
         }
     } else if (pad->b.rep & 0x20) {
         rv.state = 4;
-        se_play(0x6212);
+        YgSys_SndPlaySE(0x6212);
     } else if (pad->b.rep & 0x10) {
         if ((int)p->cursor > 0) {
             p->cursor--;
@@ -231,7 +231,7 @@ void rv_input_list(void)
         rv.shown = 0;
         g->row = 0;
         g->col = 0;
-        se_play(0x6212);
+        YgSys_SndPlaySE(0x6212);
     }
     rv_grid_select();
 }
@@ -239,19 +239,19 @@ void rv_input_list(void)
 /* recipe state: cursor in the grid, card info, back */
 void rv_input_recipe(void)
 {
-    PadState *pad = pad_get();
+    PadState *pad = EhPad_Get();
     RvGrid *g = &rv.grid;
     unsigned int rep;
     int n;
 
     rv_scroll_pad(&rv.scroll);
-    if (pad->b.trig & region_pick_value(1)) {
+    if (pad->b.trig & YgSys_GetAssignButton(1)) {
         rv.state = 3;
-        se_play(0x6214);
-    } else if (pad->b.trig & region_pick_value(0)) {
+        YgSys_SndPlaySE(0x6214);
+    } else if (pad->b.trig & YgSys_GetAssignButton(0)) {
         if (rv_grid_entry()) {
             rv.info = 1;
-            se_play(0x6213);
+            YgSys_SndPlaySE(0x6213);
         }
     } else {
         rep = pad->b.rep;
@@ -260,11 +260,11 @@ void rv_input_recipe(void)
                 rv.state = 3;
             else
                 g->col--;
-            se_play(0x6212);
+            YgSys_SndPlaySE(0x6212);
         } else if (rep & 0x20) {
             if (g->col < rv_grid_row_cols(g->row) - 1) {
                 g->col++;
-                se_play(0x6212);
+                YgSys_SndPlaySE(0x6212);
             }
         } else if (rep & 0x10) {
             if (g->row > 0) {
@@ -272,14 +272,14 @@ void rv_input_recipe(void)
                 if (g->col >= n)
                     g->col = n - 1;
                 g->row--;
-                se_play(0x6212);
+                YgSys_SndPlaySE(0x6212);
             }
         } else if ((rep & 0x40) && g->row < 6) {
             n = rv_grid_row_cols(g->row + 1);
             if (g->col >= n)
                 g->col = n - 1;
             g->row++;
-            se_play(0x6212);
+            YgSys_SndPlaySE(0x6212);
         }
     }
     rv_grid_select();
@@ -290,25 +290,25 @@ void rv_info_update(void)
 {
     switch (rv.step) {
     case 0:
-        fade_start_in(1, 0xFF000000, 16);
+        YgFade_FadeOut(1, 0xFF000000, 16);
         rv.step++;
     case 1:
-        if (!fade_is_done())
+        if (!YgFade_IsFadeFinish())
             break;
-        cardinfo_open(rv_grid_entry()->id, rvres_get(0x800C), rvres_get(0x8012));
-        cardinfo_set_lists(rvres_get(0x8015), rvres_get(0x8036), rvres_get(0x8037));
-        cardinfo_has_alt_pict();
+        YgSys_PerfectDetail_Init(rv_grid_entry()->id, rvres_get(0x800C), rvres_get(0x8012));
+        YgSys_PerfectDetail_SetViewOCGPackList(rvres_get(0x8015), rvres_get(0x8036), rvres_get(0x8037));
+        YgSys_PerfectDetail_SetPictChange();
         rv.info_open = 1;
         rv.step++;
         break;
     case 2:
-        if (!cardinfo_update())
+        if (!YgSys_PerfectDetail_Main())
             break;
         rv.info_open = 0;
-        fade_start(1, 0xFF000000, 16);
+        YgFade_FadeIn(1, 0xFF000000, 16);
         rv.step++;
     case 3:
-        if (fade_is_done()) {
+        if (YgFade_IsFadeFinish()) {
             rv.step = 0;
             rv.info = 0;
         }
@@ -342,7 +342,7 @@ void rv_input_menu(void)
             RvRecipe *r;
 
             rv.on_delete(i);
-            s = sysstate_rec_get(i);
+            s = YgSys_GetUserRecipePtr(i);
             r = &rv.decks[i];
             memset(r, 0, sizeof(*r));
             if (s->used) {
@@ -359,7 +359,7 @@ void rv_input_menu(void)
         break;
     case 2:
         rv_menu_open(3);
-        se_play(0x621A);
+        YgSys_SndPlaySE(0x621A);
         rv.state = 3;
         rv.step = 0;
         break;
@@ -392,7 +392,7 @@ void rv_set_title_anim(void)
             to = 0;
             break;
         }
-        ehf_set_anim(e, from, to);
+        EhfDraw_SetLoopRange(e, from, to);
     }
 }
 
@@ -407,7 +407,7 @@ void rv_set_tab_anim(void)
     else if (rv.n_ext > 0)
         t += 2;
     if (e)
-        ehf_set_anim(e, t, t + 1);
+        EhfDraw_SetLoopRange(e, t, t + 1);
 }
 
 /* cards per row to show n cards in `rows` rows of at least `min` */
@@ -433,7 +433,7 @@ void rv_select(void)
     switch (rv.tab) {
     case 0:
         if (i < 50) {
-            SaveRec *s = sysstate_rec_get(i);
+            SaveRec *s = YgSys_GetUserRecipePtr(i);
             if (s->used) {
                 rv_fill_grid(&g->c, &s->recipe);
                 ok = 1;
@@ -442,7 +442,7 @@ void rv_select(void)
         break;
     case 1:
         if (i < rv.n_recipes) {
-            recipe_load(rv.recipes[i].index, &rd);
+            YgSys_Recipe_Id2Deck(rv.recipes[i].index, &rd);
             rv_fill_grid(&g->c, &rd);
             ok = 1;
         }
@@ -461,7 +461,7 @@ void rv_select(void)
         int k;
         int t;
         for (k = 0; k < c->n_main; k++) {
-            t = (unsigned short)rv_kind_icon(card_get_attribute_icon(c->main[k].id));
+            t = (unsigned short)rv_kind_icon(CARD_GetFrame(c->main[k].id));
             if (t >= 0)
                 rv.n_type[t]++;
         }
@@ -476,11 +476,11 @@ int rv_card_cmp(const void *a, const void *b)
 {
     unsigned short ida = *(const unsigned short *)a;
     unsigned short idb = *(const unsigned short *)b;
-    unsigned short x = card_get_attribute_icon(ida);
-    unsigned short y = card_get_attribute_icon(idb);
+    unsigned short x = CARD_GetFrame(ida);
+    unsigned short y = CARD_GetFrame(idb);
 
     if (x == y)
-        return card_get_sort(ida) - card_get_sort(idb);
+        return CARD_GetNameSort(ida) - CARD_GetNameSort(idb);
     return x - y;
 }
 
@@ -506,7 +506,7 @@ void rv_build_list(RecipeData *d, RvRecipe *r)
     have = 0;
     for (i = 0; i < n; i++) {
         unsigned short id = ids[i];
-        int owned = (unsigned short)inv_get_count(id);
+        int owned = (unsigned short)YgSys_GetTrunk(id);
         if (prev == id) {
             unsigned short left;
             copies++;
@@ -542,7 +542,7 @@ void rv_fill_grid(RvCards *c, RecipeData *src)
     for (i = 0; i < d.n_main; i++) {
         RvEntry *e = &c->main[i];
         unsigned short id = d.main_ids[i];
-        int have = inv_get_count(id);
+        int have = YgSys_GetTrunk(id);
         unsigned char u;
 
         e->id = id;
@@ -563,7 +563,7 @@ void rv_fill_grid(RvCards *c, RecipeData *src)
     for (i = 0; i < d.n_extra; i++) {
         RvEntry *e = &c->extra[i];
         unsigned short id = d.extra_ids[i];
-        int have = inv_get_count(id);
+        int have = YgSys_GetTrunk(id);
         unsigned char u;
 
         e->id = id;
@@ -584,7 +584,7 @@ void rv_fill_grid(RvCards *c, RecipeData *src)
     for (i = 0; i < d.n_side; i++) {
         RvEntry *e = &c->side[i];
         unsigned short id = d.side_ids[i];
-        int have = inv_get_count(id);
+        int have = YgSys_GetTrunk(id);
         unsigned char u;
 
         e->id = id;

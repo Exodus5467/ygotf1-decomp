@@ -54,7 +54,7 @@ void tlres_free(void)
 void tlres_free_pack(void)
 {
     if (tlres_pack) {
-        heap_set_level(tl.heap, tlres_pack);
+        EhHeap_Free(tl.heap, tlres_pack);
         tlres_pack = 0;
     }
 }
@@ -68,9 +68,9 @@ void *tlres_load(void)
         return tlres_pack;
     if (tlres_flags.ready) {
         tlres_flags.ready = 0;
-        size = ehfile_get_size(3, "database/tutoriallist.ehp");
-        tlres_pack = heap_alloc(tl.heap, size);
-        ehfile_read_async_alias(3, "database/tutoriallist.ehp", tlres_pack, size, tlres_loaded_cb, tlres_pack);
+        size = EhFile_GetFileSize(3, "database/tutoriallist.ehp");
+        tlres_pack = EhHeap_Alloc(tl.heap, size);
+        EhFile_NbRead(3, "database/tutoriallist.ehp", tlres_pack, size, tlres_loaded_cb, tlres_pack);
     }
     return 0;
 }
@@ -89,11 +89,11 @@ void *tlres_get(unsigned short id)
     pack = tlres_load();
     {
         char name[256];
-        char codes[6] = "jegfis";   /* language letters by cfg_get_language() */
+        char codes[6] = "jegfis";   /* language letters by YgSys_GetLang() */
         if (pack == 0)
             return 0;
-        sprintf(name, r->name, codes[cfg_get_language()]);
-        return r->data = ehp_find(pack, name, 0);
+        sprintf(name, r->name, codes[YgSys_GetLang()]);
+        return r->data = EhFolder_SearchFile(pack, name, 0);
     }
 }
 
@@ -103,7 +103,7 @@ int tlres_loaded_cb(void *pack, int size)
 
     if (ok) {
         if (pack)
-            ehp_mount(0, pack);
+            EhFolder_CreateFromMemory(0, pack);
         tlres_flags.step++;
     }
     tlres_flags.ready = 1;

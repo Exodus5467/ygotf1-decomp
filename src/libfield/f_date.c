@@ -14,11 +14,11 @@ unsigned int fld_color_lerp(float t, unsigned int a, unsigned int b);
 #define fld_color_lerp(a, b, t) fld_color_lerp(t, a, b) /* port: argument order of the definition */
 #endif
 void *fld_dl_clear(void *list, short z, unsigned int color);
-int font_measure_text(unsigned short *text);
-void font_set_flag8000(int on);
-unsigned short *wtext_from_int(int v, unsigned short *out);
-unsigned short *wcscpy(unsigned short *d, const unsigned short *s);
-unsigned short *wcscat(unsigned short *d, const unsigned short *s);
+int YgFont_GetStrWidth(unsigned short *text);
+void YgFont_SetRubyCharFlg(int on);
+unsigned short *YgSys_itow10(int v, unsigned short *out);
+unsigned short *YgSys_wcscpy(unsigned short *d, const unsigned short *s);
+unsigned short *YgSys_wcscat(unsigned short *d, const unsigned short *s);
 
 void fdate_nop(void);
 void *fdate_text(void *list, unsigned short *text, int size, int x, int y, unsigned int color,
@@ -85,24 +85,24 @@ void fdate_draw(void)
     int w;
 
     if (field_date.state != 0) {
-        list = dl_select_layer(4, 0);
+        list = EhPckt_Open(4, 0);
         list = fld_dl_clear(list, 0, d->bg);
-        dl_set_list(list);
-        list = dl_select_layer(4, 0);
-        font_set_flag4(0);
-        font_set_size(22, 22);
-        font_set_flag8000(0);
-        w = font_measure_text(d->text) >> 6;
+        EhPckt_Close(list);
+        list = EhPckt_Open(4, 0);
+        YgFont_SetShadowFlg(0);
+        YgFont_SetSize(22, 22);
+        YgFont_SetRubyCharFlg(0);
+        w = YgFont_GetStrWidth(d->text) >> 6;
         list = fdate_text(list, d->text, 22, (int)(240.0f - (float)w * 0.5f), 110, d->color, d->shadow);
-        font_set_size(15, 15);
-        font_set_flag8000(cfg_get_language() == 0);
+        YgFont_SetSize(15, 15);
+        YgFont_SetRubyCharFlg(YgSys_GetLang() == 0);
         sub = d->sub;
         if (sub != -1) {
-            text = table_get_entry(fld_gim_get(7), sub);
-            w = font_measure_text(text) >> 6;
+            text = YgSys_GetStrFromResource(fld_gim_get(7), sub);
+            w = YgFont_GetStrWidth(text) >> 6;
             list = fdate_text(list, text, 15, (int)(240.0f - (float)w * 0.5f), 150, d->color, d->shadow);
         }
-        dl_set_list(list);
+        EhPckt_Close(list);
     }
 }
 
@@ -115,7 +115,7 @@ void fdate_start(int sub)
     field_date.color = 0xFFFFFFFF;
     field_date.time = 0;
     field_date.sub = sub;
-    switch (region_get()) {
+    switch (YgSys_GetSaleZone()) {
     case 0:
         fdate_text_jp();
         break;
@@ -137,14 +137,14 @@ void *fdate_text(void *list, unsigned short *text, int size, int x, int y, unsig
     int i;
     const FieldOff *o;
 
-    font_text_set(list);
-    font_set_size(size, size);
-    font_set_color(shadow);
+    YgFont_SetEhPckt(list);
+    YgFont_SetSize(size, size);
+    YgFont_SetDefaultColor(shadow);
     for (i = 0, o = field_date_outline; i < 8; i++, o++)
-        font_draw_text((x + o->x) * 64, (y + o->y) * 64, (480 - (x + o->x)) * 64, text);
-    font_set_color(color);
-    font_draw_text(x << 6, y << 6, (480 - x) * 64, text);
-    return font_text_clear();
+        YgFont_PrintLine64((x + o->x) * 64, (y + o->y) * 64, (480 - (x + o->x)) * 64, text);
+    YgFont_SetDefaultColor(color);
+    YgFont_PrintLine64(x << 6, y << 6, (480 - x) * 64, text);
+    return YgFont_GetEhPckt();
 }
 
 /* "<month>月<day>日 (<weekday>)" */
@@ -156,16 +156,16 @@ void fdate_text_jp(void)
     unsigned short open[2] = { '(', 0 };
     unsigned short close[2] = { ')', 0 };
 
-    wtext_from_int(*(int *)st->w[0], month);
-    wtext_from_int(*(int *)st->w[1], day);
-    wcscpy(field_date.text, month);
-    wcscat(field_date.text, table_get_entry(fld_gim_get(5), 0x51));
-    wcscat(field_date.text, day);
-    wcscat(field_date.text, table_get_entry(fld_gim_get(5), 0x50));
-    wcscat(field_date.text, field_date_space);
-    wcscat(field_date.text, open);
-    wcscat(field_date.text, table_get_entry(fld_gim_get(5), *(int *)st->w[2] + 0x50));
-    wcscat(field_date.text, close);
+    YgSys_itow10(*(int *)st->w[0], month);
+    YgSys_itow10(*(int *)st->w[1], day);
+    YgSys_wcscpy(field_date.text, month);
+    YgSys_wcscat(field_date.text, YgSys_GetStrFromResource(fld_gim_get(5), 0x51));
+    YgSys_wcscat(field_date.text, day);
+    YgSys_wcscat(field_date.text, YgSys_GetStrFromResource(fld_gim_get(5), 0x50));
+    YgSys_wcscat(field_date.text, field_date_space);
+    YgSys_wcscat(field_date.text, open);
+    YgSys_wcscat(field_date.text, YgSys_GetStrFromResource(fld_gim_get(5), *(int *)st->w[2] + 0x50));
+    YgSys_wcscat(field_date.text, close);
 }
 
 unsigned short field_date_space[2] = { ' ', 0 };
@@ -181,35 +181,35 @@ void fdate_text_us(void)
     unsigned short sfx[4][3] = { { 's', 't', 0 }, { 'n', 'd', 0 }, { 'r', 'd', 0 }, { 't', 'h', 0 } };
     int month = *(int *)st->w[0] + 0x47; /* message of the month name */
 
-    wtext_from_int(*(int *)st->w[1], day);
-    wcscpy(d->text, day);
+    YgSys_itow10(*(int *)st->w[1], day);
+    YgSys_wcscpy(d->text, day);
     switch (*(int *)st->w[1]) {
     case 11:
     case 12:
     case 13:
-        wcscat(d->text, sfx[3]);
+        YgSys_wcscat(d->text, sfx[3]);
         break;
     default:
         switch (*(int *)st->w[1] % 10) {
         case 1:
-            wcscat(d->text, sfx[0]);
+            YgSys_wcscat(d->text, sfx[0]);
             break;
         case 2:
-            wcscat(d->text, sfx[1]);
+            YgSys_wcscat(d->text, sfx[1]);
             break;
         case 3:
-            wcscat(d->text, sfx[2]);
+            YgSys_wcscat(d->text, sfx[2]);
             break;
         default:
-            wcscat(d->text, sfx[3]);
+            YgSys_wcscat(d->text, sfx[3]);
             break;
         }
         break;
     }
-    wcscat(d->text, field_date_space);
-    wcscat(d->text, table_get_entry(fld_gim_get(5), month));
-    wcscat(d->text, field_date_space);
-    wcscat(d->text, open);
-    wcscat(d->text, table_get_entry(fld_gim_get(5), *(int *)st->w[2] + 0x50));
-    wcscat(d->text, close);
+    YgSys_wcscat(d->text, field_date_space);
+    YgSys_wcscat(d->text, YgSys_GetStrFromResource(fld_gim_get(5), month));
+    YgSys_wcscat(d->text, field_date_space);
+    YgSys_wcscat(d->text, open);
+    YgSys_wcscat(d->text, YgSys_GetStrFromResource(fld_gim_get(5), *(int *)st->w[2] + 0x50));
+    YgSys_wcscat(d->text, close);
 }

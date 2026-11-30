@@ -10,12 +10,12 @@
 #define ST_CHR_SAVE(i) ((StoryChrSave *)((char *)st_chr_save + (i) * sizeof(StoryChrSave)))
 #define ST_CHR(i) (&((StoryChr *)(char *)st_chr)[i])
 
-unsigned short deck_slot_get_value(int i);
-void deck_slot_set_value(int i, int v);
-void deck_slot_add_value(int i, int delta);
-int deck_find_best_slot(void);
-unsigned short *chara_get_name(int i, int j);
-unsigned short *wcscpy(unsigned short *d, const unsigned short *s);
+unsigned short YgSys_GetTrust(int i);
+void YgSys_SetTrust(int i, int v);
+void YgSys_UpdateTrust(int i, int delta);
+int YgSys_GetTrustMaxNPC(void);
+unsigned short *YgSys_GetChrNameFromID(int i, int j);
+unsigned short *YgSys_wcscpy(unsigned short *d, const unsigned short *s);
 int st_id_to_item(int id);
 int st_id_to_deck(int id);
 int st_id_to_chr(int id);
@@ -311,7 +311,7 @@ void *st_scr_get_el(int i)
 
 int st_chr_affinity(int i)
 {
-    return deck_slot_get_value(st_id_to_item(i));
+    return YgSys_GetTrust(st_id_to_item(i));
 }
 
 void st_chr_affinity_clear_all(void)
@@ -319,7 +319,7 @@ void st_chr_affinity_clear_all(void)
     int i = 2;
 
     do {
-        deck_slot_set_value(i, 0);
+        YgSys_SetTrust(i, 0);
         i++;
     } while (i < 152);
 }
@@ -335,7 +335,7 @@ void st_chr_affinity_set(int i, int v)
         v = 0xFFFF;
     if ((max = st_chr_step_value(i)) < v)
         v = max;
-    deck_slot_set_value(slot, v);
+    YgSys_SetTrust(slot, v);
 }
 
 void st_chr_affinity_add(int i, int d)
@@ -346,23 +346,23 @@ void st_chr_affinity_add(int i, int d)
     int max;
 
     slot = st_id_to_item(i);
-    old = deck_slot_get_value(slot);
+    old = YgSys_GetTrust(slot);
     v = old + d;
     if (v < 0) {
         se_play_delta(d);
-        deck_slot_set_value(slot, 0);
+        YgSys_SetTrust(slot, 0);
     } else if (v > 0xFFFF) {
         se_play_delta(d);
-        deck_slot_set_value(slot, 0xFFFF);
+        YgSys_SetTrust(slot, 0xFFFF);
     } else {
         max = st_chr_step_value(i);
         if (max < v) {
             if (old != max)
                 se_play_delta(d);
-            deck_slot_set_value(slot, max);
+            YgSys_SetTrust(slot, max);
         } else {
             se_play_delta(d);
-            deck_slot_add_value(slot, d);
+            YgSys_UpdateTrust(slot, d);
         }
     }
 }
@@ -374,7 +374,7 @@ int st_chr_is_best(int i)
 
 int st_chr_best(void)
 {
-    return st_id_to_deck(deck_find_best_slot());
+    return st_id_to_deck(YgSys_GetTrustMaxNPC());
 }
 
 void st_chr_x1c_set(int i, int v)
@@ -716,7 +716,7 @@ void st_chr_name_default(int i)
     StoryChr *c = ST_CHR(i);
 
     memset(c->name, 0, sizeof(c->name));
-    wcscpy(c->name, stext_get(1));
+    YgSys_wcscpy(c->name, stext_get(1));
 }
 
 void st_chr_name_real(int i)
@@ -724,7 +724,7 @@ void st_chr_name_real(int i)
     StoryChr *c = ST_CHR(i);
 
     memset(c->name, 0, sizeof(c->name));
-    wcscpy(c->name, chara_get_name(0, st_id_to_item(i)));
+    YgSys_wcscpy(c->name, YgSys_GetChrNameFromID(0, st_id_to_item(i)));
 }
 
 /* remembers the recipe the character uses in its list of recipes seen */
@@ -1140,7 +1140,7 @@ void st_chr_deck_name_set(int i)
     StoryChrSave *s = ST_CHR_SAVE(i);
 
     memset(c->deck_name, 0, sizeof(c->deck_name));
-    wcscpy(c->deck_name, recipe_get_name(s->recipe));
+    YgSys_wcscpy(c->deck_name, YgSys_Recipe_GetNameFromID(s->recipe));
 }
 
 void st_chr_deck_name_default(int i)
@@ -1148,5 +1148,5 @@ void st_chr_deck_name_default(int i)
     StoryChr *c = ST_CHR(i);
 
     memset(c->deck_name, 0, sizeof(c->deck_name));
-    wcscpy(c->deck_name, stext_get(1));
+    YgSys_wcscpy(c->deck_name, stext_get(1));
 }

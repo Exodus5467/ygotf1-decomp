@@ -105,7 +105,7 @@ const char *shop_box_names[3] = { "box_tex%02d.iff", "box_side%02d.iff", "pack_t
 void shop_init(int mode, int arg)
 {
     memset(&shop, 0, 0x450);
-    shop.heap = heap_create(shop_heap_mem, 0x600000);
+    shop.heap = EhHeap_Create(shop_heap_mem, 0x600000);
     shop.arg = arg;
     shop_setup(mode);
     shop_res_init();
@@ -129,29 +129,29 @@ int shop_term(void)
 {
     switch (shop.term) {
     case 0:
-        if (snd_count_se() == 0) {
+        if (YgSys_SndGetPlayingNumSE() == 0) {
             if (shop_clerk.alt == 0)
-                bgm_cmd3(0x149);
+                YgSys_SndUnLoadPack(0x149);
             else
-                bgm_cmd3(0x148);
+                YgSys_SndUnLoadPack(0x148);
             shop.term++;
         }
         break;
     case 1:
-        menu_reset(&shop.menu);
+        YgSelWnd_Term(&shop.menu);
         shop_msgwin_free();
         shop_menu_free();
-        cardlist_clear();
+        YgSys_CardDetail_Term();
         shop_res_free();
-        view_term();
-        model_set_allocator(0, 0);
+        tgDraw_Term();
+        tgModel_SetAllocFunc(0, 0);
         if (shop.cip)
-            cip_close(shop.cip);
+            YgSysCIP_DestroyHandle(shop.cip);
         shop.term++;
         break;
     case 2:
-        if (cip_is_idle(shop.cip)) {
-            heap_free_block(shop.heap);
+        if (YgSysCIP_IsDestroyed(shop.cip)) {
+            EhHeap_Destroy(shop.heap);
             shop.term = 0;
             return 1;
         }
@@ -160,11 +160,11 @@ int shop_term(void)
     return 0;
 }
 
-int module_start(int args)
+int _start(int args)
 {
     if (args == 0)
-        ehscript_register((int (*)(void))shop_scene_main, (int (*)(void))shop_scene_exit, shop_scene_data);
-    rand_seed_from_rtc();
+        EhScript_RegisterScript((int (*)(void))shop_scene_main, (int (*)(void))shop_scene_exit, shop_scene_data);
+    YgSys_srandRTC();
     return 0;
 }
 
@@ -172,48 +172,48 @@ void shop_scene_init(void)
 {
     sceKernelChangeCurrentThreadAttr(0, 0x4000);
     memset(&shop, 0, 0x450);
-    shop.heap = heap_create(shop_heap_mem, 0x600000);
+    shop.heap = EhHeap_Create(shop_heap_mem, 0x600000);
     shop_setup(1);
     shop_res_init();
     while (!shop_load_poll())
-        sys_frame_wait();
+        blkVSync();
 }
 
 /* scene main: runs the shop until it is done, then returns to the field */
 void shop_scene_main(void)
 {
     shop_scene_init();
-    gfx_overlay_enable(0);
-    sys_state_set_callbacks(7, (int (*)(void))shop_cb_draw, (int (*)(void))shop_cb_exit);
+    YgSys_SetLoading(0);
+    EhSys_ChangeMode(7, (int (*)(void))shop_cb_draw, (int (*)(void))shop_cb_exit);
     for (;;) {
         if (shop_update())
             break;
-        sys_frame_wait();
+        blkVSync();
     }
-    sys_frame_wait();
-    sys_state_set_callbacks(0, 0, 0);
-    gfx_overlay_enable(1);
-    sys_frame_wait();
-    scene_pop_to(7, 0);
+    blkVSync();
+    EhSys_ChangeMode(0, 0, 0);
+    YgSys_SetLoading(1);
+    blkVSync();
+    YgSys_ModeShift_Return(7, 0);
 }
 
 void shop_scene_exit(void)
 {
-    menu_reset(&shop.menu);
+    YgSelWnd_Term(&shop.menu);
     shop_msgwin_free();
     shop_menu_free();
-    cardlist_clear();
+    YgSys_CardDetail_Term();
     if (shop_clerk.alt == 0)
-        bgm_cmd3(0x149);
+        YgSys_SndUnLoadPack(0x149);
     else
-        bgm_cmd3(0x148);
-    bgm_cmd3(0x14F);
+        YgSys_SndUnLoadPack(0x148);
+    YgSys_SndUnLoadPack(0x14F);
     if (shop.cip) {
-        cip_close(shop.cip);
-        while (!cip_is_idle(shop.cip))
-            sys_frame_wait();
+        YgSysCIP_DestroyHandle(shop.cip);
+        while (!YgSysCIP_IsDestroyed(shop.cip))
+            blkVSync();
     }
-    heap_free_block(shop.heap);
+    EhHeap_Destroy(shop.heap);
 }
 
 void shop_cb_draw(void)
@@ -224,8 +224,8 @@ void shop_cb_draw(void)
 void shop_cb_exit(void)
 {
     shop_res_free();
-    view_term();
-    model_set_allocator(0, 0);
+    tgDraw_Term();
+    tgModel_SetAllocFunc(0, 0);
 }
 
 void shop_res_init(void)
@@ -242,7 +242,7 @@ int shop_load_poll(void)
     if (shop_res.ready) {
         switch (shop_res.step) {
         case 0:
-            shop.cip = cip_open_h(shop_cip_mem, 0x16E000, 0);
+            shop.cip = YgSysCIP_CreateHandle(shop_cip_mem, 0x16E000, 0);
             shop_pack_get(0x1001);
             break;
         default:
@@ -251,8 +251,8 @@ int shop_load_poll(void)
             shop_tabs_init();
             shop_model_set_box(0x8002, shop.pack);
             shop_model_set_box(0x8001, shop.pack);
-            fade_start(1, 0xFF000000, 16);
-            bgm_play(7);
+            YgFade_FadeIn(1, 0xFF000000, 16);
+            YgSys_SndPlayBGM(7);
             shop_res.step = 0;
             return 1;
         }
@@ -272,7 +272,7 @@ void shop_models_free(void)
 
     for (i = 0, m = shop_models; i < 5; i++, m++) {
         if (m->model) {
-            model_free(m->model);
+            tgModel_Free(m->model);
             m->model = 0;
         }
     }
@@ -286,7 +286,7 @@ void shop_packs_free(void)
     shop_models_free();
     for (i = 0, p = shop_packs; i < 2; i++, p++) {
         if (p->data) {
-            heap_set_level(shop.heap, p->data);
+            EhHeap_Free(shop.heap, p->data);
             p->data = 0;
         }
     }
@@ -322,11 +322,11 @@ void *shop_pack_get(unsigned short id)
     if (p->data)
         return p->data;
     if (shop_res.ready) {
-        sprintf(name, p->name, shop_lang[cfg_get_language()]);
+        sprintf(name, p->name, shop_lang[YgSys_GetLang()]);
         shop_res.ready = 0;
-        size = ehfile_get_size(3, name);
-        p->data = heap_alloc(shop.heap, size);
-        ehfile_read_async_alias(3, name, p->data, size, shop_pack_loaded, p->data);
+        size = EhFile_GetFileSize(3, name);
+        p->data = EhHeap_Alloc(shop.heap, size);
+        EhFile_NbRead(3, name, p->data, size, shop_pack_loaded, p->data);
     }
     return 0;
 }
@@ -344,10 +344,10 @@ void *shop_res_get(unsigned short id)
     if (f->data)
         return f->data;
     pack = shop_pack_get(f->pack);
-    sprintf(name, f->name, shop_lang[cfg_get_language()]);
+    sprintf(name, f->name, shop_lang[YgSys_GetLang()]);
     if (pack == 0)
         return 0;
-    return f->data = ehp_find(pack, name, 0);
+    return f->data = EhFolder_SearchFile(pack, name, 0);
 }
 
 void *shop_ehf_get(unsigned short id)
@@ -364,7 +364,7 @@ void *shop_ehf_get(unsigned short id)
     pack = shop_pack_get(f->pack);
     if (pack == 0)
         return 0;
-    return f->data = ehp_find(pack, f->name, 0);
+    return f->data = EhFolder_SearchFile(pack, f->name, 0);
 }
 
 /* string tables; the OCG pack names and lists are picked by region */
@@ -385,11 +385,11 @@ void *shop_str_get(unsigned short id)
         return 0;
     if (id == 0xC006 || id == 0xC007) {
         char reg[7] = "jagfisb";
-        sprintf(name, f->name, reg[region_get()]);
+        sprintf(name, f->name, reg[YgSys_GetSaleZone()]);
     } else {
-        sprintf(name, f->name, shop_lang[cfg_get_language()]);
+        sprintf(name, f->name, shop_lang[YgSys_GetLang()]);
     }
-    return f->data = ehp_find(pack, name, 0);
+    return f->data = EhFolder_SearchFile(pack, name, 0);
 }
 
 Model *shop_model_get(unsigned short id)
@@ -411,23 +411,23 @@ Model *shop_model_get(unsigned short id)
     tma = 0;
     if (pack == 0)
         return 0;
-    tms = ehp_find(pack, m->tms, 0);
+    tms = EhFolder_SearchFile(pack, m->tms, 0);
     if (m->tmt)
-        tmt = ehp_find(pack, m->tmt, 0);
+        tmt = EhFolder_SearchFile(pack, m->tmt, 0);
     if (m->tma)
-        tma = ehp_find(pack, m->tma, 0);
+        tma = EhFolder_SearchFile(pack, m->tma, 0);
     if (tmt == 0) {
-        m->model = model_load(tms, 0);
+        m->model = tgModel_Create(tms, 0);
     } else if (*(int *)tmt != 0x544D4754) {
-        m->model = model_load(tms, tmt);
+        m->model = tgModel_Create(tms, tmt);
     } else {
-        m->model = model_load(tms, 0);
-        model_anim_set(m->model, tmt);
+        m->model = tgModel_Create(tms, 0);
+        tgModel_SetUniqueMotion(m->model, tmt);
     }
     if (tma)
-        model_set_tgma(m->model, tma);
+        tgModel_SetCurrentMaterialAnimation(m->model, tma);
     if (id == 0x8005)
-        model_anim_play(m->model, 0, 2);
+        tgModel_SetCurrentMotion(m->model, 0, 2);
     return m->model;
 }
 
@@ -455,7 +455,7 @@ void *shop_box_tex_get(const char *name, int pack)
             if (ext)
                 strcpy(ext, shop_gim_ext);
             row += i;
-            return *row = ehp_find(data, buf, 0);
+            return *row = EhFolder_SearchFile(data, buf, 0);
         }
     }
     if (data == 0)
@@ -464,7 +464,7 @@ void *shop_box_tex_get(const char *name, int pack)
     ext = strrchr_str(buf, '.');
     if (ext)
         strcpy(ext, shop_gim_ext);
-    return ehp_find(data, buf, 0);
+    return EhFolder_SearchFile(data, buf, 0);
 }
 
 /* binds the textures of model `id` to the pictures of pack `pack` */
@@ -510,7 +510,7 @@ int shop_pack_loaded(void *pack, int size)
 
     if (ok) {
         if (pack)
-            ehp_mount(0, pack);
+            EhFolder_CreateFromMemory(0, pack);
         shop_res.step++;
     }
     shop_res.ready = 1;
@@ -527,14 +527,14 @@ unsigned int *shop_draw_number(void *list, int x, unsigned short y, int value, u
     int i;
     int d;
 
-    font_text_set(list);
+    YgFont_SetEhPckt(list);
     last = digits - 1;
     for (i = last; i >= 0; i--) {
         d = value % 10;
         cx -= step;
         if (i == last || value != 0) {
             ch[0] = d + '0';
-            font_draw_text(cx << 6, y << 6, (480 - cx) << 6, ch);
+            YgFont_PrintLine64(cx << 6, y << 6, (480 - cx) << 6, ch);
         }
         value /= 10;
         if (value == 0)
@@ -542,21 +542,21 @@ unsigned int *shop_draw_number(void *list, int x, unsigned short y, int value, u
         if (commas && i > 0 && (last - i) % 3 == 2) {
             cx -= step - 3;
             ch[0] = ',';
-            font_draw_text(cx << 6, y << 6, (480 - cx) << 6, ch);
+            YgFont_PrintLine64(cx << 6, y << 6, (480 - cx) << 6, ch);
         }
     }
-    return font_text_clear();
+    return YgFont_GetEhPckt();
 }
 
 /* 2D sprites: textured, blended, no depth test */
 unsigned int *shop_dl_2d(unsigned int *list)
 {
-    list = dl_enable(list, 9);
-    list = dl_enable(list, 4);
-    list = dl_tex_func(list, 0, 1);
-    list = dl_set_tex_filter(list, 0, 0);
-    list = dl_blend_func(list, 0, 2, 3, 0, 0);
-    return dl_disable(list, 1);
+    list = EhPckt_GuEnable(list, 9);
+    list = EhPckt_GuEnable(list, 4);
+    list = EhPckt_GuTexFunc(list, 0, 1);
+    list = EhPckt_GuTexFilter(list, 0, 0);
+    list = EhPckt_GuBlendFunc(list, 0, 2, 3, 0, 0);
+    return EhPckt_GuDisable(list, 1);
 }
 
 /* unlit 3D layer: shelf camera */
@@ -564,30 +564,30 @@ void shop_gfx_shelf(void)
 {
     unsigned int *list;
 
-    list = dl_select_layer(2, 0);
-    list = lighting_disable(list);
+    list = EhPckt_Open(2, 0);
+    list = tgLight_DisableLighting(list);
     list = shop_ge_state(list);
-    list = dl_fog(50.0f, 100.0f, list, 0x404040);
-    list = dl_disable(list, 7);
-    list = dl_set_tex_filter(list, 1, 1);
-    mtx_set_mode(0);
-    mtx_identity();
-    mtx_perspective(0.69813174f, 1.7647059f, 5.0f, 300.0f);
-    mtx_set_mode(1);
-    mtx_identity();
-    mtx_set_mode(2);
-    mtx_identity();
-    mtx_set_mode(1);
+    list = EhPckt_GuFog(50.0f, 100.0f, list, 0x404040);
+    list = EhPckt_GuDisable(list, 7);
+    list = EhPckt_GuTexFilter(list, 1, 1);
+    EhGum_MatrixMode(0);
+    EhGum_LoadIdentity();
+    EhGum_Perspective(0.69813174f, 1.7647059f, 5.0f, 300.0f);
+    EhGum_MatrixMode(1);
+    EhGum_LoadIdentity();
+    EhGum_MatrixMode(2);
+    EhGum_LoadIdentity();
+    EhGum_MatrixMode(1);
     {
         Vec4 pos, target, up;
         up = shop_cam1_up;
         target = shop_cam1_target;
         pos = shop_cam1_pos;
-        camera_set(&pos, &target, &up);
+        tgCamera_SetParams(&pos, &target, &up);
     }
-    camera_load_view();
-    list = dl_set_tex_filter(list, 1, 1);
-    dl_set_list(list);
+    tgCamera_SetCurMatrix();
+    list = EhPckt_GuTexFilter(list, 1, 1);
+    EhPckt_Close(list);
 }
 
 Vec4 shop_cam1_pos = { 0.0f, 0.0f, 30.0f, 1.0f };

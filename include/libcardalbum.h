@@ -44,7 +44,7 @@ typedef struct Model {         /* BOOT model, 0x68 */
     void *hooks[5];            /* +0x54 */
 } Model;
 
-typedef struct ModelDraw {     /* BOOT model_draw options, 0x34 */
+typedef struct ModelDraw {     /* BOOT tgModel_Draw options, 0x34 */
     int layer[2];              /* display list layers of the two passes */
     int pad[10];
     void *user;                /* +0x30 passed to the hooks */
@@ -166,47 +166,47 @@ int sceKernelAllocateFpl(int fpl, void **data, unsigned int *timeout);
 int sceKernelFreeFpl(int fpl, void *data);
 int sceKernelDeleteFpl(int fpl);
 int sceKernelChangeCurrentThreadAttr(unsigned int clear, unsigned int set);
-void *heap_create(void *mem, unsigned int size);
-void *heap_alloc(void *h, int n);
-int heap_set_level(void *h, void *p);
-int ehfile_get_size(int dir, const char *name);
-int ehfile_read_async_alias(int dir, const char *name, void *buf, int size, int (*cb)(void *, int), void *arg);
-int ehp_mount(void (*cb)(void *), void *pack);
-void *ehp_find(void *pack, const char *name, int *size);
-int cfg_get_language(void);
-int region_get(void);
-unsigned short region_pick_value(int flag);
-void se_play(int id);
-void fade_start(unsigned char type, unsigned int color, unsigned short frames);
-void fade_start_in(unsigned char type, unsigned int color, unsigned short frames);
-int fade_is_done(void);
-int fade_apply(void **list);
-void gfx_overlay_enable(int on);
-unsigned short *table_get_entry(void *t, unsigned int i);
-void *cip_open_h(void *handle, int bufsize, int prefetch);
-void *cip_open_m(void *handle, int bufsize, int prefetch);
-int cip_is_loaded(void *c);
-void cip_close(void *c);
-int cip_is_idle(void *c);
-int cip_query(void *handle, int id, int variant);
-unsigned int *cip_get_image(unsigned int *list, void *handle, int id, int variant, int *loaded_out);
-int inv_get_hi(unsigned short id);
-int inv_get_state(unsigned short id);
-void cardlist_init(void *cfg);
-void cardlist_clear(void);
-void *cardlist_build(void *list, CaPanel *p);
-Model *model_load(void *data, void **anims);
-void model_free(Model *m);
-void model_anim_set(Model *m, void *data);
-void model_set_tgma(Model *m, void *a);
-void model_set_allocator(void *(*alloc)(unsigned int size), void (*freefn)(void *p));
-void model_update(Model *m, float *dt);
-void model_draw(Model *m, ModelDraw *c);
-void model_set_mask(Model *m, unsigned int mask);
-void *model_hook(Model *m, int which, void *v);
-unsigned int *dl_select_layer(int layer, unsigned int *size);
-int dl_set_list(unsigned int *list);
-unsigned int *gim_set_texture(unsigned int *list, void *gim);
+void *EhHeap_Create(void *mem, unsigned int size);
+void *EhHeap_Alloc(void *h, int n);
+int EhHeap_Free(void *h, void *p);
+int EhFile_GetFileSize(int dir, const char *name);
+int EhFile_NbRead(int dir, const char *name, void *buf, int size, int (*cb)(void *, int), void *arg);
+int EhFolder_CreateFromMemory(void (*cb)(void *), void *pack);
+void *EhFolder_SearchFile(void *pack, const char *name, int *size);
+int YgSys_GetLang(void);
+int YgSys_GetSaleZone(void);
+unsigned short YgSys_GetAssignButton(int flag);
+void YgSys_SndPlaySE(int id);
+void YgFade_FadeIn(unsigned char type, unsigned int color, unsigned short frames);
+void YgFade_FadeOut(unsigned char type, unsigned int color, unsigned short frames);
+int YgFade_IsFadeFinish(void);
+int YgFade_Draw(void **list);
+void YgSys_SetLoading(int on);
+unsigned short *YgSys_GetStrFromResource(void *t, unsigned int i);
+void *YgSysCIP_CreateHandle(void *handle, int bufsize, int prefetch);
+void *YgSysCIP_CreateMiddleHandle(void *handle, int bufsize, int prefetch);
+int YgSysCIP_IsCreated(void *c);
+void YgSysCIP_DestroyHandle(void *c);
+int YgSysCIP_IsDestroyed(void *c);
+int YgSysCIP_GetCardStatus(void *handle, int id, int variant);
+unsigned int *YgSysCIP_SetCardTexture(unsigned int *list, void *handle, int id, int variant, int *loaded_out);
+int YgSys_GetCardOffset(unsigned short id);
+int YgSys_GetMark(unsigned short id);
+void YgSys_CardDetail_Init(void *cfg);
+void YgSys_CardDetail_Term(void);
+void *YgSys_CardDetail_DrawSimple(void *list, CaPanel *p);
+Model *tgModel_Create(void *data, void **anims);
+void tgModel_Free(Model *m);
+void tgModel_SetUniqueMotion(Model *m, void *data);
+void tgModel_SetCurrentMaterialAnimation(Model *m, void *a);
+void tgModel_SetAllocFunc(void *(*alloc)(unsigned int size), void (*freefn)(void *p));
+void tgModel_Animate(Model *m, float *dt);
+void tgModel_Draw(Model *m, ModelDraw *c);
+void tgModel_SetOptionModelVisible(Model *m, unsigned int mask);
+void *tgModel_SetUserCallBack(Model *m, int which, void *v);
+unsigned int *EhPckt_Open(int layer, unsigned int *size);
+int EhPckt_Close(unsigned int *list);
+unsigned int *EhGimPckt_SetTextureSimple(unsigned int *list, void *gim);
 
 /* this module */
 int ca_term(void);

@@ -21,8 +21,8 @@ typedef struct DdFxNoise {             /* 0x14 */
     unsigned int se;
 } DdFxNoise;
 
-unsigned int *draw_set_offsets(unsigned int *list, int tw, int th, int w, int h);
-unsigned int *draw_sprite(unsigned int *list, int x, int y, int z, int u, int v, int flip_uv, int flip_xy);
+unsigned int *EhPckt_GuSpriteMode(unsigned int *list, int tw, int th, int w, int h);
+unsigned int *EhPckt_GuDrawSprite(unsigned int *list, int x, int y, int z, int u, int v, int flip_uv, int flip_xy);
 
 int dd_fx_cardaura_update(int state, DdFxAura *fx);
 int dd_fx_noise_update(int state, DdFxNoise *fx);
@@ -50,7 +50,7 @@ int dd_fx_cardaura_update(int state, DdFxAura *fx)
     dd_cue_se(0x6229, fx->frame, 0, &fx->se, 1);
     in = dd_ease_lin(fx->frame, 8);
     out = dd_ease_cos(fx->frame, 24, 1);
-    list = dl_select_layer(6, 0);
+    list = EhPckt_Open(6, 0);
     list = dd_depth_enable(list, 0, 1);
     list = dd_tex_card(list, fx->card, 0);
     list = dd_tex_enable(list, 1, 1, 1, 0, 0, 1, 1);
@@ -59,11 +59,11 @@ int dd_fx_cardaura_update(int state, DdFxAura *fx)
         k = (float)i * 0.25f / 16.0f + 1.0f;
         w = k * 108.0f;
         h = k * 154.0f;
-        list = dl_color(list, ((unsigned int)(in * out * (float)((16 - i) * 90 / 16)) << 24) | 0x5064C8);
-        list = draw_set_offsets(list, 108, 154, w, h);
-        list = draw_sprite(list, fx->pos.x - w / 2, fx->pos.y - h / 2, 0, 0, 0, 0, 0);
+        list = EhPckt_GuColor(list, ((unsigned int)(in * out * (float)((16 - i) * 90 / 16)) << 24) | 0x5064C8);
+        list = EhPckt_GuSpriteMode(list, 108, 154, w, h);
+        list = EhPckt_GuDrawSprite(list, fx->pos.x - w / 2, fx->pos.y - h / 2, 0, 0, 0, 0, 0);
     }
-    dl_set_list(list);
+    EhPckt_Close(list);
     fx->frame += step;
     if (fx->frame < 24)
         return 2;
@@ -92,28 +92,28 @@ int dd_fx_noise_update(int state, DdFxNoise *fx)
     unsigned int alpha;
 
     dd_cue_se(0x624E, fx->frame, 0, &fx->se, 1);
-    list = dl_select_layer(6, 0);
+    list = EhPckt_Open(6, 0);
     list = dd_depth_enable(list, 0, 1);
     list = dd_tex_enable(list, 0, 1, 1, 0, 0, 0, 0);
     list = dd_blend_enable(list, 1, 0, 2, 3, 0, 0);
     alpha = (unsigned int)(128.0f * in * out) << 24;
-    list = dl_color(list, alpha);
-    list = draw_set_offsets(list, 0, 0, 108, 154);
-    list = draw_sprite(list, fx->pos.x - 54, fx->pos.y - 77, 0, 0, 0, 0, 0);
+    list = EhPckt_GuColor(list, alpha);
+    list = EhPckt_GuSpriteMode(list, 0, 0, 108, 154);
+    list = EhPckt_GuDrawSprite(list, fx->pos.x - 54, fx->pos.y - 77, 0, 0, 0, 0, 0);
     list = dd_tex_enable(list, 1, 1, 1, 0, 0, 0, 0);
     list = dd_blend_enable(list, 1, 0, 6, 10, 0, 0xFFFFFFFF);
     list = dd_tex_pack(list, 23);
-    list = dl_color(list, alpha | 0xFFFFFF);
-    list = draw_set_offsets(list, 85, 121, 108, 154);
-    r = &rand3_seeds[rand3_slot];
+    list = EhPckt_GuColor(list, alpha | 0xFFFFFF);
+    list = EhPckt_GuSpriteMode(list, 85, 121, 108, 154);
+    r = &rand3_seeds[gEhMath_nRandIndex];
 #ifdef __MWERKS__
-    list = draw_sprite(list, fx->pos.x - 54, fx->pos.y - 77, 0, DD_RAND(r) % 128, DD_RAND(r) % 128, 0, 0);
+    list = EhPckt_GuDrawSprite(list, fx->pos.x - 54, fx->pos.y - 77, 0, DD_RAND(r) % 128, DD_RAND(r) % 128, 0, 0);
 #else /* port: mwcc draws the second offset first (asm of 0x088307D8); in C the order is unspecified */
     { int v = DD_RAND(r) % 128, u = DD_RAND(r) % 128;
-      list = draw_sprite(list, fx->pos.x - 54, fx->pos.y - 77, 0, u, v, 0, 0); }
+      list = EhPckt_GuDrawSprite(list, fx->pos.x - 54, fx->pos.y - 77, 0, u, v, 0, 0); }
 #endif
-    mtx_pop();
-    dl_set_list(list);
+    EhGum_PopMatrix();
+    EhPckt_Close(list);
     fx->frame += step;
     if (fx->frame < 24)
         return 2;

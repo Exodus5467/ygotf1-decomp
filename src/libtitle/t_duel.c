@@ -13,12 +13,12 @@ void tpt_anim_start(int on, int len);
 void tpt_set_mode(int mode);
 void tpt_set_name(short i, int kind, int type2, int src, int deck, void *name);
 void tpt_set_all(short i, int kind, int type2, int src, int deck, void *name, void *deckname);
-unsigned short *chara_get_name(int set, int id);
-unsigned short *sysstate_get_name(void);
-void extdata_open(void *heap);
-int extdata_scan(int kind, int *count);
-int extdata_load(void *out, int *count);
-void *extdata_draw(void *dl);
+unsigned short *YgSys_GetChrNameFromID(int set, int id);
+unsigned short *YgSys_GetUserName(void);
+void YgSysDLFile_LoadInit(void *heap);
+int YgSysDLFile_CheckFile(int kind, int *count);
+int YgSysDLFile_GetFileList(void *out, int *count);
+void *YgSysDLFile_Draw(void *dl);
 void *tframe_cursor(void *list, unsigned int color, int x, int y, int w, int h);
 void tfd_memset_big(void *p);
 
@@ -129,7 +129,7 @@ void tdl_seats_init(void)
     for (i = 0; i < 4; i++) {
         switch (i) {
         case 0:
-            name = sysstate_get_name();
+            name = YgSys_GetUserName();
             tpt_set_name(i, 1, 0, 0, tdl_deck_default(1), name);
             break;
         default:
@@ -282,8 +282,8 @@ void tdl_ext_load(short sub)
     int load = 0;
     int size;
 
-    fade_start(1, 0xFF000000, 16);
-    fade_finish();
+    YgFade_FadeIn(1, 0xFF000000, 16);
+    YgFade_DoFadeFinish();
     tdl_seat_of(q->u001, q->u002);
     tpt_get_ent(&s, q->u003);
     if (sub == 7) {
@@ -297,18 +297,18 @@ void tdl_ext_load(short sub)
         switch (t->step) {
         case 1:
             tdl_ext_free(0);
-            extdata_open(t->heap);
+            YgSysDLFile_LoadInit(t->heap);
             t->step = 2;
             break;
         case 2:
-            if (extdata_scan(1, &e->n))
+            if (YgSysDLFile_CheckFile(1, &e->n))
                 t->step = 3;
             break;
         case 3:
             if (e->n != 0) {
                 size = e->n * sizeof(TExtRec);
                 tdl_ext_free(0);
-                e->rec = heap_alloc(t->heap, size);
+                e->rec = EhHeap_Alloc(t->heap, size);
                 memset(e->rec, 0, size);
                 e->b0 = 1;
                 e->stage = 1;
@@ -318,7 +318,7 @@ void tdl_ext_load(short sub)
             }
             break;
         case 4:
-            if (extdata_load(e->rec, &e->loaded)) {
+            if (YgSysDLFile_GetFileList(e->rec, &e->loaded)) {
                 if (e->loaded >= 0x100)
                     e->loaded = 0x100;
                 t->step = 5;
@@ -330,8 +330,8 @@ void tdl_ext_load(short sub)
         t->step = 5;
     }
     if (t->step == 5) {
-        fade_start_in(1, 0xFF000000, 16);
-        fade_finish();
+        YgFade_FadeOut(1, 0xFF000000, 16);
+        YgFade_DoFadeFinish();
         tdl_deck_enter();
     }
 }
@@ -348,10 +348,10 @@ void tdl_ext_free(int keep)
 
     if (e->stage) {
         if (keep == 0) {
-            heap_set_level(t->heap, e->rec);
+            EhHeap_Free(t->heap, e->rec);
             memset(e->file, 0, sizeof(e->file));
         } else {
-            heap_set_level(t->heap, e->card);
+            EhHeap_Free(t->heap, e->card);
         }
         e->n = 0;
         e->b0 = 0;
@@ -438,7 +438,7 @@ void tdl_rules_update(void)
     if (title.step != 9)
         return;
     w->draw_cursor = 0;
-    switch (r = menu_update(w)) {
+    switch (r = YgSelWnd_Cont(w)) {
     case -1:
         break;
     case -2:
@@ -706,7 +706,7 @@ void *tdl_draw(void *list)
         break;
     case 7:
         if (t->step > 0 && t->step < 5)
-            list = extdata_draw(list);
+            list = YgSysDLFile_Draw(list);
         else
             list = tdl_deck_draw(list);
         break;
@@ -868,7 +868,7 @@ void tdl_partner_update(void)
         t->next_step2 = 0;
         break;
     case 3:
-        bgm_cmd(600);
+        YgSys_SndStopBGMAll_FadeOut(600);
         t->step = 14;
         t->next_sub = 0;
         t->next_step = 0;
@@ -885,7 +885,7 @@ int tdl_partner_input(int cpu)
     Title *t = &title;
     TFdTail *q = &title.duel.tail;
     int last = 0;
-    PadState *pad = pad_get();
+    PadState *pad = EhPad_Get();
     short w;
     unsigned int trig = pad->b.trig;
     unsigned int rep = pad->b.rep;
@@ -896,57 +896,57 @@ int tdl_partner_input(int cpu)
         if ((trig & 0x40) || (rep & 0x40)) {
             if (t->u86c < last) {
                 t->u86c++;
-                se_play(0x6212);
+                YgSys_SndPlaySE(0x6212);
             } else if (trig & 0x40) {
                 t->u86c = 0;
-                se_play(0x6212);
+                YgSys_SndPlaySE(0x6212);
             }
         } else if ((trig & 0x10) || (rep & 0x10)) {
             if (t->u86c > 0) {
                 t->u86c--;
-                se_play(0x6212);
+                YgSys_SndPlaySE(0x6212);
             } else if (trig & 0x10) {
                 t->u86c = last;
-                se_play(0x6212);
+                YgSys_SndPlaySE(0x6212);
             }
         } else if (trig & 0x20) {
             if (t->u86c < last) {
                 t->u86c = last;
-                se_play(0x6212);
+                YgSys_SndPlaySE(0x6212);
             }
         } else if (trig & 0x80) {
             if (t->u86c == last) {
                 t->u86c--;
-                se_play(0x6212);
+                YgSys_SndPlaySE(0x6212);
             }
         }
         if (cpu != 0 && t->u86c == 0 && (trig & 0x8000)) {
             tframe_cursor_mode(1);
-            se_play(0x6213);
+            YgSys_SndPlaySE(0x6213);
             tdl_seat_of(3, q->u002 = t->u86c);
             tdl_random_seat(q->u003);
             t->u3450 = 1;
             return -1;
         }
-        if (trig & region_pick_value(0)) {
+        if (trig & YgSys_GetAssignButton(0)) {
             tframe_cursor_mode(1);
-            se_play(0x6213);
+            YgSys_SndPlaySE(0x6213);
             return t->u86c;
         }
-        if (trig & region_pick_value(1)) {
+        if (trig & YgSys_GetAssignButton(1)) {
             if (cpu != 0)
-                se_play(0x6214);
+                YgSys_SndPlaySE(0x6214);
             return -2;
         }
         return -1;
     }
     if (w < 60) {
         tdl_random_seat(q->u003);
-        se_play(0x6212);
+        YgSys_SndPlaySE(0x6212);
         t->u3450++;
     } else {
         tframe_cursor_mode(0);
-        se_play(0x6213);
+        YgSys_SndPlaySE(0x6213);
         t->u3450 = 0;
     }
     return -1;
@@ -961,9 +961,9 @@ void *tdl_partner_draw(void *list)
     list = title_ehf_draw(list, 15);
     list = title_screen_label(list);
     if (title_ehf_frame(12) == 0x17)
-        se_play(0x628C);
+        YgSys_SndPlaySE(0x628C);
     else if (title_ehf_frame(12) == 0x4B)
-        se_play(0x628D);
+        YgSys_SndPlaySE(0x628D);
     if (t->step >= 9) {
         list = tbox_header(list, (TBoxDrawFn)tdl_header_label);
         list = tbox_corner(list, (TBoxDrawFn)tdl_corner_label);
@@ -1148,7 +1148,7 @@ void tdl_vs_update(void)
             break;
         case 1:
             tframe_cursor_mode(1);
-            bgm_cmd(600);
+            YgSys_SndStopBGMAll_FadeOut(600);
             t->step = 14;
             t->next_sub = 0;
             t->next_step = 0;
@@ -1170,21 +1170,21 @@ int tdl_vs_side(void)
     int moved = 0;
     TDlEnt ent[4];
     TDlEnt tmp;
-    unsigned int trig = pad_get()->b.trig;
+    unsigned int trig = EhPad_Get()->b.trig;
 
     if (trig != 0)
         tframe_cursor_mode(0);
     if (t->u874 > 0)
         last = t->u874 - 1;
     if (trig & 0x20) {
-        se_play(0x6212);
+        YgSys_SndPlaySE(0x6212);
         moved = 1;
         if (t->arg < last)
             t->arg++;
         else
             t->arg = 0;
     } else if (trig & 0x80) {
-        se_play(0x6212);
+        YgSys_SndPlaySE(0x6212);
         moved = 1;
         if (t->arg > 0)
             t->arg--;
@@ -1217,12 +1217,12 @@ int tdl_vs_side(void)
                              ENT(ent[0])->name);
         }
     }
-    if (trig & region_pick_value(0)) {
-        se_play(0x6213);
+    if (trig & YgSys_GetAssignButton(0)) {
+        YgSys_SndPlaySE(0x6213);
         return t->arg;
     }
-    if (trig & region_pick_value(1)) {
-        se_play(0x6214);
+    if (trig & YgSys_GetAssignButton(1)) {
+        YgSys_SndPlaySE(0x6214);
         return -2;
     }
     return -1;
@@ -1233,7 +1233,7 @@ int tdl_vs_input(void)
     Title *t = &title;
     TFdTail *q = &title.duel.tail;
     int half = title.u874 / 2;
-    PadState *pad = pad_get();
+    PadState *pad = EhPad_Get();
     unsigned int trig = pad->b.trig;
     unsigned int rep = pad->b.rep;
     TPtEnt s;
@@ -1253,16 +1253,16 @@ int tdl_vs_input(void)
                     tpt_get_ent(&s, tdl_seat_of(4, t->arg));
                     if (s.kind != 1) {
                         tframe_cursor_mode(1);
-                        se_play(0x6213);
+                        YgSys_SndPlaySE(0x6213);
                         q->u002 = t->arg;
                         tdl_random_seat(q->u003);
                         t->u3450 = 1;
                     } else {
-                        se_play(0x6215);
+                        YgSys_SndPlaySE(0x6215);
                     }
                     break;
                 default:
-                    se_play(0x6215);
+                    YgSys_SndPlaySE(0x6215);
                     break;
                 }
                 return -1;
@@ -1271,47 +1271,47 @@ int tdl_vs_input(void)
                 if (t->arg / half != 0) {
                     if ((rep & 0x80) || (trig & 0x80) || (trig & 0x20)) {
                         t->arg -= half;
-                        se_play(0x6212);
+                        YgSys_SndPlaySE(0x6212);
                     }
                 } else {
                     if ((rep & 0x20) || (trig & 0x80) || (trig & 0x20)) {
                         t->arg += half;
-                        se_play(0x6212);
+                        YgSys_SndPlaySE(0x6212);
                     }
                 }
             } else if (rep & 0x40) {
                 if (t->arg % half == 3) {
                     t->u86c++;
-                    se_play(0x6212);
+                    YgSys_SndPlaySE(0x6212);
                 } else {
                     t->arg++;
-                    se_play(0x6212);
+                    YgSys_SndPlaySE(0x6212);
                 }
             } else if ((trig & 0x10) || (rep & 0x10)) {
                 if (t->arg % half == 0) {
                     if (trig & 0x10) {
                         t->u86c++;
-                        se_play(0x6212);
+                        YgSys_SndPlaySE(0x6212);
                     }
                 } else {
                     t->arg--;
-                    se_play(0x6212);
+                    YgSys_SndPlaySE(0x6212);
                 }
             }
         } else if (trig & 0x40) {
-            se_play(0x6212);
+            YgSys_SndPlaySE(0x6212);
             t->u86c = 0;
             t->arg = t->arg / half * 4;
         } else if (rep & 0x10) {
-            se_play(0x6212);
+            YgSys_SndPlaySE(0x6212);
             t->u86c = 0;
             t->arg = t->arg / half * 4 + 3;
         }
-        if (trig & region_pick_value(0)) {
-            se_play(0x6213);
+        if (trig & YgSys_GetAssignButton(0)) {
+            YgSys_SndPlaySE(0x6213);
             r = t->u86c;
-        } else if (trig & region_pick_value(1)) {
-            se_play(0x6214);
+        } else if (trig & YgSys_GetAssignButton(1)) {
+            YgSys_SndPlaySE(0x6214);
             r = -2;
         } else {
             r = -1;
@@ -1319,11 +1319,11 @@ int tdl_vs_input(void)
     } else {
         if (w < 60) {
             tdl_random_seat(q->u003);
-            se_play(0x6212);
+            YgSys_SndPlaySE(0x6212);
             t->u3450++;
         } else {
             tframe_cursor_mode(0);
-            se_play(0x6213);
+            YgSys_SndPlaySE(0x6213);
             t->u3450 = 0;
         }
         r = -1;
@@ -1340,9 +1340,9 @@ void *tdl_vs_draw(void *list)
     list = title_ehf_draw(list, 15);
     list = title_screen_label(list);
     if (title_ehf_frame(12) == 0x7B)
-        se_play(0x628C);
+        YgSys_SndPlaySE(0x628C);
     else if (title_ehf_frame(12) == 0xAF)
-        se_play(0x628D);
+        YgSys_SndPlaySE(0x628D);
     if (t->step >= 9) {
         list = tbox_header(list, (TBoxDrawFn)tdl_header_label);
         list = tbox_corner(list, (TBoxDrawFn)tdl_corner_label);
@@ -1394,8 +1394,8 @@ void tdl_chara_load(void)
 
     switch (t->step2) {
     case 0:
-        ehfile_request_module(2, "libcharalist.prx", tdl_chara_loaded, 0);
-        gfx_overlay_enable(1);
+        EhFile_NbReadModule(2, "libcharalist.prx", tdl_chara_loaded, 0);
+        YgSys_SetLoading(1);
         t->step2++;
         break;
     case 1:
@@ -1409,7 +1409,7 @@ int tdl_chara_loaded(void *arg, int id)
 
     if (title_module_start(arg, id) != 0) {
         t->sub_mod = id;
-        gfx_overlay_enable(0);
+        YgSys_SetLoading(0);
         t->step = 0;
         t->step2 = 0;
         t->sub = 1;
@@ -1432,7 +1432,7 @@ void tdl_chara_update(void)
     case 1:
         id = charalist_result_id();
         deck = tdl_deck_default(id);
-        tpt_set_name(seat, id, charalist_result_costume(), 0, deck, chara_get_name(0, id));
+        tpt_set_name(seat, id, charalist_result_costume(), 0, deck, YgSys_GetChrNameFromID(0, id));
     case 2:
         t->sub_shown = 0;
         t->sub = q->u001;
@@ -1464,7 +1464,7 @@ void tdl_random_seat(int seat)
         type2 = 0;
         deck = tdl_deck_default(2);
     }
-    tpt_set_name(seat, id, type2, src, deck, chara_get_name(0, id));
+    tpt_set_name(seat, id, type2, src, deck, YgSys_GetChrNameFromID(0, id));
     t->u874 = 8;
 }
 

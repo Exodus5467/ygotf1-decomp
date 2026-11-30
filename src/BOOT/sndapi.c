@@ -3,7 +3,7 @@
 // @rodata 0x088EAFE0-0x088EB030
 /* Game-side sound glue: heap and loader callbacks handed to the sound library (0x0885C688..0x08865260,
    still asm), the BGM/SE API exported to the gmodules (thin wrappers), character voice tables,
-   per-player voice channels, movie_play with the configured volume, and the save-data path helpers
+   per-player voice channels, YgSys_Movie_PlayFile with the configured volume, and the save-data path helpers
    (game id ULUS10136 + "0001", ms0:/PSP/SAVEDATA). */
 #include "psp.h"
 #include "libc.h"
@@ -11,11 +11,11 @@
 #include "ehfile.h"
 #include "ehsys.h"
 #include "movie.h"
-int ehfile_read_async(int dir, const char *name, void *buf, int offset, int size, EhfileCallback cb, void *arg);
-int modmgr_load_by_id(int id);
-int modmgr_none_loading(void);
+int EhFile_NbReadPartially(int dir, const char *name, void *buf, int offset, int size, EhfileCallback cb, void *arg);
+int EhModule_Load(int id);
+int EhModule_IsAllLoaded(void);
 
-typedef struct SndCallbacks {          /* handed to snd_thread_start; snd_callbacks_default fills the rest */
+typedef struct SndCallbacks {          /* handed to Snd_Init; Snd_InitHookParam fills the rest */
     int (*read)(void *name, void *buf, int size, int off);
     void *(*alloc)(int size);
     void (*free)(void *p);
@@ -34,62 +34,62 @@ typedef struct SndChannel {            /* 0x80 */
     SndChannelSlot q[8];
 } SndChannel;
 
-extern unsigned int snd_flags;          /* 0x08C1FCF8 bit0: muted */
-extern void *snd_heap;                  /* 0x08C1FCFC current heap for sound data */
-extern void *snd_heap_main;             /* 0x08C1FD00 the 2 MB heap created by snd_init */
-extern unsigned char snd_heap_mem[];    /* 0x08C1FD40 */
+extern unsigned int g_sndflag;          /* 0x08C1FCF8 bit0: muted */
+extern void *g_sndheap_handle;                  /* 0x08C1FCFC current heap for sound data */
+extern void *g_sndheap_syshandle;             /* 0x08C1FD00 the 2 MB heap created by YgSys_SndInit */
+extern unsigned char g_sndheap_buf[];    /* 0x08C1FD40 */
 typedef struct SndChannelTab {         /* 0x08C1FAE8, 0x210: one table, indexed from its base in the original */
     int active[4];                     /* queue length per player slot */
     SndChannel ch[4];                  /* 0x08C1FAF8 */
 } SndChannelTab;
 
-extern SndChannelTab snd_channel_tab;
-extern unsigned char snd_bank_cfg[];    /* 0x088B7DE0 "SHDS" sound bank configuration */
+extern SndChannelTab s_CvCue;
+extern unsigned char _binary_sysmsg_bin_end[];    /* 0x088B7DE0 "SHDS" sound bank configuration */
 
-void *heap_create(void *mem, unsigned int size);
-void *heap_alloc(void *heap, int size);
-void heap_set_level(void *heap, void *p);
-void snd_group_release_all(int cmd, int flag);
-unsigned int snd_bank_offset(unsigned int g);
-void snd_callbacks_default(SndCallbacks *cb);
-void snd_thread_start(void *cfg, SndCallbacks *cb);
-int snd_bank_open_async(int a, int b);
-void snd_sas_init(int a, int b);
-void snd_set_channel_volume(int ch, int vol, int time);
-void snd_set_master_volume(int vol, int time);
-void snd_group_load(int a, int b, int c, int d);
-void snd_group_release(int x, int flag);
-void bgm_start(int id, int id2, int pos, int loop, int flags);
-int se_play_pan(int id, int pan, int c);
-int snd_obj_base_id(int obj);
-int snd_stop_fade(int x, int ms);
-void snd_group_cmd(int cmd, int arg);
-int snd_obj_count_bgm();
-int snd_obj_count_se();
-int snd_cur_set_volume(int vol, int time);
-int snd_obj_set_volume(unsigned int h, int vol, int time);
-int snd_obj_query(int handle, signed char dt);
-unsigned int snd_obj_status(int handle);
-int snd_seq_entry(unsigned int g);
-int snd_group_read_done(void *obj, int a);
-void snd_set_volume(int ch, int vol);
-SysConfig *cfg_get(void);
-int charmap_lookup(int ch, int *kind_out);
-int charmap_lookup3(int c);
-unsigned short region_pick_value(int flag);
+void *EhHeap_Create(void *mem, unsigned int size);
+void *EhHeap_Alloc(void *heap, int size);
+void EhHeap_Free(void *heap, void *p);
+void Snd_UnLoadPackDataAll(int cmd, int flag);
+unsigned int Snd_DataAllInFileOffsetFromPackNo(unsigned int g);
+void Snd_InitHookParam(SndCallbacks *cb);
+void Snd_Init(void *cfg, SndCallbacks *cb);
+int Snd_InitUseAllInFile(int a, int b);
+void Snd_ReqChangeAtracChannel(int a, int b);
+void Snd_SetSystemVolume(int ch, int vol, int time);
+void Snd_SetSystemMasterVolume(int vol, int time);
+void Sndi_LoadPackDataParam(int a, int b, int c, int d);
+void Snd_UnLoadPackData(int x, int flag);
+void Snd_PlayBGM(int id, int id2, int pos, int loop, int flags);
+int Snd_PlaySE(int id, int pan, int c);
+int Snd_GetTopSndIDInsidePacFromPacID(int obj);
+int Snd_Stop(int x, int ms);
+void Snd_StopAll(int cmd, int arg);
+int Snd_GetPlayingNumBGM();
+int Snd_GetPlayingNumSE();
+int Snd_SetMuteBGM(int vol, int time);
+int Snd_SetMute(unsigned int h, int vol, int time);
+int Snd_GetAtracWaveVolumeVoice(int handle, signed char dt);
+unsigned int Snd_GetPlayingInfo(int handle);
+int Snd_GetAssignData(unsigned int g);
+int Snd_FileReadEndCallback(void *obj, int a);
+void YgSys_SndSetVolume(int ch, int vol);
+SysConfig *YgSys_GetOption(void);
+int YgSys_GetChrPatternID(int ch, int *kind_out);
+int YgSys_GetChrVoiceKind(int c);
+unsigned short YgSys_GetAssignButton(int flag);
 
-int snd_read_cb(void *name, void *buf, int size, int off);
-int snd_read_done_cb(void *arg, int result);
-void *snd_heap_alloc_cb(int size);
-void snd_heap_free_cb(void *p);
-int snd_load_cb(void *buf, int result);
-int voice_table_find(unsigned int chr, unsigned int variant);
-int gamestate_partner_mode(void);
-int partner_voice_id(unsigned int chr, unsigned int variant);
-int voice_play(int obj, int idx);
-int bgm_get_status();
-int bgm_stop(int x);
-int se_play(int id);
+int lSnd_FileReadStart(void *name, void *buf, int size, int off);
+int lSnd_FileReadEndCB(void *arg, int result);
+void *lSndMemAlloc(int size);
+void lSndMemFree(void *p);
+int lSnd_FileSeekEndCB(void *buf, int result);
+int YgSys_SndGetCvPack_BasicID(unsigned int chr, unsigned int variant);
+int YgSys_SndGetCvPack_Kind(void);
+int YgSys_SndGetCvPack_UseID(unsigned int chr, unsigned int variant);
+int YgSys_SndPlaySE2(int obj, int idx);
+int YgSys_SndGetPlayingInfo();
+int YgSys_SndStop(int x);
+int YgSys_SndPlaySE(int id);
 
 /* Character voice table: (character, variant) -> base sound id; the list ends with character 0x98. */
 unsigned short voice_pairs[190] = {   /* {chr, variant, id, 0} records ending with chr 0x98, then 4 bytes of padding */
@@ -132,20 +132,20 @@ unsigned short voice_tbl_b[15][4] = {
 };
 unsigned short voice_tbl_c[10] = { 0x13E, 0x0, 0x1, 0x0, 0x141, 0x0, 0x2, 0x0, 0x144, 0x0 };
 
-void snd_heap_set(void *heap)
+void YgSys_SndHeap_Change(void *heap)
 {
-    snd_group_release_all(-0x105, 1);
-    snd_heap = heap;
+    Snd_UnLoadPackDataAll(-0x105, 1);
+    g_sndheap_handle = heap;
 }
 
-void snd_heap_reset(void)
+void YgSys_SndHeap_Resume(void)
 {
-    snd_group_release_all(-0x105, 1);
-    snd_heap = snd_heap_main;
+    Snd_UnLoadPackDataAll(-0x105, 1);
+    g_sndheap_handle = g_sndheap_syshandle;
 }
 
 /* Sound library read callback: reads from psp_snddat.bin (or the named file) in dir 7 (snd/). */
-int snd_read_cb(void *name, void *buf, int size, int off)
+int lSnd_FileReadStart(void *name, void *buf, int size, int off)
 {
     void *arg = name;
 
@@ -153,196 +153,196 @@ int snd_read_cb(void *name, void *buf, int size, int off)
         off = 0;
     else
         name = "psp_snddat.bin";                   /* a bank id: read psp_snddat.bin at `off` */
-    return ehfile_read_async(7, name, buf, off, size, (EhfileCallback)snd_read_done_cb, arg);
+    return EhFile_NbReadPartially(7, name, buf, off, size, (EhfileCallback)lSnd_FileReadEndCB, arg);
 }
 
-int snd_read_done_cb(void *arg, int result)
+int lSnd_FileReadEndCB(void *arg, int result)
 {
     if (result <= 0)
         return 0;
-    snd_group_read_done(arg, 0);
+    Snd_FileReadEndCallback(arg, 0);
     return 1;
 }
 
-void *snd_heap_alloc_cb(int size)
+void *lSndMemAlloc(int size)
 {
-    return heap_alloc(snd_heap, size);
+    return EhHeap_Alloc(g_sndheap_handle, size);
 }
 
-void snd_heap_free_cb(void *p)
+void lSndMemFree(void *p)
 {
-    heap_set_level(snd_heap, p);
+    EhHeap_Free(g_sndheap_handle, p);
 }
 
 /* Loads the bank header of psp_snddat.bin into the sound heap. */
-void snd_load_data(unsigned int g)
+void YgSys_SndSeekPack(unsigned int g)
 {
-    unsigned int off = snd_bank_offset(g);
-    void *buf = heap_alloc(snd_heap, 0x40);
-    ehfile_read_async(7, "psp_snddat.bin", buf, off, 0, (EhfileCallback)snd_load_cb, buf);
+    unsigned int off = Snd_DataAllInFileOffsetFromPackNo(g);
+    void *buf = EhHeap_Alloc(g_sndheap_handle, 0x40);
+    EhFile_NbReadPartially(7, "psp_snddat.bin", buf, off, 0, (EhfileCallback)lSnd_FileSeekEndCB, buf);
 }
 
-int snd_load_cb(void *buf, int result)
+int lSnd_FileSeekEndCB(void *buf, int result)
 {
     if (result < 0)
         return 0;
-    heap_set_level(snd_heap, buf);
+    EhHeap_Free(g_sndheap_handle, buf);
     return 1;
 }
 
 /* Loads the codec modules, creates the 2 MB sound heap and starts the sound thread. */
-void snd_init(void)
+void YgSys_SndInit(void)
 {
     SndCallbacks cb;
 
-    modmgr_load_by_id(3);
-    modmgr_load_by_id(7);
-    modmgr_load_by_id(6);
-    while (!modmgr_none_loading())
-        sys_frame_end();
-    snd_flags = 0;
-    snd_heap = heap_create(snd_heap_mem, 0x200000);
-    snd_heap_main = snd_heap;
-    snd_callbacks_default(&cb);
-    cb.read = snd_read_cb;
-    cb.alloc = snd_heap_alloc_cb;
-    cb.free = snd_heap_free_cb;
-    snd_thread_start(snd_bank_cfg, &cb);
-    snd_bank_open_async(0, 0);
-    snd_sas_init(2, 2);
-    snd_set_volume(0, 12);
-    snd_set_volume(1, 12);
-    snd_set_volume(2, 12);
+    EhModule_Load(3);
+    EhModule_Load(7);
+    EhModule_Load(6);
+    while (!EhModule_IsAllLoaded())
+        EhSys_VSync();
+    g_sndflag = 0;
+    g_sndheap_handle = EhHeap_Create(g_sndheap_buf, 0x200000);
+    g_sndheap_syshandle = g_sndheap_handle;
+    Snd_InitHookParam(&cb);
+    cb.read = lSnd_FileReadStart;
+    cb.alloc = lSndMemAlloc;
+    cb.free = lSndMemFree;
+    Snd_Init(_binary_sysmsg_bin_end, &cb);
+    Snd_InitUseAllInFile(0, 0);
+    Snd_ReqChangeAtracChannel(2, 2);
+    YgSys_SndSetVolume(0, 12);
+    YgSys_SndSetVolume(1, 12);
+    YgSys_SndSetVolume(2, 12);
 }
 
-int cfg_get_byte3(int i)
+int YgSys_SndGetVolume(int i)
 {
-    SysConfig *c = cfg_get();
+    SysConfig *c = YgSys_GetOption();
 
     return c->bytes3[i];
 }
 
 /* Config volume 0..15 for channel 0 BGM, 1 SE, 2 voice (muted outside Japanese). */
-void snd_set_volume(int ch, int vol)
+void YgSys_SndSetVolume(int ch, int vol)
 {
-    SysConfig *c = cfg_get();
+    SysConfig *c = YgSys_GetOption();
 
     c->bytes3[ch] = vol;
     if (vol != 0)
         vol = vol * 8 + 7;
     switch (ch) {
     case 0:
-        snd_set_channel_volume(0, vol, 200);
+        Snd_SetSystemVolume(0, vol, 200);
         break;
     case 1:
-        snd_set_channel_volume(1, vol, 200);
+        Snd_SetSystemVolume(1, vol, 200);
         break;
     case 2:
-        if (cfg_get_language() == 0)
-            snd_set_channel_volume(2, vol, 200);
+        if (YgSys_GetLang() == 0)
+            Snd_SetSystemVolume(2, vol, 200);
         else
-            snd_set_channel_volume(2, 0, 200);
+            Snd_SetSystemVolume(2, 0, 200);
         break;
     }
 }
 
-void snd_mute_on(void)
+void YgSys_SndSilentON(void)
 {
-    snd_flags |= 1;
-    snd_set_master_volume(0, 0);
+    g_sndflag |= 1;
+    Snd_SetSystemMasterVolume(0, 0);
 }
 
-void snd_mute_off(void)
+void YgSys_SndSilentOFF(void)
 {
-    snd_flags &= ~1;
-    snd_set_master_volume(0x7F, 0);
+    g_sndflag &= ~1;
+    Snd_SetSystemMasterVolume(0x7F, 0);
 }
 
-int snd_is_muted(void)
+int YgSys_SndIsSilent(void)
 {
-    return (snd_flags & 1) != 0;
+    return (g_sndflag & 1) != 0;
 }
 
-void bgm_fade(int x)
+void YgSys_SndLoadPack(int x)
 {
-    snd_group_load(x, 0, x, 0);
+    Sndi_LoadPackDataParam(x, 0, x, 0);
 }
 
-void bgm_cmd3(int x)
+void YgSys_SndUnLoadPack(int x)
 {
-    snd_group_release(x, 1);
+    Snd_UnLoadPackData(x, 1);
 }
 
-void snd_cmd_fefb(void)
+void YgSys_SndUnLoadPackAll(void)
 {
-    snd_group_release_all(-0x105, 1);
+    Snd_UnLoadPackDataAll(-0x105, 1);
 }
 
-void snd_cmd_fefa(void)
+void YgSys_SndUnLoadBGMAll(void)
 {
-    snd_group_release_all(-0x106, 1);
+    Snd_UnLoadPackDataAll(-0x106, 1);
 }
 
-void bgm_play(int id)
+void YgSys_SndPlayBGM(int id)
 {
-    bgm_start(id, id, 0, -1, 0);
+    Snd_PlayBGM(id, id, 0, -1, 0);
 }
 
-void bgm_play_from(int id, int pos)
+void YgSys_SndPlayBGM_FadeIn(int id, int pos)
 {
-    bgm_start(id, id, pos, -1, 0);
+    Snd_PlayBGM(id, id, pos, -1, 0);
 }
 
-int se_play(int id)
+int YgSys_SndPlaySE(int id)
 {
-    return se_play_pan(id, 0, 0);
+    return Snd_PlaySE(id, 0, 0);
 }
 
-int se_play_at(int id, int pan)
+int YgSys_SndPlaySE_FadeIn(int id, int pan)
 {
-    return se_play_pan(id, pan, 0);
+    return Snd_PlaySE(id, pan, 0);
 }
 
 /* Plays voice `idx` of a sound object (base id from the bank). */
-int voice_play(int obj, int idx)
+int YgSys_SndPlaySE2(int obj, int idx)
 {
-    int base = snd_obj_base_id(obj);
+    int base = Snd_GetTopSndIDInsidePacFromPacID(obj);
     if (base < 0)
         return 0;
-    return se_play_pan(base + idx, 0, 0);
+    return Snd_PlaySE(base + idx, 0, 0);
 }
 
-int bgm_stop(int x)
+int YgSys_SndStop(int x)
 {
-    return snd_stop_fade(x, 0);
+    return Snd_Stop(x, 0);
 }
 
-int bgm_fade_out(int x, int ms)
+int YgSys_SndStop_FadeOut(int x, int ms)
 {
-    return snd_stop_fade(x, ms);
+    return Snd_Stop(x, ms);
 }
 
-void snd_cmd_fefb_0(void)        { snd_group_cmd(-0x105, 0); }
-void snd_cmd_fefb_arg(int arg)   { snd_group_cmd(-0x105, arg); }
-void snd_cmd_fefa_0(void)        { snd_group_cmd(-0x106, 0); }
-void bgm_cmd(int arg)            { snd_group_cmd(-0x106, arg); }
-void snd_cmd_fef7_0(void)        { snd_group_cmd(-0x109, 0); }
-void snd_cmd_fef7_arg(int arg)   { snd_group_cmd(-0x109, arg); }
-void snd_cmd_fef9(void)          { snd_group_cmd(-0x107, 0); }
-void snd_cmd_fef9_arg(int arg)   { snd_group_cmd(-0x107, arg); }
-void snd_cmd_fef8(void)          { snd_group_cmd(-0x108, 0); }
-void snd_cmd_fef8_arg(int arg)   { snd_group_cmd(-0x108, arg); }
-int snd_count_bgm()              { return snd_obj_count_bgm(); }
-int snd_count_se()               { return snd_obj_count_se(); }
-int bgm_set_pan(int vol, int time)                 { return snd_cur_set_volume(vol, time); }
-int bgm_set_volume(unsigned int h, int vol, int time) { return snd_obj_set_volume(h, vol, time); }
-int bgm_query(int handle, signed char dt)           { return snd_obj_query(handle, dt); }
-int bgm_get_status(int handle)                      { return snd_obj_status(handle); }
-int snd_seq_get_u16(unsigned int g)                 { return snd_seq_entry(g); }
-int snd_get_base_id(int obj)     { return snd_obj_base_id(obj); }
+void YgSys_SndStopAll(void)        { Snd_StopAll(-0x105, 0); }
+void YgSys_SndStopAll_FadeOut(int arg)   { Snd_StopAll(-0x105, arg); }
+void YgSys_SndStopBGMAll(void)        { Snd_StopAll(-0x106, 0); }
+void YgSys_SndStopBGMAll_FadeOut(int arg)            { Snd_StopAll(-0x106, arg); }
+void YgSys_SndStopSEAll(void)        { Snd_StopAll(-0x109, 0); }
+void YgSys_SndStopSEAll_FadeOut(int arg)   { Snd_StopAll(-0x109, arg); }
+void YgSys_SndStopSEOnly(void)          { Snd_StopAll(-0x107, 0); }
+void YgSys_SndStopSEOnly_FadeOut(int arg)   { Snd_StopAll(-0x107, arg); }
+void YgSys_SndStopVOICEOnly(void)          { Snd_StopAll(-0x108, 0); }
+void YgSys_SndStopVOICEOnly_FadeOut(int arg)   { Snd_StopAll(-0x108, arg); }
+int YgSys_SndGetPlayingNumBGM()              { return Snd_GetPlayingNumBGM(); }
+int YgSys_SndGetPlayingNumSE()               { return Snd_GetPlayingNumSE(); }
+int YgSys_SndSetMuteBGM(int vol, int time)                 { return Snd_SetMuteBGM(vol, time); }
+int YgSys_SndSetMute(unsigned int h, int vol, int time) { return Snd_SetMute(h, vol, time); }
+int YgSys_SndGetWaveVolumeVoice(int handle, signed char dt)           { return Snd_GetAtracWaveVolumeVoice(handle, dt); }
+int YgSys_SndGetPlayingInfo(int handle)                      { return Snd_GetPlayingInfo(handle); }
+int YgSys_SndGetAssignData(unsigned int g)                 { return Snd_GetAssignData(g); }
+int YgSys_SndGetTopID(int obj)     { return Snd_GetTopSndIDInsidePacFromPacID(obj); }
 
 /* Voice base id for a character: 0..0x28 use the pair list, 0x29.. derive from the charmap group. */
-int voice_table_find(unsigned int chr, unsigned int variant)
+int YgSys_SndGetCvPack_BasicID(unsigned int chr, unsigned int variant)
 {
     unsigned short *p;
     unsigned int c;
@@ -354,8 +354,8 @@ int voice_table_find(unsigned int chr, unsigned int variant)
                 return p[2];
         }
     } else {
-        group = charmap_lookup(chr, 0);
-        sub = charmap_lookup3(chr);
+        group = YgSys_GetChrPatternID(chr, 0);
+        sub = YgSys_GetChrVoiceKind(chr);
         if (group == 1000 && sub < 3)
             return voice_tbl_c[sub * 4];
         if (group >= 100 && sub < 15) {
@@ -369,9 +369,9 @@ int voice_table_find(unsigned int chr, unsigned int variant)
 }
 
 /* 0 single, 1 both partners set, 2 tag mode flag. */
-int gamestate_partner_mode(void)
+int YgSys_SndGetCvPack_Kind(void)
 {
-    GameState *gs = game_state_get();
+    GameState *gs = YgSys_GetDuelSettingPtr();
     int r;
 
     if (gs->partner_mode == 2)
@@ -386,123 +386,123 @@ int gamestate_partner_mode(void)
     return r;
 }
 
-int partner_voice_id(unsigned int chr, unsigned int variant)
+int YgSys_SndGetCvPack_UseID(unsigned int chr, unsigned int variant)
 {
-    int id = voice_table_find(chr, variant);
+    int id = YgSys_SndGetCvPack_BasicID(chr, variant);
     if (id == 0)
         return 0;
-    return id + gamestate_partner_mode();
+    return id + YgSys_SndGetCvPack_Kind();
 }
 
 /* Sound id for voice `arg` of the character in player slot `slot`, 0 when none. */
-int partner_voice_play(int slot, int arg)
+int YgSys_SndGetDuelVoiceID(int slot, int arg)
 {
-    PlayerSlot *p = &game_state_get()->slot[slot];
-    int id = partner_voice_id(p->type, p->type2);
+    PlayerSlot *p = &YgSys_GetDuelSettingPtr()->slot[slot];
+    int id = YgSys_SndGetCvPack_UseID(p->type, p->type2);
     if (id == 0)
         return 0;
-    id = snd_obj_base_id(id);
+    id = Snd_GetTopSndIDInsidePacFromPacID(id);
     if (id != 0)
         return id + arg;
     return 0;
 }
 
-int gamestate_slot_snd(int slot, int arg)
+int YgSys_SndPlayDuelVoice(int slot, int arg)
 {
-    int obj = game_state_get()->slot[slot].voice_obj;
+    int obj = YgSys_GetDuelSettingPtr()->slot[slot].voice_obj;
     if (obj == 0)
         return 0;
-    return voice_play(obj, arg);
+    return YgSys_SndPlaySE2(obj, arg);
 }
 
-void snd_channels_reset(void)
+void YgSys_SndCvCue_Reset(void)
 {
-    memset(&snd_channel_tab, 0, sizeof(SndChannelTab));
+    memset(&s_CvCue, 0, sizeof(SndChannelTab));
 }
 
 /* Queues voice `se` of the slot's character with a delay (frames) after the previous one. */
-int partner_snd_channel(int slot, int se, int delay)
+int YgSys_SndEntryDuelVoice(int slot, int se, int delay)
 {
-    PlayerSlot *p = &game_state_get()->slot[slot];
+    PlayerSlot *p = &YgSys_GetDuelSettingPtr()->slot[slot];
     int *n;
     SndChannelSlot *q;
 
     if (p->voice_obj == 0)
         return 0;
-    n = &snd_channel_tab.active[slot];
+    n = &s_CvCue.active[slot];
     if (*n >= 8)
         return 0;
-    q = &snd_channel_tab.ch[slot].q[*n];
+    q = &s_CvCue.ch[slot].q[*n];
     q->state = 0;
     q->delay = delay;
-    q->se_id = se + snd_obj_base_id(p->voice_obj);
+    q->se_id = se + Snd_GetTopSndIDInsidePacFromPacID(p->voice_obj);
     (*n)++;
     return 1;
 }
 
 /* Sound id at the head of the slot's queue, 0 when empty. */
-int snd_channel_get_u32(int slot)
+int YgSys_SndGetDuelVoice_PlayingID(int slot)
 {
-    int *act = &snd_channel_tab.active[slot];
+    int *act = &s_CvCue.active[slot];
 
     if (*act != 0)
-        return *(int *)((char *)&snd_channel_tab + (slot << 7) + 20);  /* ch[slot].q[0].se_id */
+        return *(int *)((char *)&s_CvCue + (slot << 7) + 20);  /* ch[slot].q[0].se_id */
     return 0;
 }
 
 /* Stops the slot's current voice. */
-void snd_channel_update(int slot)
+void YgSys_SndCancelDuelVoice(int slot)
 {
-    int *act = &snd_channel_tab.active[slot];
+    int *act = &s_CvCue.active[slot];
     SndChannel *c;
 
     if (*act == 0)
         return;
-    c = &snd_channel_tab.ch[slot];
-    if (c->q[0].state != 0 && bgm_get_status(c->q[0].se_id) != 0)
-        bgm_stop(c->q[0].se_id);
+    c = &s_CvCue.ch[slot];
+    if (c->q[0].state != 0 && YgSys_SndGetPlayingInfo(c->q[0].se_id) != 0)
+        YgSys_SndStop(c->q[0].se_id);
     *act = 0;
 }
 
 /* Per frame: starts the queued voice of each slot, advances the queue when it ends. */
-void snd_channels_update(void)
+void YgSys_SndCvCue_Act(void)
 {
     int i;
     int slot;
     SndChannelSlot *q;
 
     for (slot = 0; slot < 4; slot++) {
-        if (snd_channel_tab.active[slot] == 0)
+        if (s_CvCue.active[slot] == 0)
             continue;
-        q = snd_channel_tab.ch[slot].q;
+        q = s_CvCue.ch[slot].q;
         if (q->state == 0) {
-            se_play(q->se_id);
+            YgSys_SndPlaySE(q->se_id);
             q->state = 1;
-        } else if (bgm_get_status(q->se_id) == 0) {
+        } else if (YgSys_SndGetPlayingInfo(q->se_id) == 0) {
             if (q->delay != 0) {
                 q->delay--;
             } else {
                 for (i = 1; i < 8; i++)
-                    memcpy(&snd_channel_tab.ch[slot].q[i - 1], &snd_channel_tab.ch[slot].q[i], 0x10);
-                snd_channel_tab.active[slot]--;
+                    memcpy(&s_CvCue.ch[slot].q[i - 1], &s_CvCue.ch[slot].q[i], 0x10);
+                s_CvCue.active[slot]--;
             }
         }
     }
 }
 
 /* Plays a PMF with the configured BGM volume (silent when muted). */
-int movie_play(const char *path, unsigned int flags, int arg)
+int YgSys_Movie_PlayFile(const char *path, unsigned int flags, int arg)
 {
-    int vol = cfg_get_byte3(0) * 0x8000 / 15;
-    if (snd_is_muted())
+    int vol = YgSys_SndGetVolume(0) * 0x8000 / 15;
+    if (YgSys_SndIsSilent())
         vol = 0;
-    return movie_run(path, flags | 1, vol, arg);
+    return movie_play_simple2(path, flags | 1, vol, arg);
 }
 
 /* Save-data game id: region code + "0001". */
-void region_game_id(char *out)
+void YgSys_Ms_GetDirName(char *out)
 {
-    switch (region_get()) {
+    switch (YgSys_GetSaleZone()) {
     case 0:
         strcpy(out, "ULJM05151");
         break;
@@ -516,22 +516,22 @@ void region_game_id(char *out)
     strcat(out, "0001");
 }
 
-void savedata_dir_path(char *out)
+void YgSys_Ms_GetDirPath(char *out)
 {
     char id[32];
 
     strcpy(out, "ms0:PSP/SAVEDATA/");
-    region_game_id(id);
+    YgSys_Ms_GetDirName(id);
     strcat(out, id);
 }
 
 /* Reads a whole file from the save-data directory; 1 when `size` bytes were read. */
-int savedata_read_file(const char *name, void *buf, int size)
+int YgSys_Ms_ReadDirect(const char *name, void *buf, int size)
 {
     char path[64];
     int fd, n;
 
-    savedata_dir_path(path);
+    YgSys_Ms_GetDirPath(path);
     strcat(path, "/");
     strcat(path, name);
     strcat(path, "");
@@ -546,12 +546,12 @@ int savedata_read_file(const char *name, void *buf, int size)
 }
 
 /* Common sceUtility dialog parameters: language, button swap, sysmsg ids of the four buttons. */
-void savedata_params_init(int *p, int base)
+void lMs_UtilityInitBase(int *p, int base)
 {
     int lang;
 
     p[0] = base;
-    switch (cfg_get_language()) {
+    switch (YgSys_GetLang()) {
     case 0: lang = 0; break;
     case 2: lang = 4; break;
     case 3: lang = 2; break;
@@ -561,7 +561,7 @@ void savedata_params_init(int *p, int base)
     default: lang = 1; break;
     }
     p[1] = lang;
-    if (region_pick_value(0) == 0x2000)
+    if (YgSys_GetAssignButton(0) == 0x2000)
         p[2] = 0;
     else
         p[2] = 1;
@@ -574,9 +574,9 @@ void savedata_params_init(int *p, int base)
 char savedata_data0[] = "DATA0";   /* named: also read by the save-data asm after this file */
 
 /* Fills the save-data game name / save name / file name of a sceUtilitySavedata param block. */
-void savedata_set_gameid(char *p)
+void lMs_UtilitySetTitles(char *p)
 {
-    switch (region_get()) {
+    switch (YgSys_GetSaleZone()) {
     case 0:
         strcat(p + 0x3C, "ULJM05151");
         break;

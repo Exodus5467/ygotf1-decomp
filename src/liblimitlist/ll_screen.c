@@ -14,27 +14,27 @@ typedef struct LlCounter {     /* see ll_draw.c */
     unsigned char pad9[3];
 } LlCounter;
 
-void *dl_select_layer(int layer, unsigned int *size);
-int dl_set_list(void *list);
-void *dl_clear_color(void *list, unsigned int rgba);
-void *dl_clear_depth(void *list, int z);
-void *dl_clear_stencil(void *list, int s);
-void *dl_clear(void *list, int flags);
-void *dl_enable(void *list, int state);
-void *dl_disable(void *list, int state);
-void *dl_tex_func(void *list, int func, int rgba);
-void *dl_blend_func(void *list, int op, int src, int dst, unsigned int fixa, unsigned int fixb);
-void *dl_scissor(void *list, int x, int y, int w, int h);
-void *gfx_begin_2d(void *list);
-void *gfx_end_2d(void *list);
-void *ehf_draw(void *list, void *e, void *opts);
-void *cardlist_build(void *list, LlScroll *s);
-void cardinfo_draw(void);
-unsigned short *sysstate_get_player_name_ptr(void);
-int inv_get_count(unsigned short id);
-int partner_count_get(void);
-unsigned short partner_id_get(int i);
-int partner_state_get(int i);
+void *EhPckt_Open(int layer, unsigned int *size);
+int EhPckt_Close(void *list);
+void *EhPckt_GuClearColor(void *list, unsigned int rgba);
+void *EhPckt_GuClearStencil(void *list, int z);
+void *EhPckt_GuClearDepth(void *list, int s);
+void *EhPckt_GuClear(void *list, int flags);
+void *EhPckt_GuEnable(void *list, int state);
+void *EhPckt_GuDisable(void *list, int state);
+void *EhPckt_GuTexFunc(void *list, int func, int rgba);
+void *EhPckt_GuBlendFunc(void *list, int op, int src, int dst, unsigned int fixa, unsigned int fixb);
+void *EhPckt_GuScissor(void *list, int x, int y, int w, int h);
+void *EhfDraw_SetupViewPre(void *list);
+void *EhfDraw_SetupViewPost(void *list);
+void *EhfDraw_DrawParam(void *list, void *e, void *opts);
+void *YgSys_CardDetail_DrawSimple(void *list, LlScroll *s);
+void YgSys_PerfectDetail_Draw(void);
+unsigned short *YgSys_GetLimitationTitle(void);
+int YgSys_GetTrunk(unsigned short id);
+int YgSys_GetRentalCount(void);
+unsigned short YgSys_GetRentalCard(int i);
+int YgSys_GetRentalTo(int i);
 
 void *ll_menu_draw(void *list);
 void *ll_draw_frame(void *list, int x, int y, int w, int h, void *gim, unsigned int flags);
@@ -71,13 +71,13 @@ static inline LlEntry *ll_entry_at(LimitList *l, unsigned int t, unsigned short 
 /* 0x08806490: export */
 void limitlist_draw(void)
 {
-    void *dl = dl_select_layer(0, 0);
+    void *dl = EhPckt_Open(0, 0);
 
-    dl = dl_clear_color(dl, 0xFF000000);
-    dl = dl_clear_depth(dl, 0);
-    dl = dl_clear_stencil(dl, 0);
-    dl = dl_clear(dl, 0x17);
-    dl_set_list(dl);
+    dl = EhPckt_GuClearColor(dl, 0xFF000000);
+    dl = EhPckt_GuClearStencil(dl, 0);
+    dl = EhPckt_GuClearDepth(dl, 0);
+    dl = EhPckt_GuClear(dl, 0x17);
+    EhPckt_Close(dl);
     switch (ll.state) {
     case 7:
         return;
@@ -86,17 +86,17 @@ void limitlist_draw(void)
         return;
     {
         if (ll.info) {
-            cardinfo_draw();
+            YgSys_PerfectDetail_Draw();
         } else {
-            dl = dl_select_layer(4, 0);
-            dl = dl_enable(dl, 9);
-            dl = dl_enable(dl, 4);
-            dl = dl_tex_func(dl, 0, 1);
-            dl = dl_set_tex_filter(dl, 0, 0);
-            dl = dl_blend_func(dl, 0, 2, 3, 0, 0);
-            dl = dl_disable(dl, 1);
+            dl = EhPckt_Open(4, 0);
+            dl = EhPckt_GuEnable(dl, 9);
+            dl = EhPckt_GuEnable(dl, 4);
+            dl = EhPckt_GuTexFunc(dl, 0, 1);
+            dl = EhPckt_GuTexFilter(dl, 0, 0);
+            dl = EhPckt_GuBlendFunc(dl, 0, 2, 3, 0, 0);
+            dl = EhPckt_GuDisable(dl, 1);
             dl = ll_draw_bg(dl);
-            dl = cardlist_build(dl, &ll.scroll);
+            dl = YgSys_CardDetail_DrawSimple(dl, &ll.scroll);
             dl = ll_draw_tabs(dl);
             dl = ll_draw_header(dl);
             dl = ll_draw_entries(dl);
@@ -107,14 +107,14 @@ void limitlist_draw(void)
                 break;
             default: {
                 LlRect *r = &ll.cur;
-                dl = ll_draw_frame(dl, r->x, r->y, r->w, r->h, llres_get(0x8006), gfx_get_state()->frame);
+                dl = ll_draw_frame(dl, r->x, r->y, r->w, r->h, llres_get(0x8006), EhGe_GetInfo()->frame);
             }
             }
-            dl_set_list(dl);
-            dl = dl_select_layer(5, 0);
-            dl = dl_disable(dl, 1);
-            fade_apply(&dl);
-            dl_set_list(dl);
+            EhPckt_Close(dl);
+            dl = EhPckt_Open(5, 0);
+            dl = EhPckt_GuDisable(dl, 1);
+            YgFade_Draw(&dl);
+            EhPckt_Close(dl);
         }
     }
 }
@@ -127,13 +127,13 @@ void *ll_draw_bg(void *dl)
     if (ehf == 0)
         return dl;
     memset(opts, 0, sizeof(opts));
-    opts[0] = gfx_get_state()->frame;
-    dl = gfx_begin_2d(dl);
-    dl = ehf_draw(dl, ehf, opts);
-    dl = gfx_end_2d(dl);
-    dl = dl_enable(dl, 4);
-    dl = dl_tex_func(dl, 0, 1);
-    dl = dl_blend_func(dl, 0, 2, 3, 0, 0);
+    opts[0] = EhGe_GetInfo()->frame;
+    dl = EhfDraw_SetupViewPre(dl);
+    dl = EhfDraw_DrawParam(dl, ehf, opts);
+    dl = EhfDraw_SetupViewPost(dl);
+    dl = EhPckt_GuEnable(dl, 4);
+    dl = EhPckt_GuTexFunc(dl, 0, 1);
+    dl = EhPckt_GuBlendFunc(dl, 0, 2, 3, 0, 0);
     return dl;
 }
 
@@ -160,22 +160,22 @@ void *ll_draw_tabs(void *dl)
     if (ehf == 0)
         return dl;
     memset(opts, 0, sizeof(opts));
-    opts[0] = gfx_get_state()->frame;
-    dl = gfx_begin_2d(dl);
-    dl = ehf_draw(dl, ehf, opts);
-    dl = gfx_end_2d(dl);
-    font_set_size(11, 12);
-    font_set_color(0xFF000000);
-    dl = dl_scissor(dl, 0, 26, 480, 12);
-    dl = dl_enable(dl, 2);
+    opts[0] = EhGe_GetInfo()->frame;
+    dl = EhfDraw_SetupViewPre(dl);
+    dl = EhfDraw_DrawParam(dl, ehf, opts);
+    dl = EhfDraw_SetupViewPost(dl);
+    YgFont_SetSize(11, 12);
+    YgFont_SetDefaultColor(0xFF000000);
+    dl = EhPckt_GuScissor(dl, 0, 26, 480, 12);
+    dl = EhPckt_GuEnable(dl, 2);
     for (i = 0; i < 3; i++) {
-        unsigned short x = ll_tab_x[i + cfg_get_language() * 3];
+        unsigned short x = ll_tab_x[i + YgSys_GetLang() * 3];
         int y = 29;
         if (i == ll.tab)
             y -= 2;
         dl = ll_draw_number(dl, x, y, ll.count[i], 8, 3, 0);
     }
-    dl = dl_disable(dl, 2);
+    dl = EhPckt_GuDisable(dl, 2);
     page = 7;
     if (ll.grid == 1)
         page = 66;
@@ -189,19 +189,19 @@ void *ll_draw_header(void *dl)
 
     if (gim == 0)
         return dl;
-    dl = gim_set_texture(dl, gim);
-    dl = dl_ambient_color(dl, 0xFFFFFFFF);
-    dl = dl_set_tex_filter(dl, 0, 0);
-    dl = draw_set_offsets(dl, 12, 23, 12, 23);
-    dl = draw_sprite(dl, 148, 0, 0, 0, 20, 0, 0);
-    dl = draw_sprite(dl, 467, 0, 0, 13, 20, 0, 0);
-    dl = draw_set_offsets(dl, 1, 23, 307, 23);
-    dl = draw_sprite(dl, 160, 0, 0, 12, 20, 0, 0);
-    font_set_size(14, 14);
-    font_set_color(0xFFFFFFFF);
-    font_text_set(dl);
-    font_draw_text(156 << 6, 4 << 6, 324 << 6, sysstate_get_player_name_ptr());
-    return font_text_clear();
+    dl = EhGimPckt_SetTextureSimple(dl, gim);
+    dl = EhPckt_GuAmbientColor(dl, 0xFFFFFFFF);
+    dl = EhPckt_GuTexFilter(dl, 0, 0);
+    dl = EhPckt_GuSpriteMode(dl, 12, 23, 12, 23);
+    dl = EhPckt_GuDrawSprite(dl, 148, 0, 0, 0, 20, 0, 0);
+    dl = EhPckt_GuDrawSprite(dl, 467, 0, 0, 13, 20, 0, 0);
+    dl = EhPckt_GuSpriteMode(dl, 1, 23, 307, 23);
+    dl = EhPckt_GuDrawSprite(dl, 160, 0, 0, 12, 20, 0, 0);
+    YgFont_SetSize(14, 14);
+    YgFont_SetDefaultColor(0xFFFFFFFF);
+    YgFont_SetEhPckt(dl);
+    YgFont_PrintLine64(156 << 6, 4 << 6, 324 << 6, YgSys_GetLimitationTitle());
+    return YgFont_GetEhPckt();
 }
 
 void *ll_draw_entries(void *dl)
@@ -265,37 +265,37 @@ typedef struct LlRowCounters { LlCounter c[3]; } LlRowCounters;
 /* one row of the name list */
 void *ll_draw_row(void *dl, unsigned short x, unsigned short y, LlEntry *e)
 {
-    unsigned short icon = card_get_attribute_icon(e->id);
+    unsigned short icon = CARD_GetFrame(e->id);
     int yy;
 
     dl = ll_draw_kind(dl, (unsigned short)(x + 23) | y << 16, 318, icon, llres_get(0x8006));
     dl = ll_draw_card(dl, x, y, 1, 0xFFFFFFFF, e, llres_get(0x8001), llres_get(0x8002), llres_get(0x8032));
     x = x + 29;
-    font_text_set(dl);
-    font_set_size(12, 12);
-    font_set_color(0xFF000000);
-    if (cfg_get_language() != 0)
-        font_set_flag4000(1);
+    YgFont_SetEhPckt(dl);
+    YgFont_SetSize(12, 12);
+    YgFont_SetDefaultColor(0xFF000000);
+    if (YgSys_GetLang() != 0)
+        YgFont_SetMatrixFontFlg(1);
     {
-        unsigned short *name = card_get_name(e->id);
-        font_draw_text(x << 6, (y + 2) << 6, 16896, name);
+        unsigned short *name = CARD_GetCardName(e->id);
+        YgFont_PrintLine64(x << 6, (y + 2) << 6, 16896, name);
     }
-    font_set_flag4000(0);
-    dl = font_text_clear();
+    YgFont_SetMatrixFontFlg(0);
+    dl = YgFont_GetEhPckt();
     if (icon == 7 || icon == 8) {
-        unsigned short type = card_get_prop5_hi(e->id);
-        unsigned short kind = card_get_kind(e->id);
+        unsigned short type = CARD_GetIcon(e->id);
+        unsigned short kind = CARD_GetAttr(e->id);
         yy = (unsigned short)(y + 14) << 16;
         dl = ll_draw_race(dl, x | yy, kind, llres_get(0x8007));
         x += 18;
         dl = ll_draw_type(dl, x | yy, type, llres_get(0x8007));
         x += 175;
     } else {
-        unsigned short attr = card_get_type(e->id);
-        unsigned short kind = card_get_kind(e->id);
-        unsigned short atk = card_get_atk_q(e->id);
-        unsigned short def = card_get_def_q(e->id);
-        unsigned short level = card_get_level(e->id);
+        unsigned short attr = CARD_GetType(e->id);
+        unsigned short kind = CARD_GetAttr(e->id);
+        unsigned short atk = CARD_GetAtk2(e->id);
+        unsigned short def = CARD_GetDef2(e->id);
+        unsigned short level = CARD_GetLevel(e->id);
         unsigned int xb;
         int y2;
         yy = (unsigned short)(y + 14) << 16;
@@ -312,44 +312,44 @@ void *ll_draw_row(void *dl, unsigned short x, unsigned short y, LlEntry *e)
         LlRowCounters row = *(LlRowCounters *)ll_row_counters;
         int i;
 
-        if (card_attribute_icon_is3(e->id)) {
+        if (CARD_IsThisFusionMonster(e->id)) {
             /* extra deck card: the extra deck, partners holding it, then the rest */
             row.c[1].icon = 3;
             row.c[0].icon = 0;
-            for (i = 0; i < deck_count(3); i++) {
-                if (e->id == deck_get_card(3, i))
+            for (i = 0; i < YgSys_GetDeckCount(3); i++) {
+                if (e->id == YgSys_GetCardInDeck(3, i))
                     row.c[1].value++;
             }
-            for (i = 0; i < partner_count_get(); i++) {
-                if (e->id == partner_id_get(i) && partner_state_get(i) == 3) {
+            for (i = 0; i < YgSys_GetRentalCount(); i++) {
+                if (e->id == YgSys_GetRentalCard(i) && YgSys_GetRentalTo(i) == 3) {
                     row.c[1].value++;
                     row.c[1].color = 0xFF0080FF;
                 }
             }
-            row.c[2].value = inv_get_count(e->id) - row.c[1].value;
+            row.c[2].value = YgSys_GetTrunk(e->id) - row.c[1].value;
         } else {
             /* main deck, side deck (with the partners holding it), then the rest */
-            for (i = 0; i < deck_count(1); i++) {
-                if (e->id == deck_get_card(1, i))
+            for (i = 0; i < YgSys_GetDeckCount(1); i++) {
+                if (e->id == YgSys_GetCardInDeck(1, i))
                     row.c[0].value++;
             }
-            for (i = 0; i < deck_count(2); i++) {
-                if (e->id == deck_get_card(2, i))
+            for (i = 0; i < YgSys_GetDeckCount(2); i++) {
+                if (e->id == YgSys_GetCardInDeck(2, i))
                     row.c[1].value++;
             }
-            for (i = 0; i < partner_count_get(); i++) {
-                if (e->id == partner_id_get(i)) {
-                    if (partner_state_get(i) == 1) {
+            for (i = 0; i < YgSys_GetRentalCount(); i++) {
+                if (e->id == YgSys_GetRentalCard(i)) {
+                    if (YgSys_GetRentalTo(i) == 1) {
                         row.c[0].value++;
                         row.c[0].color = 0xFF0080FF;
                     }
-                    if (partner_state_get(i) == 2) {
+                    if (YgSys_GetRentalTo(i) == 2) {
                         row.c[1].value++;
                         row.c[1].color = 0xFF0080FF;
                     }
                 }
             }
-            row.c[2].value = inv_get_count(e->id) - row.c[0].value - row.c[1].value;
+            row.c[2].value = YgSys_GetTrunk(e->id) - row.c[0].value - row.c[1].value;
         }
         return ll_draw_counters(dl, (unsigned short)(x + 7) | yy, row.c, llres_get(0x8006), llres_get(0x800A));
     }

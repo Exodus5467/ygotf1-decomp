@@ -5,13 +5,13 @@
 // @asm 0x088645F8-0x08865260
 /* libwave (SDK sample library, "SceWaveMain"): 8 software channels of VAG ADPCM or 16-bit PCM
    (mono or stereo, one-shot, looping, or streamed through a callback) mixed by a thread into one
-   448-sample stereo hardware channel, plus 4 directly driven hardware channels (wave_set_sample,
-   wave_audio_write...). Channel changes while playing (restart, stop, fade) go through a shadow copy
+   448-sample stereo hardware channel, plus 4 directly driven hardware channels (sceWaveAudioSetSample,
+   sceWaveAudioWriteBlocking...). Channel changes while playing (restart, stop, fade) go through a shadow copy
    applied after a 112-sample fade. Compiled with the SDK's GCC (-O3): the `@gcc` ranges come from
    libwave_gcc.c (this C); the rest stays in asm with its C under NON_MATCHING. Error codes 0x8044xxxx. Outside the
    PSP build the C is used with its own state; sceAudio/sceKernel come from the platform layer. */
 
-int wave_ch_stop(unsigned int ch);
+int sceWaveStop(unsigned int ch);
 
 #if !defined(__MWERKS__) || defined(NON_MATCHING)
 typedef struct WaveCh {
@@ -67,12 +67,12 @@ int vag_decode_block(short *out, const unsigned char *in, int *hist1, int *hist2
 void wave_ch_decode_vag(int ch, unsigned char *pcm);
 void wave_ch_copy_pcm(int ch, unsigned char *pcm);
 void wave_ch_mix(int ch, short *out, short *pcm);
-int wave_ch_is_playing(unsigned int ch);
+int sceWaveGetStat(unsigned int ch);
 #if defined(__mips__) && !defined(__MWERKS__)
 /* separate objects of the library: the SDK's GCC (-O3) must not inline them into their callers; declared before
    the definitions (GCC 3.3 drops a function whose noinline comes after its body) */
 int wave_init(int prio) __attribute__((noinline));
-int wave_ch_stop(unsigned int ch) __attribute__((noinline));
+int sceWaveStop(unsigned int ch) __attribute__((noinline));
 #endif
 
 #if defined(__MWERKS__) || defined(__mips__) /* PSP (mwcc and the SDK's GCC, libwave_gcc.c): the original objects */
@@ -116,7 +116,7 @@ static const signed char vag_coef[2][5] = { { 0, 60, 115, 98, 122 }, { 0, 0, -52
 #endif
 
 /* Reserves the mixed channel (448 stereo samples) and three hardware channels (256 samples). */
-int sceWaveInit_wrap(void)
+int sceWaveInit(void)
 {
     unsigned int i;
     unsigned char *p;
@@ -162,7 +162,7 @@ int sceWaveInit_wrap(void)
 
 /* Sets a channel's sound: VAG or PCM data and size (flags as WaveCh.flags), or a callback stream
    (flags 0x400, data and size 0). Volumes reset to full; the channel must be stopped. */
-int wave_ch_set_data(unsigned int ch, const unsigned char *data, unsigned int size, unsigned int flags)
+int sceWaveSetVoice(unsigned int ch, const unsigned char *data, unsigned int size, unsigned int flags)
 {
     WaveCh *c;
 
@@ -172,7 +172,7 @@ int wave_ch_set_data(unsigned int ch, const unsigned char *data, unsigned int si
     if (size > 0x1800000) {
         return (int)0x80440007;
     }
-    if (wave_ch_is_playing(ch) != 0) {
+    if (sceWaveGetStat(ch) != 0) {
         return (int)0x80440009;
     }
     if (!(flags & 0x400)) {
@@ -228,7 +228,7 @@ int wave_ch_set_data(unsigned int ch, const unsigned char *data, unsigned int si
 }
 
 /* volumes 0..127 */
-int wave_ch_set_volume(unsigned int ch, unsigned int l, unsigned int r)
+int sceWaveSetVolume(unsigned int ch, unsigned int l, unsigned int r)
 {
     if (ch >= 8) {
         return (int)0x80440005;
@@ -245,7 +245,7 @@ int wave_ch_set_volume(unsigned int ch, unsigned int l, unsigned int r)
 }
 
 /* volumes back in 0..127 */
-int wave_ch_get_volume(unsigned int ch, int *l, int *r)
+int sceWaveGetVolume(unsigned int ch, int *l, int *r)
 {
     int v;
 
@@ -278,7 +278,7 @@ int wave_ch_get_volume(unsigned int ch, int *l, int *r)
 }
 
 /* volumes 0..4096 */
-int wave_ch_set_volume_raw(unsigned int ch, unsigned int l, unsigned int r)
+int sceWaveSetVolumeEx(unsigned int ch, unsigned int l, unsigned int r)
 {
     if (ch >= 8) {
         return (int)0x80440005;
@@ -294,7 +294,7 @@ int wave_ch_set_volume_raw(unsigned int ch, unsigned int l, unsigned int r)
     return 0;
 }
 
-int wave_ch_get_volume_raw(unsigned int ch, int *l, int *r)
+int sceWaveGetVolumeEx(unsigned int ch, int *l, int *r)
 {
     if (ch >= 8) {
         return (int)0x80440005;
@@ -311,7 +311,7 @@ int wave_ch_get_volume_raw(unsigned int ch, int *l, int *r)
 }
 
 /* bytes left to play (0 when stopped or streamed) */
-int wave_ch_get_rest(unsigned int ch, int *rest)
+int sceWaveGetRestByte(unsigned int ch, int *rest)
 {
     WaveCh *c;
 
@@ -330,7 +330,7 @@ int wave_ch_get_rest(unsigned int ch, int *rest)
     return 0;
 }
 
-int wave_ch_is_playing(unsigned int ch)
+int sceWaveGetStat(unsigned int ch)
 {
     if (ch >= 8) {
         return (int)0x80440005;
@@ -339,7 +339,7 @@ int wave_ch_is_playing(unsigned int ch)
 }
 
 /* (re)start a channel from the beginning; a playing one fades out into the restart. volumes 0..127 */
-int wave_ch_play(unsigned int ch, unsigned int l, unsigned int r)
+int sceWavePlay(unsigned int ch, unsigned int l, unsigned int r)
 {
     if (ch >= 8) {
         return (int)0x80440005;
@@ -377,7 +377,7 @@ int wave_ch_play(unsigned int ch, unsigned int l, unsigned int r)
 }
 
 /* volumes 0..4096 */
-int wave_ch_play_raw(unsigned int ch, unsigned int l, unsigned int r)
+int sceWavePlayEx(unsigned int ch, unsigned int l, unsigned int r)
 {
     if (ch >= 8) {
         return (int)0x80440005;
@@ -415,7 +415,7 @@ int wave_ch_play_raw(unsigned int ch, unsigned int l, unsigned int r)
 }
 
 /* stops a channel; a playing one fades out first */
-int wave_ch_stop(unsigned int ch)
+int sceWaveStop(unsigned int ch)
 {
     if (ch >= 8) {
         return (int)0x80440005;
@@ -439,7 +439,7 @@ int wave_ch_stop(unsigned int ch)
 }
 
 /* hardware channel hw (0-3): samples per output, 64..65472 in steps of 64 */
-int wave_set_sample(unsigned int hw, unsigned int samples)
+int sceWaveAudioSetSample(unsigned int hw, unsigned int samples)
 {
     int ret;
 
@@ -455,7 +455,7 @@ int wave_set_sample(unsigned int hw, unsigned int samples)
     return sceAudioSetChannelDataLen(wave_hw_ch[hw], samples);
 }
 
-int wave_set_volume(unsigned int hw, unsigned int l, unsigned int r)
+int sceWaveAudioSetVolume(unsigned int hw, unsigned int l, unsigned int r)
 {
     if (hw >= 4) {
         return (int)0x80440010;
@@ -469,7 +469,7 @@ int wave_set_volume(unsigned int hw, unsigned int l, unsigned int r)
     return sceAudioChangeChannelVolume(wave_hw_ch[hw], l, r);
 }
 
-int wave_audio_output(unsigned int hw, unsigned int l, unsigned int r, void *buf)
+int sceWaveAudioWrite(unsigned int hw, unsigned int l, unsigned int r, void *buf)
 {
     if (hw >= 4) {
         return (int)0x80440010;
@@ -483,7 +483,7 @@ int wave_audio_output(unsigned int hw, unsigned int l, unsigned int r, void *buf
     return sceAudioOutputPanned(wave_hw_ch[hw], l, r, buf);
 }
 
-int wave_audio_write(unsigned int hw, unsigned int l, unsigned int r, void *buf)
+int sceWaveAudioWriteBlocking(unsigned int hw, unsigned int l, unsigned int r, void *buf)
 {
     if (hw >= 4) {
         return (int)0x80440010;
@@ -498,7 +498,7 @@ int wave_audio_write(unsigned int hw, unsigned int l, unsigned int r, void *buf)
 }
 
 /* starts the mixing thread at priority 8..119 */
-int wave_start(int prio)
+int sceWaveStart(int prio)
 {
     if (wave_state != 1) {
         return (int)0x80440003;
@@ -510,7 +510,7 @@ int wave_start(int prio)
 }
 
 /* stops every channel and the mixing thread */
-int wave_stop(void)
+int sceWaveEnd(void)
 {
     int ch;
 
@@ -518,7 +518,7 @@ int wave_stop(void)
         return (int)0x80440004;
     }
     for (ch = 0; ch < 8; ch++) {
-        wave_ch_stop(ch);
+        sceWaveStop(ch);
     }
     wave_stop_req = 1;
     sceKernelWaitThreadEnd(wave_thread_arg.thid, 0);
@@ -529,7 +529,7 @@ int wave_stop(void)
 }
 
 /* releases the four channels */
-int wave_exit(void)
+int sceWaveExit(void)
 {
     if (wave_state != 1) {
         return (int)0x80440002;
@@ -545,7 +545,7 @@ int wave_exit(void)
 }
 
 /* VAG loop mode 1 (loop at the 6/3 block flags) or 2 (honour the flags but end at the data end) */
-int wave_ch_set_loop(unsigned int ch, unsigned int mode)
+int sceWaveSetLoopMode(unsigned int ch, unsigned int mode)
 {
     if (ch >= 8) {
         return (int)0x80440005;
@@ -558,7 +558,7 @@ int wave_ch_set_loop(unsigned int ch, unsigned int mode)
 }
 
 /* fades a playing channel out and stops it */
-int wave_ch_fade_stop(unsigned int ch)
+int sceWavePause(unsigned int ch)
 {
     if (ch >= 8) {
         return (int)0x80440005;
@@ -571,7 +571,7 @@ int wave_ch_fade_stop(unsigned int ch)
 }
 
 /* marks a stopped channel as playing again, from where it was */
-int wave_ch_resume(unsigned int ch)
+int sceWaveReplay(unsigned int ch)
 {
     if (ch >= 8) {
         return (int)0x80440005;
@@ -584,20 +584,20 @@ int wave_ch_resume(unsigned int ch)
 #endif
 
 #ifndef __MWERKS__ /* PSP: libwave_gcc.c */
-void wave_ch_stop_all(void)
+void sceWaveAllStop(void)
 {
     int ch;
 
     for (ch = 0; ch < 8; ch++) {
-        wave_ch_stop(ch);
+        sceWaveStop(ch);
     }
 }
 #else
-void wave_ch_stop_all(void);
+void sceWaveAllStop(void);
 #endif
 
 #if !defined(__MWERKS__) || defined(NON_MATCHING) /* GCC: the library state through split lui/lo */
-int wave_set_config(unsigned int hw, int format)
+int sceWaveAudioSetFormat(unsigned int hw, int format)
 {
     if (hw >= 4) {
         return (int)0x80440010;
@@ -605,7 +605,7 @@ int wave_set_config(unsigned int hw, int format)
     return sceAudioChangeChannelConfig(wave_hw_ch[hw], format);
 }
 
-int wave_rest_samples(unsigned int hw)
+int sceWaveAudioGetRestSample(unsigned int hw)
 {
     if (hw >= 4) {
         return (int)0x80440010;

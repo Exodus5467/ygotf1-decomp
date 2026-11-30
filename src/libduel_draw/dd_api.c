@@ -53,11 +53,11 @@ void sel_start(int side, int a, int b, int c);
 extern int dd_script_data[];           /* 0x08C3CDB0 data block of the scene script */
 
 /* PRX entry: registers the scene with the script runner */
-int module_start(int argc, void *argp)
+int _start(int argc, void *argp)
 {
     if (argc > 0)
         return 0;
-    ehscript_register((int (*)(void))dd_test_main, (int (*)(void))dd_test_exit, dd_script_data);
+    EhScript_RegisterScript((int (*)(void))dd_test_main, (int (*)(void))dd_test_exit, dd_script_data);
     return 0;
 }
 
@@ -67,9 +67,9 @@ void dd_api_init(int base, int size)
 {
     sceKernelChangeCurrentThreadAttr(0, 0x4000);
     dd_heap_set(base, size);
-    efs_set_heap(dd_heap_get());
-    dl_set_list(view_init(dl_select_layer(0, 0)));
-    model_set_allocator((void *(*)(unsigned int))dd_alloc, (void (*)(void *))dd_free);
+    EfScrSys_Init2(dd_heap_get());
+    EhPckt_Close(tgDraw_Init(EhPckt_Open(0, 0)));
+    tgModel_SetAllocFunc((void *(*)(unsigned int))dd_alloc, (void (*)(void *))dd_free);
     dd_res_sort();
     dd_param_load(-1, "host0:../src/duel_draw/DuelViewParam.txt");
     dd_scene.result = 0;
@@ -83,8 +83,8 @@ void dd_api_term(void)
     dd_menu_hook_frame();
     dd_chara_term();
     dd_res_term();
-    model_set_allocator(0, 0);
-    efs_term();
+    tgModel_SetAllocFunc(0, 0);
+    EfScrSys_Term();
     dd_heap_clear();
 }
 
@@ -177,7 +177,7 @@ int dd_api_view_start(void)
     DdScene *sc = &dd_scene;
     int i;
 
-    font_set_flag2(1);
+    YgFont_SetChColorFlg(1);
     dv_init();
     dd_view_init();
     dd_tasks_init();

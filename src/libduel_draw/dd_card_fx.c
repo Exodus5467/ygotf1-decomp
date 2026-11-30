@@ -94,7 +94,7 @@ DdTask *dd_popup_now(int player, int card, int flag, int text)
 void dd_popup_wait(float dt, DdTask *t, DdCardPopup *p)
 {
     if (dd_voice_active() != 0 || dd_cobjs_idle() == 0) {
-        req_flag_set(p->flag);
+        YgSys_xDuel_SetBusy(p->flag);
         return;
     }
     dd_popup(p->player, 0x10, p->card, 0, p->text);
@@ -121,7 +121,7 @@ void dd_popup(int player, int zone, int card, int flag, int text)
         return;
     }
     dd_popup_now(player, card, flag, text);
-    req_flag_set(flag);
+    YgSys_xDuel_SetBusy(flag);
     if (zone == 0x10)
         dd_info_select(card);
     else
@@ -201,8 +201,8 @@ void dd_effect_leave(DdTask *t, int *arg)
 
 void dd_effect_flags(void)
 {
-    req_flag_set(0x2A);
-    req_flag_set(0x2D);
+    YgSys_xDuel_SetBusy(0x2A);
+    YgSys_xDuel_SetBusy(0x2D);
 }
 
 void dd_effect_detach(DdTask *t)

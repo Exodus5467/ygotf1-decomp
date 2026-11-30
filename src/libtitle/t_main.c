@@ -11,7 +11,7 @@ void title_exit_cb(void);
 
 int module_entry(void)
 {
-    ehscript_register((int (*)(void))title_main, (int (*)(void))title_exit, title_scene_data);
+    EhScript_RegisterScript((int (*)(void))title_main, (int (*)(void))title_exit, title_scene_data);
     return 0;
 }
 
@@ -21,7 +21,7 @@ void title_main(void)
     TGameHdr *gs;
 
     title_init();
-    scene_get_transition_info(&title.trans);
+    YgSys_ModeShift_GetLatestInfo(&title.trans);
     switch (title.trans.type) {
     case 0:
         t->state = 0;
@@ -44,7 +44,7 @@ void title_main(void)
                 title_goto(9, 5);
             break;
         case 6:
-            gs = (TGameHdr *)game_state_get();
+            gs = (TGameHdr *)YgSys_GetDuelSettingPtr();
             switch (gs->kind) {
             case 2:
                 title_goto(0x18, gs->tutorial + 7);
@@ -82,11 +82,11 @@ void title_main(void)
             title_goto(5, 0);
         break;
     }
-    sys_state_set_callbacks(13, (int (*)(void))title_draw_cb, (int (*)(void))title_exit_cb);
+    EhSys_ChangeMode(13, (int (*)(void))title_draw_cb, (int (*)(void))title_exit_cb);
     for (;;) {
         if (title_update() == 0x28)
             break;
-        sys_frame_wait();
+        blkVSync();
     }
 }
 
@@ -96,14 +96,14 @@ void title_exit(void)
 
 void title_init(void)
 {
-    rand_seed_from_rtc();
-    sysvar_set_a90(0);
+    YgSys_srandRTC();
+    YgSys_SoftResetDisable(0);
     sceKernelChangeCurrentThreadAttr(0, 0x4000);
     memset(&title, 0, sizeof(title));
-    title.heap = heap_create(title_heap_mem, sizeof(title_heap_mem));
-    gfx_overlay_enable(0);
+    title.heap = EhHeap_Create(title_heap_mem, sizeof(title_heap_mem));
+    YgSys_SetLoading(0);
     tmenu_init(&title.tm[0]);
-    font_set_flag2(1);
+    YgFont_SetChColorFlg(1);
     tmsg_init(title.heap, 0x27, 0x140, 0xE, 0, 0);
     twin_init(&title.win[0]);
     twin_init(&title.win[1]);
@@ -120,7 +120,7 @@ void title_draw_cb(void)
 
 void title_exit_cb(void)
 {
-    menu_free_items(&title.menu);
+    ygBasicWindow_Term(&title.menu);
     tmsg_free();
     tdl_ext_free(0);
     title_module_stop();

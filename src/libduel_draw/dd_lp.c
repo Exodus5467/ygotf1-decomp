@@ -7,25 +7,25 @@
 #include "dd_d1.h"
 #include "allegrex.h"
 
-void *gfx_begin_2d(void *list);
-void *gfx_end_2d(void *list);
-unsigned int *gfx_get_state(void);
-void *ehf_draw(void *list, void *ehf, void *opts);
-unsigned int ehf_get_frame_count(void *e);
-int ehf_set_frame_alias(void *e, unsigned int frame);
-unsigned short *sysmsg_get(int i);
-void font_text_set(void *list);
-void *font_text_clear(void);
-void font_set_size(int w, int h);
-unsigned int font_set_color(unsigned int c);
-void font_set_flag4(int on);
-void font_set_flags(unsigned short flags);
-unsigned short font_get_flags(void);
-int font_measure_text(unsigned short *text);
-int font_draw_text(int x, int y, int w, unsigned short *text);
-int font_draw_wtext(int x, int y, int w, unsigned short *text);
-void *draw_sprite(void *list, int x, int y, int z, int u, int v, int a, int b);
-void *dl_ambient_color(void *list, unsigned int color);
+void *EhfDraw_SetupViewPre(void *list);
+void *EhfDraw_SetupViewPost(void *list);
+unsigned int *EhGe_GetInfo(void);
+void *EhfDraw_DrawParam(void *list, void *ehf, void *opts);
+unsigned int EhfDraw_GetCurrentFrame(void *e);
+int EhfDraw_SetCurrentFrame(void *e, unsigned int frame);
+unsigned short *YgSys_GetSysMessage(int i);
+void YgFont_SetEhPckt(void *list);
+void *YgFont_GetEhPckt(void);
+void YgFont_SetSize(int w, int h);
+unsigned int YgFont_SetDefaultColor(unsigned int c);
+void YgFont_SetShadowFlg(int on);
+void YgFont_SetDrawOption(unsigned short flags);
+unsigned short YgFont_GetDrawOption(void);
+int YgFont_GetStrWidth(unsigned short *text);
+int YgFont_PrintLine64(int x, int y, int w, unsigned short *text);
+int YgFont_PrintLineFit64(int x, int y, int w, unsigned short *text);
+void *EhPckt_GuDrawSprite(void *list, int x, int y, int z, int u, int v, int a, int b);
+void *EhPckt_GuAmbientColor(void *list, unsigned int color);
 void *dd_sprite_at(void *list, int x, int y, DdUv *uv);
 int dd_cobjs_map_get(int side);
 void *dd_game_slot(int i);
@@ -81,36 +81,36 @@ void dd_lpp_draw(void)
     int *row;
 
     memset(opts, 0, 0x60);
-    opts[0] = *gfx_get_state();
-    list = dl_select_layer(6, 0);
-    list = gfx_begin_2d(list);
+    opts[0] = *EhGe_GetInfo();
+    list = EhPckt_Open(6, 0);
+    list = EhfDraw_SetupViewPre(list);
     list = dd_lpp_frame(list);
     list = dd_cutin_draw(list);
-    list = gfx_end_2d(list);
-    dl_set_list(list);
-    list = dl_select_layer(6, 0);
-    flags = font_get_flags();
-    font_text_set(list);
-    font_set_size(12, 12);
-    font_set_color(0xFFFFFFFF);
-    font_set_flag4(1);
-    font_draw_wtext(0x3480, 0x40, 0x1580, dd_game_slot(dd_cobjs_map_get(0)));
+    list = EhfDraw_SetupViewPost(list);
+    EhPckt_Close(list);
+    list = EhPckt_Open(6, 0);
+    flags = YgFont_GetDrawOption();
+    YgFont_SetEhPckt(list);
+    YgFont_SetSize(12, 12);
+    YgFont_SetDefaultColor(0xFFFFFFFF);
+    YgFont_SetShadowFlg(1);
+    YgFont_PrintLineFit64(0x3480, 0x40, 0x1580, dd_game_slot(dd_cobjs_map_get(0)));
     name = dd_game_slot(dd_cobjs_map_get(1));
-    w = font_measure_text(name) >> 6;
+    w = YgFont_GetStrWidth(name) >> 6;
     w = ALLEGREX_MIN(w, 0x57);
-    font_draw_wtext((0x1A2 - w) * 64, 0x40, (w + 2) * 64, name);
-    list = font_text_clear();
-    font_set_flags(flags);
-    dl_set_list(list);
-    list = dl_select_layer(6, 0);
+    YgFont_PrintLineFit64((0x1A2 - w) * 64, 0x40, (w + 2) * 64, name);
+    list = YgFont_GetEhPckt();
+    YgFont_SetDrawOption(flags);
+    EhPckt_Close(list);
+    list = EhPckt_Open(6, 0);
     gim = dd_gim_get(0x40006);
     if (gim)
-        list = gim_set_texture(list, gim);
+        list = EhGimPckt_SetTextureSimple(list, gim);
     list = dd_lpp_counters(list);
     list = dd_lpp_turn(list, 0x12E, 8);
     list = dd_lpp_count(list, 0xBF, 0xF, dv_088FE810(0), !(dd_input_player() != 0));
     list = dd_lpp_count(list, 0x186, 0xF, dv_088FE810(1), dd_input_player());
-    list = dl_ambient_color(list, 0xFFFFFFFF);
+    list = EhPckt_GuAmbientColor(list, 0xFFFFFFFF);
     if (dd_game_flag119() != 0) {
         list = dd_sprite_at(list, 0xA0, 0xF, &dd_uv[0x21]);
         list = dd_sprite_at(list, 0x1BD, 0xF, &dd_uv[0x21]);
@@ -150,20 +150,20 @@ void dd_lpp_draw(void)
 
         gim = dd_gim_get(0x4001F);
         if (gim)
-            list = gim_set_texture(list, gim);
-        list = draw_set_offsets(list, 0x2B, 0xC, 0x2B, 0xC);
-        list = draw_sprite(list, 0x197, 0x104, 0, 0, 0x34, 0, 0);
-        msg = sysmsg_get(0x15);
-        font_text_set(list);
-        font_set_size(11, 11);
-        font_set_color(0xFFFFFFFF);
-        font_draw_text(0x70C0, 0x4100, 0x740, msg);
-        list = font_text_clear();
+            list = EhGimPckt_SetTextureSimple(list, gim);
+        list = EhPckt_GuSpriteMode(list, 0x2B, 0xC, 0x2B, 0xC);
+        list = EhPckt_GuDrawSprite(list, 0x197, 0x104, 0, 0, 0x34, 0, 0);
+        msg = YgSys_GetSysMessage(0x15);
+        YgFont_SetEhPckt(list);
+        YgFont_SetSize(11, 11);
+        YgFont_SetDefaultColor(0xFFFFFFFF);
+        YgFont_PrintLine64(0x70C0, 0x4100, 0x740, msg);
+        list = YgFont_GetEhPckt();
     }
     list = dd_face_panel(list, 0x93, 0x1B, 0);
     list = dd_face_panel(list, 0x196, 0x1B, 1);
     list = dd_turn_icon(list);
-    dl_set_list(list);
+    EhPckt_Close(list);
 }
 
 /* the phase panel (ehf 0x20003) */
@@ -173,12 +173,12 @@ void *dd_lpp_phase_draw(void *list)
     void *e;
 
     memset(opts, 0, 0x60);
-    opts[0] = *gfx_get_state();
-    list = gfx_begin_2d(list);
+    opts[0] = *EhGe_GetInfo();
+    list = EhfDraw_SetupViewPre(list);
     e = dd_ehf_get(0x20003);
     if (e)
-        list = ehf_draw(list, e, opts);
-    return gfx_end_2d(list);
+        list = EhfDraw_DrawParam(list, e, opts);
+    return EhfDraw_SetupViewPost(list);
 }
 
 void dd_lpp_update(float dt)
@@ -234,7 +234,7 @@ void dd_lpp_phase_set(int phase, int now)
         l->phase_state = 0x1A;
         e = dd_ehf_get(0x20003);
         if (e)
-            ehf_set_frame_alias(e, 0x20E);
+            EhfDraw_SetCurrentFrame(e, 0x20E);
     }
 }
 
@@ -303,13 +303,13 @@ void *dd_lpp_count(void *list, int x, int y, int n, int active)
     if (n > 999)
         v = 999;
     if (active == 0)
-        list = dl_ambient_color(list, 0x80FFFFFF);
+        list = EhPckt_GuAmbientColor(list, 0x80FFFFFF);
     else if (v > 30)
-        list = dl_ambient_color(list, 0xFFFFFFFF);
-    else if (*gfx_get_state() >> 3 & 1)
-        list = dl_ambient_color(list, 0xFF00FFFF);
+        list = EhPckt_GuAmbientColor(list, 0xFFFFFFFF);
+    else if (*EhGe_GetInfo() >> 3 & 1)
+        list = EhPckt_GuAmbientColor(list, 0xFF00FFFF);
     else
-        list = dl_ambient_color(list, 0xFF000000);
+        list = EhPckt_GuAmbientColor(list, 0xFF000000);
     list = dd_sprite_at(list, x, y, &dd_uv[0x37]);
     dx = x + 0x29;
     first = 1;
@@ -334,7 +334,7 @@ void *dd_lpp_turn(void *list, int x, int y)
 
     if (n > 999)
         n = 999;
-    list = dl_ambient_color(list, 0xFFFFFFFF);
+    list = EhPckt_GuAmbientColor(list, 0xFFFFFFFF);
     if (n >= 100)
         dx = x + 16;
     else if (n >= 10)
@@ -368,7 +368,7 @@ void *dd_lpp_counters(void *list)
     list = dd_sprite_at(list, 0x1AD, 1, &dd_uv[0x55]);
     for (p = 0, px = x.v; p < 2; p++, px++) {
         lp = l->lp[p];
-        list = dl_ambient_color(list, 0xFF00FFFF);
+        list = EhPckt_GuAmbientColor(list, 0xFF00FFFF);
         list = dd_lpp_digits(list, *px, 1, lp);
     }
     return list;
@@ -387,11 +387,11 @@ void dd_lpp_count_tick(float dt)
         if (l->lp[p] == l->lp_to[p])
             continue;
         if (l->lp_to[p] != l->lp_dest[p]) {
-            l->lp_t0[p] = *gfx_get_state();
+            l->lp_t0[p] = *EhGe_GetInfo();
             l->lp_dest[p] = l->lp_to[p];
             l->lp_from[p] = l->lp[p];
         }
-        f = *gfx_get_state() - l->lp_t0[p];
+        f = *EhGe_GetInfo() - l->lp_t0[p];
         if (f >= 60)
             l->lp[p] = l->lp_to[p];
         else
@@ -408,13 +408,13 @@ void *dd_lpp_frame(void *list)
     if (e == 0)
         return list;
     memset(opts, 0, 0x60);
-    opts[0] = *gfx_get_state();
+    opts[0] = *EhGe_GetInfo();
     if (dd_game_flag119()) {
         opts[3] |= 8;
         opts[12] = 0xFFFFFFEF;
         opts[13] = 0xFFFFFFFF;
     }
-    return ehf_draw(list, e, opts);
+    return EhfDraw_DrawParam(list, e, opts);
 }
 
 /* turn switch animation of the panel frame */
@@ -431,31 +431,31 @@ void dd_lpp_turn_tick(float dt)
     case 1:
         if (l->turn_shown != l->turn) {
             l->turn_shown = -1;
-            ehf_set_frame_alias(e, 0x79);
+            EhfDraw_SetCurrentFrame(e, 0x79);
         }
         break;
     case -1:
-        if ((int)ehf_get_frame_count(e) > 0x80) {
+        if ((int)EhfDraw_GetCurrentFrame(e) > 0x80) {
             if ((l->turn_shown = l->turn) == 0)
-                ehf_set_frame_alias(e, 0);
+                EhfDraw_SetCurrentFrame(e, 0);
             else
-                ehf_set_frame_alias(e, 0x82);
+                EhfDraw_SetCurrentFrame(e, 0x82);
         }
         break;
     }
-    f = ehf_get_frame_count(e);
+    f = EhfDraw_GetCurrentFrame(e);
     switch (l->turn_shown) {
     case 0:
         if (f > 0x77)
-            ehf_set_frame_alias(e, 0);
+            EhfDraw_SetCurrentFrame(e, 0);
         break;
     case 1:
         if (f > 0xF9)
-            ehf_set_frame_alias(e, 0x82);
+            EhfDraw_SetCurrentFrame(e, 0x82);
         break;
     case -1:
         if (f > 0x80)
-            ehf_set_frame_alias(e, 0x79);
+            EhfDraw_SetCurrentFrame(e, 0x79);
         break;
     }
 }
@@ -486,7 +486,7 @@ void dd_lpp_phase_tick(float dt)
 
     if (e == 0)
         return;
-    f = ehf_get_frame_count(e);
+    f = EhfDraw_GetCurrentFrame(e);
     switch (l->phase_state) {
     case 0: case 2: case 4: case 6: case 8: case 10:
     case 13: case 15: case 17: case 19: case 21: case 23:
@@ -495,26 +495,26 @@ void dd_lpp_phase_tick(float dt)
             if (l->phase != dd_lpp_phase_of[l->phase_state] || (l->turn == 0 && l->phase_state >= 13) ||
                 (l->turn == 1 && l->phase_state < 13))
                 l->phase_state++;
-            ehf_set_frame_alias(e, dd_lpp_phase_frames[l->phase_state].start);
+            EhfDraw_SetCurrentFrame(e, dd_lpp_phase_frames[l->phase_state].start);
         }
         break;
     case 12:
         if (f >= dd_lpp_phase_frames[l->phase_state].end) {
             if (l->phase == 7) {
-                ehf_set_frame_alias(e, dd_lpp_phase_frames[l->phase_state].end - 1);
+                EhfDraw_SetCurrentFrame(e, dd_lpp_phase_frames[l->phase_state].end - 1);
             } else {
                 l->phase_state = 13;
-                ehf_set_frame_alias(e, dd_lpp_phase_frames[13].start);
+                EhfDraw_SetCurrentFrame(e, dd_lpp_phase_frames[13].start);
             }
         }
         break;
     case 25:
         if (f >= dd_lpp_phase_frames[l->phase_state].end) {
             if (l->phase == 7) {
-                ehf_set_frame_alias(e, dd_lpp_phase_frames[l->phase_state].end - 1);
+                EhfDraw_SetCurrentFrame(e, dd_lpp_phase_frames[l->phase_state].end - 1);
             } else {
                 l->phase_state = 0;
-                ehf_set_frame_alias(e, dd_lpp_phase_frames[0].start);
+                EhfDraw_SetCurrentFrame(e, dd_lpp_phase_frames[0].start);
             }
         }
         break;
@@ -523,7 +523,7 @@ void dd_lpp_phase_tick(float dt)
         if (l->phase != dd_lpp_phase_of[l->phase_state] ||
             ((l->turn != 0 || l->phase_state >= 13) && (l->turn != 1 || l->phase_state < 13))) {
             l->phase_state++;
-            ehf_set_frame_alias(e, dd_lpp_phase_frames[l->phase_state].start);
+            EhfDraw_SetCurrentFrame(e, dd_lpp_phase_frames[l->phase_state].start);
         }
         break;
     case 26:
@@ -532,16 +532,16 @@ void dd_lpp_phase_tick(float dt)
                 l->phase_state = 0;
             else
                 l->phase_state = 13;
-            ehf_set_frame_alias(e, dd_lpp_phase_frames[l->phase_state].start);
+            EhfDraw_SetCurrentFrame(e, dd_lpp_phase_frames[l->phase_state].start);
         }
         break;
     }
-    f = ehf_get_frame_count(e);
+    f = EhfDraw_GetCurrentFrame(e);
     switch (l->phase_state) {
     case 1: case 3: case 5: case 7: case 9: case 11:
     case 14: case 16: case 18: case 20: case 22: case 24: case 26:
         if (f >= dd_lpp_phase_frames[l->phase_state].end)
-            ehf_set_frame_alias(e, dd_lpp_phase_frames[l->phase_state].start);
+            EhfDraw_SetCurrentFrame(e, dd_lpp_phase_frames[l->phase_state].start);
         break;
     }
 }

@@ -14,7 +14,7 @@ typedef struct StMsg {                 /* 0x08AC935C */
 
 extern StMsg st_msg;
 
-void *ehp_find(void *pack, const char *name, int *size);
+void *EhFolder_SearchFile(void *pack, const char *name, int *size);
 int st_remap_812400(int id);
 void *st_file_load(const char *path, int heap);
 void *st_ehp_load(void *ehp, const char *name, int heap);
@@ -82,7 +82,7 @@ int st_msg_open(int route)
 
     memset(path, 0, 0x20);
     memset(lang_path, 0, 0x20);
-    st_msg.lang = st_remap_812400(cfg_get_language());
+    st_msg.lang = st_remap_812400(YgSys_GetLang());
     st_script_dir(path, route);
     strcpy(lang_path, path);
     strcat(path, "brain.ehp");
@@ -118,20 +118,20 @@ int st_msg_load_all(void)
         st_scr_set_g(i, gp, gs, gc, st_ehp_find_num(m->ehp, "Scr", i, "G", "G", ".bin"));
     }
     stt_set_c(st_ehp_find_lang("SysMsgL"), st_ehp_find_lang("SysMsgI"));
-    stt_set_a(ehp_find(m->ehp, "ImpChrMsgScrTag.bin", 0), st_ehp_find_lang("ImpChrMsgL"),
+    stt_set_a(EhFolder_SearchFile(m->ehp, "ImpChrMsgScrTag.bin", 0), st_ehp_find_lang("ImpChrMsgL"),
         st_ehp_find_lang("ImpChrMsgI"));
-    stt_set_b(ehp_find(m->ehp, "ImpMapMsgScrTag.bin", 0), st_ehp_find_lang("ImpMapMsgL"),
+    stt_set_b(EhFolder_SearchFile(m->ehp, "ImpMapMsgScrTag.bin", 0), st_ehp_find_lang("ImpMapMsgL"),
         st_ehp_find_lang("ImpMapMsgI"));
-    stt_set_branch(ehp_find(m->ehp, "FieldCon.bin", 0), ehp_find(m->ehp, "FieldPos.bin", 0));
-    sev_set_table(ehp_find(m->ehp, "ItemCon.bin", 0));
-    st_pickup_set_table(ehp_find(m->ehp, "CardCon.bin", 0));
-    st_mail_set_esm(ehp_find(m->ehp, "MailESM.bin", 0));
+    stt_set_branch(EhFolder_SearchFile(m->ehp, "FieldCon.bin", 0), EhFolder_SearchFile(m->ehp, "FieldPos.bin", 0));
+    sev_set_table(EhFolder_SearchFile(m->ehp, "ItemCon.bin", 0));
+    st_pickup_set_table(EhFolder_SearchFile(m->ehp, "CardCon.bin", 0));
+    st_mail_set_esm(EhFolder_SearchFile(m->ehp, "MailESM.bin", 0));
     st_mail_set_text(st_ehp_find_lang("MailEL"), st_ehp_find_lang("MailEI"));
-    st_lesson_set_plan(ehp_find(m->ehp, "LessonLesPlan.bin", 0));
-    st_lesson_set_esm(ehp_find(m->ehp, "LessonESM.bin", 0));
+    st_lesson_set_plan(EhFolder_SearchFile(m->ehp, "LessonLesPlan.bin", 0));
+    st_lesson_set_esm(EhFolder_SearchFile(m->ehp, "LessonESM.bin", 0));
     st_lesson_set_text(st_ehp_find_lang("LessonEL"), st_ehp_find_lang("LessonEI"));
-    st_morning_set_plan(ehp_find(m->ehp, "MorningMorPlan.bin", 0));
-    st_morning_set_esm(ehp_find(m->ehp, "MorningESM.bin", 0));
+    st_morning_set_plan(EhFolder_SearchFile(m->ehp, "MorningMorPlan.bin", 0));
+    st_morning_set_esm(EhFolder_SearchFile(m->ehp, "MorningESM.bin", 0));
     st_morning_set_text(st_ehp_find_lang("MorningEL"), st_ehp_find_lang("MorningEI"));
     return 1;
 }
@@ -250,7 +250,7 @@ void *st_ehp_find_num(void *ehp, const char *prefix, int i, const char *a, const
     char name[32];
 
     st_make_name(name, prefix, i, a, b, ext);
-    return ehp_find(ehp, name, 0);
+    return EhFolder_SearchFile(ehp, name, 0);
 }
 
 /* prefix + %03d (i + 1) + a + b + ext */
@@ -279,5 +279,5 @@ void *st_ehp_find_lang(const char *name)
     strcpy(buf, name);
     strcat(buf, st_lang_suffix[st_msg.lang]);
     strcat(buf, ".bin");
-    return ehp_find(st_msg.ehp_lang, buf, 0);
+    return EhFolder_SearchFile(st_msg.ehp_lang, buf, 0);
 }

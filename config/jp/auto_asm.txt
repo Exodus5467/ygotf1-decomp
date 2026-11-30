@@ -1,5 +1,5 @@
 # module/file  reason  -- written by tools/region_loop.py: the JP build of this file as C differs
-BOOT/gzip_gcc  JP pads 8 zero bytes after gzip_get_comment (deflate_decompress 16-aligned at 0x0881F510; US needs no pad): the gcc object ends 8 bytes early
+BOOT/gzip_gcc  JP pads 8 zero bytes after sceGzipGetComment (sceDeflateDecompress 16-aligned at 0x0881F510; US needs no pad): the gcc object ends 8 bytes early
 libdeck_tutorial/dt_parts  layout: dt_list_alloc placed at 0x0880b678, expected 0x0880b600 (object size)
 libdeck_swap/ds_state  layout: ds_layout_scroll placed at 0x088049d8, expected 0x088049dc (object size)
 libfield/f_player  .text 0x0880b6ac orig 54400002 rebuilt 50400002

@@ -9,24 +9,24 @@
 
 int sceUtilityGetSystemParamString(int id, char *out, int size);
 int sceOpenPSIDGetOpenPSID(void *psid);
-int cfg_get_language(void);
-void lang_apply(void);
-void cfg_set_byte0_bits0_2(int);
-void str_to_wide(unsigned short *dst, int max, const char *src);
-void recipe_load(int n, RecipeData *out);
-void deck_set_count(int which, unsigned int v);
-void deck_set_card(int which, int i, int v);
-void inv_adjust_count(int id, int dir);
-void inv_set_state2(int id);
-unsigned short *recipe_get_name(int n);
-unsigned short *wcscpy(unsigned short *, const unsigned short *);
-int sysflag_get2(int id);
-void sysflag_set2(int id, int value);
-void cfg_defaults_apply(void);
-void newgame_init_inventory(void);
-int card_is_attribute9(int id);
+int YgSys_GetLang(void);
+void YgSys_SetDefaultLang(void);
+void YgSys_SetLang(int);
+void sceCccUTF8toUTF16(unsigned short *dst, int max, const char *src);
+void YgSys_Recipe_Id2Deck(int n, RecipeData *out);
+void YgSys_SetDeckCount(int which, unsigned int v);
+void YgSys_SetCardInDeck(int which, int i, int v);
+void YgSys_UpdateTrunk(int id, int dir);
+void YgSys_SetMarkNormal(int id);
+unsigned short *YgSys_Recipe_GetNameFromID(int n);
+unsigned short *YgSys_wcscpy(unsigned short *, const unsigned short *);
+int YgSys_GetBoxStatus(int id);
+void YgSys_SetBoxStatus(int id, int value);
+void lYgSys_InitGameSetting(void);
+void YgSys_SetDefaultLimitationList(void);
+int CARD_IsThisToken(int id);
 
-void newgame_init(void)
+void YgSys_InitPersonalInfo(void)
 {
     SaveExtra *x;            /* declaration order sets $s-registers and stack slots (first = highest) */
     unsigned int i;
@@ -45,18 +45,18 @@ void newgame_init(void)
     char nick[128];
     unsigned short nick16[32];
 
-    s = sysstate_get();
-    x = sysstate2_get_ptr_51c();
+    s = YgSys_GetPersonalInfoPtr();
+    x = YgSys_GetDuelRecordPtr();
 #ifdef REGION_JP
     memset(s, 0, SYSSAVE_USED);
-    lang_apply();
+    YgSys_SetDefaultLang();
 #else
-    lang = cfg_get_language();
+    lang = YgSys_GetLang();
     memset(s, 0, SYSSAVE_USED);
-    cfg_set_byte0_bits0_2(lang);
+    YgSys_SetLang(lang);
 #endif
     sceUtilityGetSystemParamString(1, nick, 0x80);
-    str_to_wide(nick16, 0x1F, nick);
+    sceCccUTF8toUTF16(nick16, 0x1F, nick);
     n = 0;
     src = nick16;
     dst = s->name;
@@ -72,33 +72,33 @@ void newgame_init(void)
         src++;
         dst++;
     } while (n < 8);
-    recipe_load(0, &rec);
-    deck_set_count(1, rec.n_main);
+    YgSys_Recipe_Id2Deck(0, &rec);
+    YgSys_SetDeckCount(1, rec.n_main);
     for (i = 0; i < rec.n_main; i++) {
-        deck_set_card(1, i, rec.main_ids[i]);
-        inv_adjust_count(rec.main_ids[i], 1);
-        inv_set_state2(rec.main_ids[i]);
+        YgSys_SetCardInDeck(1, i, rec.main_ids[i]);
+        YgSys_UpdateTrunk(rec.main_ids[i], 1);
+        YgSys_SetMarkNormal(rec.main_ids[i]);
     }
-    deck_set_count(2, rec.n_extra);
+    YgSys_SetDeckCount(2, rec.n_extra);
     for (i = 0; i < rec.n_extra; i++) {
-        deck_set_card(2, i, rec.extra_ids[i]);
-        inv_adjust_count(rec.extra_ids[i], 1);
-        inv_set_state2(rec.main_ids[i]); /* sic: original indexes the main list */
+        YgSys_SetCardInDeck(2, i, rec.extra_ids[i]);
+        YgSys_UpdateTrunk(rec.extra_ids[i], 1);
+        YgSys_SetMarkNormal(rec.main_ids[i]); /* sic: original indexes the main list */
     }
-    deck_set_count(3, rec.n_side);
+    YgSys_SetDeckCount(3, rec.n_side);
     for (i = 0; i < rec.n_side; i++) {
-        deck_set_card(3, i, rec.side_ids[i]);
-        inv_adjust_count(rec.side_ids[i], 1);
-        inv_set_state2(rec.main_ids[i]); /* sic */
+        YgSys_SetCardInDeck(3, i, rec.side_ids[i]);
+        YgSys_UpdateTrunk(rec.side_ids[i], 1);
+        YgSys_SetMarkNormal(rec.main_ids[i]); /* sic */
     }
-    wcscpy(s->deck_name, recipe_get_name(0));
-    sysflag_set2(0, 2);
-    sysflag_set2(1, 2);
-    sysflag_set2(3, 2);
-    sysflag_set2(4, 2);
+    YgSys_wcscpy(s->deck_name, YgSys_Recipe_GetNameFromID(0));
+    YgSys_SetBoxStatus(0, 2);
+    YgSys_SetBoxStatus(1, 2);
+    YgSys_SetBoxStatus(3, 2);
+    YgSys_SetBoxStatus(4, 2);
     sceOpenPSIDGetOpenPSID(s->psid);
-    cfg_defaults_apply();
-    newgame_init_inventory();
+    lYgSys_InitGameSetting();
+    YgSys_SetDefaultLimitationList();
     x->unk94 = 0x92784;
     x->unk98 = 999;
 #ifdef REGION_JP
@@ -108,31 +108,31 @@ void newgame_init(void)
 #endif
 }
 
-void rand_set_state(unsigned int v)
+void YgSys_SetRndSeed(unsigned int v)
 {
-    g_game.rand_state = v;
+    gYgSys.rand_state = v;
 }
 
 unsigned int rand(void)
 {
-    g_game.rand_state = g_game.rand_state * 0x343FD + 0x269EC3;
-    return ALLEGREX_EXT(g_game.rand_state, 16, 15);
+    gYgSys.rand_state = gYgSys.rand_state * 0x343FD + 0x269EC3;
+    return ALLEGREX_EXT(gYgSys.rand_state, 16, 15);
 }
 
-unsigned char *syspack_get(void)
+unsigned char *YgSys_GetResourceHandle(void)
 {
-    return pack_sysgfx;
+    return _binary_interface_bin;
 }
 
-SysSave *sysstate_get(void)
+SysSave *YgSys_GetPersonalInfoPtr(void)
 {
-    return (SysSave *)&g_game.save;
+    return (SysSave *)&gYgSys.save;
 }
 
 /* Sum of (address low 16 bits XOR halfword) over the save body; returns nonzero when it changed. */
-int sysstate_checksum(void)
+int YgSys_IsUpdatedPersonalInfo(void)
 {
-    SysSave *s = sysstate_get();
+    SysSave *s = YgSys_GetPersonalInfoPtr();
     unsigned short *p = (unsigned short *)s->psid;
     unsigned int sum = 0;
     unsigned int chk;
@@ -144,30 +144,30 @@ int sysstate_checksum(void)
         p++;
     }
     chk = ~sum - ((SYSSAVE_USED - 0xC) / 2);
-    changed = g_game.save_checksum != chk;
-    g_game.save_checksum = chk;
+    changed = gYgSys.save_checksum != chk;
+    gYgSys.save_checksum = chk;
     return changed;
 }
 
-int sysstate_size(void)
+int YgSys_GetPersonalInfoSize(void)
 {
     return SYSSAVE_USED;
 }
 
-void sysstate_set_name(const void *name)
+void YgSys_SetUserName(const void *name)
 {
-    SysSave *s = sysstate_get();
+    SysSave *s = YgSys_GetPersonalInfoPtr();
     memcpy(s->name, name, sizeof s->name);
 }
 
-unsigned short *sysstate_get_name(void)
+unsigned short *YgSys_GetUserName(void)
 {
-    return sysstate_get()->name;
+    return YgSys_GetPersonalInfoPtr()->name;
 }
 
 /* Progress needed to finish `day`: 7 on day 1, then each day 1/7 longer than the previous.
    The original is this loop unrolled by 8. `i = 1` depois do primeiro teste: o li a3,1 vai para o atraso do bnezl. */
-int day_threshold(int day)
+int lYgSys_Lv2Exp(int day)
 {
     int i;
     int step, total;
@@ -189,29 +189,29 @@ int day_threshold(int day)
     return total;
 }
 
-int day_next(void)
+int YgSys_GetLevel(void)
 {
-    return sysstate_get()->day + 1;
+    return YgSys_GetPersonalInfoPtr()->day + 1;
 }
 
 /* Adds progress and returns how many days passed (0 when already at day 99). */
-int day_advance(int delta)
+int YgSys_AddExp(int delta)
 {
-    SysSave *s = sysstate_get();
+    SysSave *s = YgSys_GetPersonalInfoPtr();
     int day = s->day;
 
     if (day == 99)
         return 0;
     s->day_progress += delta;
-    while (day_threshold(s->day + 1) <= s->day_progress)
+    while (lYgSys_Lv2Exp(s->day + 1) <= s->day_progress)
         s->day++;
     return s->day - day;
 }
 
-int day_calc(int which)
+int YgSys_GetExp(int which)
 {
-    SysSave *s = sysstate_get();
-    int t = day_threshold(s->day + 1);
+    SysSave *s = YgSys_GetPersonalInfoPtr();
+    int t = lYgSys_Lv2Exp(s->day + 1);
 
     switch (which) {
     case 0:
@@ -227,15 +227,15 @@ int day_calc(int which)
     return 0;
 }
 
-int sysstate_get_u32_54(int i)
+int YgSys_GetDuelPoint(int i)
 {
-    SysSave *s = sysstate_get();
+    SysSave *s = YgSys_GetPersonalInfoPtr();
     return (&s->money)[i];
 }
 
-void money_add(int delta)
+void YgSys_UpdateDuelPoint(int delta)
 {
-    SysSave *s = sysstate_get();
+    SysSave *s = YgSys_GetPersonalInfoPtr();
 
     s->money += delta;
     if (s->money < 0)
@@ -249,14 +249,14 @@ void money_add(int delta)
     }
 }
 
-DuelRecords *duel_records_get(void)
+DuelRecords *YgSys_GetScorePtr(void)
 {
-    return &sysstate_get()->records;
+    return &YgSys_GetPersonalInfoPtr()->records;
 }
 
-void sysstate2_get_triplet(int which, unsigned int *out)
+void YgSys_GetVsRecord2(int which, unsigned int *out)
 {
-    DuelRecords *r = duel_records_get();
+    DuelRecords *r = YgSys_GetScorePtr();
 
     switch (which) {
     case 0:
@@ -277,15 +277,15 @@ void sysstate2_get_triplet(int which, unsigned int *out)
     }
 }
 
-SaveExtra *sysstate2_get_ptr_51c(void)
+SaveExtra *YgSys_GetDuelRecordPtr(void)
 {
-    return (SaveExtra *)((unsigned char *)duel_records_get() + 0x51C);
+    return (SaveExtra *)((unsigned char *)YgSys_GetScorePtr() + 0x51C);
 }
 
 /* kind 1..3 = result kind; opp1/opp2 = opponent indexes (1 = none). */
-void duel_record_add(int kind, int opp1, int opp2)
+void YgSys_AddVsRecord(int kind, int opp1, int opp2)
 {
-    DuelRecords *r = duel_records_get();
+    DuelRecords *r = YgSys_GetScorePtr();
 
     if (opp1 < 0 || opp1 == 1)
         return;
@@ -305,7 +305,7 @@ void duel_record_add(int kind, int opp1, int opp2)
             r->best_streak = r->streak;
         r->streak2 = 0;
         if (r->streak >= 10)
-            sysflag_set2(0x1D, 2);
+            YgSys_SetBoxStatus(0x1D, 2);
         break;
     case 2:
         if (r->total[1] < 999999)
@@ -321,10 +321,10 @@ void duel_record_add(int kind, int opp1, int opp2)
         if (r->best_streak2 < r->streak2)
             r->best_streak2 = r->streak2;
         r->streak = 0;
-        if (sysflag_get2(0x1D) == 2)
-            sysflag_set2(0x1D, 1);
-        if (sysflag_get2(0x1E) == 0 && r->streak2 >= 10)
-            sysflag_set2(0x1E, 2);
+        if (YgSys_GetBoxStatus(0x1D) == 2)
+            YgSys_SetBoxStatus(0x1D, 1);
+        if (YgSys_GetBoxStatus(0x1E) == 0 && r->streak2 >= 10)
+            YgSys_SetBoxStatus(0x1E, 2);
         break;
     case 3:
         if (r->total[2] < 999999)
@@ -337,15 +337,15 @@ void duel_record_add(int kind, int opp1, int opp2)
         }
         r->streak2 = 0;
         r->streak = 0;
-        if (sysflag_get2(0x1D) == 2)
-            sysflag_set2(0x1D, 1);
+        if (YgSys_GetBoxStatus(0x1D) == 2)
+            YgSys_SetBoxStatus(0x1D, 1);
         break;
     }
 }
 
-unsigned short sysstate2_rec_get_u16(int which, int i)
+unsigned short YgSys_GetVsRecord(int which, int i)
 {
-    DuelRecords *r = duel_records_get();
+    DuelRecords *r = YgSys_GetScorePtr();
     unsigned short v = 0;
 
     switch (which) {
@@ -362,7 +362,7 @@ unsigned short sysstate2_rec_get_u16(int which, int i)
     return v;
 }
 
-int card_is_attribute9_alias(int id)
+int YgSys_IsToken(int id)
 {
-    return card_is_attribute9(id);
+    return CARD_IsThisToken(id);
 }

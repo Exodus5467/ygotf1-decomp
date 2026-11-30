@@ -32,7 +32,7 @@ def view(module, lo, hi):
 
 if __name__ == '__main__':
     if sys.argv[1:] == ['--selftest']:
-        assert rename('FUN_0884d7c4(DAT_12345678)', {0x0884D7C4: 'card_get_name'}) == 'card_get_name(DAT_12345678)'
+        assert rename('FUN_0884d7c4(DAT_12345678)', {0x0884D7C4: 'CARD_GetCardName'}) == 'CARD_GetCardName(DAT_12345678)'
         print('ok')
     else:
         print('\n'.join(view(os.environ.get('MODULE', 'BOOT'), int(sys.argv[1], 16), int(sys.argv[2], 16))))

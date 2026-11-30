@@ -2,7 +2,7 @@
 /* Story player state (save data): room and position, the current event ids, the point counters,
    the counts of the 20 items and 50 cards held, and the bit set of cards ever obtained. */
 #include "libstory.h"
-void sysflag_set(unsigned int bit);
+void YgSys_SetExtra(unsigned int bit);
 
 int sev_find(int x, int y, int z);
 void sev_done_set(unsigned int n, int on);
@@ -169,7 +169,7 @@ void st_pl_card_last_set(int n)
 
     st_pl_card_bit_set(n, 1);
     if (st_pl_card_bits_all())
-        sysflag_set(2);
+        YgSys_SetExtra(2);
     pl->x24 = n;
 }
 

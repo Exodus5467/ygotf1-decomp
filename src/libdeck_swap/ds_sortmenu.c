@@ -36,7 +36,7 @@ void ds_sort_menu_place(void);
 void ds_sort_menu_free(void);
 void *ds_draw_sort_item(void *list, int i, int x, int y);
 void *ds_draw_dir_item(void *list, int i, int x, int y);
-int font_measure_text(unsigned short *text);
+int YgFont_GetStrWidth(unsigned short *text);
 
 void ds_sort_menu_open(void)
 {
@@ -46,11 +46,11 @@ void ds_sort_menu_open(void)
     int a;
     int b;
 
-    ds_sort_menu = heap_alloc(ds.heap, 0x18);
+    ds_sort_menu = EhHeap_Alloc(ds.heap, 0x18);
     if (ds_sort_menu == 0)
         return;
     memset(ds_sort_menu, 0, 0x18);
-    ds_sort_menu->keys = heap_alloc(ds.heap, 0x120);
+    ds_sort_menu->keys = EhHeap_Alloc(ds.heap, 0x120);
     m = ds_sort_menu->keys;
     if (m != 0) {
         d = &m->def;
@@ -70,7 +70,7 @@ void ds_sort_menu_open(void)
         d->auto_title = 1;
         d->font_flag4 = 1;
         d->style2 = 2;
-        d->title = table_get_entry(res_get(0x8033), 0x55);
+        d->title = YgSys_GetStrFromResource(res_get(0x8033), 0x55);
         d->title_font_size = 0xC;
         d->title_color = 0xFFFFFFFF;
         m->heap = ds.heap;
@@ -81,11 +81,11 @@ void ds_sort_menu_open(void)
         m->item_w = SORT_MENU_ITEM_W;
         m->item_h = 0x12;
         m->draw_item = (MenuDrawItemFn)ds_draw_sort_item;
-        menu_open(m);
+        YgSelWnd_Init(m);
         d->x = (0x1E0 - d->w) / 2;
-        ds_sort_menu->base_y = menu_cursor_y(&m->menu, d) + 1;
+        ds_sort_menu->base_y = ygBasicWindow_GetWndStringBottom(&m->menu, d) + 1;
     }
-    ds_sort_menu->dirs = heap_alloc(ds.heap, 0x120);
+    ds_sort_menu->dirs = EhHeap_Alloc(ds.heap, 0x120);
     m = ds_sort_menu->dirs;
     if (m != 0) {
         d = &m->def;
@@ -105,16 +105,16 @@ void ds_sort_menu_open(void)
         m->keep_open = 1;
         m->style = 2;
         m->count = 2;
-        font_set_size(12, 12);
-        a = font_measure_text(table_get_entry(res_get(0x8033), 0x14));
-        b = font_measure_text(table_get_entry(res_get(0x8033), 0x15));
+        YgFont_SetSize(12, 12);
+        a = YgFont_GetStrWidth(YgSys_GetStrFromResource(res_get(0x8033), 0x14));
+        b = YgFont_GetStrWidth(YgSys_GetStrFromResource(res_get(0x8033), 0x15));
         a = a > b ? a : b;
         m->item_w = (a >> 6) + 0x19;
         m->item_h = 0x12;
         m->draw_item = (MenuDrawItemFn)ds_draw_dir_item;
-        menu_open(m);
+        YgSelWnd_Init(m);
     }
-    ds_sort_menu->order = heap_alloc(ds.heap, l->count << 1);
+    ds_sort_menu->order = EhHeap_Alloc(ds.heap, l->count << 1);
     if (ds_sort_menu->order != 0)
         memcpy(ds_sort_menu->order, l->order, l->count << 1);
     ds_sort_menu->sort = l->sort;
@@ -129,7 +129,7 @@ void ds_sort_menu_open(void)
 /* state 4 */
 void ds_sort_menu_update(void)
 {
-    PadState *pad = pad_get();
+    PadState *pad = EhPad_Get();
     DsList *l = dsv.pane[dsv.side].list;
     unsigned int k0 = ds_sort_menu->keys->cursor;
     unsigned int d0 = ds_sort_menu->dirs->cursor;
@@ -140,25 +140,25 @@ void ds_sort_menu_update(void)
         ds_sort_menu_place();
         switch (ds_sort_menu->focus) {
         case 0:
-            r = menu_update(ds_sort_menu->keys);
+            r = YgSelWnd_Cont(ds_sort_menu->keys);
             if (pad->b.trig & 0x20) {
                 ds_sort_menu->keys->no_cancel = 0;
                 ds_sort_menu->dirs->no_cancel = 1;
                 ds_sort_menu->focus = 1;
-                se_play(0x6212);
+                YgSys_SndPlaySE(0x6212);
             }
             if (pad->b.trig & 0x300) {
                 ds_sort_menu->dirs->cursor = (ds_sort_menu->dirs->cursor + 1) & 1;
-                se_play(0x6212);
+                YgSys_SndPlaySE(0x6212);
             }
             break;
         case 1:
-            r = menu_update(ds_sort_menu->dirs);
+            r = YgSelWnd_Cont(ds_sort_menu->dirs);
             if (pad->b.trig & 0x80) {
                 ds_sort_menu->dirs->no_cancel = 0;
                 ds_sort_menu->keys->no_cancel = 1;
                 ds_sort_menu->focus = 0;
-                se_play(0x6212);
+                YgSys_SndPlaySE(0x6212);
             }
             break;
         }
@@ -167,8 +167,8 @@ void ds_sort_menu_update(void)
             ds_list_sort(l, ds_sort_menu->keys->cursor + 1, ds_sort_menu->dirs->cursor);
         }
         if (r != -1) {
-            menu_finish(ds_sort_menu->keys);
-            menu_finish(ds_sort_menu->dirs);
+            YgSelWnd_ReqestCloseAnim(ds_sort_menu->keys);
+            YgSelWnd_ReqestCloseAnim(ds_sort_menu->dirs);
             ds_sort_menu->step = 1;
             if (r == -2) {
                 memcpy(l->order, ds_sort_menu->order, l->count << 1);
@@ -181,8 +181,8 @@ void ds_sort_menu_update(void)
         }
         break;
     case 1:
-        menu_update(ds_sort_menu->keys);
-        menu_update(ds_sort_menu->dirs);
+        YgSelWnd_Cont(ds_sort_menu->keys);
+        YgSelWnd_Cont(ds_sort_menu->dirs);
         if (ds_sort_menu->keys->state == 6) {
             ds_sort_menu_free();
             dsv.lock = 0;
@@ -194,11 +194,11 @@ void ds_sort_menu_update(void)
 
 void ds_sort_menu_free(void)
 {
-    menu_reset(ds_sort_menu->dirs);
-    menu_reset(ds_sort_menu->keys);
-    heap_set_level(ds.heap, ds_sort_menu->dirs);
-    heap_set_level(ds.heap, ds_sort_menu->keys);
-    heap_set_level(ds.heap, ds_sort_menu);
+    YgSelWnd_Term(ds_sort_menu->dirs);
+    YgSelWnd_Term(ds_sort_menu->keys);
+    EhHeap_Free(ds.heap, ds_sort_menu->dirs);
+    EhHeap_Free(ds.heap, ds_sort_menu->keys);
+    EhHeap_Free(ds.heap, ds_sort_menu);
     ds_sort_menu = 0;
 }
 
@@ -256,11 +256,11 @@ void *ds_draw_sort_icon(void *list, int sort, int x, int y)
         b = &ds_sort_icons[sort];
         gim = res_get(b->res);
         if (gim != 0) {
-            list = dl_ambient_color(list, 0xFFFFFFFF);
-            list = dl_set_tex_filter(list, 0, 0);
-            list = gim_set_texture(list, gim);
-            list = draw_set_offsets(list, 17, 17, 17, 17);
-            list = draw_sprite(list, x, y, 0, b->u, b->v, 0, 0);
+            list = EhPckt_GuAmbientColor(list, 0xFFFFFFFF);
+            list = EhPckt_GuTexFilter(list, 0, 0);
+            list = EhGimPckt_SetTextureSimple(list, gim);
+            list = EhPckt_GuSpriteMode(list, 17, 17, 17, 17);
+            list = EhPckt_GuDrawSprite(list, x, y, 0, b->u, b->v, 0, 0);
         }
     }
     return list;
@@ -272,11 +272,11 @@ void *ds_draw_dir_icon(void *list, int dir, int x, int y)
     void *gim = res_get(b->res);
 
     if (gim != 0) {
-        list = dl_ambient_color(list, 0xFFFFFFFF);
-        list = dl_set_tex_filter(list, 0, 0);
-        list = gim_set_texture(list, gim);
-        list = draw_set_offsets(list, 17, 17, 17, 17);
-        list = draw_sprite(list, x, y, 0, b->u, b->v, 0, 0);
+        list = EhPckt_GuAmbientColor(list, 0xFFFFFFFF);
+        list = EhPckt_GuTexFilter(list, 0, 0);
+        list = EhGimPckt_SetTextureSimple(list, gim);
+        list = EhPckt_GuSpriteMode(list, 17, 17, 17, 17);
+        list = EhPckt_GuDrawSprite(list, x, y, 0, b->u, b->v, 0, 0);
     }
     return list;
 }

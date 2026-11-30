@@ -193,8 +193,8 @@ void dd_res_term(void)
     dd_cards_term();
     dd_cutin_free();
     dd_res_release();
-    while (ehfile_busy())
-        sys_frame_wait();
+    while (EhFile_IsNbReading())
+        blkVSync();
 }
 
 /* frees the models and the backgrounds (a background still loading is freed by its callback) */
@@ -207,7 +207,7 @@ void dd_res_release(void)
 
     for (i = 0, m = dd_models; i < 0x26; i++, m++) {
         if (m->model) {
-            model_free(m->model);
+            tgModel_Free(m->model);
             m->model = 0;
         }
     }
@@ -232,7 +232,7 @@ void dd_res_free_all(void)
 
     for (i = 0, m = dd_models; i < 0x26; i++, m++) {
         if (m->model) {
-            model_free(m->model);
+            tgModel_Free(m->model);
             m->model = 0;
         }
     }
@@ -275,21 +275,21 @@ Model *dd_model_get(int id)
     pack = dd_pack_get(m->pack);
     if (pack == 0)
         return 0;
-    tms = ehp_find(pack, m->tms, 0);
+    tms = EhFolder_SearchFile(pack, m->tms, 0);
     if (tms == 0)
         return 0;
-    anim = m->anim == 0 ? 0 : ehp_find(pack, m->anim, 0);
-    tma = m->tma == 0 ? 0 : ehp_find(pack, m->tma, 0);
+    anim = m->anim == 0 ? 0 : EhFolder_SearchFile(pack, m->anim, 0);
+    tma = m->tma == 0 ? 0 : EhFolder_SearchFile(pack, m->tma, 0);
     if (anim == 0) {
-        m->model = model_load(tms, 0);
+        m->model = tgModel_Create(tms, 0);
     } else if (*anim != 0x544D4754) {  /* "TGMT" */
-        m->model = model_load(tms, (void **)anim);
+        m->model = tgModel_Create(tms, (void **)anim);
     } else {
-        m->model = model_load(tms, 0);
-        model_anim_set(m->model, anim);
+        m->model = tgModel_Create(tms, 0);
+        tgModel_SetUniqueMotion(m->model, anim);
     }
     if (tma)
-        model_set_tgma(m->model, tma);
+        tgModel_SetCurrentMaterialAnimation(m->model, tma);
     return m->model;
 }
 
@@ -309,11 +309,11 @@ void *dd_ehf_get(int id)
     pack = dd_pack_get(e->pack);
     if (pack == 0)
         return 0;
-    e->data = ehp_find(pack, e->ehf, 0);
+    e->data = EhFolder_SearchFile(pack, e->ehf, 0);
     if (e->tmf) {
-        tmf = ehp_find(pack, e->tmf, 0);
+        tmf = EhFolder_SearchFile(pack, e->tmf, 0);
         if (tmf)
-            ehf_tex_or_flags(e->data, tmf);
+            EhfDraw_SetTmf(e->data, tmf);
     }
     return e->data;
 }
@@ -333,7 +333,7 @@ void *dd_gim_get(int id)
     pack = dd_pack_get(g->pack);
     if (pack == 0)
         return 0;
-    g->data = ehp_find(pack, g->name, 0);
+    g->data = EhFolder_SearchFile(pack, g->name, 0);
     return g->data;
 }
 
@@ -352,7 +352,7 @@ void *dd_bin_get(int id)
     pack = dd_pack_get(g->pack);
     if (pack == 0)
         return 0;
-    g->data = ehp_find(pack, g->name, 0);
+    g->data = EhFolder_SearchFile(pack, g->name, 0);
     return g->data;
 }
 
@@ -376,17 +376,17 @@ void *dd_pack_get(int id)
         return 0;
     if (p->buf)
         return p->buf;
-    region = region_get();
-    lang = cfg_get_language();
+    region = YgSys_GetSaleZone();
+    lang = YgSys_GetLang();
     name = p->name[region][lang];
     if (name == 0)
         name = p->name[0][0];
     strcpy(path, name);
     strcat(path, ".ehp");
-    size = ehfile_get_size(4, path);
+    size = EhFile_GetFileSize(4, path);
     p->buf = dd_alloc(size);
     p->loading = 1;
-    ehfile_read_async_alias(4, path, p->buf, size, (int (*)(void *, int))dd_pack_loaded, p);
+    EhFile_NbRead(4, path, p->buf, size, (int (*)(void *, int))dd_pack_loaded, p);
     return 0;
 }
 
@@ -403,9 +403,9 @@ void *dd_card_texture(void *list, int id)
     int loaded;
 
     if (id > 0)
-        list = cip_get_image(list, c->cip_m, id, inv_get_hi(id), &loaded);
+        list = YgSysCIP_SetCardTexture(list, c->cip_m, id, YgSys_GetCardOffset(id), &loaded);
     if (id <= 0 || loaded == 0)
-        list = gim_set_texture(list, dd_gim_get(0x40002));
+        list = EhGimPckt_SetTextureSimple(list, dd_gim_get(0x40002));
     return list;
 }
 

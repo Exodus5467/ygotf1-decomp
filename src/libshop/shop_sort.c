@@ -43,10 +43,10 @@ ShopBox shop_sort_dirs[2] = {
     { 0x2024, 0x22, 0x31, 0x17 },
 };
 
-int menu_update(MenuWidget *w);
-void menu_finish(MenuWidget *w);
-void menu_open(MenuWidget *w);
-void menu_reset(MenuWidget *w);
+int YgSelWnd_Cont(MenuWidget *w);
+void YgSelWnd_ReqestCloseAnim(MenuWidget *w);
+void YgSelWnd_Init(MenuWidget *w);
+void YgSelWnd_Term(MenuWidget *w);
 void menu_draw(void **dl, MenuWidget *w);
 void shop_list_sort(unsigned short key, unsigned short dir);
 
@@ -61,11 +61,11 @@ void shop_sort_open(void)
     MenuWidget *w;
     int tw, tw2;
 
-    shop_sort = heap_alloc(shop.heap, sizeof(ShopSort));
+    shop_sort = EhHeap_Alloc(shop.heap, sizeof(ShopSort));
     if (shop_sort == 0)
         return;
     memset(shop_sort, 0, sizeof(ShopSort));
-    shop_sort->menu = heap_alloc(shop.heap, sizeof(MenuWidget));
+    shop_sort->menu = EhHeap_Alloc(shop.heap, sizeof(MenuWidget));
     w = shop_sort->menu;
     if (w != 0) {
         d = &w->def;
@@ -85,7 +85,7 @@ void shop_sort_open(void)
         d->auto_title = 1;
         d->font_flag4 = 1;
         d->style2 = 2;
-        d->title = table_get_entry(shop_str_get(0xC001), 0x18);
+        d->title = YgSys_GetStrFromResource(shop_str_get(0xC001), 0x18);
         d->title_font_size = 12;
         d->title_color = -1;
         w->heap = shop.heap;
@@ -97,11 +97,11 @@ void shop_sort_open(void)
         w->item_w = SORT_MENU_ITEM_W;
         w->item_h = 0x12;
         w->draw_item = (MenuDrawItemFn)shop_sort_key_item;
-        menu_open(w);
+        YgSelWnd_Init(w);
         d->x = (480 - d->w) / 2;
-        shop_sort->y = menu_cursor_y(&w->menu, d) + 1;
+        shop_sort->y = ygBasicWindow_GetWndStringBottom(&w->menu, d) + 1;
     }
-    shop_sort->sub = heap_alloc(shop.heap, sizeof(MenuWidget));
+    shop_sort->sub = EhHeap_Alloc(shop.heap, sizeof(MenuWidget));
     w = shop_sort->sub;
     if (w != 0) {
         d = &w->def;
@@ -121,16 +121,16 @@ void shop_sort_open(void)
         w->keep_open = 1;
         w->style = 2;
         w->count = 2;
-        font_set_size(12, 12);
-        tw = font_measure_text(table_get_entry(shop_str_get(0xC001), 0x16));
-        tw2 = font_measure_text(table_get_entry(shop_str_get(0xC001), 0x17));
+        YgFont_SetSize(12, 12);
+        tw = YgFont_GetStrWidth(YgSys_GetStrFromResource(shop_str_get(0xC001), 0x16));
+        tw2 = YgFont_GetStrWidth(YgSys_GetStrFromResource(shop_str_get(0xC001), 0x17));
         tw = tw > tw2 ? tw : tw2;
         w->item_w = (tw >> 6) + 0x19;
         w->item_h = 0x12;
         w->draw_item = (MenuDrawItemFn)shop_sort_dir_item;
-        menu_open(w);
+        YgSelWnd_Init(w);
     }
-    shop_sort->order = heap_alloc(shop.heap, shop.n_items * 2);
+    shop_sort->order = EhHeap_Alloc(shop.heap, shop.n_items * 2);
     if (shop_sort->order != 0)
         memcpy(shop_sort->order, shop.order, shop.n_items * 2);
     shop_sort->key = shop.sort;
@@ -156,7 +156,7 @@ void shop_sort_open(void)
 
 void shop_sort_update(void)
 {
-    PadState *pad = pad_get();
+    PadState *pad = EhPad_Get();
     int r;
     int key = shop_sort->menu->scroll + shop_sort->menu->cursor;
     int dir = shop_sort->sub->scroll + shop_sort->sub->cursor;
@@ -166,7 +166,7 @@ void shop_sort_update(void)
         shop_sort_layout();
         switch (shop_sort->focus) {
         case 0:
-            r = menu_update(shop_sort->menu);
+            r = YgSelWnd_Cont(shop_sort->menu);
             if (pad->b.trig & 0x20) {
                 shop_sort->menu->no_cancel = 0;
                 shop_sort->sub->no_cancel = 1;
@@ -176,7 +176,7 @@ void shop_sort_update(void)
                 shop_sort->sub->cursor = (shop_sort->sub->cursor + 1) & 1;
             break;
         case 1:
-            r = menu_update(shop_sort->sub);
+            r = YgSelWnd_Cont(shop_sort->sub);
             if (pad->b.trig & 0x80) {
                 shop_sort->sub->no_cancel = 0;
                 shop_sort->menu->no_cancel = 1;
@@ -191,8 +191,8 @@ void shop_sort_update(void)
                            shop_sort->sub->scroll + shop_sort->sub->cursor);
         }
         if (r != -1) {
-            menu_finish(shop_sort->menu);
-            menu_finish(shop_sort->sub);
+            YgSelWnd_ReqestCloseAnim(shop_sort->menu);
+            YgSelWnd_ReqestCloseAnim(shop_sort->sub);
             shop_sort->step = 1;
             if (r == -2) {
                 memcpy(shop.order, shop_sort->order, shop.n_items * 2);
@@ -206,8 +206,8 @@ void shop_sort_update(void)
         }
         break;
     case 1:
-        menu_update(shop_sort->menu);
-        menu_update(shop_sort->sub);
+        YgSelWnd_Cont(shop_sort->menu);
+        YgSelWnd_Cont(shop_sort->sub);
         if (shop_sort->menu->state == 6) {
             shop_sort_close();
             shop.state = 9;
@@ -218,11 +218,11 @@ void shop_sort_update(void)
 
 void shop_sort_close(void)
 {
-    menu_reset(shop_sort->sub);
-    menu_reset(shop_sort->menu);
-    heap_set_level(shop.heap, shop_sort->sub);
-    heap_set_level(shop.heap, shop_sort->menu);
-    heap_set_level(shop.heap, shop_sort);
+    YgSelWnd_Term(shop_sort->sub);
+    YgSelWnd_Term(shop_sort->menu);
+    EhHeap_Free(shop.heap, shop_sort->sub);
+    EhHeap_Free(shop.heap, shop_sort->menu);
+    EhHeap_Free(shop.heap, shop_sort);
     shop_sort = 0;
 }
 
@@ -267,10 +267,10 @@ unsigned int *shop_draw_sort_tab(unsigned int *list, int i, int x, int y)
         o = 16;
     gim = shop_res_get(b->gim);
     if (gim != 0) {
-        list = dl_ambient_color(list, -1);
-        list = dl_set_tex_filter(list, 0, 0);
-        list = draw_set_offsets(gim_set_texture(list, gim), o, o, o, o);
-        list = draw_sprite(list, x, y, 0, b->x, b->y, 0, 0);
+        list = EhPckt_GuAmbientColor(list, -1);
+        list = EhPckt_GuTexFilter(list, 0, 0);
+        list = EhPckt_GuSpriteMode(EhGimPckt_SetTextureSimple(list, gim), o, o, o, o);
+        list = EhPckt_GuDrawSprite(list, x, y, 0, b->x, b->y, 0, 0);
     }
     return list;
 }
@@ -281,10 +281,10 @@ unsigned int *shop_draw_order_tab(unsigned int *list, int i, int x, int y)
     void *gim = shop_res_get(b->gim);
 
     if (gim != 0) {
-        list = dl_ambient_color(list, -1);
-        list = dl_set_tex_filter(list, 0, 0);
-        list = draw_set_offsets(gim_set_texture(list, gim), 17, 17, 17, 17);
-        list = draw_sprite(list, x, y, 0, b->x, b->y, 0, 0);
+        list = EhPckt_GuAmbientColor(list, -1);
+        list = EhPckt_GuTexFilter(list, 0, 0);
+        list = EhPckt_GuSpriteMode(EhGimPckt_SetTextureSimple(list, gim), 17, 17, 17, 17);
+        list = EhPckt_GuDrawSprite(list, x, y, 0, b->x, b->y, 0, 0);
     }
     return list;
 }

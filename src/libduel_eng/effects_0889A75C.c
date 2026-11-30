@@ -19,7 +19,7 @@ void duel_08832950(unsigned int, int);
 void duel_cmd(unsigned short cmd, unsigned short a, unsigned short b, unsigned short c);
 void duel_088C7880(unsigned int p);
 void duel_088CB980(unsigned int p);
-int card_same_name(int a, int b);
+int CARD_IsThisSameCard(int a, int b);
 int duel_zone_f_card_usable(unsigned int p, unsigned int q, int i);
 int duel_088DFCC8(unsigned int uid);
 int duel_088AA224(DuelAct *a);
@@ -33,8 +33,8 @@ unsigned int duel_act_target(DuelAct *a, int i);
 int duel_grave_count_monsters(unsigned int p);
 int duel_field_def(unsigned int p, int z);
 int duel_field_atk(unsigned int p, int z);
-int card_is_attribute9(int);
-int card_get_atk(int);
+int CARD_IsThisToken(int);
+int CARD_GetAtk(int);
 int duel_grave_count_id(unsigned int, unsigned int);
 void duel_088C87D8(DuelAct *a, unsigned int p, int z, unsigned short id, int b, unsigned short c);
 int duel_088C97F0(DuelAct*, unsigned int, int, int, int);
@@ -43,7 +43,7 @@ void duel_088C7810(unsigned int, unsigned int);
 void duel_088C6508(unsigned int p, int id, int a, int b);
 void duel_088CAE24(unsigned int p, DuelCard *c, int a);
 int duel_grave_find_uid(unsigned int p, int uid);
-int card_attribute_icon_is3(int);
+int CARD_IsThisFusionMonster(int);
 int duel_088D1684(DuelAct *a, unsigned int p, int z, int flags);
 unsigned int duel_field_controller(unsigned int p, int z, int arg);
 int duel_088C5E70(unsigned int, int);
@@ -288,7 +288,7 @@ int duel_0889AF4C(DuelAct *a)
     if (duel.players[a->player & 1].n_d != 0) {
         duel_088C7880(a->player);
         duel_088CB980(a->player);
-        if (card_same_name(duel.players[a->player & 1].zone_d[0].id, a->w[0])) {
+        if (CARD_IsThisSameCard(duel.players[a->player & 1].zone_d[0].id, a->w[0])) {
             duel_088CB554(a->player, &duel.players[a->player & 1].zone_d[0]);
         } else {
             duel_088C625C(a->player, 1, 0);
@@ -460,7 +460,7 @@ int duel_0889B64C(DuelAct *a)
             g = duel_grave_find_uid(a->player, u);
             if (g >= 0) {
                 duel_088CA428(a->player, CARD_UID(duel.players[a->player & 1].grave[g]), 1);
-                duel_w_089148FC += !card_attribute_icon_is3(duel.list[u].id);
+                duel_w_089148FC += !CARD_IsThisFusionMonster(duel.list[u].id);
             }
             a->n7--;
             return 0x7F;
@@ -639,8 +639,8 @@ int duel_0889BDC0(DuelAct *a)
                 t = MIN(t, 0xFFFF);
                 break;
             case 0x18CA:
-                if (!card_is_attribute9(a->w[1])) {
-                    t = card_get_atk(a->w[1]);
+                if (!CARD_IsThisToken(a->w[1])) {
+                    t = CARD_GetAtk(a->w[1]);
                 }
                 break;
             case 0x19AB:

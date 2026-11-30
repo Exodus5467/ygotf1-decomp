@@ -3,26 +3,26 @@
 /* Labo voice test (last entry of the debug menu): picks character / sub id / pack / voice, plays the
    matching BGM or voice, and shows the character name and the line from labo/voicetest.ehp. */
 #include "ehsys.h"
-int cfg_get_language(void);
+int YgSys_GetLang(void);
 
 void *memset(void *, int, unsigned int);
 char *strcpy(char *, const char *);
 int sprintf(char *, const char *, ...);
-int ehfile_get_size(int dir, const char *name);
-int ehfile_read_file_alias(int dir, const char *name, void *buf, int size);
-unsigned short region_pick_value(int flag);
-void snd_cmd_fefb(void);
-void bgm_fade(int x);
-void se_play(int id);
-unsigned short *chara_get_name(int i, int j);
-void *ehp_find(void *pack, const char *name, int *size);
-unsigned short partner_table_lookup(int flag, unsigned short mode, unsigned short idx, unsigned short *table);
-unsigned short *table_get_entry(void *table, unsigned int i);
-void font_set_size(int w, int h);
-unsigned int font_set_color(unsigned int c);
-void font_printf(int x, int y, const char *fmt, ...);
-int font_draw_text(int x, int y, int w, unsigned short *text);
-int font_draw_wtext_ex(int x, int y, int w, int h, unsigned short *text, int max_glyphs);
+int EhFile_GetFileSize(int dir, const char *name);
+int EhFile_Read(int dir, const char *name, void *buf, int size);
+unsigned short YgSys_GetAssignButton(int flag);
+void YgSys_SndUnLoadPackAll(void);
+void YgSys_SndLoadPack(int x);
+void YgSys_SndPlaySE(int id);
+unsigned short *YgSys_GetChrNameFromID(int i, int j);
+void *EhFolder_SearchFile(void *pack, const char *name, int *size);
+unsigned short YgSys_GetDuelChrWordsID(int flag, unsigned short mode, unsigned short idx, unsigned short *table);
+unsigned short *YgSys_GetStrFromResource(void *table, unsigned int i);
+void YgFont_SetSize(int w, int h);
+unsigned int YgFont_SetDefaultColor(unsigned int c);
+void YgFont_Printf(int x, int y, const char *fmt, ...);
+int YgFont_PrintLine64(int x, int y, int w, unsigned short *text);
+int YgFont_PrintBox64(int x, int y, int w, int h, unsigned short *text, int max_glyphs);
 
 typedef struct VoiceTest {
     unsigned short row;    /* selected line: 0 chr, 1 sub, 2 pack, 3 voice */
@@ -42,7 +42,7 @@ void voicetest_load(void)
 {
     memset(&voicetest, 0, sizeof voicetest);
     voicetest.ehp = voicetest_buf;
-    ehfile_read_file_alias(3, "labo/voicetest.ehp", voicetest.ehp, ehfile_get_size(3, "labo/voicetest.ehp"));
+    EhFile_Read(3, "labo/voicetest.ehp", voicetest.ehp, EhFile_GetFileSize(3, "labo/voicetest.ehp"));
 }
 
 /* per voice set: {bgm id, se base, ?}; only the bgm id is read here */
@@ -362,7 +362,7 @@ char *voicetest_npc_voice_names[53] = {
     "\x83o\x83g\x83\x8b\x83t\x83" "F\x81[\x83Y\x93\xcb\x93\xfc" "1", /* バトルフェーズ突入1 */
 };
 
-/* language suffix of the wordstbl files, indexed by cfg_get_language() */
+/* language suffix of the wordstbl files, indexed by YgSys_GetLang() */
 char voicetest_lang_chars[] = "jegfis";
 
 /* number of values of a row */
@@ -394,7 +394,7 @@ void voicetest_play_bgm(void)
 {
     unsigned short bgm = 0;
 
-    snd_cmd_fefb();
+    YgSys_SndUnLoadPackAll();
     if (voicetest.chr >= 50) {
         bgm = (voicetest.chr - 50) * 3 + 228;
     } else if (voicetest.chr > 40) {
@@ -407,12 +407,12 @@ void voicetest_play_bgm(void)
             bgm = 222;
     }
     if (bgm > 0)
-        bgm_fade(bgm + voicetest.pack);
+        YgSys_SndLoadPack(bgm + voicetest.pack);
 }
 
 int voicetest_update(void)
 {
-    if (pad_get()->b.trig & region_pick_value(0)) {
+    if (EhPad_Get()->b.trig & YgSys_GetAssignButton(0)) {
         unsigned short id;
         if (voicetest.chr >= 50) {
             id = (voicetest.pack + (voicetest.chr - 50) * 3) * 53 + 19778;
@@ -436,30 +436,30 @@ int voicetest_update(void)
             }
             id = (voicetest.pack + (c - 2) * 3) * 144 + 338;
         }
-        se_play(id + voicetest.voice);
-    } else if (pad_get()->b.trig & region_pick_value(1)) {
+        YgSys_SndPlaySE(id + voicetest.voice);
+    } else if (EhPad_Get()->b.trig & YgSys_GetAssignButton(1)) {
         return 1;
-    } else if (pad_get()->b.trig & 0x1000) {
+    } else if (EhPad_Get()->b.trig & 0x1000) {
         voicetest_play_bgm();
-    } else if (pad_get()->b.trig & 0x100) {
+    } else if (EhPad_Get()->b.trig & 0x100) {
         (&voicetest.chr)[voicetest.row] = 0;
-    } else if (pad_get()->b.trig & 0x200) {
+    } else if (EhPad_Get()->b.trig & 0x200) {
         unsigned short row = voicetest.row;
         (&voicetest.chr)[row] = voicetest_row_count(row) - 1;
-    } else if (pad_get()->b.rep & 0x80) {
+    } else if (EhPad_Get()->b.rep & 0x80) {
         if ((&voicetest.chr)[voicetest.row] > 0)
             (&voicetest.chr)[voicetest.row]--;
-    } else if (pad_get()->b.rep & 0x20) {
+    } else if (EhPad_Get()->b.rep & 0x20) {
         unsigned short row = voicetest.row;
         int n = voicetest_row_count(row);
         if ((&voicetest.chr)[row] < n - 1)
             (&voicetest.chr)[row]++;
-    } else if (pad_get()->b.rep & 0x10) {
+    } else if (EhPad_Get()->b.rep & 0x10) {
         if (voicetest.row > 0)
             voicetest.row--;
         else
             voicetest.row = 3;
-    } else if (pad_get()->b.rep & 0x40) {
+    } else if (EhPad_Get()->b.rep & 0x40) {
         if (voicetest.row < 3)
             voicetest.row++;
         else
@@ -523,9 +523,9 @@ void voicetest_draw_name(void)
             return;
         }
         if (text)
-            font_printf(197, 10, buf);
+            YgFont_Printf(197, 10, buf);
         else
-            font_draw_text(12608, 640, 18112, chara_get_name(0, chr));
+            YgFont_PrintLine64(12608, 640, 18112, YgSys_GetChrNameFromID(0, chr));
     }
 }
 
@@ -538,37 +538,37 @@ void voicetest_draw_line(void)
     unsigned short line;
 
     sprintf(buf, "chr%03d%02d_voiceidchgtbl.bin", voicetest.chr, voicetest.sub);
-    chg = ehp_find(voicetest.ehp, buf, 0);
-    sprintf(buf, "chr%03d%02d_wordstbl_%c.bin", voicetest.chr, voicetest.sub, voicetest_lang_chars[cfg_get_language()]);
-    words = ehp_find(voicetest.ehp, buf, 0);
+    chg = EhFolder_SearchFile(voicetest.ehp, buf, 0);
+    sprintf(buf, "chr%03d%02d_wordstbl_%c.bin", voicetest.chr, voicetest.sub, voicetest_lang_chars[YgSys_GetLang()]);
+    words = EhFolder_SearchFile(voicetest.ehp, buf, 0);
     if (chg == 0 || words == 0)
         return;
-    line = partner_table_lookup(voicetest.chr < 50, voicetest.pack, voicetest.voice, chg);
+    line = YgSys_GetDuelChrWordsID(voicetest.chr < 50, voicetest.pack, voicetest.voice, chg);
     sprintf(buf, "\x91\xe4\x8e\x8cID : %d", line - 1); /* 台詞ID : %d */
-    font_printf(100, 90, buf);
-    font_draw_wtext_ex(3200, 7680, 24320, 8320, table_get_entry(words, line), -1);
+    YgFont_Printf(100, 90, buf);
+    YgFont_PrintBox64(3200, 7680, 24320, 8320, YgSys_GetStrFromResource(words, line), -1);
 }
 
 void voicetest_draw(void)
 {
     char buf[1024];
 
-    font_set_color(0xFFFFFFFF);
-    font_set_size(14, 14);
-    font_printf(80, voicetest.row * 20 + 10, "\x81\x9e"); /* ◇ */
+    YgFont_SetDefaultColor(0xFFFFFFFF);
+    YgFont_SetSize(14, 14);
+    YgFont_Printf(80, voicetest.row * 20 + 10, "\x81\x9e"); /* ◇ */
     sprintf(buf, voicetest_formats[0], voicetest.chr);
-    font_printf(100, 10, buf);
+    YgFont_Printf(100, 10, buf);
     sprintf(buf, voicetest_formats[1], voicetest.sub);
-    font_printf(100, 30, buf);
+    YgFont_Printf(100, 30, buf);
     sprintf(buf, voicetest_formats[2], voicetest_pack_names[voicetest.pack]);
-    font_printf(100, 50, buf);
+    YgFont_Printf(100, 50, buf);
     if (voicetest.chr < 50)
         sprintf(buf, voicetest_formats[3], voicetest.voice, voicetest_voice_names[voicetest.voice]);
     else
         sprintf(buf, voicetest_formats[3], voicetest.voice, voicetest_npc_voice_names[voicetest.voice]);
-    font_printf(100, 70, buf);
+    YgFont_Printf(100, 70, buf);
     voicetest_draw_name();
     voicetest_draw_line();
-    font_printf(10, 250,
+    YgFont_Printf(10, 250,
                 "\x81\x9b\x81" "F\x8d\xc4\x90\xb6\x81@\x81\xa2\x81" "FSE\x83p\x83" "b\x83N\x83\x8d\x81[\x83h\x81@\x81~\x81" "F\x96\xdf\x82\xe9"); /* ○：再生　△：SEパックロード　×：戻る */
 }

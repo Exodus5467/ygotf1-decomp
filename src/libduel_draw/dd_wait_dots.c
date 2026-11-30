@@ -17,10 +17,10 @@ void func_08823328(int (*done)(void));
 MenuItemDef *func_08823310(void);
 int dv_088B2094(void);               /* pending count (libduel_eng duel_088B2094) */
 void *dd_gim_get(int id);
-void *gim_set_texture(void *list, void *gim);
-unsigned int *draw_set_offsets(unsigned int *list, int tw, int th, int w, int h);
-unsigned int *draw_sprite(unsigned int *list, int x, int y, int z, int u, int v, int flip_uv, int flip_xy);
-void req_flag_set(int i);
+void *EhGimPckt_SetTextureSimple(void *list, void *gim);
+unsigned int *EhPckt_GuSpriteMode(unsigned int *list, int tw, int th, int w, int h);
+unsigned int *EhPckt_GuDrawSprite(unsigned int *list, int x, int y, int z, int u, int v, int flip_uv, int flip_xy);
+void YgSys_xDuel_SetBusy(int i);
 
 unsigned int *dd_wait_dots_draw(unsigned int *list, Menu *m, MenuItemDef *d);
 int dd_wait_dots_done(void);
@@ -47,8 +47,8 @@ unsigned int *dd_wait_dots_draw(unsigned int *list, Menu *m, MenuItemDef *d)
     int x, y, i, n;
     void *gim;
 
-    if (menu_item_state(m, d) != 2) {
-        req_flag_set(0x31);
+    if (ygBasicWindow_GetWndState(m, d) != 2) {
+        YgSys_xDuel_SetBusy(0x31);
         return list;
     }
     x = d->x + d->pad_l;
@@ -58,17 +58,17 @@ unsigned int *dd_wait_dots_draw(unsigned int *list, Menu *m, MenuItemDef *d)
     gim = dd_gim_get(0x40005);
     if (gim == 0)
         return list;
-    list = gim_set_texture(list, gim);
+    list = EhGimPckt_SetTextureSimple(list, gim);
     n = w->total - dv_088B2094();
-    list = dl_ambient_color(list, 0xFFFFFFFF);
+    list = EhPckt_GuAmbientColor(list, 0xFFFFFFFF);
     for (i = 0; i < n; i++) {
-        list = draw_set_offsets(list, 17, 17, 17, 17);
-        list = draw_sprite(list, x + i * 20, y, 0, 0x33, 0x20, 0, 0);
+        list = EhPckt_GuSpriteMode(list, 17, 17, 17, 17);
+        list = EhPckt_GuDrawSprite(list, x + i * 20, y, 0, 0x33, 0x20, 0, 0);
     }
-    list = dl_ambient_color(list, 0xFF808080);
+    list = EhPckt_GuAmbientColor(list, 0xFF808080);
     for (; i < w->total; i++) {
-        list = draw_set_offsets(list, 17, 17, 17, 17);
-        list = draw_sprite(list, x + i * 20, y, 0, 0x33, 0x20, 0, 0);
+        list = EhPckt_GuSpriteMode(list, 17, 17, 17, 17);
+        list = EhPckt_GuDrawSprite(list, x + i * 20, y, 0, 0x33, 0x20, 0, 0);
     }
     return list;
 }

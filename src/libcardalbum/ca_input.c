@@ -5,7 +5,7 @@
    animated jump to a page that can be skipped with confirm). */
 #include "libcardalbum.h"
 
-void se_play(int id);
+void YgSys_SndPlaySE(int id);
 void ca_index_open(void);
 void ca_skipmenu_update(void);
 void ca_cursor_fix(void);
@@ -37,7 +37,7 @@ void ca_build(void)
 /* browse state: stick scrolls the card text, cancel leaves, select opens the index, L/R turn pages */
 void ca_input(void)
 {
-    PadState *pad = pad_get();
+    PadState *pad = EhPad_Get();
     int y = pad->b.analog_y;
     CaPanel *pn = &ca.panel;
     int d = 0;
@@ -55,20 +55,20 @@ void ca_input(void)
     else
         pn->scroll = d;
     trig = pad->b.trig;
-    if (trig & region_pick_value(1)) {
+    if (trig & YgSys_GetAssignButton(1)) {
         ca.state = 8;
-        se_play(0x6214);
+        YgSys_SndPlaySE(0x6214);
     } else if (trig & 0x1000) {                /* select */
         ca_index_open();
-        se_play(0x6216);
+        YgSys_SndPlaySE(0x6216);
     } else if (pad->b.rep & 0x100) {           /* L */
         ca.held = 0x100;
         ca_turn_back(ca.speed_back);
-        se_play(0x621B);
+        YgSys_SndPlaySE(0x621B);
     } else if (pad->b.rep & 0x200) {           /* R */
         ca.held = 0x200;
         ca_turn_fwd(ca.speed_fwd);
-        se_play(0x621B);
+        YgSys_SndPlaySE(0x621B);
     } else {
         switch (ca.cur.area) {
         case 0:
@@ -88,13 +88,13 @@ void ca_input(void)
 /* cursor over the 6x3 card cells; leaving the edges goes to the corners or the menu */
 void ca_input_cards(void)
 {
-    PadState *pad = pad_get();
+    PadState *pad = EhPad_Get();
     int col = ca.cur.pos % 6;
     int row = ca.cur.pos / 6;
     unsigned int trig;
 
     if (pad->b.rep & 0x80) {                   /* left */
-        se_play(0x6212);
+        YgSys_SndPlaySE(0x6212);
         if (col <= 0) {
             ca.cur.area = 1;
             ca.cur.side = 0;
@@ -103,7 +103,7 @@ void ca_input_cards(void)
         col--;
     }
     if (pad->b.rep & 0x20) {                   /* right */
-        se_play(0x6212);
+        YgSys_SndPlaySE(0x6212);
         if (col >= 5) {
             ca.cur.area = 1;
             ca.cur.side = 1;
@@ -114,11 +114,11 @@ void ca_input_cards(void)
     if (pad->b.rep & 0x10) {                   /* up */
         if (row > 0) {
             row--;
-            se_play(0x6212);
+            YgSys_SndPlaySE(0x6212);
         }
     }
     if (pad->b.rep & 0x40) {                   /* down */
-        se_play(0x6212);
+        YgSys_SndPlaySE(0x6212);
         if (row >= 2) {
             ca.cur.area = 2;
             ca.cur.item = col;
@@ -130,45 +130,45 @@ void ca_input_cards(void)
     ca_cursor_fix();
     ca_select_update();
     trig = pad->b.trig;
-    if (trig & region_pick_value(0)) {
+    if (trig & YgSys_GetAssignButton(0)) {
         if ((unsigned short)ca_cur_card() != 0) {
             ca.state = 6;
-            se_play(0x6213);
+            YgSys_SndPlaySE(0x6213);
         }
     } else if (trig & 0x8000) {                /* square: to the menu */
         ca.cur.area = 2;
-        se_play(0x6212);
+        YgSys_SndPlaySE(0x6212);
     }
 }
 
 /* cursor on a page corner: pressing towards the edge or confirm turns the page */
 void ca_input_corner(void)
 {
-    PadState *pad = pad_get();
+    PadState *pad = EhPad_Get();
 
     if (pad->b.rep & 0x80) {
         if (ca.cur.side == 0) {
             ca.held = 0x80;
             ca_turn_back(ca.speed_back);
-            se_play(0x621B);
+            YgSys_SndPlaySE(0x621B);
         } else {
             ca.cur.area = 0;
-            se_play(0x6212);
+            YgSys_SndPlaySE(0x6212);
         }
     }
     if (pad->b.rep & 0x20) {
         if (ca.cur.side == 1) {
             ca.held = 0x20;
             ca_turn_fwd(ca.speed_fwd);
-            se_play(0x621B);
+            YgSys_SndPlaySE(0x621B);
         } else {
             ca.cur.area = 0;
-            se_play(0x6212);
+            YgSys_SndPlaySE(0x6212);
         }
     }
     if (pad->b.rep & 0x10) {
         ca.cur.area = 0;
-        se_play(0x6212);
+        YgSys_SndPlaySE(0x6212);
     }
     if (pad->b.rep & 0x40) {
         if (ca.cur.side == 0)
@@ -176,15 +176,15 @@ void ca_input_corner(void)
         else
             ca.cur.item = 5;
         ca.cur.area = 2;
-        se_play(0x6212);
+        YgSys_SndPlaySE(0x6212);
     }
-    if (pad->b.trig & region_pick_value(0)) {
+    if (pad->b.trig & YgSys_GetAssignButton(0)) {
         if (ca.cur.side == 0)
             ca_turn_back(ca.speed_back);
         else
             ca_turn_fwd(ca.speed_fwd);
-        ca.held = region_pick_value(0);
-        se_play(0x621B);
+        ca.held = YgSys_GetAssignButton(0);
+        YgSys_SndPlaySE(0x621B);
     }
     ca_select_update();
 }
@@ -192,24 +192,24 @@ void ca_input_corner(void)
 /* bottom menu: first page, previous group, previous page, next page, next group, last page */
 void ca_input_menu(void)
 {
-    PadState *pad = pad_get();
+    PadState *pad = EhPad_Get();
     int i;
 
     if (pad->b.rep & 0x80) {
         ca.cur.item = (ca.cur.item + 5) % 6;
-        se_play(0x6212);
+        YgSys_SndPlaySE(0x6212);
     }
     if (pad->b.rep & 0x20) {
         ca.cur.item = (ca.cur.item + 1) % 6;
-        se_play(0x6212);
+        YgSys_SndPlaySE(0x6212);
     }
     if (pad->b.rep & 0x10) {
         ca.cur.area = 0;
         ca_skipmenu_anim(7);
-        se_play(0x6212);
+        YgSys_SndPlaySE(0x6212);
     }
-    if (pad->b.rep & region_pick_value(0)) {
-        se_play(0x6213);
+    if (pad->b.rep & YgSys_GetAssignButton(0)) {
+        YgSys_SndPlaySE(0x6213);
         switch (ca.cur.item) {
         case 0:
             ca_goto_index(0);
@@ -239,7 +239,7 @@ void ca_input_menu(void)
     } else if (pad->b.trig & 0x8000) {
         ca.cur.area = 0;
         ca_skipmenu_anim(7);
-        se_play(0x6212);
+        YgSys_SndPlaySE(0x6212);
     }
     ca_select_update();
 }
@@ -466,8 +466,8 @@ void ca_turn_update(void)
 
     ca_hold_update();
     if (ca.jump.active) {
-        pad = pad_get();
-        if (pad->b.trig & region_pick_value(0)) {  /* skip: open the target page at once */
+        pad = EhPad_Get();
+        if (pad->b.trig & YgSys_GetAssignButton(0)) {  /* skip: open the target page at once */
             ca_pages_free();
             if (ca.jump.pos % 6 < 3)
                 base = ca.jump.page - 3;
@@ -479,12 +479,12 @@ void ca_turn_update(void)
             }
             ca.jump.active = 0;
             ca.cur.pos = ca.jump.pos;
-            se_play(0x6213);
+            YgSys_SndPlaySE(0x6213);
         } else {
-            pad = pad_get();
-            if (pad->b.trig & region_pick_value(1)) {
+            pad = EhPad_Get();
+            if (pad->b.trig & YgSys_GetAssignButton(1)) {
                 ca.jump.active = 0;
-                se_play(0x6214);
+                YgSys_SndPlaySE(0x6214);
             }
         }
     }
@@ -515,10 +515,10 @@ void ca_turn_update(void)
                 ca.state = 3;
             } else if (t->page < ca.jump.page) {
                 ca_turn_fwd(ca.jump.speed);
-                se_play(0x621B);
+                YgSys_SndPlaySE(0x621B);
             } else if (ca.jump.page < t->page) {
                 ca_turn_back(ca.jump.speed);
-                se_play(0x621B);
+                YgSys_SndPlaySE(0x621B);
             } else {
                 ca.jump.active = 0;
                 ca.cur.pos = ca.jump.pos;

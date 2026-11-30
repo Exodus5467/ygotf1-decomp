@@ -3,16 +3,16 @@
    character's bone 38, with its start and hit sounds; kinds 15 and 16 only play the sounds. */
 #include "libduel_draw.h"
 
-void *dl_select_layer(int layer, unsigned int *size);
-int dl_set_list(void *list);
-void *dl_ambient_light(void *list, unsigned int color);
-void *draw_array(void *list, int prim, int vtype, int count, void *indices, void *verts);
-void mtx_set_mode(int mode);
-void mtx_push(void);
-void mtx_pop(void);
-void mtx_identity(void);
-void mtx_translate(FxVec3 *v);
-void mtx_mult(FxMat4 *m);
+void *EhPckt_Open(int layer, unsigned int *size);
+int EhPckt_Close(void *list);
+void *EhPckt_GuAmbient(void *list, unsigned int color);
+void *EhGumPckt_DrawArray(void *list, int prim, int vtype, int count, void *indices, void *verts);
+void EhGum_MatrixMode(int mode);
+void EhGum_PushMatrix(void);
+void EhGum_PopMatrix(void);
+void EhGum_LoadIdentity(void);
+void EhGum_Translate(FxVec3 *v);
+void EhGum_MultMatrix(FxMat4 *m);
 
 float dd_ease_lin(int t, int len);
 float dd_ease_sin(int t, int len, int n);
@@ -120,22 +120,22 @@ int dd_fx_flare_update(int phase, DdFxFlare *w)
             w->blue[5] = w->blue[1];
         }
         if (w->wait == w->hit) {
-            list = dl_select_layer(7, 0);
+            list = EhPckt_Open(7, 0);
             list = dd_tex_enable(list, 1, 1, 1, 0, 1, 1, 1);
             list = dd_depth_enable(list, 0, 1);
             list = dd_tex_pack(list, 3);
-            mtx_set_mode(2);
-            mtx_push();
-            mtx_identity();
-            mtx_translate(&w->pos);
-            mtx_mult(&cam);
-            list = dl_ambient_light(list, (unsigned int)(in * 255.0f * out) << 24 | 0xFFFFFF);
+            EhGum_MatrixMode(2);
+            EhGum_PushMatrix();
+            EhGum_LoadIdentity();
+            EhGum_Translate(&w->pos);
+            EhGum_MultMatrix(&cam);
+            list = EhPckt_GuAmbient(list, (unsigned int)(in * 255.0f * out) << 24 | 0xFFFFFF);
             list = dd_blend_enable(list, 1, 2, 2, 10, 0, 0xFFFFFFFF);
-            list = draw_array(list, 5, 0x19F, 6, 0, w->yellow);
+            list = EhGumPckt_DrawArray(list, 5, 0x19F, 6, 0, w->yellow);
             list = dd_blend_enable(list, 1, 0, 6, 10, 0, 0xFFFFFFFF);
-            list = draw_array(list, 5, 0x19F, 6, 0, w->blue);
-            mtx_pop();
-            dl_set_list(list);
+            list = EhGumPckt_DrawArray(list, 5, 0x19F, 6, 0, w->blue);
+            EhGum_PopMatrix();
+            EhPckt_Close(list);
         }
     }
     dd_mtx_pop_all();

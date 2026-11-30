@@ -12,7 +12,7 @@ typedef struct StMod {                 /* 0x08ACBAE4, 0x38 */
 
 extern StMod st_mod;
 
-int ehfile_request_module(int dir, const char *name, int (*cb)(void *, int), void *arg);
+int EhFile_NbReadModule(int dir, const char *name, int (*cb)(void *, int), void *arg);
 
 int st_mod_loaded(int id);
 int st_mod_cb(void *arg, int id);
@@ -45,9 +45,9 @@ void st_mod_load(int slot, char *name, void (*init)(void), void (*update)(void))
         i++;
     } while (i < 12);
     s->cur = slot;
-    ehfile_request_module(2, name, st_mod_cb, 0);
+    EhFile_NbReadModule(2, name, st_mod_cb, 0);
     while (s->id[s->cur] == 0)
-        sys_frame_wait();
+        blkVSync();
     if (sceKernelStartModule(s->id[s->cur], 4, &arg, 0, 0) < 0)
         return;
     if (init)
@@ -80,11 +80,11 @@ void st_mod_unload(int slot, void (*term)(void))
     p = (int *)(slot * 4 + (char *)s->id); /* &s->id[slot], in the operand order of the original */
     if (*p <= 0)
         return;
-    gfx_overlay_enable(1);
+    YgSys_SetLoading(1);
     if (term)
         term();
     s->update = 0;
-    sys_frame_wait();
+    blkVSync();
     sceKernelStopModule(*p, 0, 0, &status, 0);
     sceKernelUnloadModule(*p);
     *p = 0;

@@ -5,13 +5,13 @@
    pad button icon; the sprite table of duel_thing01.gim used by the panel. */
 #include "dd_d1.h"
 
-void *draw_sprite(void *list, int x, int y, int z, int u, int v, int a, int b);
-void *dl_ambient_color(void *list, unsigned int color);
-void *dl_tex_func(void *list, int func, int comp);
-void *dl_blend_func(void *list, int op, int src, int dst, unsigned int srcfix, unsigned int dstfix);
-void *dl_scissor(void *list, int x, int y, int w, int h);
-unsigned int *gfx_get_state(void);
-unsigned char *syspack_get(void);
+void *EhPckt_GuDrawSprite(void *list, int x, int y, int z, int u, int v, int a, int b);
+void *EhPckt_GuAmbientColor(void *list, unsigned int color);
+void *EhPckt_GuTexFunc(void *list, int func, int comp);
+void *EhPckt_GuBlendFunc(void *list, int op, int src, int dst, unsigned int srcfix, unsigned int dstfix);
+void *EhPckt_GuScissor(void *list, int x, int y, int w, int h);
+unsigned int *EhGe_GetInfo(void);
+unsigned char *YgSys_GetResourceHandle(void);
 int dd_input_player(void);
 int dd_view_tag_get(void);
 int dd_cobjs_map_get(int side);
@@ -110,24 +110,24 @@ void *dd_face(void *list, int x, int y, float k, int side, int chr, int turn)
     y0 = y - size / 2;
     gim = dd_gim_get(0x4001F);
     if (gim)
-        list = gim_set_texture(list, gim);
+        list = EhGimPckt_SetTextureSimple(list, gim);
     list = dd_face_frame(list, x0, y0, size, size, side);
-    if (charmap_lookup(id, 0) < 0) {
+    if (YgSys_GetChrPatternID(id, 0) < 0) {
         gim = dd_chara_kao(chr);
         if (gim) {
-            list = gim_set_texture(list, gim);
-            list = draw_set_offsets(list, 0x28, 0x28, size - 7, size - 7);
-            list = draw_sprite(list, x0 + 3, y0 + 3, 0, 0, 0, 0, 0);
+            list = EhGimPckt_SetTextureSimple(list, gim);
+            list = EhPckt_GuSpriteMode(list, 0x28, 0x28, size - 7, size - 7);
+            list = EhPckt_GuDrawSprite(list, x0 + 3, y0 + 3, 0, 0, 0, 0, 0);
         }
     } else {
         pack = dd_cutin_get(id, sub);
-        kao = ehp_find(pack, dd_face_kao, 0);
-        karada = ehp_find(pack, dd_face_karada, 0);
-        list = dl_scissor(list, x0 + 3, y0 + 3, size - 7, size - 7);
-        list = dl_enable(list, 2);
+        kao = EhFolder_SearchFile(pack, dd_face_kao, 0);
+        karada = EhFolder_SearchFile(pack, dd_face_karada, 0);
+        list = EhPckt_GuScissor(list, x0 + 3, y0 + 3, size - 7, size - 7);
+        list = EhPckt_GuEnable(list, 2);
         /* 2L: the original divides big by 2 twice (no CSE) */
         list = chr_icon_draw(list, id, x - big / 2, y - big / 2L - 2, big * 100 / 51, kao, karada);
-        list = dl_disable(list, 2);
+        list = EhPckt_GuDisable(list, 2);
     }
     if (turn)
         list = dd_face_blink(list, side);
@@ -141,32 +141,32 @@ void *dd_face_frame(void *list, int x, int y, int w, int h, int side)
     int xr;
     int yb;
 
-    list = draw_set_offsets(list, 0x28, 0x28, w - 7, h - 7);
-    list = draw_sprite(list, x + 3, y + 3, 0, u + 3, 3, 0, 0);
-    list = draw_set_offsets(list, 3, 3, 3, 3);
-    list = draw_sprite(list, x, y, 0, u, 0, 0, 0);
-    list = draw_set_offsets(list, 4, 3, 4, 3);
+    list = EhPckt_GuSpriteMode(list, 0x28, 0x28, w - 7, h - 7);
+    list = EhPckt_GuDrawSprite(list, x + 3, y + 3, 0, u + 3, 3, 0, 0);
+    list = EhPckt_GuSpriteMode(list, 3, 3, 3, 3);
+    list = EhPckt_GuDrawSprite(list, x, y, 0, u, 0, 0, 0);
+    list = EhPckt_GuSpriteMode(list, 4, 3, 4, 3);
     xr = x + w - 4;
-    list = draw_sprite(list, xr, y, 0, u + 0x2B, 0, 0, 0);
-    list = draw_set_offsets(list, 4, 4, 4, 4);
+    list = EhPckt_GuDrawSprite(list, xr, y, 0, u + 0x2B, 0, 0, 0);
+    list = EhPckt_GuSpriteMode(list, 4, 4, 4, 4);
     yb = y + h - 4;
-    list = draw_sprite(list, xr, yb, 0, u + 0x2B, 0x2B, 0, 0);
-    list = draw_set_offsets(list, 4, 4, 4, 4);
-    list = draw_sprite(list, x, yb, 0, u, 0x2B, 0, 0);
-    list = draw_set_offsets(list, 1, 3, w - 7, 3);
-    list = draw_sprite(list, x + 3, y, 0, u + 3, 0, 0, 0);
-    list = draw_set_offsets(list, 1, 4, w - 7, 4);
-    list = draw_sprite(list, x + 3, yb, 0, u + 3, 0x2B, 0, 0);
-    list = draw_set_offsets(list, 3, 1, 3, h - 7);
-    list = draw_sprite(list, x, y + 3, 0, u, 3, 0, 0);
-    list = draw_set_offsets(list, 4, 1, 4, h - 7);
-    return draw_sprite(list, xr, y + 3, 0, u + 0x2B, 3, 0, 0);
+    list = EhPckt_GuDrawSprite(list, xr, yb, 0, u + 0x2B, 0x2B, 0, 0);
+    list = EhPckt_GuSpriteMode(list, 4, 4, 4, 4);
+    list = EhPckt_GuDrawSprite(list, x, yb, 0, u, 0x2B, 0, 0);
+    list = EhPckt_GuSpriteMode(list, 1, 3, w - 7, 3);
+    list = EhPckt_GuDrawSprite(list, x + 3, y, 0, u + 3, 0, 0, 0);
+    list = EhPckt_GuSpriteMode(list, 1, 4, w - 7, 4);
+    list = EhPckt_GuDrawSprite(list, x + 3, yb, 0, u + 3, 0x2B, 0, 0);
+    list = EhPckt_GuSpriteMode(list, 3, 1, 3, h - 7);
+    list = EhPckt_GuDrawSprite(list, x, y + 3, 0, u, 3, 0, 0);
+    list = EhPckt_GuSpriteMode(list, 4, 1, 4, h - 7);
+    return EhPckt_GuDrawSprite(list, xr, y + 3, 0, u + 0x2B, 3, 0, 0);
 }
 
 /* blinking glow over the portrait of the player on turn */
 void *dd_face_blink(void *list, int side)
 {
-    unsigned int f = *gfx_get_state() % 40;
+    unsigned int f = *EhGe_GetInfo() % 40;
     int x;
     int y;
     int a;
@@ -184,17 +184,17 @@ void *dd_face_blink(void *list, int side)
     color = (a * a * 200 / 400) << 24 | 0xFFFFFF;
     gim = dd_gim_get(0x4001F);
     if (gim)
-        list = gim_set_texture(list, gim);
-    list = dl_enable(list, 4);
-    list = dl_disable(list, 1);
-    list = dl_blend_func(list, 0, 2, 10, 0, 0xFFFFFFFF);
-    list = dl_ambient_color(list, color);
-    list = dl_tex_func(list, 0, 1);
-    list = draw_set_offsets(list, 0x20, 0x20, 0x40, 0x40);
-    list = draw_sprite(list, x, y, 0, 0x60, side << 5, 0, 0);
-    list = dl_enable(list, 1);
-    list = dl_ambient_color(list, 0xFFFFFFFF);
-    return dl_blend_func(list, 0, 2, 3, 0, 0);
+        list = EhGimPckt_SetTextureSimple(list, gim);
+    list = EhPckt_GuEnable(list, 4);
+    list = EhPckt_GuDisable(list, 1);
+    list = EhPckt_GuBlendFunc(list, 0, 2, 10, 0, 0xFFFFFFFF);
+    list = EhPckt_GuAmbientColor(list, color);
+    list = EhPckt_GuTexFunc(list, 0, 1);
+    list = EhPckt_GuSpriteMode(list, 0x20, 0x20, 0x40, 0x40);
+    list = EhPckt_GuDrawSprite(list, x, y, 0, 0x60, side << 5, 0, 0);
+    list = EhPckt_GuEnable(list, 1);
+    list = EhPckt_GuAmbientColor(list, 0xFFFFFFFF);
+    return EhPckt_GuBlendFunc(list, 0, 2, 3, 0, 0);
 }
 
 /* pad icon by the portrait of the player who acts */
@@ -225,23 +225,23 @@ char dd_button_gim[] = "buttom_icon1.gim";
 void *dd_button_icon(void *list, int x, int y)
 {
     void *gim = 0;
-    unsigned char *pack = syspack_get();
+    unsigned char *pack = YgSys_GetResourceHandle();
     unsigned int f;
 
     if (pack)
-        gim = ehp_find(pack, dd_button_gim, 0);
+        gim = EhFolder_SearchFile(pack, dd_button_gim, 0);
     if (gim == 0)
         return list;
-    list = gim_set_texture(list, gim);
-    f = *gfx_get_state() / 15 & 3;
-    list = dl_enable(list, 9);
-    list = dl_disable(list, 1);
-    list = dl_disable(list, 4);
-    list = dl_ambient_color(list, 0xFFFFFFFF);
-    list = draw_set_offsets(list, 0x12, 0x16, 0x12, 0x16);
-    list = draw_sprite(list, x, y, 0, dd_button_uv[f].u, dd_button_uv[f].v, 0, 0);
-    list = dl_enable(list, 4);
-    return dl_enable(list, 1);
+    list = EhGimPckt_SetTextureSimple(list, gim);
+    f = *EhGe_GetInfo() / 15 & 3;
+    list = EhPckt_GuEnable(list, 9);
+    list = EhPckt_GuDisable(list, 1);
+    list = EhPckt_GuDisable(list, 4);
+    list = EhPckt_GuAmbientColor(list, 0xFFFFFFFF);
+    list = EhPckt_GuSpriteMode(list, 0x12, 0x16, 0x12, 0x16);
+    list = EhPckt_GuDrawSprite(list, x, y, 0, dd_button_uv[f].u, dd_button_uv[f].v, 0, 0);
+    list = EhPckt_GuEnable(list, 4);
+    return EhPckt_GuEnable(list, 1);
 }
 
 DdUv dd_uv[86] = {

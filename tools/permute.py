@@ -1093,7 +1093,7 @@ def selftest():
         wd = os.path.join("build", "tmp", "permute", "_selftest"); os.makedirs(wd, exist_ok=True)
         sc = Scorer("BOOT", "src/BOOT/anim.c", "anim_eval", wd)
         assert sc.score(sc.text[sc.a:sc.b], 0) == 0
-        sc = Scorer("BOOT", "src/BOOT/vfpu_mem_gcc.c", "vfpu_ctx_init", wd)   # the SDK's GCC
+        sc = Scorer("BOOT", "src/BOOT/vfpu_mem_gcc.c", "sceVfpuInitializeContext", wd)   # the SDK's GCC
         assert sc.score(sc.text[sc.a:sc.b], 0) == 0
     print("permute.py: ok")
 

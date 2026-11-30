@@ -74,11 +74,11 @@ int duel_0880FFAC(DuelAct *a)
         unsigned int q = 1 - a->player;
         int id = duel.players[q & 1].field[z].card.id;
 
-        if (id != 0 && duel.players[q & 1].field[z].faceup != 0 && card_get_kind(id) != k && card_get_kind(id) < 7) {
+        if (id != 0 && duel.players[q & 1].field[z].faceup != 0 && CARD_GetAttr(id) != k && CARD_GetAttr(id) < 7) {
             if (k != 0) {
                 return 1;
             }
-            k = card_get_kind(id);
+            k = CARD_GetAttr(id);
         }
     }
     return 0;

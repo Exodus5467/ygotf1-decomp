@@ -15,8 +15,8 @@ void title_pack_free(int i);
 
 void *title_logo_draw(void *list)
 {
-    font_set_size(32, 32);
-    font_set_color(0xFFFFFFFF);
+    YgFont_SetSize(32, 32);
+    YgFont_SetDefaultColor(0xFFFFFFFF);
     switch (title.sub) {
     case 0:
     case 1:
@@ -40,7 +40,7 @@ void *title_logo_draw(void *list)
 /* text id of the title message table (title_msg_X.bin) */
 unsigned short *title_msg(int id)
 {
-    return table_get_entry(ehp_find(title_pack(), title_res_name(0), 0), id);
+    return YgSys_GetStrFromResource(EhFolder_SearchFile(title_pack(), title_res_name(0), 0), id);
 }
 
 /* text id of message table `file`; 117/118 take the name of the card of the free duel */
@@ -48,19 +48,19 @@ unsigned short *title_text(int id, int file)
 {
     Title *const t = &title;
     TDuelCfg *const d = &title.duel;
-    void *tab = ehp_find(title_pack(), title_res_name(file), 0);
+    void *tab = EhFolder_SearchFile(title_pack(), title_res_name(file), 0);
 
     switch (id) {
     case 117:
     case 118:
         {
-            unsigned short *f = table_get_entry(tab, id);
-            unsigned short *n = card_get_name(d->card);
-            wsprintf(t->msg_buf, f, n);
+            unsigned short *f = YgSys_GetStrFromResource(tab, id);
+            unsigned short *n = CARD_GetCardName(d->card);
+            YgSys_swprintf(t->msg_buf, f, n);
         }
         return t->msg_buf;
     }
-    return table_get_entry(tab, id);
+    return YgSys_GetStrFromResource(tab, id);
 }
 
 /* loads the title_menu_X.ehp of the current language (mode 1: frees the previous one first) */
@@ -71,10 +71,10 @@ void title_lang_load(int mode)
     if (mode != 0) {
         if (mode == 1) {
             title_pack_free(t->lang + 3);
-            cfg_set_byte0_bits0_2(t->cfg_lang);
+            YgSys_SetLang(t->cfg_lang);
         }
     }
-    t->lang = cfg_get_language();
+    t->lang = YgSys_GetLang();
     switch (t->lang) {
     case 0:
         title_pack_load(3);
@@ -105,11 +105,11 @@ void title_pack_load(int i)
     void *buf;
 
     sprintf(path, title_pack_names[i]);
-    size = ehfile_get_size(3, path);
+    size = EhFile_GetFileSize(3, path);
     if (size > 0) {
-        buf = heap_alloc(t->heap, size);
+        buf = EhHeap_Alloc(t->heap, size);
         t->packs[i] = buf;
-        ehfile_read_async_alias(3, path, buf, size, title_pack_loaded, buf);
+        EhFile_NbRead(3, path, buf, size, title_pack_loaded, buf);
     }
 }
 
@@ -118,7 +118,7 @@ int title_pack_loaded(void *buf, int size)
     Title *const t = &title;
 
     if (size > 0 && buf != 0) {
-        ehp_mount(0, buf);
+        EhFolder_CreateFromMemory(0, buf);
         t->sub++;
         return 1;
     }
@@ -127,7 +127,7 @@ int title_pack_loaded(void *buf, int size)
 
 void title_pack_free(int i)
 {
-    heap_set_level(title.heap, title.packs[i]);
+    EhHeap_Free(title.heap, title.packs[i]);
 }
 
 void *title_pack(void)
@@ -191,7 +191,7 @@ void *title_sprite_ex(void *list, int kind, int idx, int x, int y, int w, int h,
 
     list = tmenu_gfx_setup(list, 0);
     if (color != -1)
-        list = dl_color(list, color);
+        list = EhPckt_GuColor(list, color);
     if (kind == 0) {
         s = title_sprites[idx];
         u = s.u + du;
@@ -200,7 +200,7 @@ void *title_sprite_ex(void *list, int kind, int idx, int x, int y, int w, int h,
         th = s.th;
         sa = s.a;
         sb = s.b;
-        gim = ehp_find(title_pack(), title_sprite_gim((TSpr16 *)title_sprites, idx), 0);
+        gim = EhFolder_SearchFile(title_pack(), title_sprite_gim((TSpr16 *)title_sprites, idx), 0);
     } else {
         s2 = title_sprites2[idx];
         u = s2.u + du;
@@ -209,9 +209,9 @@ void *title_sprite_ex(void *list, int kind, int idx, int x, int y, int w, int h,
         th = s2.th;
         sa = s2.a;
         sb = s2.b;
-        gim = ehp_find(title_pack(), title_sprite_gim(title_sprites2, idx), 0);
+        gim = EhFolder_SearchFile(title_pack(), title_sprite_gim(title_sprites2, idx), 0);
     }
-    list = gim_set_texture(list, gim);
+    list = EhGimPckt_SetTextureSimple(list, gim);
     if (a >= 0)
         sa = a;
     if (b >= 0)
@@ -220,8 +220,8 @@ void *title_sprite_ex(void *list, int kind, int idx, int x, int y, int w, int h,
         w = tw;
     if (h < 0)
         h = th;
-    list = draw_set_offsets(list, tw, th, w, h);
-    return draw_sprite(list, x, y, 0, u, v, sa, sb);
+    list = EhPckt_GuSpriteMode(list, tw, th, w, h);
+    return EhPckt_GuDrawSprite(list, x, y, 0, u, v, sa, sb);
 }
 
 void *title_draw_konami(void *list)
@@ -230,11 +230,11 @@ void *title_draw_konami(void *list)
     TSprite s;
     int i;
 
-    list = gim_set_texture(list, ehp_find(title_pack(), title_sprite_name(ids[0]), 0));
+    list = EhGimPckt_SetTextureSimple(list, EhFolder_SearchFile(title_pack(), title_sprite_name(ids[0]), 0));
     for (i = 0; i < 2; i++) {
         s = title_sprites[ids[i]];
-        list = draw_set_offsets(list, s.tw, s.th, s.w, s.h);
-        list = draw_sprite(list, s.x, s.y, 0, s.u, s.v, s.a, s.b);
+        list = EhPckt_GuSpriteMode(list, s.tw, s.th, s.w, s.h);
+        list = EhPckt_GuDrawSprite(list, s.x, s.y, 0, s.u, s.v, s.a, s.b);
     }
     return list;
 }
@@ -245,11 +245,11 @@ void *title_draw_jump(void *list)
     TSprite s;
     int i;
 
-    list = gim_set_texture(list, ehp_find(title_pack(), title_sprite_name(ids[0]), 0));
+    list = EhGimPckt_SetTextureSimple(list, EhFolder_SearchFile(title_pack(), title_sprite_name(ids[0]), 0));
     for (i = 0; i < 2; i++) {
         s = title_sprites[ids[i]];
-        list = draw_set_offsets(list, s.tw, s.th, s.w, s.h);
-        list = draw_sprite(list, s.x, s.y, 0, s.u, s.v, s.a, s.b);
+        list = EhPckt_GuSpriteMode(list, s.tw, s.th, s.w, s.h);
+        list = EhPckt_GuDrawSprite(list, s.x, s.y, 0, s.u, s.v, s.a, s.b);
     }
     return list;
 }
@@ -260,12 +260,12 @@ void *title_draw_e3(void *list)
     TSprite s;
     int i;
 
-    cfg_get_language();
-    list = gim_set_texture(list, ehp_find(title_pack(), title_gim_names[9], 0));
+    YgSys_GetLang();
+    list = EhGimPckt_SetTextureSimple(list, EhFolder_SearchFile(title_pack(), title_gim_names[9], 0));
     for (i = 0; i < 3; i++) {
         s = title_sprites[ids[i]];
-        list = draw_set_offsets(list, s.tw, s.th, s.w, s.h);
-        list = draw_sprite(list, s.x, s.y, 0, s.u, s.v, s.a, s.b);
+        list = EhPckt_GuSpriteMode(list, s.tw, s.th, s.w, s.h);
+        list = EhPckt_GuDrawSprite(list, s.x, s.y, 0, s.u, s.v, s.a, s.b);
     }
     return list;
 }
@@ -334,40 +334,40 @@ void title_fade_ex(int kind, int type, unsigned int color, int frames)
 {
     Title *const t = &title;
 
-    if (title.fade_state == 0) {
+    if (title.yfl == 0) {
         switch (kind) {
         case 0:
             if ((unsigned short)frames == 16)
-                fade_start(1, 0xFF000000, 16);
+                YgFade_FadeIn(1, 0xFF000000, 16);
             else
-                fade_start(type, 0xFF000000, frames);
+                YgFade_FadeIn(type, 0xFF000000, frames);
             break;
         case 1:
             if ((unsigned short)frames == 16)
-                fade_start_in(1, 0xFF000000, 16);
+                YgFade_FadeOut(1, 0xFF000000, 16);
             else
-                fade_start_in(type, 0xFF000000, frames);
+                YgFade_FadeOut(type, 0xFF000000, frames);
             break;
         case 2:
             if ((unsigned short)frames == 16)
-                fade_start(1, 0xFFFFFFFF, 16);
+                YgFade_FadeIn(1, 0xFFFFFFFF, 16);
             else
-                fade_start(type, 0xFFFFFFFF, frames);
+                YgFade_FadeIn(type, 0xFFFFFFFF, frames);
             break;
         case 3:
             if ((unsigned short)frames == 16)
-                fade_start_in(1, 0xFFFFFFFF, 16);
+                YgFade_FadeOut(1, 0xFFFFFFFF, 16);
             else
-                fade_start_in(type, 0xFFFFFFFF, frames);
+                YgFade_FadeOut(type, 0xFFFFFFFF, frames);
             break;
         case 4:
-            fade_start(type, color, frames);
+            YgFade_FadeIn(type, color, frames);
             break;
         case 5:
-            fade_start_in(type, color, frames);
+            YgFade_FadeOut(type, color, frames);
             break;
         }
-        t->fade_state = 1;
+        t->yfl = 1;
         t->next_state = 0xFFF;
     }
 }
@@ -399,19 +399,19 @@ void title_goto_fade_n(int kind, int frames, short state, short sub)
 
 int title_fade_state(void)
 {
-    return title.fade_state;
+    return title.yfl;
 }
 
 void twin_open(MenuWidget *w)
 {
-    menu_reset(w);
-    menu_open(w);
+    YgSelWnd_Term(w);
+    YgSelWnd_Init(w);
 }
 
 /* the system window of the prompts (two-line message box at the bottom) */
 void twin_init(MenuWidget *w)
 {
-    menu_reset(w);
+    YgSelWnd_Term(w);
     memset(w, 0, sizeof(*w));
     w->def.visible = 1;
     w->def.style = 0;

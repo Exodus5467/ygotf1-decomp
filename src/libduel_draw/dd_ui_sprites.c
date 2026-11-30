@@ -7,10 +7,10 @@ void *ui_sprite_scaled(void *dl, int x, int y, int u, int v, int tw, int th, int
 
 void *ui_rect(void *dl, int x, int y, int w, int h, unsigned int color)
 {
-    dl = dl_disable(dl, 9);
-    dl = dl_color(dl, color);
-    dl = draw_set_offsets(dl, 1, 1, w, h);
-    return draw_sprite(dl, x, y, 0, 0, 0, 0, 0);
+    dl = EhPckt_GuDisable(dl, 9);
+    dl = EhPckt_GuColor(dl, color);
+    dl = EhPckt_GuSpriteMode(dl, 1, 1, w, h);
+    return EhPckt_GuDrawSprite(dl, x, y, 0, 0, 0, 0, 0);
 }
 
 void *ui_sprite(void *dl, int x, int y, int u, int v, int w, int h)
@@ -20,8 +20,8 @@ void *ui_sprite(void *dl, int x, int y, int u, int v, int w, int h)
 
 void *ui_sprite_scaled(void *dl, int x, int y, int u, int v, int tw, int th, int w, int h)
 {
-    dl = draw_set_offsets(dl, tw, th, w, h);
-    return draw_sprite(dl, x, y, 0, u, v, 0, 0);
+    dl = EhPckt_GuSpriteMode(dl, tw, th, w, h);
+    return EhPckt_GuDrawSprite(dl, x, y, 0, u, v, 0, 0);
 }
 
 /* frame of w x h at (x, y) from the cw x ch texture block at (u, v); sx, sy: border size */

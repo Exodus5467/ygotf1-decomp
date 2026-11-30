@@ -20,18 +20,18 @@ void st_msg_unload(int i);
 void st_mod_switch(int id, int load);
 void st_fade(int out, int wait, int frames);
 void *st_save_buf(void);
-int cfg_is_mode1(void);
-int charmap_lookup(int c, int flag);
-int duel_modules_load();
-int duel_modules_unload(void);
-int modmgr_none_loading_alias(void);
-void movie_set_memory(unsigned int base, unsigned int size);
-void movie_play(const char *path, unsigned int flags, int arg);
-int ehfile_make_path_alias(char *out, int dir, const char *name);
-void sysflag_apply(unsigned int which, unsigned short v);
-int msd_open(int mode, void *heap);
-int msd_update(void);
-void msd_update_dialog(void);
+int YgSys_IsTutolial(void);
+int YgSys_GetChrPatternID(int c, int flag);
+int movie_load_prx();
+int movie_unload_prx(void);
+int movie_is_loaded_prx(void);
+void movie_set_workarea(unsigned int base, unsigned int size);
+void YgSys_Movie_PlayFile(const char *path, unsigned int flags, int arg);
+int EhFile_MakeFileName(char *out, int dir, const char *name);
+void YgSys_InitChapter(unsigned int which, unsigned short v);
+int YgSys_Ms_UtilityInit(int mode, void *heap);
+int YgSys_Ms_UtilityAct(void);
+void YgSys_Ms_UtilityDraw(void);
 int sceKernelFreeFpl(int fpl, void *data);
 int sceKernelDeleteFpl(int fpl);
 
@@ -73,7 +73,7 @@ int st_after_free(void)
             return 0;
         if (st_sv_alt() != 0)
             return 0;
-        if (cfg_is_mode1()) {
+        if (YgSys_IsTutolial()) {
             st_ev_run(0x100);
             return 4;
         }
@@ -93,9 +93,9 @@ int st_crowd_pick_name(int *last)
     int name;
 
     c = (int)rand_next() % 95 + 41;
-    name = charmap_lookup(c, 0);
+    name = YgSys_GetChrPatternID(c, 0);
     if (*last == name)
-        name = charmap_lookup(c + 1, 0);
+        name = YgSys_GetChrPatternID(c + 1, 0);
     return *last = name;
 }
 
@@ -130,7 +130,7 @@ void st_movie_alloc(void)
 {
     story_ctx.movie_fpl = sceKernelCreateFpl("HeapMovie", 2, 0, 0x500000, 1, 0);
     sceKernelAllocateFpl(story_ctx.movie_fpl, &story_ctx.movie_mem, 0);
-    duel_modules_load(0, 1);
+    movie_load_prx(0, 1);
     story_ctx.step = st_movie_wait_load;
 }
 
@@ -138,8 +138,8 @@ void st_movie_wait_load(void)
 {
     StoryCtx *c = &story_ctx;
 
-    if (modmgr_none_loading_alias()) {
-        movie_set_memory((unsigned int)c->movie_mem, 0x500000);
+    if (movie_is_loaded_prx()) {
+        movie_set_workarea((unsigned int)c->movie_mem, 0x500000);
         c->step = 0;
         c->state = 0x30;
     }
@@ -148,7 +148,7 @@ void st_movie_wait_load(void)
 void st_staffroll_play(void)
 {
     st_fade(1, 1, 0);
-    gfx_overlay_enable(0);
+    YgSys_SetLoading(0);
     story_ctx.state = 0x31;
     story_ctx.step = st_movie_play;
 }
@@ -159,7 +159,7 @@ void st_movie_play(void)
     char *name = 0;
     char path[0x100];
 
-    switch (region_get()) {
+    switch (YgSys_GetSaleZone()) {
     case 0:
         name = "movie/staffroll.pmf";
         break;
@@ -169,9 +169,9 @@ void st_movie_play(void)
     }
     if (name == 0)
         return;
-    ehfile_make_path_alias(path, 3, name);
-    movie_play(path, 1, 0x40);
-    duel_modules_unload();
+    EhFile_MakeFileName(path, 3, name);
+    YgSys_Movie_PlayFile(path, 1, 0x40);
+    movie_unload_prx();
     sceKernelFreeFpl(c->movie_fpl, c->movie_mem);
     sceKernelDeleteFpl(c->movie_fpl);
     st_req_set_exit(1);
@@ -192,7 +192,7 @@ void st_ending_save(void)
     st_msg_unload(0);
     for (i = 0; i < 12; i++)
         st_mod_switch(i, 0);
-    if (msd_open(5, st_save_buf()) == 0)
+    if (YgSys_Ms_UtilityInit(5, st_save_buf()) == 0)
         c->state = 0x34;
     switch (stage = story_mode_get()) {
     case 3:
@@ -204,8 +204,8 @@ void st_ending_save(void)
         stage = stage + 1;
         break;
     }
-    sysflag_apply(stage, 0);
-    gfx_overlay_enable(0);
+    YgSys_InitChapter(stage, 0);
+    YgSys_SetLoading(0);
     st_fade(1, 1, 0);
 }
 
@@ -213,7 +213,7 @@ void st_ending_save_poll(void)
 {
     StoryCtx *c = &story_ctx;
 
-    switch (msd_update()) {
+    switch (YgSys_Ms_UtilityAct()) {
     case 1:
         break;
     case 2:
@@ -221,12 +221,12 @@ void st_ending_save_poll(void)
         c->state = 0x34;
         break;
     }
-    msd_update_dialog();
+    YgSys_Ms_UtilityDraw();
 }
 
 void st_ending_save_done(void)
 {
     st_fade(0, 1, 0);
-    gfx_overlay_enable(1);
+    YgSys_SetLoading(1);
     st_req_set_exit(1);
 }

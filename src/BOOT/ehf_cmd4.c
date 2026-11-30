@@ -38,12 +38,12 @@ Mat4 ehf_billboard_basis2 = { 0.0f, 0.0f, 0.0f, 0.0f, 0.0f, 0.0f, 0.0f, 0.0f, 0.
 unsigned char ehf_fmt_nnn[4] = "nnn";
 char ehf_fmt_ffff[8] = "FFff";
 
-extern EhfTrail *ehf_trail;            /* 0x088FA004 trail of the command being drawn */
+extern EhfTrail *gpEfs_MiscHistoryHeader;            /* 0x088FA004 trail of the command being drawn */
 
-int spline_init_ring(Vec4 *d, Vec4 *p, int start, int ring, int n);
-Vec4 *vec3_add_w(Vec4 *out, Vec4 *a, Vec4 *b);
-Vec4 *vec3_sub_w(Vec4 *out, Vec4 *a, Vec4 *b);
-Vec4 *vec3_scale_w(Vec4 *out, Vec4 *a, float s);
+int EhMath_Spline_Prepare_RingBuffer(Vec4 *d, Vec4 *p, int start, int ring, int n);
+Vec4 *sceVfpuVector4AddXYZ(Vec4 *out, Vec4 *a, Vec4 *b);
+Vec4 *sceVfpuVector4SubXYZ(Vec4 *out, Vec4 *a, Vec4 *b);
+Vec4 *sceVfpuVector4ScaleXYZ(Vec4 *out, Vec4 *a, float s);
 #ifdef __MWERKS__
 void vec4_lerp(float t, Vec4 *out, Vec4 *a, Vec4 *b);
 #else
@@ -52,7 +52,7 @@ void vec4_lerp(Vec4 *out, Vec4 *a, Vec4 *b, float t);
 #endif
 
 /* 0x10013: billboard at `pos` whose y axis is `dir`, its z axis facing the up vector. */
-int ehf_cmd_billboard_up(void *ctx, EhfNode *node, EhfCmd *cmd, int phase)
+int Efs_GeomStatic_DirVar(void *ctx, EhfNode *node, EhfCmd *cmd, int phase)
 {
     Vec4 pos;
     Vec4 y;
@@ -71,19 +71,19 @@ int ehf_cmd_billboard_up(void *ctx, EhfNode *node, EhfCmd *cmd, int phase)
     if (phase != 5) {
         return 0;
     }
-    ehf_cmd_args(0, cmd, 0, out, fmt);
-    mtx_get34(&cur);
-    mat4_transform_vec4(&pos, &cur, &pos);
-    vec3_normalize2(&dir, &dir);
+    EfsNode_GetGeneralParam(0, cmd, 0, out, fmt);
+    EhGum_StoreMatrix(&cur);
+    sceVfpuMatrix4Transform(&pos, &cur, &pos);
+    sceVfpuVector4NormalizeXYZ(&dir, &dir);
     {
         Vec4 *u = &z;
 
         *u = ehf_up;
-        vec3_cross(&x, &dir, u);
+        sceVfpuVector4OuterProductXYZ(&x, &dir, u);
     }
-    vec3_normalize2(&x, &x);
-    vec3_cross(&y, &x, &dir);
-    vec3_normalize2(&y, &y);
+    sceVfpuVector4NormalizeXYZ(&x, &x);
+    sceVfpuVector4OuterProductXYZ(&y, &x, &dir);
+    sceVfpuVector4NormalizeXYZ(&y, &y);
     {
         Mat4 m;
 
@@ -106,22 +106,22 @@ int ehf_cmd_billboard_up(void *ctx, EhfNode *node, EhfCmd *cmd, int phase)
 
         cur = m;
     }
-    mtx_push();
-    mtx_load(&cur);
+    EhGum_PushMatrix();
+    EhGum_LoadMatrix(&cur);
     return 2;
 }
 
 /* 0x10300: moves the points arg0 and arg1 by bone arg3 of the model arg2. */
-int ehf_cmd_bone_points(void *ctx, EhfNode *node, EhfCmd *cmd, int phase)
+int Efs_Misc_Get_tgModelBonePosVector(void *ctx, EhfNode *node, EhfCmd *cmd, int phase)
 {
     EhfArg *a = (EhfArg *)cmd->a.i;
     Mat4 m;
 
     switch (phase) {
     case 5:
-        model_get_bone(a[2].p, &m, a[3].i);
-        mat4_transform_vec4(a[0].p, &m, a[0].p);
-        mat4_transform_vec4(a[1].p, &m, a[1].p);
+        tgModel_GetCoordinateL2W(a[2].p, &m, a[3].i);
+        sceVfpuMatrix4Transform(a[0].p, &m, a[0].p);
+        sceVfpuMatrix4Transform(a[1].p, &m, a[1].p);
         return 0;
     }
     return 0;
@@ -129,7 +129,7 @@ int ehf_cmd_bone_points(void *ctx, EhfNode *node, EhfCmd *cmd, int phase)
 
 /* 0x10301: trail of arg0 points with arg1 channels (arg2 ring, arg3 spline); its state and buffers
    are the instance memory. While drawing the children it is the current trail. */
-int ehf_cmd_trail(EhfTrail *t, EhfNode *node, EhfCmd *cmd, int phase)
+int Efs_Misc_HistoryBuffer(EhfTrail *t, EhfNode *node, EhfCmd *cmd, int phase)
 {
     int *a = cmd->a.i;
     int factor;
@@ -173,18 +173,18 @@ int ehf_cmd_trail(EhfTrail *t, EhfNode *node, EhfCmd *cmd, int phase)
         }
         return size;
     case 5:
-        ehf_trail = t;
+        gpEfs_MiscHistoryHeader = t;
         return 0x80000000;
     case 6:
-        ehf_trail = 0;
+        gpEfs_MiscHistoryHeader = 0;
         return 0;
     }
 }
 
 /* 0x10302: appends the points arg0 (and arg1) to the current trail, every frame the node moved. */
-int ehf_cmd_trail_add(void *ctx, EhfNode *node, EhfCmd *cmd, int phase)
+int Efs_Misc_HistoryAdd(void *ctx, EhfNode *node, EhfCmd *cmd, int phase)
 {
-    EhfTrail *t = ehf_trail;
+    EhfTrail *t = gpEfs_MiscHistoryHeader;
     void **a;
     unsigned char ring;
 
@@ -199,12 +199,12 @@ int ehf_cmd_trail_add(void *ctx, EhfNode *node, EhfCmd *cmd, int phase)
         }
         t->a.pts[t->a.head] = *(Vec4 *)a[0];
         if (t->a.spline) {
-            spline_init_ring(t->a.d, t->a.pts, t->a.start, t->a.max, t->a.n + 1);
+            EhMath_Spline_Prepare_RingBuffer(t->a.d, t->a.pts, t->a.start, t->a.max, t->a.n + 1);
         }
         if (t->a.kind == 2) {
             t->b.pts[t->a.head] = *(Vec4 *)a[1];
             if (t->a.spline) {
-                spline_init_ring(t->b.d, t->b.pts, t->a.start, t->a.max, t->a.n + 1);
+                EhMath_Spline_Prepare_RingBuffer(t->b.d, t->b.pts, t->a.start, t->a.max, t->a.n + 1);
             }
         }
         t->a.head = (t->a.head + 1) % t->a.max;
@@ -215,9 +215,9 @@ int ehf_cmd_trail_add(void *ctx, EhfNode *node, EhfCmd *cmd, int phase)
 }
 
 /* Point `idx` of the current trail (from the oldest; negative counts back from the newest). */
-int ehf_trail_get(int idx, Vec4 *p0, Vec4 *p1)
+int l_Efs_Misc_HistoryGet(int idx, Vec4 *p0, Vec4 *p1)
 {
-    EhfTrail *t = ehf_trail;
+    EhfTrail *t = gpEfs_MiscHistoryHeader;
 
     if (t->a.ring && t->a.n >= t->a.max) {
         if (idx >= 0) {
@@ -244,24 +244,24 @@ int ehf_trail_get(int idx, Vec4 *p0, Vec4 *p1)
 }
 
 /* 0x10303: reads point arg0 into *arg1 (and *arg2). */
-int ehf_cmd_trail_get(void *ctx, EhfNode *node, EhfCmd *cmd, int phase)
+int Efs_Misc_HistoryGet(void *ctx, EhfNode *node, EhfCmd *cmd, int phase)
 {
-    EhfTrail *t = ehf_trail;
+    EhfTrail *t = gpEfs_MiscHistoryHeader;
     int *a = cmd->a.i;
 
     if (phase != 5) {
         return 0;
     }
     if (t->a.kind == 1) {
-        return ehf_trail_get(a[0], (Vec4 *)a[1], 0);
+        return l_Efs_Misc_HistoryGet(a[0], (Vec4 *)a[1], 0);
     }
-    return ehf_trail_get(a[0], (Vec4 *)a[1], (Vec4 *)a[2]);
+    return l_Efs_Misc_HistoryGet(a[0], (Vec4 *)a[1], (Vec4 *)a[2]);
 }
 
 /* 0x10304: same with typed arguments. */
-int ehf_cmd_trail_get_args(void *ctx, EhfNode *node, EhfCmd *cmd, int phase)
+int Efs_Misc_HistoryGetVar(void *ctx, EhfNode *node, EhfCmd *cmd, int phase)
 {
-    EhfTrail *t = ehf_trail;
+    EhfTrail *t = gpEfs_MiscHistoryHeader;
     Vec4 *p1;
     Vec4 *p0;
     int idx;
@@ -277,18 +277,18 @@ int ehf_cmd_trail_get_args(void *ctx, EhfNode *node, EhfCmd *cmd, int phase)
     if (phase != 5) {
         return 0;
     }
-    ehf_cmd_args(0, cmd, 0, out, f);
+    EfsNode_GetGeneralParam(0, cmd, 0, out, f);
     if (t->a.kind == 1) {
-        return ehf_trail_get(idx, p0, 0);
+        return l_Efs_Misc_HistoryGet(idx, p0, 0);
     }
-    return ehf_trail_get(idx, p0, p1);
+    return l_Efs_Misc_HistoryGet(idx, p0, p1);
 }
 
 /* Appends p0/p1 to the current two-channel trail, then pushes every pair apart along its
    direction: p0 by w0, p1 by w1. */
-int ehf_trail_push2(Vec4 *p0, Vec4 *p1, float w0, float w1)
+int l_Efs_Misc_HistoryAdd_Spread(Vec4 *p0, Vec4 *p1, float w0, float w1)
 {
-    EhfTrail *t = ehf_trail;
+    EhfTrail *t = gpEfs_MiscHistoryHeader;
     Vec4 d0;
     Vec4 d1;
     int i;
@@ -305,22 +305,22 @@ int ehf_trail_push2(Vec4 *p0, Vec4 *p1, float w0, float w1)
     }
     for (i = 0; i < t->a.n; i++) {
         k = (t->a.start + i) % t->a.max;
-        vec3_sub_w(&d0, &t->a.pts[k], &t->b.pts[k]);
-        vec3_normalize2(&d0, &d0);
-        vec3_scale_w(&d1, &d0, w1);
-        vec3_scale_w(&d0, &d0, w0);
-        vec3_add_w(&t->a.pts[k], &t->a.pts[k], &d0);
-        vec3_sub_w(&t->b.pts[k], &t->b.pts[k], &d1);
+        sceVfpuVector4SubXYZ(&d0, &t->a.pts[k], &t->b.pts[k]);
+        sceVfpuVector4NormalizeXYZ(&d0, &d0);
+        sceVfpuVector4ScaleXYZ(&d1, &d0, w1);
+        sceVfpuVector4ScaleXYZ(&d0, &d0, w0);
+        sceVfpuVector4AddXYZ(&t->a.pts[k], &t->a.pts[k], &d0);
+        sceVfpuVector4SubXYZ(&t->b.pts[k], &t->b.pts[k], &d1);
     }
     if (t->a.spline) {
-        spline_init_ring(t->a.d, t->a.pts, t->a.start, t->a.max, t->a.n);
-        spline_init_ring(t->b.d, t->b.pts, t->a.start, t->a.max, t->a.n);
+        EhMath_Spline_Prepare_RingBuffer(t->a.d, t->a.pts, t->a.start, t->a.max, t->a.n);
+        EhMath_Spline_Prepare_RingBuffer(t->b.d, t->b.pts, t->a.start, t->a.max, t->a.n);
     }
     return 0;
 }
 
-/* 0x10305: ehf_trail_push2(arg2, arg3, arg0, arg1) every frame the node moved. */
-int ehf_cmd_trail_push2(void *ctx, EhfNode *node, EhfCmd *cmd, int phase)
+/* 0x10305: l_Efs_Misc_HistoryAdd_Spread(arg2, arg3, arg0, arg1) every frame the node moved. */
+int Efs_Misc_HistoryAdd_Spread(void *ctx, EhfNode *node, EhfCmd *cmd, int phase)
 {
     EhfArg *a = (EhfArg *)cmd->a.i;
 
@@ -330,11 +330,11 @@ int ehf_cmd_trail_push2(void *ctx, EhfNode *node, EhfCmd *cmd, int phase)
     if (node->unk4 == 0) {
         return 0;
     }
-    return ehf_trail_push2(a[0].p, a[1].p, a[2].f, a[3].f);
+    return l_Efs_Misc_HistoryAdd_Spread(a[0].p, a[1].p, a[2].f, a[3].f);
 }
 
 /* 0x10306: same with typed arguments. */
-int ehf_cmd_trail_push2_args(void *ctx, EhfNode *node, EhfCmd *cmd, int phase)
+int Efs_Misc_HistoryAdd_SpreadVar(void *ctx, EhfNode *node, EhfCmd *cmd, int phase)
 {
     Vec4 w;
     Vec4 p1;
@@ -358,12 +358,12 @@ int ehf_cmd_trail_push2_args(void *ctx, EhfNode *node, EhfCmd *cmd, int phase)
     if (node->unk4 == 0) {
         return 0;
     }
-    ehf_cmd_args(0, cmd, 0, out, fmt);
-    return ehf_trail_push2(&p0, &p1, w.x, w.y);
+    EfsNode_GetGeneralParam(0, cmd, 0, out, fmt);
+    return l_Efs_Misc_HistoryAdd_Spread(&p0, &p1, w.x, w.y);
 }
 
 /* 0x10310: stores the vector arg1..arg4 into *arg0. */
-int ehf_cmd_set_vec(void *ctx, EhfNode *node, EhfCmd *cmd, int phase)
+int Efs_Misc_VectorSet(void *ctx, EhfNode *node, EhfCmd *cmd, int phase)
 {
     EhfArg *a = (EhfArg *)cmd->a.i;
 
@@ -381,7 +381,7 @@ int ehf_cmd_set_vec(void *ctx, EhfNode *node, EhfCmd *cmd, int phase)
 }
 
 /* 0x10311: converts the argument 1 into *arg0. */
-int ehf_cmd_set_arg(void *ctx, EhfNode *node, EhfCmd *cmd, int phase)
+int Efs_Misc_VectorSetVar(void *ctx, EhfNode *node, EhfCmd *cmd, int phase)
 {
     switch (phase) {
     case 1:
@@ -391,14 +391,14 @@ int ehf_cmd_set_arg(void *ctx, EhfNode *node, EhfCmd *cmd, int phase)
         void *out[1] = { v };
         char fmt[2] = "F";
 
-        ehf_cmd_args(0, cmd, 1, out, fmt);
+        EfsNode_GetGeneralParam(0, cmd, 1, out, fmt);
         return 0;
     }
     }
     return 0;
 }
 
-/* Axis gizmo of ehf_cmd_axis (ehf_prim.c): two sets of three vertices (vertex type 0x1E0). */
+/* Axis gizmo of Efs_PrimRegularTriangle (ehf_prim.c): two sets of three vertices (vertex type 0x1E0). */
 unsigned int ehf_axis_vtx[0x90 / 4] = {
     0x00000000, 0x00000000, 0x3F800000, 0x00000000, 0x3F5DB3D7, 0x00000000,
     0x00000000, 0x00000000, 0x3F800000, 0xBF000000, 0xBF5DB3D7, 0x00000000,
@@ -423,7 +423,7 @@ unsigned int ehf_axis_vtx[0x90 / 4] = {
         dst = *(Vec4 *)&kv_;                                                                  \
     }
 
-int ehf_cmd_keys(void *ctx, EhfNode *node, EhfCmd *cmd, int phase)
+int Efs_Misc_VectorLinear(void *ctx, EhfNode *node, EhfCmd *cmd, int phase)
 {
     Vec4 a0;
     Vec4 a1;
@@ -469,7 +469,7 @@ int ehf_cmd_keys(void *ctx, EhfNode *node, EhfCmd *cmd, int phase)
 }
 
 /* 0x10313: calls the function set by message 0x110 with the node's argument. */
-int ehf_cmd_callback(void (**st)(int), int *msg, EhfCmd *cmd, int phase)
+int Efs_Misc_EfsDestroyCallback(void (**st)(int), int *msg, EhfCmd *cmd, int phase)
 {
     switch (phase) {
     default:
@@ -496,7 +496,7 @@ typedef struct EhfCallback2 {
 } EhfCallback2;
 
 /* 0x10314: same with a user pointer. */
-int ehf_cmd_callback2(EhfCallback2 *st, int *msg, EhfCmd *cmd, int phase)
+int Efs_Misc_EfsDestroyCallbackWithParam(EhfCallback2 *st, int *msg, EhfCmd *cmd, int phase)
 {
     switch (phase) {
     case 1:

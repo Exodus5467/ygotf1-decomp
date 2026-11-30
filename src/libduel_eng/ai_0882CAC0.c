@@ -29,14 +29,14 @@ void duel_088C4448(unsigned int, int, int);
 void duel_088C77D4(unsigned int p, unsigned short id, unsigned short a, unsigned short b);
 void duel_088C448C(int p, int a);
 void duel_088D1AC8(unsigned int, int);
-int card_is_in_group_19bb(int id);
+int CARD_IsNamedAntique(int id);
 int duel_count_free_monster_zones(unsigned int p);
-unsigned short *card_get_name(int id);
+unsigned short *CARD_GetCardName(int id);
 void duel_wfmt_s();
 int duel_summon_tributes(void);
 int duel_0882A680(unsigned int p, int z, int i);
 int duel_0882AA10(unsigned int p, int z, int i);
-unsigned int card_get_type(int);
+unsigned int CARD_GetType(int);
 void duel_088C4564(unsigned int p, int n);
 void duel_088CABA8(int p, unsigned int i);
 extern int duel_w_0891962C;            /* picked card (uid) */
@@ -71,7 +71,7 @@ int duel_0882CAC0(void)
         if (duel_player_type[duel_summon.player] == 1) {
             duel_0881956C(duel_summon.player, duel_summon.id, duel_0882A23C);
         } else {
-            duel_wfmt_s(msg, 0xD3, card_get_name(duel_ritual_ids2[duel_summon.n]));
+            duel_wfmt_s(msg, 0xD3, CARD_GetCardName(duel_ritual_ids2[duel_summon.n]));
             duel_0884ACD8(duel_summon.player, (int)msg);
             duel_08835978(duel_0882A23C);
         }
@@ -125,8 +125,8 @@ int duel_0882CD40(void)
         if (duel_player_type[duel_summon.player] == 1) {
             duel_0881956C(duel_summon.player, duel_summon.id, duel_0882A680);
         } else {
-            duel_wfmt_s(tmp, 0xDA, card_get_name(0x13E5));
-            duel_wfmt_s(msg, tmp, card_get_name(0x13E7));
+            duel_wfmt_s(tmp, 0xDA, CARD_GetCardName(0x13E5));
+            duel_wfmt_s(msg, tmp, CARD_GetCardName(0x13E7));
             duel_0884ACD8(duel_summon.player, (int)msg);
             duel_08835978(duel_0882A680);
         }
@@ -174,7 +174,7 @@ int duel_0882D068(void)
     if (duel_summon.f1) {
         return 1;
     }
-    if (card_get_type(duel_summon.id) == 9) {
+    if (CARD_GetType(duel_summon.id) == 9) {
         return duel_0882BF2C();
     }
     return duel_summon_tributes();

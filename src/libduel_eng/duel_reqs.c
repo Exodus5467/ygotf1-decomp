@@ -18,7 +18,7 @@ void duel_088AFD5C(int kind, unsigned int a);
 unsigned short duel_slot_e1854(unsigned int, int);
 void duel_088D1438(unsigned int p, int z, int a, int b);
 int duel_field_attr_is(unsigned int p, int z, int attr);
-int card_get_kind(int id);
+int CARD_GetAttr(int id);
 void duel_088C936C(unsigned int p, int a, int b, int id, int opp);
 void duel_088C8B78(unsigned int, unsigned short, unsigned short, int);
 
@@ -192,7 +192,7 @@ void duel_088C8F04(unsigned int p, int z)
                 case 0x18C0:
                 case 0x18C1:
                 case 0x18C2:
-                    if (duel_field_attr_is(p, z, card_get_kind(field_get_card(sp, sz))) != 0) {
+                    if (duel_field_attr_is(p, z, CARD_GetAttr(field_get_card(sp, sz))) != 0) {
                         v = ef->arg & 1;
                     }
                     break;

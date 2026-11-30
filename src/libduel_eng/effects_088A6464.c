@@ -9,7 +9,7 @@ extern int duel_w_089149FC;              /* duel_chain + 0x6AC */
 
 int duel_088A6264(int k, int id);
 int duel_088A62AC(int k, unsigned int p, int z);
-int card_is_in_group_1872(int id);
+int CARD_IsThisFusionSubstitute(int id);
 int field_get_card(unsigned int, int);
 
 #define CHAIN_LIST ((int *)((char *)&duel_chain + 0x6B0))
@@ -33,7 +33,7 @@ int duel_088A6464(int id, int f)
         if (duel_088A6264(k, id)) {
             last = i;
             cnt++;
-        } else if (k > 0x14 && duel_w_089149FC == 0 && card_is_in_group_1872(id)) {
+        } else if (k > 0x14 && duel_w_089149FC == 0 && CARD_IsThisFusionSubstitute(id)) {
             last = i;
             cnt++;
             cnt2++;
@@ -76,7 +76,7 @@ int duel_088A65EC(unsigned int p, int z, int f)
         if (duel_088A62AC(k, p, z)) {
             last = i;
             cnt++;
-        } else if (k > 0x14 && duel_w_089149FC == 0 && card_is_in_group_1872(field_get_card(p, z)) &&
+        } else if (k > 0x14 && duel_w_089149FC == 0 && CARD_IsThisFusionSubstitute(field_get_card(p, z)) &&
                    !(duel.players[p & 1].field[z].flags >> 5 & 1)) {
             last = i;
             cnt++;

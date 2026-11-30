@@ -12,15 +12,15 @@ unsigned short *st_chr_text_a(int chr);
 unsigned short *stt_get_a(int i);
 unsigned short *stt_get_b(int i);
 void st_fld_wait_idle(void);
-unsigned short *sysstate_get_name(void);
-unsigned short *card_get_name(int id);
-unsigned short *chara_get_name(int i, int j);
-int wcslen(const unsigned short *s);
-int wcschr_index(const unsigned short *s, unsigned short c);
-unsigned short *wcscpy(unsigned short *d, const unsigned short *s);
-unsigned short *wcsncpy(unsigned short *d, const unsigned short *s, unsigned int n);
-unsigned short *wcscat(unsigned short *d, const unsigned short *s);
-unsigned short *wcsncat(unsigned short *d, const unsigned short *s, unsigned int n);
+unsigned short *YgSys_GetUserName(void);
+unsigned short *CARD_GetCardName(int id);
+unsigned short *YgSys_GetChrNameFromID(int i, int j);
+int YgSys_wcslen(const unsigned short *s);
+int YgSys_wcsfind(const unsigned short *s, unsigned short c);
+unsigned short *YgSys_wcscpy(unsigned short *d, const unsigned short *s);
+unsigned short *YgSys_wcsncpy(unsigned short *d, const unsigned short *s, unsigned int n);
+unsigned short *YgSys_wcscat(unsigned short *d, const unsigned short *s);
+unsigned short *YgSys_wcsncat(unsigned short *d, const unsigned short *s, unsigned int n);
 
 /* the remap tables of the text tables: (id, variant, text index) triples ending with 0, 0, 0 */
 unsigned short *stt_count_a();
@@ -73,7 +73,7 @@ void stalk_say(int id, int anim, int no_speaker, int pos, unsigned short *text)
             if (fld_cmd_start(0xE, &open) == 0)
                 return;
             while (!fld_cmd_poll(0xE, &r1))
-                sys_frame_wait();
+                blkVSync();
         } else {
             a.index = t->talk_pos;
             list.items = &a;
@@ -82,7 +82,7 @@ void stalk_say(int id, int anim, int no_speaker, int pos, unsigned short *text)
             if (fld_cmd_start(0xF, &list) == 0)
                 return;
             while (!fld_cmd_poll(0xF, &r3))
-                sys_frame_wait();
+                blkVSync();
         }
         if (no_speaker)
             no_speaker = -1;
@@ -95,7 +95,7 @@ void stalk_say(int id, int anim, int no_speaker, int pos, unsigned short *text)
     }
     if (fld_cmd_start(0x13, &msg)) {
         while (!fld_cmd_poll(0x13, &r2))
-            sys_frame_wait();
+            blkVSync();
     }
 }
 
@@ -109,7 +109,7 @@ void stalk_bu_enter(int id, int anim, int pos)
     chara = st_chr_costume(st_id_to_chr(id));
     if (chara > 0 && stalk_bu_add(&list, id, chara, anim, pos) && fld_cmd_start(0xE, &list)) {
         while (!fld_cmd_poll(0xE, &r))
-            sys_frame_wait();
+            blkVSync();
     }
 }
 
@@ -130,7 +130,7 @@ void stalk_bu_enter2(int id1, int anim1, int id2, int anim2)
     if (chara1 > 0 && chara2 > 0 && stalk_bu_add2(&list, id1, chara1, anim1, id2, chara2, anim2)
         && fld_cmd_start(0xE, &list)) {
         while (!fld_cmd_poll(0xE, &r))
-            sys_frame_wait();
+            blkVSync();
     }
 }
 
@@ -213,7 +213,7 @@ void stalk_bu_wait(void)
     int r;
 
     while (!fld_cmd_poll(0x10, &r))
-        sys_frame_wait();
+        blkVSync();
 }
 
 /* message window with text, titled with the name of character id (0: no title) */
@@ -234,7 +234,7 @@ void stalk_show(unsigned short *text, int id)
     msg.title = title;
     if (fld_cmd_start(0x13, &msg)) {
         while (!fld_cmd_poll(0x13, &r))
-            sys_frame_wait();
+            blkVSync();
     }
 }
 
@@ -253,7 +253,7 @@ void stalk_msg_wait(void)
     int r;
 
     while (!fld_cmd_poll(0x13, &r))
-        sys_frame_wait();
+        blkVSync();
 }
 
 /* end of a dialog: window and bust-ups out, field idle */
@@ -285,7 +285,7 @@ int st_ev_run(int ev)
         if (fld_cmd_start(0x14, &list) == 0)
             return 0;
         while (!fld_cmd_poll(0x14, &res))
-            sys_frame_wait();
+            blkVSync();
         switch (res) {
         case 0:
             return 1;
@@ -311,16 +311,16 @@ void stext_split(unsigned short *text, unsigned short **lines, int *count)
 
     *count = 0;
     pos = 0;
-    if (wcslen(text) < 0x146) {
+    if (YgSys_wcslen(text) < 0x146) {
         n = 0;
         do {
             memset(line, 0, sizeof(line));
-            len = wcschr_index(&text[pos], '\n');
+            len = YgSys_wcsfind(&text[pos], '\n');
             if (len <= 0)
                 return;
-            wcsncpy(line, &text[pos], len);
+            YgSys_wcsncpy(line, &text[pos], len);
             stext_expand(buf, line, 0x40);
-            wcscpy(*lines, buf);
+            YgSys_wcscpy(*lines, buf);
             n++;
             pos += len + 1;
             *count = n;
@@ -340,7 +340,7 @@ unsigned short *stext_expand(unsigned short *dst, unsigned short *src, int n)
     memset(tag, 0, sizeof(tag));
     dst[n - 1] = 0;
     end = dst + n - 1;
-    wcscpy(dst, src);
+    YgSys_wcscpy(dst, src);
     if (*end != 0)
         return 0;
     stext_cards(dst);
@@ -399,7 +399,7 @@ int stalk_bu_add(StalkList *out, int id, int chara, int anim, int pos)
         if (fld_cmd_start(0x10, &list1) == 0)
             return 0;
         while (!fld_cmd_poll(0x10, &r1))
-            sys_frame_wait();
+            blkVSync();
         t->chr[1] = id;
         t->bu[1].chara = chara;
         t->bu[1].anim = anim;
@@ -420,7 +420,7 @@ int stalk_bu_add(StalkList *out, int id, int chara, int anim, int pos)
         if (fld_cmd_start(0x10, &list2) == 0)
             return 0;
         while (!fld_cmd_poll(0x10, &r2))
-            sys_frame_wait();
+            blkVSync();
         t->chr[k] = id;
         t->bu[k].chara = chara;
         t->bu[k].index = pos;
@@ -526,7 +526,7 @@ int stalk_bu_speak(StalkList *out, int id, int chara, int anim, int pos)
         if (fld_cmd_start(0x10, &list1) == 0)
             return 0;
         while (!fld_cmd_poll(0x10, &r1))
-            sys_frame_wait();
+            blkVSync();
         t->chr[1] = id;
         t->bu[1].chara = chara;
         t->bu[1].anim = anim;
@@ -550,7 +550,7 @@ int stalk_bu_speak(StalkList *out, int id, int chara, int anim, int pos)
         if (fld_cmd_start(0x10, &list2) == 0)
             return 0;
         while (!fld_cmd_poll(0x10, &r2))
-            sys_frame_wait();
+            blkVSync();
         t->chr[k] = id;
         t->bu[k].chara = chara;
         t->bu[k].index = p;
@@ -576,19 +576,19 @@ void stext_cards(unsigned short *text)
 
     memset(buf, 0, sizeof(buf));
     memset(out, 0, sizeof(out));
-    wcscpy(buf, text);
-    len = wcslen(buf);
+    YgSys_wcscpy(buf, text);
+    len = YgSys_wcslen(buf);
     if (len > 0x100)
         return;
     for (i = 0;; i++) {
         if (buf[i] == 0) {
-            wcscpy(text, buf);
+            YgSys_wcscpy(text, buf);
             return;
         }
         if (buf[i] == '$' && buf[i + 1] == 'M') {
             memset(out, 0, sizeof(out));
             if (i > 0)
-                wcsncpy(out, buf, i);
+                YgSys_wcsncpy(out, buf, i);
             id = 0;
             for (k = 5; k > 1; k--) {
                 c = buf[i + k];
@@ -607,16 +607,16 @@ void stext_cards(unsigned short *text)
                     break;
                 }
             }
-            wcscat(out, card_get_name(id));
+            YgSys_wcscat(out, CARD_GetCardName(id));
             if (buf[i + 6] != 0)
-                wcsncat(out, &buf[i + 6], len - (i + 6));
+                YgSys_wcsncat(out, &buf[i + 6], len - (i + 6));
             if (out[255] != 0)
                 return;
-            wcscpy(buf, out);
-            len = wcslen(buf);
+            YgSys_wcscpy(buf, out);
+            len = YgSys_wcslen(buf);
             if (len > 0x100)
                 return;
-            i += wcslen(card_get_name(id));
+            i += YgSys_wcslen(CARD_GetCardName(id));
         }
     }
 }
@@ -645,13 +645,13 @@ void stext_names(unsigned short *text)
     code[1] = 'C';
     code[2] = 0;
     code[3] = 0;
-    wcscpy(buf, text);
-    len = wcslen(buf);
+    YgSys_wcscpy(buf, text);
+    len = YgSys_wcslen(buf);
     if (len > 0x100)
         return;
     for (i = 0;; i++) {
         if (buf[i] == 0) {
-            wcscpy(text, buf);
+            YgSys_wcscpy(text, buf);
             return;
         }
         if (buf[i] != 0x300A)
@@ -666,20 +666,20 @@ void stext_names(unsigned short *text)
             return;
         memset(out, 0, sizeof(out));
         if (i > 0)
-            wcsncpy(out, buf, i);
+            YgSys_wcsncpy(out, buf, i);
         id = (unsigned short)(buf[i + 2] - '0') * 100 + (unsigned short)(buf[i + 3] - '0') * 10;
         id += (unsigned short)(buf[i + 4] - '0');
         var = (unsigned short)(buf[i + 6] - '0');
         switch (mode) {
         case 1:
             if (var == 1) {
-                name = chara_get_name(0, st_id_to_rec(id));
+                name = YgSys_GetChrNameFromID(0, st_id_to_rec(id));
             } else {
                 tab = stt_count_a();
                 for (j = 0;; j++) {
                     e = &tab[j * 3];
                     if (e[0] == 0 && e[1] == 0 && e[2] == 0) {
-                        name = chara_get_name(0, st_id_to_rec(id));
+                        name = YgSys_GetChrNameFromID(0, st_id_to_rec(id));
                         break;
                     }
                     if (id == (e[0] & 0xFFFF) && var == e[1]) {
@@ -706,22 +706,22 @@ void stext_names(unsigned short *text)
             code[2] = '6';
             break;
         }
-        wcscat(out, code);
-        wcscat(out, name);
+        YgSys_wcscat(out, code);
+        YgSys_wcscat(out, name);
         code[2] = '0';
-        wcscat(out, code);
+        YgSys_wcscat(out, code);
         /* ponytail: the original never advances here and spins unless the tag closes at i + 7 */
         c = *(unsigned short *)((char *)buf + (unsigned int)(i * 2) + 14);
         for (;;) {
             if (c == 0)
                 break;
             if (c == 0x300B) {
-                wcsncat(out, &buf[i + 8], len - (i + 8));
+                YgSys_wcsncat(out, &buf[i + 8], len - (i + 8));
                 break;
             }
         }
-        wcscpy(buf, out);
-        len = wcslen(buf);
+        YgSys_wcscpy(buf, out);
+        len = YgSys_wcslen(buf);
         if (len > 0x100)
             return;
     }
@@ -733,9 +733,9 @@ void stext_player(unsigned short *dst)
     unsigned short name[32];
 
     memset(name, 0, sizeof(name));
-    wcscpy(name, sysstate_get_name());
-    if (wcslen(name) < 0x21)
-        wcscpy(dst, name);
+    YgSys_wcscpy(name, YgSys_GetUserName());
+    if (YgSys_wcslen(name) < 0x21)
+        YgSys_wcscpy(dst, name);
 }
 
 /* every key in text -> val in colour 7 */
@@ -754,15 +754,15 @@ void stext_replace(unsigned short *text, unsigned short *key, unsigned short *va
     memset(buf, 0, sizeof(buf));
     memset(out, 0, sizeof(out));
     memset(code, 0, sizeof(code));
-    wcscpy(buf, text);
-    len = wcslen(buf);
+    YgSys_wcscpy(buf, text);
+    len = YgSys_wcslen(buf);
     if (len > 0x100)
         return;
     for (i = 0;; i++) {
         hit = 0;
         p = &buf[i];
         if (*p == 0) {
-            wcscpy(text, buf);
+            YgSys_wcscpy(text, buf);
             return;
         }
         if (key[0] != *p)
@@ -784,25 +784,25 @@ void stext_replace(unsigned short *text, unsigned short *key, unsigned short *va
         if (hit) {
             memset(out, 0, sizeof(out));
             if (i > 0)
-                wcsncpy(out, buf, i);
+                YgSys_wcsncpy(out, buf, i);
             if (val != 0 && val[0] != 0) {
                 code[0] = '$';
                 code[1] = 'C';
                 code[2] = '7';
                 code[3] = 0;
-                wcscat(out, code);
-                wcscat(out, val);
+                YgSys_wcscat(out, code);
+                YgSys_wcscat(out, val);
                 code[2] = '0';
-                wcscat(out, code);
+                YgSys_wcscat(out, code);
             }
-            j = i + wcslen(key);
+            j = i + YgSys_wcslen(key);
             if (buf[j] != 0)
-                wcsncat(out, &buf[j], len - j);
-            wcscpy(buf, out);
-            len = wcslen(buf);
+                YgSys_wcsncat(out, &buf[j], len - j);
+            YgSys_wcscpy(buf, out);
+            len = YgSys_wcslen(buf);
             if (len > 0x100)
                 return;
-            i += wcslen(val);
+            i += YgSys_wcslen(val);
         }
     }
 }

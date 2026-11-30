@@ -38,9 +38,9 @@ void duel_088C4508(unsigned int p, int id);
 unsigned int duel_zone_faceup(unsigned int, int, int);
 void duel_088C7880(unsigned int p);
 void duel_088CB980(unsigned int p);
-int card_is_monster(int id);
-int card_is_group_b(int id);
-int card_get_level(int);
+int CARD_IsMonster(int id);
+int CARD_IsThisNormalSummonMonster(int id);
+int CARD_GetLevel(int);
 void duel_088C625C(unsigned int p, int a, int b);
 int duel_count_free_monster_zones(unsigned int p);
 int duel_phase_ok2(unsigned int p);
@@ -58,7 +58,7 @@ void duel_088C7810(unsigned int, unsigned int);
 void duel_088CAB04(unsigned int p, int i, int b);
 void duel_0884ADAC(int a, int b, int c, int d, int e, int f);
 void duel_08832974(unsigned int p, int a, int b);
-unsigned int card_get_type(int);
+unsigned int CARD_GetType(int);
 void duel_088C452C(unsigned int p, int n);
 void duel_088CA384(unsigned int p, int i, int f);
 int duel_088C5E70(unsigned int, int);
@@ -73,7 +73,7 @@ void duel_0882619C(unsigned int, DuelCard*, int, int, unsigned int);
 void duel_088D1438(unsigned int p, int z, int a, int b);
 void duel_0884DB38(int a, int b);
 int duel_088D16C4(DuelAct *a, unsigned int p, int z, int f);
-int card_is_attribute9(int);
+int CARD_IsThisToken(int);
 unsigned int duel_field_controller(unsigned int p, int z, int arg);
 unsigned int duel_card_locate(unsigned int);
 void duel_088C7E68(unsigned int, int, int, int);
@@ -82,7 +82,7 @@ void duel_088CB778(unsigned int p, int z, int uid, int a, int b, int c, int d);
 int duel_0884E440(DuelAct *a, unsigned int p, int z);
 int duel_act_immune(DuelAct *a, unsigned int p, int z);
 void duel_field_stats(unsigned int p, int z, DuelStats *st);
-int card_get_kind(int id);
+int CARD_GetAttr(int id);
 int duel_08897198(DuelAct *a);
 int duel_08880D54(DuelAct *a, int b);
 int duel_0887FD20(DuelAct *a, int b);
@@ -146,8 +146,8 @@ int duel_088966D8(DuelAct *a)
                 duel_088C7880(p);
             }
             duel_088CB980(p);
-            if (card_is_monster(id) && card_is_group_b(id)) {
-                if (duel_w_089148FC == card_get_level(id)) {
+            if (CARD_IsMonster(id) && CARD_IsThisNormalSummonMonster(id)) {
+                if (duel_w_089148FC == CARD_GetLevel(id)) {
                     duel_088C625C(p, 1, 0);
                 } else if (duel_count_free_monster_zones(a->player) && duel_phase_ok2(a->player) &&
                            duel_card_dfac8(a->player, id, 0)) {
@@ -224,7 +224,7 @@ int duel_08896BC8(DuelAct *a)
     case 0x7F:
         q = duel_turn_player ^ duel_w_089148FC;
         for (i = 0; i < duel.players[q & 1].n_hand; i++) {
-            if (card_is_monster(duel.players[q & 1].hand[i].id)) {
+            if (CARD_IsMonster(duel.players[q & 1].hand[i].id)) {
                 duel_088CAB04(q, i, q != a->player);
             }
         }
@@ -270,17 +270,17 @@ int duel_08896D50(DuelAct *a)
         id = duel.players[a->player & 1].zone_d[0].id;
         switch (duel_w_089148FC) {
         case 0:
-            if (card_is_monster(id) == 0) {
+            if (CARD_IsMonster(id) == 0) {
                 return 0x64;
             }
             break;
         case 1:
-            if (card_get_type(id) != 0x16) {
+            if (CARD_GetType(id) != 0x16) {
                 return 0x64;
             }
             break;
         case 2:
-            if (card_get_type(id) != 0x17) {
+            if (CARD_GetType(id) != 0x17) {
                 return 0x64;
             }
             break;
@@ -423,7 +423,7 @@ int duel_088974A4(DuelAct *a)
                 if (duel_088D16C4(a, p, z, 0x2000) == 0) {
                     return 0;
                 }
-                if (!card_is_attribute9(duel.players[p & 1].field[z].card.id)) {
+                if (!CARD_IsThisToken(duel.players[p & 1].field[z].card.id)) {
                     pos = duel.players[p & 1].field[z].pos;
                     t = duel_field_controller(p, z, 1);
                     duel_088C77D4(a->player, a->id, 1, pos * 2 + (uid * 8 + t * 4) + 1);
@@ -453,7 +453,7 @@ int duel_088974A4(DuelAct *a)
             duel_088CB778(lp, 0xF, u, q, duel_w_089148FC, b0, b1);
             return 0x7F;
         case 0x7F:
-            if (card_is_monster(id) == 0) {
+            if (CARD_IsMonster(id) == 0) {
                 duel_088D1438(q, duel_w_089148FC, 0, a->id);
                 return 0;
             }
@@ -526,7 +526,7 @@ int duel_088977BC(DuelAct *a)
         z = (unsigned char)((t & 0xFFFF) >> 8);
         duel_field_stats(p, z, &st);
         duel_088C87A8(a->player, duel_w_089148FC, 0x1602, 5,
-                      (card_get_type(st.id) & 0xFF) << 8 | (unsigned char)((card_get_kind(st.id) & 0xF) | (card_get_level(st.id) & 0xF) << 4));
+                      (CARD_GetType(st.id) & 0xFF) << 8 | (unsigned char)((CARD_GetAttr(st.id) & 0xF) | (CARD_GetLevel(st.id) & 0xF) << 4));
         duel_token_set_stat(duel_w_089148FC, a->player, 0x1602, st.batk);
         duel_token_set_stat(duel_w_089148FC, a->player, 0x1602, st.bdef);
         duel_088C87A8(p, z, (unsigned short)((unsigned char)a->player | (unsigned char)duel_w_089148FC << 8), 7, 0);

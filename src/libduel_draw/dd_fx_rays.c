@@ -13,19 +13,19 @@ typedef struct DdFxFlare {             /* 0xB8 */
     DdFxVert ray[6];                   /* +0x28 */
 } DdFxFlare;
 
-float *vec3_copy(float *out, float *v);
-float *vec3_set(float *out, float x, float y, float z);
+float *sceVfpuVector3Copy(float *out, float *v);
+float *sceVfpuVector3Set(float *out, float x, float y, float z);
 float sinf(float x);
 float cosf(float x);
-void mtx_set_mode(int mode);
-void mtx_push(void);
-void mtx_pop(void);
-void mtx_identity(void);
-void mtx_translate(float *v);
-void mtx_rotate_zyx(float *v);
-void mtx_rotate_x(float a);
-void mtx_rotate_y(float a);
-unsigned int *draw_array(unsigned int *list, int prim, int vtype, int count, void *indices, void *verts);
+void EhGum_MatrixMode(int mode);
+void EhGum_PushMatrix(void);
+void EhGum_PopMatrix(void);
+void EhGum_LoadIdentity(void);
+void EhGum_Translate(float *v);
+void EhGum_RotateZYX(float *v);
+void EhGum_RotateX(float a);
+void EhGum_RotateY(float a);
+unsigned int *EhGumPckt_DrawArray(unsigned int *list, int prim, int vtype, int count, void *indices, void *verts);
 unsigned int *dd_tex_pack(unsigned int *list, int i);
 unsigned int *dd_tex_enable(unsigned int *list, int on, int min, int mag, int func, int comp, int wrap_u, int wrap_v);
 unsigned int *dd_depth_enable(unsigned int *list, int on, int mask);
@@ -47,8 +47,8 @@ int dd_fx_rays_start(float ry, int card, float *pos, DdTaskTermFn term, void *ar
     if (id != -1) {
         fx = dd_task_mem(id);
         fx->card = card;
-        vec3_copy(fx->pos, pos);
-        vec3_set(fx->rot, 0.0f, ry, 0.0f);
+        sceVfpuVector3Copy(fx->pos, pos);
+        sceVfpuVector3Set(fx->rot, 0.0f, ry, 0.0f);
         fx->t = 0.0f;
     }
     return id;
@@ -115,33 +115,33 @@ int dd_fx_rays_update(int state, DdFxFlare *fx)
         fx->ray[5].y = 0.0f;
         fx->ray[5].z = -len;
     }
-    list = dl_select_layer(4, 0);
+    list = EhPckt_Open(4, 0);
     list = dd_tex_enable(list, 1, 1, 1, 0, 1, 0, 0);
     list = dd_depth_enable(list, 1, 1);
     list = dd_blend_enable(list, 1, 0, 2, 10, 0, 0xFFFFFFFF);
     list = dd_tex_pack(list, 3);
-    mtx_set_mode(2);
-    mtx_push();
-    mtx_identity();
-    mtx_translate(fx->pos);
-    mtx_rotate_zyx(fx->rot);
-    list = dl_ambient_light(list, ((unsigned int)((0.5f + 0.5f * dd_ease_lin(fx->frame, 4)) * 255.0f * dd_ease_cos(fx->frame, 16, 1)) << 24) | 0xFFFFFF);
+    EhGum_MatrixMode(2);
+    EhGum_PushMatrix();
+    EhGum_LoadIdentity();
+    EhGum_Translate(fx->pos);
+    EhGum_RotateZYX(fx->rot);
+    list = EhPckt_GuAmbient(list, ((unsigned int)((0.5f + 0.5f * dd_ease_lin(fx->frame, 4)) * 255.0f * dd_ease_cos(fx->frame, 16, 1)) << 24) | 0xFFFFFF);
     for (i = 0; i < 24; i++) {
         k = i % 4;
         a = (float)(i / 4) * 6.2831855f / 6.0f + -0.0872664675f + (float)k * 0.62831855f / 4.0f
             + ((float)(3 - k) * 0.0017453294f + 0.008726646f) * (float)fx->frame;
         r = (float)k * 0.6f / 3.0f + 0.2f;
-        vec3_set(v, -31.0f * r * sinf(a), 0.0f, -44.0f * r * cosf(a));
-        mtx_push();
-        mtx_translate(v);
-        mtx_rotate_y(a);
+        sceVfpuVector3Set(v, -31.0f * r * sinf(a), 0.0f, -44.0f * r * cosf(a));
+        EhGum_PushMatrix();
+        EhGum_Translate(v);
+        EhGum_RotateY(a);
         dd_translate3(0.0f, 0.0f, 19.5f);
-        mtx_rotate_x(0.34906587f);
-        list = draw_array(list, 5, 0x19F, 6, 0, fx->ray);
-        mtx_pop();
+        EhGum_RotateX(0.34906587f);
+        list = EhGumPckt_DrawArray(list, 5, 0x19F, 6, 0, fx->ray);
+        EhGum_PopMatrix();
     }
-    mtx_pop();
-    dl_set_list(list);
+    EhGum_PopMatrix();
+    EhPckt_Close(list);
     fx->frame += step;
     if (fx->frame < 16)
         return 2;

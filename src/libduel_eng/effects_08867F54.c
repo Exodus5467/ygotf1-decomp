@@ -3,8 +3,8 @@
 /* Card effect handlers (DuelAct *a): step machines on duel_w_08914904 (draws, checks by card id). */
 #include "duel.h"
 
-int card_get_attribute_icon(int id);
-int card_is_monster(int id);
+int CARD_GetFrame(int id);
+int CARD_IsMonster(int id);
 void duel_08832734(unsigned int p, int id, int a);
 int duel_088619C4(DuelAct *a, int b);
 void duel_0884ACD8(unsigned int p, int msg);
@@ -69,9 +69,9 @@ extern unsigned int duel_w_08919624;
 
 int duel_08867F54(DuelAct *a, DuelAct *b)
 {
-    int n = card_get_attribute_icon(b->id);
+    int n = CARD_GetFrame(b->id);
 
-    if (card_is_monster(b->id) && b->zone >= 5 && b->zone < 11) {
+    if (CARD_IsMonster(b->id) && b->zone >= 5 && b->zone < 11) {
         n = 7;
     }
     switch (duel_w_08914904) {
@@ -403,7 +403,7 @@ int duel_08868B28(DuelAct *a, int b)
     q = loc & 0xFF;
     i = loc >> 16 & 0xFFFF;
     if ((unsigned char)((loc & 0xFFFF) >> 8) == 0xE) {
-        if (card_is_monster(duel.list[s->uid].id) && duel_grave_card_usable(a->player, q, i)) {
+        if (CARD_IsMonster(duel.list[s->uid].id) && duel_grave_card_usable(a->player, q, i)) {
             r = duel_088619FC(a, b);
             if (r == 1) {
                 duel_088619C4(a, b);

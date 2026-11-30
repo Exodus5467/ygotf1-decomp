@@ -50,20 +50,20 @@ int module_entry(void)
 void conv_init(void)
 {
     memset(&cm, 0, 0xCE4);
-    cm.heap = heap_create(cm_heap_mem, 0x600000);
+    cm.heap = EhHeap_Create(cm_heap_mem, 0x600000);
     sceKernelChangeCurrentThreadAttr(0, 0x4000);
     cm_gfx_init();
     cm_res_init();
-    snd_cmd_fefa();
-    bgm_fade(336);
-    font_set_flag4(1);
-    font_set_flag2(1);
-    if (cfg_get_language() == 0) {
-        font_set_flag1(1);
-        font_set_flag8(0);
+    YgSys_SndUnLoadBGMAll();
+    YgSys_SndLoadPack(336);
+    YgFont_SetShadowFlg(1);
+    YgFont_SetChColorFlg(1);
+    if (YgSys_GetLang() == 0) {
+        YgFont_SetJpnTabooFlg(1);
+        YgFont_SetWordSeparateFlg(0);
     } else {
-        font_set_flag1(0);
-        font_set_flag8(1);
+        YgFont_SetJpnTabooFlg(0);
+        YgFont_SetWordSeparateFlg(1);
     }
 }
 
@@ -74,9 +74,9 @@ int conv_update(void)
     case 0:
         if (cm_load_poll()) {
             cm.state = 1;
-            fade_start(1, 0xFF000000, 16);
-            bgm_play(8);
-            gfx_overlay_enable(0);
+            YgFade_FadeIn(1, 0xFF000000, 16);
+            YgSys_SndPlayBGM(8);
+            YgSys_SetLoading(0);
         }
         break;
     case 1:
@@ -99,7 +99,7 @@ int conv_update(void)
         cm_state_ask();
         break;
     case 8:
-        if (fade_is_done())
+        if (YgFade_IsFadeFinish())
             cm.state = 9;
         break;
     case 9:
@@ -110,7 +110,7 @@ int conv_update(void)
     return 0;
 }
 
-/* language letters by cfg_get_language() */
+/* language letters by YgSys_GetLang() */
 static const unsigned char cm_lang[] = "jegfis";
 
 /* waits for the sounds, closes the card reader, unloads libselect_card, frees the heap */
@@ -118,25 +118,25 @@ int cm_term(void)
 {
     switch (cm.term) {
     case 0:
-        if (snd_count_se() == 0) {
-            bgm_cmd3(336);
+        if (YgSys_SndGetPlayingNumSE() == 0) {
+            YgSys_SndUnLoadPack(336);
             cm.term++;
         }
         break;
     case 1:
-        cardlist_clear();
+        YgSys_CardDetail_Term();
         if (cm.cip) {
-            cip_close(cm.cip);
+            YgSysCIP_DestroyHandle(cm.cip);
             cm.term++;
         }
         if (cm.modid > 0) {
             sceKernelStopModule(cm.modid, 0, 0, 0, 0);
             sceKernelUnloadModule(cm.modid);
         }
-        heap_free_block(cm.heap);
+        EhHeap_Destroy(cm.heap);
         break;
     case 2:
-        if (cip_is_idle(cm.cip))
+        if (YgSysCIP_IsDestroyed(cm.cip))
             return 1;
         break;
     }
@@ -237,18 +237,18 @@ int cm_load_poll(void)
     if (cm_res.ready) {
         switch (cm_res.step) {
         case 0:
-            cm.cip = cip_open_h(cm_cip_mem, 0x6A000, 0);
+            cm.cip = YgSysCIP_CreateHandle(cm_cip_mem, 0x6A000, 0);
             cm_pack_get(2);
             break;
         case 1:
             cm_pack_get(1);
             break;
         case 2:
-            if (cip_is_loaded(cm.cip))
+            if (YgSysCIP_IsCreated(cm.cip))
                 cm_res.step++;
             break;
         case 3:
-            ehfile_request_module(2, "libselect_card.prx", cm_module_loaded, 0);
+            EhFile_NbReadModule(2, "libselect_card.prx", cm_module_loaded, 0);
             cm_res.step++;
             break;
         default:
@@ -281,11 +281,11 @@ void *cm_pack_get(unsigned short id)
     if (p->data)
         return p->data;
     if (cm_res.ready) {
-        sprintf(name, p->name, cm_lang[cfg_get_language()]);
+        sprintf(name, p->name, cm_lang[YgSys_GetLang()]);
         cm_res.ready = 0;
-        size = ehfile_get_size(3, name);
-        p->data = heap_alloc(cm.heap, size);
-        ehfile_read_async_alias(3, name, p->data, size, cm_pack_loaded, p->data);
+        size = EhFile_GetFileSize(3, name);
+        p->data = EhHeap_Alloc(cm.heap, size);
+        EhFile_NbRead(3, name, p->data, size, cm_pack_loaded, p->data);
     }
     return 0;
 }
@@ -312,11 +312,11 @@ void *cm_res_get(unsigned short id)
             char name[256];
             if (id == 0x8036 || id == 0x8037) {
                 char reg[7] = "jagfisb";
-                sprintf(name, f->name, reg[region_get()]);
+                sprintf(name, f->name, reg[YgSys_GetSaleZone()]);
             } else {
-                sprintf(name, f->name, cm_lang[cfg_get_language()]);
+                sprintf(name, f->name, cm_lang[YgSys_GetLang()]);
             }
-            return f->data = ehp_find(pack, name, 0);
+            return f->data = EhFolder_SearchFile(pack, name, 0);
         }
     }
     if (id & 0x1000) {
@@ -331,8 +331,8 @@ void *cm_res_get(unsigned short id)
             return 0;
         {
             char name[256];
-            sprintf(name, f2->name, cm_lang[cfg_get_language()]);
-            return f2->data = ehp_find(pack, name, 0);
+            sprintf(name, f2->name, cm_lang[YgSys_GetLang()]);
+            return f2->data = EhFolder_SearchFile(pack, name, 0);
         }
     }
     return 0;
@@ -358,21 +358,21 @@ Model *cm_model_get(unsigned short id)
         tgma = 0;
         if (pack == 0)
             return 0;
-        tms = ehp_find(pack, m->tms, 0);
+        tms = EhFolder_SearchFile(pack, m->tms, 0);
         if (m->tmt)
-            tmt = ehp_find(pack, m->tmt, 0);
+            tmt = EhFolder_SearchFile(pack, m->tmt, 0);
         if (m->tgma)
-            tgma = ehp_find(pack, m->tgma, 0);
+            tgma = EhFolder_SearchFile(pack, m->tgma, 0);
         if (tmt == 0) {
-            m->model = model_load(tms, 0);
+            m->model = tgModel_Create(tms, 0);
         } else if (*(int *)tmt != 0x544D4754) {
-            m->model = model_load(tms, tmt);
+            m->model = tgModel_Create(tms, tmt);
         } else {
-            m->model = model_load(tms, 0);
-            model_anim_set(m->model, tmt);
+            m->model = tgModel_Create(tms, 0);
+            tgModel_SetUniqueMotion(m->model, tmt);
         }
         if (tgma)
-            model_set_tgma(m->model, tgma);
+            tgModel_SetCurrentMaterialAnimation(m->model, tgma);
         return m->model;
     }
     return 0;
@@ -384,7 +384,7 @@ int cm_pack_loaded(void *pack, int size)
 
     if (ok) {
         if (pack)
-            ehp_mount(0, pack);
+            EhFolder_CreateFromMemory(0, pack);
         cm_res.step++;
     }
     cm_res.ready = 1;

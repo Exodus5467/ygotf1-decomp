@@ -35,7 +35,7 @@ typedef struct DdFxOwner {
     int type;                          /* +0x00 */
     int sub;                           /* +0x04 */
     int pad08[12];
-    void *model;                       /* +0x38 Model (model_hook) */
+    void *model;                       /* +0x38 Model (tgModel_SetUserCallBack) */
     int pad3c[28];
     DdFxSlot *fx;                      /* +0xAC effect started by dd_fx_start */
     DdFxSlot *fx2;                     /* +0xB0 effect started by dd_fx2_start */
@@ -55,9 +55,9 @@ typedef struct DdRandSeed {
     unsigned int lcg;                  /* x * 0x41C64E6D + 0x3039 */
     unsigned int b, c;
 } DdRandSeed;
-extern int rand3_slot;
+extern int gEhMath_nRandIndex;
 extern DdRandSeed rand3_seeds[];
-#define DD_RAND(r) ((r) = &rand3_seeds[rand3_slot], (r)->lcg *= 0x41C64E6D, (r)->lcg += 0x3039, \
+#define DD_RAND(r) ((r) = &rand3_seeds[gEhMath_nRandIndex], (r)->lcg *= 0x41C64E6D, (r)->lcg += 0x3039, \
                     (int)((r)->lcg >> 16 & 0x7FFF))
 
 /* drawing helpers of the module (outside this range) */
@@ -72,11 +72,11 @@ void *dd_blend_enable(void *list, int on, int op, int src, int dst, int fix_a, i
 void *dd_tex_pack(void *list, int tex);                   /* binds texture `tex` of the duel packs */
 
 /* BOOT */
-void *dl_select_layer(int layer, unsigned int *size);
-void dl_set_list(void *list);
-void *dl_color(void *list, unsigned int color);
-void *draw_set_offsets(void *list, int tw, int th, int w, int h);
-void *draw_sprite(void *list, int x, int y, int z, int u, int v, int a, int b);
+void *EhPckt_Open(int layer, unsigned int *size);
+void EhPckt_Close(void *list);
+void *EhPckt_GuColor(void *list, unsigned int color);
+void *EhPckt_GuSpriteMode(void *list, int tw, int th, int w, int h);
+void *EhPckt_GuDrawSprite(void *list, int x, int y, int z, int u, int v, int a, int b);
 float sinf(float x);
 float cosf(float x);
 
@@ -175,21 +175,21 @@ float dd_ease_cos(int t, int n, int k);                   /* ease in */
 int dd_field_set(int se);                                  /* plays a sound effect */
 
 /* BOOT */
-ScePspFMatrix3 *mat3_identity(ScePspFMatrix3 *out);
-ScePspFMatrix3 *mat3_rot_x(ScePspFMatrix3 *out, const ScePspFMatrix3 *m, float angle);
-ScePspFVector3 *mat3_transform_vec3(ScePspFVector3 *out, const ScePspFMatrix3 *m, const ScePspFVector3 *v);
-ScePspFVector3 *vec3_set(ScePspFVector3 *out, float x, float y, float z);
+ScePspFMatrix3 *sceVfpuMatrix3Unit(ScePspFMatrix3 *out);
+ScePspFMatrix3 *sceVfpuMatrix3RotX(ScePspFMatrix3 *out, const ScePspFMatrix3 *m, float angle);
+ScePspFVector3 *sceVfpuMatrix3Transform(ScePspFVector3 *out, const ScePspFMatrix3 *m, const ScePspFVector3 *v);
+ScePspFVector3 *sceVfpuVector3Set(ScePspFVector3 *out, float x, float y, float z);
 ScePspFVector3 *vec3_scale(ScePspFVector3 *out, const ScePspFVector3 *v, float s);
-ScePspFVector3 *vec3_add(ScePspFVector3 *out, const ScePspFVector3 *a, const ScePspFVector3 *b);
-void *dl_ambient_light(void *list, unsigned int color);
-void *draw_array(void *list, int prim, int vtype, int count, void *indices, void *verts);
-void mtx_set_mode(int mode);
-void mtx_push(void);
-void mtx_pop(void);
-void mtx_identity(void);
-void mtx_translate(ScePspFVector3 *v);
-void mtx_mult(ScePspFMatrix4 *m);
-void mtx_scale3(ScePspFVector3 *v);
+ScePspFVector3 *sceVfpuVector3Add(ScePspFVector3 *out, const ScePspFVector3 *a, const ScePspFVector3 *b);
+void *EhPckt_GuAmbient(void *list, unsigned int color);
+void *EhGumPckt_DrawArray(void *list, int prim, int vtype, int count, void *indices, void *verts);
+void EhGum_MatrixMode(int mode);
+void EhGum_PushMatrix(void);
+void EhGum_PopMatrix(void);
+void EhGum_LoadIdentity(void);
+void EhGum_Translate(ScePspFVector3 *v);
+void EhGum_MultMatrix(ScePspFMatrix4 *m);
+void EhGum_Scale(ScePspFVector3 *v);
 
 /* the charge trail: three ribbons following a point of the card model, a glow at its head and, for
    the second variant, sparks and a ring that refracts the screen (task data, 0x7F70 bytes) */
@@ -255,16 +255,16 @@ void dd_mtx_billboard_cam(ScePspFMatrix4 *m);                      /* billboard 
 void dd_mtx_mvp_cam(ScePspFMatrix4 *m);                      /* view x projection */
 int dd_cue_se(int se, int t, int at, unsigned int *done, unsigned int bit); /* sound once at `at` */
 void dd_rand_dir(float len, ScePspFVector3 *out);         /* random vector of length `len` */
-void dd_scale3(float x, float y, float z);              /* mtx_scale3 of (x, y, z) */
+void dd_scale3(float x, float y, float z);              /* EhGum_Scale of (x, y, z) */
 void *dd_tex_fb_copy(void *list);                            /* binds a copy of the frame buffer */
 
 /* BOOT */
-ScePspFVector4 *vec4_set(ScePspFVector4 *out, float x, float y, float z, float w);
-ScePspFVector4 *vec4_scale(ScePspFVector4 *out, const ScePspFVector4 *v, float s);
-ScePspFVector4 *vec4_add(ScePspFVector4 *out, const ScePspFVector4 *a, const ScePspFVector4 *b);
-ScePspFVector4 *mat4_transform_vec4(ScePspFVector4 *out, const ScePspFMatrix4 *m, const ScePspFVector4 *v);
-int spline_init(ScePspFVector4 *coef, ScePspFVector4 *p, int n);
-void spline_eval(float t, ScePspFVector4 *out, ScePspFVector4 *p, ScePspFVector4 *coef, int n);
+ScePspFVector4 *sceVfpuVector4Set(ScePspFVector4 *out, float x, float y, float z, float w);
+ScePspFVector4 *sceVfpuVector4Scale(ScePspFVector4 *out, const ScePspFVector4 *v, float s);
+ScePspFVector4 *sceVfpuVector4Add(ScePspFVector4 *out, const ScePspFVector4 *a, const ScePspFVector4 *b);
+ScePspFVector4 *sceVfpuMatrix4Transform(ScePspFVector4 *out, const ScePspFMatrix4 *m, const ScePspFVector4 *v);
+int EhMath_Spline_Prepare(ScePspFVector4 *coef, ScePspFVector4 *p, int n);
+void EhMath_Spline_Interp(float t, ScePspFVector4 *out, ScePspFVector4 *p, ScePspFVector4 *coef, int n);
 
 /* the tunnel of effects 27-31, 38-41 and 54: a textured disc of 33 rings scrolling toward the center
    and light streaks bursting around it (task data, 0x67CC bytes) */
@@ -293,13 +293,13 @@ void dd_cam_default(int layer, int cx, int cy);              /* 3D begin with th
 
 /* BOOT */
 void *dl_tex_offset(float u, float v, void *list);
-void mtx_rotate_z(float a);
+void EhGum_RotateZ(float a);
 
 /* effects 32-37 / 52-53, nine styles (tasks of dd_fx32.c) */
 void *dd_tex_fb_rect(void *list, int x, int y, int w, int h); /* texture = a w x h tile of the frame buffer */
 void *dd_tex_fb(void *list);                            /* texture = the frame buffer */
 float dd_ease_lin_out(int t, int n, int end);                 /* fade out over the last n frames of end */
-float roundf_vfpu(float x);                                 /* BOOT */
+float sceVfpuScalarRound(float x);                                 /* BOOT */
 
 typedef struct DdFx32Blades {          /* 0x128: 12 blades flying toward the camera */
     int t;
@@ -533,12 +533,12 @@ typedef struct DdRippleFx {
 
 void dd_chara_bone_mtx(ScePspFMatrix4 *out, int node);            /* matrix of a node of the scene */
 void dd_mtx_strip(ScePspFMatrix4 *out, ScePspFMatrix4 *m);   /* rotation part of m */
-void dd_translate3(float x, float y, float z);              /* mtx_translate of (x, y, z) */
+void dd_translate3(float x, float y, float z);              /* EhGum_Translate of (x, y, z) */
 
 /* BOOT */
-ScePspFVector4 *mat4_transform_xyz(ScePspFVector4 *out, const ScePspFMatrix4 *m, const ScePspFVector4 *v);
-void mat4_translate(ScePspFMatrix4 *out, ScePspFMatrix4 *m, ScePspFVector4 *v);
-void mtx_load(ScePspFMatrix4 *m);
+ScePspFVector4 *sceVfpuMatrix4TransformXYZ(ScePspFVector4 *out, const ScePspFMatrix4 *m, const ScePspFVector4 *v);
+void sceVfpuMatrix4Transfer(ScePspFMatrix4 *out, ScePspFMatrix4 *m, ScePspFVector4 *v);
+void EhGum_LoadMatrix(ScePspFMatrix4 *m);
 
 /* effects 42-50, 63-64, 71-77 and 82: a ring of 16 glowing petals turning under a node of the card
    model and sparks rising from it (task data, 0x710 bytes) */
@@ -573,15 +573,15 @@ void dd_proj_restore(void);                                   /* restores the pr
 ScePspFVector4 *dd_chara_pos(void);                        /* camera up vector */
 
 /* BOOT */
-ScePspFMatrix4 *mat4_copy(ScePspFMatrix4 *out, const ScePspFMatrix4 *m);
-ScePspFMatrix4 *mat4_identity(ScePspFMatrix4 *out);
+ScePspFMatrix4 *sceVfpuMatrix4Copy(ScePspFMatrix4 *out, const ScePspFMatrix4 *m);
+ScePspFMatrix4 *sceVfpuMatrix4Unit(ScePspFMatrix4 *out);
 ScePspFMatrix4 *mat4_mul_rot_x(ScePspFMatrix4 *out, ScePspFMatrix4 *m, float a);
-ScePspFMatrix4 *mat4_mul(ScePspFMatrix4 *out, ScePspFMatrix4 *a, ScePspFMatrix4 *b);
-ScePspFVector4 *vec4_copy(ScePspFVector4 *out, const ScePspFVector4 *v);
-ScePspFVector4 *vec3_cross(ScePspFVector4 *out, const ScePspFVector4 *a, const ScePspFVector4 *b);
-ScePspFVector4 *vec3_normalize2(ScePspFVector4 *out, const ScePspFVector4 *v);
-void mtx_rotate_x(float a);
-void mtx_rotate_y(float a);
+ScePspFMatrix4 *sceVfpuMatrix4Mul(ScePspFMatrix4 *out, ScePspFMatrix4 *a, ScePspFMatrix4 *b);
+ScePspFVector4 *sceVfpuVector4Copy(ScePspFVector4 *out, const ScePspFVector4 *v);
+ScePspFVector4 *sceVfpuVector4OuterProductXYZ(ScePspFVector4 *out, const ScePspFVector4 *a, const ScePspFVector4 *b);
+ScePspFVector4 *sceVfpuVector4NormalizeXYZ(ScePspFVector4 *out, const ScePspFVector4 *v);
+void EhGum_RotateX(float a);
+void EhGum_RotateY(float a);
 
 /* effects 78-81: a glowing burst on the card model; variant 0 (blue) for the other kinds, variant 1
    (purple, with a flame swirl) for kinds 13-18 and 40 */
@@ -647,7 +647,7 @@ typedef struct DdBurst2Fx {            /* variant 1, 0x18EC bytes */
 } DdBurst2Fx;
 
 /* BOOT */
-ScePspFMatrix3 *mat3_rot_z(ScePspFMatrix3 *out, const ScePspFMatrix3 *m, float angle);
+ScePspFMatrix3 *sceVfpuMatrix3RotZ(ScePspFMatrix3 *out, const ScePspFMatrix3 *m, float angle);
 
 /* effects 83-90 and 118-128: a ring of petals and rising sparks under a node of the card model, and
    for the red variant also flame flares bursting around it (task data, 0x11E0 bytes) */

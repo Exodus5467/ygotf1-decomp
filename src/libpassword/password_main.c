@@ -69,21 +69,21 @@ int module_entry(void)
 void password_init(void)
 {
     memset(&pw, 0, sizeof(pw));
-    pw.heap = heap_create(pw_heap_mem, 0x300000);
+    pw.heap = EhHeap_Create(pw_heap_mem, 0x300000);
     sceKernelChangeCurrentThreadAttr(0, 0x4000);
     res_reset();
-    snd_cmd_fefa();
-    bgm_fade(0x150);
-    font_set_flag4(1);
-    font_set_flag2(1);
-    if (cfg_get_language() == 0) {
-        font_set_flag1(1);
-        font_set_flag8(0);
+    YgSys_SndUnLoadBGMAll();
+    YgSys_SndLoadPack(0x150);
+    YgFont_SetShadowFlg(1);
+    YgFont_SetChColorFlg(1);
+    if (YgSys_GetLang() == 0) {
+        YgFont_SetJpnTabooFlg(1);
+        YgFont_SetWordSeparateFlg(0);
     } else {
-        font_set_flag1(0);
-        font_set_flag8(1);
+        YgFont_SetJpnTabooFlg(0);
+        YgFont_SetWordSeparateFlg(1);
     }
-    font_set_line_extra(0x80);
+    YgFont_SetLinePitch(0x80);
 }
 
 int password_update(void)
@@ -92,10 +92,10 @@ int password_update(void)
     case 0:
         if (res_load_step()) {
             pw.scene = 1;
-            fade_start(1, 0xFF000000, 16);
-            bgm_play(8);
-            se_play(0x627E);
-            gfx_overlay_enable(0);
+            YgFade_FadeIn(1, 0xFF000000, 16);
+            YgSys_SndPlayBGM(8);
+            YgSys_SndPlaySE(0x627E);
+            YgSys_SetLoading(0);
         }
         break;
     case 1:
@@ -112,8 +112,8 @@ int password_update(void)
             pw.step = 0;
             pw.timer = 0;
             pw.scene = 7;
-            fade_start_in(1, 0xFF000000, 16);
-            bgm_cmd(600);
+            YgFade_FadeOut(1, 0xFF000000, 16);
+            YgSys_SndStopBGMAll_FadeOut(600);
         }
         break;
     case 5:
@@ -121,8 +121,8 @@ int password_update(void)
             pw.step = 0;
             pw.timer = 0;
             pw.scene = 7;
-            fade_start_in(1, 0xFF000000, 16);
-            bgm_cmd(600);
+            YgFade_FadeOut(1, 0xFF000000, 16);
+            YgSys_SndStopBGMAll_FadeOut(600);
         }
         break;
     case 6:
@@ -130,12 +130,12 @@ int password_update(void)
             pw.step = 0;
             pw.timer = 0;
             pw.scene = 7;
-            fade_start_in(1, 0xFF000000, 16);
-            bgm_cmd(600);
+            YgFade_FadeOut(1, 0xFF000000, 16);
+            YgSys_SndStopBGMAll_FadeOut(600);
         }
         break;
     case 7:
-        if (fade_is_done())
+        if (YgFade_IsFadeFinish())
             pw.scene = 8;
         break;
     case 8:
@@ -151,21 +151,21 @@ int password_unload(void)
 {
     switch (pw.step) {
     case 0:
-        if (snd_count_se() == 0) {
-            bgm_cmd3(0x150);
+        if (YgSys_SndGetPlayingNumSE() == 0) {
+            YgSys_SndUnLoadPack(0x150);
             pw.step++;
         }
         break;
     case 1:
-        font_set_line_extra(0);
-        cardlist_clear();
+        YgFont_SetLinePitch(0);
+        YgSys_CardDetail_Term();
         if (pw.cip != 0) {
-            cip_close(pw.cip);
+            YgSysCIP_DestroyHandle(pw.cip);
             pw.step++;
         }
         break;
     case 2:
-        if (cip_is_idle(pw.cip))
+        if (YgSysCIP_IsDestroyed(pw.cip))
             return 1;
         break;
     }
@@ -187,11 +187,11 @@ int res_load_step(void)
     if (pw_load.ready) {
         switch (pw_load.step) {
         case 0:
-            pw.cip = cip_open_h(pw_cip_work, 0xB000, 0);
+            pw.cip = YgSysCIP_CreateHandle(pw_cip_work, 0xB000, 0);
             res_pack_request();
             break;
         case 1:
-            if (cip_is_loaded(pw.cip))
+            if (YgSysCIP_IsCreated(pw.cip))
                 pw_load.step++;
             break;
         case 2:
@@ -203,7 +203,7 @@ int res_load_step(void)
             cfg.attr_gim = res_get(RES_FRAME);
             cfg.kind_gim = res_get(RES_SPELLTRAP);
             cfg.cip = pw.cip;
-            cardlist_init(&cfg);
+            YgSys_CardDetail_Init(&cfg);
             pw_load.step++;
             break;
         default:
@@ -223,9 +223,9 @@ void *res_pack_request(void)
         return pw_pack;
     if (pw_load.ready) {
         pw_load.ready = 0;
-        size = ehfile_get_size(3, "labo/password.ehp");
-        pw_pack = heap_alloc(pw.heap, size);
-        ehfile_read_async_alias(3, "labo/password.ehp", pw_pack, size, res_load_cb, pw_pack);
+        size = EhFile_GetFileSize(3, "labo/password.ehp");
+        pw_pack = EhHeap_Alloc(pw.heap, size);
+        EhFile_NbRead(3, "labo/password.ehp", pw_pack, size, res_load_cb, pw_pack);
     }
     return 0;
 }
@@ -252,13 +252,13 @@ void *res_get(unsigned short id)
 
         if (pack == 0)
             return 0;
-        sprintf(name, r->name, lang[cfg_get_language()]);
+        sprintf(name, r->name, lang[YgSys_GetLang()]);
     }
-    r->data = ehp_find(pack, name, 0);
+    r->data = EhFolder_SearchFile(pack, name, 0);
     if (id >= 0x1011 && id < 0x1019) {
         src = r->data;
-        size = ehp_get_size_cur(pack, src);
-        r->data = heap_alloc(pw.heap, size);
+        size = EhFolder_GetFileSizeFromPtr(pack, src);
+        r->data = EhHeap_Alloc(pw.heap, size);
         memcpy(r->data, src, size);
     }
     return r->data;
@@ -270,7 +270,7 @@ int res_load_cb(void *pack, int size)
 
     if (ok) {
         if (pack != 0)
-            ehp_mount(0, pack);
+            EhFolder_CreateFromMemory(0, pack);
         pw_load.step++;
     }
     pw_load.ready = 1;

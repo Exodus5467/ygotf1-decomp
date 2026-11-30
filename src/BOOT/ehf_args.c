@@ -152,7 +152,7 @@
     }                                                          \
     break
 
-int ehf_cmd_args(EhfArgState *state, EhfCmd *cmd, int first, void **out, char *fmt)
+int EfsNode_GetGeneralParam(EhfArgState *state, EhfCmd *cmd, int first, void **out, char *fmt)
 {
     EhfArgState tmp;
     EhfArg *a;

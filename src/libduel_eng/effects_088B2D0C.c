@@ -3,20 +3,20 @@
 #include "duel.h"
 
 void duel_088BFC64(unsigned int, int, unsigned int);
-int card_is_monster(int id);
-int card_get_atk_q(int id);
-unsigned int card_get_type(int);
+int CARD_IsMonster(int id);
+int CARD_GetAtk2(int id);
+unsigned int CARD_GetType(int);
 int duel_slot_effect_with(unsigned int, int, int, int);
-int card_same_name(int a, int b);
-int card_id_remap_1a6c(int id, int *out);
+int CARD_IsThisSameCard(int a, int b);
+int CARD_IsTextedMonster(int id, int *out);
 
 void duel_088B2D0C(unsigned int p)
 {
     unsigned int i;
 
     for (i = 0; i < duel.players[p & 1].n_d; i++) {
-        if (card_is_monster(duel.players[p & 1].zone_d[i].id) &&
-            card_get_atk_q(duel.players[p & 1].zone_d[i].id) < 0x5DD &&
+        if (CARD_IsMonster(duel.players[p & 1].zone_d[i].id) &&
+            CARD_GetAtk2(duel.players[p & 1].zone_d[i].id) < 0x5DD &&
             duel_slot_effect_with(p, 0xB, 0x12A1, CARD_UID(duel.players[p & 1].zone_d[i])) == 0) {
             duel_088BFC64(p, 0xD, i);
         }
@@ -28,7 +28,7 @@ void duel_088B2E04(unsigned int p)
     unsigned int i;
 
     for (i = 0; i < duel.players[p & 1].n_grave; i++) {
-        if (card_get_type(duel.players[p & 1].grave[i].id) == 0x17) {
+        if (CARD_GetType(duel.players[p & 1].grave[i].id) == 0x17) {
             duel_088BFC64(p, 0xE, i);
         }
     }
@@ -118,7 +118,7 @@ void duel_088B2F34(unsigned int p, int id, int arg)
         names[0] = 0x17DB;
         break;
     case 0x17F5:
-        card_id_remap_1a6c(arg, names);
+        CARD_IsTextedMonster(arg, names);
         break;
     case 0x1812:
         names[0] = 0x1814;
@@ -172,13 +172,13 @@ void duel_088B2F34(unsigned int p, int id, int arg)
     }
     for (i = 0; i < duel.players[p & 1].n_hand; i++) {
         c = duel.players[p & 1].hand[i].id;
-        if (card_same_name(names[0], c) || card_same_name(names[1], c)) {
+        if (CARD_IsThisSameCard(names[0], c) || CARD_IsThisSameCard(names[1], c)) {
             duel_088BFC64(p, 0xB, i);
         }
     }
     for (i = 0; i < duel.players[p & 1].n_d; i++) {
         c = duel.players[p & 1].zone_d[i].id;
-        if (card_same_name(names[0], c) || card_same_name(names[1], c)) {
+        if (CARD_IsThisSameCard(names[0], c) || CARD_IsThisSameCard(names[1], c)) {
             duel_088BFC64(p, 0xD, i);
         }
     }

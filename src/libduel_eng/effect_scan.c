@@ -24,9 +24,9 @@ unsigned int duel_slot_immunity(unsigned int p, int z);
 unsigned int duel_slot_ref(unsigned int, int);
 int duel_slot_immune(unsigned int p, int z, int opp);
 int duel_slot_ref_immune(unsigned int p, int z, int opp);
-unsigned int card_get_type(int);
-int card_is_monster(int id);
-int card_is_attribute8(int);
+unsigned int CARD_GetType(int);
+int CARD_IsMonster(int id);
+int CARD_IsThisUnionMonster(int);
 int duel_act_check_08853CE8(DuelAct*, unsigned int, int);
 int duel_slot_e1390(unsigned int p, int z, int id, unsigned int q);
 int duel_st_affects(unsigned int p, int z, unsigned int q, int sz);
@@ -245,14 +245,14 @@ int duel_effects_count_src(unsigned int p, unsigned int e, int id, int active, i
         }
         side = (p != sp) + 1;
         if ((int)(imm & side) > 0) {
-            if (card_get_type(cid) == 0x16) {
+            if (CARD_GetType(cid) == 0x16) {
                 continue;
             }
-            if (sz >= 5 && sz <= 10 && card_is_monster(cid)) {
+            if (sz >= 5 && sz <= 10 && CARD_IsMonster(cid)) {
                 continue;
             }
         }
-        if ((int)(ref & side) > 0 && card_get_type(cid) == 0x17) {
+        if ((int)(ref & side) > 0 && CARD_GetType(cid) == 0x17) {
             continue;
         }
         n++;
@@ -290,7 +290,7 @@ int duel_slot_affected_ex(unsigned int p, int z, int id)
 
 int duel_slot_e12e0(unsigned int p, int z, int id, unsigned int q)
 {
-    if (card_get_type(id) == 0x17) {
+    if (CARD_GetType(id) == 0x17) {
         if (duel_slot_ref_immune(p, z, p != q)) {
             return 0;
         }
@@ -576,7 +576,7 @@ unsigned short duel_slot_src_attr8(unsigned int p, int z, int active)
             src = ef->src;
             sz = src >> 8 & 0xFF;
             sp = src & 0xFF;
-            if (card_is_attribute8(duel.players[sp & 1].field[sz].card.id) &&
+            if (CARD_IsThisUnionMonster(duel.players[sp & 1].field[sz].card.id) &&
                 (active == 0 || SLOT_ACTIVE(&duel.players[sp & 1].field[sz]))) {
                 return src;
             }

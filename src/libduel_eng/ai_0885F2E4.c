@@ -7,9 +7,9 @@ int duel_act_can_target(DuelAct *a, unsigned int p, int z);
 int duel_act_can_affect(DuelAct *a, unsigned int p, int z, int arg);
 int field_get_card(unsigned int, int);
 int duel_card_e4fd0(int id);
-int card_is_monster(int id);
+int CARD_IsMonster(int id);
 int duel_slot_e68a0(unsigned int, int);
-int card_get_group_value_1983(int id);
+int CARD_GetMagicCounterCapacity(int id);
 unsigned short duel_field_type(unsigned int p, int z);
 int duel_field_level(unsigned int p, int z);
 int duel_field_atk(unsigned int p, int z);
@@ -89,7 +89,7 @@ int duel_0885F568(DuelAct *a, unsigned int p, int z)
     if (duel_card_e4fd0(card) == 0) {
         return 0;
     }
-    if (card_is_monster(card) != 0) {
+    if (CARD_IsMonster(card) != 0) {
         if (z >= 5) {
             return 0;
         }
@@ -118,7 +118,7 @@ int duel_0885F6A0(DuelAct *a, unsigned int p, int z)
     if (duel.players[p & 1].field[z].flags >> 5 & 1) {
         return 0;
     }
-    return duel_slot_e68a0(p, z) < card_get_group_value_1983(card);
+    return duel_slot_e68a0(p, z) < CARD_GetMagicCounterCapacity(card);
 }
 
 int duel_0885F76C(DuelAct *a, unsigned int p, int z)
@@ -140,7 +140,7 @@ int duel_0885F76C(DuelAct *a, unsigned int p, int z)
     if (duel.players[p & 1].field[z].flags >> 5 & 1) {
         return 0;
     }
-    return duel_slot_e68a0(p, z) < card_get_group_value_1983(card);
+    return duel_slot_e68a0(p, z) < CARD_GetMagicCounterCapacity(card);
 }
 
 int duel_0885F8B8(DuelAct *a, unsigned int p, int z)

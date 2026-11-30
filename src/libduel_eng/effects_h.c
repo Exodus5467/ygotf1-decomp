@@ -50,7 +50,7 @@ int duel_eff_faefc(DuelAct *a)
                 if (duel_088D16C4(a, q, qz, 0x2000) == 0) {
                     return 0;
                 }
-                if (card_is_attribute9(duel.players[q & 1].field[qz].card.id) == 0) {
+                if (CARD_IsThisToken(duel.players[q & 1].field[qz].card.id) == 0) {
                     int pos = duel.players[q & 1].field[qz].pos;
                     int up = duel.players[q & 1].field[qz].faceup;
                     int c = duel_field_controller(q, qz, 1);
@@ -90,7 +90,7 @@ int duel_eff_fb168(DuelAct *a)
             duel_088C7880(a->player);
         }
         duel_088CB980(a->player);
-        if (card_get_type(id) == 0x16 && card_get_prop5_hi(id) == 0) {
+        if (CARD_GetType(id) == 0x16 && CARD_GetIcon(id) == 0) {
             duel_088C625C(a->player, 1, 1);
             if (duel_088DFCC8(uid)) {
                 duel_088C77D4(a->player, a->id, 0x21, uid);

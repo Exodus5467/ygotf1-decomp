@@ -90,13 +90,13 @@ unsigned int duel_field_bonus(DuelStats *st, unsigned int p, int z, unsigned int
         }
         break;
     case 0x159D:
-        if (card_is_in_group_158d(field_get_card(q, qz))) {
+        if (CARD_IsNamedGraveKeeper(field_get_card(q, qz))) {
             atk += 500;
             def = atk;
         }
         break;
     case 0x1A77:
-        if (field_get_card(q, qz) == 0x19FD || card_is_in_group_1a6f_b(duel.players[q & 1].field[qz].card.id)) {
+        if (field_get_card(q, qz) == 0x19FD || CARD_IsNamedNeos(duel.players[q & 1].field[qz].card.id)) {
             atk += 500;
         }
         break;
@@ -251,7 +251,7 @@ unsigned int duel_card_bonus(DuelStats *st, unsigned int p, int z, unsigned int 
             }
             break;
         case 0x19B2:
-            if (card_is_in_group_19bb(field_get_card(q, qz))) {
+            if (CARD_IsNamedAntique(field_get_card(q, qz))) {
                 atk += 300;
             }
             break;
@@ -286,8 +286,8 @@ void duel_field_base_stats(unsigned int p, int z, DuelStats *st)
     unsigned int e;
 
     st->id = duel.players[p & 1].field[z].card.id;
-    st->batk = card_get_atk(st->id);
-    st->bdef = card_get_def(st->id);
+    st->batk = CARD_GetAtk(st->id);
+    st->bdef = CARD_GetDef(st->id);
     if (duel.players[p & 1].field[z].faceup == 0) {
         return;
     }
@@ -368,7 +368,7 @@ void duel_field_base_stats(unsigned int p, int z, DuelStats *st)
         }
         break;
     case 0x1A1E:
-        if (active && duel_count_monsters_fn(p, card_is_in_group_183f) >= 2) {
+        if (active && duel_count_monsters_fn(p, CARD_IsNamedHarpie) >= 2) {
             st->batk <<= 1;
             st->bdef <<= 1;
         }

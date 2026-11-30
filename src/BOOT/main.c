@@ -1,65 +1,65 @@
 // @range 0x0883DD58-0x0883E670
 // @data 0x088EE0D8-0x088EE2F4
 /* BOOT entry after the C runtime: init order, the frame loop, soft reset, the loading overlay and
-   small accessors of the game globals. stat_event_record stays in asm (`@asm`). */
+   small accessors of the game globals. YgSys_SetMovieFlag stays in asm (`@asm`). */
 #include "psp.h"
 #include "libc.h"
 #include "ehsys.h"
 #include "ehfile.h"
 #include "modmgr.h"
 #include "game.h"
-int sysvar_get_a90(void);
-void ehfile_build_lbn_table(int pool_size);
+int YgSys_IsSoftResetDisable(void);
+void EhFileUMD_CreatePathTable(int pool_size);
 
-void movie_exit_cleanup(void);
-void net_hold_create(void);
-int efs_init(void);
-int font_init(int);
-int font_set_layer(int);
-void dl_set_mode(int);
-void mtx_init(void *, int, int, int, int);
-int snd_init(void);
-void net_frame(void);
-void snd_channels_update(void);
-void snd_stream_update(void);
-void snd_channels_reset(void);
-void lang_apply(void);
-int sysflag_get2(int id);
-void sysflag_set2(int id, int value);
-void *dl_select_layer(int layer, unsigned int *size_out);
-void dl_set_cur_list_base(void *base);
-void *dl_get_cur_list_base(void);
-void dl_set_list(void *list);
-void gu_set_color_mask(int);
-void gu_set_param_50(int);
-void gu_set_param_4c(int);
-void gu_set_param_494(int);
-void ehf_set_frame_alias(void *ehf, int frame);
-void ehf_set_anim(void *ehf, int a, int b);
-unsigned int *gfx_get_state(void);
-void *gfx_begin_2d(void *ctx);
-void *ehf_draw(void *ctx, void *ehf, void *frame);
-void *gfx_end_2d(void *ctx);
-void cfg_set_byte0_bit3(int);
-void cfg_set_byte0_bits4_5(int);
-void cfg_set_bits_1_3_4(int);
-void cfg_set_flag(int which, int on);
-void snd_set_volume(int channel, int vol);
-void ehp_mount(int slot, void *pack);
-void *heap_create(void *mem, int size);
-void *ehp_find(void *pack, const char *name, int flags);
-extern unsigned char gfx_pool_mem[];   /* 0x08905780 */
+void movie_destroy_force(void);
+void YgAdh_CreateFpl(void);
+int EfScrSys_RegistToEhsys(void);
+int YgFont_Init(int);
+int YgFont_SetPckt(int);
+void EhPad_SetPowerHold(int);
+void EhGum_SetMatrixStack(void *, int, int, int, int);
+int YgSys_SndInit(void);
+void YgAdh_Update(void);
+void YgSys_SndCvCue_Act(void);
+void Snd_Main(void);
+void YgSys_SndCvCue_Reset(void);
+void YgSys_SetDefaultLang(void);
+int YgSys_GetBoxStatus(int id);
+void YgSys_SetBoxStatus(int id, int value);
+void *EhPckt_Open(int layer, unsigned int *size_out);
+void EhPckt_SetPtr(void *base);
+void *EhPckt_GetPtr(void);
+void EhPckt_Close(void *list);
+void sceGuClearColor(int);
+void sceGuClearDepth(int);
+void sceGuClearStencil(int);
+void sceGuClear(int);
+void EhfDraw_SetCurrentFrame(void *ehf, int frame);
+void EhfDraw_SetLoopRange(void *ehf, int a, int b);
+unsigned int *EhGe_GetInfo(void);
+void *EhfDraw_SetupViewPre(void *ctx);
+void *EhfDraw_DrawParam(void *ctx, void *ehf, void *frame);
+void *EhfDraw_SetupViewPost(void *ctx);
+void YgSys_SetTutolial(int);
+void YgSys_SetMessageSpeed(int);
+void YgSys_SetDuelActionSpeed(int);
+void YgSys_SetDuelOption(int which, int on);
+void YgSys_SndSetVolume(int channel, int vol);
+void EhFolder_CreateFromMemory(int slot, void *pack);
+void *EhHeap_Create(void *mem, int size);
+void *EhFolder_SearchFile(void *pack, const char *name, int flags);
+extern unsigned char lView_MatrixStack[];   /* 0x08905780 */
 
-static int exit_callback(int arg1, int arg2, void *common);
-void sys_check_reboot(void);
-void loading_screen_init(void);
-void gfx_overlay_enable(int on);
-void frame_tick(void);
-static void loading_overlay_draw(void);
-void cfg_defaults_apply(void); /* also called from newgame_init (asm) */
-void rand_seed_from_rtc(void);
+static int exitFunction(int arg1, int arg2, void *common);
+void lSoftReset(void);
+void YgSys_InitApplication(void);
+void YgSys_SetLoading(int on);
+void YgSys_SubProc(void);
+static void lYgSys_DrawLoading(void);
+void lYgSys_InitGameSetting(void); /* also called from YgSys_InitPersonalInfo (asm) */
+void YgSys_srandRTC(void);
 
-const char *dir_table[] = {
+const char *lEhMain_FileTypeList[] = {
     "disc0:/PSP_GAME/USRDIR/module/",
     "disc0:/PSP_GAME/USRDIR/kmodule/",
     "disc0:/PSP_GAME/USRDIR/gmodule/",
@@ -71,7 +71,7 @@ const char *dir_table[] = {
     0,
 };
 
-ModTableEntry game_module_table[] = {
+ModTableEntry USER_MODULES[] = {
     { 8, 2, "libduel_eng.prx", 0, 0 },
     { 9, 2, "libduel_draw.prx", 0, 0 },
     { 10, 2, "libdeck_swap.prx", 0, 0 },
@@ -79,25 +79,25 @@ ModTableEntry game_module_table[] = {
     { 0, 0, 0, 0, 0 },
 };
 
-SysInitCfg sys_config = { dir_table, 1, 0, { dl_heap, 0x15C000 }, 0, 30 };
+SysInitCfg lEhMain_esip = { lEhMain_FileTypeList, 1, 0, { lEhMain_PacketArea, 0x15C000 }, 0, 30 };
 
-static int exit_callback(int arg1, int arg2, void *common)
+static int exitFunction(int arg1, int arg2, void *common)
 {
-    movie_exit_cleanup();
+    movie_destroy_force();
     sceKernelExitGame();
     return 0;
 }
 
 /* L+R+Start+Select with no I/O pending: relaunch the game */
-void sys_check_reboot(void)
+void lSoftReset(void)
 {
-    PadState *pad = pad_get();
+    PadState *pad = EhPad_Get();
 
-    if (ehfile_busy())
+    if (EhFile_IsNbReading())
         return;
     if ((pad->b.dir_rep & 0x309) != 0x309)
         return;
-    if (sysvar_get_a90())
+    if (YgSys_IsSoftResetDisable())
         return;
     sceKernelLoadExec("disc0:/PSP_GAME/SYSDIR/BOOT.BIN", 0);
 }
@@ -107,80 +107,80 @@ void main(void)
     SceUID cb;
 
     free(malloc(0x10));
-    net_hold_create();
+    YgAdh_CreateFpl();
     sceUmdActivate(1, "disc0:");
     sceUmdWaitDriveStat(0x20);
-    ehfile_build_lbn_table(0x10000);
-    sys_init(&sys_config);
-    efs_init();
-    font_init(0);
-    font_set_layer(4);
-    dl_set_mode(1);
-    mtx_init(gfx_pool_mem, 4, 4, 0x40, 4);
-    sys_frame_end();
-    modmgr_register_table(game_module_table);
-    snd_init();
-    loading_screen_init();
-    gfx_overlay_enable(1);
-    ehscript_start("libtitle", 2, 0);
-    cb = sceKernelCreateCallback("EXIT_CALLBACK", exit_callback, 0);
+    EhFileUMD_CreatePathTable(0x10000);
+    EhSys_Init(&lEhMain_esip);
+    EfScrSys_RegistToEhsys();
+    YgFont_Init(0);
+    YgFont_SetPckt(4);
+    EhPad_SetPowerHold(1);
+    EhGum_SetMatrixStack(lView_MatrixStack, 4, 4, 0x40, 4);
+    EhSys_VSync();
+    EhModule_RegistUserPrx(USER_MODULES);
+    YgSys_SndInit();
+    YgSys_InitApplication();
+    YgSys_SetLoading(1);
+    EhScript_Init("libtitle", 2, 0);
+    cb = sceKernelCreateCallback("EXIT_CALLBACK", exitFunction, 0);
     sceKernelRegisterExitCallback(cb);
     for (;;) {
-        ehscript_yield_to(); /* run the scene for one frame */
-        frame_tick();
-        sys_state_update();
-        net_frame();
-        sys_frame_end();
-        sys_check_reboot();
+        EhScript_Process(); /* run the scene for one frame */
+        YgSys_SubProc();
+        EhSys_MainProc();
+        YgAdh_Update();
+        EhSys_VSync();
+        lSoftReset();
     }
 }
 
-unsigned char *sys_info_get(void)
+unsigned char *lYgSys_GetModeShiftWorkPtr(void)
 {
-    return g_game.info;
+    return gYgSys.info;
 }
 
-unsigned int sysflags_test_mask(unsigned int mask)
+unsigned int YgSys_IsDebugFlag(unsigned int mask)
 {
-    return g_game.sysflags & mask;
+    return gYgSys.sysflags & mask;
 }
 
-void sysflags_set_mask(int on, unsigned int mask)
+void YgSys_SetDebugFlag(int on, unsigned int mask)
 {
     if (on)
-        g_game.sysflags |= mask;
+        gYgSys.sysflags |= mask;
     else
-        g_game.sysflags &= ~mask;
+        gYgSys.sysflags &= ~mask;
 }
 
-int sysflag_test(unsigned int bit)
+int YgSys_IsExtra(unsigned int bit)
 {
-    SysSave *s = sysstate_get();
+    SysSave *s = YgSys_GetPersonalInfoPtr();
     return (s->flags & (1 << bit)) != 0;
 }
 
-void sysflag_set(unsigned int bit)
+void YgSys_SetExtra(unsigned int bit)
 {
-    SysSave *s = sysstate_get();
+    SysSave *s = YgSys_GetPersonalInfoPtr();
     s->flags |= 1 << bit;
 }
 
-void frame_counter_reset(void)
+void YgSys_InitDuelFrame(void)
 {
-    g_game.frame_counter = 0;
+    gYgSys.frame_counter = 0;
 }
 
-unsigned int frame_counter_get(void)
+unsigned int YgSys_GetDuelFrame(void)
 {
-    return g_game.frame_counter;
+    return gYgSys.frame_counter;
 }
 
-unsigned int rand_next_alias(void)
+unsigned int YgSys_rand(void)
 {
     return rand_next();
 }
 
-void rand_seed_from_rtc(void)
+void YgSys_srandRTC(void)
 {
     unsigned long long tick;
 
@@ -188,29 +188,29 @@ void rand_seed_from_rtc(void)
     srand((unsigned int)tick);
 }
 
-void frame_tick(void)
+void YgSys_SubProc(void)
 {
-    SysSave *s = sysstate_get();
+    SysSave *s = YgSys_GetPersonalInfoPtr();
 
     if (s->play_counter < 0xFFFFFFFFF) /* 9 F's in the original: promotes to 64-bit */
         s->play_counter++;
-    if (!sysflag_get2(0x1B) && s->play_counter >= 0x20F580) /* 20 hours at 30 fps */
-        sysflag_set2(0x1B, 2);
-    g_game.frame_counter++;
-    if (g_game.overlay_enabled)
-        loading_overlay_draw();
-    snd_channels_update();
-    snd_stream_update();
+    if (!YgSys_GetBoxStatus(0x1B) && s->play_counter >= 0x20F580) /* 20 hours at 30 fps */
+        YgSys_SetBoxStatus(0x1B, 2);
+    gYgSys.frame_counter++;
+    if (gYgSys.overlay_enabled)
+        lYgSys_DrawLoading();
+    YgSys_SndCvCue_Act();
+    Snd_Main();
 }
 
-void sysvar_set_a98(int v) { g_game.var_a98 = v; }
-int sysvar_get_a98(void) { return g_game.var_a98; }
-void sysvar_set_a94(int v) { g_game.var_a94 = v; }
-int sysvar_get_a94(void) { return g_game.var_a94; }
-void sysvar_set_a90(int v) { g_game.var_a90 = v; }
-int sysvar_get_a90(void) { return g_game.var_a90; }
-void sysvar_set_a8c(int v) { g_game.var_a8c = v; }
-int sysvar_get_a8c(void) { return g_game.var_a8c; }
+void YgSys_SetNetActiveState(int v) { gYgSys.var_a98 = v; }
+int YgSys_IsNetActive(void) { return gYgSys.var_a98; }
+void YgSys_SetGameData(int v) { gYgSys.var_a94 = v; }
+int YgSys_IsGameData(void) { return gYgSys.var_a94; }
+void YgSys_SoftResetDisable(int v) { gYgSys.var_a90 = v; }
+int YgSys_IsSoftResetDisable(void) { return gYgSys.var_a90; }
+void YgSys_SetAutoDuel(int v) { gYgSys.var_a8c = v; }
+int YgSys_IsAutoDuel(void) { return gYgSys.var_a8c; }
 
 /* Some cards map to fixed event slots, others to `kind`-relative ones. O original guarda os 22 blocos mortos dos
    case (modo sem limpeza): o gatilho sem código é a chamada, sem uso do resultado, de um static inline com
@@ -223,9 +223,9 @@ static inline int stat_save_ok(SysSave *s)
     return 1;
 }
 
-void stat_event_record(int card_id, int kind)
+void YgSys_SetMovieFlag(int card_id, int kind)
 {
-    SysSave *s = sysstate_get();
+    SysSave *s = YgSys_GetPersonalInfoPtr();
 
     switch (card_id) {
     case 0x18c8: stat_save_ok(s); break;
@@ -256,80 +256,80 @@ void stat_event_record(int card_id, int kind)
     s->event_seen[kind] = 1;
 }
 
-void sysstate_set_byte_3e38(int i)
+void YgSys_SetPackFlag(int i)
 {
-    SysSave *s = sysstate_get();
+    SysSave *s = YgSys_GetPersonalInfoPtr();
 
     s->flag_3e38[i] = 1;
 }
 
 /* Static display list that draws the loading animation on layer 0 */
-void gfx_overlay_enable(int on)
+void YgSys_SetLoading(int on)
 {
     void *base;
     unsigned int size;
     int n;
 
     if (on) {
-        if (g_game.overlay_enabled)
+        if (gYgSys.overlay_enabled)
             return;
-        dl_set_cur_list_base(base = dl_select_layer(0, &size)); /* written inside the call: matches */
+        EhPckt_SetPtr(base = EhPckt_Open(0, &size)); /* written inside the call: matches */
         sceGuStart(2, base, size);
-        gu_set_color_mask(0);
-        gu_set_param_50(0);
-        gu_set_param_4c(0);
-        gu_set_param_494(0x17);
-        base = dl_get_cur_list_base();
+        sceGuClearColor(0);
+        sceGuClearDepth(0);
+        sceGuClearStencil(0);
+        sceGuClear(0x17);
+        base = EhPckt_GetPtr();
         n = sceGuFinish();
-        dl_set_list((unsigned char *)base + n - 8);
-        ehf_set_frame_alias(g_game.loading_ehf, 0);
-        ehf_set_anim(g_game.loading_ehf, 0, 0x35);
-        g_game.overlay_enabled = 1;
-    } else if (g_game.overlay_enabled) {
-        g_game.overlay_enabled = 0;
+        EhPckt_Close((unsigned char *)base + n - 8);
+        EhfDraw_SetCurrentFrame(gYgSys.loading_ehf, 0);
+        EhfDraw_SetLoopRange(gYgSys.loading_ehf, 0, 0x35);
+        gYgSys.overlay_enabled = 1;
+    } else if (gYgSys.overlay_enabled) {
+        gYgSys.overlay_enabled = 0;
     }
 }
 
-static void loading_overlay_draw(void)
+static void lYgSys_DrawLoading(void)
 {
     unsigned int frame[24];
     void *ctx;
 
     memset(frame, 0, sizeof frame);
-    frame[0] = *gfx_get_state();
-    ctx = dl_select_layer(4, 0);
-    ctx = gfx_begin_2d(ctx);
-    ctx = ehf_draw(ctx, g_game.loading_ehf, frame);
-    ctx = gfx_end_2d(ctx);
-    dl_set_list(ctx);
+    frame[0] = *EhGe_GetInfo();
+    ctx = EhPckt_Open(4, 0);
+    ctx = EhfDraw_SetupViewPre(ctx);
+    ctx = EhfDraw_DrawParam(ctx, gYgSys.loading_ehf, frame);
+    ctx = EhfDraw_SetupViewPost(ctx);
+    EhPckt_Close(ctx);
 }
 
-void cfg_defaults_apply(void)
+void lYgSys_InitGameSetting(void)
 {
-    cfg_set_byte0_bit3(1);
-    cfg_set_byte0_bits4_5(0);
-    cfg_set_bits_1_3_4(1);
-    cfg_set_flag(0, 1);
-    cfg_set_flag(2, 1);
-    cfg_set_flag(3, 0);
-    snd_set_volume(0, 12);
-    snd_set_volume(1, 12);
-    snd_set_volume(2, 12);
+    YgSys_SetTutolial(1);
+    YgSys_SetMessageSpeed(0);
+    YgSys_SetDuelActionSpeed(1);
+    YgSys_SetDuelOption(0, 1);
+    YgSys_SetDuelOption(2, 1);
+    YgSys_SetDuelOption(3, 0);
+    YgSys_SndSetVolume(0, 12);
+    YgSys_SndSetVolume(1, 12);
+    YgSys_SndSetVolume(2, 12);
 }
 
-void loading_screen_init(void)
+void YgSys_InitApplication(void)
 {
-    ehp_mount(0, pack_chr_name);
-    ehp_mount(0, pack_sysgfx);
-    ehp_mount(0, pack_recipes);
-    ehp_mount(0, pack_loading);
-    ehp_mount(0, pack_sysmsg);
-    memset(&g_game, 0, sizeof g_game);
-    snd_channels_reset();
-    g_game.heap = heap_create(game_heap_mem, 0x4000);
-    rand_seed_from_rtc();
-    g_game.rand_state = rand_next();
-    g_game.loading_ehf = ehp_find(pack_loading, "loading.ehf", 0);
-    lang_apply();
-    cfg_defaults_apply();
+    EhFolder_CreateFromMemory(0, _binary_cname_bin);
+    EhFolder_CreateFromMemory(0, _binary_interface_bin);
+    EhFolder_CreateFromMemory(0, _binary_interface_bin_end);
+    EhFolder_CreateFromMemory(0, pack_loading);
+    EhFolder_CreateFromMemory(0, _binary_sysmsg_bin);
+    memset(&gYgSys, 0, sizeof gYgSys);
+    YgSys_SndCvCue_Reset();
+    gYgSys.heap = EhHeap_Create(gYgHeap, 0x4000);
+    YgSys_srandRTC();
+    gYgSys.rand_state = rand_next();
+    gYgSys.loading_ehf = EhFolder_SearchFile(pack_loading, "loading.ehf", 0);
+    YgSys_SetDefaultLang();
+    lYgSys_InitGameSetting();
 }

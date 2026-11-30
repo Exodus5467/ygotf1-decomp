@@ -131,7 +131,7 @@ int duel_double_tribute(unsigned int p, int id, unsigned int q, int z)
         case 0x17E9:
         case 0x1873:
         case 0x1874:
-            return card_get_kind(id) == card_get_kind(field_get_card(q, z));
+            return CARD_GetAttr(id) == CARD_GetAttr(field_get_card(q, z));
         }
     }
     return 0;
@@ -155,7 +155,7 @@ static inline int trib_ok_(unsigned int p, int id, int flag, int q, int z)
 
             ok = 0;
             for (s = 5; s < 10; s++) {
-                if (duel.players[p & 1].field[s].card.id == card_id_remap_164a(id) &&
+                if (duel.players[p & 1].field[s].card.id == CARD_GetThisMonstersWeapon(id) &&
                     duel.players[p & 1].field[s].faceup != 0 && duel_st_affects(q, z, p, s) == 0) {
                     ok = 1;
                 }
@@ -171,7 +171,7 @@ static inline int trib_ok_(unsigned int p, int id, int flag, int q, int z)
     case 0x1A40:
         ok = q == p || duel.players[q & 1].field[z].faceup != 0;
         if (ok) {
-            ok = duel_field_attr_is(q, z, card_get_kind(id)) != 0;
+            ok = duel_field_attr_is(q, z, CARD_GetAttr(id)) != 0;
         }
         return ok;
     

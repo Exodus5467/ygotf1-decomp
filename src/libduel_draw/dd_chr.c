@@ -6,29 +6,29 @@
    attaching effects, and the visibility mask of the model parts from the animation tracks. */
 #include "dd_d1.h"
 
-void mtx_set_mode(int mode);
-void mtx_get34(DdMtx *m);
-void mtx_identity(void);
-void mtx_get_view_dir(DdXyzw *out);
-void mat4_identity(DdMtx *m);
-void mat4_mul(DdMtx *out, DdMtx *a, DdMtx *b);
-void mat4_translate(DdMtx *out, DdMtx *m, DdXyzw *v);
-void quat_to_mat4(DdMtx *out, DdXyzw *q);
+void EhGum_MatrixMode(int mode);
+void EhGum_StoreMatrix(DdMtx *m);
+void EhGum_LoadIdentity(void);
+void EhGum_GetViewDir(DdXyzw *out);
+void sceVfpuMatrix4Unit(DdMtx *m);
+void sceVfpuMatrix4Mul(DdMtx *out, DdMtx *a, DdMtx *b);
+void sceVfpuMatrix4Transfer(DdMtx *out, DdMtx *m, DdXyzw *v);
+void sceVfpuQuaternionToMatrix(DdMtx *out, DdXyzw *q);
 int stricmp(const char *a, const char *b);
-int gzip_decompress(void *dst, int dst_len, const void *src, int *out_size);
-int is_gzip(const void *p);
-int model_anim_play(Model *m, int n, unsigned int flags);
-void model_update(Model *m, float *dt);
-void model_draw(void *m, void *params);
-void model_get_bone(void *model, DdMtx *out, int bone);
-float model_anim_frame(Model *m);
-int model_anim_frame_count(Model *m);
-void model_set_mask(Model *m, unsigned int mask);
-void *model_hook(Model *m, int which, void *fn);
-void *tgm_relocate(void *p);
+int sceGzipDecompress(void *dst, int dst_len, const void *src, int *out_size);
+int sceGzipIsValid(const void *p);
+int tgModel_SetCurrentMotion(Model *m, int n, unsigned int flags);
+void tgModel_Animate(Model *m, float *dt);
+void tgModel_Draw(void *m, void *params);
+void tgModel_GetCoordinateL2W(void *model, DdMtx *out, int bone);
+float tgModel_GetCurrentFrame(Model *m);
+int tgModel_GetCurrentFrameEnd(Model *m);
+void tgModel_SetOptionModelVisible(Model *m, unsigned int mask);
+void *tgModel_SetUserCallBack(Model *m, int which, void *fn);
+void *tgMotion_Setup(void *p);
 float keyframe_eval(void *tr, float t);
-unsigned int *gfx_get_state(void);
-int dl_get_layer(void);
+unsigned int *EhGe_GetInfo(void);
+int EhPckt_GetCurType(void);
 void zone_view_save(int a);
 #ifdef __MWERKS__
 void dd_camera_from_anim(float t, void *anim);
@@ -110,19 +110,19 @@ void dd_chr_init(DdChr *c, DdChr *desc)
 
     memset(c, 0, sizeof(DdChr));
     *(DdChrDesc *)c = *(DdChrDesc *)desc;
-    if (charmap_lookup(c->chr, 0) >= 0 || (c->chr == 0x12 && c->sub == 2))
+    if (YgSys_GetChrPatternID(c->chr, 0) >= 0 || (c->chr == 0x12 && c->sub == 2))
         voice = 1;
     else
         voice = 0;
     cut = dd_cutin_get(c->chr, c->sub);
     if (voice)
-        pack = ehp_find(cut, dd_chr_s_voice, 0);
+        pack = EhFolder_SearchFile(cut, dd_chr_s_voice, 0);
     else
         pack = cut;
     if (c->voice_tbl == 0)
-        c->voice_tbl = ehp_find(pack, dd_chr_s_voiceid, 0);
+        c->voice_tbl = EhFolder_SearchFile(pack, dd_chr_s_voiceid, 0);
     if (c->words == 0)
-        c->words = ehp_find(pack, dd_chr_words[cfg_get_language()], 0);
+        c->words = EhFolder_SearchFile(pack, dd_chr_words[YgSys_GetLang()], 0);
     c->tmt = 0;
     c->index = -1;
     c->time = 0.0f;
@@ -133,34 +133,34 @@ void dd_chr_init(DdChr *c, DdChr *desc)
 void dd_chr_load(DdChr *c)
 {
     void *pack = dd_cutin_get(c->chr, c->sub);
-    int **info = ehp_find(pack, dd_chr_info, 0);
+    int **info = EhFolder_SearchFile(pack, dd_chr_info, 0);
     int *tms = *info;
-    void *anims = ehp_find(pack, dd_chr_all, 0);
-    void *etc = ehp_find(pack, dd_chr_alletc, 0);
+    void *anims = EhFolder_SearchFile(pack, dd_chr_all, 0);
+    void *etc = EhFolder_SearchFile(pack, dd_chr_alletc, 0);
     int i;
     char **tex;
 
-    if (charmap_lookup(c->chr, 0) >= 0) {
+    if (YgSys_GetChrPatternID(c->chr, 0) >= 0) {
         for (i = 0; i < tms[0x34 / 4]; i++) {
             tex = (char **)(tms[0x10 / 4] + i * 0x28);
             if (stricmp(dd_chr_s_boy_r, *tex) == 0 || stricmp(dd_chr_s_boy_y, *tex) == 0 ||
                 stricmp(dd_chr_s_boy_b, *tex) == 0 || stricmp(dd_chr_s_girl, *tex) == 0 ||
                 stricmp(dd_chr_s_girl, *tex) == 0)
-                tex[1] = ehp_find(pack, dd_chr_s_tex, 0);
+                tex[1] = EhFolder_SearchFile(pack, dd_chr_s_tex, 0);
         }
     }
-    c->model = model_load(tms, anims);
+    c->model = tgModel_Create(tms, anims);
     c->anims = etc;
     c->index = -1;
     dd_chr_anim_set(c, -1);
-    c->disc = ehp_find(pack, dd_chr_s_disc, 0);
+    c->disc = EhFolder_SearchFile(pack, dd_chr_s_disc, 0);
 }
 
 /* frees the model and the decompression buffers */
 void dd_chr_free(DdChr *c, int all)
 {
     if (c->model) {
-        model_free(c->model);
+        tgModel_Free(c->model);
         c->model = 0;
     }
     if (c->buf) {
@@ -185,8 +185,8 @@ void dd_chr_tick(DdChr *c)
 {
     c->x168 = 0;
     if (dd_hook_anim(c))
-        dd_chr_cb_tick(c, c->index, (int)(c->time * (float)(int)gfx_get_state()[1]),
-                       (int)model_anim_frame(c->model), c->done);
+        dd_chr_cb_tick(c, c->index, (int)(c->time * (float)(int)EhGe_GetInfo()[1]),
+                       (int)tgModel_GetCurrentFrame(c->model), c->done);
 }
 
 /* advances the animation and the voice; 1 when the animation ended */
@@ -201,17 +201,17 @@ int dd_chr_update(DdChr *c, float dt)
     if (m) {
         c->done = 0;
         on = dd_hook_true(c);
-        f0 = (int)model_anim_frame(m);
+        f0 = (int)tgModel_GetCurrentFrame(m);
         memset(&upd, 0, sizeof(upd));
-        upd.dt = on ? dt * (float)(int)gfx_get_state()[1] : 0.0f;
+        upd.dt = on ? dt * (float)(int)EhGe_GetInfo()[1] : 0.0f;
         upd.cb = dd_hook_bone;
         upd.chr = c->chr;
         upd.c = c;
-        model_update(m, (float *)&upd);
-        f1 = (int)model_anim_frame(m);
+        tgModel_Animate(m, (float *)&upd);
+        f1 = (int)tgModel_GetCurrentFrame(m);
         if (f0 < f1)
             c->done = 1;
-        else if (f1 == model_anim_frame_count(m))
+        else if (f1 == tgModel_GetCurrentFrameEnd(m))
             c->done = 1;
     }
     c->time += dt;
@@ -245,11 +245,11 @@ void dd_chr_anim_set(DdChr *c, int anim)
     if (i < 0)
         return;
     t = c->anims[i];
-    if (t != 0 && is_gzip(t)) {
+    if (t != 0 && sceGzipIsValid(t)) {
         if (c->buf == 0)
             c->buf = dd_alloc(0x10000);
-        gzip_decompress(c->buf, 0x10000, t, &size);
-        c->buf = tgm_relocate(c->buf);
+        sceGzipDecompress(c->buf, 0x10000, t, &size);
+        c->buf = tgMotion_Setup(c->buf);
         t = c->buf;
     }
     c->tmt = t;
@@ -257,9 +257,9 @@ void dd_chr_anim_set(DdChr *c, int anim)
     c->anim = anim;
     c->time = 0.0f;
     m = dd_hook_anim(c);
-    model_anim_play(m, c->index, 0);
+    tgModel_SetCurrentMotion(m, c->index, 0);
     memset(upd, 0, sizeof(upd));
-    model_update(m, upd);
+    tgModel_Animate(m, upd);
     dd_chr_voice_load(c);
     c->x15c = 0;
     c->x160 = 0;
@@ -279,14 +279,14 @@ void dd_chr_voice_load(DdChr *c)
     void *t = (void *)dd_chr_s_vtmt;
     int size;
 
-    t = ehp_find(dd_cutin_get(c->chr, c->sub), t, 0);
+    t = EhFolder_SearchFile(dd_cutin_get(c->chr, c->sub), t, 0);
     if (t == 0)
         return;
-    if (t != 0 && is_gzip(t)) {
+    if (t != 0 && sceGzipIsValid(t)) {
         if (c->vbuf == 0)
             c->vbuf = dd_alloc(0x10000);
-        gzip_decompress(c->vbuf, 0x10000, t, &size);
-        t = c->vbuf = tgm_relocate(c->vbuf);
+        sceGzipDecompress(c->vbuf, 0x10000, t, &size);
+        t = c->vbuf = tgMotion_Setup(c->vbuf);
     }
     c->voice = t;
     c->vtime = 0.0f;
@@ -323,7 +323,7 @@ int dd_chr_anim_len(DdChr *c)
 
 void dd_chr_bone_mtx(DdChr *c, DdMtx *out, int bone)
 {
-    model_get_bone(c->model, out, dd_chr_cb_bone(c, bone));
+    tgModel_GetCoordinateL2W(c->model, out, dd_chr_cb_bone(c, bone));
 }
 
 #ifdef NON_MATCHING /* 20 palavras (rodada 39; eram 90): o cast redundante em ((DdChrBone *)e)->id acerta o tamanho; falta o move a3,a2 (cópia de id) antes do jal e o laço com beqz em vez de bnezl */
@@ -363,25 +363,25 @@ void dd_chr_attach_mtx(DdChr *c, DdMtx *out, int id)
             }
         }
         if (b == 0 || b->id != id) {
-            mat4_identity(out);
+            sceVfpuMatrix4Unit(out);
             return;
         }
     }
     dd_chr_cb_pos(c, &pos, &rot);
     pos.w = 1.0f;
-    mat4_identity(&t);
-    mat4_translate(&t, &t, &pos);
-    quat_to_mat4(&r, &rot);
-    mat4_mul(&t, &t, &r);
+    sceVfpuMatrix4Unit(&t);
+    sceVfpuMatrix4Transfer(&t, &t, &pos);
+    sceVfpuQuaternionToMatrix(&r, &rot);
+    sceVfpuMatrix4Mul(&t, &t, &r);
     dd_chr_bone_mtx(c, &bm, b->bone);
-    mat4_mul(out, &bm, &t);
+    sceVfpuMatrix4Mul(out, &bm, &t);
 }
 #endif
 
 /* 1 when the animation reached its end and nothing holds it */
 int dd_chr_anim_done(DdChr *c)
 {
-    float f = model_anim_frame(dd_hook_anim(c));
+    float f = tgModel_GetCurrentFrame(dd_hook_anim(c));
 
     if (f < (float)dd_chr_anim_len(c))
         return 0;
@@ -466,14 +466,14 @@ void dd_chr_cb_pos(DdChr *c, DdXyzw *pos, DdXyzw *rot)
 /* projection, view and direction for the effects attached to the character */
 void dd_chr_begin(DdChr *c)
 {
-    dd_camera_from_anim(c->time * (float)(int)gfx_get_state()[1], c->tmt);
-    mtx_set_mode(0);
-    mtx_get34(&c->proj);
-    mtx_set_mode(1);
-    mtx_get34(&c->view);
-    mtx_get_view_dir(&c->dir);
+    dd_camera_from_anim(c->time * (float)(int)EhGe_GetInfo()[1], c->tmt);
+    EhGum_MatrixMode(0);
+    EhGum_StoreMatrix(&c->proj);
+    EhGum_MatrixMode(1);
+    EhGum_StoreMatrix(&c->view);
+    EhGum_GetViewDir(&c->dir);
     zone_view_save(1);
-    mtx_set_mode(2);
+    EhGum_MatrixMode(2);
 }
 
 /* draws the model on the current layer */
@@ -485,29 +485,29 @@ void *dd_chr_model_draw(void *list, DdChr *c)
 
     if (m == 0)
         return list;
-    list = dl_clear_stencil(list, 0);
-    list = dl_clear(list, 0x14);
-    list = dl_enable(list, 1);
-    layer = dl_get_layer();
-    dl_set_list(list);
+    list = EhPckt_GuClearDepth(list, 0);
+    list = EhPckt_GuClear(list, 0x14);
+    list = EhPckt_GuEnable(list, 1);
+    layer = EhPckt_GetCurType();
+    EhPckt_Close(list);
     dd_chr_mask(c, m);
     memset(params, 0, sizeof(params));
     params[0] = layer;
     params[1] = layer;
     params[11] = c->chr;
     params[12] = (int)c;
-    model_hook(m, 0, dd_disc_tex_hook);
-    mtx_set_mode(2);
-    mtx_identity();
-    model_draw(m, params);
-    return dl_select_layer(layer, 0);
+    tgModel_SetUserCallBack(m, 0, dd_disc_tex_hook);
+    EhGum_MatrixMode(2);
+    EhGum_LoadIdentity();
+    tgModel_Draw(m, params);
+    return EhPckt_Open(layer, 0);
 }
 
 /* parts of the model shown at this frame (tracks 10..41 of the animation; forced bits) */
 void dd_chr_mask(DdChr *c, Model *m)
 {
     unsigned int mask = 0;
-    float ft = c->time * (float)((int *)gfx_get_state())[1];
+    float ft = c->time * (float)((int *)EhGe_GetInfo())[1];
     int **a = c->tmt;
     int i;
 
@@ -520,6 +520,6 @@ void dd_chr_mask(DdChr *c, Model *m)
     if (!(mask & 0x200) && c->disc_on)
         mask = (mask | 0x200) & ~0x400;
     mask = (mask & ~c->mask_sel) | (c->mask_val & c->mask_sel);
-    model_set_mask(m, mask);
+    tgModel_SetOptionModelVisible(m, mask);
     c->mask = mask;
 }

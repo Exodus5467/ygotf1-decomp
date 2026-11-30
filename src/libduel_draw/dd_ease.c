@@ -9,19 +9,19 @@ typedef struct DdRandSeed {            /* BOOT rand3_seeds entry, 12 bytes */
     unsigned int b, c;
 } DdRandSeed;
 
-extern int rand3_slot;
+extern int gEhMath_nRandIndex;
 extern DdRandSeed rand3_seeds[];
 
 float sinf(float x);
 float cosf(float x);
-float *vec3_set(float *out, float x, float y, float z);
-float *vec3_normalize(float *out, float *v);
+float *sceVfpuVector3Set(float *out, float x, float y, float z);
+float *sceVfpuVector3Normalize(float *out, float *v);
 float *vec3_scale(float *out, float *v, float s);
-float *vec3_copy(float *out, float *v);
-int model_anim_play(void *m, int n, unsigned int flags);
-void model_update(void *m, float *dt);
-float model_anim_frame(void *m);
-int model_anim_frame_count(void *m);
+float *sceVfpuVector3Copy(float *out, float *v);
+int tgModel_SetCurrentMotion(void *m, int n, unsigned int flags);
+void tgModel_Animate(void *m, float *dt);
+float tgModel_GetCurrentFrame(void *m);
+int tgModel_GetCurrentFrameEnd(void *m);
 unsigned int *dd_mode_de48(unsigned int *list, int arg, float f);
 void dd_chara_bone_pos(float *m, int id);
 void dd_chara_bone_mtx(float *m, int id);
@@ -95,7 +95,7 @@ float dd_ease_cos_out(int t, int n, int end, int k)
 /* random direction of length len: the six draws in the original order (z, y, x; the sign before the size) */
 void dd_rand_dir(float len, float *out)
 {
-    DdRandSeed *r = &rand3_seeds[rand3_slot];
+    DdRandSeed *r = &rand3_seeds[gEhMath_nRandIndex];
     float v[3];
     int sz = DD_RAND(r);
     float z = DD_RAND(r) / 32767.0f;
@@ -104,10 +104,10 @@ void dd_rand_dir(float len, float *out)
     int sx = DD_RAND(r);
     float x = DD_RAND(r) / 32767.0f;
 
-    vec3_set(v, x * (sx % 2 * 2 - 1), y * (sy % 2 * 2 - 1), z * (sz % 2 * 2 - 1));
-    vec3_normalize(v, v);
+    sceVfpuVector3Set(v, x * (sx % 2 * 2 - 1), y * (sy % 2 * 2 - 1), z * (sz % 2 * 2 - 1));
+    sceVfpuVector3Normalize(v, v);
     vec3_scale(v, v, len);
-    vec3_copy(out, v);
+    sceVfpuVector3Copy(out, v);
 }
 
 int dd_step_clamp(int v, int d, int lim)
@@ -126,24 +126,24 @@ int dd_step_clamp(int v, int d, int lim)
 
 int dd_rand_percent(int p)
 {
-    DdRandSeed *r = &rand3_seeds[rand3_slot];
+    DdRandSeed *r = &rand3_seeds[gEhMath_nRandIndex];
 
     return DD_RAND(r) % 100 < p;
 }
 
 void dd_layer_draw_f(int layer, int arg, float f)
 {
-    unsigned int *list = dl_select_layer(layer, 0);
+    unsigned int *list = EhPckt_Open(layer, 0);
 
     list = dd_mode_de48(list, arg, f);
-    dl_set_list(list);
+    EhPckt_Close(list);
 }
 
 int dd_model_anim_done(void *m)
 {
-    float n = model_anim_frame_count(m);
+    float n = tgModel_GetCurrentFrameEnd(m);
 
-    return model_anim_frame(m) >= n;
+    return tgModel_GetCurrentFrame(m) >= n;
 }
 
 void dd_model_rewind(void *m)
@@ -154,8 +154,8 @@ void dd_model_rewind(void *m)
     dt[1] = 0.0f;
     dt[2] = 0.0f;
     dt[3] = 0.0f;
-    model_anim_play(m, 0, 0);
-    model_update(m, dt);
+    tgModel_SetCurrentMotion(m, 0, 0);
+    tgModel_Animate(m, dt);
 }
 
 void dd_slot_pos(int id, float *out)
@@ -163,7 +163,7 @@ void dd_slot_pos(int id, float *out)
     float m[16];
 
     dd_chara_bone_pos(m, id);
-    vec3_set(out, m[12], m[13], m[14]);
+    sceVfpuVector3Set(out, m[12], m[13], m[14]);
 }
 
 void dd_slot_pos2(int id, float *out)
@@ -171,7 +171,7 @@ void dd_slot_pos2(int id, float *out)
     float m[16];
 
     dd_chara_bone_mtx(m, id);
-    vec3_set(out, m[12], m[13], m[14]);
+    sceVfpuVector3Set(out, m[12], m[13], m[14]);
 }
 
 void dd_pair_get(int *src, int *a, int *b)

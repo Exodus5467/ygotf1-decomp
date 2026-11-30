@@ -33,9 +33,9 @@ int duel_slot_ef098(unsigned int p, int z);
 #endif
 int duel_slot_immune(unsigned int p, int z, int opp);
 int duel_slot_ref_immune(unsigned int p, int z, int opp);
-int card_is_monster(int id);
-int card_is_attribute9(int);
-int card_is_in_group_1a58(int id);
+int CARD_IsMonster(int id);
+int CARD_IsThisToken(int);
+int CARD_IsAbleToSpecialSummon(int id);
 int duel_can_attack_target(unsigned int p, int z, unsigned int q, int i, int arg);
 extern int duel_atk_zone;              /* 0x08913F2C */
 int duel_zone_card_uid(unsigned int p, int z, int i);
@@ -64,7 +64,7 @@ DuelCard *duel_0884CCBC(int i);
 int duel_0884AD18(int msg);
 void duel_wfmt_s();
 void duel_wfmt_d();
-unsigned short *card_get_name(int id);
+unsigned short *CARD_GetCardName(int id);
 unsigned short *duel_08861480(int id, int i);
 int duel_find_effect_card(unsigned int p, int id, int z);
 int duel_slot_has_effect(unsigned int p, int z, int id);
@@ -84,8 +84,8 @@ int duel_0880B0FC(unsigned int p);
 void duel_0884ADAC(int a, int b, int c, int d, int e, int f);
 void duel_0884AD40(int msg, int uid);
 int duel_list_find_id(unsigned int p, unsigned int id);
-unsigned short *dlg_table_sel(int i);
-unsigned short *card_db_table_sel(int i);
+unsigned short *DIALOG_GetNameOfAttr(int i);
+unsigned short *DIALOG_GetNameOfType(int i);
 typedef struct DuelEvFlags {
     unsigned char b0 : 1;
     unsigned char b1 : 1;              /* answer received from the other console */
@@ -352,7 +352,7 @@ int duel_08831590(unsigned int p, int id, unsigned int arg)
             }
             break;
         case 0x1357:
-            duel_wfmt_s(msg, 0x108, card_db_table_sel(arg));
+            duel_wfmt_s(msg, 0x108, DIALOG_GetNameOfType(arg));
             duel_0884ACD8(p, (int)msg);
             break;
         case 0x139C:
@@ -395,7 +395,7 @@ int duel_08831590(unsigned int p, int id, unsigned int arg)
             break;
         case 0x171F:
         case 0x19C2:
-            duel_wfmt_s(msg, 0x108, dlg_table_sel(arg));
+            duel_wfmt_s(msg, 0x108, DIALOG_GetNameOfAttr(arg));
             duel_0884ACD8(p, (int)msg);
             break;
         case 0x1739:
@@ -453,7 +453,7 @@ int duel_08831C2C(unsigned int p, int id, int arg)
         case 0x16D3:
         case 0x1803:
         case 0x1A7E:
-            duel_wfmt_s(msg, 0x108, card_get_name(arg));
+            duel_wfmt_s(msg, 0x108, CARD_GetCardName(arg));
             break;
         default:
             duel_wfmt_s(msg, 0x108, duel_08861480(id, arg));

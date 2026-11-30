@@ -11,7 +11,7 @@ int sceIoDevctl()
     return 0;
 }
 
-int IoFileMgrForUser_5C2BE2CC()
+int sceIoGetFdList()
 {
     STUB();
     return 0;
@@ -89,7 +89,7 @@ int sceKernelGetModuleIdByAddress()
     return 0;
 }
 
-int ModuleMgrForUser_F0A26395()
+int sceKernelGetModuleId()
 {
     STUB();
     return 0;
@@ -107,7 +107,7 @@ int sceKernelQueryModuleInfo()
     return 0;
 }
 
-int ModuleMgrForUser_8F2DF740()
+int sceKernelStopUnloadSelfModuleWithStatus()
 {
     STUB();
     return 0;
@@ -155,7 +155,7 @@ int sceKernelSetCompiledSdkVersion()
     return 0;
 }
 
-int SysMemUserForUser_F77D77CB()
+int sceKernelSetCompilerVersion()
 {
     STUB();
     return 0;

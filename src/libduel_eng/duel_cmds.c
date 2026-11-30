@@ -67,7 +67,7 @@ void duel_088C7940(int a)
     duel_cmd(0x59, a, 0, 0);
 }
 
-int card_get_attribute_icon(int id);
+int CARD_GetFrame(int id);
 int duel_slot_effect_with(unsigned int, int, int, int);
 
 /* command 0x3F for every attribute-3 card in both graveyards and every 0x12A1 in zone D that still has its
@@ -82,7 +82,7 @@ void duel_088C7954(void)
         unsigned int p = (duel_turn_player ^ i) & 1;
 
         for (j = 0; j < duel.players[p].n_grave; j++) {
-            if (card_get_attribute_icon(duel.players[p].grave[j].id) == 3) {
+            if (CARD_GetFrame(duel.players[p].grave[j].id) == 3) {
                 u = (CARD_UID(duel.players[p].grave[j]) & 0x3FF) << 6;
                 duel_cmd(0x3F, u | (p | 0x1C), p | 0x58, 0);
             }

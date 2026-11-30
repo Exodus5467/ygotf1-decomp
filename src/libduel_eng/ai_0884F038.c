@@ -32,13 +32,13 @@ void duel_bzero(void *p, int n);
 void duel_088C7E68(unsigned int, int, int, int);
 int duel_0886B0E4(unsigned int code, int uid, int arg);
 int duel_0884E9E8(DuelAct *a, int b);
-int card_is_monster(int id);
-int card_get_prop5_hi(int);
+int CARD_IsMonster(int id);
+int CARD_GetIcon(int);
 int duel_088B06F0();
 int duel_0881530C(unsigned int p, DuelAct *a);
 void duel_wcscpy(unsigned short *dst, int id);
 void duel_wcscat(unsigned short *dst, unsigned short *src);
-unsigned short *card_get_name(int id);
+unsigned short *CARD_GetCardName(int id);
 void duel_wfmt_s(unsigned short *dst, int fmt, unsigned short *arg);
 void duel_0884AD2C(unsigned short *msg, int kind);
 void duel_08835944(int a);
@@ -257,10 +257,10 @@ int duel_0884FBB0(DuelAct *a)
     if (a->b4_3) {
         return 1;
     }
-    if (card_is_monster(a->id) != 0) {
+    if (CARD_IsMonster(a->id) != 0) {
         return 0;
     }
-    t = card_get_prop5_hi(a->id);
+    t = CARD_GetIcon(a->id);
     switch (t) {
     case 2:
     case 3:
@@ -310,11 +310,11 @@ int duel_0884FD04(DuelAct *a, unsigned int p)
                 duel_wcscat(buf, duel_wstr_nl);
                 duel_wcscat(buf, (unsigned short *)0xCE);
                 n = 0;
-            } else if (card_is_monster(a->id) != 0) {
-                duel_wfmt_s(buf, 7, card_get_name(a->id));
+            } else if (CARD_IsMonster(a->id) != 0) {
+                duel_wfmt_s(buf, 7, CARD_GetCardName(a->id));
                 n = duel_088B06F0(a, p, 1) + 1;
             } else {
-                duel_wfmt_s(buf, 8, card_get_name(a->id));
+                duel_wfmt_s(buf, 8, CARD_GetCardName(a->id));
                 n = duel_088B06F0(a, p, 1) + 1;
             }
             if (duel_ai_step == 5) {
@@ -368,7 +368,7 @@ int duel_0884FD04(DuelAct *a, unsigned int p)
     case 0x1F:
         switch (duel_w_08919650) {
         case 0xB:
-            if (card_is_monster(duel_w_08919628) != 0) {
+            if (CARD_IsMonster(duel_w_08919628) != 0) {
                 duel_08834614(a);
             } else {
                 duel_08834734(1, 1, a);

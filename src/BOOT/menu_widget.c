@@ -10,18 +10,18 @@
 #include "menu.h"
 #include "allegrex.h"
 
-unsigned char *syspack_get(void);
-void *ehp_find(void *pack, const char *name, int flags);
-unsigned int *gfx_get_state(void);
-void *gim_set_texture(void *list, void *gim);
-void *dl_ambient_color(void *list, unsigned int color);
-void *dl_set_tex_filter(void *list, int min, int mag);
-void *dl_blend_func(void *list, int op, int src, int dst, unsigned int fixa, unsigned int fixb);
-void *draw_set_offsets(void *list, int tw, int th, int w, int h);
-void *draw_sprite(void *list, int x, int y, int z, int u, int v, int a, int b);
-unsigned short region_pick_value(int flag);
-int cfg_get_language(void);
-void se_play(int id);
+unsigned char *YgSys_GetResourceHandle(void);
+void *EhFolder_SearchFile(void *pack, const char *name, int flags);
+unsigned int *EhGe_GetInfo(void);
+void *EhGimPckt_SetTextureSimple(void *list, void *gim);
+void *EhPckt_GuAmbientColor(void *list, unsigned int color);
+void *EhPckt_GuTexFilter(void *list, int min, int mag);
+void *EhPckt_GuBlendFunc(void *list, int op, int src, int dst, unsigned int fixa, unsigned int fixb);
+void *EhPckt_GuSpriteMode(void *list, int tw, int th, int w, int h);
+void *EhPckt_GuDrawSprite(void *list, int x, int y, int z, int u, int v, int a, int b);
+unsigned short YgSys_GetAssignButton(int flag);
+int YgSys_GetLang(void);
+void YgSys_SndPlaySE(int id);
 
 static unsigned short s_ok[] = { 'O', 'K', 0 };
 static unsigned short s_aceptar[] = { 'A', 'C', 'E', 'P', 'T', 'A', 'R', 0 };
@@ -52,7 +52,7 @@ unsigned char menu_button_bits[5] = { 0x00, 0x02, 0x12, 0x0C, 0x1C };
 char buttom_icon1_gim[] = "buttom_icon1.gim"; /* (sic) the icon sheet of the buttons and arrows */
 
 /* Sizes the window to its list and buttons, loads the icons and opens it. */
-void menu_open(MenuWidget *w)
+void YgSelWnd_Init(MenuWidget *w)
 {
     MenuItemDef *d = &w->def;
     int n, cw, ch, min_w;
@@ -63,8 +63,8 @@ void menu_open(MenuWidget *w)
     int k;
 
     w->state = 1;
-    menu_init(&w->menu, w->heap);
-    menu_add_item(&w->menu, d);
+    ygBasicWindow_Init(&w->menu, w->heap);
+    ygBasicWindow_Create(&w->menu, d);
     if (d->auto_size != 0) {
         n = w->rows;
         cw = 0;
@@ -97,7 +97,7 @@ void menu_open(MenuWidget *w)
         cw = ALLEGREX_MAX(cw, min_w);
         if (d->w < cw)
             d->w = cw;
-        ch = menu_cursor_y(&w->menu, d) - d->y;
+        ch = ygBasicWindow_GetWndStringBottom(&w->menu, d) - d->y;
         ch += d->pad_b + 5;
         if (w->style != 0) {
             if (w->style & 1)
@@ -116,9 +116,9 @@ void menu_open(MenuWidget *w)
     if (w->cursor_h == 0)
         w->cursor_h = w->item_h;
     if (w->icon_gim == 0) {
-        pack = syspack_get();
+        pack = YgSys_GetResourceHandle();
         if (pack != 0)
-            w->icon_gim = ehp_find(pack, buttom_icon1_gim, 0);
+            w->icon_gim = EhFolder_SearchFile(pack, buttom_icon1_gim, 0);
     }
     if (w->buttons != 0) {
         bits = menu_button_bits[w->buttons];
@@ -133,11 +133,11 @@ void menu_open(MenuWidget *w)
         w->button = b;
     }
     if (w->style != 0 && w->skip_disabled && (w->disabled >> (w->scroll + w->cursor)) & 1)
-        menu_cursor_next(w);
+        YgSelWnd_SelCsrInc(w);
     if (d->open_anim < 1) {
         w->state = 3;
     } else {
-        menu_item_open(&w->menu, d);
+        ygBasicWindow_ReqestOpenAnim(&w->menu, d);
         w->state = 2;
     }
 }
@@ -158,19 +158,19 @@ void menu_draw(void **dl, MenuWidget *w)
     int k, span, rows, style, ix, iy, id;
     unsigned int bit;
 
-    menu_layout(dl, &w->menu);
+    ygBasicWindow_Draw(dl, &w->menu);
     if (w->keep_dl)
         *dl = start;
     switch (w->state) {
     case 2:
-        c = menu_item_counter(w);
+        c = lYgSelWnd_GetWndAnimCount(w);
         if (c < 3)
             alpha = 0;
         else if (c == 3)
             alpha = 0x80;
         break;
     case 5:
-        c = menu_item_counter(w);
+        c = lYgSelWnd_GetWndAnimCount(w);
         if (c < 2)
             alpha = 0x80;
         else
@@ -187,7 +187,7 @@ void menu_draw(void **dl, MenuWidget *w)
     if ((d = &w->def)->visible == 0)
         return;
     x0 = d->x + d->pad_l + 4;
-    y0 = menu_cursor_y(&w->menu, d) + 1;
+    y0 = ygBasicWindow_GetWndStringBottom(&w->menu, d) + 1;
     if (w->center) {
         style = w->style;
         if (style != 0) {
@@ -233,18 +233,18 @@ void menu_draw(void **dl, MenuWidget *w)
                     if (w->draw_selected != 0)
                         *dl = w->draw_selected(*dl, w, ix + w->item_x, iy + w->item_y, w->cursor_w, w->cursor_h);
                     else
-                        *dl = menu_draw_selected(*dl, w, ix + w->item_x, iy + w->item_y, w->cursor_w, w->cursor_h);
+                        *dl = YgSelWnd_DrawSelectItemBG(*dl, w, ix + w->item_x, iy + w->item_y, w->cursor_w, w->cursor_h);
                 }
                 if (w->cursor == i) {
                     if (w->no_cancel) {
                         *dl = w->draw_cursor != 0
                                   ? w->draw_cursor(*dl, w, ix + w->item_x, iy + w->item_y, w->cursor_w, w->cursor_h)
-                                  : menu_draw_cursor(*dl, w, ix + w->item_x, iy + w->item_y, w->cursor_w, w->cursor_h);
+                                  : YgSelWnd_DrawSelectCsr(*dl, w, ix + w->item_x, iy + w->item_y, w->cursor_w, w->cursor_h);
                     } else {
                         if (w->draw_selected != 0)
                             *dl = w->draw_selected(*dl, w, ix + w->item_x, iy + w->item_y, w->cursor_w, w->cursor_h);
                         else
-                            *dl = menu_draw_selected(*dl, w, ix + w->item_x, iy + w->item_y, w->cursor_w, w->cursor_h);
+                            *dl = YgSelWnd_DrawSelectItemBG(*dl, w, ix + w->item_x, iy + w->item_y, w->cursor_w, w->cursor_h);
                     }
                 }
                 if (w->draw_item != 0)
@@ -269,37 +269,37 @@ void menu_draw(void **dl, MenuWidget *w)
             }
         }
         if (w->scroll > 0) {
-            *dl = gim_set_texture(*dl, w->icon_gim);
+            *dl = EhGimPckt_SetTextureSimple(*dl, w->icon_gim);
             if (w->style & 1)
-                *dl = menu_draw_arrow(*dl, x0 - w->arrow_off, y0 + ((unsigned int)w->item_h >> 1), 2);
+                *dl = YgSelWnd_DrawScrollTriangle(*dl, x0 - w->arrow_off, y0 + ((unsigned int)w->item_h >> 1), 2);
             else
-                *dl = menu_draw_arrow(*dl, x0 + ((unsigned int)w->item_w >> 1), y0 - w->arrow_off, 1);
+                *dl = YgSelWnd_DrawScrollTriangle(*dl, x0 + ((unsigned int)w->item_w >> 1), y0 - w->arrow_off, 1);
         }
         if (w->rows > 0) {
             if (w->scroll + w->rows < w->count) {
-                *dl = gim_set_texture(*dl, w->icon_gim);
+                *dl = EhGimPckt_SetTextureSimple(*dl, w->icon_gim);
                 if (w->style & 1)
-                    *dl = menu_draw_arrow(*dl, ix + w->arrow_off, y0 + ((unsigned int)w->item_h >> 1), 3);
+                    *dl = YgSelWnd_DrawScrollTriangle(*dl, ix + w->arrow_off, y0 + ((unsigned int)w->item_h >> 1), 3);
                 else
-                    *dl = menu_draw_arrow(*dl, x0 + ((unsigned int)w->item_w >> 1), iy + w->arrow_off, 0);
+                    *dl = YgSelWnd_DrawScrollTriangle(*dl, x0 + ((unsigned int)w->item_w >> 1), iy + w->arrow_off, 0);
             }
         }
         switch (w->buttons) {
         case 1:
-            *dl = menu_draw_button(*dl, w, d->x + (d->w - 0x3C) / 2, iy + 10, 1, w->button == 1);
+            *dl = YgSelWnd_DrawButton(*dl, w, d->x + (d->w - 0x3C) / 2, iy + 10, 1, w->button == 1);
             break;
         case 2:
-            *dl = menu_draw_button(*dl, w, d->x + d->w / 2 - 0x46, iy + 10, 1, w->button == 1);
-            *dl = menu_draw_button(*dl, w, d->x + d->w / 2 + 10, iy + 10, 4, w->button == 4);
+            *dl = YgSelWnd_DrawButton(*dl, w, d->x + d->w / 2 - 0x46, iy + 10, 1, w->button == 1);
+            *dl = YgSelWnd_DrawButton(*dl, w, d->x + d->w / 2 + 10, iy + 10, 4, w->button == 4);
             break;
         case 3:
-            *dl = menu_draw_button(*dl, w, d->x + d->w / 2 - 0x46, iy + 10, 2, w->button == 2);
-            *dl = menu_draw_button(*dl, w, d->x + d->w / 2 + 10, iy + 10, 3, w->button == 3);
+            *dl = YgSelWnd_DrawButton(*dl, w, d->x + d->w / 2 - 0x46, iy + 10, 2, w->button == 2);
+            *dl = YgSelWnd_DrawButton(*dl, w, d->x + d->w / 2 + 10, iy + 10, 3, w->button == 3);
             break;
         case 4:
-            *dl = menu_draw_button(*dl, w, d->x + d->w / 2 - 0x60, iy + 10, 2, w->button == 2);
-            *dl = menu_draw_button(*dl, w, d->x + (d->w - 0x3C) / 2, iy + 10, 3, w->button == 3);
-            *dl = menu_draw_button(*dl, w, d->x + d->w / 2 + 0x24, iy + 10, 4, w->button == 4);
+            *dl = YgSelWnd_DrawButton(*dl, w, d->x + d->w / 2 - 0x60, iy + 10, 2, w->button == 2);
+            *dl = YgSelWnd_DrawButton(*dl, w, d->x + (d->w - 0x3C) / 2, iy + 10, 3, w->button == 3);
+            *dl = YgSelWnd_DrawButton(*dl, w, d->x + d->w / 2 + 0x24, iy + 10, 4, w->button == 4);
             break;
         case 0:
             break;
@@ -330,7 +330,7 @@ static inline int menu_bit_off(unsigned char bits, int k)
 
 static inline int menu_opened(MenuWidget *w, int st)
 {
-    if (menu_item_is_open(&w->menu, &w->def) == 0)
+    if (ygBasicWindow_IsFinishAnim(&w->menu, &w->def) == 0)
         return 0;
     w->state = st;
     return 1;
@@ -344,10 +344,10 @@ static inline int menu_input(MenuWidget *w, PadState *pad)
     int i, k, n, style;
 
     pressed = pad->b.trig;
-    accept = region_pick_value(0);
-    if (pressed & region_pick_value(1)) {
+    accept = YgSys_GetAssignButton(0);
+    if (pressed & YgSys_GetAssignButton(1)) {
         if (!w->cancel_blocked) {
-            se_play(0x6214);
+            YgSys_SndPlaySE(0x6214);
             w->cancelled = 1;
             if (w->cancel_resets) {
                 if (w->style != 0) {
@@ -366,39 +366,39 @@ static inline int menu_input(MenuWidget *w, PadState *pad)
             } else if (w->keep_open) {
                 return -2;
             } else {
-                menu_finish(w);
+                YgSelWnd_ReqestCloseAnim(w);
             }
         } else {
-            se_play(0x6215);
+            YgSys_SndPlaySE(0x6215);
         }
     } else if (pressed & accept) {
         if (w->accept_blocked)
             return -1;
         if (w->style != 0 && (w->disabled >> (w->scroll + w->cursor)) & 1) {
-            se_play(0x6215);
+            YgSys_SndPlaySE(0x6215);
         } else {
-            se_play(0x6213);
+            YgSys_SndPlaySE(0x6213);
             w->accepted = 1;
             w->state = 4;
         }
     } else if ((style = w->style) != 0) {
         if (style & 1) {
             if (pad->b.rep & 0x80) {
-                menu_cursor_prev(w);
-                se_play(0x6212);
+                YgSelWnd_SelCsrDec(w);
+                YgSys_SndPlaySE(0x6212);
             }
             if (pad->b.rep & 0x20) {
-                menu_cursor_next(w);
-                se_play(0x6212);
+                YgSelWnd_SelCsrInc(w);
+                YgSys_SndPlaySE(0x6212);
             }
         } else {
             if (pad->b.rep & 0x10) {
-                menu_cursor_prev(w);
-                se_play(0x6212);
+                YgSelWnd_SelCsrDec(w);
+                YgSys_SndPlaySE(0x6212);
             }
             if (pad->b.rep & 0x40) {
-                menu_cursor_next(w);
-                se_play(0x6212);
+                YgSelWnd_SelCsrInc(w);
+                YgSys_SndPlaySE(0x6212);
             }
         }
     } else if ((n = w->buttons) != 0) {
@@ -413,7 +413,7 @@ static inline int menu_input(MenuWidget *w, PadState *pad)
                 break;
             }
             if (b != nb) {
-                se_play(0x6212);
+                YgSys_SndPlaySE(0x6212);
                 w->button = nb;
             }
         }
@@ -425,7 +425,7 @@ static inline int menu_input(MenuWidget *w, PadState *pad)
                 break;
             }
             if (w->button != nb) {
-                se_play(0x6212);
+                YgSys_SndPlaySE(0x6212);
                 w->button = nb;
             }
         }
@@ -436,11 +436,11 @@ static inline int menu_input(MenuWidget *w, PadState *pad)
 static inline PadState *menu_pad(MenuWidget *w)
 {
     if (w->pad == 0)
-        return pad_get();
+        return EhPad_Get();
     return w->pad;
 }
 
-int menu_update(MenuWidget *w)
+int YgSelWnd_Cont(MenuWidget *w)
 {
     PadState *pad = menu_pad(w);
 
@@ -449,7 +449,7 @@ int menu_update(MenuWidget *w)
         menu_opened(w, 3);
         return -1;
     case 5:
-        if (menu_item_is_open(&w->menu, &w->def) != 0) {
+        if (ygBasicWindow_IsFinishAnim(&w->menu, &w->def) != 0) {
             w->state = 6;
         } else {
             return -1;
@@ -487,7 +487,7 @@ int menu_update(MenuWidget *w)
                 if (w->buttons != 0)
                     return w->button;
             } else {
-                menu_finish(w);
+                YgSelWnd_ReqestCloseAnim(w);
             }
         }
         return -1;
@@ -497,7 +497,7 @@ int menu_update(MenuWidget *w)
     return menu_input(w, pad);
 }
 
-void menu_set_button(MenuWidget *w, unsigned char b)
+void YgSelWnd_DecideButton(MenuWidget *w, unsigned char b)
 {
     w->button = b;
     w->accepted = 1;
@@ -505,7 +505,7 @@ void menu_set_button(MenuWidget *w, unsigned char b)
 }
 
 /* Moves the cursor (and scroll) to list entry `index` and accepts it. */
-void menu_set_cursor(MenuWidget *w, int index)
+void YgSelWnd_DecideSelect(MenuWidget *w, int index)
 {
     int rows = w->rows;
 
@@ -519,25 +519,25 @@ void menu_set_cursor(MenuWidget *w, int index)
     w->state = 4;
 }
 
-void menu_finish(MenuWidget *w)
+void YgSelWnd_ReqestCloseAnim(MenuWidget *w)
 {
-    menu_item_close(&w->menu, &w->def);
+    ygBasicWindow_ReqestCloseAnim(&w->menu, &w->def);
     if (w->def.close_anim < 1)
         w->state = 6;
     else
         w->state = 5;
 }
 
-void menu_reset(MenuWidget *w)
+void YgSelWnd_Term(MenuWidget *w)
 {
-    menu_remove_item(&w->menu, &w->def);
-    menu_free_items(&w->menu);
+    ygBasicWindow_DeleteWindow(&w->menu, &w->def);
+    ygBasicWindow_Term(&w->menu);
     w->state = 0;
 }
 
 /* One button (60 x 24 from buttom_icon1.gim) with its localized label; `lit` draws the
    highlighted frame and, while blinking, the flashing overlay. */
-void *menu_draw_button(void *dl, MenuWidget *w, int x, int y, int which, int lit)
+void *YgSelWnd_DrawButton(void *dl, MenuWidget *w, int x, int y, int which, int lit)
 {
     int show = lit;
     unsigned short *label;
@@ -546,10 +546,10 @@ void *menu_draw_button(void *dl, MenuWidget *w, int x, int y, int which, int lit
 
     if (w->state == 4 && !((w->blink >> 1) & 1) && lit == 1)
         show = 0;
-    dl = gim_set_texture(dl, w->icon_gim);
-    dl = dl_ambient_color(dl, 0xFFFFFFFF);
-    dl = dl_set_tex_filter(dl, 0, 0);
-    dl = draw_set_offsets(dl, 60, 24, 60, 24);
+    dl = EhGimPckt_SetTextureSimple(dl, w->icon_gim);
+    dl = EhPckt_GuAmbientColor(dl, 0xFFFFFFFF);
+    dl = EhPckt_GuTexFilter(dl, 0, 0);
+    dl = EhPckt_GuSpriteMode(dl, 60, 24, 60, 24);
     if (show != 0) {
         if (which >= 3) {
             u = 0;
@@ -561,41 +561,41 @@ void *menu_draw_button(void *dl, MenuWidget *w, int x, int y, int which, int lit
             u = 60;
             v = 24;
         }
-        dl = draw_sprite(dl, x, y, 0, u, v, 0, 0);
-        dl = draw_sprite(dl, x, y, 0, 0, 48, 0, 0);
+        dl = EhPckt_GuDrawSprite(dl, x, y, 0, u, v, 0, 0);
+        dl = EhPckt_GuDrawSprite(dl, x, y, 0, 0, 48, 0, 0);
     } else {
-        dl = draw_sprite(dl, x, y, 0, 0, 0, 0, 0);
+        dl = EhPckt_GuDrawSprite(dl, x, y, 0, 0, 0, 0, 0);
     }
     if (lit != 0 && w->state != 4) {
-        t = *gfx_get_state() % 33;
+        t = *EhGe_GetInfo() % 33;
         if (t > 16)
             t = 33 - t;
         t = (t << 7) >> 4 & 0xFF;
-        dl = dl_ambient_color(dl, t | (t << 8 | (t << 24 | t << 16)));
-        dl = dl_blend_func(dl, 0, 2, 10, 0xFFFFFFFF, 0xFFFFFFFF);
-        dl = draw_set_offsets(dl, 60, 24, 60, 24);
-        dl = draw_sprite(dl, x, y, 0, 60, 48, 0, 0);
-        dl = dl_blend_func(dl, 0, 2, 3, 0, 0);
+        dl = EhPckt_GuAmbientColor(dl, t | (t << 8 | (t << 24 | t << 16)));
+        dl = EhPckt_GuBlendFunc(dl, 0, 2, 10, 0xFFFFFFFF, 0xFFFFFFFF);
+        dl = EhPckt_GuSpriteMode(dl, 60, 24, 60, 24);
+        dl = EhPckt_GuDrawSprite(dl, x, y, 0, 60, 48, 0, 0);
+        dl = EhPckt_GuBlendFunc(dl, 0, 2, 3, 0, 0);
     }
-    label = menu_button_labels[cfg_get_language()][which];
+    label = menu_button_labels[YgSys_GetLang()][which];
     if (label != 0) {
-        font_set_size(10, 12);
-        font_set_color(0xFF000000);
-        font_set_size((unsigned char)font_measure_wtext(0xF00, label), 12);
-        tw = font_measure_text(label) >> 6;
-        font_text_set(dl);
-        dy = (24 - (font_line_height() >> 6)) / 2;
+        YgFont_SetSize(10, 12);
+        YgFont_SetDefaultColor(0xFF000000);
+        YgFont_SetSize((unsigned char)YgFont_GetFontSizeFit64(0xF00, label), 12);
+        tw = YgFont_GetStrWidth(label) >> 6;
+        YgFont_SetEhPckt(dl);
+        dy = (24 - (YgFont_GetStrHeight() >> 6)) / 2;
         y = y + dy + 1;
         x += (60 - tw) / 2;
-        font_draw_text(x * 64, y * 64, (480 - x) * 64, label);
-        dl = font_text_clear();
+        YgFont_PrintLine64(x * 64, y * 64, (480 - x) * 64, label);
+        dl = YgFont_GetEhPckt();
     }
     return dl;
 }
 
-/* The list cursor: a pulsing light-blue box (menu_draw_box); hidden on the off phase of the
+/* The list cursor: a pulsing light-blue box (lYgSelWnd_DrawSelCsrBasic); hidden on the off phase of the
    accept blink. */
-void *menu_draw_cursor(void *dl, MenuWidget *w, int x, int y, int cw, int ch)
+void *YgSelWnd_DrawSelectCsr(void *dl, MenuWidget *w, int x, int y, int cw, int ch)
 {
     unsigned int color = 0xA00080FF;
     unsigned int t;
@@ -604,57 +604,57 @@ void *menu_draw_cursor(void *dl, MenuWidget *w, int x, int y, int cw, int ch)
         if (!((w->blink >> 1) & 1))
             return dl;
     } else {
-        t = *gfx_get_state() % 33;
+        t = *EhGe_GetInfo() % 33;
         if (t > 16)
             t = 33 - t;
         color = (unsigned char)(((t << 7) >> 4) + 0x7F) << 24 | 0x80FF;
     }
-    dl = gim_set_texture(dl, w->menu.window_gim);
-    dl = dl_ambient_color(dl, color);
-    return menu_draw_box(dl, x, y, cw, ch);
+    dl = EhGimPckt_SetTextureSimple(dl, w->menu.window_gim);
+    dl = EhPckt_GuAmbientColor(dl, color);
+    return lYgSelWnd_DrawSelCsrBasic(dl, x, y, cw, ch);
 }
 
 /* Highlight box of a selected entry (steady color). */
-void *menu_draw_selected(void *dl, MenuWidget *w, int x, int y, int cw, int ch)
+void *YgSelWnd_DrawSelectItemBG(void *dl, MenuWidget *w, int x, int y, int cw, int ch)
 {
-    dl = gim_set_texture(dl, w->menu.window_gim);
-    dl = dl_ambient_color(dl, 0x803A768D);
-    return menu_draw_box(dl, x, y, cw, ch);
+    dl = EhGimPckt_SetTextureSimple(dl, w->menu.window_gim);
+    dl = EhPckt_GuAmbientColor(dl, 0x803A768D);
+    return lYgSelWnd_DrawSelCsrBasic(dl, x, y, cw, ch);
 }
 
 /* 9-slice box from the 12 x 12 corner pieces at (0..12, 112..124) of the window texture; returns
-   the list (menu_draw_cursor passes it on). */
-void *menu_draw_box(void *dl, int x, int y, int w, int h)
+   the list (YgSelWnd_DrawSelectCsr passes it on). */
+void *lYgSelWnd_DrawSelCsrBasic(void *dl, int x, int y, int w, int h)
 {
     int y1, x1;
 
-    dl = dl_set_tex_filter(dl, 0, 0);
-    dl = draw_set_offsets(dl, 4, 4, 4, 4);
-    dl = draw_sprite(dl, x, y, 0, 0, 0x70, 0, 0);
+    dl = EhPckt_GuTexFilter(dl, 0, 0);
+    dl = EhPckt_GuSpriteMode(dl, 4, 4, 4, 4);
+    dl = EhPckt_GuDrawSprite(dl, x, y, 0, 0, 0x70, 0, 0);
     x1 = x + w - 4;
-    dl = draw_sprite(dl, x1, y, 0, 8, 0x70, 0, 0);
+    dl = EhPckt_GuDrawSprite(dl, x1, y, 0, 8, 0x70, 0, 0);
     y1 = y + h - 4;
-    dl = draw_sprite(dl, x, y1, 0, 0, 0x78, 0, 0);
-    dl = draw_sprite(dl, x1, y1, 0, 8, 0x78, 0, 0);
+    dl = EhPckt_GuDrawSprite(dl, x, y1, 0, 0, 0x78, 0, 0);
+    dl = EhPckt_GuDrawSprite(dl, x1, y1, 0, 8, 0x78, 0, 0);
     if (w > 8) {
-        dl = draw_set_offsets(dl, 4, 4, w - 8, 4);
-        dl = draw_sprite(dl, x + 4, y, 0, 4, 0x70, 0, 0);
-        dl = draw_sprite(dl, x + 4, y1, 0, 4, 0x78, 0, 0);
+        dl = EhPckt_GuSpriteMode(dl, 4, 4, w - 8, 4);
+        dl = EhPckt_GuDrawSprite(dl, x + 4, y, 0, 4, 0x70, 0, 0);
+        dl = EhPckt_GuDrawSprite(dl, x + 4, y1, 0, 4, 0x78, 0, 0);
     }
     if (h > 8) {
-        dl = draw_set_offsets(dl, 4, 4, 4, h - 8);
-        dl = draw_sprite(dl, x, y + 4, 0, 0, 0x74, 0, 0);
-        dl = draw_sprite(dl, x1, y + 4, 0, 8, 0x74, 0, 0);
+        dl = EhPckt_GuSpriteMode(dl, 4, 4, 4, h - 8);
+        dl = EhPckt_GuDrawSprite(dl, x, y + 4, 0, 0, 0x74, 0, 0);
+        dl = EhPckt_GuDrawSprite(dl, x1, y + 4, 0, 8, 0x74, 0, 0);
     }
     if (w > 8 && h > 8) {
-        dl = draw_set_offsets(dl, 4, 4, w - 8, h - 8);
-        dl = draw_sprite(dl, x + 4, y + 4, 0, 4, 0x74, 0, 0);
+        dl = EhPckt_GuSpriteMode(dl, 4, 4, w - 8, h - 8);
+        dl = EhPckt_GuDrawSprite(dl, x + 4, y + 4, 0, 4, 0x74, 0, 0);
     }
     return dl;
 }
 
 /* Animation counter of the widget's window item (0 when not found). */
-int menu_item_counter(MenuWidget *w)
+int lYgSelWnd_GetWndAnimCount(MenuWidget *w)
 {
     int i;
 
@@ -665,23 +665,23 @@ int menu_item_counter(MenuWidget *w)
     return 0;
 }
 
-void menu_cursor_prev(MenuWidget *w)
+void YgSelWnd_SelCsrDec(MenuWidget *w)
 {
     int i;
 
     if (w->skip_disabled) {
         for (i = 0; i < (int)w->count; i++) {
-            menu_cursor_prev1(w);
+            lYgSelWnd_SelCsrDecLocal(w);
             if (!((w->disabled >> (w->scroll + w->cursor)) & 1))
                 return;
         }
     } else {
-        menu_cursor_prev1(w);
+        lYgSelWnd_SelCsrDecLocal(w);
     }
 }
 
 /* One entry up: cursor, then scroll, then (unless no_wrap) to the last entry. */
-void menu_cursor_prev1(MenuWidget *w)
+void lYgSelWnd_SelCsrDecLocal(MenuWidget *w)
 {
     int rows = w->rows;
     int cur = w->cursor;
@@ -711,23 +711,23 @@ void menu_cursor_prev1(MenuWidget *w)
     w->scroll = scroll;
 }
 
-void menu_cursor_next(MenuWidget *w)
+void YgSelWnd_SelCsrInc(MenuWidget *w)
 {
     int i;
 
     if (w->skip_disabled) {
         for (i = 0; i < (int)w->count; i++) {
-            menu_cursor_next1(w);
+            lYgSelWnd_SelCsrIncLocal(w);
             if (!((w->disabled >> (w->scroll + w->cursor)) & 1))
                 return;
         }
     } else {
-        menu_cursor_next1(w);
+        lYgSelWnd_SelCsrIncLocal(w);
     }
 }
 
 /* One entry down: cursor, then scroll, then (unless no_wrap) back to the first entry. */
-void menu_cursor_next1(MenuWidget *w)
+void lYgSelWnd_SelCsrIncLocal(MenuWidget *w)
 {
     int cur = w->cursor;
     int rows = w->rows;
@@ -762,9 +762,9 @@ void menu_cursor_next1(MenuWidget *w)
 }
 
 /* Scroll arrow (12 x 12 from the icon texture row at v = 72), blinking with the frame counter. */
-void *menu_draw_arrow(void *dl, int x, int y, int dir)
+void *YgSelWnd_DrawScrollTriangle(void *dl, int x, int y, int dir)
 {
-    if (((*gfx_get_state() >> 3) & 3) == 0)
+    if (((*EhGe_GetInfo() >> 3) & 3) == 0)
         return dl;
     switch (dir) {
     case 2:
@@ -782,8 +782,8 @@ void *menu_draw_arrow(void *dl, int x, int y, int dir)
         x -= 6;
         break;
     }
-    dl = dl_ambient_color(dl, 0xFFFFFFFF);
-    dl = dl_set_tex_filter(dl, 0, 0);
-    dl = draw_set_offsets(dl, 12, 12, 12, 12);
-    return draw_sprite(dl, x, y, 0, dir * 12, 0x48, 0, 0);
+    dl = EhPckt_GuAmbientColor(dl, 0xFFFFFFFF);
+    dl = EhPckt_GuTexFilter(dl, 0, 0);
+    dl = EhPckt_GuSpriteMode(dl, 12, 12, 12, 12);
+    return EhPckt_GuDrawSprite(dl, x, y, 0, dir * 12, 0x48, 0, 0);
 }

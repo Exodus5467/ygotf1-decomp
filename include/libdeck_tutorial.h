@@ -270,20 +270,20 @@ extern void *dt_pack;            /* 0x08823DC4 deck/tutorial.ehp */
 /* BOOT (libehsys) */
 void *memcpy(void *, const void *, unsigned int);
 int sprintf(char *, const char *, ...);
-int cfg_get_language(void);
-int cfg_get_byte0_hi2(void);
-void cfg_set_byte0_hi2(int v);
-int heap_free_block(void *heap);
-void font_set_line_extra(int v);
-void *dl_stencil_func(void *list, int func, int ref, int mask);
-void *dl_stencil_op(void *list, int fail, int zfail, int zpass);
+int YgSys_GetLang(void);
+int YgSys_GetDeckViewMode(void);
+void YgSys_SetDeckViewMode(int v);
+int EhHeap_Destroy(void *heap);
+void YgFont_SetLinePitch(int v);
+void *EhPckt_GuStencilOp(void *list, int func, int ref, int mask);
+void *EhPckt_GuStencilFunc(void *list, int fail, int zfail, int zpass);
 int sceKernelCreateFpl(const char *name, int part, int attr, unsigned int size, unsigned int blocks, void *opt);
 int sceKernelAllocateFpl(int fpl, void **data, unsigned int *timeout);
 int sceKernelChangeCurrentThreadAttr(unsigned int clear, unsigned int set);
 
-void *heap_alloc(void *h, int n);
-int heap_set_level(void *h, void *p);
-unsigned short *table_get_entry(void *t, unsigned int i);
+void *EhHeap_Alloc(void *h, int n);
+int EhHeap_Free(void *h, void *p);
+unsigned short *YgSys_GetStrFromResource(void *t, unsigned int i);
 
 /* editor code copied from libdeck (dt_lists.c .. dt_word.c) */
 void *dt_eres_get(unsigned short id);

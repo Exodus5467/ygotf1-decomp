@@ -6,32 +6,32 @@
    drawn over the scene. */
 #include "libfield.h"
 
-void *dl_offset(void *list, int x, int y);
-void *dl_viewport(void *list, int cx, int cy, int w, int h);
-void *dl_depth_range(void *list, int near, int far);
-void *dl_blend_func(void *list, int op, int src, int dst, unsigned int fixa, unsigned int fixb);
-void *dl_scissor(void *list, int x, int y, int w, int h);
-void *dl_alpha_test(void *list, int func, int ref, int mask);
-void *dl_depth_func(void *list, int func);
-void *dl_front_face(void *list, int cw);
-void *dl_shade_model(void *list, int mode);
-void *dl_color(void *list, unsigned int color);
-void *dl_fog(float near, float far, void *list, unsigned int color);
-void *dl_clear_color(void *list, unsigned int color);
-void *dl_clear_stencil(void *list, int s);
-void *dl_clear_depth(void *list, int z);
-void *dl_set_tex_filter(void *list, int min, int mag);
-void *dl_ambient_color(void *list, unsigned int color);
-void *dl_draw_array(void *list, int prim, int vtype, int count, void *indices, void *verts);
-void mtx_scale3(Vec3 *s);
-void camera_set(Vec4 *eye, Vec4 *target, Vec4 *up);
-void camera_load_view(void);
-Mat4 *camera_get(void);
-void vec4_add(Vec4 *out, Vec4 *a, Vec4 *b);
-void *light_set(void *list, int i, void *light);
-void *light_set_ambient(void *list, unsigned int color);
-void *lighting_enable(void *list);
-void *light_disable(void *list, int i);
+void *EhPckt_GuOffset(void *list, int x, int y);
+void *EhPckt_GuViewport(void *list, int cx, int cy, int w, int h);
+void *EhPckt_GuDepthRange(void *list, int near, int far);
+void *EhPckt_GuBlendFunc(void *list, int op, int src, int dst, unsigned int fixa, unsigned int fixb);
+void *EhPckt_GuScissor(void *list, int x, int y, int w, int h);
+void *EhPckt_GuAlphaFunc(void *list, int func, int ref, int mask);
+void *EhPckt_GuDepthFunc(void *list, int func);
+void *EhPckt_GuFrontFace(void *list, int cw);
+void *EhPckt_GuShadeModel(void *list, int mode);
+void *EhPckt_GuColor(void *list, unsigned int color);
+void *EhPckt_GuFog(float near, float far, void *list, unsigned int color);
+void *EhPckt_GuClearColor(void *list, unsigned int color);
+void *EhPckt_GuClearDepth(void *list, int s);
+void *EhPckt_GuClearStencil(void *list, int z);
+void *EhPckt_GuTexFilter(void *list, int min, int mag);
+void *EhPckt_GuAmbientColor(void *list, unsigned int color);
+void *EhPckt_GuDrawArray(void *list, int prim, int vtype, int count, void *indices, void *verts);
+void EhGum_Scale(Vec3 *s);
+void tgCamera_SetParams(Vec4 *eye, Vec4 *target, Vec4 *up);
+void tgCamera_SetCurMatrix(void);
+Mat4 *tgCamera_GetCamera(void);
+void sceVfpuVector4Add(Vec4 *out, Vec4 *a, Vec4 *b);
+void *tgLight_Set(void *list, int i, void *light);
+void *tgLight_Ambient(void *list, unsigned int color);
+void *tgLight_EnableLighting(void *list);
+void *tgLight_Disable(void *list, int i);
 int fld_bg_id(void);
 FieldStory *fld_story_get(void);
 void fld_player_get_pos(Vec3 *out);
@@ -59,20 +59,20 @@ void fcam_nop2(void)
 
 void fcam_update(void)
 {
-    pad_get();
+    EhPad_Get();
     fcam_shake_tick();
 }
 
 void fcam_begin(void)
 {
-    void *list = dl_select_layer(0, 0);
+    void *list = EhPckt_Open(0, 0);
 
     list = fcam_setup(list);
     list = fcam_view(list);
     list = fcam_light(list);
-    dl_set_list(list);
-    mtx_set_mode(2);
-    mtx_identity();
+    EhPckt_Close(list);
+    EhGum_MatrixMode(2);
+    EhGum_LoadIdentity();
 }
 
 void *fcam_apply(void *list)
@@ -88,7 +88,7 @@ void *fld_dl_clear(void *list, short z, unsigned int color)
     struct {
         unsigned int color;
         short x, y, z, pad;
-    } *v = dl_alloc_inline(&list, 0x18);
+    } *v = EhPckt_GuGetMemory(&list, 0x18);
 
     memset(v, 0, 0x18);
     v[0].x = 0;
@@ -154,41 +154,41 @@ int fcam_stop_done(void)
 
 void *fcam_setup(void *list)
 {
-    list = dl_offset(list, 0x710, 0x778);
-    list = dl_viewport(list, 0x800, 0x800, 480, 272);
-    list = dl_depth_range(list, 0xFFFF, 0);
-    list = dl_blend_func(list, 0, 2, 3, 0, 0);
-    list = dl_disable(list, 4);
-    list = dl_scissor(list, 0, 0, 480, 272);
-    list = dl_enable(list, 2);
-    list = dl_alpha_test(list, 6, 0, 0xFF);
-    list = dl_disable(list, 0);
-    list = dl_depth_func(list, 7);
-    list = dl_enable(list, 1);
-    list = dl_front_face(list, 1);
-    list = dl_enable(list, 5);
-    list = dl_disable(list, 9);
-    list = dl_shade_model(list, 1);
-    list = dl_enable(list, 8);
-    list = dl_color(list, 0xFF0000FF);
-    list = dl_fog(50.0f, 100.0f, list, 0x404040);
-    list = dl_disable(list, 7);
-    mtx_set_mode(0);
-    mtx_identity();
-    mtx_ortho(-240.0f, 240.0f, -136.0f, 136.0f, -10000.0f, 10000.0f);
+    list = EhPckt_GuOffset(list, 0x710, 0x778);
+    list = EhPckt_GuViewport(list, 0x800, 0x800, 480, 272);
+    list = EhPckt_GuDepthRange(list, 0xFFFF, 0);
+    list = EhPckt_GuBlendFunc(list, 0, 2, 3, 0, 0);
+    list = EhPckt_GuDisable(list, 4);
+    list = EhPckt_GuScissor(list, 0, 0, 480, 272);
+    list = EhPckt_GuEnable(list, 2);
+    list = EhPckt_GuAlphaFunc(list, 6, 0, 0xFF);
+    list = EhPckt_GuDisable(list, 0);
+    list = EhPckt_GuDepthFunc(list, 7);
+    list = EhPckt_GuEnable(list, 1);
+    list = EhPckt_GuFrontFace(list, 1);
+    list = EhPckt_GuEnable(list, 5);
+    list = EhPckt_GuDisable(list, 9);
+    list = EhPckt_GuShadeModel(list, 1);
+    list = EhPckt_GuEnable(list, 8);
+    list = EhPckt_GuColor(list, 0xFF0000FF);
+    list = EhPckt_GuFog(50.0f, 100.0f, list, 0x404040);
+    list = EhPckt_GuDisable(list, 7);
+    EhGum_MatrixMode(0);
+    EhGum_LoadIdentity();
+    EhGum_Ortho(-240.0f, 240.0f, -136.0f, 136.0f, -10000.0f, 10000.0f);
     {
         Vec3 s = { 64.0f, 64.0f, 64.0f };
 
-        mtx_scale3(&s);
+        EhGum_Scale(&s);
     }
-    mtx_set_mode(1);
-    mtx_identity();
-    mtx_set_mode(2);
-    mtx_identity();
-    list = dl_clear_color(list, 0);
-    list = dl_clear_stencil(list, 0);
-    list = dl_clear_depth(list, 0);
-    return dl_set_tex_filter(list, 1, 1);
+    EhGum_MatrixMode(1);
+    EhGum_LoadIdentity();
+    EhGum_MatrixMode(2);
+    EhGum_LoadIdentity();
+    list = EhPckt_GuClearColor(list, 0);
+    list = EhPckt_GuClearDepth(list, 0);
+    list = EhPckt_GuClearStencil(list, 0);
+    return EhPckt_GuTexFilter(list, 1, 1);
 }
 
 void *fcam_view(void *list)
@@ -201,7 +201,7 @@ void *fcam_view(void *list)
     Vec4 up = { 0.0f, 1.0f, 0.0f, 0.0f };
     Mat4 *m;
 
-    mtx_set_mode(1);
+    EhGum_MatrixMode(1);
     fld_player_get_pos(&p);
     target.x = p.x;
     eye.x = p.x + fcam_eye.x;
@@ -212,15 +212,15 @@ void *fcam_view(void *list)
     target.w = 1.0f;
     target.z = p.z;
     if (field_cam.shaking) {
-        vec4_add(&eye, &eye, &sh->off);
-        vec4_add(&target, &target, &sh->off);
+        sceVfpuVector4Add(&eye, &eye, &sh->off);
+        sceVfpuVector4Add(&target, &target, &sh->off);
     }
-    camera_set(&eye, &target, &up);
-    camera_load_view();
-    m = camera_get();
+    tgCamera_SetParams(&eye, &target, &up);
+    tgCamera_SetCurMatrix();
+    m = tgCamera_GetCamera();
     c->light_dir = ((Vec4 *)m)[3];
-    mtx_set_mode(2);
-    mtx_identity();
+    EhGum_MatrixMode(2);
+    EhGum_LoadIdentity();
     return list;
 }
 
@@ -247,10 +247,10 @@ void *fcam_light(void *list)
         break;
     }
     memset(l, 0, sizeof(field_cam.light));
-    list = light_set(list, 0, l);
-    list = light_set_ambient(list, (r | g << 8) | b << 16 | 0xFF000000);
-    list = lighting_enable(list);
-    return light_disable(list, 0);
+    list = tgLight_Set(list, 0, l);
+    list = tgLight_Ambient(list, (r | g << 8) | b << 16 | 0xFF000000);
+    list = tgLight_EnableLighting(list);
+    return tgLight_Disable(list, 0);
 }
 
 void fcam_shake_tick(void)
@@ -285,12 +285,12 @@ void fcam_shake_tick(void)
 
 void *fld_dl_quad(void *list, void *verts)
 {
-    list = dl_blend_func(list, 0, 2, 3, 0, 0);
-    list = dl_enable(list, 4);
-    list = dl_ambient_color(list, 0xFFFFFFFF);
-    list = dl_disable(list, 9);
-    list = dl_disable(list, 1);
-    list = dl_draw_array(list, 6, 0x80011C, 2, 0, verts);
-    list = dl_enable(list, 9);
-    return dl_enable(list, 1);
+    list = EhPckt_GuBlendFunc(list, 0, 2, 3, 0, 0);
+    list = EhPckt_GuEnable(list, 4);
+    list = EhPckt_GuAmbientColor(list, 0xFFFFFFFF);
+    list = EhPckt_GuDisable(list, 9);
+    list = EhPckt_GuDisable(list, 1);
+    list = EhPckt_GuDrawArray(list, 6, 0x80011C, 2, 0, verts);
+    list = EhPckt_GuEnable(list, 9);
+    return EhPckt_GuEnable(list, 1);
 }

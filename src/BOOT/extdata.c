@@ -1,8 +1,8 @@
 // @range 0x0886CF50-0x0886E0A4
 // @data 0x088F0C94-0x088F0CB0
 /* Extra data files on the Memory Stick: the save folder may hold "YGTF" files with a card
-   (.YGC), a deck recipe (.YGR) or a card list (.YGL). extdata_scan lists the files of one kind
-   behind a "please wait" message box, extdata_load reads and verifies them (two checksums, a
+   (.YGC), a deck recipe (.YGR) or a card list (.YGL). YgSysDLFile_CheckFile lists the files of one kind
+   behind a "please wait" message box, YgSysDLFile_GetFileList reads and verifies them (two checksums, a
    header checksum and a byte shuffle seeded from the header) into the caller's array. */
 #include "psp.h"
 #include "libc.h"
@@ -57,50 +57,50 @@ typedef struct ExtList {               /* 0x108: one .YGL */
 } ExtList;
 
 extern ExtData *extdata;               /* 0x08E34BEC */
-extern int rand3_slot;
+extern int gEhMath_nRandIndex;
 extern unsigned int rand3_seeds[][3];
 
-signed char ygtf_magic[4] = { 'Y', 'G', 'T', 'F' };
+signed char s_FileTop[4] = { 'Y', 'G', 'T', 'F' };
 
-void *heap_alloc(void *heap, int size);
-void heap_set_level(void *heap, void *p);
-unsigned short *sysmsg_get(int i);
-int wsprintf(unsigned short *out, unsigned short *fmt, ...);
-int msgbox_open(unsigned short *text, void *heap, int type, int flag);
-int msgbox_update(void **dl);
-int msgbox_close(void);
-void se_play(int id);
-void sysvar_set_a90(int v);
-int cfg_get_language(void);
-unsigned short *wcsncpy(unsigned short *dst, unsigned short *src, int n);
-void savedata_dir_path(char *out);
-int savedata_read_file(const char *name, void *buf, int size);
+void *EhHeap_Alloc(void *heap, int size);
+void EhHeap_Free(void *heap, void *p);
+unsigned short *YgSys_GetSysMessage(int i);
+int YgSys_swprintf(unsigned short *out, unsigned short *fmt, ...);
+int YgSys_SysMsg_Init(unsigned short *text, void *heap, int type, int flag);
+int YgSys_SysMsg_Draw(void **dl);
+int YgSys_SysMsg_FinishRequest(void);
+void YgSys_SndPlaySE(int id);
+void YgSys_SoftResetDisable(int v);
+int YgSys_GetLang(void);
+unsigned short *YgSys_wcsncpy(unsigned short *dst, unsigned short *src, int n);
+void YgSys_Ms_GetDirPath(char *out);
+int YgSys_Ms_ReadDirect(const char *name, void *buf, int size);
 int memcmp(const void *a, const void *b, int n);
 
-int extdata_verify(int kind, unsigned short *buf, unsigned int size);
-void extdata_list_files(void);
-int extdata_load_card(char *name, int size, ExtCard *out);
-int extdata_load_recipe(char *name, int size, ExtRecipe *out);
-int extdata_load_list(char *name, int size, ExtList *out);
-void extdata_unscramble(unsigned int seed, unsigned char *buf, int len);
-void extdata_get_name(unsigned char *file, unsigned short *out);
+int lYgSysDLFile_DoCheckFile(int kind, unsigned short *buf, unsigned int size);
+void lYgSysDLFile_GetFileList(void);
+int lYgSysDLFile_GetCard(char *name, int size, ExtCard *out);
+int lYgSysDLFile_GetRecipe(char *name, int size, ExtRecipe *out);
+int lYgSysDLFile_GetLimitList(char *name, int size, ExtList *out);
+void lYgSysDLFile_DecipherData(unsigned int seed, unsigned char *buf, int len);
+void lYgSysDLFile_GetTitle(unsigned char *file, unsigned short *out);
 
 /* Exported: allocates the state and shows the "checking" message. */
-void extdata_open(void *heap)
+void YgSysDLFile_LoadInit(void *heap)
 {
-    extdata = heap_alloc(heap, 0x2814);
+    extdata = EhHeap_Alloc(heap, 0x2814);
     if (extdata != 0) {
         memset(extdata, 0, 0x2814);
         extdata->heap = heap;
-        wsprintf(extdata->text, sysmsg_get(1), 0x2122, 0x2122);
-        msgbox_open(extdata->text, extdata->heap, 0, 0);
-        se_play(0x621A);
+        YgSys_swprintf(extdata->text, YgSys_GetSysMessage(1), 0x2122, 0x2122);
+        YgSys_SysMsg_Init(extdata->text, extdata->heap, 0, 0);
+        YgSys_SndPlaySE(0x621A);
         extdata->busy = 1;
     }
 }
 
 /* Exported: lists the files of `kind`; returns 1 when done with their number in *count. */
-int extdata_scan(int kind, int *count)
+int YgSysDLFile_CheckFile(int kind, int *count)
 {
     if (extdata == 0) {
         *count = 0;
@@ -111,13 +111,13 @@ int extdata_scan(int kind, int *count)
         if (extdata->wait++ > 8) {
             extdata->state++;
             extdata->wait = 0;
-            sysvar_set_a90(1);
+            YgSys_SoftResetDisable(1);
         }
         break;
     case 1:
         extdata->kind = kind;
-        extdata_list_files();
-        msgbox_close();
+        lYgSysDLFile_GetFileList();
+        YgSys_SysMsg_FinishRequest();
         extdata->state++;
         break;
     case 2:
@@ -126,10 +126,10 @@ int extdata_scan(int kind, int *count)
             extdata->wait = 0;
             *count = extdata->nfiles;
             if (extdata->nfiles <= 0) {
-                heap_set_level(extdata->heap, extdata);
+                EhHeap_Free(extdata->heap, extdata);
                 extdata = 0;
             }
-            sysvar_set_a90(0);
+            YgSys_SoftResetDisable(0);
             return 1;
         }
         break;
@@ -138,7 +138,7 @@ int extdata_scan(int kind, int *count)
 }
 
 /* Exported: loads up to 8 files per frame into `out` (ExtCard/ExtRecipe/ExtList by kind). */
-int extdata_load(void *out, int *count)
+int YgSysDLFile_GetFileList(void *out, int *count)
 {
     int i;
 
@@ -147,15 +147,15 @@ int extdata_load(void *out, int *count)
     }
     switch (extdata->state) {
     case 0:
-        wsprintf(extdata->text, sysmsg_get(8), 0x2122);
-        msgbox_open(extdata->text, extdata->heap, 0, 0);
-        se_play(0x621A);
+        YgSys_swprintf(extdata->text, YgSys_GetSysMessage(8), 0x2122);
+        YgSys_SysMsg_Init(extdata->text, extdata->heap, 0, 0);
+        YgSys_SndPlaySE(0x621A);
         extdata->busy = 1;
         extdata->state++;
         extdata->wait = 0;
         extdata->index = 0;
         extdata->count = 0;
-        sysvar_set_a90(1);
+        YgSys_SoftResetDisable(1);
         break;
     case 1:
         i = 0;
@@ -166,7 +166,7 @@ int extdata_load(void *out, int *count)
             }
             switch (extdata->kind) {
             case 0:
-                if (extdata_load_card(extdata->name[extdata->index], extdata->size[extdata->index],
+                if (lYgSysDLFile_GetCard(extdata->name[extdata->index], extdata->size[extdata->index],
                                       (ExtCard *)out + extdata->count) != 0) {
                     ((ExtCard *)out)[extdata->count].invalid = 0;
                 } else {
@@ -175,13 +175,13 @@ int extdata_load(void *out, int *count)
                 extdata->count++;
                 break;
             case 1:
-                if (extdata_load_recipe(extdata->name[extdata->index], extdata->size[extdata->index],
+                if (lYgSysDLFile_GetRecipe(extdata->name[extdata->index], extdata->size[extdata->index],
                                         (ExtRecipe *)out + extdata->count) != 0) {
                     extdata->count++;
                 }
                 break;
             case 2:
-                if (extdata_load_list(extdata->name[extdata->index], extdata->size[extdata->index],
+                if (lYgSysDLFile_GetLimitList(extdata->name[extdata->index], extdata->size[extdata->index],
                                       (ExtList *)out + extdata->count) != 0) {
                     extdata->count++;
                 }
@@ -196,15 +196,15 @@ int extdata_load(void *out, int *count)
         if (extdata->wait++ > 8) {
             extdata->state++;
             extdata->wait = 0;
-            msgbox_close();
+            YgSys_SysMsg_FinishRequest();
         }
         break;
     case 3:
         if (extdata->busy == 0) {
             *count = extdata->count;
-            heap_set_level(extdata->heap, extdata);
+            EhHeap_Free(extdata->heap, extdata);
             extdata = 0;
-            sysvar_set_a90(0);
+            YgSys_SoftResetDisable(0);
             return 1;
         }
         break;
@@ -213,31 +213,31 @@ int extdata_load(void *out, int *count)
 }
 
 /* Exported: draws the message box; returns the display list pointer. */
-void *extdata_draw(void *dl)
+void *YgSysDLFile_Draw(void *dl)
 {
     if (extdata == 0) {
         return dl;
     }
-    if (extdata->busy && msgbox_update(&dl) != 1) {
+    if (extdata->busy && YgSys_SysMsg_Draw(&dl) != 1) {
         extdata->busy = 0;
     }
     return dl;
 }
 
 /* The file's title in the current language: a run of (length, UCS-2 text) per language. */
-void extdata_get_name(unsigned char *file, unsigned short *out)
+void lYgSysDLFile_GetTitle(unsigned char *file, unsigned short *out)
 {
     unsigned short *p = (unsigned short *)(file + 0xC);
     int i = 0;
 
-    while (i < cfg_get_language()) {
+    while (i < YgSys_GetLang()) {
         i++;
         p += *p + 1;
     }
-    wcsncpy(out, p + 1, *p);
+    YgSys_wcsncpy(out, p + 1, *p);
 }
 
-int extdata_load_card(char *name, int size, ExtCard *out)
+int lYgSysDLFile_GetCard(char *name, int size, ExtCard *out)
 {
     unsigned char c;
     unsigned char *buf;
@@ -255,31 +255,31 @@ int extdata_load_card(char *name, int size, ExtCard *out)
         i++;
         d++;
     } while (i < 0x20);
-    buf = heap_alloc(extdata->heap, size);
+    buf = EhHeap_Alloc(extdata->heap, size);
     if (buf == 0) {
         return 0;
     }
-    if (savedata_read_file(name, buf, size) == 0) {
-        heap_set_level(extdata->heap, buf);
+    if (YgSys_Ms_ReadDirect(name, buf, size) == 0) {
+        EhHeap_Free(extdata->heap, buf);
         return 0;
     }
-    if (extdata_verify(0, (unsigned short *)buf, size) == 0) {
-        heap_set_level(extdata->heap, buf);
+    if (lYgSysDLFile_DoCheckFile(0, (unsigned short *)buf, size) == 0) {
+        EhHeap_Free(extdata->heap, buf);
         return 0;
     }
     memcpy(&out->id, buf + *(int *)(buf + 8), 2);
-    if (card_get_flag31(out->id) == 0) {
+    if (CARD_GetCardExistFlag(out->id) == 0) {
         out->id = 0;
-        heap_set_level(extdata->heap, buf);
+        EhHeap_Free(extdata->heap, buf);
         return 0;
     }
-    heap_set_level(extdata->heap, buf);
+    EhHeap_Free(extdata->heap, buf);
     return 1;
 }
 
 #define RD16(p) ((p)[0] | (p)[1] << 8)
 
-int extdata_load_recipe(char *name, int size, ExtRecipe *out)
+int lYgSysDLFile_GetRecipe(char *name, int size, ExtRecipe *out)
 {
     unsigned char *buf;
     unsigned char *p;
@@ -288,22 +288,22 @@ int extdata_load_recipe(char *name, int size, ExtRecipe *out)
     int n;
     unsigned int i;
 
-    buf = heap_alloc(extdata->heap, size);
+    buf = EhHeap_Alloc(extdata->heap, size);
     if (buf == 0) {
         return 0;
     }
-    if (savedata_read_file(name, buf, size) == 0) {
-        heap_set_level(extdata->heap, buf);
+    if (YgSys_Ms_ReadDirect(name, buf, size) == 0) {
+        EhHeap_Free(extdata->heap, buf);
         return 0;
     }
-    if (extdata_verify(1, (unsigned short *)buf, size) == 0) {
-        heap_set_level(extdata->heap, buf);
+    if (lYgSysDLFile_DoCheckFile(1, (unsigned short *)buf, size) == 0) {
+        EhHeap_Free(extdata->heap, buf);
         return 0;
     }
-    extdata_get_name(buf, out->name);
+    lYgSysDLFile_GetTitle(buf, out->name);
     p = buf + *(int *)(buf + 8);
     if (size - *(int *)(buf + 8) > 0x200) {
-        heap_set_level(extdata->heap, buf);
+        EhHeap_Free(extdata->heap, buf);
         return 0;
     }
     d = &out->deck;
@@ -311,14 +311,14 @@ int extdata_load_recipe(char *name, int size, ExtRecipe *out)
     d->main_count = (unsigned short)RD16(p + 8);
     p += 10;
     if (d->main_count > 80 || d->main_count < 40) {
-        heap_set_level(extdata->heap, buf);
+        EhHeap_Free(extdata->heap, buf);
         return 0;
     }
     n = 0;
     for (i = 0; i < d->main_count; i++) {
         id = RD16(p);
         p += 2;
-        if (card_get_flag31(id)) {
+        if (CARD_GetCardExistFlag(id)) {
             d->main[n++] = id;
         }
     }
@@ -326,14 +326,14 @@ int extdata_load_recipe(char *name, int size, ExtRecipe *out)
     d->side_count = (unsigned short)RD16(p);
     p += 2;
     if (d->side_count > 30) {
-        heap_set_level(extdata->heap, buf);
+        EhHeap_Free(extdata->heap, buf);
         return 0;
     }
     n = 0;
     for (i = 0; i < d->side_count; i++) {
         id = RD16(p);
         p += 2;
-        if (card_get_flag31(id)) {
+        if (CARD_GetCardExistFlag(id)) {
             d->side[n++] = id;
         }
     }
@@ -341,53 +341,53 @@ int extdata_load_recipe(char *name, int size, ExtRecipe *out)
     d->extra_count = (unsigned short)RD16(p);
     p += 2;
     if (d->extra_count > 15) {
-        heap_set_level(extdata->heap, buf);
+        EhHeap_Free(extdata->heap, buf);
         return 0;
     }
     n = 0;
     for (i = 0; i < d->extra_count; i++) {
         id = RD16(p);
         p += 2;
-        if (card_get_flag31(id)) {
+        if (CARD_GetCardExistFlag(id)) {
             d->extra[n++] = id;
         }
     }
     d->extra_count = n;
-    heap_set_level(extdata->heap, buf);
+    EhHeap_Free(extdata->heap, buf);
     return 1;
 }
 
-int extdata_load_list(char *name, int size, ExtList *out)
+int lYgSysDLFile_GetLimitList(char *name, int size, ExtList *out)
 {
     unsigned char *buf;
     unsigned char *p;
     int off;
     int i;
 
-    buf = heap_alloc(extdata->heap, size);
+    buf = EhHeap_Alloc(extdata->heap, size);
     if (buf == 0) {
         return 0;
     }
-    if (savedata_read_file(name, buf, size) == 0) {
-        heap_set_level(extdata->heap, buf);
+    if (YgSys_Ms_ReadDirect(name, buf, size) == 0) {
+        EhHeap_Free(extdata->heap, buf);
         return 0;
     }
-    if (extdata_verify(2, (unsigned short *)buf, size) == 0) {
-        heap_set_level(extdata->heap, buf);
+    if (lYgSysDLFile_DoCheckFile(2, (unsigned short *)buf, size) == 0) {
+        EhHeap_Free(extdata->heap, buf);
         return 0;
     }
-    extdata_get_name(buf, out->name);
+    lYgSysDLFile_GetTitle(buf, out->name);
     off = *(int *)(buf + 8);
     p = buf + off;
     out->count = RD16(p);
     p += 2;
-    out->ids = heap_alloc(extdata->heap, out->count << 2);
+    out->ids = EhHeap_Alloc(extdata->heap, out->count << 2);
     if ((unsigned int)(size - off) < (out->count << 1) * sizeof(short)) {
-        heap_set_level(extdata->heap, buf);
+        EhHeap_Free(extdata->heap, buf);
         return 0;
     }
     if (out->count > 0xA28) {
-        heap_set_level(extdata->heap, buf);
+        EhHeap_Free(extdata->heap, buf);
         return 0;
     }
     if (out->ids != 0) {
@@ -396,7 +396,7 @@ int extdata_load_list(char *name, int size, ExtList *out)
             p += 2;
         }
     }
-    heap_set_level(extdata->heap, buf);
+    EhHeap_Free(extdata->heap, buf);
     return 1;
 }
 
@@ -404,7 +404,7 @@ int extdata_load_list(char *name, int size, ExtList *out)
 #pragma push
 #pragma opt_unroll_loops off
 #endif
-int extdata_verify(int kind, unsigned short *buf, unsigned int size)
+int lYgSysDLFile_DoCheckFile(int kind, unsigned short *buf, unsigned int size)
 {
     unsigned char *q;
     unsigned char *p;
@@ -418,7 +418,7 @@ int extdata_verify(int kind, unsigned short *buf, unsigned int size)
         return 0;
     }
     for (k = 0; k < 4; k++) {
-        if (ygtf_magic[k] != ((signed char *)buf)[(unsigned)k]) {
+        if (s_FileTop[k] != ((signed char *)buf)[(unsigned)k]) {
             return 0;
         }
     }
@@ -445,7 +445,7 @@ int extdata_verify(int kind, unsigned short *buf, unsigned int size)
     }
     p = (unsigned char *)buf + hdr;
     len = size - hdr - 2;
-    extdata_unscramble(buf[2], p, len);
+    lYgSysDLFile_DecipherData(buf[2], p, len);
     sum = 0x5847;
     for (k = 0; (unsigned int)k < len - 2; k++) {
         sum += (unsigned short)(*p++ >> (k & 3));
@@ -459,11 +459,11 @@ int extdata_verify(int kind, unsigned short *buf, unsigned int size)
 #pragma pop
 #endif
 
-#define RAND3() (rand3_seeds[rand3_slot][0] *= 0x41C64E6D, rand3_seeds[rand3_slot][0] += 0x3039, \
-                 (int)((rand3_seeds[rand3_slot][0] >> 16) & 0x7FFF))
+#define RAND3() (rand3_seeds[gEhMath_nRandIndex][0] *= 0x41C64E6D, rand3_seeds[gEhMath_nRandIndex][0] += 0x3039, \
+                 (int)((rand3_seeds[gEhMath_nRandIndex][0] >> 16) & 0x7FFF))
 
 /* Undoes the shuffle: `seed` drives (rand & 0x1FF) random byte swaps. */
-void extdata_unscramble(unsigned int seed, unsigned char *buf, int len)
+void lYgSysDLFile_DecipherData(unsigned int seed, unsigned char *buf, int len)
 {
     int j;
     int k;
@@ -471,10 +471,10 @@ void extdata_unscramble(unsigned int seed, unsigned char *buf, int len)
     int n;
     int i;
 
-    rand3_seeds[rand3_slot][0] = seed & 0xFFFF;
-    rand3_seeds[rand3_slot][0] *= 0x41C64E6D;
-    rand3_seeds[rand3_slot][0] += 0x3039;
-    n = (rand3_seeds[rand3_slot][0] >> 16) & 0x1FF;
+    rand3_seeds[gEhMath_nRandIndex][0] = seed & 0xFFFF;
+    rand3_seeds[gEhMath_nRandIndex][0] *= 0x41C64E6D;
+    rand3_seeds[gEhMath_nRandIndex][0] += 0x3039;
+    n = (rand3_seeds[gEhMath_nRandIndex][0] >> 16) & 0x1FF;
     for (i = 0; i < n; i++) {
         j = RAND3() % len;
         k = RAND3() % len;
@@ -485,7 +485,7 @@ void extdata_unscramble(unsigned int seed, unsigned char *buf, int len)
 }
 
 /* Collects up to 256 names (and sizes) of files of the current kind in the save folder. */
-void extdata_list_files(void)
+void lYgSysDLFile_GetFileList(void)
 {
     SceIoDirent ent;
     char path[64];
@@ -498,7 +498,7 @@ void extdata_list_files(void)
     }
     memset(&ent, 0, sizeof(ent));
     extdata->nfiles = 0;
-    savedata_dir_path(path);
+    YgSys_Ms_GetDirPath(path);
     fd = sceIoDopen(path);
     if (fd < 0) {
         return;

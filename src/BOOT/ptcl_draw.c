@@ -52,31 +52,31 @@ typedef struct EhfNodeX {              /* EhfNode with its owner */
     EhfNodeCtx *ctx;                   /* +0x0C */
 } EhfNodeX;
 
-extern EhfPool *ehf_pool;
-extern EhfSprite *ehf_sprite;          /* 0x088FA028 */
-extern void *ehf_default_gim;          /* 0x088745B0: an embedded GIM file whose first word is read as the
+extern EhfPool *gpCurEfsPtcl_Particle_Work;
+extern EhfSprite *pPtclShaderWork;          /* 0x088FA028 */
+extern void *_binary_dummy_gim_bin;          /* 0x088745B0: an embedded GIM file whose first word is read as the
                                           texture pointer */
 
-unsigned int *postfx_get_param(void);
-void postfx_set_param(unsigned int *list);
-unsigned int *dl_disable(unsigned int *list, int state);
-unsigned int *dl_enable(unsigned int *list, int state);
-unsigned int *dl_material_colors(unsigned int *list, int a, int b, int c, int d);
-unsigned int *dl_color_material(unsigned int *list, int mode);
-unsigned int *dl_ambient_light(unsigned int *list, int color);
-unsigned int *dl_color(unsigned int *list, int color);
-unsigned int *dl_tex_env_color(unsigned int *list, int color);
-unsigned int *dl_tex_func(unsigned int *list, int func, int rgba);
-unsigned int *dl_tex_wrap(unsigned int *list, int u, int v);
-void *dl_alloc_inline(unsigned int **list, int size);
-unsigned int *draw_array(unsigned int *list, int prim, int vtype, int count, void *indices, void *vertices);
-unsigned int *mtx_flush_alias(unsigned int *list);
-unsigned int *gim_set_texture(unsigned int *list, void *gim);
-unsigned int *gim_set_texture_frame(unsigned int *list, void *gim, int frame);
-void *ehp_find(void *ehp, void *name, int flags);
-void mat4_mul(Mat4 *out, Mat4 *a, Mat4 *b);
-Vec4 *vec3_add_w(Vec4 *out, Vec4 *a, Vec4 *b);
-Vec4 *vec3_scale_w(Vec4 *out, Vec4 *a, float s);
+unsigned int *EfsNode_GetPckt(void);
+void EfsNode_SetPckt(unsigned int *list);
+unsigned int *EhPckt_GuDisable(unsigned int *list, int state);
+unsigned int *EhPckt_GuEnable(unsigned int *list, int state);
+unsigned int *EhPckt_GuModelColor(unsigned int *list, int a, int b, int c, int d);
+unsigned int *EhPckt_GuColorMaterial(unsigned int *list, int mode);
+unsigned int *EhPckt_GuAmbient(unsigned int *list, int color);
+unsigned int *EhPckt_GuColor(unsigned int *list, int color);
+unsigned int *EhPckt_GuTexEnvColor(unsigned int *list, int color);
+unsigned int *EhPckt_GuTexFunc(unsigned int *list, int func, int rgba);
+unsigned int *EhPckt_GuTexWrap(unsigned int *list, int u, int v);
+void *EhPckt_GuGetMemory(unsigned int **list, int size);
+unsigned int *EhGumPckt_DrawArray(unsigned int *list, int prim, int vtype, int count, void *indices, void *vertices);
+unsigned int *EhGumPckt_UpdateMatrix(unsigned int *list);
+unsigned int *EhGimPckt_SetTextureSimple(unsigned int *list, void *gim);
+unsigned int *EhGimPckt_SetTextureFrame(unsigned int *list, void *gim, int frame);
+void *EhFolder_SearchFile(void *ehp, void *name, int flags);
+void sceVfpuMatrix4Mul(Mat4 *out, Mat4 *a, Mat4 *b);
+Vec4 *sceVfpuVector4AddXYZ(Vec4 *out, Vec4 *a, Vec4 *b);
+Vec4 *sceVfpuVector4ScaleXYZ(Vec4 *out, Vec4 *a, float s);
 
 Vec4 ehf_sprite_corner[4] = {
     { -0.5f, 0.5f, 0.0f, 1.0f },
@@ -85,15 +85,15 @@ Vec4 ehf_sprite_corner[4] = {
     { 0.5f, -0.5f, 0.0f, 1.0f },
 };
 
-void ehf_sprite_vertex(EhfSpriteVtx *v, Vec2 *uv, Vec4 *pos, unsigned int color);
+void lEfsPtcl_Shad_SetVtxFmt(EhfSpriteVtx *v, Vec2 *uv, Vec4 *pos, unsigned int color);
 
 /* 0x14: sprite state for the commands below; at the end of the node, the live particles of the
    current pool are drawn as quads in view space. */
-int ehf_cmd_sprite(EhfSprite *s, EhfNode *node, EhfCmd *cmd, int phase)
+int Efs_Ptcl_Shad_Basic(EhfSprite *s, EhfNode *node, EhfCmd *cmd, int phase)
 {
     Vec2 uv[4] = { 0 };
     unsigned int *list;
-    EhfPool *pool = ehf_pool;
+    EhfPool *pool = gpCurEfsPtcl_Particle_Work;
 
     switch (phase) {
     case 1:
@@ -105,24 +105,24 @@ int ehf_cmd_sprite(EhfSprite *s, EhfNode *node, EhfCmd *cmd, int phase)
         s->uv1 = (Vec2){ 1.0f, 1.0f };
         return 0x14;
     case 5:
-        list = postfx_get_param();
-        list = dl_disable(list, 0);
-        list = dl_disable(list, 3);
-        list = dl_disable(list, 0x11);
-        list = dl_disable(list, 4);
-        list = dl_disable(list, 10);
-        list = dl_disable(list, 0xB);
-        list = dl_disable(list, 0xC);
-        list = dl_disable(list, 0xD);
-        list = dl_disable(list, 0xE);
-        list = dl_disable(list, 9);
-        list = dl_material_colors(list, -1, -1, -1, -1);
-        list = dl_color_material(list, 7);
-        list = dl_ambient_light(list, -1);
-        list = dl_color(list, -1);
-        list = dl_tex_env_color(list, -1);
-        postfx_set_param(list);
-        ehf_sprite = s;
+        list = EfsNode_GetPckt();
+        list = EhPckt_GuDisable(list, 0);
+        list = EhPckt_GuDisable(list, 3);
+        list = EhPckt_GuDisable(list, 0x11);
+        list = EhPckt_GuDisable(list, 4);
+        list = EhPckt_GuDisable(list, 10);
+        list = EhPckt_GuDisable(list, 0xB);
+        list = EhPckt_GuDisable(list, 0xC);
+        list = EhPckt_GuDisable(list, 0xD);
+        list = EhPckt_GuDisable(list, 0xE);
+        list = EhPckt_GuDisable(list, 9);
+        list = EhPckt_GuModelColor(list, -1, -1, -1, -1);
+        list = EhPckt_GuColorMaterial(list, 7);
+        list = EhPckt_GuAmbient(list, -1);
+        list = EhPckt_GuColor(list, -1);
+        list = EhPckt_GuTexEnvColor(list, -1);
+        EfsNode_SetPckt(list);
+        pPtclShaderWork = s;
         return 0x80000000;
     case 6: {
         Mat4 view;
@@ -135,17 +135,17 @@ int ehf_cmd_sprite(EhfSprite *s, EhfNode *node, EhfCmd *cmd, int phase)
         int count;
         int i;
 
-        ehf_sprite = 0;
-        list = postfx_get_param();
-        mtx_set_mode(1);
-        mtx_get34(&world);
-        mtx_identity();
-        mtx_set_mode(2);
-        mtx_get34(&view);
-        mtx_identity();
-        list = mtx_flush_alias(list);
-        mat4_mul(&mv, &world, &view);
-        base = v = dl_alloc_inline(&list, pool->n * 6 * sizeof(EhfSpriteVtx));
+        pPtclShaderWork = 0;
+        list = EfsNode_GetPckt();
+        EhGum_MatrixMode(1);
+        EhGum_StoreMatrix(&world);
+        EhGum_LoadIdentity();
+        EhGum_MatrixMode(2);
+        EhGum_StoreMatrix(&view);
+        EhGum_LoadIdentity();
+        list = EhGumPckt_UpdateMatrix(list);
+        sceVfpuMatrix4Mul(&mv, &world, &view);
+        base = v = EhPckt_GuGetMemory(&list, pool->n * 6 * sizeof(EhfSpriteVtx));
         uv[0] = s->uv0;
         uv[1].u = s->uv1.u;
         uv[1].v = s->uv0.v;
@@ -161,32 +161,32 @@ int ehf_cmd_sprite(EhfSprite *s, EhfNode *node, EhfCmd *cmd, int phase)
 
                 c = p->pos;
                 c.w = 1.0f;
-                mat4_transform_vec4(&c, &mv, &c);
-                vec3_scale_w(&q, &ehf_sprite_corner[0], s->size);
-                vec3_add_w(&q, &q, &c);
-                ehf_sprite_vertex(&v[0], &uv[0], &q, color);
-                ehf_sprite_vertex(&v[1], &uv[0], &q, color);
-                vec3_scale_w(&q, &ehf_sprite_corner[1], s->size);
-                vec3_add_w(&q, &q, &c);
-                ehf_sprite_vertex(&v[2], &uv[1], &q, color);
-                vec3_scale_w(&q, &ehf_sprite_corner[2], s->size);
-                vec3_add_w(&q, &q, &c);
-                ehf_sprite_vertex(&v[3], &uv[2], &q, color);
-                vec3_scale_w(&q, &ehf_sprite_corner[3], s->size);
-                vec3_add_w(&q, &q, &c);
-                ehf_sprite_vertex(&v[4], &uv[3], &q, color);
-                ehf_sprite_vertex(&v[5], &uv[3], &q, color);
+                sceVfpuMatrix4Transform(&c, &mv, &c);
+                sceVfpuVector4ScaleXYZ(&q, &ehf_sprite_corner[0], s->size);
+                sceVfpuVector4AddXYZ(&q, &q, &c);
+                lEfsPtcl_Shad_SetVtxFmt(&v[0], &uv[0], &q, color);
+                lEfsPtcl_Shad_SetVtxFmt(&v[1], &uv[0], &q, color);
+                sceVfpuVector4ScaleXYZ(&q, &ehf_sprite_corner[1], s->size);
+                sceVfpuVector4AddXYZ(&q, &q, &c);
+                lEfsPtcl_Shad_SetVtxFmt(&v[2], &uv[1], &q, color);
+                sceVfpuVector4ScaleXYZ(&q, &ehf_sprite_corner[2], s->size);
+                sceVfpuVector4AddXYZ(&q, &q, &c);
+                lEfsPtcl_Shad_SetVtxFmt(&v[3], &uv[2], &q, color);
+                sceVfpuVector4ScaleXYZ(&q, &ehf_sprite_corner[3], s->size);
+                sceVfpuVector4AddXYZ(&q, &q, &c);
+                lEfsPtcl_Shad_SetVtxFmt(&v[4], &uv[3], &q, color);
+                lEfsPtcl_Shad_SetVtxFmt(&v[5], &uv[3], &q, color);
                 v += 6;
                 count += 6;
             }
         }
-        list = draw_array(list, 4, 0x19F, count, 0, base);
-        mtx_set_mode(1);
-        mtx_load(&world);
-        mtx_set_mode(2);
-        mtx_load(&view);
-        list = mtx_flush_alias(list);
-        postfx_set_param(list);
+        list = EhGumPckt_DrawArray(list, 4, 0x19F, count, 0, base);
+        EhGum_MatrixMode(1);
+        EhGum_LoadMatrix(&world);
+        EhGum_MatrixMode(2);
+        EhGum_LoadMatrix(&view);
+        list = EhGumPckt_UpdateMatrix(list);
+        EfsNode_SetPckt(list);
         return 0;
     }
     }
@@ -194,9 +194,9 @@ int ehf_cmd_sprite(EhfSprite *s, EhfNode *node, EhfCmd *cmd, int phase)
 }
 
 /* 0x11: color (ABGR) of every particle of the pool. */
-int ehf_cmd_ptcl_color(void *inst, EhfNode *node, EhfCmd *cmd, int phase)
+int Efs_Ptcl_ShadCol_ConstVar(void *inst, EhfNode *node, EhfCmd *cmd, int phase)
 {
-    EhfPool *pool = ehf_pool;
+    EhfPool *pool = gpCurEfsPtcl_Particle_Work;
 
     switch (phase) {
     case 5: {
@@ -206,7 +206,7 @@ int ehf_cmd_ptcl_color(void *inst, EhfNode *node, EhfCmd *cmd, int phase)
         EhfParticle *p;
         EhfParticle *end;
 
-        ehf_cmd_args(0, cmd, 0, out, fmt);
+        EfsNode_GetGeneralParam(0, cmd, 0, out, fmt);
         for (p = pool->p, end = p + pool->n; p < end; p++) {
             p->color = color;
         }
@@ -217,9 +217,9 @@ int ehf_cmd_ptcl_color(void *inst, EhfNode *node, EhfCmd *cmd, int phase)
 }
 
 /* 0x1D: color keys (color, age)...: particle colors interpolated over their age. */
-int ehf_cmd_ptcl_color_keys(void *inst, EhfNode *node, EhfCmd *cmd, int phase)
+int Efs_Ptcl_ShadCol_Life(void *inst, EhfNode *node, EhfCmd *cmd, int phase)
 {
-    EhfPool *pool = ehf_pool;
+    EhfPool *pool = gpCurEfsPtcl_Particle_Work;
 
     switch (phase) {
     case 5: {
@@ -284,20 +284,20 @@ int ehf_cmd_ptcl_color_keys(void *inst, EhfNode *node, EhfCmd *cmd, int phase)
 }
 
 /* 0x12: sprite texture by name in the EHF's archive (none: texturing off). */
-int ehf_cmd_sprite_tex(void *inst, EhfNodeX *node, EhfCmd *cmd, int phase)
+int Efs_Ptcl_ShadTex_FileConst(void *inst, EhfNodeX *node, EhfCmd *cmd, int phase)
 {
     switch (phase) {
     case 5: {
-        void *tex = ehp_find(node->ctx->ehp, cmd->a.p[0], 0);
-        unsigned int *list = postfx_get_param();
+        void *tex = EhFolder_SearchFile(node->ctx->ehp, cmd->a.p[0], 0);
+        unsigned int *list = EfsNode_GetPckt();
 
         if (tex == 0) {
-            list = dl_disable(list, 9);
+            list = EhPckt_GuDisable(list, 9);
         } else {
-            list = dl_enable(list, 9);
-            list = gim_set_texture(list, tex);
+            list = EhPckt_GuEnable(list, 9);
+            list = EhGimPckt_SetTextureSimple(list, tex);
         }
-        postfx_set_param(list);
+        EfsNode_SetPckt(list);
         return 0;
     }
     }
@@ -305,7 +305,7 @@ int ehf_cmd_sprite_tex(void *inst, EhfNodeX *node, EhfCmd *cmd, int phase)
 }
 
 /* 0x13: sprite size. */
-int ehf_cmd_sprite_size(void *inst, EhfNode *node, EhfCmd *cmd, int phase)
+int Efs_Ptcl_ShadSize_ConstVar(void *inst, EhfNode *node, EhfCmd *cmd, int phase)
 {
     switch (phase) {
     case 5: {
@@ -313,8 +313,8 @@ int ehf_cmd_sprite_size(void *inst, EhfNode *node, EhfCmd *cmd, int phase)
         void *out[1] = { &size };
         char fmt[2] = "f";
 
-        ehf_cmd_args(0, cmd, 0, out, fmt);
-        ehf_sprite->size = size;
+        EfsNode_GetGeneralParam(0, cmd, 0, out, fmt);
+        pPtclShaderWork->size = size;
         return 0;
     }
     }
@@ -322,17 +322,17 @@ int ehf_cmd_sprite_size(void *inst, EhfNode *node, EhfCmd *cmd, int phase)
 }
 
 /* 0x1B: sprite uv rectangle (u0, v0, u1, v1). */
-int ehf_cmd_sprite_uv(void *inst, EhfNode *node, EhfCmd *cmd, int phase)
+int Efs_Ptcl_ShadTex_UvRect(void *inst, EhfNode *node, EhfCmd *cmd, int phase)
 {
     switch (phase) {
     case 5:
-        memcpy(ehf_sprite, cmd->a.f, 0x10);
+        memcpy(pPtclShaderWork, cmd->a.f, 0x10);
         return 0;
     }
     return 0;
 }
 
-void ehf_sprite_vertex(EhfSpriteVtx *v, Vec2 *uv, Vec4 *pos, unsigned int color)
+void lEfsPtcl_Shad_SetVtxFmt(EhfSpriteVtx *v, Vec2 *uv, Vec4 *pos, unsigned int color)
 {
     v->u = uv->u;
     v->v = uv->v;
@@ -343,7 +343,7 @@ void ehf_sprite_vertex(EhfSpriteVtx *v, Vec2 *uv, Vec4 *pos, unsigned int color)
 }
 
 /* 0x101: texture (name resolved to the GIM at load, none: the default), frame, function and wrap. */
-int ehf_cmd_tex(void *inst, EhfNodeX *node, EhfCmd *cmd, int phase)
+int Efs_Tex_Setup(void *inst, EhfNodeX *node, EhfCmd *cmd, int phase)
 {
     void **a = cmd->a.p;
 
@@ -353,18 +353,18 @@ int ehf_cmd_tex(void *inst, EhfNodeX *node, EhfCmd *cmd, int phase)
     switch (phase) {
     case 0:
         tex = a[0];
-        a[0] = ehp_find(node->ctx->ehp, tex, 0);
+        a[0] = EhFolder_SearchFile(node->ctx->ehp, tex, 0);
         return 0;
     case 5: {
         tex = a[0];
         if (tex == 0) {
-            tex = ehf_default_gim;
+            tex = _binary_dummy_gim_bin;
         }
-        list = postfx_get_param();
-        list = gim_set_texture_frame(list, tex, (int)a[1]);
-        list = dl_tex_func(list, (int)a[2], (int)a[3]);
-        list = dl_tex_wrap(list, (int)a[4], (int)a[5]);
-        postfx_set_param(list);
+        list = EfsNode_GetPckt();
+        list = EhGimPckt_SetTextureFrame(list, tex, (int)a[1]);
+        list = EhPckt_GuTexFunc(list, (int)a[2], (int)a[3]);
+        list = EhPckt_GuTexWrap(list, (int)a[4], (int)a[5]);
+        EfsNode_SetPckt(list);
         return 0;
     }
     }

@@ -1,5 +1,5 @@
 #!/usr/bin/env python3
-"""EHP archive tool (format recovered from BOOT.BIN ehp_find 0x08833bc8 / ehp_entry_size 0x08833f48).
+"""EHP archive tool (format recovered from BOOT.BIN EhFolder_SearchFile 0x08833bc8 / lEhFolder_GetFileSizeSub 0x08833f48).
 
 Layout:  "EHP" ver(u8)  total_size(u32)  "NOT "  count(u32)  then count x {name_off(u32), data_off(u32)}
          (offsets relative to file start, entries sorted by name for bsearch).

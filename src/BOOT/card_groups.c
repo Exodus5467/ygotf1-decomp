@@ -7,7 +7,7 @@
 #include "game.h"
 #include "card_db.h"
 
-int card_is_in_group_198c(int id)
+int CARD_IsNamedLevel(int id)
 {
     switch (id) {
     case 0x17D1: case 0x17D2: case 0x17D3: case 0x17D4: case 0x17D5: case 0x17D6: case 0x17D7:
@@ -20,7 +20,7 @@ int card_is_in_group_198c(int id)
     }
 }
 
-int card_is_in_group_1a6f(int id)
+int CARD_IsNamedEHero(int id)
 {
     switch (id) {
     case 0x18A6: case 0x18A7: case 0x18A8: case 0x18A9: case 0x18C8: case 0x18C9: case 0x18F9:
@@ -33,7 +33,7 @@ int card_is_in_group_1a6f(int id)
     }
 }
 
-int card_is_in_group_1a6f_b(int id)
+int CARD_IsNamedNeos(int id)
 {
     switch (id) {
     case 0x19FD: case 0x1A6D: case 0x1A6E: case 0x1A6F:
@@ -43,7 +43,7 @@ int card_is_in_group_1a6f_b(int id)
     }
 }
 
-int card_is_in_group_1a6x(int id)
+int CARD_IsNamedDHero(int id)
 {
     switch (id) {
     case 0x1A02: case 0x1A03: case 0x1A04: case 0x1A05: case 0x1A60: case 0x1A61: case 0x1A62:
@@ -54,7 +54,7 @@ int card_is_in_group_1a6x(int id)
     }
 }
 
-int card_is_in_group_1946(int id)
+int CARD_IsNamedOjama(int id)
 {
     switch (id) {
     case 0x166A: case 0x1670: case 0x1671: case 0x1672: case 0x1681: case 0x16B3: case 0x16B4:
@@ -65,7 +65,7 @@ int card_is_in_group_1946(int id)
     }
 }
 
-int card_is_in_group_1a2f(int id)
+int CARD_IsNamedBattery(int id)
 {
     switch (id) {
     case 0x18C3: case 0x191C: case 0x1A2F:
@@ -75,7 +75,7 @@ int card_is_in_group_1a2f(int id)
     }
 }
 
-int card_is_in_group_1973(int id)
+int CARD_IsNamedDarkWorld(int id)
 {
     switch (id) {
     case 0x1961: case 0x1965: case 0x1966: case 0x1967: case 0x1968: case 0x1969: case 0x196A:
@@ -86,7 +86,7 @@ int card_is_in_group_1973(int id)
     }
 }
 
-int card_is_in_group_19bf(int id)
+int CARD_IsNamedBES(int id)
 {
     switch (id) {
     case 0x1837: case 0x1913: case 0x1962: case 0x19BF:
@@ -96,7 +96,7 @@ int card_is_in_group_19bf(int id)
     }
 }
 
-int card_is_in_group_19bb(int id)
+int CARD_IsNamedAntique(int id)
 {
     switch (id) {
     case 0x18AB: case 0x18AC: case 0x18AD: case 0x19AA: case 0x19AD: case 0x19AE: case 0x19B2:
@@ -107,7 +107,7 @@ int card_is_in_group_19bb(int id)
     }
 }
 
-int card_is_in_group_18b2(int id)
+int CARD_IsNamedSphinx(int id)
 {
     switch (id) {
     case 0x152E: case 0x17C7: case 0x17C8: case 0x17C9: case 0x18B1: case 0x18B2:
@@ -117,7 +117,7 @@ int card_is_in_group_18b2(int id)
     }
 }
 
-int card_is_in_group_18a4(int id)
+int CARD_IsNamedMachiners(int id)
 {
     switch (id) {
     case 0x189E: case 0x189F: case 0x18A0: case 0x18A4:
@@ -127,7 +127,7 @@ int card_is_in_group_18a4(int id)
     }
 }
 
-int card_is_in_group_183f(int id)
+int CARD_IsNamedHarpie(int id)
 {
     switch (id) {
     case 0xFE4: case 0xFE5: case 0x1128: case 0x1246: case 0x1477: case 0x181F: case 0x182A:
@@ -138,7 +138,7 @@ int card_is_in_group_183f(int id)
     }
 }
 
-int card_is_in_group_1a5c(int id)
+int CARD_IsNamedRoid(int id)
 {
     switch (id) {
     case 0x157B: case 0x18EF: case 0x18F0: case 0x18F1: case 0x18F2: case 0x18F3: case 0x18F4:
@@ -150,7 +150,7 @@ int card_is_in_group_1a5c(int id)
     }
 }
 
-int card_is_1a5c_or_1a53(int id)
+int CARD_IsNamedVehicloid(int id)
 {
     switch (id) {
     case 0x1A53: case 0x1A5C:
@@ -160,7 +160,7 @@ int card_is_1a5c_or_1a53(int id)
     }
 }
 
-int card_is_1a6c(int id)
+int CARD_IsNamedCocoon(int id)
 {
     switch (id) {
     case 0x1A6C:
@@ -170,7 +170,7 @@ int card_is_1a6c(int id)
     }
 }
 
-int card_is_in_group_1a75(int id)
+int CARD_IsNamedNeoSpacian(int id)
 {
     switch (id) {
     case 0x1A70: case 0x1A74: case 0x1A75:
@@ -180,7 +180,7 @@ int card_is_in_group_1a75(int id)
     }
 }
 
-int card_is_in_group_1a90(int id)
+int CARD_IsNamedArien(int id)
 {
     switch (id) {
     case 0x1A90: case 0x1A91: case 0x1A92: case 0x1A93: case 0x1A94: case 0x1A95:
@@ -190,7 +190,7 @@ int card_is_in_group_1a90(int id)
     }
 }
 
-int card_is_in_group_1aad(int id)
+int CARD_IsNamedWhiteKnight(int id)
 {
     switch (id) {
     case 0x1AAA: case 0x1AAB: case 0x1AAC: case 0x1AAD:
@@ -200,7 +200,7 @@ int card_is_in_group_1aad(int id)
     }
 }
 
-int card_is_in_group_1b2d(int id)
+int CARD_IsNamedMythicalBeast(int id)
 {
     switch (id) {
     case 0x1291: case 0x1294: case 0x1B2A: case 0x1B2B: case 0x1B2C: case 0x1B2D:
@@ -212,7 +212,7 @@ int card_is_in_group_1b2d(int id)
 
 /* Alternate ids of a card (fusion material groups): writes up to 2 ids to out, returns the count.
    0x1823 and 0x1906 both break to the shared "return 0" (the delay-slot copy goes to the first branch). */
-int card_id_remap_1a6c(int id, int *out)
+int CARD_IsTextedMonster(int id, int *out)
 {
     int tmp[2];
 
@@ -248,7 +248,7 @@ int card_id_remap_1a6c(int id, int *out)
 }
 
 /* 0 none, 1 or 2: hard-coded card lists (the last id of each list was appended out of order). */
-int card_get_special_group(int id)
+int CARD_IsThisReverseMonster(int id)
 {
     switch (id) {
     case 0xFCE: case 0xFF9: case 0xFFA: case 0x100C: case 0x1051: case 0x1086: case 0x10B0:
@@ -274,7 +274,7 @@ int card_get_special_group(int id)
 }
 
 /* 0..5: hard-coded card classes used by the icon/group tests below. */
-int card_get_special_class(int id)
+int CARD_GetSpecialSummonMonsterType(int id)
 {
     switch (id) {
     case 0xFDE: case 0xFDF: case 0xFE9: case 0x111C: case 0x112E: case 0x128C: case 0x138A:
@@ -300,29 +300,29 @@ int card_get_special_class(int id)
     }
 }
 
-int card_attribute_icon_in_2_3(int id)
+int CARD_IsThisSpecialSummonMonster(int id)
 {
-    switch (card_get_attribute_icon(id)) {
+    switch (CARD_GetFrame(id)) {
     case 0:
         return 0;
     case 3: case 2:
         return 1;
     default:
-        return card_get_special_class(id) > 0;
+        return CARD_GetSpecialSummonMonsterType(id) > 0;
     }
 }
 
-int card_is_group_b(int id)
+int CARD_IsThisNormalSummonMonster(int id)
 {
     switch (id) {
     case 0x17C4:
         return 0;
     default:
-        return !card_attribute_icon_in_2_3(id);
+        return !CARD_IsThisSpecialSummonMonster(id);
     }
 }
 
-int card_is_group_c(int id)
+int CARD_IsSelfSpecialSummonMonster(int id)
 {
     switch (id) {
     case 0x15B1: case 0x15B4: case 0x15F9: case 0x15FA: case 0x1953: case 0x1954: case 0x1A6D:
@@ -331,13 +331,13 @@ int card_is_group_c(int id)
     case 0x19F8: /* first test's delay slot holds the prologue store, so the next case gets the beql */
         return 1;
     default:
-        return card_get_special_class(id) < 3;
+        return CARD_GetSpecialSummonMonsterType(id) < 3;
     }
 }
 
-int card_is_in_group_1a58(int id)
+int CARD_IsAbleToSpecialSummon(int id)
 {
-    if (card_is_attribute7(id) != 0)
+    if (CARD_IsThisSpiritMonster(id) != 0)
         return 0;
     switch (id) {
     case 0x16EC: case 0x1725: case 0x1729: case 0x1771: case 0x17BC: case 0x18AB: case 0x18AC:
@@ -348,7 +348,7 @@ int card_is_in_group_1a58(int id)
     case 0x19FF: case 0x1A00: case 0x1A01: case 0x1A4E: case 0x1A58:
         return 0;
     }
-    switch (card_get_special_class(id)) {
+    switch (CARD_GetSpecialSummonMonsterType(id)) {
     case 2: case 4:
         return 0;
     default:
@@ -356,7 +356,7 @@ int card_is_in_group_1a58(int id)
     }
 }
 
-int card_not_in_group_1a6f(int id)
+int CARD_IsAbleToSpecialSummonFromFusion(int id)
 {
     switch (id) {
     case 0x15B1: case 0x15B4: case 0x15F9: case 0x15FA: case 0x1953: case 0x1954: case 0x1A6D:
@@ -368,10 +368,10 @@ int card_not_in_group_1a6f(int id)
 }
 
 /* 1..3 from the card type (22/23 = fusion/ritual-like) and prop5_hi, else a hard-coded list. */
-int card_get_type_class(int id)
+int CARD_GetSpellSpeed(int id)
 {
-    int type = card_get_type(id);
-    int hi = card_get_prop5_hi(id);
+    int type = CARD_GetType(id);
+    int hi = CARD_GetIcon(id);
 
     switch (type) {
     case 23:
@@ -395,7 +395,7 @@ int card_get_type_class(int id)
     }
 }
 
-int card_is_in_group_1909(int id)
+int CARD_IsThisTurnCountShowCard(int id)
 {
     switch (id) {
     case 0xFF9: case 0x1009: case 0x1102: case 0x1400: case 0x1810: case 0x1AA3: case 0x149D:
@@ -408,7 +408,7 @@ int card_is_in_group_1909(int id)
     }
 }
 
-int card_get_group_value_1983(int id)
+int CARD_GetMagicCounterCapacity(int id)
 {
     switch (id) {
     case 0x128E: return 1;
@@ -427,7 +427,7 @@ int card_get_group_value_1983(int id)
     }
 }
 
-int card_is_in_group_1983(int id)
+int CARD_IsThisMagicCounterGenerateCard(int id)
 {
     switch (id) {
     case 0x1610: case 0x1611: case 0x1615: case 0x161A: case 0x1695: case 0x16DE: case 0x186A:
@@ -438,7 +438,7 @@ int card_is_in_group_1983(int id)
     }
 }
 
-int card_is_in_group_1a0c(int id)
+int CARD_IsThisCounterUseCard(int id)
 {
     switch (id) {
     case 0x16FE: case 0x1837: case 0x18F8: case 0x1913: case 0x1962: case 0x19B2: case 0x19BF: case 0x1A8D:
@@ -450,7 +450,7 @@ int card_is_in_group_1a0c(int id)
     }
 }
 
-int card_is_in_group_132b(int id)
+int CARD_IsOnePlayerTargetCard(int id)
 {
     switch (id) {
     case 0x10F8: case 0x10F9: case 0x10FA: case 0x10FB: case 0x10FC: case 0x12E8: case 0x10FD:
@@ -462,7 +462,7 @@ int card_is_in_group_132b(int id)
     }
 }
 
-int card_is_in_group_1a60(int id)
+int CARD_IsEffectiveMonsterInHand(int id)
 {
     switch (id) {
     case 0xFE0: case 0xFEE: case 0x114F: case 0x158A: case 0x1594: case 0x168F: case 0x1774:
@@ -473,7 +473,7 @@ int card_is_in_group_1a60(int id)
     }
 }
 
-int card_is_in_group_1517(int id)
+int CARD_IsAbleToUseEffectInRivalField(int id)
 {
     switch (id) {
     case 0x1232: case 0x149C: case 0x1A67: case 0x1517:
@@ -483,7 +483,7 @@ int card_is_in_group_1517(int id)
     }
 }
 
-int card_is_in_group_1872(int id)
+int CARD_IsThisFusionSubstitute(int id)
 {
     switch (id) {
     case 0x1013: case 0x10A8: case 0x10B3: case 0x1228: case 0x179C: case 0x1870: case 0x1871:
@@ -494,7 +494,7 @@ int card_is_in_group_1872(int id)
     }
 }
 
-int card_not_in_group_1a53(int id)
+int CARD_IsAbleToUseSubstitute(int id)
 {
     switch (id) {
     case 0x14B6: case 0x14C7: case 0x14DA: case 0x157E: case 0x18FB: case 0x18FC: case 0x18FD:
@@ -505,7 +505,7 @@ int card_not_in_group_1a53(int id)
     }
 }
 
-int card_is_in_group_17d2(int id)
+int CARD_IsThisCantChangeController(int id)
 {
     switch (id) {
     case 0x1652: case 0x170A: case 0x17D2:
@@ -515,7 +515,7 @@ int card_is_in_group_17d2(int id)
     }
 }
 
-int card_is_in_group_147e(int id)
+int CARD_IsThisCantDisableCard(int id)
 {
     switch (id) {
     case 0x12D3: case 0x147E:
@@ -525,7 +525,7 @@ int card_is_in_group_147e(int id)
     }
 }
 
-int card_is_1a9f(int id)
+int CARD_IsThisMagicSetMonster(int id)
 {
     switch (id) {
     case 0x1A9F:
@@ -535,7 +535,7 @@ int card_is_1a9f(int id)
     }
 }
 
-int card_is_in_group_17ae(int id)
+int CARD_IsThisCantSetMagic(int id)
 {
     switch (id) {
     case 0x1497: case 0x1498: case 0x1499: case 0x149A: case 0x17AD: case 0x17AE:
@@ -546,7 +546,7 @@ int card_is_in_group_17ae(int id)
 }
 
 /* Alternate-art id of the 0x164A..0x164F series (0 when not one of them). */
-int card_id_remap_164a(int id)
+int CARD_GetThisMonstersWeapon(int id)
 {
     switch (id) {
     case 0x164A: return 0x165C;

@@ -13,7 +13,7 @@
 #include "card_db.h"
 #include "allegrex.h"
 
-typedef struct CardListCfg {           /* 0x24, copied by cardlist_init */
+typedef struct CardListCfg {           /* 0x24, copied by YgSys_CardDetail_Init */
     void *gim;                         /* +0x00 main sprite sheet */
     void *digits_gim;                  /* +0x04 */
     void *frame_ehf;                   /* +0x08 animated card frame */
@@ -32,7 +32,7 @@ typedef struct CardList {              /* 0x08BE9F2C, 0x44 */
 } CardList;
 
 typedef struct CardStats {             /* 0x3C */
-    int attr;                          /* card_get_attribute: 0xD/0xE spell/trap */
+    int attr;                          /* CARD_GetKind: 0xD/0xE spell/trap */
     int attr_icon;
     int atk;                           /* -1 = "?" */
     int def;
@@ -74,62 +74,62 @@ typedef struct CardPanel {             /* the 7-int record callers keep */
 extern CardList cardlist;              /* 0x08BE9F2C */
 extern unsigned short cardlist_desc[]; /* 0x08BE8F2C type line buffer */
 
-const unsigned short cardlist_sep[] = { 0x002F, 0 };    /* "/" */
-const unsigned short cardlist_sep_jp[] = { 0x30FB, 0 }; /* katakana middle dot */
+const unsigned short UTF16_SLASH[] = { 0x002F, 0 };    /* "/" */
+const unsigned short UTF16_DOT_CENTER[] = { 0x30FB, 0 }; /* katakana middle dot */
 
-void *dl_enable(void *list, int state);
-void *dl_disable(void *list, int state);
-void *dl_tex_func(void *list, int func, int rgba);
-void *dl_set_tex_filter(void *list, int min, int mag);
-void *dl_blend_func(void *list, int op, int src, int dst, unsigned int fixa, unsigned int fixb);
-void *dl_tex_mode(void *list, int pixfmt, int maxmips, int a2, int swizzle);
-void *dl_tex_image(void *list, int level, int w, int h, int tbw, void *addr);
-void *dl_ambient_color(void *list, unsigned int color);
-void *dl_color(void *list, unsigned int color);
-void *dl_scissor(void *list, int x, int y, int w, int h);
-void *dl_draw_array(void *list, int prim, int vtype, int count, void *indices, void *verts);
-void *dl_alloc_inline(void **list, int size);
-void *dl_tex_sync(void *list);
-void *dl_tex_flush(void *list);
-void *draw_set_offsets(void *list, int tw, int th, int w, int h);
-void *draw_sprite(void *list, int x, int y, int z, int u, int v, int a, int b);
-void *gim_set_texture(void *list, void *gim);
-void *gim_set_texture_sub(void *list, void *gim, int a, int b, int c, int frame);
-void *gfx_set_draw_target(void *list, int addr, int a, int w, int h, int fmt);
-void *gfx_set_default_target(void *list);
-unsigned int *gfx_get_state(void);
-void *gfx_begin_2d(void *list);
-void *gfx_end_2d(void *list);
-void ehf_get_size(void *ehf, int *w, int *h);
-void *ehf_draw(void *list, void *ehf, void *frame);
-void ehf_set_anim(void *ehf, int first, int last);
+void *EhPckt_GuEnable(void *list, int state);
+void *EhPckt_GuDisable(void *list, int state);
+void *EhPckt_GuTexFunc(void *list, int func, int rgba);
+void *EhPckt_GuTexFilter(void *list, int min, int mag);
+void *EhPckt_GuBlendFunc(void *list, int op, int src, int dst, unsigned int fixa, unsigned int fixb);
+void *EhPckt_GuTexMode(void *list, int pixfmt, int maxmips, int a2, int swizzle);
+void *EhPckt_GuTexImage(void *list, int level, int w, int h, int tbw, void *addr);
+void *EhPckt_GuAmbientColor(void *list, unsigned int color);
+void *EhPckt_GuColor(void *list, unsigned int color);
+void *EhPckt_GuScissor(void *list, int x, int y, int w, int h);
+void *EhPckt_GuDrawArray(void *list, int prim, int vtype, int count, void *indices, void *verts);
+void *EhPckt_GuGetMemory(void **list, int size);
+void *EhPckt_GuTexSync(void *list);
+void *EhPckt_GuTexFlush(void *list);
+void *EhPckt_GuSpriteMode(void *list, int tw, int th, int w, int h);
+void *EhPckt_GuDrawSprite(void *list, int x, int y, int z, int u, int v, int a, int b);
+void *EhGimPckt_SetTextureSimple(void *list, void *gim);
+void *EhGimPckt_SetTextureFrameLevel(void *list, void *gim, int a, int b, int c, int frame);
+void *EhGe_StartRenderBuffer(void *list, int addr, int a, int w, int h, int fmt);
+void *EhGe_FinishRenderBuffer(void *list);
+unsigned int *EhGe_GetInfo(void);
+void *EhfDraw_SetupViewPre(void *list);
+void *EhfDraw_SetupViewPost(void *list);
+void EhfDraw_GetLoopRange(void *ehf, int *w, int *h);
+void *EhfDraw_DrawParam(void *list, void *ehf, void *frame);
+void EhfDraw_SetLoopRange(void *ehf, int first, int last);
 #ifdef __MWERKS__
 void ehf_inst_init(float a, float b, float c, float d, void *ehf, int view);
 #else
 void ehf_inst_init(float a, float b, void *ehf, int view);
 #define ehf_inst_init(a, b, c, d, ehf, view) ehf_inst_init(a, b, ehf, view) /* port: cx, cy: the definition takes only w, h (the original also loads f14/f15, which it never reads) */
 #endif
-void *ehp_find(void *pack, const char *name, int flags);
-unsigned char *syspack_get(void);
-int region_get(void);
-int cfg_get_language(void);
-int inv_get_hi(unsigned short id);
+void *EhFolder_SearchFile(void *pack, const char *name, int flags);
+unsigned char *YgSys_GetResourceHandle(void);
+int YgSys_GetSaleZone(void);
+int YgSys_GetLang(void);
+int YgSys_GetCardOffset(unsigned short id);
 int int_abs(int x);
-float sinf_vfpu(float x);
-int ceil_to_int(float f);
-unsigned short *wcscpy(unsigned short *dst, unsigned short *src);
-unsigned short *wcscat(unsigned short *dst, unsigned short *src);
-int wsprintf(unsigned short *out, unsigned short *fmt, ...);
-int cip_is_loaded(void *h);
-void *cip_read_card(void *h, int id, int variant);
-int cip_query(void *h, int id, int variant);
+float sceVfpuScalarSin(float x);
+int sceFpuCeil(float f);
+unsigned short *YgSys_wcscpy(unsigned short *dst, unsigned short *src);
+unsigned short *YgSys_wcscat(unsigned short *dst, unsigned short *src);
+int YgSys_swprintf(unsigned short *out, unsigned short *fmt, ...);
+int YgSysCIP_IsCreated(void *h);
+void *YgSysCIP_GetGimImage(void *h, int id, int variant);
+int YgSysCIP_GetCardStatus(void *h, int id, int variant);
 int memcmp2(const void *a, const void *b, int n);
 
-short cardlist_v_quad[10] = { /* 0x088EF468 */
+short avrtsBack[10] = { /* 0x088EF468 */
     0, 0, 108, 0, 0, 154, 108, 0, 154, 0,
 };
 
-short cardlist_v_attr[40] = { /* 0x088EF47C */
+short avrtsFrame[40] = { /* 0x088EF47C */
     0, 0, 0, 0, 0, 108, 34, 108, 34, 0,
     78, 64, 108, 34, 0, 0, 49, 93, 112, 0,
     78, 49, 15, 34, 0, 0, 34, 0, 112, 0,
@@ -148,7 +148,7 @@ short cardlist_v_pict2[30] = { /* 0x088EF508 */
     0, 60, 48, 8, 0, 48, 64, 96, 12, 0,
 };
 
-short cardlist_v_stars[110] = { /* 0x088EF544 */
+short avrtsLevel[110] = { /* 0x088EF544 */
     56, 120, 88, 22, 0, 64, 128, 96, 30, 0,
     56, 120, 80, 22, 0, 64, 128, 88, 30, 0,
     56, 120, 72, 22, 0, 64, 128, 80, 30, 0,
@@ -162,7 +162,7 @@ short cardlist_v_stars[110] = { /* 0x088EF544 */
     56, 120, 8, 22, 0, 64, 128, 16, 30, 0,
 };
 
-short cardlist_v_stars12[130] = { /* 0x088EF620 */
+short avrtsLevel12[130] = { /* 0x088EF620 */
     56, 120, 90, 22, 0, 64, 128, 98, 30, 0,
     56, 120, 83, 22, 0, 64, 128, 91, 30, 0,
     56, 120, 76, 22, 0, 64, 128, 84, 30, 0,
@@ -178,7 +178,7 @@ short cardlist_v_stars12[130] = { /* 0x088EF620 */
     56, 120, 6, 22, 0, 64, 128, 14, 30, 0,
 };
 
-short cardlist_v_kind[180] = { /* 0x088EF724 */
+short aavrtsCardIcon[180] = { /* 0x088EF724 */
     30, 0, 0, 0, 0, 128, 8, 98, 8, 0,
     0, 0, 0, 0, 0, 0, 0, 0, 0, 0,
     30, 8, 0, 0, 0, 128, 16, 98, 8, 0,
@@ -199,7 +199,7 @@ short cardlist_v_kind[180] = { /* 0x088EF724 */
     8, 8, 76, 0, 0, 16, 16, 84, 8, 0,
 };
 
-short cardlist_v_atkdef[20] = { /* 0x088EF88C */
+short avrtsAtkDef[20] = { /* 0x088EF88C */
     0, 90, 1, 0, 0, 20, 99, 21, 9, 0,
     22, 90, 46, 0, 0, 42, 99, 66, 9, 0,
 };
@@ -221,7 +221,7 @@ short cardlist_v_unknown[10] = { /* 0x088EF97C */
     70, 99, 18, 0, 0, 77, 108, 25, 9, 0,
 };
 
-unsigned short cardlist_rects[97][4] = { /* 0x088EF990 */
+unsigned short lgaUVCardIcon01[97][4] = { /* 0x088EF990 */
     0, 0, 17, 17, 17, 0, 17, 17,
     34, 0, 17, 17, 51, 0, 17, 17,
     68, 0, 17, 17, 85, 0, 17, 17,
@@ -273,7 +273,7 @@ unsigned short cardlist_rects[97][4] = { /* 0x088EF990 */
     119, 116, 8, 7,
 };
 
-unsigned short cardlist_digit_rects[84][4] = { /* 0x088EFC98 */
+unsigned short lgaUVCardIcon03[84][4] = { /* 0x088EFC98 */
     0, 0, 7, 9, 7, 0, 7, 9,
     14, 0, 7, 9, 21, 0, 7, 9,
     28, 0, 7, 9, 35, 0, 7, 9,
@@ -318,7 +318,7 @@ unsigned short cardlist_digit_rects[84][4] = { /* 0x088EFC98 */
     56, 83, 11, 11, 67, 83, 11, 11,
 };
 
-unsigned short cardlist_icon_rects[6][4] = { /* 0x088EFF38 */
+unsigned short lgaUVCounter[6][4] = { /* 0x088EFF38 */
     4, 52, 12, 13, 16, 52, 12, 13,
     28, 52, 12, 13, 40, 52, 12, 13,
     52, 52, 12, 13, 64, 52, 12, 13,
@@ -331,58 +331,58 @@ typedef struct Vtx16 {                 /* GU_TEXTURE_16BIT | GU_VERTEX_16BIT */
 
 #define VTYPE 0x800102                 /* 16-bit uv and xyz, transform 2D */
 
-int cardlist_ready(void);
-void *cardlist_draw_at(void *list, int x, int y, CardView *v);
-void *cardlist_draw_pair_at(void *list, int x, int y, CardView *a, CardView *b);
-void cardlist_view_update(CardView *v);
-void *cardlist_draw_picture(void *list, int x, int y, void *tex, int vram, unsigned int fade, unsigned short *name, unsigned short *type_line, unsigned short *desc, CardStats *s);
-void *cardlist_draw_picture_small(void *list, int x, int y, void *tex, int vram, unsigned int fade);
-void *card_draw_attr_frame(void *list, int x, int y, int attr, int kind);
-void *card_draw_pict(void *list, int x, int y, void *tex);
-void *card_draw_pict2(void *list, int x, int y, void *tex);
-void *card_draw_attr_icon(void *list, int x, int y, int attr);
-void *card_draw_kind_frame(void *list, int x, int y, int attr, int sub);
-void *cardlist_draw_icon(void *list, int x, int y, int attr, int sub);
-void *card_draw_frame_special(void *list, int x, int y, int attr);
-void *card_draw_stars(void *list, int x, int y, int n);
-void *card_draw_atkdef(void *list, int x, int y, int atk, int def);
-void *card_draw_ehf_frame(void *list, int x, int y, int attr, void *ehf);
-void *card_draw_desc_box(void *list, int x, int y, int w, int h, int scroll, unsigned short *name, unsigned short *type_line, unsigned short *desc, int *max);
-void *cardlist_draw_scrollbar(void *list, int x, int y, int h, int pos, int size);
-void *cardlist_draw_arrow(void *list, int x, int y, int up, unsigned int period, unsigned int t0, unsigned int t1, unsigned int now);
-void *cardlist_draw_bar(void *list, int x, int y, int w, int pos, int size);
-void *card_draw_glow(void *list, int x, int y, int up, int unused, int on);
-void *card_draw_atk(void *list, int x, int y, unsigned int color, int value);
-void *card_draw_def(void *list, int x, int y, unsigned int color, int value);
-void *card_draw_kind_icon(void *list, int x, int y, int kind);
-void *card_draw_type_icon(void *list, int x, int y, int type);
-void *cardlist_draw_stars(void *list, int x, int y, int n, unsigned int color);
-unsigned short *card_type_line(int id, int mask, CardStats *s, CardStats *cmp);
-void *card_draw_counter0(void *list, int x, int y, int n);
-void *card_draw_counter1(void *list, int x, int y, int n);
-void *card_draw_counter2(void *list, int x, int y, int n);
-void *card_draw_counter3(void *list, int x, int y, int n);
-void *card_draw_counter4(void *list, int x, int y, int n);
-void *card_draw_counter5(void *list, int x, int y, int n);
-void *card_draw_stats(void *list, int x, int y, unsigned int mask, CardStats *s, CardStats *cmp, int scroll);
-void *card_draw_icons_row(void *list, int x, int y, int w, unsigned int mask, CardStats *s, CardStats *cmp);
-void *card_draw_icons_col(void *list, int x, int y, unsigned int mask, CardStats *s, CardStats *cmp);
-Vtx16 *cardlist_verts(void **list, short *tab, int n, int x, int y);
-void *cardlist_sprite(void *list, int x, int y, unsigned short *r);
-void *cardlist_sprite_flip(void *list, int x, int y, unsigned short *r);
-void cardlist_number(int x, int y, int value);
-void cardlist_text(int x, int y, unsigned short *text);
-void *card_draw_desc(void *list, int x, int y, int w, int h, unsigned short *line, unsigned short *text);
-void *card_draw_card(void *list, int x, int y, void *tex, unsigned short *name, unsigned short *line, unsigned short *desc, CardStats *s);
-void *cardlist_draw_quad(void *list, int x, int y);
-void *cardlist_get_picture(int id, int variant);
-void cardlist_view_from_panel(CardView *v, CardPanel *p);
-void cardlist_view_to_panel(CardPanel *p, CardView *v);
-void *card_draw_desc_arrows(void *list, int x, int y, int h, int w, CardView *v, int *timers);
-void *card_draw_counter_icon(void *list, int x, int y, int i);
-void *card_draw_counter_text(void *list, int x, int y, int n);
+int lYgSys_CardDetail_CheckInited(void);
+void *YgSys_CardDetail_Draw_WithPosition(void *list, int x, int y, CardView *v);
+void *YgSys_CardDetail_Draw2_WithPosition(void *list, int x, int y, CardView *a, CardView *b);
+void YgSys_CardDetail_Raw_AnimateCardPicture(CardView *v);
+void *YgSys_CardDetail_Raw_DrawAnimatedCardPicture(void *list, int x, int y, void *tex, int vram, unsigned int fade, unsigned short *name, unsigned short *type_line, unsigned short *desc, CardStats *s);
+void *YgSys_CardDetail_Raw_DrawAnimatedCardPicture_NoFrame(void *list, int x, int y, void *tex, int vram, unsigned int fade);
+void *YgSys_CardDetail_Raw_DrawCardFrame(void *list, int x, int y, int attr, int kind);
+void *YgSys_CardDetail_Raw_DrawCardPicture(void *list, int x, int y, void *tex);
+void *YgSys_CardDetail_Raw_DrawCardTitle(void *list, int x, int y, void *tex);
+void *YgSys_CardDetail_Raw_DrawCardTitleIcon(void *list, int x, int y, int attr);
+void *YgSys_CardDetail_Raw_DrawCardIcon1(void *list, int x, int y, int attr, int sub);
+void *YgSys_CardDetail_Raw_DrawCardIcon2(void *list, int x, int y, int attr, int sub);
+void *YgSys_CardDetail_Raw_DrawCardKindIcon(void *list, int x, int y, int attr);
+void *YgSys_CardDetail_Raw_DrawStarChips(void *list, int x, int y, int n);
+void *YgSys_CardDetail_Raw_DrawAttackDefence1(void *list, int x, int y, int atk, int def);
+void *YgSys_CardDetail_Raw_DrawAtkDefBack(void *list, int x, int y, int attr, void *ehf);
+void *YgSys_CardDetail_Raw_DrawCardText(void *list, int x, int y, int w, int h, int scroll, unsigned short *name, unsigned short *type_line, unsigned short *desc, int *max);
+void *YgSys_CardDetail_Raw_DrawScrollBar(void *list, int x, int y, int h, int pos, int size);
+void *YgSys_CardDetail_Raw_DrawScrollArray(void *list, int x, int y, int up, unsigned int period, unsigned int t0, unsigned int t1, unsigned int now);
+void *YgSys_CardDetail_Raw_DrawScrollBar_H(void *list, int x, int y, int w, int pos, int size);
+void *YgSys_CardDetail_Raw_DrawScrollArray_H(void *list, int x, int y, int up, int unused, int on);
+void *YgSys_CardDetail_Raw_DrawAttack2(void *list, int x, int y, unsigned int color, int value);
+void *YgSys_CardDetail_Raw_DrawDefence2(void *list, int x, int y, unsigned int color, int value);
+void *YgSys_CardDetail_Raw_DrawMonsterAttribute(void *list, int x, int y, int kind);
+void *YgSys_CardDetail_Raw_DrawMonsterType(void *list, int x, int y, int type);
+void *YgSys_CardDetail_Raw_DrawMonsterLevel(void *list, int x, int y, int n, unsigned int color);
+unsigned short *YgSys_CardDetail_Raw_GetCardTypeText(int id, int mask, CardStats *s, CardStats *cmp);
+void *YgSys_CardDetail_Raw_DrawTurnCounter(void *list, int x, int y, int n);
+void *YgSys_CardDetail_Raw_DrawMagicCounter(void *list, int x, int y, int n);
+void *YgSys_CardDetail_Raw_DrawNormalCounter(void *list, int x, int y, int n);
+void *YgSys_CardDetail_Raw_DrawACounter(void *list, int x, int y, int n);
+void *YgSys_CardDetail_Raw_DrawMaidenCounter(void *list, int x, int y, int n);
+void *YgSys_CardDetail_Raw_DrawMGuardCounter(void *list, int x, int y, int n);
+void *lYgSys_CardDetail_DrawCurrentStatus(void *list, int x, int y, unsigned int mask, CardStats *s, CardStats *cmp, int scroll);
+void *lYgSys_CardDetail_DrawCurrentStatusIconsH(void *list, int x, int y, int w, unsigned int mask, CardStats *s, CardStats *cmp);
+void *lYgSys_CardDetail_DrawCurrentStatusIconsV(void *list, int x, int y, unsigned int mask, CardStats *s, CardStats *cmp);
+Vtx16 *lYgsys_CardDetail_GetMovedVrts(void **list, short *tab, int n, int x, int y);
+void *lYgSys_CardDetail_DrawSprite(void *list, int x, int y, unsigned short *r);
+void *lYgSys_CardDetail_DrawSprite_90(void *list, int x, int y, unsigned short *r);
+void lYgSys_CardDetail_DrawAtkDefNumbers2(int x, int y, int value);
+void lYgSys_CardDetail_DrawFontRaw(int x, int y, unsigned short *text);
+void *YgSys_CardDetail_Raw_DrawSmallText(void *list, int x, int y, int w, int h, unsigned short *line, unsigned short *text);
+void *YgSys_CardDetail_Raw_DrawCardFace(void *list, int x, int y, void *tex, unsigned short *name, unsigned short *line, unsigned short *desc, CardStats *s);
+void *YgSys_CardDetail_Raw_DrawCardBack(void *list, int x, int y);
+void *lYgSys_CardDetail_GetCardImage(int id, int variant);
+void lYgSys_CardDetail_CopySimpleToNormal(CardView *v, CardPanel *p);
+void lYgSys_CardDetail_CopyNormalToSimple(CardPanel *p, CardView *v);
+void *lYgSys_CardDetail_DrawScrollBarSet(void *list, int x, int y, int h, int w, CardView *v, int *timers);
+void *lYgSys_CardDetail_DrawCounterIcon(void *list, int x, int y, int i);
+void *lYgSys_CardDetail_DrawCounterNumber(void *list, int x, int y, int n);
 
-void cardlist_init(CardListCfg *cfg)
+void YgSys_CardDetail_Init(CardListCfg *cfg)
 {
     CardList *c = &cardlist;
     unsigned char *pack;
@@ -390,27 +390,27 @@ void cardlist_init(CardListCfg *cfg)
     memset(c, 0, 0x44);
     c->cfg = *cfg;
     if (cardlist.cfg.cil_gim == 0) {
-        pack = syspack_get();
-        c->cfg.cil_gim = ehp_find(pack, region_get() == 0 ? "cil_0000j.gim" : "cil_0000e.gim", 0);
+        pack = YgSys_GetResourceHandle();
+        c->cfg.cil_gim = EhFolder_SearchFile(pack, YgSys_GetSaleZone() == 0 ? "cil_0000j.gim" : "cil_0000e.gim", 0);
     }
     if (c->cfg.frame_view != 0) {
         ehf_inst_init(480.0f, 272.0f, 240.0f, 136.0f, c->cfg.frame_ehf, c->cfg.frame_view);
     }
 }
 
-void cardlist_clear(void)
+void YgSys_CardDetail_Term(void)
 {
     memset(&cardlist, 0, 0x44);
 }
 
-void *cardlist_draw(void *list, CardView *v)
+void *YgSys_CardDetail_Draw(void *list, CardView *v)
 {
-    return cardlist_draw_at(list, 0, 0, v);
+    return YgSys_CardDetail_Draw_WithPosition(list, 0, 0, v);
 }
 
-/* A 1ª chamada de card_type_line calcula &v->shown_cmp (a3) antes dos outros argumentos: só a forma com
+/* A 1ª chamada de YgSys_CardDetail_Raw_GetCardTypeText calcula &v->shown_cmp (a3) antes dos outros argumentos: só a forma com
    aritmética inteira `(CardStats *)((int)v + 0xD8)` reproduz essa ordem (rodada 33). */
-void *cardlist_draw_at(void *list, int x, int y, CardView *v)
+void *YgSys_CardDetail_Draw_WithPosition(void *list, int x, int y, CardView *v)
 {
     CardStats *sh;
     unsigned short *desc;
@@ -421,7 +421,7 @@ void *cardlist_draw_at(void *list, int x, int y, CardView *v)
     void *tex;
     CardList *c = &cardlist;
 
-    if (!cardlist_ready()) {
+    if (!lYgSys_CardDetail_CheckInited()) {
         return list;
     }
     if (list == 0) {
@@ -431,29 +431,29 @@ void *cardlist_draw_at(void *list, int x, int y, CardView *v)
         return list;
     }
     {
-        list = dl_enable(list, 9);
-        list = dl_enable(list, 4);
-        list = dl_tex_func(list, 0, 1);
-        list = dl_set_tex_filter(list, 0, 0);
-        list = dl_blend_func(list, 0, 2, 3, 0, 0);
-        list = dl_ambient_color(list, 0xFFFFFFFF);
-        cardlist_view_update(v);
+        list = EhPckt_GuEnable(list, 9);
+        list = EhPckt_GuEnable(list, 4);
+        list = EhPckt_GuTexFunc(list, 0, 1);
+        list = EhPckt_GuTexFilter(list, 0, 0);
+        list = EhPckt_GuBlendFunc(list, 0, 2, 3, 0, 0);
+        list = EhPckt_GuAmbientColor(list, 0xFFFFFFFF);
+        YgSys_CardDetail_Raw_AnimateCardPicture(v);
         id = v->shown_id;
         variant = v->shown_variant;
-        name = card_get_name(id);
-        desc = card_get_desc(id);
+        name = CARD_GetCardName(id);
+        desc = CARD_GetCardDesc(id);
         sh = &v->shown;
 #ifdef __MWERKS__
-        line = card_type_line(id, v->shown_mask, sh, (CardStats *)((int)v + 0xD8));
+        line = YgSys_CardDetail_Raw_GetCardTypeText(id, v->shown_mask, sh, (CardStats *)((int)v + 0xD8));
 #else
-        line = card_type_line(id, v->shown_mask, sh, &v->shown_cmp);
+        line = YgSys_CardDetail_Raw_GetCardTypeText(id, v->shown_mask, sh, &v->shown_cmp);
 #endif
         if (id == -1) {
             tex = 0;
         } else {
-            tex = cardlist_get_picture(id, variant);
+            tex = lYgSys_CardDetail_GetCardImage(id, variant);
         }
-        list = cardlist_draw_picture(list, x + 5, y + 4, tex, v->vram, v->fade, name, line, desc, sh);
+        list = YgSys_CardDetail_Raw_DrawAnimatedCardPicture(list, x + 5, y + 4, tex, v->vram, v->fade, name, line, desc, sh);
         {
             unsigned short *name2;
             unsigned short *line2;
@@ -463,40 +463,40 @@ void *cardlist_draw_at(void *list, int x, int y, CardView *v)
             int mask2;
 
             id2 = v->id;
-            name2 = card_get_name(id2);
-            desc = card_get_desc(id2);
+            name2 = CARD_GetCardName(id2);
+            desc = CARD_GetCardDesc(id2);
             s2 = &v->cur;
             cs2 = &v->cmp;
             mask2 = v->show_mask;
-            line2 = card_type_line(id2, mask2, s2, cs2);
+            line2 = YgSys_CardDetail_Raw_GetCardTypeText(id2, mask2, s2, cs2);
             if (id2 == -1 || tex == 0) {
                 unsigned short empty[1] = { 0 };
 
-                list = card_draw_ehf_frame(list, x, y + 0x9D, -1, 0);
-                list = card_draw_desc_box(list, x + 1, y + 0xAE, 0x87, 0x61, 0, empty, empty, empty, &v->desc_max);
-                list = cardlist_draw_scrollbar(list, x + 0x8A, y + 0xB8, 0x4D, 0, 0x4B);
+                list = YgSys_CardDetail_Raw_DrawAtkDefBack(list, x, y + 0x9D, -1, 0);
+                list = YgSys_CardDetail_Raw_DrawCardText(list, x + 1, y + 0xAE, 0x87, 0x61, 0, empty, empty, empty, &v->desc_max);
+                list = YgSys_CardDetail_Raw_DrawScrollBar(list, x + 0x8A, y + 0xB8, 0x4D, 0, 0x4B);
             } else {
-                list = card_draw_ehf_frame(list, x, y + 0x9D, s2->attr, 0);
-                list = card_draw_stats(list, x, y + 0x9D, mask2, s2, cs2, v->fade);
-                list = card_draw_icons_col(list, x + 0x73, y + 0x9B, mask2, s2, cs2);
-                list = card_draw_desc_box(list, x + 1, y + 0xAE, 0x87, 0x61, v->desc_scroll, name2, line2, desc, &v->desc_max);
-                list = card_draw_desc_arrows(list, x + 0x8A, y + 0xB0, 0x5D, 0x61, v, c->arrows);
+                list = YgSys_CardDetail_Raw_DrawAtkDefBack(list, x, y + 0x9D, s2->attr, 0);
+                list = lYgSys_CardDetail_DrawCurrentStatus(list, x, y + 0x9D, mask2, s2, cs2, v->fade);
+                list = lYgSys_CardDetail_DrawCurrentStatusIconsV(list, x + 0x73, y + 0x9B, mask2, s2, cs2);
+                list = YgSys_CardDetail_Raw_DrawCardText(list, x + 1, y + 0xAE, 0x87, 0x61, v->desc_scroll, name2, line2, desc, &v->desc_max);
+                list = lYgSys_CardDetail_DrawScrollBarSet(list, x + 0x8A, y + 0xB0, 0x5D, 0x61, v, c->arrows);
             }
         }
     }
     return list;
 }
 
-void *cardlist_draw_pair(void *list, CardView *a, CardView *b)
+void *YgSys_CardDetail_Draw2(void *list, CardView *a, CardView *b)
 {
-    return cardlist_draw_pair_at(list, 0, 0, a, b);
+    return YgSys_CardDetail_Draw2_WithPosition(list, 0, 0, a, b);
 }
 
 /* Two cards side by side (deck editor comparison). */
 
 /* Second loop: its own pos (block local) and id2 declared first, so that the creation order gives the
    original's $s (i/pos and id/s were swapped with the shared variables). */
-void *cardlist_draw_pair_at(void *list, int x, int y, CardView *a, CardView *b)
+void *YgSys_CardDetail_Draw2_WithPosition(void *list, int x, int y, CardView *a, CardView *b)
 {
     int id2;
     int tp[2][6] = { { 1, 3, 0, 107, 0, 125 }, { 1, 167, 0, 150, 0, 137 } };  /* picture x, y; frame x, y; icons x, y */
@@ -519,33 +519,33 @@ void *cardlist_draw_pair_at(void *list, int x, int y, CardView *a, CardView *b)
 
     tv[0] = a;
     tv[1] = b;
-    if (!cardlist_ready()) {
+    if (!lYgSys_CardDetail_CheckInited()) {
         return list;
     }
     {
         for (i = 0, pv = tv, pos = tp[0]; i < 2; i++, pv++, pos += 6) {
             v = *pv;
             if (v != 0) {
-                cardlist_view_update(v);
+                YgSys_CardDetail_Raw_AnimateCardPicture(v);
                 id = v->shown_id;
                 variant = v->shown_variant;
-                card_get_name(id);
-                card_get_desc(id);
-                card_type_line(id, 0, &v->shown, &v->shown);
+                CARD_GetCardName(id);
+                CARD_GetCardDesc(id);
+                YgSys_CardDetail_Raw_GetCardTypeText(id, 0, &v->shown, &v->shown);
                 if (id == -1) {
                     tex = 0;
                 } else {
-                    tex = cardlist_get_picture(id, variant);
+                    tex = lYgSys_CardDetail_GetCardImage(id, variant);
                 }
-                list = cardlist_draw_picture_small(list, x + pos[0] + 0x1C, y + pos[1] + 0xD, tex, v->vram, v->fade);
-                list = dl_tex_sync(list);
+                list = YgSys_CardDetail_Raw_DrawAnimatedCardPicture_NoFrame(list, x + pos[0] + 0x1C, y + pos[1] + 0xD, tex, v->vram, v->fade);
+                list = EhPckt_GuTexSync(list);
             }
         }
-        list = dl_disable(list, 9);
-        list = dl_tex_func(list, 4, 0);
-        list = dl_ambient_color(list, 0x80000000);
-        list = draw_set_offsets(list, 0, 0, 0x8E, tp[1][5] + 0xF - tp[0][5]);
-        list = draw_sprite(list, x + 1, y + tp[0][5], 0, 0, 0, 0, 0);
+        list = EhPckt_GuDisable(list, 9);
+        list = EhPckt_GuTexFunc(list, 4, 0);
+        list = EhPckt_GuAmbientColor(list, 0x80000000);
+        list = EhPckt_GuSpriteMode(list, 0, 0, 0x8E, tp[1][5] + 0xF - tp[0][5]);
+        list = EhPckt_GuDrawSprite(list, x + 1, y + tp[0][5], 0, 0, 0, 0, 0);
         {
             int *pos2;
 
@@ -555,30 +555,30 @@ void *cardlist_draw_pair_at(void *list, int x, int y, CardView *a, CardView *b)
                     ehf = i == 0 ? 0 : (void *)c->cfg.frame_view;
                     id2 = v->id;
                     if (i == 0) {
-                        list = dl_disable(list, 9);
-                        list = dl_tex_func(list, 4, 0);
-                        list = dl_ambient_color(list, 0x80000000);
-                        list = draw_set_offsets(list, 0, 0, 0x87, 3);
-                        list = draw_sprite(list, x + pos2[0], y + pos2[1] + 0x68, 0, 0, 0, 0, 0);
+                        list = EhPckt_GuDisable(list, 9);
+                        list = EhPckt_GuTexFunc(list, 4, 0);
+                        list = EhPckt_GuAmbientColor(list, 0x80000000);
+                        list = EhPckt_GuSpriteMode(list, 0, 0, 0x87, 3);
+                        list = EhPckt_GuDrawSprite(list, x + pos2[0], y + pos2[1] + 0x68, 0, 0, 0, 0, 0);
                     }
                     if (id2 < 1) {
                         unsigned short empty[1] = { 0 };
 
-                        list = card_draw_ehf_frame(list, x + pos2[2], y + pos2[3], -1, ehf);
-                        list = card_draw_desc_box(list, x + pos2[0], y + pos2[1], 0x87, 0x68, 0, empty, empty, empty, &v->desc_max);
-                        list = cardlist_draw_scrollbar(list, x + pos2[0] + 0x89, y + pos2[1] + 10, 0x54, 0, 0x52);
+                        list = YgSys_CardDetail_Raw_DrawAtkDefBack(list, x + pos2[2], y + pos2[3], -1, ehf);
+                        list = YgSys_CardDetail_Raw_DrawCardText(list, x + pos2[0], y + pos2[1], 0x87, 0x68, 0, empty, empty, empty, &v->desc_max);
+                        list = YgSys_CardDetail_Raw_DrawScrollBar(list, x + pos2[0] + 0x89, y + pos2[1] + 10, 0x54, 0, 0x52);
                     } else {
                         mask = v->show_mask;
                         s = &v->cur;
                         cs = &v->cmp;
-                        name = card_get_name(id2);
-                        desc = card_get_desc(id2);
-                        line = card_type_line(id2, mask, s, cs);
-                        list = card_draw_ehf_frame(list, x + pos2[2], y + pos2[3], s->attr, ehf);
-                        list = card_draw_stats(list, x + pos2[2], y + pos2[3], mask, s, cs, v->fade);
-                        list = card_draw_icons_row(list, x + pos2[4], y + pos2[5], 0x91, mask, s, cs);
-                        list = card_draw_desc_box(list, x + pos2[0], y + pos2[1], 0x87, 0x68, v->desc_scroll, name, line, desc, &v->desc_max);
-                        list = card_draw_desc_arrows(list, x + pos2[0] + 0x89, y + pos2[1] + 2, 100, 0x68, v, c->arrows);
+                        name = CARD_GetCardName(id2);
+                        desc = CARD_GetCardDesc(id2);
+                        line = YgSys_CardDetail_Raw_GetCardTypeText(id2, mask, s, cs);
+                        list = YgSys_CardDetail_Raw_DrawAtkDefBack(list, x + pos2[2], y + pos2[3], s->attr, ehf);
+                        list = lYgSys_CardDetail_DrawCurrentStatus(list, x + pos2[2], y + pos2[3], mask, s, cs, v->fade);
+                        list = lYgSys_CardDetail_DrawCurrentStatusIconsH(list, x + pos2[4], y + pos2[5], 0x91, mask, s, cs);
+                        list = YgSys_CardDetail_Raw_DrawCardText(list, x + pos2[0], y + pos2[1], 0x87, 0x68, v->desc_scroll, name, line, desc, &v->desc_max);
+                        list = lYgSys_CardDetail_DrawScrollBarSet(list, x + pos2[0] + 0x89, y + pos2[1] + 2, 100, 0x68, v, c->arrows);
                     }
                 }
             }
@@ -588,21 +588,21 @@ void *cardlist_draw_pair_at(void *list, int x, int y, CardView *a, CardView *b)
 }
 
 /* Exported: card panel record -> drawn panel. */
-void *cardlist_build(void *list, CardPanel *p)
+void *YgSys_CardDetail_DrawSimple(void *list, CardPanel *p)
 {
     CardView v;
 
-    cardlist_view_from_panel(&v, p);
-    list = cardlist_draw(list, &v);
-    cardlist_view_to_panel(p, &v);
+    lYgSys_CardDetail_CopySimpleToNormal(&v, p);
+    list = YgSys_CardDetail_Draw(list, &v);
+    lYgSys_CardDetail_CopyNormalToSimple(p, &v);
     return list;
 }
 
 /* Exported: just the card picture of `id` (any variant). */
 #ifdef __MWERKS__
-void card_draw(void *list, int x, int y, unsigned int id)
+void YgSys_CardDetail_DrawSimpleFace(void *list, int x, int y, unsigned int id)
 #else /* port: void for mwcc, the callers use the list of the tail call left in $v0 */
-void *card_draw(void *list, int x, int y, unsigned int id)
+void *YgSys_CardDetail_DrawSimpleFace(void *list, int x, int y, unsigned int id)
 #endif
 {
     CardStats s;
@@ -611,42 +611,42 @@ void *card_draw(void *list, int x, int y, unsigned int id)
     unsigned short *desc;
     unsigned short *line;
 
-    list = dl_enable(list, 9);
-    list = dl_enable(list, 4);
-    list = dl_tex_func(list, 0, 1);
-    list = dl_set_tex_filter(list, 0, 0);
-    list = dl_blend_func(list, 0, 2, 3, 0, 0);
-    list = dl_ambient_color(list, 0xFFFFFFFF);
+    list = EhPckt_GuEnable(list, 9);
+    list = EhPckt_GuEnable(list, 4);
+    list = EhPckt_GuTexFunc(list, 0, 1);
+    list = EhPckt_GuTexFilter(list, 0, 0);
+    list = EhPckt_GuBlendFunc(list, 0, 2, 3, 0, 0);
+    list = EhPckt_GuAmbientColor(list, 0xFFFFFFFF);
     if (id != 0xFFFFFFFF) {
-        tex = cardlist_get_picture(id, inv_get_hi(id));
+        tex = lYgSys_CardDetail_GetCardImage(id, YgSys_GetCardOffset(id));
         if (tex != 0) {
-            name = card_get_name(id);
-            desc = card_get_desc(id);
-            s.attr = card_get_attribute(id);
-            s.attr_icon = card_get_attribute_icon(id);
-            s.atk = card_get_atk_q(id) == 0xFFFF ? -1 : card_get_atk_q(id);
-            s.def = card_get_def_q(id) == 0xFFFF ? -1 : card_get_def_q(id);
-            s.type = card_get_type(id);
-            s.kind = card_get_kind(id);
-            s.level = card_get_level(id);
-            s.prop5 = card_get_prop5_hi(id);
-            line = card_type_line(id, 0, &s, 0);
+            name = CARD_GetCardName(id);
+            desc = CARD_GetCardDesc(id);
+            s.attr = CARD_GetKind(id);
+            s.attr_icon = CARD_GetFrame(id);
+            s.atk = CARD_GetAtk2(id) == 0xFFFF ? -1 : CARD_GetAtk2(id);
+            s.def = CARD_GetDef2(id) == 0xFFFF ? -1 : CARD_GetDef2(id);
+            s.type = CARD_GetType(id);
+            s.kind = CARD_GetAttr(id);
+            s.level = CARD_GetLevel(id);
+            s.prop5 = CARD_GetIcon(id);
+            line = YgSys_CardDetail_Raw_GetCardTypeText(id, 0, &s, 0);
 #ifdef __MWERKS__
-            card_draw_card(list, x, y, tex, name, line, desc, &s);
+            YgSys_CardDetail_Raw_DrawCardFace(list, x, y, tex, name, line, desc, &s);
             return;
 #else
-            return card_draw_card(list, x, y, tex, name, line, desc, &s);
+            return YgSys_CardDetail_Raw_DrawCardFace(list, x, y, tex, name, line, desc, &s);
 #endif
         }
     }
 #ifndef __MWERKS__
     return
 #endif
-    cardlist_draw_quad(list, x, y);
+    YgSys_CardDetail_Raw_DrawCardBack(list, x, y);
 }
 
-/* Exported: like cardlist_build but only the picture. */
-void *card_panel_draw(void *list, int x, int y, CardPanel *p)
+/* Exported: like YgSys_CardDetail_DrawSimple but only the picture. */
+void *YgSys_CardDetail_DrawAnimatedFace(void *list, int x, int y, CardPanel *p)
 {
     CardView v;
     CardView *pv = &v;
@@ -658,74 +658,74 @@ void *card_panel_draw(void *list, int x, int y, CardPanel *p)
     int variant;
     int id;
 
-    if (!cardlist_ready()) {
+    if (!lYgSys_CardDetail_CheckInited()) {
         return list;
     }
     if (list == 0) {
         return list;
     }
-    list = dl_enable(list, 9);
-    list = dl_enable(list, 4);
-    list = dl_tex_func(list, 0, 1);
-    list = dl_set_tex_filter(list, 0, 0);
-    list = dl_blend_func(list, 0, 2, 3, 0, 0);
-    list = dl_ambient_color(list, 0xFFFFFFFF);
-    cardlist_view_from_panel(pv, p);
-    cardlist_view_update(pv);
+    list = EhPckt_GuEnable(list, 9);
+    list = EhPckt_GuEnable(list, 4);
+    list = EhPckt_GuTexFunc(list, 0, 1);
+    list = EhPckt_GuTexFilter(list, 0, 0);
+    list = EhPckt_GuBlendFunc(list, 0, 2, 3, 0, 0);
+    list = EhPckt_GuAmbientColor(list, 0xFFFFFFFF);
+    lYgSys_CardDetail_CopySimpleToNormal(pv, p);
+    YgSys_CardDetail_Raw_AnimateCardPicture(pv);
     id = pv->shown_id;
     variant = pv->shown_variant;
-    name = card_get_name(id);
-    desc = card_get_desc(id);
+    name = CARD_GetCardName(id);
+    desc = CARD_GetCardDesc(id);
     sh = &pv->shown;
-    line = card_type_line(id, pv->shown_mask, sh, &pv->shown_cmp);
+    line = YgSys_CardDetail_Raw_GetCardTypeText(id, pv->shown_mask, sh, &pv->shown_cmp);
     if (id == -1) {
         tex = 0;
     } else {
-        tex = cardlist_get_picture(id, variant);
+        tex = lYgSys_CardDetail_GetCardImage(id, variant);
     }
-    list = cardlist_draw_picture(list, x, y, tex, pv->vram, pv->fade, name, line, desc, sh);
-    cardlist_view_to_panel(p, pv);
+    list = YgSys_CardDetail_Raw_DrawAnimatedCardPicture(list, x, y, tex, pv->vram, pv->fade, name, line, desc, sh);
+    lYgSys_CardDetail_CopyNormalToSimple(p, pv);
     return list;
 }
 
 /* Grey placeholder when the picture is not available. */
-void *cardlist_draw_quad(void *list, int x, int y)
+void *YgSys_CardDetail_Raw_DrawCardBack(void *list, int x, int y)
 {
     CardList *c = &cardlist;
     Vtx16 *vt;
 
-    list = gim_set_texture(list, c->cfg.cil_gim);
-    vt = cardlist_verts(&list, cardlist_v_quad, 2, x, y);
-    list = dl_draw_array(list, 6, VTYPE, 2, 0, vt);
+    list = EhGimPckt_SetTextureSimple(list, c->cfg.cil_gim);
+    vt = lYgsys_CardDetail_GetMovedVrts(&list, avrtsBack, 2, x, y);
+    list = EhPckt_GuDrawArray(list, 6, VTYPE, 2, 0, vt);
     return list;
 }
 
 /* The full card: picture, attribute frame, name, level stars, type icons, ATK/DEF, text. */
-void *card_draw_card(void *list, int x, int y, void *tex, unsigned short *name, unsigned short *line, unsigned short *desc, CardStats *s)
+void *YgSys_CardDetail_Raw_DrawCardFace(void *list, int x, int y, void *tex, unsigned short *name, unsigned short *line, unsigned short *desc, CardStats *s)
 {
-    list = card_draw_attr_frame(list, x, y, s->attr, s->attr_icon);
+    list = YgSys_CardDetail_Raw_DrawCardFrame(list, x, y, s->attr, s->attr_icon);
     if (tex != 0) {
-        list = card_draw_pict(list, x + 0xF, y + 0x22, tex);
-        list = card_draw_pict2(list, x + 8, y + 9, tex);
+        list = YgSys_CardDetail_Raw_DrawCardPicture(list, x + 0xF, y + 0x22, tex);
+        list = YgSys_CardDetail_Raw_DrawCardTitle(list, x + 8, y + 9, tex);
     }
-    list = card_draw_attr_icon(list, x + 0x58, y + 9, s->kind);
+    list = YgSys_CardDetail_Raw_DrawCardTitleIcon(list, x + 0x58, y + 9, s->kind);
     if (s->attr - 0xDU < 2) {
-        list = card_draw_kind_frame(list, x + 10, y + 0x16, s->attr, s->prop5);
+        list = YgSys_CardDetail_Raw_DrawCardIcon1(list, x + 10, y + 0x16, s->attr, s->prop5);
     } else {
-        list = card_draw_stars(list, x, y, s->level);
+        list = YgSys_CardDetail_Raw_DrawStarChips(list, x, y, s->level);
     }
     if (s->attr == 0xD || s->attr == 0xE) {
     } else {
-        list = card_draw_atkdef(list, x + 10, y + 0x87, s->atk, s->def);
+        list = YgSys_CardDetail_Raw_DrawAttackDefence1(list, x + 10, y + 0x87, s->atk, s->def);
     }
     if (s->attr - 0xDU < 2) {
-        return card_draw_desc(list, x + 0xB, y + 0x79, 0x56, 0x18, 0, desc);
+        return YgSys_CardDetail_Raw_DrawSmallText(list, x + 0xB, y + 0x79, 0x56, 0x18, 0, desc);
     }
-    return card_draw_desc(list, x + 0xB, y + 0x79, 0x56, 0xE, line, desc);
+    return YgSys_CardDetail_Raw_DrawSmallText(list, x + 0xB, y + 0x79, 0x56, 0xE, line, desc);
 }
 
 /* Card background by attribute (and monster kind), with the separator line under the name. */
-void *card_draw_attr_frame(void *list, int x, int y, int attr, int kind)
+void *YgSys_CardDetail_Raw_DrawCardFrame(void *list, int x, int y, int attr, int kind)
 {
     void *gim = cardlist.cfg.attr_gim;
     Vtx16 *vt;
@@ -764,39 +764,39 @@ void *card_draw_attr_frame(void *list, int x, int y, int attr, int kind)
     if (gim == 0) {
         return list;
     }
-    list = gim_set_texture_sub(list, gim, 0, 0, 0, frame);
-    vt = cardlist_verts(&list, cardlist_v_attr, 8, x, y);
-    list = dl_draw_array(list, 6, VTYPE, 8, 0, vt);
+    list = EhGimPckt_SetTextureFrameLevel(list, gim, 0, 0, 0, frame);
+    vt = lYgsys_CardDetail_GetMovedVrts(&list, avrtsFrame, 8, x, y);
+    list = EhPckt_GuDrawArray(list, 6, VTYPE, 8, 0, vt);
     switch (kind) {
     case 0:
     case 1:
     case 2:
     case 3:
-        line = dl_alloc_inline(&list, 6);
+        line = EhPckt_GuGetMemory(&list, 6);
         memcpy(line, sep, 0xC);
         line[0] += x;
         line[1] += y;
         line[3] += x;
         line[4] += y;
-        list = dl_disable(list, 9);
-        list = dl_color(list, 0xFF808080);
-        list = dl_draw_array(list, 1, 0x800100, 2, 0, line);
-        list = dl_enable(list, 9);
-        list = dl_color(list, 0xFFFFFFFF);
+        list = EhPckt_GuDisable(list, 9);
+        list = EhPckt_GuColor(list, 0xFF808080);
+        list = EhPckt_GuDrawArray(list, 1, 0x800100, 2, 0, line);
+        list = EhPckt_GuEnable(list, 9);
+        list = EhPckt_GuColor(list, 0xFFFFFFFF);
         break;
     }
     return list;
 }
 
 /* Picks the picture to show; cross-fades over 10 frames when the card changes. */
-void cardlist_view_update(CardView *v)
+void YgSys_CardDetail_Raw_AnimateCardPicture(CardView *v)
 {
     CardList *c = &cardlist;
     unsigned int f;
     void *tex;
 
     if (v->shown_id == 0) {
-        if (cardlist_get_picture(v->id, v->variant) == 0) {
+        if (lYgSys_CardDetail_GetCardImage(v->id, v->variant) == 0) {
             v->shown_id = -1;
             v->shown_variant = 0;
             v->fade = 10;
@@ -810,7 +810,7 @@ void cardlist_view_update(CardView *v)
         }
     }
     if (v->id != v->shown_id || v->variant != v->shown_variant) {
-        if (cip_query(c->cfg.cip, v->id, v->variant) < 0) {
+        if (YgSysCIP_GetCardStatus(c->cfg.cip, v->id, v->variant) < 0) {
             v->id = -1;
             v->variant = 0;
         }
@@ -823,11 +823,11 @@ void cardlist_view_update(CardView *v)
     if (f > 10) {
         v->fade = 0;
         if (v->id > 0) {
-            cardlist_get_picture(v->id, v->variant);
+            lYgSys_CardDetail_GetCardImage(v->id, v->variant);
         }
     } else if (f == 5) {
         if (v->id > 0) {
-            tex = cardlist_get_picture(v->id, v->variant);
+            tex = lYgSys_CardDetail_GetCardImage(v->id, v->variant);
         } else {
             tex = 0;
         }
@@ -846,36 +846,36 @@ void cardlist_view_update(CardView *v)
 }
 
 /* Renders the card into VRAM at `vram`, then draws it with the fade (width shrinks to 0 at 5). */
-void *cardlist_draw_picture(void *list, int x, int y, void *tex, int vram, unsigned int fade, unsigned short *name, unsigned short *line, unsigned short *desc, CardStats *s)
+void *YgSys_CardDetail_Raw_DrawAnimatedCardPicture(void *list, int x, int y, void *tex, int vram, unsigned int fade, unsigned short *name, unsigned short *line, unsigned short *desc, CardStats *s)
 {
     int w;
     int k;
 
-    list = gfx_set_draw_target(list, vram, -1, 0x80, 0xC4, 3);
-    list = dl_ambient_color(list, 0xFFFFFFFF);
+    list = EhGe_StartRenderBuffer(list, vram, -1, 0x80, 0xC4, 3);
+    list = EhPckt_GuAmbientColor(list, 0xFFFFFFFF);
     if (tex == 0) {
-        list = cardlist_draw_quad(list, 0, 0);
+        list = YgSys_CardDetail_Raw_DrawCardBack(list, 0, 0);
     } else {
-        list = card_draw_card(list, 0, 0, tex, name, line, desc, s);
+        list = YgSys_CardDetail_Raw_DrawCardFace(list, 0, 0, tex, name, line, desc, s);
     }
-    list = gfx_set_default_target(list);
+    list = EhGe_FinishRenderBuffer(list);
     if (fade != 0 && fade <= 9) {
         k = int_abs(fade - 5);
         w = k * 0x6C / 5;
-        list = dl_ambient_color(list, (k * 0xFF / 5) << 24 | 0xFFFFFF);
+        list = EhPckt_GuAmbientColor(list, (k * 0xFF / 5) << 24 | 0xFFFFFF);
     } else {
-        list = dl_ambient_color(list, 0xFFFFFFFF);
+        list = EhPckt_GuAmbientColor(list, 0xFFFFFFFF);
         w = 0x6C;
     }
-    list = dl_tex_flush(list);
-    list = dl_tex_func(list, 0, 0);
-    list = dl_tex_mode(list, 3, 0, 0, 0);
-    list = dl_tex_image(list, 0, 0x80, 0x100, 0x80, (char *)sceGeEdramGetAddr() + vram);
-    list = draw_set_offsets(list, 0x6C, 0x9A, w, 0x9A);
-    return draw_sprite(list, x + (0x6C - w) / 2, y, 0, 0, 0, 0, 0);
+    list = EhPckt_GuTexFlush(list);
+    list = EhPckt_GuTexFunc(list, 0, 0);
+    list = EhPckt_GuTexMode(list, 3, 0, 0, 0);
+    list = EhPckt_GuTexImage(list, 0, 0x80, 0x100, 0x80, (char *)sceGeEdramGetAddr() + vram);
+    list = EhPckt_GuSpriteMode(list, 0x6C, 0x9A, w, 0x9A);
+    return EhPckt_GuDrawSprite(list, x + (0x6C - w) / 2, y, 0, 0, 0, 0, 0);
 }
 
-void *cardlist_draw_picture_small(void *list, int x, int y, void *tex, int vram, unsigned int fade)
+void *YgSys_CardDetail_Raw_DrawAnimatedCardPicture_NoFrame(void *list, int x, int y, void *tex, int vram, unsigned int fade)
 {
     int w;
     int k;
@@ -883,47 +883,47 @@ void *cardlist_draw_picture_small(void *list, int x, int y, void *tex, int vram,
     if (tex == 0) {
         return list;
     }
-    list = gfx_set_draw_target(list, vram, -1, 0x80, 0xC4, 3);
-    list = dl_ambient_color(list, 0xFFFFFFFF);
-    list = card_draw_pict(list, 0, 0, tex);
-    list = gfx_set_default_target(list);
+    list = EhGe_StartRenderBuffer(list, vram, -1, 0x80, 0xC4, 3);
+    list = EhPckt_GuAmbientColor(list, 0xFFFFFFFF);
+    list = YgSys_CardDetail_Raw_DrawCardPicture(list, 0, 0, tex);
+    list = EhGe_FinishRenderBuffer(list);
     if (fade != 0 && fade <= 9) {
         k = int_abs(fade - 5);
         w = k * 0x4E / 5;
-        list = dl_ambient_color(list, (k * 0xFF / 5) << 24 | 0xFFFFFF);
+        list = EhPckt_GuAmbientColor(list, (k * 0xFF / 5) << 24 | 0xFFFFFF);
     } else {
-        list = dl_ambient_color(list, 0xFFFFFFFF);
+        list = EhPckt_GuAmbientColor(list, 0xFFFFFFFF);
         w = 0x4E;
     }
-    list = dl_tex_flush(list);
-    list = dl_tex_func(list, 0, 0);
-    list = dl_tex_mode(list, 3, 0, 0, 0);
-    list = dl_tex_image(list, 0, 0x80, 0x100, 0x80, (char *)sceGeEdramGetAddr() + vram);
-    list = draw_set_offsets(list, 0x4E, 0x4E, w, 0x4E);
-    return draw_sprite(list, x + (0x4E - w) / 2, y, 0, 0, 0, 0, 0);
+    list = EhPckt_GuTexFlush(list);
+    list = EhPckt_GuTexFunc(list, 0, 0);
+    list = EhPckt_GuTexMode(list, 3, 0, 0, 0);
+    list = EhPckt_GuTexImage(list, 0, 0x80, 0x100, 0x80, (char *)sceGeEdramGetAddr() + vram);
+    list = EhPckt_GuSpriteMode(list, 0x4E, 0x4E, w, 0x4E);
+    return EhPckt_GuDrawSprite(list, x + (0x4E - w) / 2, y, 0, 0, 0, 0, 0);
 }
 
-void *card_draw_pict(void *list, int x, int y, void *tex)
+void *YgSys_CardDetail_Raw_DrawCardPicture(void *list, int x, int y, void *tex)
 {
     Vtx16 *vt;
 
-    list = gim_set_texture(list, tex);
-    vt = cardlist_verts(&list, cardlist_v_pict, 6, x, y);
-    list = dl_draw_array(list, 6, VTYPE, 6, 0, vt);
+    list = EhGimPckt_SetTextureSimple(list, tex);
+    vt = lYgsys_CardDetail_GetMovedVrts(&list, cardlist_v_pict, 6, x, y);
+    list = EhPckt_GuDrawArray(list, 6, VTYPE, 6, 0, vt);
     return list;
 }
 
-void *card_draw_pict2(void *list, int x, int y, void *tex)
+void *YgSys_CardDetail_Raw_DrawCardTitle(void *list, int x, int y, void *tex)
 {
     Vtx16 *vt;
 
-    list = gim_set_texture(list, tex);
-    vt = cardlist_verts(&list, cardlist_v_pict2, 6, x, y);
-    list = dl_draw_array(list, 6, VTYPE, 6, 0, vt);
+    list = EhGimPckt_SetTextureSimple(list, tex);
+    vt = lYgsys_CardDetail_GetMovedVrts(&list, cardlist_v_pict2, 6, x, y);
+    list = EhPckt_GuDrawArray(list, 6, VTYPE, 6, 0, vt);
     return list;
 }
 
-void *card_draw_attr_icon(void *list, int x, int y, int attr)
+void *YgSys_CardDetail_Raw_DrawCardTitleIcon(void *list, int x, int y, int attr)
 {
     CardList *c = &cardlist;
     int k;
@@ -949,12 +949,12 @@ void *card_draw_attr_icon(void *list, int x, int y, int attr)
         k = 0x3A;
         break;
     }
-    list = gim_set_texture(list, c->cfg.gim);
-    return cardlist_sprite(list, x, y, cardlist_rects[k]);
+    list = EhGimPckt_SetTextureSimple(list, c->cfg.gim);
+    return lYgSys_CardDetail_DrawSprite(list, x, y, lgaUVCardIcon01[k]);
 }
 
 /* Spell/trap frame with its sub-type. */
-void *card_draw_kind_frame(void *list, int x, int y, int attr, int sub)
+void *YgSys_CardDetail_Raw_DrawCardIcon1(void *list, int x, int y, int attr, int sub)
 {
     CardList *c = &cardlist;
     Vtx16 *vt;
@@ -997,13 +997,13 @@ void *card_draw_kind_frame(void *list, int x, int y, int attr, int sub)
         k = 8;
         break;
     }
-    list = gim_set_texture(list, c->cfg.kind_gim);
-    vt = cardlist_verts(&list, cardlist_v_kind + k * 20, n, x, y);
-    list = dl_draw_array(list, 6, VTYPE, n, 0, vt);
+    list = EhGimPckt_SetTextureSimple(list, c->cfg.kind_gim);
+    vt = lYgsys_CardDetail_GetMovedVrts(&list, aavrtsCardIcon + k * 20, n, x, y);
+    list = EhPckt_GuDrawArray(list, 6, VTYPE, n, 0, vt);
     return list;
 }
 
-void *cardlist_draw_icon(void *list, int x, int y, int attr, int sub)
+void *YgSys_CardDetail_Raw_DrawCardIcon2(void *list, int x, int y, int attr, int sub)
 {
     CardList *c = &cardlist;
     int k;
@@ -1030,11 +1030,11 @@ void *cardlist_draw_icon(void *list, int x, int y, int attr, int sub)
         k = 0x1A;
         break;
     }
-    list = gim_set_texture(list, c->cfg.gim);
-    return cardlist_sprite(list, x, y, cardlist_rects[k]);
+    list = EhGimPckt_SetTextureSimple(list, c->cfg.gim);
+    return lYgSys_CardDetail_DrawSprite(list, x, y, lgaUVCardIcon01[k]);
 }
 
-void *card_draw_frame_special(void *list, int x, int y, int attr)
+void *YgSys_CardDetail_Raw_DrawCardKindIcon(void *list, int x, int y, int attr)
 {
     CardList *c = &cardlist;
     int k;
@@ -1049,11 +1049,11 @@ void *card_draw_frame_special(void *list, int x, int y, int attr)
         k = 0x23;
         break;
     }
-    list = gim_set_texture(list, c->cfg.gim);
-    return cardlist_sprite(list, x, y, cardlist_rects[k]);
+    list = EhGimPckt_SetTextureSimple(list, c->cfg.gim);
+    return lYgSys_CardDetail_DrawSprite(list, x, y, lgaUVCardIcon01[k]);
 }
 
-void *card_draw_stars(void *list, int x, int y, int n)
+void *YgSys_CardDetail_Raw_DrawStarChips(void *list, int x, int y, int n)
 {
     CardList *c = &cardlist;
     Vtx16 *vt;
@@ -1064,47 +1064,47 @@ void *card_draw_stars(void *list, int x, int y, int n)
     }
     n = ALLEGREX_MIN(ALLEGREX_MAX(n, 1), 12);
     cnt = n << 1;
-    list = gim_set_texture(list, c->cfg.gim);
+    list = EhGimPckt_SetTextureSimple(list, c->cfg.gim);
     if (n < 11) {
-        vt = cardlist_verts(&list, cardlist_v_stars, cnt, x, y + 1);
+        vt = lYgsys_CardDetail_GetMovedVrts(&list, avrtsLevel, cnt, x, y + 1);
     } else {
-        vt = cardlist_verts(&list, cardlist_v_stars12, cnt, x, y + 1);
+        vt = lYgsys_CardDetail_GetMovedVrts(&list, avrtsLevel12, cnt, x, y + 1);
     }
-    list = dl_draw_array(list, 6, VTYPE, cnt, 0, vt);
+    list = EhPckt_GuDrawArray(list, 6, VTYPE, cnt, 0, vt);
     return list;
 }
 
-void *card_draw_atkdef(void *list, int x, int y, int atk, int def)
+void *YgSys_CardDetail_Raw_DrawAttackDefence1(void *list, int x, int y, int atk, int def)
 {
     CardList *c = &cardlist;
     Vtx16 *vt;
     int dx;
 
-    list = gim_set_texture(list, c->cfg.gim);
-    vt = cardlist_verts(&list, cardlist_v_atkdef, 4, x, y);
-    list = dl_draw_array(list, 6, VTYPE, 4, 0, vt);
+    list = EhGimPckt_SetTextureSimple(list, c->cfg.gim);
+    vt = lYgsys_CardDetail_GetMovedVrts(&list, avrtsAtkDef, 4, x, y);
+    list = EhPckt_GuDrawArray(list, 6, VTYPE, 4, 0, vt);
     if (atk < 0) {
-        vt = cardlist_verts(&list, cardlist_v_unknown, 8, x + 0x13, y);
-        list = dl_draw_array(list, 6, VTYPE, 2, 0, vt);
+        vt = lYgsys_CardDetail_GetMovedVrts(&list, cardlist_v_unknown, 8, x + 0x13, y);
+        list = EhPckt_GuDrawArray(list, 6, VTYPE, 2, 0, vt);
     } else {
         atk = ALLEGREX_MIN(ALLEGREX_MAX(atk, 0), 9999);
         dx = x + 0x25;
         do {
-            vt = cardlist_verts(&list, cardlist_v_digits + (atk % 10) * 10, 2, dx, y);
-            list = dl_draw_array(list, 6, VTYPE, 2, 0, vt);
+            vt = lYgsys_CardDetail_GetMovedVrts(&list, cardlist_v_digits + (atk % 10) * 10, 2, dx, y);
+            list = EhPckt_GuDrawArray(list, 6, VTYPE, 2, 0, vt);
             atk /= 10;
             dx -= 6;
         } while (atk != 0);
     }
     if (def < 0) {
-        vt = cardlist_verts(&list, cardlist_v_unknown, 8, x + 0x3E, y);
-        list = dl_draw_array(list, 6, VTYPE, 2, 0, vt);
+        vt = lYgsys_CardDetail_GetMovedVrts(&list, cardlist_v_unknown, 8, x + 0x3E, y);
+        list = EhPckt_GuDrawArray(list, 6, VTYPE, 2, 0, vt);
     } else {
         dx = x + 0x50;
         def = ALLEGREX_MIN(ALLEGREX_MAX(def, 0), 9999);
         do {
-            vt = cardlist_verts(&list, cardlist_v_digits + (def % 10) * 10, 2, dx, y);
-            list = dl_draw_array(list, 6, VTYPE, 2, 0, vt);
+            vt = lYgsys_CardDetail_GetMovedVrts(&list, cardlist_v_digits + (def % 10) * 10, 2, dx, y);
+            list = EhPckt_GuDrawArray(list, 6, VTYPE, 2, 0, vt);
             def /= 10;
             dx -= 6;
         } while (def != 0);
@@ -1123,7 +1123,7 @@ typedef struct EhfFrame {              /* 0x68 */
 } EhfFrame;
 
 /* Animated frame around the card (EHF), its loop range chosen by attribute. */
-void *card_draw_ehf_frame(void *list, int x, int y, int attr, void *ehf)
+void *YgSys_CardDetail_Raw_DrawAtkDefBack(void *list, int x, int y, int attr, void *ehf)
 {
     CardList *c = &cardlist;
     int w;
@@ -1138,7 +1138,7 @@ void *card_draw_ehf_frame(void *list, int x, int y, int attr, void *ehf)
     if (ehf == 0) {
         ehf = c->cfg.frame_ehf;
     }
-    ehf_get_size(ehf, &w, &h);
+    EhfDraw_GetLoopRange(ehf, &w, &h);
     switch (attr) {
     case -1:
     case 10:
@@ -1183,22 +1183,22 @@ void *card_draw_ehf_frame(void *list, int x, int y, int attr, void *ehf)
         break;
     }
     if (lo != w || hi != h) {
-        ehf_set_anim(ehf, lo, hi);
+        EhfDraw_SetLoopRange(ehf, lo, hi);
     }
     memset(&f, 0, 0x60);
-    f.time = gfx_get_state()[0];
+    f.time = EhGe_GetInfo()[0];
     f.x = x;
     f.y = y - 0x9D;
     f.scale = 0x10000;
-    list = gfx_begin_2d(list);
-    list = ehf_draw(list, ehf, &f);
-    list = gfx_end_2d(list);
-    return dl_blend_func(list, 0, 2, 3, 0, 0);
+    list = EhfDraw_SetupViewPre(list);
+    list = EhfDraw_DrawParam(list, ehf, &f);
+    list = EhfDraw_SetupViewPost(list);
+    return EhPckt_GuBlendFunc(list, 0, 2, 3, 0, 0);
 }
 
 /* Text box: name (magenta), type line (green), description (white), clipped and scrolled by
    `scroll` (26.6); *max receives how far it can scroll. */
-void *card_draw_desc_box(void *list, int x, int y, int w, int h, int scroll, unsigned short *name, unsigned short *type_line, unsigned short *desc, int *max)
+void *YgSys_CardDetail_Raw_DrawCardText(void *list, int x, int y, int w, int h, int scroll, unsigned short *name, unsigned short *type_line, unsigned short *desc, int *max)
 {
     int tx = (x + 2) * 0x40;
     int ty = (y + 3) * 0x40 - scroll;
@@ -1206,82 +1206,82 @@ void *card_draw_desc_box(void *list, int x, int y, int w, int h, int scroll, uns
     unsigned short flags;
     unsigned int used;
 
-    list = dl_disable(list, 9);
-    list = dl_tex_func(list, 4, 0);
-    list = dl_ambient_color(list, 0x80000000);
-    list = draw_set_offsets(list, 0, 0, w, h);
-    list = draw_sprite(list, x, y, 0, 0, 0, 0, 0);
-    list = dl_tex_func(list, 0, 1);
-    list = dl_ambient_color(list, 0xFFFFFFFF);
-    list = dl_scissor(list, x + 2, y + 3, w - 3, h - 6);
-    list = dl_enable(list, 2);
+    list = EhPckt_GuDisable(list, 9);
+    list = EhPckt_GuTexFunc(list, 4, 0);
+    list = EhPckt_GuAmbientColor(list, 0x80000000);
+    list = EhPckt_GuSpriteMode(list, 0, 0, w, h);
+    list = EhPckt_GuDrawSprite(list, x, y, 0, 0, 0, 0, 0);
+    list = EhPckt_GuTexFunc(list, 0, 1);
+    list = EhPckt_GuAmbientColor(list, 0xFFFFFFFF);
+    list = EhPckt_GuScissor(list, x + 2, y + 3, w - 3, h - 6);
+    list = EhPckt_GuEnable(list, 2);
     if (name == 0 || type_line == 0 || desc == 0) {
         *max = 0;
     } else {
-    flags = font_get_flags();
-    font_text_set(list);
-    font_set_flag4(0);
-    font_set_size(0xC, 0xC);
-    font_set_color(0xFF00FFFF);
-    font_set_color(0xFF00FFFF);
-    if (cfg_get_language() != 0) {
-        font_set_flag4000(1);
+    flags = YgFont_GetDrawOption();
+    YgFont_SetEhPckt(list);
+    YgFont_SetShadowFlg(0);
+    YgFont_SetSize(0xC, 0xC);
+    YgFont_SetDefaultColor(0xFF00FFFF);
+    YgFont_SetDefaultColor(0xFF00FFFF);
+    if (YgSys_GetLang() != 0) {
+        YgFont_SetMatrixFontFlg(1);
     }
-    if (cfg_get_language() == 0) {
-        font_set_flag1(1);
+    if (YgSys_GetLang() == 0) {
+        YgFont_SetJpnTabooFlg(1);
     } else {
-        font_set_flag8(1);
+        YgFont_SetWordSeparateFlg(1);
     }
-    font_draw_wtext_ex(tx, ty, tw, 0xFFFF, name, -1);
-    ty = font_get_cursor_y();
-    font_set_color(0xFF00FF00);
-    font_draw_wtext_ex(tx, ty, tw, 0xFFFF, type_line, -1);
-    ty = font_get_cursor_y();
-    font_set_flag4000(0);
-    font_set_color(0xFFFFFFFF);
-    font_draw_wtext_ex(tx, ty, tw, 0xFFFF, desc, -1);
-    used = font_get_cursor_y() - ((y + 3) * 0x40 - scroll);
+    YgFont_PrintBox64(tx, ty, tw, 0xFFFF, name, -1);
+    ty = YgFont_GetNextDrawYPos();
+    YgFont_SetDefaultColor(0xFF00FF00);
+    YgFont_PrintBox64(tx, ty, tw, 0xFFFF, type_line, -1);
+    ty = YgFont_GetNextDrawYPos();
+    YgFont_SetMatrixFontFlg(0);
+    YgFont_SetDefaultColor(0xFFFFFFFF);
+    YgFont_PrintBox64(tx, ty, tw, 0xFFFF, desc, -1);
+    used = YgFont_GetNextDrawYPos() - ((y + 3) * 0x40 - scroll);
     if (used < (unsigned int)((h - 6) * 0x40)) {
         *max = 0;
     } else {
         *max = used - (h - 6) * 0x40;
     }
-    font_set_flags(flags);
+    YgFont_SetDrawOption(flags);
     }
-    return dl_disable(font_text_clear(), 2);
+    return EhPckt_GuDisable(YgFont_GetEhPckt(), 2);
 }
 
 /* Vertical scroll bar: track of height h, thumb at pos with size. */
-void *cardlist_draw_scrollbar(void *list, int x, int y, int h, int pos, int size)
+void *YgSys_CardDetail_Raw_DrawScrollBar(void *list, int x, int y, int h, int pos, int size)
 {
     CardList *c = &cardlist;
     int t;
 
-    list = gim_set_texture(list, c->cfg.gim);
-    list = cardlist_sprite(list, x, y, cardlist_rects[0x4A]);
-    list = cardlist_sprite(list, x, y + h - 5, cardlist_rects[0x4C]);
-    list = draw_set_offsets(list, cardlist_rects[0x4B][2], cardlist_rects[0x4B][3], cardlist_rects[0x4B][2], h - 10);
-    list = draw_sprite(list, x, y + 5, 0, cardlist_rects[0x4B][0], cardlist_rects[0x4B][1], 0, 0);
+    list = EhGimPckt_SetTextureSimple(list, c->cfg.gim);
+    list = lYgSys_CardDetail_DrawSprite(list, x, y, lgaUVCardIcon01[0x4A]);
+    list = lYgSys_CardDetail_DrawSprite(list, x, y + h - 5, lgaUVCardIcon01[0x4C]);
+    list = EhPckt_GuSpriteMode(list, lgaUVCardIcon01[0x4B][2], lgaUVCardIcon01[0x4B][3], lgaUVCardIcon01[0x4B][2], h - 10);
+    list = EhPckt_GuDrawSprite(list, x, y + 5, 0, lgaUVCardIcon01[0x4B][0], lgaUVCardIcon01[0x4B][1], 0, 0);
     pos = ALLEGREX_MIN(ALLEGREX_MAX(pos, 0), h - 12);
     size = ALLEGREX_MIN(ALLEGREX_MAX(size, 10), h - 2 - pos);
     pos += y;
-    list = cardlist_sprite(list, x + 2, pos + 2, cardlist_rects[0x4D]);
-    list = cardlist_sprite(list, x + 2, size + (pos - 3), cardlist_rects[0x4F]);
-    list = draw_set_offsets(list, cardlist_rects[0x4E][2], cardlist_rects[0x4E][3], cardlist_rects[0x4E][2], size - 10);
-    return draw_sprite(list, x + 2, pos + 7, 0, cardlist_rects[0x4E][0], cardlist_rects[0x4E][1], 0, 0);
+    list = lYgSys_CardDetail_DrawSprite(list, x + 2, pos + 2, lgaUVCardIcon01[0x4D]);
+    list = lYgSys_CardDetail_DrawSprite(list, x + 2, size + (pos - 3), lgaUVCardIcon01[0x4F]);
+    list = EhPckt_GuSpriteMode(list, lgaUVCardIcon01[0x4E][2], lgaUVCardIcon01[0x4E][3], lgaUVCardIcon01[0x4E][2], size - 10);
+    return EhPckt_GuDrawSprite(list, x + 2, pos + 7, 0, lgaUVCardIcon01[0x4E][0], lgaUVCardIcon01[0x4E][1], 0, 0);
 }
 
 /* Blinking scroll arrow: alpha from a triangle wave of `period` frames, faded out after a
    scroll stopped (t0 start, t1 stop, now current frame). */
 /* The three exits in one `||` chain: a conditional branch to a return whose value is already in v0 turns on
    mwcc's no-cleanup mode (dead copies after `b` in the unsigned->float conversions), see docs/matching.md. */
-void *cardlist_draw_arrow(void *list, int x, int y, int up, unsigned int period, unsigned int t0, unsigned int t1, unsigned int now)
+void *YgSys_CardDetail_Raw_DrawScrollArray(void *list, int x, int y, int up, unsigned int period, unsigned int t0, unsigned int t1, unsigned int now)
 {
     unsigned int half = period >> 1;
     unsigned int ph;
     float a;
 
-    list = cardlist_sprite(list, x, y, cardlist_rects[!up + 95]);
+    list = lYgSys_CardDetail_DrawSprite(list, x, y, lgaUVCardIcon01[!up + 95]);
     if (t0 == 0 || (t1 != 0 && now > t1 + period) || (t1 != 0 && now < t1)) {
         return list;
     }
@@ -1311,100 +1311,100 @@ void *cardlist_draw_arrow(void *list, int x, int y, int up, unsigned int period,
     if (a > 1.0f) {
         a = 1.0f;
     }
-    list = dl_ambient_color(list, (unsigned int)(a * 255.0f) << 24 | 0xFFFFFF);
-    list = cardlist_sprite(list, x, y, cardlist_rects[((up != 0) ^ 1) + 0x59]);
-    list = dl_ambient_color(list, 0xFFFFFFFF);
+    list = EhPckt_GuAmbientColor(list, (unsigned int)(a * 255.0f) << 24 | 0xFFFFFF);
+    list = lYgSys_CardDetail_DrawSprite(list, x, y, lgaUVCardIcon01[((up != 0) ^ 1) + 0x59]);
+    list = EhPckt_GuAmbientColor(list, 0xFFFFFFFF);
     return list;
 }
 
 /* Horizontal bar (sprites flipped). */
-void *cardlist_draw_bar(void *list, int x, int y, int w, int pos, int size)
+void *YgSys_CardDetail_Raw_DrawScrollBar_H(void *list, int x, int y, int w, int pos, int size)
 {
     CardList *c = &cardlist;
     int p;
     int bx;
 
-    list = gim_set_texture(list, c->cfg.gim);
-    list = cardlist_sprite_flip(list, x, y, cardlist_rects[0x4A]);
-    list = cardlist_sprite_flip(list, x + w - 5, y, cardlist_rects[0x4C]);
-    list = draw_set_offsets(list, cardlist_rects[0x4B][2], cardlist_rects[0x4B][3], w - 10, cardlist_rects[0x4B][2]);
-    list = draw_sprite(list, x + 5, y, 0, cardlist_rects[0x4B][0], cardlist_rects[0x4B][1], 0, 1);
+    list = EhGimPckt_SetTextureSimple(list, c->cfg.gim);
+    list = lYgSys_CardDetail_DrawSprite_90(list, x, y, lgaUVCardIcon01[0x4A]);
+    list = lYgSys_CardDetail_DrawSprite_90(list, x + w - 5, y, lgaUVCardIcon01[0x4C]);
+    list = EhPckt_GuSpriteMode(list, lgaUVCardIcon01[0x4B][2], lgaUVCardIcon01[0x4B][3], w - 10, lgaUVCardIcon01[0x4B][2]);
+    list = EhPckt_GuDrawSprite(list, x + 5, y, 0, lgaUVCardIcon01[0x4B][0], lgaUVCardIcon01[0x4B][1], 0, 1);
     p = ALLEGREX_MIN(ALLEGREX_MAX(pos, 0), w - 12);
     size = ALLEGREX_MIN(ALLEGREX_MAX(size, 10), w - 2 - pos);
     bx = p + x;
-    list = cardlist_sprite_flip(list, bx + 2, y + 2, cardlist_rects[0x4D]);
-    list = cardlist_sprite_flip(list, size + (bx - 3), y + 2, cardlist_rects[0x4F]);
-    list = draw_set_offsets(list, cardlist_rects[0x4E][2], cardlist_rects[0x4E][3], size - 10, cardlist_rects[0x4E][2]);
-    return draw_sprite(list, p + 7 + x, y + 2, 0, cardlist_rects[0x4E][0], cardlist_rects[0x4E][1], 0, 1);
+    list = lYgSys_CardDetail_DrawSprite_90(list, bx + 2, y + 2, lgaUVCardIcon01[0x4D]);
+    list = lYgSys_CardDetail_DrawSprite_90(list, size + (bx - 3), y + 2, lgaUVCardIcon01[0x4F]);
+    list = EhPckt_GuSpriteMode(list, lgaUVCardIcon01[0x4E][2], lgaUVCardIcon01[0x4E][3], size - 10, lgaUVCardIcon01[0x4E][2]);
+    return EhPckt_GuDrawSprite(list, p + 7 + x, y + 2, 0, lgaUVCardIcon01[0x4E][0], lgaUVCardIcon01[0x4E][1], 0, 1);
 }
 
 /* Pulsing highlight (sine of the frame counter). */
-void *card_draw_glow(void *list, int x, int y, int up, int unused, int on)
+void *YgSys_CardDetail_Raw_DrawScrollArray_H(void *list, int x, int y, int up, int unused, int on)
 {
     unsigned int period;
     float a;
 
-    list = cardlist_sprite_flip(list, x, y, cardlist_rects[!up + 95]);
+    list = lYgSys_CardDetail_DrawSprite_90(list, x, y, lgaUVCardIcon01[!up + 95]);
     if (on == 0) {
         return list;
     }
     {
-        period = gfx_get_state()[1];
-        a = (sinf_vfpu((float)(gfx_get_state()[0] % period) / (float)period * 2.0f * 3.1415927f) + 1.0f) / 2.0f;
+        period = EhGe_GetInfo()[1];
+        a = (sceVfpuScalarSin((float)(EhGe_GetInfo()[0] % period) / (float)period * 2.0f * 3.1415927f) + 1.0f) / 2.0f;
         if (a < 0.0f) {
             a = 0.0f;
         }
         if (a > 1.0f) {
             a = 1.0f;
         }
-        list = dl_ambient_color(list, (unsigned int)(a * 255.0f) << 24 | 0xFFFFFF);
-        list = cardlist_sprite_flip(list, x, y, cardlist_rects[((up != 0) ^ 1) + 0x59]);
-        list = dl_ambient_color(list, 0xFFFFFFFF);
+        list = EhPckt_GuAmbientColor(list, (unsigned int)(a * 255.0f) << 24 | 0xFFFFFF);
+        list = lYgSys_CardDetail_DrawSprite_90(list, x, y, lgaUVCardIcon01[((up != 0) ^ 1) + 0x59]);
+        list = EhPckt_GuAmbientColor(list, 0xFFFFFFFF);
     }
     return list;
 }
 
-void *card_draw_atk(void *list, int x, int y, unsigned int color, int value)
+void *YgSys_CardDetail_Raw_DrawAttack2(void *list, int x, int y, unsigned int color, int value)
 {
     unsigned short label[] = { 'A', 'T', 'K', '/', 0 };
     unsigned short *p;
     unsigned short label_short[] = { 'A', '/', 0 };
 
-    font_text_set(list);
-    font_set_color(0xFFFFFFFF);
-    font_set_size(9, 0xC);
+    YgFont_SetEhPckt(list);
+    YgFont_SetDefaultColor(0xFFFFFFFF);
+    YgFont_SetSize(9, 0xC);
     if (value >= 10000) {
         p = label_short;
     } else {
         p = label;
     }
-    cardlist_text(x, y, p);
-    font_set_color(color);
-    cardlist_number(x + 10, y, value);
-    return font_text_clear();
+    lYgSys_CardDetail_DrawFontRaw(x, y, p);
+    YgFont_SetDefaultColor(color);
+    lYgSys_CardDetail_DrawAtkDefNumbers2(x + 10, y, value);
+    return YgFont_GetEhPckt();
 }
 
-void *card_draw_def(void *list, int x, int y, unsigned int color, int value)
+void *YgSys_CardDetail_Raw_DrawDefence2(void *list, int x, int y, unsigned int color, int value)
 {
     unsigned short label[] = { 'D', 'E', 'F', '/', 0 };
     unsigned short *p;
     unsigned short label_short[] = { 'D', '/', 0 };
 
-    font_text_set(list);
-    font_set_color(0xFFFFFFFF);
-    font_set_size(9, 0xC);
+    YgFont_SetEhPckt(list);
+    YgFont_SetDefaultColor(0xFFFFFFFF);
+    YgFont_SetSize(9, 0xC);
     if (value >= 10000) {
         p = label_short;
     } else {
         p = label;
     }
-    cardlist_text(x, y, p);
-    font_set_color(color);
-    cardlist_number(x + 10, y, value);
-    return font_text_clear();
+    lYgSys_CardDetail_DrawFontRaw(x, y, p);
+    YgFont_SetDefaultColor(color);
+    lYgSys_CardDetail_DrawAtkDefNumbers2(x + 10, y, value);
+    return YgFont_GetEhPckt();
 }
 
-void *card_draw_kind_icon(void *list, int x, int y, int kind)
+void *YgSys_CardDetail_Raw_DrawMonsterAttribute(void *list, int x, int y, int kind)
 {
     CardList *c = &cardlist;
     int k;
@@ -1434,11 +1434,11 @@ void *card_draw_kind_icon(void *list, int x, int y, int kind)
         k = 0x24;
         break;
     }
-    list = gim_set_texture(list, c->cfg.gim);
-    return cardlist_sprite(list, x, y, cardlist_rects[k]);
+    list = EhGimPckt_SetTextureSimple(list, c->cfg.gim);
+    return lYgSys_CardDetail_DrawSprite(list, x, y, lgaUVCardIcon01[k]);
 }
 
-void *card_draw_type_icon(void *list, int x, int y, int type)
+void *YgSys_CardDetail_Raw_DrawMonsterType(void *list, int x, int y, int type)
 {
     CardList *c = &cardlist;
     int k;
@@ -1510,12 +1510,12 @@ void *card_draw_type_icon(void *list, int x, int y, int type)
         k = 20;
         break;
     }
-    list = gim_set_texture(list, c->cfg.gim);
-    return cardlist_sprite(list, x, y, cardlist_rects[k]);
+    list = EhGimPckt_SetTextureSimple(list, c->cfg.gim);
+    return lYgSys_CardDetail_DrawSprite(list, x, y, lgaUVCardIcon01[k]);
 }
 
 /* Level: star icon and the count in digits. */
-void *cardlist_draw_stars(void *list, int x, int y, int n, unsigned int color)
+void *YgSys_CardDetail_Raw_DrawMonsterLevel(void *list, int x, int y, int n, unsigned int color)
 {
     CardList *c = &cardlist;
 
@@ -1523,92 +1523,92 @@ void *cardlist_draw_stars(void *list, int x, int y, int n, unsigned int color)
         return list;
     }
     n = ALLEGREX_MIN(ALLEGREX_MAX(n, 1), 12);
-    list = gim_set_texture(list, c->cfg.gim);
-    list = cardlist_sprite(list, x, y + 1, cardlist_rects[0x2B]);
-    list = dl_ambient_color(list, color);
-    list = gim_set_texture(list, c->cfg.digits_gim);
-    return cardlist_sprite(list, x + 9, y, cardlist_digit_rects[n + 0x37]);
+    list = EhGimPckt_SetTextureSimple(list, c->cfg.gim);
+    list = lYgSys_CardDetail_DrawSprite(list, x, y + 1, lgaUVCardIcon01[0x2B]);
+    list = EhPckt_GuAmbientColor(list, color);
+    list = EhGimPckt_SetTextureSimple(list, c->cfg.digits_gim);
+    return lYgSys_CardDetail_DrawSprite(list, x + 9, y, lgaUVCardIcon03[n + 0x37]);
 }
 
 /* Exported: type line of card `id` (uses its own stats). */
-unsigned short *card_info_fill(int id)
+unsigned short *YgSys_CardDetail_Raw_GetCardTypeText_Simple(int id)
 {
     CardStats s;
 
-    s.attr = card_get_attribute(id);
-    s.attr_icon = card_get_attribute_icon(id);
-    s.atk = card_get_atk_q(id) == 0xFFFF ? -1 : card_get_atk_q(id);
-    s.def = card_get_def_q(id) == 0xFFFF ? -1 : card_get_def_q(id);
-    s.type = card_get_type(id);
-    s.kind = card_get_kind(id);
-    s.level = card_get_level(id);
-    s.prop5 = card_get_prop5_hi(id);
-    return card_type_line(id, 0, &s, &s);
+    s.attr = CARD_GetKind(id);
+    s.attr_icon = CARD_GetFrame(id);
+    s.atk = CARD_GetAtk2(id) == 0xFFFF ? -1 : CARD_GetAtk2(id);
+    s.def = CARD_GetDef2(id) == 0xFFFF ? -1 : CARD_GetDef2(id);
+    s.type = CARD_GetType(id);
+    s.kind = CARD_GetAttr(id);
+    s.level = CARD_GetLevel(id);
+    s.prop5 = CARD_GetIcon(id);
+    return YgSys_CardDetail_Raw_GetCardTypeText(id, 0, &s, &s);
 }
 
 /* "[Type / Effect]" style line in cardlist_desc. */
-unsigned short *card_type_line(int id, int mask, CardStats *s, CardStats *cmp)
+unsigned short *YgSys_CardDetail_Raw_GetCardTypeText(int id, int mask, CardStats *s, CardStats *cmp)
 {
-    unsigned short *open = card_db_table_sel(0x19);
-    unsigned short *close = card_db_table_sel(0x1A);
-    unsigned short *sep = cfg_get_language() == 0 ? (unsigned short *)cardlist_sep_jp : (unsigned short *)cardlist_sep;
+    unsigned short *open = DIALOG_GetNameOfType(0x19);
+    unsigned short *close = DIALOG_GetNameOfType(0x1A);
+    unsigned short *sep = YgSys_GetLang() == 0 ? (unsigned short *)UTF16_DOT_CENTER : (unsigned short *)UTF16_SLASH;
 
-    wcscpy(cardlist_desc, open);
+    YgSys_wcscpy(cardlist_desc, open);
     switch (s->attr_icon) {
     case 0:
     case 1:
     case 2:
     case 3:
-        wcscat(cardlist_desc, s->type == 0 ? dlg_get_text(0x20F) : card_db_table_sel(s->type));
+        YgSys_wcscat(cardlist_desc, s->type == 0 ? DIALOG_GetDialogText(0x20F) : DIALOG_GetNameOfType(s->type));
         if (s->attr != 0) {
-            wcscat(cardlist_desc, card_db_table_sel2(s->attr));
+            YgSys_wcscat(cardlist_desc, DIALOG_GetNameOfKind(s->attr));
         }
         break;
     case 7:
     case 8:
-        wcscat(cardlist_desc, dlg_table_sel(s->kind + 2));
+        YgSys_wcscat(cardlist_desc, DIALOG_GetNameOfAttr(s->kind + 2));
         if (s->prop5 != 0) {
-            open = dlg_table_sel2(s->prop5);
-            wcscat(cardlist_desc, sep);
-            wcscat(cardlist_desc, open);
+            open = DIALOG_GetNameOfIcon(s->prop5);
+            YgSys_wcscat(cardlist_desc, sep);
+            YgSys_wcscat(cardlist_desc, open);
         }
         break;
     }
-    wcscat(cardlist_desc, close);
+    YgSys_wcscat(cardlist_desc, close);
     return cardlist_desc;
 }
 
-void *card_draw_counter0(void *list, int x, int y, int n)
+void *YgSys_CardDetail_Raw_DrawTurnCounter(void *list, int x, int y, int n)
 {
-    return card_draw_counter_text(card_draw_counter_icon(list, x, y, 0), x + 0xC, y + 1, n);
+    return lYgSys_CardDetail_DrawCounterNumber(lYgSys_CardDetail_DrawCounterIcon(list, x, y, 0), x + 0xC, y + 1, n);
 }
 
-void *card_draw_counter1(void *list, int x, int y, int n)
+void *YgSys_CardDetail_Raw_DrawMagicCounter(void *list, int x, int y, int n)
 {
-    return card_draw_counter_text(card_draw_counter_icon(list, x, y, 1), x + 0xC, y + 1, n);
+    return lYgSys_CardDetail_DrawCounterNumber(lYgSys_CardDetail_DrawCounterIcon(list, x, y, 1), x + 0xC, y + 1, n);
 }
 
-void *card_draw_counter2(void *list, int x, int y, int n)
+void *YgSys_CardDetail_Raw_DrawNormalCounter(void *list, int x, int y, int n)
 {
-    return card_draw_counter_text(card_draw_counter_icon(list, x, y, 2), x + 0xC, y + 1, n);
+    return lYgSys_CardDetail_DrawCounterNumber(lYgSys_CardDetail_DrawCounterIcon(list, x, y, 2), x + 0xC, y + 1, n);
 }
 
-void *card_draw_counter3(void *list, int x, int y, int n)
+void *YgSys_CardDetail_Raw_DrawACounter(void *list, int x, int y, int n)
 {
-    return card_draw_counter_text(card_draw_counter_icon(list, x, y, 3), x + 0xC, y + 1, n);
+    return lYgSys_CardDetail_DrawCounterNumber(lYgSys_CardDetail_DrawCounterIcon(list, x, y, 3), x + 0xC, y + 1, n);
 }
 
-void *card_draw_counter4(void *list, int x, int y, int n)
+void *YgSys_CardDetail_Raw_DrawMaidenCounter(void *list, int x, int y, int n)
 {
-    return card_draw_counter_text(card_draw_counter_icon(list, x, y, 4), x + 0xC, y + 1, n);
+    return lYgSys_CardDetail_DrawCounterNumber(lYgSys_CardDetail_DrawCounterIcon(list, x, y, 4), x + 0xC, y + 1, n);
 }
 
-void *card_draw_counter5(void *list, int x, int y, int n)
+void *YgSys_CardDetail_Raw_DrawMGuardCounter(void *list, int x, int y, int n)
 {
-    return card_draw_counter_text(card_draw_counter_icon(list, x, y, 5), x + 0xC, y + 1, n);
+    return lYgSys_CardDetail_DrawCounterNumber(lYgSys_CardDetail_DrawCounterIcon(list, x, y, 5), x + 0xC, y + 1, n);
 }
 
-int cardlist_ready(void)
+int lYgSys_CardDetail_CheckInited(void)
 {
     int bad = 0;
 
@@ -1622,7 +1622,7 @@ int cardlist_ready(void)
 /* Stats strip under the picture: spell/trap kind icon and scrolling name, or ATK/DEF (red or
    blue against the compared card), kind and type icons. Bits of `mask` pick cmp fields. */
 /* The scrolling name uses block locals (sc, sx, ty): the original gives them the $s of dead parameters. */
-void *card_draw_stats(void *list, int x, int y, unsigned int mask, CardStats *s, CardStats *cmp, int scroll)
+void *lYgSys_CardDetail_DrawCurrentStatus(void *list, int x, int y, unsigned int mask, CardStats *s, CardStats *cmp, int scroll)
 {
     unsigned short *name;
     unsigned int color;
@@ -1631,27 +1631,27 @@ void *card_draw_stats(void *list, int x, int y, unsigned int mask, CardStats *s,
     int w;
     int tw;
 
-    list = dl_color(list, 0xFFFFFFFF);
-    list = dl_enable(list, 4);
-    list = dl_blend_func(list, 0, 2, 3, 0, 0);
+    list = EhPckt_GuColor(list, 0xFFFFFFFF);
+    list = EhPckt_GuEnable(list, 4);
+    list = EhPckt_GuBlendFunc(list, 0, 2, 3, 0, 0);
     attr = (mask & 1) ? cmp->attr : s->attr;
     if (attr - 0xDU < 2) {
         sub = (mask & 0x80) ? cmp->prop5 : s->prop5;
-        list = cardlist_draw_icon(list, x + 0x7F, y, attr, sub);
+        list = YgSys_CardDetail_Raw_DrawCardIcon2(list, x + 0x7F, y, attr, sub);
         w = sub == 0 ? 0x7F : 0x6E;
-        list = card_draw_frame_special(list, x + w, y, attr);
+        list = YgSys_CardDetail_Raw_DrawCardKindIcon(list, x + w, y, attr);
         if (mask & 0x20000) {
             int sc;
             int sx;
             int ty;
 
-            name = card_get_name(cmp->mask);
-            list = dl_scissor(list, x, y, w, 0x18);
-            list = dl_enable(list, 2);
-            font_text_set(list);
-            font_set_color(0xFFFFFFFF);
-            font_set_size(9, 0xC);
-            tw = (font_measure_text(name) + 0x3F) >> 6;
+            name = CARD_GetCardName(cmp->mask);
+            list = EhPckt_GuScissor(list, x, y, w, 0x18);
+            list = EhPckt_GuEnable(list, 2);
+            YgFont_SetEhPckt(list);
+            YgFont_SetDefaultColor(0xFFFFFFFF);
+            YgFont_SetSize(9, 0xC);
+            tw = (YgFont_GetStrWidth(name) + 0x3F) >> 6;
             if (w < tw) {
                 sc = scroll % (tw + 0x14);
             } else {
@@ -1659,12 +1659,12 @@ void *card_draw_stats(void *list, int x, int y, unsigned int mask, CardStats *s,
             }
             ty = (y + 4) * 0x40;
             sx = x - sc;
-            font_draw_text(sx * 0x40, ty, (0x1E0 - sx) * 0x40, name);
+            YgFont_PrintLine64(sx * 0x40, ty, (0x1E0 - sx) * 0x40, name);
             if (sc > 0) {
                 tw = tw + sx + 0x14;
-                font_draw_text(tw * 0x40, ty, (0x1E0 - tw) * 0x40, name);
+                YgFont_PrintLine64(tw * 0x40, ty, (0x1E0 - tw) * 0x40, name);
             }
-            list = dl_disable(font_text_clear(), 2);
+            list = EhPckt_GuDisable(YgFont_GetEhPckt(), 2);
         }
         return list;
     } else {
@@ -1676,7 +1676,7 @@ void *card_draw_stats(void *list, int x, int y, unsigned int mask, CardStats *s,
         } else {
             color = 0xFFFF8888;
         }
-        list = card_draw_atk(list, x + 1, y + 4, color, attr);
+        list = YgSys_CardDetail_Raw_DrawAttack2(list, x + 1, y + 4, color, attr);
         attr = (mask & 8) ? cmp->def : s->def;
         if (attr == s->def) {
             color = 0xFFFFFFFF;
@@ -1685,120 +1685,120 @@ void *card_draw_stats(void *list, int x, int y, unsigned int mask, CardStats *s,
         } else {
             color = 0xFFFF8888;
         }
-        list = card_draw_def(list, x + 0x39, y + 4, color, attr);
+        list = YgSys_CardDetail_Raw_DrawDefence2(list, x + 0x39, y + 4, color, attr);
         attr = (mask & 0x20) ? cmp->kind : s->kind;
-        list = dl_color(list, 0xFFFFFFFF);
-        list = card_draw_kind_icon(list, x + 0x6E, y, attr);
+        list = EhPckt_GuColor(list, 0xFFFFFFFF);
+        list = YgSys_CardDetail_Raw_DrawMonsterAttribute(list, x + 0x6E, y, attr);
         attr = (mask & 0x10) ? cmp->type : s->type;
-        list = card_draw_type_icon(list, x + 0x7F, y, attr);
+        list = YgSys_CardDetail_Raw_DrawMonsterType(list, x + 0x7F, y, attr);
     }
     return list;
 }
 
 /* Extra icons laid out to the right. */
-void *card_draw_icons_row(void *list, int x, int y, int w, unsigned int mask, CardStats *s, CardStats *cmp)
+void *lYgSys_CardDetail_DrawCurrentStatusIconsH(void *list, int x, int y, int w, unsigned int mask, CardStats *s, CardStats *cmp)
 {
     int attr;
     int i;
 
     attr = (mask & 1) ? cmp->attr : s->attr;
     if (attr != 0xD && attr != 0xE) {
-        list = cardlist_draw_stars(list, x + w - 0x1C, y + 2, (mask & 0x40) ? cmp->level : s->level, 0xFFFFFFFF);
+        list = YgSys_CardDetail_Raw_DrawMonsterLevel(list, x + w - 0x1C, y + 2, (mask & 0x40) ? cmp->level : s->level, 0xFFFFFFFF);
     }
     if (mask & 0x4000) {
-        list = card_draw_type_icon(list, x, y, cmp->mask);
+        list = YgSys_CardDetail_Raw_DrawMonsterType(list, x, y, cmp->mask);
         x += 0x12;
     } else if (mask & 0x8000) {
-        list = card_draw_kind_icon(list, x, y, cmp->mask);
+        list = YgSys_CardDetail_Raw_DrawMonsterAttribute(list, x, y, cmp->mask);
         x += 0x12;
     } else if (mask & 0x10000) {
         for (i = 1; i <= 7; i++) {
             if (cmp->mask & (1 << i)) {
-                list = card_draw_kind_icon(list, x, y, i);
+                list = YgSys_CardDetail_Raw_DrawMonsterAttribute(list, x, y, i);
                 x += 0x12;
             }
         }
     }
     if ((mask & 0x200) && cmp->extra[1] >= 0) {
-        list = card_draw_counter0(list, x, y, cmp->extra[1]);
+        list = YgSys_CardDetail_Raw_DrawTurnCounter(list, x, y, cmp->extra[1]);
         x += 0x1E;
     }
     if ((mask & 0x100) && cmp->extra[0] >= 0) {
-        list = card_draw_counter1(list, x, y, cmp->extra[0]);
+        list = YgSys_CardDetail_Raw_DrawMagicCounter(list, x, y, cmp->extra[0]);
         x += 0x1E;
     }
     if ((mask & 0x400) && cmp->extra[2] >= 0) {
-        list = card_draw_counter2(list, x, y, cmp->extra[2]);
+        list = YgSys_CardDetail_Raw_DrawNormalCounter(list, x, y, cmp->extra[2]);
         x += 0x1E;
     }
     if ((mask & 0x800) && cmp->extra[2] >= 0) {
-        list = card_draw_counter3(list, x, y, cmp->extra[3]);
+        list = YgSys_CardDetail_Raw_DrawACounter(list, x, y, cmp->extra[3]);
         x += 0x1E;
     }
     if ((mask & 0x1000) && cmp->extra[2] >= 0) {
-        list = card_draw_counter4(list, x, y, cmp->extra[4]);
+        list = YgSys_CardDetail_Raw_DrawMaidenCounter(list, x, y, cmp->extra[4]);
         x += 0x1E;
     }
     if ((mask & 0x2000) && cmp->extra[2] >= 0) {
-        list = card_draw_counter5(list, x, y, cmp->extra[5]);
+        list = YgSys_CardDetail_Raw_DrawMGuardCounter(list, x, y, cmp->extra[5]);
     }
     return list;
 }
 
 /* Extra icons stacked upwards. */
-void *card_draw_icons_col(void *list, int x, int y, unsigned int mask, CardStats *s, CardStats *cmp)
+void *lYgSys_CardDetail_DrawCurrentStatusIconsV(void *list, int x, int y, unsigned int mask, CardStats *s, CardStats *cmp)
 {
     int attr;
     int i;
 
     attr = (mask & 1) ? cmp->attr : s->attr;
     if (attr != 0xD && attr != 0xE) {
-        list = cardlist_draw_stars(list, x, (y -= 0xD) + 2, (mask & 0x40) ? cmp->level : s->level, 0xFFFFFFFF);
+        list = YgSys_CardDetail_Raw_DrawMonsterLevel(list, x, (y -= 0xD) + 2, (mask & 0x40) ? cmp->level : s->level, 0xFFFFFFFF);
     }
     if (mask & 0x4000) {
         y -= 0x12;
-        list = card_draw_type_icon(list, x, y, cmp->mask);
+        list = YgSys_CardDetail_Raw_DrawMonsterType(list, x, y, cmp->mask);
     } else if (mask & 0x8000) {
         y -= 0x12;
-        list = card_draw_kind_icon(list, x, y, cmp->mask);
+        list = YgSys_CardDetail_Raw_DrawMonsterAttribute(list, x, y, cmp->mask);
     } else if (mask & 0x10000) {
         for (i = 1; i <= 7; i++) {
             if (cmp->mask & (1 << i)) {
                 y -= 0x12;
-                list = card_draw_kind_icon(list, x, y, i);
+                list = YgSys_CardDetail_Raw_DrawMonsterAttribute(list, x, y, i);
             }
         }
     }
     if ((mask & 0x200) && cmp->extra[1] >= 0) {
         y -= 0xD;
-        list = card_draw_counter0(list, x, y, cmp->extra[1]);
+        list = YgSys_CardDetail_Raw_DrawTurnCounter(list, x, y, cmp->extra[1]);
     }
     if ((mask & 0x100) && cmp->extra[0] >= 0) {
         y -= 0xD;
-        list = card_draw_counter1(list, x, y, cmp->extra[0]);
+        list = YgSys_CardDetail_Raw_DrawMagicCounter(list, x, y, cmp->extra[0]);
     }
     if ((mask & 0x400) && cmp->extra[2] >= 0) {
         y -= 0xD;
-        list = card_draw_counter2(list, x, y, cmp->extra[2]);
+        list = YgSys_CardDetail_Raw_DrawNormalCounter(list, x, y, cmp->extra[2]);
     }
     if ((mask & 0x800) && cmp->extra[2] >= 0) {
         y -= 0xD;
-        list = card_draw_counter3(list, x, y, cmp->extra[3]);
+        list = YgSys_CardDetail_Raw_DrawACounter(list, x, y, cmp->extra[3]);
     }
     if ((mask & 0x1000) && cmp->extra[2] >= 0) {
         y -= 0xD;
-        list = card_draw_counter4(list, x, y, cmp->extra[4]);
+        list = YgSys_CardDetail_Raw_DrawMaidenCounter(list, x, y, cmp->extra[4]);
     }
     if ((mask & 0x2000) && cmp->extra[2] >= 0) {
-        list = card_draw_counter5(list, x, y - 0xD, cmp->extra[5]);
+        list = YgSys_CardDetail_Raw_DrawMGuardCounter(list, x, y - 0xD, cmp->extra[5]);
     }
     return list;
 }
 
 /* Copies n vertices from tab into the display list, offset by (x, y). */
-Vtx16 *cardlist_verts(void **list, short *tab, int n, int x, int y)
+Vtx16 *lYgsys_CardDetail_GetMovedVrts(void **list, short *tab, int n, int x, int y)
 {
-    Vtx16 *v = dl_alloc_inline(list, n * 10);
+    Vtx16 *v = EhPckt_GuGetMemory(list, n * 10);
     int i;
 
     memcpy(v, tab, n * 10);
@@ -1809,76 +1809,76 @@ Vtx16 *cardlist_verts(void **list, short *tab, int n, int x, int y)
     return v;
 }
 
-void *cardlist_sprite(void *list, int x, int y, unsigned short *r)
+void *lYgSys_CardDetail_DrawSprite(void *list, int x, int y, unsigned short *r)
 {
-    list = draw_set_offsets(list, r[2], r[3], r[2], r[3]);
-    return draw_sprite(list, x, y, 0, r[0], r[1], 0, 0);
+    list = EhPckt_GuSpriteMode(list, r[2], r[3], r[2], r[3]);
+    return EhPckt_GuDrawSprite(list, x, y, 0, r[0], r[1], 0, 0);
 }
 
-void *cardlist_sprite_flip(void *list, int x, int y, unsigned short *r)
+void *lYgSys_CardDetail_DrawSprite_90(void *list, int x, int y, unsigned short *r)
 {
-    list = draw_set_offsets(list, r[2], r[3], r[3], r[2]);
-    return draw_sprite(list, x, y, 0, r[0], r[1], 0, 1);
+    list = EhPckt_GuSpriteMode(list, r[2], r[3], r[3], r[2]);
+    return EhPckt_GuDrawSprite(list, x, y, 0, r[0], r[1], 0, 1);
 }
 
 /* Right-aligned decimal number (max 99999), "?" when negative. */
-void cardlist_number(int x, int y, int value)
+void lYgSys_CardDetail_DrawAtkDefNumbers2(int x, int y, int value)
 {
     if (value > 99999) {
         value = 99999;
     }
-    font_set_size(10, 0xC);
+    YgFont_SetSize(10, 0xC);
     if (value < 0) {
         unsigned short q[] = { '?', 0 };
 
-        cardlist_text(x + 0x23, y, q);
+        lYgSys_CardDetail_DrawFontRaw(x + 0x23, y, q);
     } else {
         x += 0x23;
         do {
             char d[4] = { 0 };
 
             d[0] = value % 10 + '0';
-            cardlist_text(x, y, (unsigned short *)d);
+            lYgSys_CardDetail_DrawFontRaw(x, y, (unsigned short *)d);
             value /= 10;
             x -= 7;
         } while (value > 0);
     }
 }
 
-void cardlist_text(int x, int y, unsigned short *text)
+void lYgSys_CardDetail_DrawFontRaw(int x, int y, unsigned short *text)
 {
-    unsigned short flags = font_get_flags();
+    unsigned short flags = YgFont_GetDrawOption();
 
-    font_set_flag4(1);
-    font_draw_text(x << 6, y << 6, (0x1E0 - x) * 0x40, text);
-    font_set_flags(flags);
+    YgFont_SetShadowFlg(1);
+    YgFont_PrintLine64(x << 6, y << 6, (0x1E0 - x) * 0x40, text);
+    YgFont_SetDrawOption(flags);
 }
 
-void *card_draw_desc(void *list, int x, int y, int w, int h, unsigned short *line, unsigned short *text)
+void *YgSys_CardDetail_Raw_DrawSmallText(void *list, int x, int y, int w, int h, unsigned short *line, unsigned short *text)
 {
     int f;
 
-    font_text_set(list);
-    font_set_size(4, 4);
-    font_set_color(0x80000000);
-    f = font_get_flag4();
-    font_set_flag4(0);
-    font_draw_wtext_ex(x << 6, y << 6, w << 6, h << 6, text, -1);
-    font_set_flag4(f);
-    return font_text_clear();
+    YgFont_SetEhPckt(list);
+    YgFont_SetSize(4, 4);
+    YgFont_SetDefaultColor(0x80000000);
+    f = YgFont_GetShadowFlg();
+    YgFont_SetShadowFlg(0);
+    YgFont_PrintBox64(x << 6, y << 6, w << 6, h << 6, text, -1);
+    YgFont_SetShadowFlg(f);
+    return YgFont_GetEhPckt();
 }
 
-void *cardlist_get_picture(int id, int variant)
+void *lYgSys_CardDetail_GetCardImage(int id, int variant)
 {
     void *h = cardlist.cfg.cip;
 
-    if (!cip_is_loaded(h)) {
+    if (!YgSysCIP_IsCreated(h)) {
         return 0;
     }
-    return cip_read_card(h, id, variant);
+    return YgSysCIP_GetGimImage(h, id, variant);
 }
 
-void cardlist_view_from_panel(CardView *v, CardPanel *p)
+void lYgSys_CardDetail_CopySimpleToNormal(CardView *v, CardPanel *p)
 {
     int k;
 
@@ -1886,39 +1886,39 @@ void cardlist_view_from_panel(CardView *v, CardPanel *p)
     v->fade = p->fade;
     v->shown_id = p->shown_id;
     v->shown_variant = p->shown_variant;
-    v->shown.attr = card_get_attribute(p->shown_id);
-    v->shown.attr_icon = card_get_attribute_icon(p->shown_id);
-    k = card_get_atk_q(p->shown_id);
-    v->shown.atk = k == 0xFFFF ? -1 : card_get_atk_q(p->shown_id);
-    k = card_get_def_q(p->shown_id);
-    v->shown.def = k == 0xFFFF ? -1 : card_get_def_q(p->shown_id);
-    v->shown.type = card_get_type(p->shown_id);
-    v->shown.kind = card_get_kind(p->shown_id);
-    v->shown.level = card_get_level(p->shown_id);
-    v->shown.prop5 = card_get_prop5_hi(p->shown_id);
+    v->shown.attr = CARD_GetKind(p->shown_id);
+    v->shown.attr_icon = CARD_GetFrame(p->shown_id);
+    k = CARD_GetAtk2(p->shown_id);
+    v->shown.atk = k == 0xFFFF ? -1 : CARD_GetAtk2(p->shown_id);
+    k = CARD_GetDef2(p->shown_id);
+    v->shown.def = k == 0xFFFF ? -1 : CARD_GetDef2(p->shown_id);
+    v->shown.type = CARD_GetType(p->shown_id);
+    v->shown.kind = CARD_GetAttr(p->shown_id);
+    v->shown.level = CARD_GetLevel(p->shown_id);
+    v->shown.prop5 = CARD_GetIcon(p->shown_id);
     v->shown_mask = 0;
     v->vram = p->vram == 0 ? 0x1E8000 : p->vram;
     if (p->id == -1) {
         v->id = -1;
     } else {
         v->id = p->id;
-        v->variant = inv_get_hi(p->id);
-        v->cur.attr = card_get_attribute(p->id);
-        v->cur.attr_icon = card_get_attribute_icon(p->id);
-        k = card_get_atk_q(p->id);
-        v->cur.atk = k == 0xFFFF ? -1 : card_get_atk_q(p->id);
-        k = card_get_def_q(p->id);
-        v->cur.def = k == 0xFFFF ? -1 : card_get_def_q(p->id);
-        v->cur.type = card_get_type(p->id);
-        v->cur.kind = card_get_kind(p->id);
-        v->cur.level = card_get_level(p->id);
-        v->cur.prop5 = card_get_prop5_hi(p->id);
+        v->variant = YgSys_GetCardOffset(p->id);
+        v->cur.attr = CARD_GetKind(p->id);
+        v->cur.attr_icon = CARD_GetFrame(p->id);
+        k = CARD_GetAtk2(p->id);
+        v->cur.atk = k == 0xFFFF ? -1 : CARD_GetAtk2(p->id);
+        k = CARD_GetDef2(p->id);
+        v->cur.def = k == 0xFFFF ? -1 : CARD_GetDef2(p->id);
+        v->cur.type = CARD_GetType(p->id);
+        v->cur.kind = CARD_GetAttr(p->id);
+        v->cur.level = CARD_GetLevel(p->id);
+        v->cur.prop5 = CARD_GetIcon(p->id);
         v->show_mask = 0;
         v->desc_scroll = p->scroll;
     }
 }
 
-void cardlist_view_to_panel(CardPanel *p, CardView *v)
+void lYgSys_CardDetail_CopyNormalToSimple(CardPanel *p, CardView *v)
 {
     p->desc_max = v->desc_max;
     p->fade = v->fade;
@@ -1927,7 +1927,7 @@ void cardlist_view_to_panel(CardPanel *p, CardView *v)
 }
 
 /* Scroll bar of the description plus the two blinking arrows; timers[0..1] up, [2..3] down. */
-void *card_draw_desc_arrows(void *list, int x, int y, int h, int w, CardView *v, int *timers)
+void *lYgSys_CardDetail_DrawScrollBarSet(void *list, int x, int y, int h, int w, CardView *v, int *timers)
 {
     int hh = h - 0x10;
     int hh2 = hh - 2;
@@ -1936,58 +1936,58 @@ void *card_draw_desc_arrows(void *list, int x, int y, int h, int w, CardView *v,
     int pos = (scroll >> 6) * hh2 / total;
     int st;
 
-    list = cardlist_draw_scrollbar(list, x, y + 8, hh, pos, ceil_to_int((float)w * (float)hh2 / (float)(int)total));
+    list = YgSys_CardDetail_Raw_DrawScrollBar(list, x, y + 8, hh, pos, sceFpuCeil((float)w * (float)hh2 / (float)(int)total));
     if (v->desc_scroll != 0) {
         if (timers[0] == 0) {
-            timers[0] = gfx_get_state()[0];
+            timers[0] = EhGe_GetInfo()[0];
         }
     } else if (timers[0] != 0 && timers[1] == 0) {
-        timers[1] = gfx_get_state()[0];
+        timers[1] = EhGe_GetInfo()[0];
     }
-    if (timers[0] != 0 && timers[1] != 0 && gfx_get_state()[0] - timers[1] > 0xF) {
+    if (timers[0] != 0 && timers[1] != 0 && EhGe_GetInfo()[0] - timers[1] > 0xF) {
         timers[0] = 0;
         timers[1] = 0;
     }
-    list = cardlist_draw_arrow(list, x, y, 1, (st = gfx_get_state()[1]), timers[0], timers[1], gfx_get_state()[0]);
+    list = YgSys_CardDetail_Raw_DrawScrollArray(list, x, y, 1, (st = EhGe_GetInfo()[1]), timers[0], timers[1], EhGe_GetInfo()[0]);
     if ((unsigned int)v->desc_scroll < (unsigned int)v->desc_max) {
         if (timers[2] == 0) {
-            timers[2] = gfx_get_state()[0];
+            timers[2] = EhGe_GetInfo()[0];
         }
     } else if (timers[2] != 0 && timers[3] == 0) {
-        timers[3] = gfx_get_state()[0];
+        timers[3] = EhGe_GetInfo()[0];
     }
-    if (timers[2] != 0 && timers[3] != 0 && gfx_get_state()[0] - timers[3] > 0xF) {
+    if (timers[2] != 0 && timers[3] != 0 && EhGe_GetInfo()[0] - timers[3] > 0xF) {
         timers[2] = 0;
         timers[3] = 0;
     }
-    return cardlist_draw_arrow(list, x, y + 9 + hh, 0, (st = gfx_get_state()[1]), timers[2], timers[3], gfx_get_state()[0]);
+    return YgSys_CardDetail_Raw_DrawScrollArray(list, x, y + 9 + hh, 0, (st = EhGe_GetInfo()[1]), timers[2], timers[3], EhGe_GetInfo()[0]);
 }
 
-void *card_draw_counter_icon(void *list, int x, int y, int i)
+void *lYgSys_CardDetail_DrawCounterIcon(void *list, int x, int y, int i)
 {
     CardList *c = &cardlist;
 
     if (cardlist.cfg.icon_gim == 0) {
         return list;
     }
-    list = gim_set_texture(list, c->cfg.icon_gim);
-    return cardlist_sprite(list, x, y, cardlist_icon_rects[i]);
+    list = EhGimPckt_SetTextureSimple(list, c->cfg.icon_gim);
+    return lYgSys_CardDetail_DrawSprite(list, x, y, lgaUVCounter[i]);
 }
 
-void *card_draw_counter_text(void *list, int x, int y, int n)
+void *lYgSys_CardDetail_DrawCounterNumber(void *list, int x, int y, int n)
 {
     unsigned short fmt[] = { 'x', '%', 'd', 0 };
     unsigned short buf[16];
     int flags;
 
-    wsprintf(buf, fmt, n);
-    flags = font_get_flags();
-    font_text_set(list);
-    font_set_size(9, 0xB);
-    font_set_color(0xFFFFFFFF);
-    font_set_flag4(1);
-    font_draw_text(x << 6, y << 6, (0x1E0 - x) * 0x40, buf);
-    list = font_text_clear();
-    font_set_flags(flags);
+    YgSys_swprintf(buf, fmt, n);
+    flags = YgFont_GetDrawOption();
+    YgFont_SetEhPckt(list);
+    YgFont_SetSize(9, 0xB);
+    YgFont_SetDefaultColor(0xFFFFFFFF);
+    YgFont_SetShadowFlg(1);
+    YgFont_PrintLine64(x << 6, y << 6, (0x1E0 - x) * 0x40, buf);
+    list = YgFont_GetEhPckt();
+    YgFont_SetDrawOption(flags);
     return list;
 }

@@ -15,22 +15,22 @@
 typedef struct Model Model;            /* BOOT model (opaque here) */
 
 typedef struct Model Model;            /* BOOT model (opaque here) */
-Model *model_load(void *data, void **anims);
-void model_free(Model *m);
-void model_anim_set(Model *m, void *data);
-void model_set_tgma(Model *m, void *a);
-void ehp_mount(int slot, void *pack);
-void *ehp_find(void *pack, const char *name, int flags);
-int ehf_tex_or_flags(void *ehf, void *flags);
-int ehfile_get_size(int dir, const char *name);
-void ehfile_read_async_alias(int dir, const char *name, void *buf, int size, int (*cb)(void *, int), void *arg);
-int ehfile_busy(void);
-void *gim_set_texture(void *list, void *gim);
-int inv_get_hi(unsigned short id);
-int region_get(void);
-int cfg_get_language(void);
+Model *tgModel_Create(void *data, void **anims);
+void tgModel_Free(Model *m);
+void tgModel_SetUniqueMotion(Model *m, void *data);
+void tgModel_SetCurrentMaterialAnimation(Model *m, void *a);
+void EhFolder_CreateFromMemory(int slot, void *pack);
+void *EhFolder_SearchFile(void *pack, const char *name, int flags);
+int EhfDraw_SetTmf(void *ehf, void *flags);
+int EhFile_GetFileSize(int dir, const char *name);
+void EhFile_NbRead(int dir, const char *name, void *buf, int size, int (*cb)(void *, int), void *arg);
+int EhFile_IsNbReading(void);
+void *EhGimPckt_SetTextureSimple(void *list, void *gim);
+int YgSys_GetCardOffset(unsigned short id);
+int YgSys_GetSaleZone(void);
+int YgSys_GetLang(void);
 
-typedef struct CharmapPos {            /* BOOT charmap_lookup2 */
+typedef struct CharmapPos {            /* BOOT YgSys_GetChrComponent */
     unsigned char a;
     unsigned char b;
     unsigned char c : 4;
@@ -49,19 +49,19 @@ typedef struct DdScene {               /* 0x08C3CDBC */
     RecipeData decks[4];               /* +0x5C copies of p.deck */
 } DdScene;
 
-int charmap_lookup(int ch, int *kind_out);
-int charmap_lookup2(int code, CharmapPos *out);
-int charmap_lookup3(int ch);
+int YgSys_GetChrPatternID(int ch, int *kind_out);
+int YgSys_GetChrComponent(int code, CharmapPos *out);
+int YgSys_GetChrVoiceKind(int ch);
 /* heap of the duel scene (0x0881CA54/0x0881CA64) */
 void *dd_alloc(int size);
 void dd_free(void *p);
-int efs_set_heap(void *heap);
-int efs_term(void);
-unsigned int *dl_select_layer(int layer, unsigned int *size);
-unsigned int *view_init(unsigned int *list);
-int dl_set_list(void *list);
-void model_set_allocator(void *(*alloc)(unsigned int size), void (*freefn)(void *p));
-void font_set_flag2(int on);
+int EfScrSys_Init2(void *heap);
+int EfScrSys_Term(void);
+unsigned int *EhPckt_Open(int layer, unsigned int *size);
+unsigned int *tgDraw_Init(unsigned int *list);
+int EhPckt_Close(void *list);
+void tgModel_SetAllocFunc(void *(*alloc)(unsigned int size), void (*freefn)(void *p));
+void YgFont_SetChColorFlg(int on);
 extern DdCobjs dd_cobjs;
 DdCobj *dd_zone_list(int player, int zone);
 DdCobj *dd_cobj_alloc(void);
@@ -108,12 +108,12 @@ void dd_view_locs_get(DdLoc *a, DdLoc *b);
 void *dd_bg_get(int id);
 void dd_bg_release(int id);
 int dd_bg_filelist(int id, int *a, int *b, int *c, int *d);
-void *dl_clear_color(void *list, unsigned int rgba);
-void *dl_clear_depth(void *list, int z);
-void *dl_clear_stencil(void *list, unsigned int s);
-void *dl_clear(void *list, int flags);
-unsigned int *dl_disable(unsigned int *list, int state);
-void *dl_enable(void *list, int state);
+void *EhPckt_GuClearColor(void *list, unsigned int rgba);
+void *EhPckt_GuClearStencil(void *list, int z);
+void *EhPckt_GuClearDepth(void *list, unsigned int s);
+void *EhPckt_GuClear(void *list, int flags);
+unsigned int *EhPckt_GuDisable(unsigned int *list, int state);
+void *EhPckt_GuEnable(void *list, int state);
 void dd_res_sort(void);
 void dd_res_term(void);
 void dd_res_release(void);
@@ -127,6 +127,6 @@ void dd_cutin_load(void);
 int dd_cutin_ready(void);
 
 extern DdLpp dd_lpp;
-void *draw_set_offsets();
+void *EhPckt_GuSpriteMode();
 
 #endif

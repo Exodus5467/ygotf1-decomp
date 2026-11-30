@@ -20,14 +20,14 @@ typedef struct DkRowCounters {         /* copied as one struct */
     DkRowCounter c[3];
 } DkRowCounters;
 
-unsigned short *card_get_desc(int id);
-unsigned short *card_info_fill(int id);
-void *cardlist_build(void *list, DkScroll *s);
-void font_text_set(void *list);
-void *font_text_clear(void);
-void font_set_flag4000(int on);
-int font_draw_wtext(int x, int y, int w, unsigned short *text);
-int inv_get_state(unsigned short id);
+unsigned short *CARD_GetCardDesc(int id);
+unsigned short *YgSys_CardDetail_Raw_GetCardTypeText_Simple(int id);
+void *YgSys_CardDetail_DrawSimple(void *list, DkScroll *s);
+void YgFont_SetEhPckt(void *list);
+void *YgFont_GetEhPckt(void);
+void YgFont_SetMatrixFontFlg(int on);
+int YgFont_PrintLineFit64(int x, int y, int w, unsigned short *text);
+int YgSys_GetMark(unsigned short id);
 void *dk_draw_type_icon(void *list, unsigned short x, unsigned short y, unsigned short type);
 void *dk_draw_attr_icon(void *list, unsigned short x, unsigned short y, unsigned short attr);
 void *dk_draw_kind_icon(void *list, unsigned short x, unsigned short y, unsigned short kind);
@@ -119,7 +119,7 @@ void *dk_draw_grid(void *list, DkPane *p)
         for (col = 0; col < lay->cols; col++) {
             e = DK_ENT(l, idx);
             list = dk_draw_card_pict(list, x, y, 1, 0xFFFFFFFF, e, dk_res_get(0x8001), dk_res_get(0x8002), dk_res_get(0x8032));
-            list = dk_draw_card_marks(list, x, y, e, 1, inv_get_state(e->id) == 1, show, 0, dk_res_get(0x8009), dk_res_get(0x800A));
+            list = dk_draw_card_marks(list, x, y, e, 1, YgSys_GetMark(e->id) == 1, show, 0, dk_res_get(0x8009), dk_res_get(0x800A));
             x += lay->cell_w;
             idx++;
             if (idx >= l->count)
@@ -146,37 +146,37 @@ void *dk_draw_row(void *list, unsigned short x, unsigned short y, unsigned short
     unsigned short level;
     unsigned short *name;
 
-    attr = card_get_attribute_icon(e->id);
+    attr = CARD_GetFrame(e->id);
     full = 0;
     list = dk_draw_row_frame(list, PT(x + 23, y), w, attr, dk_res_get(0x8006));
     list = dk_draw_card_pict(list, x, y, 1, 0xFFFFFFFF, e, dk_res_get(0x8001), dk_res_get(0x8002), dk_res_get(0x8032));
     tx = x + 29;
-    font_text_set(list);
-    font_set_size(12, 12);
-    font_set_color(0xFF000000);
-    if (cfg_get_language() != 0) {
-        font_set_flag4000(1);
-        font_set_flag8(0);
+    YgFont_SetEhPckt(list);
+    YgFont_SetSize(12, 12);
+    YgFont_SetDefaultColor(0xFF000000);
+    if (YgSys_GetLang() != 0) {
+        YgFont_SetMatrixFontFlg(1);
+        YgFont_SetWordSeparateFlg(0);
     }
-    name = card_get_name(e->id);
-    font_draw_text((unsigned int)tx << 6, (y + 2) << 6, (w - 54) << 6, name); /* cast: no CSE of tx with the branches */
-    if (cfg_get_language() != 0) {
-        font_set_flag4000(0);
-        font_set_flag8(1);
+    name = CARD_GetCardName(e->id);
+    YgFont_PrintLine64((unsigned int)tx << 6, (y + 2) << 6, (w - 54) << 6, name); /* cast: no CSE of tx with the branches */
+    if (YgSys_GetLang() != 0) {
+        YgFont_SetMatrixFontFlg(0);
+        YgFont_SetWordSeparateFlg(1);
     }
-    list = font_text_clear();
+    list = YgFont_GetEhPckt();
     if (attr - 7 < 2u) {
-        type = card_get_prop5_hi(e->id);
-        kind = card_get_kind(e->id);
+        type = CARD_GetIcon(e->id);
+        kind = CARD_GetAttr(e->id);
         list = dk_draw_kind_icon(list, tx, y + 14, kind);
         list = dk_draw_attr_icon(list, tx + 18, y + 14, type);
         tx += 193;
     } else {
-        type = card_get_type(e->id);
-        kind = card_get_kind(e->id);
-        atk = card_get_atk_q(e->id);
-        def = card_get_def_q(e->id);
-        level = card_get_level(e->id);
+        type = CARD_GetType(e->id);
+        kind = CARD_GetAttr(e->id);
+        atk = CARD_GetAtk2(e->id);
+        def = CARD_GetDef2(e->id);
+        level = CARD_GetLevel(e->id);
         list = dk_draw_kind_icon(list, tx, y + 14, kind);
         list = dk_draw_type_icon(list, tx + 18, y + 14, type);
         list = dk_draw_level(list, PT(tx + 37, y + 16), level, 0xFF000000, dk_res_get(0x8009));
@@ -189,7 +189,7 @@ void *dk_draw_row(void *list, unsigned short x, unsigned short y, unsigned short
     } else {
         DkRowCounters c = dk_row_counters;
 
-        if (card_attribute_icon_is3(e->id)) {
+        if (CARD_IsThisFusionMonster(e->id)) {
             c.c[0].icon = 0;
             c.c[1].icon = 3;
             if (dk_list_count_fixed(&dk_lists[1], e->id, &c.c[1].value))
@@ -203,9 +203,9 @@ void *dk_draw_row(void *list, unsigned short x, unsigned short y, unsigned short
         c.c[2].value = dk_list_count_id(&dk_lists[3], e->id, 0);
         list = dk_draw_counters(list, PT(tx + 7, y + 14), c.c, dk_res_get(0x8006), dk_res_get(0x800A));
     }
-    if (inv_get_flag7(e->id))
+    if (YgSys_IsVisible(e->id))
         list = dk_draw_flag_icon(list, PT(x + w - 24, y + 3), 2, dk_res_get(0x800A));
-    return dk_draw_card_marks(list, x, y, e, full, inv_get_state(e->id) == 1, show, 0, dk_res_get(0x8009), dk_res_get(0x800A));
+    return dk_draw_card_marks(list, x, y, e, full, YgSys_GetMark(e->id) == 1, show, 0, dk_res_get(0x8009), dk_res_get(0x800A));
 }
 
 /* small rows of the second pane (modes 2 and 3) */
@@ -246,37 +246,37 @@ void *dk_draw_row_small(void *list, unsigned short x, unsigned short y, unsigned
     unsigned short level;
     unsigned short tx;
 
-    attr = card_get_attribute_icon(e->id);
+    attr = CARD_GetFrame(e->id);
     list = dk_draw_row_frame(list, PT(x + 26, y), w, attr, dk_res_get(0x8006));
     list = dk_draw_card_pict(list, x, y + 1, 1, 0xFFFFFFFF, e, dk_res_get(0x8001), dk_res_get(0x8002), dk_res_get(0x8032));
-    list = dk_draw_card_marks(list, x, y + 1, e, 1, inv_get_state(e->id) == 1, show, 0, dk_res_get(0x8009), dk_res_get(0x800A));
-    if (cfg_get_language() != 0)
-        font_set_flag8(0);
-    font_text_set(list);
-    font_set_size(12, 12);
-    font_set_color(0xFF000000);
-    if (cfg_get_language() != 0) {
-        font_set_flag4000(1);
-        font_set_flag8(0);
+    list = dk_draw_card_marks(list, x, y + 1, e, 1, YgSys_GetMark(e->id) == 1, show, 0, dk_res_get(0x8009), dk_res_get(0x800A));
+    if (YgSys_GetLang() != 0)
+        YgFont_SetWordSeparateFlg(0);
+    YgFont_SetEhPckt(list);
+    YgFont_SetSize(12, 12);
+    YgFont_SetDefaultColor(0xFF000000);
+    if (YgSys_GetLang() != 0) {
+        YgFont_SetMatrixFontFlg(1);
+        YgFont_SetWordSeparateFlg(0);
     }
-    font_draw_text((x + 27) << 6, y << 6, (w - 27) << 6, card_get_name(e->id));
-    if (cfg_get_language() != 0) {
-        font_set_flag4000(0);
-        font_set_flag8(1);
+    YgFont_PrintLine64((x + 27) << 6, y << 6, (w - 27) << 6, CARD_GetCardName(e->id));
+    if (YgSys_GetLang() != 0) {
+        YgFont_SetMatrixFontFlg(0);
+        YgFont_SetWordSeparateFlg(1);
     }
-    list = font_text_clear();
-    if (cfg_get_language() != 0)
-        font_set_flag8(1);
-    if (card_is_monster(e->id)) {
-        atk = card_get_atk_q(e->id);
-        def = card_get_def_q(e->id);
-        level = card_get_level(e->id);
+    list = YgFont_GetEhPckt();
+    if (YgSys_GetLang() != 0)
+        YgFont_SetWordSeparateFlg(1);
+    if (CARD_IsMonster(e->id)) {
+        atk = CARD_GetAtk2(e->id);
+        def = CARD_GetDef2(e->id);
+        level = CARD_GetLevel(e->id);
         tx = x + 25;
         list = dk_draw_stat(list, atk << 16 | 2, PT(tx, y + 13), 0xA09, 0xFF000000, dk_res_get(0x8009));
         list = dk_draw_stat(list, def << 16 | 3, PT(tx, y + 23), 0xA09, 0xFF000000, dk_res_get(0x8009));
         list = dk_draw_level(list, PT(x + 69, y + 20), level, 0xFF000000, dk_res_get(0x8009));
     }
-    if (inv_get_flag7(e->id))
+    if (YgSys_IsVisible(e->id))
         list = dk_draw_flag_icon(list, PT(x + 78, y + 13), 2, dk_res_get(0x800A));
     return list;
 }
@@ -292,56 +292,56 @@ void *dk_draw_info(void *list, DkCursor *c)
     unsigned short level;
 
     if (dkv.mode < 4) {
-        r = cardlist_build(list, &dkv.cursor.scroll);
+        r = YgSys_CardDetail_DrawSimple(list, &dkv.cursor.scroll);
         if (c->id == 0)
             return r;
-        if (inv_get_flag7(c->id))
+        if (YgSys_IsVisible(c->id))
             r = dk_draw_flag_icon(r, PT(0x7B, 0x87), 2, dk_res_get(0x800A));
     } else {
     if (c->id == 0)
         return list;
-    list = dk_draw_kind_icon(list, 0x146, 0x100, card_get_kind(c->id));
-    if (card_is_monster(c->id)) {
-        list = dk_draw_type_icon(list, 0x158, 0x100, card_get_type(c->id));
-        level = card_get_level(c->id);
+    list = dk_draw_kind_icon(list, 0x146, 0x100, CARD_GetAttr(c->id));
+    if (CARD_IsMonster(c->id)) {
+        list = dk_draw_type_icon(list, 0x158, 0x100, CARD_GetType(c->id));
+        level = CARD_GetLevel(c->id);
         list = dk_draw_level(list, PT(0x16B, 0x103), level, 0xFFFFFFFF, dk_res_get(0x8009));
-        list = dk_draw_stat(list, (unsigned short)card_get_atk_q(c->id) << 16 | 2, PT(0x187, 0x102), 0xC0A, 0xFFFFFFFF, dk_res_get(0x8009));
-        list = dk_draw_stat(list, (unsigned short)card_get_def_q(c->id) << 16 | 3, PT(0x1B3, 0x102), 0xC0A, 0xFFFFFFFF, dk_res_get(0x8009));
-    } else if (card_get_prop5_hi(c->id) != 0) {
-        list = dk_draw_attr_icon(list, 0x158, 0x100, card_get_prop5_hi(c->id));
+        list = dk_draw_stat(list, (unsigned short)CARD_GetAtk2(c->id) << 16 | 2, PT(0x187, 0x102), 0xC0A, 0xFFFFFFFF, dk_res_get(0x8009));
+        list = dk_draw_stat(list, (unsigned short)CARD_GetDef2(c->id) << 16 | 3, PT(0x1B3, 0x102), 0xC0A, 0xFFFFFFFF, dk_res_get(0x8009));
+    } else if (CARD_GetIcon(c->id) != 0) {
+        list = dk_draw_attr_icon(list, 0x158, 0x100, CARD_GetIcon(c->id));
     }
-    if (inv_get_flag7(c->id))
+    if (YgSys_IsVisible(c->id))
         list = dk_draw_flag_icon(list, PT(0x1CE, 0xF5), 2, dk_res_get(0x800A));
-    font_text_set(list);
-    font_set_size(12, 12);
-    font_set_color(0xFF00FFFF);
-    if (cfg_get_language() != 0)
-        font_set_flag4000(1);
-    font_draw_text(0x180, 0x3CC0, 0x6C80, card_get_name(c->id));
-    if (cfg_get_language() != 0)
-        font_set_flag4000(0);
-    font_set_color(0xFF00FF00);
-    x2 = font_get_cursor_x() + 0x40;
-    font_draw_wtext(x2, 0x3CC0, 0x6B00 - x2, card_info_fill(c->id));
-    list = font_text_clear();
-    list = dl_scissor(list, 6, 0x100, 0x13D, 0x110);
-    list = dl_enable(list, 2);
-    font_text_set(list);
-    font_set_color(0xFFFFFFFF);
-    if (cfg_get_language() != 0)
-        font_set_flag8(0);
+    YgFont_SetEhPckt(list);
+    YgFont_SetSize(12, 12);
+    YgFont_SetDefaultColor(0xFF00FFFF);
+    if (YgSys_GetLang() != 0)
+        YgFont_SetMatrixFontFlg(1);
+    YgFont_PrintLine64(0x180, 0x3CC0, 0x6C80, CARD_GetCardName(c->id));
+    if (YgSys_GetLang() != 0)
+        YgFont_SetMatrixFontFlg(0);
+    YgFont_SetDefaultColor(0xFF00FF00);
+    x2 = YgFont_GetNextDrawXPos() + 0x40;
+    YgFont_PrintLineFit64(x2, 0x3CC0, 0x6B00 - x2, YgSys_CardDetail_Raw_GetCardTypeText_Simple(c->id));
+    list = YgFont_GetEhPckt();
+    list = EhPckt_GuScissor(list, 6, 0x100, 0x13D, 0x110);
+    list = EhPckt_GuEnable(list, 2);
+    YgFont_SetEhPckt(list);
+    YgFont_SetDefaultColor(0xFFFFFFFF);
+    if (YgSys_GetLang() != 0)
+        YgFont_SetWordSeparateFlg(0);
     x = 0x180 - dkv.scroll_pos;
     w = dkv.scroll_pos + 0x5500;
-    font_draw_text(x, 0x4080, w, card_get_desc(c->id));
+    YgFont_PrintLine64(x, 0x4080, w, CARD_GetCardDesc(c->id));
     if (dkv.scroll_max > 0) {
-        x2 = font_get_cursor_x() + 0x2780;
+        x2 = YgFont_GetNextDrawXPos() + 0x2780;
         if (x2 < w + x)
-            font_draw_text(x2, 0x4080, w - (x2 - x), card_get_desc(c->id));
+            YgFont_PrintLine64(x2, 0x4080, w - (x2 - x), CARD_GetCardDesc(c->id));
     }
-    if (cfg_get_language() != 0)
-        font_set_flag8(1);
-    list = font_text_clear();
-    r = dl_disable(list, 2);
+    if (YgSys_GetLang() != 0)
+        YgFont_SetWordSeparateFlg(1);
+    list = YgFont_GetEhPckt();
+    r = EhPckt_GuDisable(list, 2);
     }
     return r;
 }

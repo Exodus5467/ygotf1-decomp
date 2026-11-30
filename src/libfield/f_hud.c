@@ -28,7 +28,7 @@ void fld_hud_box_init(void);
 void fld_hud_box_update(void);
 void fld_hud_draw_free(void);
 
-PadState *pad_get(void);
+PadState *EhPad_Get(void);
 void fbag_init(void);
 int fbag_update(int *picked);
 void fld_dlg_open(unsigned short *text, int a, int b);
@@ -36,12 +36,12 @@ int fld_dlg_update(void);
 void fld_sctab_reset(void);
 void fld_sctab_open2(void);
 int fld_day_part(void);
-void *dl_alpha_test(void *list, int func, int ref, int mask);
-void *dl_ambient_color(void *list, unsigned int color);
-void *dl_blend_func(void *list, int op, int src, int dst, unsigned int fixa, unsigned int fixb);
-void *dl_tex_func(void *list, int func, int comp);
-void *dl_tex_mode(void *list, int mode, int a, int b, int c);
-void *dl_tex_wrap(void *list, int u, int v);
+void *EhPckt_GuAlphaFunc(void *list, int func, int ref, int mask);
+void *EhPckt_GuAmbientColor(void *list, unsigned int color);
+void *EhPckt_GuBlendFunc(void *list, int op, int src, int dst, unsigned int fixa, unsigned int fixb);
+void *EhPckt_GuTexFunc(void *list, int func, int comp);
+void *EhPckt_GuTexMode(void *list, int mode, int a, int b, int c);
+void *EhPckt_GuTexWrap(void *list, int u, int v);
 void *fld_hud_name_draw(void *list);
 void *fld_hud_clock_draw(void *list);
 void *fld_hud_day_draw(void *list);
@@ -59,15 +59,15 @@ void fld_sctab_update(int *cmd, int *arg, int *picked)
     int id;
     int done;
 
-    pad_get();
+    EhPad_Get();
     switch (field_scene_tab.state) {
     case 0:
-        r = menu_update(&t->w1);
+        r = YgSelWnd_Cont(&t->w1);
         if (r == -1)
             break;
         id = t->idx[r];
         if (r == -2 || id == 0 || id == 1 || id == 4) {
-            menu_finish(&t->w1);
+            YgSelWnd_ReqestCloseAnim(&t->w1);
             t->state = 1;
         }
         if (id == 2) {
@@ -76,12 +76,12 @@ void fld_sctab_update(int *cmd, int *arg, int *picked)
         } else if (id == 3) {
             fld_sctab_open2();
         } else if (id == 5) {
-            fld_dlg_open(table_get_entry(fld_gim_get(5), 0x66), 3, 2);
+            fld_dlg_open(YgSys_GetStrFromResource(fld_gim_get(5), 0x66), 3, 2);
             t->state = 5;
         }
         break;
     case 1:
-        r = menu_update(&t->w1);
+        r = YgSelWnd_Cont(&t->w1);
         if (t->w1.state != 6)
             break;
         id = t->idx[r];
@@ -137,29 +137,29 @@ void fld_sctab_update(int *cmd, int *arg, int *picked)
         }
         break;
     case 3:
-        r = menu_update(&t->w2);
+        r = YgSelWnd_Cont(&t->w2);
         if (r == -1)
             break;
         switch (r) {
         case -2:
-            menu_finish(&t->w2);
+            YgSelWnd_ReqestCloseAnim(&t->w2);
             t->state = 4;
             break;
         case 0:
         case 1:
-            menu_finish(&t->w1);
-            menu_finish(&t->w2);
+            YgSelWnd_ReqestCloseAnim(&t->w1);
+            YgSelWnd_ReqestCloseAnim(&t->w2);
             t->state = 4;
             break;
         }
         break;
     case 4:
         done = 0;
-        r = menu_update(&t->w2);
-        menu_update(&t->w1);
+        r = YgSelWnd_Cont(&t->w2);
+        YgSelWnd_Cont(&t->w1);
         if (r == -2) {
             if (t->w2.state == 6) {
-                menu_reset(&t->w2);
+                YgSelWnd_Term(&t->w2);
                 done = 1;
             }
         } else if (t->w1.state == 6 && t->w2.state == 6) {
@@ -217,7 +217,7 @@ void *fld_dlg_draw(void *list);
 void fld_sctab_draw(void)
 {
     FieldScTab *t = &field_scene_tab;
-    void *list = dl_select_layer(3, 0);
+    void *list = EhPckt_Open(3, 0);
 
     menu_draw(&list, &field_scene_tab.w1);
     switch (field_scene_tab.state) {
@@ -232,7 +232,7 @@ void fld_sctab_draw(void)
         list = fld_dlg_draw(list);
         break;
     }
-    dl_set_list(list);
+    EhPckt_Close(list);
 }
 
 /* opens the scene tabs: the six tabs (the sixth only when field_ctx.x14 is 0), their texts, the event
@@ -243,7 +243,7 @@ void fld_sctab_open(void)
     MenuWidget *w = &field_scene_tab.w1;
     MenuItemDef *d = &field_scene_tab.w1.def;
     FieldCtx *ctx = fld_ctx_get();
-    int lang = cfg_get_language();
+    int lang = YgSys_GetLang();
     int on[6];
     int i;
     int n;
@@ -272,14 +272,14 @@ void fld_sctab_open(void)
             n++;
         }
     }
-    t->texts[0] = table_get_entry(fld_gim_get(5), 1);
-    t->texts[2] = table_get_entry(fld_gim_get(5), 2);
-    t->texts[1] = table_get_entry(fld_gim_get(5), 3);
-    t->texts[3] = table_get_entry(fld_gim_get(5), 4);
-    t->texts[4] = table_get_entry(fld_gim_get(5), 5);
-    t->texts[5] = table_get_entry(fld_gim_get(5), 6);
-    t->texts2[0] = table_get_entry(fld_gim_get(5), 1);
-    t->texts2[1] = table_get_entry(fld_gim_get(5), 3);
+    t->texts[0] = YgSys_GetStrFromResource(fld_gim_get(5), 1);
+    t->texts[2] = YgSys_GetStrFromResource(fld_gim_get(5), 2);
+    t->texts[1] = YgSys_GetStrFromResource(fld_gim_get(5), 3);
+    t->texts[3] = YgSys_GetStrFromResource(fld_gim_get(5), 4);
+    t->texts[4] = YgSys_GetStrFromResource(fld_gim_get(5), 5);
+    t->texts[5] = YgSys_GetStrFromResource(fld_gim_get(5), 6);
+    t->texts2[0] = YgSys_GetStrFromResource(fld_gim_get(5), 1);
+    t->texts2[1] = YgSys_GetStrFromResource(fld_gim_get(5), 3);
     fld_hud_event(t->texts, (int *)&t->texts2[2]);
     memset(&t->w1, 0, sizeof(MenuWidget));
     d->visible = 1;
@@ -305,11 +305,11 @@ void fld_sctab_open(void)
     w->item_w = ((const unsigned short *)((const char *)field_sctab_item_w + lang * 10))[(int)t->texts2[2]];
     w->scroll = 0;
     w->selected = 0;
-    w->item_h = cfg_get_language() == 0 ? 0x11 : 0x13;
-    w->cursor_h = cfg_get_language() == 0 ? 0xF : 0x11;
+    w->item_h = YgSys_GetLang() == 0 ? 0x11 : 0x13;
+    w->cursor_h = YgSys_GetLang() == 0 ? 0xF : 0x11;
     w->draw_item = (MenuDrawItemFn)fld_sctab_draw_text;
     w->heap = fld_heap_get();
-    menu_open(&t->w1);
+    YgSelWnd_Init(&t->w1);
     t->state = 0;
 }
 
@@ -349,11 +349,11 @@ void fld_sctab_open2(void)
     w->item_w = 0x41;
     w->scroll = 0;
     w->selected = 0;
-    w->item_h = cfg_get_language() == 0 ? 0x11 : 0x13;
-    w->cursor_h = cfg_get_language() == 0 ? 0xF : 0x11;
+    w->item_h = YgSys_GetLang() == 0 ? 0x11 : 0x13;
+    w->cursor_h = YgSys_GetLang() == 0 ? 0xF : 0x11;
     w->draw_item = (MenuDrawItemFn)fld_sctab_draw_text2;
     w->heap = fld_heap_get();
-    menu_open(&t->w2);
+    YgSelWnd_Init(&t->w2);
     t->state = 3;
 }
 
@@ -361,22 +361,22 @@ void *fld_sctab_draw_text(void *list, unsigned short i, int x, int y)
 {
     int k = field_scene_tab.idx[i];
 
-    font_text_set(list);
-    font_set_size(15, 15);
-    font_set_flag4(1);
-    font_set_color(0xFF000000);
-    font_draw_text((x + 4) << 6, y << 6, (480 - (x + 4)) << 6, field_scene_tab.texts[k]);
-    return font_text_clear();
+    YgFont_SetEhPckt(list);
+    YgFont_SetSize(15, 15);
+    YgFont_SetShadowFlg(1);
+    YgFont_SetDefaultColor(0xFF000000);
+    YgFont_PrintLine64((x + 4) << 6, y << 6, (480 - (x + 4)) << 6, field_scene_tab.texts[k]);
+    return YgFont_GetEhPckt();
 }
 
 void *fld_sctab_draw_text2(void *list, unsigned short i, int x, int y)
 {
-    font_text_set(list);
-    font_set_size(15, 15);
-    font_set_flag4(1);
-    font_set_color(0xFF000000);
-    font_draw_text((x + 4) << 6, y << 6, (480 - (x + 4)) << 6, field_scene_tab.texts2[i]);
-    return font_text_clear();
+    YgFont_SetEhPckt(list);
+    YgFont_SetSize(15, 15);
+    YgFont_SetShadowFlg(1);
+    YgFont_SetDefaultColor(0xFF000000);
+    YgFont_PrintLine64((x + 4) << 6, y << 6, (480 - (x + 4)) << 6, field_scene_tab.texts2[i]);
+    return YgFont_GetEhPckt();
 }
 
 /* event of the cell under the player and its label */
@@ -388,27 +388,27 @@ void fld_hud_event(unsigned short **text, int *ev)
     *ev = e;
     switch (e) {
     case 0:
-        *text = table_get_entry(fld_gim_get(5), 1);
+        *text = YgSys_GetStrFromResource(fld_gim_get(5), 1);
         break;
     case 1:
-        *text = table_get_entry(fld_gim_get(5), 8);
+        *text = YgSys_GetStrFromResource(fld_gim_get(5), 8);
         break;
     case 2:
-        *text = table_get_entry(fld_gim_get(5), 9);
+        *text = YgSys_GetStrFromResource(fld_gim_get(5), 9);
         break;
     case 3:
-        *text = table_get_entry(fld_gim_get(5), 10);
+        *text = YgSys_GetStrFromResource(fld_gim_get(5), 10);
         break;
     case 4:
-        *text = table_get_entry(fld_gim_get(5), 11);
+        *text = YgSys_GetStrFromResource(fld_gim_get(5), 11);
         break;
     }
 }
 
 void fld_sctab_reset(void)
 {
-    menu_reset(&field_scene_tab.w1);
-    menu_reset(&field_scene_tab.w2);
+    YgSelWnd_Term(&field_scene_tab.w1);
+    YgSelWnd_Term(&field_scene_tab.w2);
 }
 
 void fld_hud_init(void)
@@ -424,7 +424,7 @@ void fld_hud_free(void)
     fld_hud_panel_free();
     fld_hud_box_free();
     fld_hud_draw_free();
-    menu_free_items(&field_hud.menu);
+    ygBasicWindow_Term(&field_hud.menu);
 }
 
 void fld_hud_update(void)
@@ -440,7 +440,7 @@ void fld_hud_update(void)
         fld_hud_panel_update();
         fld_hud_box_update();
         if (h->blink_on) {
-            if ((int)(*gfx_get_state() % h->period) < h->duty)
+            if ((int)(*EhGe_GetInfo() % h->period) < h->duty)
                 h->blink = 1;
             else
                 h->blink = 0;
@@ -456,20 +456,20 @@ void fld_hud_draw(void)
 
     if (field_hud.on == 0)
         return;
-    list = dl_select_layer(3, 0);
-    list = dl_blend_func(list, 0, 2, 3, 0, 0);
-    list = dl_enable(list, 4);
-    list = dl_alpha_test(list, 6, 0, 0xFF);
-    list = dl_enable(list, 0);
-    list = dl_disable(list, 1);
-    list = dl_enable(list, 9);
-    list = dl_tex_mode(list, 3, 0, 0, 0);
-    list = dl_tex_func(list, 0, 1);
-    list = dl_tex_wrap(list, 0, 0);
-    list = dl_ambient_color(list, 0xFFFFFFFF);
-    font_set_flag8000(0);
+    list = EhPckt_Open(3, 0);
+    list = EhPckt_GuBlendFunc(list, 0, 2, 3, 0, 0);
+    list = EhPckt_GuEnable(list, 4);
+    list = EhPckt_GuAlphaFunc(list, 6, 0, 0xFF);
+    list = EhPckt_GuEnable(list, 0);
+    list = EhPckt_GuDisable(list, 1);
+    list = EhPckt_GuEnable(list, 9);
+    list = EhPckt_GuTexMode(list, 3, 0, 0, 0);
+    list = EhPckt_GuTexFunc(list, 0, 1);
+    list = EhPckt_GuTexWrap(list, 0, 0);
+    list = EhPckt_GuAmbientColor(list, 0xFFFFFFFF);
+    YgFont_SetRubyCharFlg(0);
     if (h->blink_kind != 0 || h->blink_on == 0 || h->blink == 0)
-        menu_layout(&list, &h->menu);
+        ygBasicWindow_Draw(&list, &h->menu);
     list = fld_hud_name_draw(list);
     list = fld_hud_clock_draw(list);
     if (fld_day_part() < 2 && (h->blink_kind != 5 || h->blink_on == 0 || h->blink == 0))
@@ -480,14 +480,14 @@ void fld_hud_draw(void)
     }
     list = fld_hud_panel_draw(list);
     list = fld_hud_draw_all(list);
-    dl_set_list(list);
+    EhPckt_Close(list);
 }
 
 void fld_hud_open(int story)
 {
     FieldHud *h = &field_hud;
 
-    menu_init(&field_hud.menu, fld_heap_get());
+    ygBasicWindow_Init(&field_hud.menu, fld_heap_get());
     field_hud.gim0 = fld_gim_get(0);
     field_hud.gim1 = fld_gim_get(1);
     field_hud.gim19 = fld_gim_get(0x13);
@@ -639,9 +639,9 @@ void fld_hud_name_init(void)
     d->x = 4;
     d->y = 4;
     d->color = 0xFFFFFFFF;
-    d->text = table_get_entry(fld_gim_get(8), g);
+    d->text = YgSys_GetStrFromResource(fld_gim_get(8), g);
     d->font_flag4 = 1;
-    d->font_flag8000 = cfg_get_language() == 0;
+    d->font_flag8000 = YgSys_GetLang() == 0;
     d->font_size = 15;
     {
         int neg = -1;
@@ -651,7 +651,7 @@ void fld_hud_name_init(void)
     d->pad_t = 1;
     d->pad_l = 3;
     d->pad_r = 2;
-    menu_add_item(&h->menu, d);
+    ygBasicWindow_Create(&h->menu, d);
     *on = 1;
 }
 #ifdef __MWERKS__

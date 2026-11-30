@@ -32,15 +32,15 @@ extern unsigned short duel_h_08914A1A;
 
 int duel_tributable(unsigned int p, unsigned int q, int z);
 int duel_can_tribute(unsigned int p, unsigned int q, int z);
-int card_id_remap_164a(int id);
+int CARD_GetThisMonstersWeapon(int id);
 int duel_st_affects();
 unsigned int duel_field_type(unsigned int p, int z);
-unsigned int card_get_type(int);
-int card_get_kind(int id);
+unsigned int CARD_GetType(int);
+int CARD_GetAttr(int id);
 int duel_field_atk(unsigned int p, int z);
 int duel_field_attr_is(unsigned int p, int z, int attr);
 int field_get_card(unsigned int, int);
-int card_is_in_group_1b2d(int id);
+int CARD_IsNamedMythicalBeast(int id);
 int duel_count_free_monster_zones();
 int duel_zone_usable(unsigned int p, unsigned int z);
 
@@ -76,7 +76,7 @@ int duel_0882926C(unsigned int q, int z, int b)
                 unsigned char o;
 
                 o = duel_atk_rec.player;
-                if (duel.players[o & 1].field[i].card.id == card_id_remap_164a(duel_atk_rec.id) &&
+                if (duel.players[o & 1].field[i].card.id == CARD_GetThisMonstersWeapon(duel_atk_rec.id) &&
                     duel.players[o & 1].field[i].faceup != 0 && duel_st_affects(q, k, o, i) == 0) {
                     found = 1;
                 }
@@ -95,7 +95,7 @@ int duel_0882926C(unsigned int q, int z, int b)
             if (q != duel_atk_rec.player) {
                 return 0;
             }
-            if ((unsigned short)duel_field_type(q, k) != card_get_type(id)) {
+            if ((unsigned short)duel_field_type(q, k) != CARD_GetType(id)) {
                 return 0;
             }
             break;
@@ -111,7 +111,7 @@ int duel_0882926C(unsigned int q, int z, int b)
             if (q != duel_atk_rec.player && duel.players[q & 1].field[k].faceup == 0) {
                 return 0;
             }
-            if (duel_field_attr_is(q, k, card_get_kind(id)) == 0) {
+            if (duel_field_attr_is(q, k, CARD_GetAttr(id)) == 0) {
                 return 0;
             }
             break;
@@ -130,7 +130,7 @@ int duel_0882926C(unsigned int q, int z, int b)
                 if (q != duel_atk_rec.player && duel.players[q & 1].field[k].faceup == 0) {
                     return 0;
                 }
-                if (card_is_in_group_1b2d(field_get_card(q, k)) == 0) {
+                if (CARD_IsNamedMythicalBeast(field_get_card(q, k)) == 0) {
                     return 0;
                 }
             }
@@ -213,8 +213,8 @@ int duel_088297A0(unsigned int q, int z, int b)
     return 0;
 }
 
-int card_same_name(int id, int id2);
-int card_is_in_group_18b2(int id);
+int CARD_IsThisSameCard(int id, int id2);
+int CARD_IsNamedSphinx(int id);
 int duel_slot_count_src(unsigned int p, int z, int id);
 int duel_is_cur_card(int id);
 int duel_field_level(unsigned int p, int z);
@@ -237,12 +237,12 @@ int duel_08829988(unsigned int q, int z, int b)
     id = field_get_card(q, k);
     switch (duel_atk_rec.id) {
     case 0x112E:
-        if (card_same_name(id, 0x112D) != 0 && duel_slot_count_src(q, k, 0x1238) != 0) {
+        if (CARD_IsThisSameCard(id, 0x112D) != 0 && duel_slot_count_src(q, k, 0x1238) != 0) {
             return 0x800;
         }
         break;
     case 0x128C:
-        if (card_same_name(id, 0xFF8) != 0 && duel_slot_count_src(q, k, 0x1238) != 0) {
+        if (CARD_IsThisSameCard(id, 0xFF8) != 0 && duel_slot_count_src(q, k, 0x1238) != 0) {
             return 0x800;
         }
         break;
@@ -263,7 +263,7 @@ int duel_08829988(unsigned int q, int z, int b)
         }
         break;
     case 0x17C2:
-        if (card_same_name(id, 0x1122) != 0) {
+        if (CARD_IsThisSameCard(id, 0x1122) != 0) {
             return 0x800;
         }
         break;
@@ -273,27 +273,27 @@ int duel_08829988(unsigned int q, int z, int b)
         }
         break;
     case 0x1894:
-        if (card_same_name(id, 0xFF8) != 0) {
+        if (CARD_IsThisSameCard(id, 0xFF8) != 0) {
             return 0x800;
         }
         break;
     case 0x18B9:
-        if (card_same_name(id, 0x18B8) != 0) {
+        if (CARD_IsThisSameCard(id, 0x18B8) != 0) {
             return 0x800;
         }
         break;
     case 0x18E8:
-        if (card_same_name(id, 0x1707) != 0) {
+        if (CARD_IsThisSameCard(id, 0x1707) != 0) {
             return 0x800;
         }
         break;
     case 0x1982:
-        if (card_same_name(id, 0xFC9) != 0) {
+        if (CARD_IsThisSameCard(id, 0xFC9) != 0) {
             return 0x800;
         }
         break;
     case 0x198C:
-        if (card_same_name(id, 0x17DB) != 0) {
+        if (CARD_IsThisSameCard(id, 0x17DB) != 0) {
             return 0x800;
         }
         break;
@@ -303,17 +303,17 @@ int duel_08829988(unsigned int q, int z, int b)
         }
         break;
     case 0x19F7:
-        if (card_same_name(id, 0x19F6) != 0) {
+        if (CARD_IsThisSameCard(id, 0x19F6) != 0) {
             return 0x800;
         }
         break;
     case 0x19F8:
-        if (card_same_name(id, 0x19F7) != 0) {
+        if (CARD_IsThisSameCard(id, 0x19F7) != 0) {
             return 0x800;
         }
         break;
     case 0x19F0:
-        if (card_is_in_group_18b2(id) != 0) {
+        if (CARD_IsNamedSphinx(id) != 0) {
             return 0x800;
         }
         break;

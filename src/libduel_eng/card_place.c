@@ -85,7 +85,7 @@ int duel_card_e59b0(int id)
     if (duel_card_protected(id, -1)) {
         return 1;
     }
-    return card_is_in_group_17ae(id);
+    return CARD_IsThisCantSetMagic(id);
 }
 
 unsigned int duel_field_flag9(unsigned int p, int z)
@@ -103,12 +103,12 @@ unsigned int duel_slot_e5a48(unsigned int p, int z)
     case 0x1809:
         return duel.players[p & 1].field[z].flags >> 9 & 1;
     }
-    return card_attribute_to_group(id);
+    return CARD_IsThisEffectiveMonster(id);
 }
 
 int duel_field_e5ae0(unsigned int p, int z)
 {
-    switch (card_get_attribute_icon(duel.players[p & 1].field[z].card.id)) {
+    switch (CARD_GetFrame(duel.players[p & 1].field[z].card.id)) {
     case 0:
     case 7:
         return 1;
@@ -120,7 +120,7 @@ int duel_field_e5ae0(unsigned int p, int z)
 
 int duel_card_e5b88(int id, int kind)
 {
-    return kind == card_get_kind(id);
+    return kind == CARD_GetAttr(id);
 }
 
 void duel_card_copy(DuelCard *dst, DuelCard *src)
@@ -190,7 +190,7 @@ void duel_place_st(unsigned int p, int z, DuelCard *c, int up)
     duel_088DF554(p, z, 0, p != c->owner);
     duel_088DF554(p, z, 0x14, !up);
     duel_088DF554(p, z, 7, up);
-    if (up == 0 && card_get_type(id) == 0x16 && duel_count_active(0x1390)) {
+    if (up == 0 && CARD_GetType(id) == 0x16 && duel_count_active(0x1390)) {
         duel_slot_effect_add(p, z, (p == duel_turn_player) << 4 | 1, 0x1390, 0);
     }
 }

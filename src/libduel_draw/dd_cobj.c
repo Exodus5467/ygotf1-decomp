@@ -30,7 +30,7 @@ int dv_list_id(int uid);
 int dv_zone_faceup(int player, int zone, int index);
 int dv_zone_card_uid(int player, int zone, int index);
 float dd_stack_y(int n);
-void req_flag_set(int i);
+void YgSys_xDuel_SetBusy(int i);
 void dd_cursor_init(void);
 
 void dd_cobjs_setup(void)
@@ -192,7 +192,7 @@ void dd_cobj_goto(DdPos from, DdPos to, int uid, int kind)
         o->dest = from;
         o->dest_kind = kind;
         o->a0 = 1;
-        req_flag_set(0);
+        YgSys_xDuel_SetBusy(0);
         return;
     }
     if (!o->b5 && (unsigned int)(to.zone - 12) < 4) {

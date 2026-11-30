@@ -15,7 +15,7 @@ typedef struct DuelFighter {           /* duel_special.act[p] seen as a monster 
     int w18;
     int atk;                           /* +0x1C */
     int def;                           /* +0x20 */
-    int type;                          /* +0x24 card_get_type of the monster */
+    int type;                          /* +0x24 CARD_GetType of the monster */
     int level;                         /* +0x28 */
     int destroyed;                     /* +0x2C destroyed by the battle */
     int w30;                           /* +0x30 set by the cards that win the battle without destroying */
@@ -53,10 +53,10 @@ int duel_field_e5ae0(unsigned int p, int z);
 int duel_count_monsters(unsigned int p);
 int duel_slot_affected(unsigned int p, int z, int id);
 int duel_count_id_flag18(unsigned int p, int id);
-int card_is_in_group_1a6x(int id);
+int CARD_IsNamedDHero(int id);
 int duel_field_base_atk(unsigned int p, int z);
 unsigned short duel_slot_e1854(unsigned int, int);
-int card_get_special_group(int);
+int CARD_IsThisReverseMonster(int);
 unsigned int duel_field_attrs(unsigned int p, int z);
 int duel_field_attr_is(unsigned int p, int z, int attr);
 void duel_088C4448(unsigned int, int, int);
@@ -64,9 +64,9 @@ int duel_count_type_skip(unsigned int p, unsigned int type, int skip);
 unsigned int duel_slot_e5a48(unsigned int, int);
 int duel_count_attr(unsigned int p, int attr);
 int duel_slot_counter_1a90(unsigned int p, int z);
-int card_is_in_group_158d(int id);
+int CARD_IsNamedGraveKeeper(int id);
 int duel_slot_affected_ex(unsigned int p, int z, int id);
-int card_is_attribute8(int);
+int CARD_IsThisUnionMonster(int);
 int duel_slot_effect_with(unsigned int, int, int, int);
 void duel_088CC594(unsigned int p, int z, int a, int id);
 void duel_0884DAF0(int a, int b);
@@ -107,7 +107,7 @@ static inline void duel_battle_atk_card(DuelFighter *me, DuelFighter *foe, unsig
         break;
     case 0x1570:
         if (duel_count_monsters(me->player) == 1) {
-            foe->w34 = card_get_special_group(foe->id) == 1;
+            foe->w34 = CARD_IsThisReverseMonster(foe->id) == 1;
         }
         break;
     case 0x157E:
@@ -178,7 +178,7 @@ static inline void duel_battle_atk_card(DuelFighter *me, DuelFighter *foe, unsig
         break;
     case 0x14BC:
         if (duel_count_type_skip(mp, 3, *mz)) {
-            foe->w34 = card_get_special_group(foe->id) == 1;
+            foe->w34 = CARD_IsThisReverseMonster(foe->id) == 1;
         }
         break;
     case 0x14B6:
@@ -188,7 +188,7 @@ static inline void duel_battle_atk_card(DuelFighter *me, DuelFighter *foe, unsig
         foe->w34 = duel_slot_e5a48(fp, *fz);
         break;
     case 0x182B:
-        foe->w34 = card_get_special_group(foe->id) == 1;
+        foe->w34 = CARD_IsThisReverseMonster(foe->id) == 1;
         break;
     case 0x18AC:
         foe->w34 = mp != fp && duel_slot_e5a48(fp, *fz);
@@ -248,7 +248,7 @@ static inline void duel_battle_def_card(DuelFighter *me, DuelFighter *foe, unsig
         break;
     case 0x1570:
         if (duel_count_monsters(me->player) == 1) {
-            foe->w34 = card_get_special_group(foe->id) == 1;
+            foe->w34 = CARD_IsThisReverseMonster(foe->id) == 1;
         }
         break;
     case 0x157E:
@@ -332,7 +332,7 @@ static inline void duel_battle_def_card(DuelFighter *me, DuelFighter *foe, unsig
         foe->w34 = duel_slot_e5a48(fp, *fz);
         break;
     case 0x182B:
-        foe->w34 = card_get_special_group(foe->id) == 1;
+        foe->w34 = CARD_IsThisReverseMonster(foe->id) == 1;
         break;
     case 0x18AC:
         foe->w34 = fp != mp && duel_slot_e5a48(fp, *fz);
@@ -511,7 +511,7 @@ static inline void duel_battle_keep(DuelFighter *me, unsigned int mp, const int 
             me->destroyed = 0;
         }
     }
-    if (me->destroyed && card_is_in_group_158d(me->id) && duel_slot_has_effect(mp, 0xB, 0x1594)) {
+    if (me->destroyed && CARD_IsNamedGraveKeeper(me->id) && duel_slot_has_effect(mp, 0xB, 0x1594)) {
         me->destroyed = 0;
     }
     if (duel_slot_affected_ex(mp, *mz, 0x150A)) {
@@ -529,7 +529,7 @@ static inline void duel_battle_keep(DuelFighter *me, unsigned int mp, const int 
     if (duel_slot_affected(mp, *mz, 0x1957)) {
         me->destroyed = 0;
     }
-    if (card_is_in_group_1a6x(me->id) && duel_count_id_flag18(mp, 0x1A05)) {
+    if (CARD_IsNamedDHero(me->id) && duel_count_id_flag18(mp, 0x1A05)) {
         me->destroyed = 0;
     }
     if (defender) {
@@ -554,7 +554,7 @@ static inline void duel_battle_keep(DuelFighter *me, unsigned int mp, const int 
             hit = 0;
             if (ef->kind == 0xD && !neg) {
                 hit = 1;
-            } else if (card_is_attribute8(id) && (unsigned int)(ef->kind - 10) < 2 && SLOT_ACTIVE(&duel.players[q & 1].field[sz])) {
+            } else if (CARD_IsThisUnionMonster(id) && (unsigned int)(ef->kind - 10) < 2 && SLOT_ACTIVE(&duel.players[q & 1].field[sz])) {
                 hit = 1;
             } else if (id == 0x1989 && SLOT_ACTIVE(&duel.players[q & 1].field[sz])) {
                 hit = 1;
@@ -795,11 +795,11 @@ void duel_088482F8(int show, int check)
             }
         }
         if (duel_count_id_flag18(r->b[0], 0x1A05)) {
-            if (r->b[0] == p && card_is_in_group_1a6x(A->id)) {
+            if (r->b[0] == p && CARD_IsNamedDHero(A->id)) {
                 r->w0 = 0;
                 continue;
             }
-            if (r->b[0] == tp && card_is_in_group_1a6x(D->id)) {
+            if (r->b[0] == tp && CARD_IsNamedDHero(D->id)) {
                 r->w0 = 0;
                 continue;
             }

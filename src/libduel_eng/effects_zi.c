@@ -17,8 +17,8 @@ void duel_08832894(unsigned int p, unsigned short id);
 void duel_088263A8(unsigned int p, DuelCard *c, int a, unsigned int b);
 int duel_0886CE38(DuelAct *a, int b);
 int field_get_card(unsigned int, int);
-int card_is_attribute9(int);
-int card_is_monster(int id);
+int CARD_IsThisToken(int);
+int CARD_IsMonster(int id);
 int duel_088BFF78(unsigned int, int, int);
 void duel_0884ACD8(unsigned int p, void *msg);
 int duel_count_free_monster_zones(unsigned int p);
@@ -100,10 +100,10 @@ int duel_08895E4C(DuelAct *a, int b)
             if (duel_0884E440(a, p, z) != 0) {
                 z = field_get_card(p, z);
                 duel_w_089148FC = z;
-                if (card_is_attribute9(z)) {
+                if (CARD_IsThisToken(z)) {
                     return 0;
                 }
-                if (card_is_monster(z) == 0) {
+                if (CARD_IsMonster(z) == 0) {
                     return 0;
                 }
                 a->w[1] = duel_088BFF78(a->player, a->id, z);

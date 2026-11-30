@@ -11,38 +11,38 @@ int fmsg_moving(void);
 int fmsg_done(void);
 void fmsg_set_text(unsigned short *text, int title);
 void fmsg_reset(int x, int w, int size, int input, int style);
-int wsprintf(unsigned short *out, unsigned short *fmt, ...);
-unsigned short *card_get_name(int id);
-void *mat4_zero(Mat4 *out);
+int YgSys_swprintf(unsigned short *out, unsigned short *fmt, ...);
+unsigned short *CARD_GetCardName(int id);
+void *sceVfpuMatrix4Zero(Mat4 *out);
 #ifdef __MWERKS__
 Mat4 *mat4_mul_rot_y(float a, Mat4 *out, Mat4 *m);
 #else
 Mat4 *mat4_mul_rot_y(Mat4 *out, Mat4 *m, float a);
 #define mat4_mul_rot_y(a, out, m) mat4_mul_rot_y(out, m, a) /* port: argument order of the definition */
 #endif
-FieldCamera *camera_get(void);
-int inv_get_hi(unsigned short id);
-unsigned int cip_read_card(void *handle, int id, int variant);
-int cardinfo_open(unsigned short card_id, void *window_gim, void *bg_gim);
-void cardinfo_set_lists(void *list_gim, unsigned int *text_pack, unsigned short *index);
-int cardinfo_update(void);
-void cardinfo_draw(void);
-int fade_is_done(void);
-void cardlist_init(void *cfg);
-void cardlist_clear(void);
-void *cardlist_draw_quad(void *list, int x, int y);
-void *card_draw(void *list, int x, int y, unsigned int id);
-void *model_load(void *data, void **anims);
-void *model_hook(void *m, int which, void *v);
-void mtx_perspective(float fovy, float aspect, float near, float far);
-void mtx_load(Mat4 *m);
-void *dl_tex_flush(void *list);
-void *gfx_set_draw_target(void *list, int addr, int a, int w, int h, int fmt);
-void *gfx_set_default_target(void *list);
-void *dl_tex_mode(void *list, int mode, int a, int b, int c);
-void *dl_tex_image(void *list, int mip, int w, int h, int stride, const void *data);
-void *dl_tex_func(void *list, int func, int comp);
-void *dl_tex_wrap(void *list, int u, int v);
+FieldCamera *tgCamera_GetCamera(void);
+int YgSys_GetCardOffset(unsigned short id);
+unsigned int YgSysCIP_GetGimImage(void *handle, int id, int variant);
+int YgSys_PerfectDetail_Init(unsigned short card_id, void *window_gim, void *bg_gim);
+void YgSys_PerfectDetail_SetViewOCGPackList(void *list_gim, unsigned int *text_pack, unsigned short *index);
+int YgSys_PerfectDetail_Main(void);
+void YgSys_PerfectDetail_Draw(void);
+int YgFade_IsFadeFinish(void);
+void YgSys_CardDetail_Init(void *cfg);
+void YgSys_CardDetail_Term(void);
+void *YgSys_CardDetail_Raw_DrawCardBack(void *list, int x, int y);
+void *YgSys_CardDetail_DrawSimpleFace(void *list, int x, int y, unsigned int id);
+void *tgModel_Create(void *data, void **anims);
+void *tgModel_SetUserCallBack(void *m, int which, void *v);
+void EhGum_Perspective(float fovy, float aspect, float near, float far);
+void EhGum_LoadMatrix(Mat4 *m);
+void *EhPckt_GuTexFlush(void *list);
+void *EhGe_StartRenderBuffer(void *list, int addr, int a, int w, int h, int fmt);
+void *EhGe_FinishRenderBuffer(void *list);
+void *EhPckt_GuTexMode(void *list, int mode, int a, int b, int c);
+void *EhPckt_GuTexImage(void *list, int mip, int w, int h, int stride, const void *data);
+void *EhPckt_GuTexFunc(void *list, int func, int comp);
+void *EhPckt_GuTexWrap(void *list, int u, int v);
 void *dl_tex_offset(float u, float v, void *list);
 #ifdef __MWERKS__
 void *dl_tex_scale(void *list, float u, float v);
@@ -50,12 +50,12 @@ void *dl_tex_scale(void *list, float u, float v);
 void *dl_tex_scale(float u, float v, void *list);
 #define dl_tex_scale(list, u, v) dl_tex_scale(u, v, list) /* port: argument order of the definition */
 #endif
-void *dl_blend_func(void *list, int op, int src, int dst, unsigned int fixa, unsigned int fixb);
-void *dl_ambient_color(void *list, unsigned int color);
+void *EhPckt_GuBlendFunc(void *list, int op, int src, int dst, unsigned int fixa, unsigned int fixb);
+void *EhPckt_GuAmbientColor(void *list, unsigned int color);
 void *sceGeEdramGetAddr(void);
-void *gim_set_texture(void *list, void *gim);
+void *EhGimPckt_SetTextureSimple(void *list, void *gim);
 void *fld_draw_cell1(void *list, int x, int y, int u, int v, int w, int h);
-int fade_apply(void **list);
+int YgFade_Draw(void **list);
 
 void fget_item_update(void);
 void fget_card_update(void);
@@ -80,8 +80,8 @@ void fget_clear(void)
 
 void fget_free(void)
 {
-    model_free(field_get.card.model);
-    cardlist_clear();
+    tgModel_Free(field_get.card.model);
+    YgSys_CardDetail_Term();
     memset(&field_get, 0, sizeof(field_get));
 }
 
@@ -114,7 +114,7 @@ void fget_load(void)
 {
     void **l;
 
-    field_get.card.model = model_load(fld_gim_get(9), 0);
+    field_get.card.model = tgModel_Create(fld_gim_get(9), 0);
     l = field_get.card.list;
     memset(l, 0, sizeof(field_get.card.list));
     l[0] = fld_gim_get(10);
@@ -123,18 +123,18 @@ void fget_load(void)
     l[4] = fld_gim_get(16);
     l[5] = fld_gim_get(17);
     l[7] = fld_cip_get();
-    cardlist_init(l);
+    YgSys_CardDetail_Init(l);
 }
 
 /* "You got <item>." */
 void fget_item_open(int item)
 {
     MenuItemDef *d = fmsg_def();
-    unsigned short *name = table_get_entry(fld_gim_get(6), item);
+    unsigned short *name = YgSys_GetStrFromResource(fld_gim_get(6), item);
 
     memset(&field_get, 0, 0x10C);
     field_get.id = item;
-    wsprintf(field_get.text, table_get_entry(fld_gim_get(5), 0x1B), name);
+    YgSys_swprintf(field_get.text, YgSys_GetStrFromResource(fld_gim_get(5), 0x1B), name);
     fmsg_reset(0x27, 400, 14, 1, 3);
     d->pad_l = 0x28;
     d->pad_t = 5;
@@ -158,14 +158,14 @@ void fget_card_open(int card, int reset, int close)
     FieldGet *g = &field_get;
     FieldGetCard *c = &field_get.card;
     MenuItemDef *d = fmsg_def();
-    unsigned short *name = card_get_name(card);
+    unsigned short *name = CARD_GetCardName(card);
 
     memset(g, 0, 0x10C);
     field_get.id = card;
     c->spin = 0;
     field_get.card.close = close;
-    mat4_zero(&c->mtx);
-    wsprintf(field_get.text, table_get_entry(fld_gim_get(5), 0x1C), name);
+    sceVfpuMatrix4Zero(&c->mtx);
+    YgSys_swprintf(field_get.text, YgSys_GetStrFromResource(fld_gim_get(5), 0x1C), name);
     if (reset) {
         fmsg_reset(0x27, 400, 14, 1, 3);
         d->pad_l = 4;
@@ -224,16 +224,16 @@ void fget_item_draw(void)
     if (frame == 0 || items == 0)
         return;
     if (fmsg_def()->visible != 0) {
-        list = dl_select_layer(4, 0);
-        list = dl_ambient_color(list, 0xFFFFFFFF);
-        list = gim_set_texture(list, frame);
+        list = EhPckt_Open(4, 0);
+        list = EhPckt_GuAmbientColor(list, 0xFFFFFFFF);
+        list = EhGimPckt_SetTextureSimple(list, frame);
         y = field_get_icon_pos.y;
         x = field_get_icon_pos.x;
         list = fld_draw_cell1(list, d->x + x, d->y + y, field_get_icon_frame.u, field_get_icon_frame.v,
                               field_get_icon_frame.w, field_get_icon_frame.h);
-        list = gim_set_texture(list, items);
+        list = EhGimPckt_SetTextureSimple(list, items);
         list = fld_draw_cell1(list, d->x + x, d->y + y, icon->x, icon->y, 24, 24);
-        dl_set_list(list);
+        EhPckt_Close(list);
     }
 }
 
@@ -253,25 +253,25 @@ void fget_card_update(void)
     switch (field_get.step) {
     case 0:
         gim = fld_cip_get();
-        if (cip_read_card(gim, g->id, inv_get_hi(g->id)) != 0)
+        if (YgSysCIP_GetGimImage(gim, g->id, YgSys_GetCardOffset(g->id)) != 0)
             g->step = 1;
         break;
     case 1:
-        cam = camera_get();
+        cam = tgCamera_GetCamera();
         view = *(Mat4 *)cam->rot;
         view.m[12] = cam->target.x;
         view.m[13] = cam->target.y;
         view.m[14] = cam->target.z;
-        mat4_identity(&t);
+        sceVfpuMatrix4Unit(&t);
         t.m[13] = 0.31f;
         t.m[14] = -0.5f;
-        mat4_identity(&m);
-        mat4_mul(&m, &m, &view);
-        mat4_mul(&m, &m, &t);
+        sceVfpuMatrix4Unit(&m);
+        sceVfpuMatrix4Mul(&m, &m, &view);
+        sceVfpuMatrix4Mul(&m, &m, &t);
         a = (float)c->spin / 15.0f * 3.1415927f;
-        mat4_identity(&r);
+        sceVfpuMatrix4Unit(&r);
         mat4_mul_rot_y(a, &r, &r);
-        mat4_mul(&m, &m, &r);
+        sceVfpuMatrix4Mul(&m, &m, &r);
         if (c->spin < 15)
             c->spin++;
         else
@@ -284,29 +284,29 @@ void fget_card_update(void)
                 fmsg_close();
             g->done = 1;
         }
-        if (pad_get()->b.trig & 0x1000) {
-            fade_start_in(1, 0xFF000000, 16);
+        if (EhPad_Get()->b.trig & 0x1000) {
+            YgFade_FadeOut(1, 0xFF000000, 16);
             g->step = 3;
             fmsg_lock(1);
         }
         break;
     case 3:
-        if (fade_is_done()) {
+        if (YgFade_IsFadeFinish()) {
             gim = fld_gim_get(12);
-            cardinfo_open(g->id, gim, fld_gim_get(14));
+            YgSys_PerfectDetail_Init(g->id, gim, fld_gim_get(14));
             lists = fld_gim_get(18);
-            cardinfo_set_lists(fld_gim_get(13), lists[1], lists[0]);
+            YgSys_PerfectDetail_SetViewOCGPackList(fld_gim_get(13), lists[1], lists[0]);
             g->step = 4;
         }
         break;
     case 4:
-        if (cardinfo_update()) {
-            fade_start(1, 0xFF000000, 16);
+        if (YgSys_PerfectDetail_Main()) {
+            YgFade_FadeIn(1, 0xFF000000, 16);
             g->step = 5;
         }
         break;
     case 5:
-        if (fade_is_done()) {
+        if (YgFade_IsFadeFinish()) {
             g->step = 2;
             fmsg_lock(0);
         }
@@ -324,35 +324,35 @@ void fget_card_draw(void)
     switch (field_get.step) {
     case 3:
     case 5:
-        list = dl_select_layer(5, 0);
-        list = dl_disable(list, 1);
-        fade_apply(&list);
-        dl_set_list(list);
+        list = EhPckt_Open(5, 0);
+        list = EhPckt_GuDisable(list, 1);
+        YgFade_Draw(&list);
+        EhPckt_Close(list);
     case 0:
     case 1:
     case 2:
         model = c->model;
         memset(&opts, 0, sizeof(opts));
-        mtx_set_mode(0);
-        mtx_push();
-        mtx_identity();
-        mtx_perspective(0.383972466f, 1.7647059f, 5.0f, 400.0f);
-        model_hook(model, 0, fget_card_hook);
-        mtx_set_mode(2);
-        mtx_push();
-        mtx_identity();
-        mtx_load(&c->mtx);
+        EhGum_MatrixMode(0);
+        EhGum_PushMatrix();
+        EhGum_LoadIdentity();
+        EhGum_Perspective(0.383972466f, 1.7647059f, 5.0f, 400.0f);
+        tgModel_SetUserCallBack(model, 0, fget_card_hook);
+        EhGum_MatrixMode(2);
+        EhGum_PushMatrix();
+        EhGum_LoadIdentity();
+        EhGum_LoadMatrix(&c->mtx);
         opts.a = 4;
         opts.b = 4;
-        model_update(model, 0);
-        model_draw(model, &opts);
-        mtx_set_mode(2);
-        mtx_pop();
-        mtx_set_mode(0);
-        mtx_pop();
+        tgModel_Animate(model, 0);
+        tgModel_Draw(model, &opts);
+        EhGum_MatrixMode(2);
+        EhGum_PopMatrix();
+        EhGum_MatrixMode(0);
+        EhGum_PopMatrix();
         break;
     case 4:
-        cardinfo_draw();
+        YgSys_PerfectDetail_Draw();
         break;
     }
 }
@@ -366,27 +366,27 @@ int fget_card_hook(void **list, void *arg, int pass)
 
     if (pass != 0 && pass != 1)
         return 0;
-    l = dl_enable(l, 9);
-    l = dl_enable(l, 4);
-    l = dl_tex_func(l, 3, 1);
-    l = dl_blend_func(l, 0, 2, 3, 0, 0);
-    l = dl_disable(l, 1);
-    l = dl_ambient_color(l, 0xFFFFFFFF);
-    l = dl_tex_flush(l);
-    l = gfx_set_draw_target(l, 0x160000, -1, 0x80, 0x100, 3);
+    l = EhPckt_GuEnable(l, 9);
+    l = EhPckt_GuEnable(l, 4);
+    l = EhPckt_GuTexFunc(l, 3, 1);
+    l = EhPckt_GuBlendFunc(l, 0, 2, 3, 0, 0);
+    l = EhPckt_GuDisable(l, 1);
+    l = EhPckt_GuAmbientColor(l, 0xFFFFFFFF);
+    l = EhPckt_GuTexFlush(l);
+    l = EhGe_StartRenderBuffer(l, 0x160000, -1, 0x80, 0x100, 3);
     if (pass == 0)
-        l = cardlist_draw_quad(l, 0, 0);
+        l = YgSys_CardDetail_Raw_DrawCardBack(l, 0, 0);
     else
-        l = card_draw(l, 0, 0, g->id);
-    l = gfx_set_default_target(l);
-    l = dl_tex_flush(l);
-    l = dl_enable(l, 9);
-    l = dl_tex_mode(l, 3, 0, 0, 0);
-    l = dl_tex_image(l, 0, 0x80, 0x100, 0x80, (char *)sceGeEdramGetAddr() + 0x160000);
-    l = dl_tex_func(l, 3, 0);
-    l = dl_tex_wrap(l, 1, 1);
+        l = YgSys_CardDetail_DrawSimpleFace(l, 0, 0, g->id);
+    l = EhGe_FinishRenderBuffer(l);
+    l = EhPckt_GuTexFlush(l);
+    l = EhPckt_GuEnable(l, 9);
+    l = EhPckt_GuTexMode(l, 3, 0, 0, 0);
+    l = EhPckt_GuTexImage(l, 0, 0x80, 0x100, 0x80, (char *)sceGeEdramGetAddr() + 0x160000);
+    l = EhPckt_GuTexFunc(l, 3, 0);
+    l = EhPckt_GuTexWrap(l, 1, 1);
     l = dl_tex_offset(0.0f, 0.6015625f, l);
     l = dl_tex_scale(l, 0.84375f, -0.6015625f);
-    *list = dl_enable(l, 1);
+    *list = EhPckt_GuEnable(l, 1);
     return 1;
 }

@@ -41,40 +41,40 @@ typedef struct VramArea {              /* 0x08905098 */
     int size;
 } VramArea;
 
-extern VramArea vram_area;
+extern VramArea lg_EhGimMng_Local;
 
 void *sceGeEdramGetAddr(void);
 int sceGeEdramGetSize(void);
-GimBlock *gim_block_find(GimBlock *b, GimBlock *end, unsigned int id, int nth);
-int gim_walk(GimBlock *b, Gim *g, GimBlock *end);
+GimBlock *lEhGim_SearchChunk(GimBlock *b, GimBlock *end, unsigned int id, int nth);
+int lEhGim_PrintChunk(GimBlock *b, Gim *g, GimBlock *end);
 
-void vram_init(void)
+void EhGimMng_Init(void)
 {
     char *edram = sceGeEdramGetAddr();
     int size = sceGeEdramGetSize();
 
-    vram_area.base = edram + 0x158000;
-    vram_area.next = vram_area.base;
-    vram_area.size = size - (vram_area.base - edram);
+    lg_EhGimMng_Local.base = edram + 0x158000;
+    lg_EhGimMng_Local.next = lg_EhGimMng_Local.base;
+    lg_EhGimMng_Local.size = size - (lg_EhGimMng_Local.base - edram);
 }
 
-void vram_set_size(int size)
+void EhGimMng_SetCacheAreaSize(int size)
 {
     sceGeEdramGetSize();
-    vram_area.size = size;
+    lg_EhGimMng_Local.size = size;
 }
 
-void vram_reset(void)
+void EhGimMng_ClearVramTex(void)
 {
-    vram_area.next = vram_area.base;
+    lg_EhGimMng_Local.next = lg_EhGimMng_Local.base;
 }
 
-void *vram_alloc(int size)
+void *EhGimMng_ReserveCacheArea(int size)
 {
-    VramArea *va = &vram_area;
+    VramArea *va = &lg_EhGimMng_Local;
     char *end = va->next + size;
 
-    if ((unsigned int)(vram_area.base + vram_area.size) < (unsigned int)end) {
+    if ((unsigned int)(lg_EhGimMng_Local.base + lg_EhGimMng_Local.size) < (unsigned int)end) {
         return 0;
     }
     end = va->next;
@@ -83,7 +83,7 @@ void *vram_alloc(int size)
 }
 
 /* Copies image frame `frame` of `g` into VRAM; -1 when the area is full. */
-int gim_upload(Gim *g, int frame)
+int EhGimMng_CacheGimTexture(Gim *g, int frame)
 {
     GimBlock *root = &g->root;
     unsigned int *sz = &root->size;
@@ -93,8 +93,8 @@ int gim_upload(Gim *g, int frame)
     int size;
     void *p;
 
-    gim_block_find(root, (GimBlock *)((char *)root + *sz), 5, 0);
-    blk = gim_block_find(root, (GimBlock *)((char *)root + *sz), 4, 0);
+    lEhGim_SearchChunk(root, (GimBlock *)((char *)root + *sz), 5, 0);
+    blk = lEhGim_SearchChunk(root, (GimBlock *)((char *)root + *sz), 4, 0);
     img = (GimImage *)((char *)blk + blk->data);
     if (img->type == 3) {
         off = ((int *)((char *)img + img->offsets))[frame % img->frames];
@@ -120,7 +120,7 @@ int gim_upload(Gim *g, int frame)
     case 5:
         break;
     }
-    p = vram_alloc(size);
+    p = EhGimMng_ReserveCacheArea(size);
     if (p == 0) {
         return -1;
     }
@@ -130,21 +130,21 @@ int gim_upload(Gim *g, int frame)
     return 0;
 }
 
-int vram_get_size(void)
+int EhGimMng_Dbg_GetCacheAreaSize(void)
 {
-    return vram_area.size;
+    return lg_EhGimMng_Local.size;
 }
 
-int vram_get_used(void)
+int EhGimMng_Dbg_GetUsedCacheSize(void)
 {
-    return vram_area.next - vram_area.base;
+    return lg_EhGimMng_Local.next - lg_EhGimMng_Local.base;
 }
 
-void gim_check(Gim *g)
+void EhGim_PrintInfo(Gim *g)
 {
     GimBlock *root = &g->root;
 
-    gim_walk(root, g, (GimBlock *)((char *)root + g->root.size));
+    lEhGim_PrintChunk(root, g, (GimBlock *)((char *)root + g->root.size));
 }
 
 /* O tratamento por tipo saiu na compilação, mas a chamada (sem uso do resultado) de um `static inline` com
@@ -159,7 +159,7 @@ static inline int gim_block_ok(GimBlock *b)
 }
 
 /* Visits every block; the file info block (0xFF) holds three aligned strings. */
-int gim_walk(GimBlock *start, Gim *g, GimBlock *end)
+int lEhGim_PrintChunk(GimBlock *start, Gim *g, GimBlock *end)
 {
     GimBlock *b = start;
     char *s;
@@ -187,7 +187,7 @@ int gim_walk(GimBlock *start, Gim *g, GimBlock *end)
             break;
         }
         if (b->child < b->size) {
-            gim_walk((GimBlock *)((char *)b + ((volatile GimBlock *)b)->child), g, (GimBlock *)((char *)b + ((volatile GimBlock *)b)->size));
+            lEhGim_PrintChunk((GimBlock *)((char *)b + ((volatile GimBlock *)b)->child), g, (GimBlock *)((char *)b + ((volatile GimBlock *)b)->size));
         }
         b = (GimBlock *)((char *)b + b->size);
     } while (!(b >= end));

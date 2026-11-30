@@ -18,8 +18,8 @@ void fld_chr_collide(Vec3 *out, Vec3 *vel, Vec3 *pos, float r);
 void fld_npc_near(FieldNpc **out, int *n, FieldNpc *p, float r);
 int fld_map_walkable(int x, int z, int flag);
 int fld_cell_free(int x, int z);
-Vec3 *vec3_cross_nw(Vec3 *out, Vec3 *a, Vec3 *b);
-Vec3 *vec3_zero(Vec3 *out);
+Vec3 *sceVfpuVector3OuterProduct(Vec3 *out, Vec3 *a, Vec3 *b);
+Vec3 *sceVfpuVector3PositiveZero(Vec3 *out);
 
 void fpt_face(void);
 void fpt_loaded_a(int *file, FieldChr *c);
@@ -59,14 +59,14 @@ void fpt_update(void)
         return;
     if ((c->run = pl->run) != 0)
         speed *= 2.0f;
-    vec3_sub(&d, &p->last, &c->pos);
+    sceVfpuVector3Sub(&d, &p->last, &c->pos);
     e = d;
     d.y = 0.0f;
     if (fld_vec3_len(&e) < 1.0f) {
-        vec3_normalize(&d, &d);
+        sceVfpuVector3Normalize(&d, &d);
         vec3_scale(&d, &d, speed);
         fld_chr_collide(&d, &d, &c->pos, speed, 0);
-        vec3_normalize(&d, &d);
+        sceVfpuVector3Normalize(&d, &d);
         vec3_scale(&d, &d, speed);
         {
             Vec3 tmp = { 0.0f, 1.0f, 0.0f };
@@ -78,30 +78,30 @@ void fpt_update(void)
         }
         fld_npc_near(near, &n, (FieldNpc *)c, 0.5f);
         for (i = 0; i < n; i++) {
-            vec3_sub(&to, &near[i]->m.c.pos, &c->pos);
-            if (vec3_dot(&to, &d) < 0.0f)
+            sceVfpuVector3Sub(&to, &near[i]->m.c.pos, &c->pos);
+            if (sceVfpuVector3InnerProduct(&to, &d) < 0.0f)
                 continue;
-            mat3_identity(m);
-            mat3_rot_y(m, m, 1.5707964f);
-            mat3_transform_vec3(&side, m, &d);
-            k = vec3_dot(&to, &side);
+            sceVfpuMatrix3Unit(m);
+            sceVfpuMatrix3RotY(m, m, 1.5707964f);
+            sceVfpuMatrix3Transform(&side, m, &d);
+            k = sceVfpuVector3InnerProduct(&to, &side);
             if (k > 0.0f)
-                vec3_cross_nw(&t, &down, &to);
+                sceVfpuVector3OuterProduct(&t, &down, &to);
             else if (k < 0.0f)
-                vec3_cross_nw(&t, &up, &to);
+                sceVfpuVector3OuterProduct(&t, &up, &to);
             else
-                vec3_zero(&t);
-            vec3_dot(&t, &d);
+                sceVfpuVector3PositiveZero(&t);
+            sceVfpuVector3InnerProduct(&t, &d);
             vec3_scale(&t, &t, speed);
             d = t;
         }
     }
     if (fld_vec3_len(&e) >= 0.5f) {
-        vec3_normalize(&d, &d);
+        sceVfpuVector3Normalize(&d, &d);
         vec3_scale(&d, &d, speed);
         c->vel = d;
         fld_cell_mark(((volatile Vec3 *)&c->pos)->x / 0.5f, c->pos.z / 0.5f, 0);
-        vec3_add(&c->pos, &c->pos, &c->vel);
+        sceVfpuVector3Add(&c->pos, &c->pos, &c->vel);
         fld_cell_mark(((volatile Vec3 *)&c->pos)->x / 0.5f, c->pos.z / 0.5f, 2);
         if (fld_vec3_len(&d) > 0.0f)
             c->anim = 1;
@@ -185,7 +185,7 @@ void fpt_place(void)
             *q = t;
             vec3_scale(q, q, 0.5f);
         }
-        vec3_add(&p, &p, &v);
+        sceVfpuVector3Add(&p, &p, &v);
         x = ((volatile Vec3 *)&p)->x / 0.5f;
         z = p.z / 0.5f;
         ok = 1;
@@ -212,6 +212,6 @@ void fpt_face(void)
     FieldChr *pl = fld_player_get();
     Vec3 d;
 
-    vec3_sub(&d, &pl->pos, &c->pos);
+    sceVfpuVector3Sub(&d, &pl->pos, &c->pos);
     c->dir = fld_dir_nearest(&d);
 }

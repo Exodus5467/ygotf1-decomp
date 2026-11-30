@@ -24,7 +24,7 @@ void dk_popup_open(int id, unsigned short arg);
 void dk_set_mode(unsigned short mode);
 void dk_sort_menu_open(void);
 void dk_fmenu_open(void);
-void inv_set_flag7(unsigned short id, int on);
+void YgSys_SetVisible(unsigned short id, int on);
 
 void dk_input_lists(PadBits *pad);
 void dk_input_shoulder_l(PadBits *pad);
@@ -112,36 +112,36 @@ void dk_input_lists(PadBits *pad)
     } else {
         dk_state = 0;
         trig = pad->trig;
-        if (trig & region_pick_value(1)) {
+        if (trig & YgSys_GetAssignButton(1)) {
             switch (r = dk_deck_check(&arg)) {
             case 0:
                 dk_popup_open(3, 0);
-                se_play(0x621A);
+                YgSys_SndPlaySE(0x621A);
                 break;
             case 5:
                 dk_popup_open(5, arg);
-                se_play(0x621A);
+                YgSys_SndPlaySE(0x621A);
                 break;
             default:
                 dk_popup_open(4, r);
-                se_play(0x621A);
+                YgSys_SndPlaySE(0x621A);
                 break;
             }
-        } else if (trig & region_pick_value(0)) {
+        } else if (trig & YgSys_GetAssignButton(0)) {
             e = dk_flight_open();
             if (e > 0) {
                 dk_popup_open(2, e);
-                se_play(0x621A);
+                YgSys_SndPlaySE(0x621A);
             } else {
-                se_play(0x6213);
+                YgSys_SndPlaySE(0x6213);
             }
         } else if (trig & 0x1000) {
             dk_action_open(dk_cur_entry(dkv.side));
-            se_play(0x6216);
+            YgSys_SndPlaySE(0x6216);
         } else if (trig & 0x8000) {
             side = dkv.side;
             dk_select_tab(side, dkv.pane[side].list->tab, 1);
-            se_play(0x621B);
+            YgSys_SndPlaySE(0x621B);
         } else if (trig & 1) {
             mode = dkv.mode;
             panes = mode > 1 ? 2 : 1;
@@ -154,7 +154,7 @@ void dk_input_lists(PadBits *pad)
             m = dk_mode_for(panes, mode < 4, a, b);
             if (m >= 0) {
                 dk_set_mode(m);
-                se_play(0x6213);
+                YgSys_SndPlaySE(0x6213);
             }
         }
     }
@@ -168,22 +168,22 @@ void dk_input_shoulder_l(PadBits *pad)
 
     if (rep & 0x8000) {
         dk_page(1);
-        se_play(0x6212);
+        YgSys_SndPlaySE(0x6212);
     } else if (rep & 0x2000) {
         dk_page(0);
-        se_play(0x6212);
+        YgSys_SndPlaySE(0x6212);
     } else if (rep & 0x1000) {
         dk_jump(1);
-        se_play(0x6212);
+        YgSys_SndPlaySE(0x6212);
     } else if (rep & 0x4000) {
         dk_jump(0);
-        se_play(0x6212);
+        YgSys_SndPlaySE(0x6212);
     } else if (pad->trig & 1) {
         l = dkv.pane[dkv.side].list;
         if (l->filter != 0) {
             dk_list_filter_reset(l);
             dk_list_sort(l, l->sort, l->dir);
-            se_play(0x6213);
+            YgSys_SndPlaySE(0x6213);
         }
     }
 }
@@ -196,28 +196,28 @@ void dk_input_shoulder_r(PadBits *pad)
     DkEnt *e;
     unsigned short id;
 
-    if (trig & region_pick_value(0)) {
+    if (trig & YgSys_GetAssignButton(0)) {
         dk_flight_quick();
-        se_play(0x6213);
-    } else if (trig & region_pick_value(1)) {
+        YgSys_SndPlaySE(0x6213);
+    } else if (trig & YgSys_GetAssignButton(1)) {
         e = dk_cur_entry(dkv.side);
         if (e != 0) {
             id = e->id;
-            if (inv_get_flag7(id) != 0)
-                inv_set_flag7(id, 0);
+            if (YgSys_IsVisible(id) != 0)
+                YgSys_SetVisible(id, 0);
             else
-                inv_set_flag7(id, 1);
-            se_play(0x6213);
+                YgSys_SetVisible(id, 1);
+            YgSys_SndPlaySE(0x6213);
         }
     } else if (trig & 0x8000) {
         dk_sort_menu_open();
-        se_play(0x6216);
+        YgSys_SndPlaySE(0x6216);
     } else if (trig & 0x1000) {
         dk_fmenu_open();
-        se_play(0x6216);
+        YgSys_SndPlaySE(0x6216);
     } else if ((trig & 1) && dk_undo_count > 0) {
         dk_flight_undo();
-        se_play(0x6213);
+        YgSys_SndPlaySE(0x6213);
     }
 }
 
@@ -259,10 +259,10 @@ void dk_cursor_grid(int side, PadBits *pad)
     nx = cx + dx;
     if (nx < 0) {
         dk_cursor_switch(side, (unsigned short)rows, 1, (unsigned short)cy);
-        se_play(0x6212);
+        YgSys_SndPlaySE(0x6212);
     } else if (nx >= cols) {
         dk_cursor_switch(side, (unsigned short)rows, 0, (unsigned short)cy);
-        se_play(0x6212);
+        YgSys_SndPlaySE(0x6212);
     } else {
         if (top + cy == 0 && (pad->trig & 0x10)) {
             if (total >= rows)
@@ -301,7 +301,7 @@ void dk_cursor_grid(int side, PadBits *pad)
             changed = 1;
         }
         if (changed)
-            se_play(0x6212);
+            YgSys_SndPlaySE(0x6212);
     }
 }
 
@@ -321,10 +321,10 @@ void dk_cursor_list(int side, PadBits *pad)
 
     if (rep & 0x80) {
         dk_cursor_switch(side, (unsigned short)rows, 1, (unsigned short)cy);
-        se_play(0x6212);
+        YgSys_SndPlaySE(0x6212);
     } else if (rep & 0x20) {
         dk_cursor_switch(side, (unsigned short)rows, 0, (unsigned short)cy);
-        se_play(0x6212);
+        YgSys_SndPlaySE(0x6212);
     } else {
         dy = 0;
         if (rep & 0x40)
@@ -364,7 +364,7 @@ void dk_cursor_list(int side, PadBits *pad)
             changed = 1;
         }
         if (changed)
-            se_play(0x6212);
+            YgSys_SndPlaySE(0x6212);
     }
 }
 
@@ -546,7 +546,7 @@ int dk_find_group(int up)
  /* o original guarda max e max + 0x76C0 em registradores */
 void dk_scroll_update(void)
 {
-    PadState *pad = pad_get();
+    PadState *pad = EhPad_Get();
     int moved;
     int max;
     int lim;

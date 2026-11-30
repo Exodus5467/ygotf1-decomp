@@ -46,7 +46,7 @@ int ds_sort_value(DsEnt *e, unsigned short sort);
 /* per frame, after the animations: input of the current state, unless a popup or the busy flag */
 void ds_update_input(void)
 {
-    pad_get();
+    EhPad_Get();
     if (!dsv.busy && !ds.info_open) {
         ds_scroll_update();
         if (dsv.popup != 0) {
@@ -84,7 +84,7 @@ void ds_update_input(void)
 /* state 1: cursor, Square/Triangle hold the help windows, Circle/Cross/Start/Select actions */
 void ds_input_main(void)
 {
-    PadState *pad = pad_get();
+    PadState *pad = EhPad_Get();
     unsigned int trig;
     unsigned short tab;
     unsigned char side;
@@ -116,26 +116,26 @@ void ds_input_main(void)
     }
     ds.state = 1;
     trig = pad->b.trig;
-    if (trig & region_pick_value(1)) {
+    if (trig & YgSys_GetAssignButton(1)) {
         if (ds.list[0].total != ds.deck->n_main) {
             ds_popup_open(3, 0);
-            se_play(0x621A);
+            YgSys_SndPlaySE(0x621A);
         } else {
             ds_popup_open(2, 0);
-            se_play(0x621A);
+            YgSys_SndPlaySE(0x621A);
         }
-    } else if (trig & region_pick_value(0)) {
+    } else if (trig & YgSys_GetAssignButton(0)) {
         if (ds_flight_open())
-            se_play(0x6213);
+            YgSys_SndPlaySE(0x6213);
     } else if (trig & 0x1000) {
         ds_action_open(ds_cur_entry(dsv.side));
-        se_play(0x6216);
+        YgSys_SndPlaySE(0x6216);
     } else if (trig & 0x8000) {
         side = dsv.side;
         tab = dsv.pane[side].list->tab;
         ds_select_tab(side, tab, 1);
         if (tab != dsv.pane[dsv.side].list->tab)
-            se_play(0x621B);
+            YgSys_SndPlaySE(0x621B);
     } else if (trig & 1) {
         m = dsv.mode;
         n = m > 1 ? 2 : 1;
@@ -148,7 +148,7 @@ void ds_input_main(void)
         mode = ds_mode_for(n, m < 4, a, b);
         if (mode >= 0) {
             ds_set_mode(mode);
-            se_play(0x6213);
+            YgSys_SndPlaySE(0x6213);
         }
     }
 }
@@ -156,28 +156,28 @@ void ds_input_main(void)
 /* state 7 (Square held): sort order */
 void ds_input_help(void)
 {
-    PadState *pad = pad_get();
+    PadState *pad = EhPad_Get();
     unsigned int rep = pad->b.rep;
     DsList *l;
 
     if (rep & 0x8000) {
         ds_page(1);
-        se_play(0x6212);
+        YgSys_SndPlaySE(0x6212);
     } else if (rep & 0x2000) {
         ds_page(0);
-        se_play(0x6212);
+        YgSys_SndPlaySE(0x6212);
     } else if (rep & 0x1000) {
         ds_jump(1);
-        se_play(0x6212);
+        YgSys_SndPlaySE(0x6212);
     } else if (rep & 0x4000) {
         ds_jump(0);
-        se_play(0x6212);
+        YgSys_SndPlaySE(0x6212);
     } else if (pad->b.trig & 1) {
         l = dsv.pane[dsv.side].list;
         if (l->filter != 0) {
             ds_list_filter_reset(l);
             ds_list_sort(l, l->sort, l->dir);
-            se_play(0x6213);
+            YgSys_SndPlaySE(0x6213);
         }
     }
 }
@@ -185,33 +185,33 @@ void ds_input_help(void)
 /* state 8 (Triangle held): marks and the sort/filter menus */
 void ds_input_help_b(void)
 {
-    PadState *pad = pad_get();
+    PadState *pad = EhPad_Get();
     unsigned int trig = pad->b.trig;
     DsEnt *e;
     unsigned short id;
 
-    if (trig & region_pick_value(0)) {
+    if (trig & YgSys_GetAssignButton(0)) {
         if (ds_flight_open())
-            se_play(0x6213);
-    } else if (trig & region_pick_value(1)) {
+            YgSys_SndPlaySE(0x6213);
+    } else if (trig & YgSys_GetAssignButton(1)) {
         e = ds_cur_entry(dsv.side);
         if (e != 0) {
             id = e->id;
-            if (inv_get_flag7(id) != 0)
-                inv_set_flag7(id, 0);
+            if (YgSys_IsVisible(id) != 0)
+                YgSys_SetVisible(id, 0);
             else
-                inv_set_flag7(id, 1);
-            se_play(0x6213);
+                YgSys_SetVisible(id, 1);
+            YgSys_SndPlaySE(0x6213);
         }
     } else if (trig & 0x8000) {
         ds_sort_menu_open();
-        se_play(0x6216);
+        YgSys_SndPlaySE(0x6216);
     } else if (trig & 0x1000) {
         ds_fmenu_open();
-        se_play(0x6216);
+        YgSys_SndPlaySE(0x6216);
     } else if ((trig & 1) && ds.nhist > 0) {
         ds_input_move();
-        se_play(0x6213);
+        YgSys_SndPlaySE(0x6213);
     }
 }
 
@@ -253,10 +253,10 @@ void ds_cursor_grid(int side, PadState *pad)
     nx = cx + dx;
     if (nx < 0) {
         ds_cursor_switch(side, (unsigned short)rows, 1, (unsigned short)cy);
-        se_play(0x6212);
+        YgSys_SndPlaySE(0x6212);
     } else if (nx >= cols) {
         ds_cursor_switch(side, (unsigned short)rows, 0, (unsigned short)cy);
-        se_play(0x6212);
+        YgSys_SndPlaySE(0x6212);
     } else {
         if (top + cy == 0 && (pad->b.trig & 0x10)) {
             if (total >= rows)
@@ -295,7 +295,7 @@ void ds_cursor_grid(int side, PadState *pad)
             changed = 1;
         }
         if (changed)
-            se_play(0x6212);
+            YgSys_SndPlaySE(0x6212);
     }
 }
 
@@ -314,10 +314,10 @@ void ds_cursor_list(int side, PadState *pad)
 
     if (rep & 0x80) {
         ds_cursor_switch(side, (unsigned short)rows, 1, (unsigned short)cy);
-        se_play(0x6212);
+        YgSys_SndPlaySE(0x6212);
     } else if (rep & 0x20) {
         ds_cursor_switch(side, (unsigned short)rows, 0, (unsigned short)cy);
-        se_play(0x6212);
+        YgSys_SndPlaySE(0x6212);
     } else {
         dy = 0;
         if (rep & 0x40)
@@ -357,7 +357,7 @@ void ds_cursor_list(int side, PadState *pad)
             changed = 1;
         }
         if (changed)
-            se_play(0x6212);
+            YgSys_SndPlaySE(0x6212);
     }
 }
 
@@ -536,7 +536,7 @@ int ds_find_group(int up)
 /* analog scrolling of the card info text (one pane) or of the wide view */
 void ds_scroll_update(void)
 {
-    PadState *pad = pad_get();
+    PadState *pad = EhPad_Get();
     int moved;
     int max;
     int lim;

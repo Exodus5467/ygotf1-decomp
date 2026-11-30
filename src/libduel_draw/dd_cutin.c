@@ -40,49 +40,49 @@ unsigned int *dd_cutin_draw(unsigned int *list)
     if (dd_cutin.active == 0)
         return list;
     if (c->cur.layer > 0) {
-        layer = dl_get_layer();
-        dl_set_list(list);
-        list = dl_select_layer(c->cur.layer, 0);
-        list = gfx_begin_2d(list);
+        layer = EhPckt_GetCurType();
+        EhPckt_Close(list);
+        list = EhPckt_Open(c->cur.layer, 0);
+        list = EhfDraw_SetupViewPre(list);
     }
     e = c->cur.ehf;
     memset(opts, 0, sizeof(opts));
-    if (ehf_get_frame_count(e) == 0)
-        opts[0] = gfx_get_state()[0];
+    if (EhfDraw_GetCurrentFrame(e) == 0)
+        opts[0] = EhGe_GetInfo()[0];
     else
-        opts[0] = ehf_get_cur_frame(e);
+        opts[0] = EhfDraw_GetFrameMarker(e);
     opts[3] = 0x10000;
     ((float *)opts)[5] = c->cur.x;
     ((float *)opts)[6] = c->cur.y;
-    list = ehf_draw(list, e, opts);
+    list = EhfDraw_DrawParam(list, e, opts);
     if (c->queued != 0 && c->next.flag > 0)
-        req_flag_set(c->next.flag);
-    if (c->cur.always != 0 || cfg_get_bits_1_3_4() < 2)
-        req_flag_set(c->cur.flag);
+        YgSys_xDuel_SetBusy(c->next.flag);
+    if (c->cur.always != 0 || YgSys_GetDuelActionSpeed() < 2)
+        YgSys_xDuel_SetBusy(c->cur.flag);
     if (c->cur.text_frame > 0 && c->cur.text_frame < opts[0]) {
         text = dd_text(c->cur.text);
-        font_text_set(list);
-        font_set_size(0xC, 0xC);
-        font_set_color(0xFFFFFFFF);
-        if (cfg_get_language() == 0) {
-            font_set_flag1(1);
-            font_set_flag8(0);
+        YgFont_SetEhPckt(list);
+        YgFont_SetSize(0xC, 0xC);
+        YgFont_SetDefaultColor(0xFFFFFFFF);
+        if (YgSys_GetLang() == 0) {
+            YgFont_SetJpnTabooFlg(1);
+            YgFont_SetWordSeparateFlg(0);
         } else {
-            font_set_flag1(0);
-            font_set_flag8(1);
+            YgFont_SetJpnTabooFlg(0);
+            YgFont_SetWordSeparateFlg(1);
         }
-        w = (font_measure_text(text) + 0x3F) >> 6;
+        w = (YgFont_GetStrWidth(text) + 0x3F) >> 6;
         maxw = (0x1E0 - c->cur.text_x) * 160 / 100;
         w = ALLEGREX_MIN(w, maxw);
-        sz = font_measure_wtext2((w + 1) << 6, 0x4400, text);
+        sz = YgFont_GetStrBoxSize((w + 1) << 6, 0x4400, text);
         tw = ((sz >> 16) + 0x3F) >> 6;
         th = ((sz & 0xFFFF) + 0x3F) >> 6;
-        font_draw_wtext_ex((c->cur.text_x - tw / 2) << 6, (c->cur.text_y - th / 2) << 6, tw << 6, th << 6, text, -1);
-        list = font_text_clear();
+        YgFont_PrintBox64((c->cur.text_x - tw / 2) << 6, (c->cur.text_y - th / 2) << 6, tw << 6, th << 6, text, -1);
+        list = YgFont_GetEhPckt();
     }
     if (layer >= 0) {
-        dl_set_list(gfx_end_2d(list));
-        list = dl_select_layer(layer, 0);
+        EhPckt_Close(EhfDraw_SetupViewPost(list));
+        list = EhPckt_Open(layer, 0);
     }
     return list;
 }
@@ -98,27 +98,27 @@ void dd_cutin_update(void)
     if (dd_cutin.active == 0)
         return;
     e = c->cur.ehf;
-    cnt = ehf_get_frame_count(e);
+    cnt = EhfDraw_GetCurrentFrame(e);
     if (dd_cutin_speed() <= 1 || c->looping != 0)
         f = cnt + 1;
     else
         f = cnt + 2;
-    if (f >= ehf_get_data_ptr(e) - 1)
-        f = ehf_get_data_ptr(e) - 1;
+    if (f >= EhfDraw_GetLastFrame(e) - 1)
+        f = EhfDraw_GetLastFrame(e) - 1;
     shown = f;
-    ehf_get_size(e, &target, &limit);
+    EhfDraw_GetLoopRange(e, &target, &limit);
     if (f >= limit) {
         c->loops++;
         shown = target;
     }
-    ehf_set_frame_alias(e, shown);
+    EhfDraw_SetCurrentFrame(e, shown);
     if (f >= c->cur.loop_from && c->cur.loop_from != c->cur.loop_to && c->cur.loop_to != 0 && c->ending == 0 &&
         c->looping == 0) {
         c->looping = 1;
         c->loops = 0;
-        ehf_set_anim(c->cur.ehf, c->cur.loop_from, c->cur.loop_to);
+        EhfDraw_SetLoopRange(c->cur.ehf, c->cur.loop_from, c->cur.loop_to);
     }
-    if ((f >= c->cur.end - 1 && c->cur.end >= 0) || f >= ehf_get_data_ptr(e) - 1) {
+    if ((f >= c->cur.end - 1 && c->cur.end >= 0) || f >= EhfDraw_GetLastFrame(e) - 1) {
         c->active = 0;
         if (c->cur.done != 0)
             c->cur.done(c->cur.done_arg);
@@ -128,10 +128,10 @@ void dd_cutin_update(void)
         }
     }
     if (c->looping != 0 &&
-        ((sysvar_get_a98() == 0 && sys[1] != 0) || (sysvar_get_a98() != 0 && c->loops >= 5))) {
+        ((YgSys_IsNetActive() == 0 && sys[1] != 0) || (YgSys_IsNetActive() != 0 && c->loops >= 5))) {
         c->ending = 1;
         c->looping = 0;
-        ehf_set_anim(e, c->cur.loop_to, c->cur.end);
+        EhfDraw_SetLoopRange(e, c->cur.loop_to, c->cur.end);
     }
 }
 
@@ -143,17 +143,17 @@ void dd_cutin_play(DdCutinDesc *d)
     if (dd_cutin.active != 0) {
         c->queued = 1;
         c->next = *d;
-        req_flag_set(c->next.flag);
+        YgSys_xDuel_SetBusy(c->next.flag);
         return;
     }
     c->cur = *d;
     c->ending = 0;
     c->looping = 0;
     c->active = 1;
-    ehf_set_anim(d->ehf, d->start, d->end);
-    ehf_set_frame_alias(d->ehf, d->start);
+    EhfDraw_SetLoopRange(d->ehf, d->start, d->end);
+    EhfDraw_SetCurrentFrame(d->ehf, d->start);
     if (d->se != 0 && dd_scene_flags(8, -1) == 0)
-        se_play(d->se);
+        YgSys_SndPlaySE(d->se);
 }
 
 int dd_cutin_looping(void)
@@ -163,5 +163,5 @@ int dd_cutin_looping(void)
 
 int dd_cutin_speed(void)
 {
-    return dd_cutin_speed_tab[cfg_get_bits_1_3_4()];
+    return dd_cutin_speed_tab[YgSys_GetDuelActionSpeed()];
 }

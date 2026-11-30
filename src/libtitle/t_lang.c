@@ -61,8 +61,8 @@ void tlang_update(void)
             m->mode = 0;
             m->blink = 0;
         } else if (t->sub == 2) {
-            trig = pad_get()->b.trig;
-            if ((trig & 0x10) || (trig & 0x40) || (trig & region_pick_value(open))) {
+            trig = EhPad_Get()->b.trig;
+            if ((trig & 0x10) || (trig & 0x40) || (trig & YgSys_GetAssignButton(open))) {
                 m->mode = 0;
                 m->blink = 0;
             }
@@ -116,16 +116,16 @@ void tlang_update(void)
     case 5:
         if (t->lang != t->cfg_lang) {
             title_lang_load(1);
-            card_db_request_load();
+            DuelCard_Init();
             t->sub = 6;
-            gfx_overlay_enable(1);
+            YgSys_SetLoading(1);
         } else {
             title_set_state(9, 10);
         }
         break;
     case 7:
-        if (card_db_load()) {
-            gfx_overlay_enable(0);
+        if (DuelCard_IsReady()) {
+            YgSys_SetLoading(0);
             title_set_state(9, 10);
         }
         break;
@@ -182,9 +182,9 @@ void *tlang_label(void *list, int i0, int x, int y, int w)
         break;
     }
     c = tmenu_text_color(m, i0);
-    font_set_size(15, 15);
-    font_set_color(c);
-    font_set_flag4(1);
+    YgFont_SetSize(15, 15);
+    YgFont_SetDefaultColor(c);
+    YgFont_SetShadowFlg(1);
     title_msg_center(x, w, 0, id, &text, &tx, &tw);
     list = title_text_left(list, tx, ty, tw, text);
     return tlang_marker(list, i, x + 16, y + 4);
@@ -197,7 +197,7 @@ void *tlang_flag(void *list, int unused)
     short th = title_sprites[35].th;
     short u = title_sprites[35].u;
     short v = title_sprites[35].v;
-    unsigned int region = region_get();
+    unsigned int region = YgSys_GetSaleZone();
     int k = title.tm[0].hilite_idx;
 
     switch (k) {
@@ -217,9 +217,9 @@ void *tlang_flag(void *list, int unused)
         break;
     }
     list = tmenu_gfx_setup(list, 1);
-    list = gim_set_texture(list, ehp_find(title_pack(), title_sprite_name(35), 0));
-    list = draw_set_offsets(list, tw, th, tw, th);
-    return draw_sprite(list, 198, 53, 0, u, v, 0, 0);
+    list = EhGimPckt_SetTextureSimple(list, EhFolder_SearchFile(title_pack(), title_sprite_name(35), 0));
+    list = EhPckt_GuSpriteMode(list, tw, th, tw, th);
+    return EhPckt_GuDrawSprite(list, 198, 53, 0, u, v, 0, 0);
 }
 
 /* the small flag before each language name */
@@ -229,7 +229,7 @@ void *tlang_marker(void *list, int i, int x, int y)
     short th = title_sprites[36].th;
     short u = title_sprites[36].u;
     short v = title_sprites[36].v;
-    unsigned int region = region_get();
+    unsigned int region = YgSys_GetSaleZone();
 
     switch (i) {
     case 0:
@@ -245,7 +245,7 @@ void *tlang_marker(void *list, int i, int x, int y)
         break;
     }
     list = tmenu_gfx_setup(list, 1);
-    list = gim_set_texture(list, ehp_find(title_pack(), title_sprite_name(36), 0));
-    list = draw_set_offsets(list, tw, th, tw, th);
-    return draw_sprite(list, x, y, 0, u, v, 0, 0);
+    list = EhGimPckt_SetTextureSimple(list, EhFolder_SearchFile(title_pack(), title_sprite_name(36), 0));
+    list = EhPckt_GuSpriteMode(list, tw, th, tw, th);
+    return EhPckt_GuDrawSprite(list, x, y, 0, u, v, 0, 0);
 }

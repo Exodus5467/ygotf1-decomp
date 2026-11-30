@@ -28,7 +28,7 @@ extern int field_cip_closing;                  /* 0x08849E90 */
 void fld_res_init(void)
 {
     memset(&field_res, 0, sizeof(FieldRes));
-    field_res.heap = heap_create(field_heap_mem, 0x780000);
+    field_res.heap = EhHeap_Create(field_heap_mem, 0x780000);
     fld_cip_open();
     fld_req_init();
 }
@@ -118,14 +118,14 @@ int fld_res_term(void)
     if (fld_req_idle() == 0)
         return 0;
     if (r->heap) {
-        heap_free_block(r->heap);
+        EhHeap_Destroy(r->heap);
         r->heap = 0;
     }
     if (r->cip) {
         if (field_cip_closing == 0) {
-            cip_close(r->cip);
+            YgSysCIP_DestroyHandle(r->cip);
             field_cip_closing = 1;
-        } else if (cip_is_idle(r->cip) == 0) {
+        } else if (YgSysCIP_IsDestroyed(r->cip) == 0) {
             return 0;
         }
     }
@@ -145,12 +145,12 @@ void fld_res_cancel(void)
 
 void *fld_alloc(unsigned int size)
 {
-    return heap_alloc(field_res.heap, size);
+    return EhHeap_Alloc(field_res.heap, size);
 }
 
 void fld_free(void *p)
 {
-    heap_set_level(field_res.heap, p);
+    EhHeap_Free(field_res.heap, p);
 }
 
 void *fld_heap_get(void)
@@ -163,7 +163,7 @@ void fld_cip_open(void)
     FieldRes *r = &field_res;
 
     if (field_res.cip == 0)
-        r->cip = cip_open_h(field_cip_mem, 0x7200, 0);
+        r->cip = YgSysCIP_CreateHandle(field_cip_mem, 0x7200, 0);
 }
 
 void *fld_cip_get(void)
@@ -240,7 +240,7 @@ void *fld_gim_get(int i)
     if (field_res_gim[0].data) {
         if ((r = g->gim) != 0)
             return r;
-        r = ehp_find(e->data, g->name, 0);
+        r = EhFolder_SearchFile(e->data, g->name, 0);
         g->gim = r;
         return r;
     }

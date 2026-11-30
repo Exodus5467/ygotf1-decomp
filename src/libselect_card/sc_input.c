@@ -218,15 +218,15 @@ unsigned int sc_tab_pos(unsigned short i)
 
     switch (sc.kind) {
     case 0:
-        t = sc_tabs_rental[cfg_get_language()];
+        t = sc_tabs_rental[YgSys_GetLang()];
         n = 2;
         break;
     case 1:
-        t = sc_tabs_conv[cfg_get_language()];
+        t = sc_tabs_conv[YgSys_GetLang()];
         n = 2;
         break;
     case 2:
-        t = sc_tabs_trade[cfg_get_language()];
+        t = sc_tabs_trade[YgSys_GetLang()];
         n = 2;
         break;
     default:
@@ -253,15 +253,15 @@ unsigned short sc_tab_rect(unsigned short i, unsigned short sel, ScRect *r)
 
     switch (sc.kind) {
     case 0:
-        t = sc_tabs_rental[cfg_get_language()];
+        t = sc_tabs_rental[YgSys_GetLang()];
         n = 2;
         break;
     case 1:
-        t = sc_tabs_conv[cfg_get_language()];
+        t = sc_tabs_conv[YgSys_GetLang()];
         n = 2;
         break;
     case 2:
-        t = sc_tabs_trade[cfg_get_language()];
+        t = sc_tabs_trade[YgSys_GetLang()];
         n = 2;
         break;
     default:
@@ -324,13 +324,13 @@ void sc_window_anim(void)
         break;
     }
     if (e != 0)
-        ehf_set_anim(e, a, a + 1);
+        EhfDraw_SetLoopRange(e, a, a + 1);
 }
 
 /* per frame, after the animations: input of the current state, unless a popup or the busy flag */
 void sc_update_input(void)
 {
-    pad_get();
+    EhPad_Get();
     if (!scv.busy && !sc.info_open) {
         sc_scroll_update();
         if (scv.popup != 0) {
@@ -368,7 +368,7 @@ void sc_update_input(void)
 /* state 1: cursor, Square/Triangle hold the help windows, Circle/Cross/Start/Select actions */
 void sc_input_main(void)
 {
-    PadState *pad = pad_get();
+    PadState *pad = EhPad_Get();
     unsigned char side = scv.side;
     ScPane *p = &scv.pane[side];
     unsigned int trig;
@@ -393,20 +393,20 @@ void sc_input_main(void)
     } else {
         sc.state = 1;
         trig = pad->b.trig;
-        if (trig & region_pick_value(1)) {
+        if (trig & YgSys_GetAssignButton(1)) {
             sc_popup_open(3, 0);
-            se_play(0x621A);
-        } else if (trig & region_pick_value(0)) {
+            YgSys_SndPlaySE(0x621A);
+        } else if (trig & YgSys_GetAssignButton(0)) {
             if (sc_cancel_request())
-                se_play(0x6213);
+                YgSys_SndPlaySE(0x6213);
         } else if (trig & 0x1000) {
             sc_action_open(sc_cur_entry(scv.side));
-            se_play(0x6216);
+            YgSys_SndPlaySE(0x6216);
         } else if (trig & 0x8000) {
             tab = scv.pane[(unsigned char)scv.side].list->tab;
             sc_select_tab((unsigned char)scv.side, tab, 1);
             if (tab != scv.pane[scv.side].list->tab)
-                se_play(0x621B);
+                YgSys_SndPlaySE(0x621B);
         } else if (trig & 1) {
             m = scv.mode;
             n = m > 1 ? 2 : 1;
@@ -419,7 +419,7 @@ void sc_input_main(void)
             mode = sc_mode_for(n, m < 4, a, b);
             if (mode >= 0) {
                 sc_set_mode(mode);
-                se_play(0x6213);
+                YgSys_SndPlaySE(0x6213);
             }
         }
     }
@@ -428,28 +428,28 @@ void sc_input_main(void)
 /* state 7 (Square held): sort order */
 void sc_input_help(void)
 {
-    PadState *pad = pad_get();
+    PadState *pad = EhPad_Get();
     unsigned int rep = pad->b.rep;
     ScList *l;
 
     if (rep & 0x8000) {
         sc_page(1);
-        se_play(0x6212);
+        YgSys_SndPlaySE(0x6212);
     } else if (rep & 0x2000) {
         sc_page(0);
-        se_play(0x6212);
+        YgSys_SndPlaySE(0x6212);
     } else if (rep & 0x1000) {
         sc_jump(1);
-        se_play(0x6212);
+        YgSys_SndPlaySE(0x6212);
     } else if (rep & 0x4000) {
         sc_jump(0);
-        se_play(0x6212);
+        YgSys_SndPlaySE(0x6212);
     } else if (pad->b.trig & 1) {
         l = scv.pane[scv.side].list;
         if (l->filter != 0) {
             sc_list_filter_reset(l);
             sc_list_sort(l, l->sort, l->dir);
-            se_play(0x6213);
+            YgSys_SndPlaySE(0x6213);
         }
     }
 }
@@ -457,33 +457,33 @@ void sc_input_help(void)
 /* state 8 (Triangle held): marks and the sort/filter menus */
 void sc_input_help_b(void)
 {
-    PadState *pad = pad_get();
+    PadState *pad = EhPad_Get();
     unsigned int trig = pad->b.trig;
     ScEnt *e;
     unsigned short id;
 
-    if (trig & region_pick_value(0)) {
+    if (trig & YgSys_GetAssignButton(0)) {
         if (sc_cancel_request())
-            se_play(0x6213);
-    } else if (trig & region_pick_value(1)) {
+            YgSys_SndPlaySE(0x6213);
+    } else if (trig & YgSys_GetAssignButton(1)) {
         e = sc_cur_entry(scv.side);
         if (e != 0) {
             id = e->id;
-            if (inv_get_flag7(id) != 0)
-                inv_set_flag7(id, 0);
+            if (YgSys_IsVisible(id) != 0)
+                YgSys_SetVisible(id, 0);
             else
-                inv_set_flag7(id, 1);
-            se_play(0x6213);
+                YgSys_SetVisible(id, 1);
+            YgSys_SndPlaySE(0x6213);
         }
     } else if (trig & 0x8000) {
         sc_input_sort();
-        se_play(0x6216);
+        YgSys_SndPlaySE(0x6216);
     } else if (trig & 0x1000) {
         sc_input_filter();
-        se_play(0x6216);
+        YgSys_SndPlaySE(0x6216);
     } else if ((trig & 1) && sc.nhist > 0) {
         sc_input_move();
-        se_play(0x6213);
+        YgSys_SndPlaySE(0x6213);
     }
 }
 
@@ -525,10 +525,10 @@ void sc_cursor_grid(int side, PadState *pad)
     nx = cx + dx;
     if (nx < 0) {
         sc_cursor_switch(side, (unsigned short)rows, 1, (unsigned short)cy);
-        se_play(0x6212);
+        YgSys_SndPlaySE(0x6212);
     } else if (nx >= cols) {
         sc_cursor_switch(side, (unsigned short)rows, 0, (unsigned short)cy);
-        se_play(0x6212);
+        YgSys_SndPlaySE(0x6212);
     } else {
         if (top + cy == 0 && (pad->b.trig & 0x10)) {
             if (total >= rows)
@@ -567,7 +567,7 @@ void sc_cursor_grid(int side, PadState *pad)
             changed = 1;
         }
         if (changed)
-            se_play(0x6212);
+            YgSys_SndPlaySE(0x6212);
     }
 }
 
@@ -586,10 +586,10 @@ void sc_cursor_list(int side, PadState *pad)
 
     if (rep & 0x80) {
         sc_cursor_switch(side, (unsigned short)rows, 1, (unsigned short)cy);
-        se_play(0x6212);
+        YgSys_SndPlaySE(0x6212);
     } else if (rep & 0x20) {
         sc_cursor_switch(side, (unsigned short)rows, 0, (unsigned short)cy);
-        se_play(0x6212);
+        YgSys_SndPlaySE(0x6212);
     } else {
         dy = 0;
         if (rep & 0x40)
@@ -629,7 +629,7 @@ void sc_cursor_list(int side, PadState *pad)
             changed = 1;
         }
         if (changed)
-            se_play(0x6212);
+            YgSys_SndPlaySE(0x6212);
     }
 }
 
@@ -809,7 +809,7 @@ int sc_find_group(int up)
 /* analog scrolling of the card info text (one pane) or of the wide view */
 void sc_scroll_update(void)
 {
-    PadState *pad = pad_get();
+    PadState *pad = EhPad_Get();
     int moved;
     int max;
     int lim;

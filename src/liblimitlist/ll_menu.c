@@ -19,18 +19,18 @@ typedef struct LlMenu {        /* llm 0x0880D6CC (.bss), 0x530 bytes */
 
 extern LlMenu llm;
 
-unsigned short *table_get_entry(void *t, unsigned int i);
-unsigned short *card_get_name(int id);
-int card_get_limit(int id);
-int wsprintf(unsigned short *out, const unsigned short *fmt, ...);
-int extdata_scan(int kind, int *count);
-void extdata_open(void *heap);
-int extdata_load(void *out, int *count);
-void *extdata_draw(void *dl);
-void newgame_init_inventory(void);
-void inv_set_limit(unsigned short id, unsigned short v);
-void sysstate_set_player_name(const unsigned short *name);
-unsigned short *sysmsg_get(int i);
+unsigned short *YgSys_GetStrFromResource(void *t, unsigned int i);
+unsigned short *CARD_GetCardName(int id);
+int CARD_GetLimitation(int id);
+int YgSys_swprintf(unsigned short *out, const unsigned short *fmt, ...);
+int YgSysDLFile_CheckFile(int kind, int *count);
+void YgSysDLFile_LoadInit(void *heap);
+int YgSysDLFile_GetFileList(void *out, int *count);
+void *YgSysDLFile_Draw(void *dl);
+void YgSys_SetDefaultLimitationList(void);
+void YgSys_SetLimitation(unsigned short id, unsigned short v);
+void YgSys_SetLimitationTitle(const unsigned short *name);
+unsigned short *YgSys_GetSysMessage(int i);
 
 void ll_menu_open_saves(void);
 void *ll_menu_draw_help(void *dl, int index, int x, int y);
@@ -59,7 +59,7 @@ void ll_menu_open_help(void)
     w->heap = ll.heap;
     w->no_cancel = 1;
     d->style = 0;
-    d->title = table_get_entry(llres_get(0x1020), 3);
+    d->title = YgSys_GetStrFromResource(llres_get(0x1020), 3);
     d->style2 = 2;
     w->count = 2;
     d->pad_l = 2;
@@ -73,7 +73,7 @@ void ll_menu_open_help(void)
     w->item_h = 16;
     w->draw_item = ll_menu_draw_help;
     llm.kind = 0;
-    menu_open(w);
+    YgSelWnd_Init(w);
     d->x = (480 - d->w) / 2;
     d->y = (272 - d->h) / 2 + 20;
     ll.state = 3;
@@ -88,16 +88,16 @@ void ll_menu_open_illegal(unsigned short id)
     memset(&llm, 0, sizeof(llm));
     w = &llm.w;
     d = &w->def;
-    fmt = table_get_entry(llres_get(0x1020), 6);
-    switch (card_get_limit(id)) {
+    fmt = YgSys_GetStrFromResource(llres_get(0x1020), 6);
+    switch (CARD_GetLimitation(id)) {
     case 1:
-        fmt = table_get_entry(llres_get(0x1020), 7);
+        fmt = YgSys_GetStrFromResource(llres_get(0x1020), 7);
         break;
     case 2:
-        fmt = table_get_entry(llres_get(0x1020), 8);
+        fmt = YgSys_GetStrFromResource(llres_get(0x1020), 8);
         break;
     }
-    wsprintf(llm.text, fmt, card_get_name(id));
+    YgSys_swprintf(llm.text, fmt, CARD_GetCardName(id));
     d->visible = 1;
     d->auto_size = 1;
     d->font_flag4 = 1;
@@ -118,7 +118,7 @@ void ll_menu_open_illegal(unsigned short id)
     w->buttons = 3;
     w->cancel_resets = 1;
     d->style = 0;
-    menu_open(w);
+    YgSelWnd_Init(w);
     d->x = (480 - d->w) / 2;
     d->y = (272 - d->h) / 2 + 20;
     llm.kind = 3;
@@ -146,7 +146,7 @@ void ll_menu_open_saves(void)
     w->heap = ll.heap;
     w->no_cancel = 1;
     d->style = 0;
-    d->title = table_get_entry(llres_get(0x1020), 4);
+    d->title = YgSys_GetStrFromResource(llres_get(0x1020), 4);
     d->style2 = 2;
     d->pad_l = 2;
     d->pad_t = 2;
@@ -161,7 +161,7 @@ void ll_menu_open_saves(void)
     w->draw_item = ll_menu_draw_save;
     llm.kind = 1;
     w->count = n;
-    menu_open(w);
+    YgSelWnd_Init(w);
     d->x = (480 - d->w) / 2;
     d->y = (272 - d->h) / 2 + 20;
 }
@@ -175,7 +175,7 @@ void ll_menu_update(void)
     if (llm.dialog) {
         switch (llm.step) {
         case 0:
-            if (extdata_scan(2, &llm.n_saves))
+            if (YgSysDLFile_CheckFile(2, &llm.n_saves))
                 llm.step++;
             break;
         case 1:
@@ -183,13 +183,13 @@ void ll_menu_update(void)
                 llm.step = 3;
             } else {
                 int size = llm.n_saves * sizeof(LlSave);
-                llm.saves = heap_alloc(ll.heap, size);
+                llm.saves = EhHeap_Alloc(ll.heap, size);
                 memset(llm.saves, 0, size);
                 llm.step++;
             }
             break;
         case 2:
-            if (extdata_load(llm.saves, &llm.n_saves))
+            if (YgSysDLFile_GetFileList(llm.saves, &llm.n_saves))
                 llm.step++;
             break;
         case 3:
@@ -200,20 +200,20 @@ void ll_menu_update(void)
         }
         return;
     }
-    r = menu_update(w);
+    r = YgSelWnd_Cont(w);
     if (r == -1)
         return;
-    menu_reset(w);
+    YgSelWnd_Term(w);
     switch (llm.kind) {
     case 0:
         switch (r) {
         case 0:
-            extdata_open(ll.heap);
+            YgSysDLFile_LoadInit(ll.heap);
             llm.dialog = 1;
             llm.step = 0;
             break;
         case 1:
-            newgame_init_inventory();
+            YgSys_SetDefaultLimitationList();
             ll_build();
             ll.state = 2;
             ll_saves_free();
@@ -239,7 +239,7 @@ void ll_menu_update(void)
         break;
     case 3:
         if (r == 2) {
-            fade_start_in(1, 0xFF000000, 16);
+            YgFade_FadeOut(1, 0xFF000000, 16);
             ll.cancelled = 1;
             ll.state = 6;
         } else {
@@ -253,7 +253,7 @@ void ll_menu_update(void)
 void *ll_menu_draw(void *list)
 {
     if (llm.dialog)
-        list = extdata_draw(list);
+        list = YgSysDLFile_Draw(list);
     else
         menu_draw(&list, &llm.w);
     return list;
@@ -263,52 +263,52 @@ unsigned short ll_help_items[2] = { 4, 5 };   /* strTbl entries of the help menu
 
 void *ll_menu_draw_help(void *dl, int index, int x, int y)
 {
-    font_set_size(12, 12);
-    font_set_color(0xFF000000);
-    font_text_set(dl);
-    font_draw_text(x << 6, (y + 2) << 6, (480 - x) << 6, table_get_entry(llres_get(0x1020), ll_help_items[index]));
-    return font_text_clear();
+    YgFont_SetSize(12, 12);
+    YgFont_SetDefaultColor(0xFF000000);
+    YgFont_SetEhPckt(dl);
+    YgFont_PrintLine64(x << 6, (y + 2) << 6, (480 - x) << 6, YgSys_GetStrFromResource(llres_get(0x1020), ll_help_items[index]));
+    return YgFont_GetEhPckt();
 }
 
 void *ll_menu_draw_save(void *dl, int index, int x, int y)
 {
-    font_set_size(12, 12);
-    font_set_color(0xFF000000);
-    font_text_set(dl);
+    YgFont_SetSize(12, 12);
+    YgFont_SetDefaultColor(0xFF000000);
+    YgFont_SetEhPckt(dl);
     switch (index) {
     case 0:
-        font_draw_wtext(x << 6, (y + 2) << 6, 19200, sysmsg_get(23));
+        YgFont_PrintLineFit64(x << 6, (y + 2) << 6, 19200, YgSys_GetSysMessage(23));
         break;
     case 1:
-        font_draw_wtext(x << 6, (y + 2) << 6, 19200, table_get_entry(llres_get(0x1020), 9));
+        YgFont_PrintLineFit64(x << 6, (y + 2) << 6, 19200, YgSys_GetStrFromResource(llres_get(0x1020), 9));
         break;
     default:
-        font_draw_wtext(x << 6, (y + 2) << 6, 19200, llm.saves[index - 2].name);
+        YgFont_PrintLineFit64(x << 6, (y + 2) << 6, 19200, llm.saves[index - 2].name);
         break;
     }
-    return font_text_clear();
+    return YgFont_GetEhPckt();
 }
 
 /* applies choice 0 (new game list), 1 (the default list) or a saved list, then rebuilds */
 int ll_apply_list(unsigned short choice)
 {
     if (choice == 0) {
-        newgame_init_inventory();
+        YgSys_SetDefaultLimitationList();
     } else {
         int id;
 
         for (id = 4007; id < 6958; id++)
-            inv_set_limit(id, 3);
+            YgSys_SetLimitation(id, 3);
         if (choice == 1) {
             unsigned short *t;
 
             for (id = 0, t = (unsigned short *)ll_default_limits; (unsigned int)id < 186; id += 2)
-                inv_set_limit(t[id], t[id + 1]);
-            sysstate_set_player_name(table_get_entry(llres_get(0x1020), 9));
+                YgSys_SetLimitation(t[id], t[id + 1]);
+            YgSys_SetLimitationTitle(YgSys_GetStrFromResource(llres_get(0x1020), 9));
         } else {
             for (id = 0; id < llm.saves[choice - 2].count; id++)
-                inv_set_limit(llm.saves[choice - 2].limits[id].id, llm.saves[choice - 2].limits[id].limit);
-            sysstate_set_player_name(llm.saves[choice - 2].name);
+                YgSys_SetLimitation(llm.saves[choice - 2].limits[id].id, llm.saves[choice - 2].limits[id].limit);
+            YgSys_SetLimitationTitle(llm.saves[choice - 2].name);
         }
     }
     ll_build();
@@ -322,9 +322,9 @@ void ll_saves_free(void)
     if (llm.saves) {
         for (i = 0; i < llm.n_saves; i++) {
             if (llm.saves[i].limits)
-                heap_set_level(ll.heap, llm.saves[i].limits);
+                EhHeap_Free(ll.heap, llm.saves[i].limits);
         }
-        heap_set_level(ll.heap, llm.saves);
+        EhHeap_Free(ll.heap, llm.saves);
         llm.saves = 0;
     }
 }

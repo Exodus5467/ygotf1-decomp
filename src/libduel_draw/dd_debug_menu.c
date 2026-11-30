@@ -44,7 +44,7 @@ void debug_menu_init(void)
     memset(&debug_menu, 0, sizeof(debug_menu));
     debug_menu.sel = -1;
     debug_menu.card = ALLEGREX_MIN(ALLEGREX_MAX(debug_last_card, 4007), 6957);
-    debug_menu.name = card_get_name(debug_menu.card);
+    debug_menu.name = CARD_GetCardName(debug_menu.card);
 }
 
 void debug_menu_term(void)
@@ -62,8 +62,8 @@ unsigned int dv_slot_pos(int side, int z);
 void dv_088C936C(int side, int a, int b, int id, int opp);
 int dv_088C9878(int side, int z, int x, int y, int id, int opp);
 void dv_088C452C(int side, int n);
-unsigned short *wtext_from_int(int v, unsigned short *out);
-unsigned short *wcscat(unsigned short *d, const unsigned short *s);
+unsigned short *YgSys_itow10(int v, unsigned short *out);
+unsigned short *YgSys_wcscat(unsigned short *d, const unsigned short *s);
 
 /* UTF-16 captions (0x08877880-0x08877968) */
 static unsigned short dbg_s_cursor[] = { '>', 0 };
@@ -85,13 +85,13 @@ static unsigned short dbg_s_result[3][10] = {
 /* the selection bar under the text: a (w >> 6) x 12 rectangle blended over what was drawn */
 #define DBG_HILITE(color, x, y, w) \
     do { \
-        list = font_text_clear(); \
-        list = dl_ambient_color(list, color); \
-        list = dl_enable(list, 4); \
-        list = dl_blend_func(list, 0, 10, 10, 0xFF2267F2, 0xFFFFFFFF); \
-        list = draw_set_offsets(list, 0, 0, (w) >> 6, 12); \
-        list = draw_sprite(list, x, y, 0, 0, 0, 0, 0); \
-        font_text_set(list); \
+        list = YgFont_GetEhPckt(); \
+        list = EhPckt_GuAmbientColor(list, color); \
+        list = EhPckt_GuEnable(list, 4); \
+        list = EhPckt_GuBlendFunc(list, 0, 10, 10, 0xFF2267F2, 0xFFFFFFFF); \
+        list = EhPckt_GuSpriteMode(list, 0, 0, (w) >> 6, 12); \
+        list = EhPckt_GuDrawSprite(list, x, y, 0, 0, 0, 0, 0); \
+        YgFont_SetEhPckt(list); \
     } while (0)
 
 /* 0x08858A64. FaceChange and TurnChange only measure their value (Up/Down, Attack/Defence): the
@@ -108,77 +108,77 @@ unsigned int *debug_menu_draw(unsigned int *list)
     unsigned short *name;
     int id;
 
-    list = dl_enable(list, 4);
-    list = dl_disable(list, 1);
-    list = dl_disable(list, 0);
-    list = dl_blend_func(list, 0, 10, 10, 0, 0xFF404040);
-    list = draw_set_offsets(list, 0, 0, 200, 100);
-    list = draw_sprite(list, 200, 100, 0, 0, 0, 0, 0);
-    font_set_size(12, 12);
-    font_text_set(list);
-    if (*gfx_get_state() >> 2 & 1)
+    list = EhPckt_GuEnable(list, 4);
+    list = EhPckt_GuDisable(list, 1);
+    list = EhPckt_GuDisable(list, 0);
+    list = EhPckt_GuBlendFunc(list, 0, 10, 10, 0, 0xFF404040);
+    list = EhPckt_GuSpriteMode(list, 0, 0, 200, 100);
+    list = EhPckt_GuDrawSprite(list, 200, 100, 0, 0, 0, 0, 0);
+    YgFont_SetSize(12, 12);
+    YgFont_SetEhPckt(list);
+    if (*EhGe_GetInfo() >> 2 & 1)
         color = 0xFFFFFFFF;
     else
         color = 0xFF404040;
     if (m->sel < 0) {
         int y = m->item * 14 + 100;
 
-        font_set_color(color);
-        font_draw_text(200 << 6, y << 6, 280 << 6, dbg_s_cursor);
-        font_set_color(0xFFFFFFFF);
+        YgFont_SetDefaultColor(color);
+        YgFont_PrintLine64(200 << 6, y << 6, 280 << 6, dbg_s_cursor);
+        YgFont_SetDefaultColor(0xFFFFFFFF);
     }
-    font_draw_text(216 << 6, 100 << 6, 264 << 6, dbg_s_mrk);
+    YgFont_PrintLine64(216 << 6, 100 << 6, 264 << 6, dbg_s_mrk);
     if (m->item == 0 && m->sel >= 0)
         DBG_HILITE(color, m->sel * 12 + 276, 100, 12 << 6);
     buf[1] = 0;
     for (div = 1000, i = 0, x = 276; i < 4; i++, x += 12, div /= 10) {
         buf[0] = m->card / div % 10 + '0';
-        font_draw_text((unsigned int)x << 6, 100 << 6, (480 - x) << 6, buf);
+        YgFont_PrintLine64((unsigned int)x << 6, 100 << 6, (480 - x) << 6, buf);
     }
-    font_draw_text(216 << 6, 114 << 6, 264 << 6, dbg_s_name);
+    YgFont_PrintLine64(216 << 6, 114 << 6, 264 << 6, dbg_s_name);
     if (m->item == 1 && m->sel >= 0) {
-        int w = font_measure_text(m->name);
+        int w = YgFont_GetStrWidth(m->name);
 
         DBG_HILITE(color, 276, 114, w);
     }
-    font_draw_text(276 << 6, 114 << 6, 204 << 6, m->name);
-    font_draw_text(216 << 6, 128 << 6, 264 << 6, dbg_s_face);
+    YgFont_PrintLine64(276 << 6, 114 << 6, 204 << 6, m->name);
+    YgFont_PrintLine64(216 << 6, 128 << 6, 264 << 6, dbg_s_face);
     s = m->face ? dbg_s_up : dbg_s_down;
     if (m->item == 2 && m->sel >= 0) {
-        int w = font_measure_text(s);
+        int w = YgFont_GetStrWidth(s);
 
         DBG_HILITE(color, 276, 128, w);
     }
-    font_draw_text(216 << 6, 142 << 6, 264 << 6, dbg_s_turn);
+    YgFont_PrintLine64(216 << 6, 142 << 6, 264 << 6, dbg_s_turn);
     s = m->pos ? dbg_s_defence : dbg_s_attack;
     if (m->item == 3 && m->sel >= 0) {
-        int w = font_measure_text(s);
+        int w = YgFont_GetStrWidth(s);
 
         DBG_HILITE(color, 276, 142, w);
     }
     id = dd_field_cur_id();
-    font_draw_text(216 << 6, 156 << 6, 264 << 6, dbg_s_field);
-    name = card_get_name(id);
-    wtext_from_int(id, buf);
-    wcscat(buf, name);
+    YgFont_PrintLine64(216 << 6, 156 << 6, 264 << 6, dbg_s_field);
+    name = CARD_GetCardName(id);
+    YgSys_itow10(id, buf);
+    YgSys_wcscat(buf, name);
     if (m->item == 4 && m->sel >= 0) {
-        int w = font_measure_text(buf);
+        int w = YgFont_GetStrWidth(buf);
 
         DBG_HILITE(color, 276, 156, w);
     }
-    font_draw_text(276 << 6, 156 << 6, 204 << 6, buf);
-    font_draw_text(216 << 6, 170 << 6, 264 << 6, dbg_s_gameset);
+    YgFont_PrintLine64(276 << 6, 156 << 6, 204 << 6, buf);
+    YgFont_PrintLine64(216 << 6, 170 << 6, 264 << 6, dbg_s_gameset);
     if (m->sel >= 0) {
         s = dbg_s_result[m->sel];
         {
-        int w = font_measure_text(s);
+        int w = YgFont_GetStrWidth(s);
 
         DBG_HILITE(color, 292, 170, w);
     }
-        font_draw_text(292 << 6, 170 << 6, 188 << 6, s);
+        YgFont_PrintLine64(292 << 6, 170 << 6, 188 << 6, s);
     }
-    font_draw_text(216 << 6, 184 << 6, 264 << 6, dbg_s_undo);
-    return font_text_clear();
+    YgFont_PrintLine64(216 << 6, 184 << 6, 264 << 6, dbg_s_undo);
+    return YgFont_GetEhPckt();
 }
 
 /* puts the chosen card on the target zone, with the face and position bits of the menu */
@@ -200,7 +200,7 @@ void debug_menu_update(void)
     int i;
     int d;
 
-    pad = pad_get();
+    pad = EhPad_Get();
     changed = 0;
     if (debug_menu.sel < 0) {
         if (pad->b.trig & 0x10) {
@@ -209,10 +209,10 @@ void debug_menu_update(void)
         } else if (pad->b.trig & 0x40) {
             if (++m->item >= 7)
                 m->item = 0;
-        } else if (pad->b.release & region_pick_value(1)) {
+        } else if (pad->b.release & YgSys_GetAssignButton(1)) {
             dbg_send(m);
             dd_mode_pop();
-        } else if (pad->b.trig & region_pick_value(0)) {
+        } else if (pad->b.trig & YgSys_GetAssignButton(0)) {
             m->saved_card = m->card;
             m->saved_name = m->name;
             m->saved_face = m->face;
@@ -250,7 +250,7 @@ void debug_menu_update(void)
                 break;
             case 6:
                 m->card = t->card;
-                m->name = card_get_name(m->card);
+                m->name = CARD_GetCardName(m->card);
                 dd_info_select(m->card);
                 break;
             }
@@ -273,44 +273,44 @@ void debug_menu_update(void)
                 m->card -= step[m->sel];
                 if (m->card < 4007)
                     m->card = 4007;
-                while (card_get_flag31(m->card) == 0 && m->card > 4007)
+                while (CARD_GetCardExistFlag(m->card) == 0 && m->card > 4007)
                     m->card--;
                 changed = 1;
             } else if (pad->b.rep & 0x40) {
                 m->card += step[m->sel];
                 if (m->card >= 6958)
                     m->card = 6957;
-                while (card_get_flag31(m->card) == 0 && m->card < 6957)
+                while (CARD_GetCardExistFlag(m->card) == 0 && m->card < 6957)
                     m->card++;
                 changed = 1;
-            } else if (pad->b.trig & region_pick_value(0)) {
+            } else if (pad->b.trig & YgSys_GetAssignButton(0)) {
                 m->sel = -1;
                 dbg_send(m);
-            } else if (pad->b.trig & region_pick_value(1)) {
+            } else if (pad->b.trig & YgSys_GetAssignButton(1)) {
                 m->card = m->saved_card;
                 m->name = m->saved_name;
                 m->sel = -1;
             }
             if (changed) {
-                m->name = card_get_name(m->card);
+                m->name = CARD_GetCardName(m->card);
                 dd_info_select(m->card);
             }
             break;
         }
         case 1:
-            sort = card_get_sort(m->card);
-            i = card_get_sort_position(m->card);
+            sort = CARD_GetNameSort(m->card);
+            i = CARD_WhereThisCardInTopCharKind(m->card);
             if (pad->b.rep & 0x80) {
                 i--;
                 if (i < 0)
                     i = 0;
-                sort = card_get_sort(card_top_get_index(i));
+                sort = CARD_GetNameSort(CARD_GetCardIDInThisTopCharKind(i));
                 changed = 1;
             } else if (pad->b.rep & 0x20) {
                 i++;
-                if (i >= card_top_count())
-                    i = card_top_count() - 1;
-                sort = card_get_sort(card_top_get_index(i));
+                if (i >= CARD_GetTopCharKindNum())
+                    i = CARD_GetTopCharKindNum() - 1;
+                sort = CARD_GetNameSort(CARD_GetCardIDInThisTopCharKind(i));
                 changed = 1;
             } else if (pad->b.rep & 0x10) {
                 sort--;
@@ -322,22 +322,22 @@ void debug_menu_update(void)
                 if (sort >= 2480)
                     sort = 2479;
                 changed = 1;
-            } else if (pad->b.trig & region_pick_value(0)) {
+            } else if (pad->b.trig & YgSys_GetAssignButton(0)) {
                 m->sel = -1;
                 dbg_send(m);
-            } else if (pad->b.trig & region_pick_value(1)) {
+            } else if (pad->b.trig & YgSys_GetAssignButton(1)) {
                 m->card = m->saved_card;
                 m->name = m->saved_name;
                 m->sel = -1;
             }
             if (changed) {
                 for (i = 4007; i < 6958; i++) {
-                    if (sort == card_get_sort(i)) {
+                    if (sort == CARD_GetNameSort(i)) {
                         m->card = i;
                         break;
                     }
                 }
-                m->name = card_get_name(m->card);
+                m->name = CARD_GetCardName(m->card);
                 dd_info_select(m->card);
             }
             break;
@@ -348,7 +348,7 @@ void debug_menu_update(void)
             } else if (pad->b.trig & 0x60) {
                 d = 1;
             } else {
-                if (pad->b.release & region_pick_value(1))
+                if (pad->b.release & YgSys_GetAssignButton(1))
                     m->sel = -1;
                 break;
             }
@@ -362,7 +362,7 @@ void debug_menu_update(void)
                     i = 0;
                 if (i >= 6958)
                     i = 0;
-            } while (i != 0 && card_get_prop5_hi(i) != 2);
+            } while (i != 0 && CARD_GetIcon(i) != 2);
             dd_field_set(i);
             break;
         case 5:
@@ -372,9 +372,9 @@ void debug_menu_update(void)
             } else if (pad->b.trig & 0x60) {
                 if (++m->sel > 2)
                     m->sel = 0;
-            } else if (pad->b.release & region_pick_value(1)) {
+            } else if (pad->b.release & YgSys_GetAssignButton(1)) {
                 m->sel = -1;
-            } else if (pad->b.trig & region_pick_value(0)) {
+            } else if (pad->b.trig & YgSys_GetAssignButton(0)) {
                 switch (m->sel) {
                 case 0:
                     dv_088C452C(1, 0);

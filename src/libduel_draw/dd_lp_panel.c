@@ -8,49 +8,49 @@
 #include "allegrex.h"
 
 void *memset(void *, int, unsigned int);
-int region_get(void);
-void *ehp_find(void *pack, const char *name, int *size);
-int ehf_tex_or_flags(void *ehf, void *flags);
-float fabsf_vfpu(float x);
-void se_play(int id);
-unsigned int *gfx_get_state(void);
-void *dl_offset(void *list, int x, int y);
-void *dl_viewport(void *list, int cx, int cy, int w, int h);
-void *dl_depth_range(void *list, int near, int far);
-void *dl_blend_func(void *list, int op, int src, int dst, unsigned int srcfix, unsigned int dstfix);
-void *dl_enable(void *list, int state);
-void *dl_disable(void *list, int state);
-void *dl_tex_func(void *list, int func, int comp);
-void *dl_ambient_color(void *list, unsigned int color);
+int YgSys_GetSaleZone(void);
+void *EhFolder_SearchFile(void *pack, const char *name, int *size);
+int EhfDraw_SetTmf(void *ehf, void *flags);
+float sceVfpuScalarAbs(float x);
+void YgSys_SndPlaySE(int id);
+unsigned int *EhGe_GetInfo(void);
+void *EhPckt_GuOffset(void *list, int x, int y);
+void *EhPckt_GuViewport(void *list, int cx, int cy, int w, int h);
+void *EhPckt_GuDepthRange(void *list, int near, int far);
+void *EhPckt_GuBlendFunc(void *list, int op, int src, int dst, unsigned int srcfix, unsigned int dstfix);
+void *EhPckt_GuEnable(void *list, int state);
+void *EhPckt_GuDisable(void *list, int state);
+void *EhPckt_GuTexFunc(void *list, int func, int comp);
+void *EhPckt_GuAmbientColor(void *list, unsigned int color);
 #ifdef __MWERKS__
 void *dl_tex_offset(void *list, float u, float v);
 #else
 void *dl_tex_offset(float u, float v, void *list);
 #define dl_tex_offset(list, u, v) dl_tex_offset(u, v, list) /* port: argument order of the definition */
 #endif
-void *dl_clear_depth(void *list, unsigned int z);
-void *dl_clear(void *list, unsigned int flags);
-void *dl_shade_model(void *list, int mode);
-void *dl_alloc_inline(void *list, int bytes);
-void *dl_set_tex_filter(void *list, int min, int mag);
-void *dl_stencil_op(void *list, int fail, int zfail, int zpass);
-void *dl_stencil_func(void *list, int func, int ref, int mask);
-void *dl_pixel_mask(void *list, unsigned int mask);
-void *dl_alpha_test(void *list, int func, int ref, int mask);
-void *gim_set_texture(void *list, void *gim);
-void *draw_array(void *list, int prim, int vtype, int count, void *indices, void *verts);
-void mtx_set_mode(int mode);
-void mtx_push(void);
-void mtx_pop(void);
-void mtx_identity(void);
-void mtx_get_proj(float *fovy, float *aspect, float *near, float *far);
-void mtx_perspective(float fovy, float aspect, float near, float far);
-void camera_set(FxVec4 *pos, FxVec4 *target, FxVec4 *up);
-void camera_load_view(void);
-void *mat3_identity(float *out);
-void *mat3_rot_z(float *out, float *m, float angle);
-void *mat3_mul(float *out, float *a, float *b);
-FxVec3 *mat3_transform_vec3(FxVec3 *out, float *m, FxVec3 *v);
+void *EhPckt_GuClearStencil(void *list, unsigned int z);
+void *EhPckt_GuClear(void *list, unsigned int flags);
+void *EhPckt_GuShadeModel(void *list, int mode);
+void *EhPckt_GuGetMemory(void *list, int bytes);
+void *EhPckt_GuTexFilter(void *list, int min, int mag);
+void *EhPckt_GuStencilFunc(void *list, int fail, int zfail, int zpass);
+void *EhPckt_GuStencilOp(void *list, int func, int ref, int mask);
+void *EhPckt_GuPixelMask(void *list, unsigned int mask);
+void *EhPckt_GuAlphaFunc(void *list, int func, int ref, int mask);
+void *EhGimPckt_SetTextureSimple(void *list, void *gim);
+void *EhGumPckt_DrawArray(void *list, int prim, int vtype, int count, void *indices, void *verts);
+void EhGum_MatrixMode(int mode);
+void EhGum_PushMatrix(void);
+void EhGum_PopMatrix(void);
+void EhGum_LoadIdentity(void);
+void EhGum_GetPerspectiveParams(float *fovy, float *aspect, float *near, float *far);
+void EhGum_Perspective(float fovy, float aspect, float near, float far);
+void tgCamera_SetParams(FxVec4 *pos, FxVec4 *target, FxVec4 *up);
+void tgCamera_SetCurMatrix(void);
+void *sceVfpuMatrix3Unit(float *out);
+void *sceVfpuMatrix3RotZ(float *out, float *m, float angle);
+void *sceVfpuMatrix3Mul(float *out, float *a, float *b);
+FxVec3 *sceVfpuMatrix3Transform(FxVec3 *out, float *m, FxVec3 *v);
 
 void *dd_pack_get(int id);
 void *dd_alloc(int size);
@@ -115,7 +115,7 @@ extern DdLpMgr dd_lp;
 
 unsigned int dd_lp_shine(int i, unsigned int frame);
 
-/* the argument (&key holding region_get(), from dd_tasks_init) is unused */
+/* the argument (&key holding YgSys_GetSaleZone(), from dd_tasks_init) is unused */
 void dd_lp_load(int *region)
 {
     DdLpMgr *m = &dd_lp;
@@ -123,20 +123,20 @@ void dd_lp_load(int *region)
     void *tmf;
 
     memset(m, 0, sizeof(*m));
-    if (region_get() == 0) {
+    if (YgSys_GetSaleZone() == 0) {
         void *p1 = dd_pack_get(0x80001);
 
-        m->pnl01 = ehp_find(p1, "lp_pnl01_j.gim", 0);
-        m->pnl02 = ehp_find(p1, "lp_pnl02_j.gim", 0);
-        m->nmb01 = ehp_find(p1, "lp_pnl_nmb01_j.gim", 0);
-        m->nmb02 = ehp_find(p1, "lp_pnl_nmb02_j.gim", 0);
+        m->pnl01 = EhFolder_SearchFile(p1, "lp_pnl01_j.gim", 0);
+        m->pnl02 = EhFolder_SearchFile(p1, "lp_pnl02_j.gim", 0);
+        m->nmb01 = EhFolder_SearchFile(p1, "lp_pnl_nmb01_j.gim", 0);
+        m->nmb02 = EhFolder_SearchFile(p1, "lp_pnl_nmb02_j.gim", 0);
     } else {
         pack = dd_pack_get(0x80001);
-        tmf = ehp_find(pack, "pnl_a00.tmf", 0);
-        m->pnl_a01 = ehp_find(pack, "lp_pnl_a01.gim", 0);
-        m->nmb01_a = ehp_find(pack, "lp_pnl_nmb01_a.gim", 0);
-        m->ehf = ehp_find(pack, "pnl_a00.ehf", 0);
-        ehf_tex_or_flags(m->ehf, tmf);
+        tmf = EhFolder_SearchFile(pack, "pnl_a00.tmf", 0);
+        m->pnl_a01 = EhFolder_SearchFile(pack, "lp_pnl_a01.gim", 0);
+        m->nmb01_a = EhFolder_SearchFile(pack, "lp_pnl_nmb01_a.gim", 0);
+        m->ehf = EhFolder_SearchFile(pack, "pnl_a00.ehf", 0);
+        EhfDraw_SetTmf(m->ehf, tmf);
     }
 }
 
@@ -165,7 +165,7 @@ void dd_lp_count(int x, int y, int from, int to)
     c->active = 1;
     c->pad74[0] = 0;
     c->pad74[1] = 0;
-    if (region_get() == 0) {
+    if (YgSys_GetSaleZone() == 0) {
         c->sx = (float)x - 64.0f;
         c->sy = (float)y - 48.0f;
     } else {
@@ -217,7 +217,7 @@ void dd_lp_show(int x, int y, int lp0, int lp1)
     if (lp0 < 0) {
         int q;
 
-        q = fabsf_vfpu((float)lp0);
+        q = sceVfpuScalarAbs((float)lp0);
         for (i = 0; i < 5; i++) {
             if (q > 0) {
                 s->text[0][i] = '?';
@@ -235,7 +235,7 @@ void dd_lp_show(int x, int y, int lp0, int lp1)
         d = lp0;
         for (i = 0; i < 5; i++) {
             on = 0;
-            if (region_get() == 0) {
+            if (YgSys_GetSaleZone() == 0) {
                 if (d > 0 || i == 0)
                     on = 1;
             } else {
@@ -253,7 +253,7 @@ void dd_lp_show(int x, int y, int lp0, int lp1)
     }
     s->lp[0] = lp0;
     if (lp1 < 0) {
-        v = fabsf_vfpu((float)lp1);
+        v = sceVfpuScalarAbs((float)lp1);
         for (i = 0; i < 5; i++) {
             if (v > 0) {
                 s->text[1][i] = '?';
@@ -268,7 +268,7 @@ void dd_lp_show(int x, int y, int lp0, int lp1)
         w = lp1;
         for (i = 0; i < 5; i++) {
             show = 0;
-            if (region_get() == 0) {
+            if (YgSys_GetSaleZone() == 0) {
                 if (w > 0 || i == 0)
                     show = 1;
             } else {
@@ -285,7 +285,7 @@ void dd_lp_show(int x, int y, int lp0, int lp1)
         }
     }
     s->lp[1] = lp1;
-    if (region_get() == 0) {
+    if (YgSys_GetSaleZone() == 0) {
         s->sx = (float)x - 64.0f;
         s->sy = (float)y - 48.0f;
     } else {
@@ -306,7 +306,7 @@ void dd_lp_show(int x, int y, int lp0, int lp1)
     desc.free = lps_free;
     desc.data = s;
     m->obj = dd_task_add(&desc);
-    se_play(0x622C);
+    YgSys_SndPlaySE(0x622C);
 }
 
 int dd_lp_busy(void)
@@ -331,19 +331,19 @@ FxVec4 dd_lp_cam_up = { 0.0f, 1.0f, 0.0f, 0.0f };
 /* Sets up a 2D-like perspective (camera at z = 10) with the origin at (x, y). */
 void *dd_lp_begin_2d(void *list, int x, int y)
 {
-    mtx_set_mode(0);
-    mtx_push();
-    mtx_set_mode(1);
-    mtx_push();
-    mtx_get_proj(&dd_lp.fovy, &dd_lp.aspect, &dd_lp.near, &dd_lp.far);
-    list = dl_offset(list, 0x710 - x, 0x778 - y);
-    list = dl_viewport(list, 0x800, 0x800, 480, 272);
-    list = dl_depth_range(list, 0xFFFF, 0);
-    mtx_set_mode(0);
-    mtx_identity();
-    mtx_perspective(0.38397247f, 1.76470589f, 5.0f, 400.0f);
-    mtx_set_mode(1);
-    mtx_identity();
+    EhGum_MatrixMode(0);
+    EhGum_PushMatrix();
+    EhGum_MatrixMode(1);
+    EhGum_PushMatrix();
+    EhGum_GetPerspectiveParams(&dd_lp.fovy, &dd_lp.aspect, &dd_lp.near, &dd_lp.far);
+    list = EhPckt_GuOffset(list, 0x710 - x, 0x778 - y);
+    list = EhPckt_GuViewport(list, 0x800, 0x800, 480, 272);
+    list = EhPckt_GuDepthRange(list, 0xFFFF, 0);
+    EhGum_MatrixMode(0);
+    EhGum_LoadIdentity();
+    EhGum_Perspective(0.38397247f, 1.76470589f, 5.0f, 400.0f);
+    EhGum_MatrixMode(1);
+    EhGum_LoadIdentity();
     {
         FxVec4 eye;
         FxVec4 target;
@@ -353,29 +353,29 @@ void *dd_lp_begin_2d(void *list, int x, int y)
         target = dd_lp_cam_target;
         eye = dd_lp_cam_eye;
 
-        camera_set(&eye, &target, &up);
+        tgCamera_SetParams(&eye, &target, &up);
     }
-    camera_load_view();
-    list = dl_blend_func(list, 0, 2, 3, 0, 0);
-    list = dl_enable(list, 4);
-    list = dl_tex_func(list, 0, 1);
-    list = dl_disable(list, 0);
-    list = dl_disable(list, 1);
-    list = dl_ambient_color(list, 0xFFFFFFFF);
-    list = dl_disable(list, 10);
-    list = dl_enable(list, 5);
+    tgCamera_SetCurMatrix();
+    list = EhPckt_GuBlendFunc(list, 0, 2, 3, 0, 0);
+    list = EhPckt_GuEnable(list, 4);
+    list = EhPckt_GuTexFunc(list, 0, 1);
+    list = EhPckt_GuDisable(list, 0);
+    list = EhPckt_GuDisable(list, 1);
+    list = EhPckt_GuAmbientColor(list, 0xFFFFFFFF);
+    list = EhPckt_GuDisable(list, 10);
+    list = EhPckt_GuEnable(list, 5);
     list = dl_tex_offset(list, 0.0f, 0.0f);
-    return dl_enable(list, 9);   /* the callers draw on with the list it returns */
+    return EhPckt_GuEnable(list, 9);   /* the callers draw on with the list it returns */
 }
 
 void *dd_lp_end_2d(void *list)
 {
-    list = dl_offset(list, 0x710, 0x778);
-    mtx_set_mode(0);
-    mtx_pop();
-    mtx_perspective(dd_lp.fovy, dd_lp.aspect, dd_lp.near, dd_lp.far);
-    mtx_set_mode(1);
-    mtx_pop();
+    list = EhPckt_GuOffset(list, 0x710, 0x778);
+    EhGum_MatrixMode(0);
+    EhGum_PopMatrix();
+    EhGum_Perspective(dd_lp.fovy, dd_lp.aspect, dd_lp.near, dd_lp.far);
+    EhGum_MatrixMode(1);
+    EhGum_PopMatrix();
     return list;
 }
 
@@ -448,7 +448,7 @@ void *dd_lp_frame(void *list, int x, int y)
 {
     int i;
     DdLpMgr *lp = &dd_lp;
-    unsigned int frame = *gfx_get_state();
+    unsigned int frame = *EhGe_GetInfo();
     unsigned int c[3] = { 0 };
     FxVtx2DT *v;
     FxVtx2DT *l;
@@ -458,41 +458,41 @@ void *dd_lp_frame(void *list, int x, int y)
     c[0] = dd_lp_shine(0, frame);
     c[1] = dd_lp_shine(1, frame);
     c[2] = dd_lp_shine(2, frame);
-    list = dl_clear_depth(list, 0);
-    list = dl_clear(list, 2);
-    list = dl_shade_model(list, 1);
-    v = dl_alloc_inline(&list, sizeof(FxVtx2DT) * 6);
+    list = EhPckt_GuClearStencil(list, 0);
+    list = EhPckt_GuClear(list, 2);
+    list = EhPckt_GuShadeModel(list, 1);
+    v = EhPckt_GuGetMemory(&list, sizeof(FxVtx2DT) * 6);
     v[0].u = 128; v[0].v = 0; v[0].x = x + 128; v[0].y = y; v[0].z = 0; v[0].color = c[0];
     v[1].u = 0; v[1].v = 0; v[1].x = x; v[1].y = y; v[1].z = 0; v[1].color = c[0];
     v[2].u = 128; v[2].v = 48; v[2].x = x + 128; v[2].y = (float)y + 48.0f; v[2].z = 0; v[2].color = c[1];
     v[3].u = 0; v[3].v = 48; v[3].x = x; v[3].y = (float)y + 48.0f; v[3].z = 0; v[3].color = c[1];
     v[4].u = 128; v[4].v = 96; v[4].x = x + 128; v[4].y = y + 96; v[4].z = 0; v[4].color = c[2];
     v[5].u = 0; v[5].v = 96; v[5].x = x; v[5].y = y + 96; v[5].z = 0; v[5].color = c[2];
-    list = dl_set_tex_filter(list, 0, 0);
-    list = gim_set_texture(list, lp->pnl01);
-    list = draw_array(list, 4, 0x80011E, 6, 0, v);
-    list = dl_stencil_op(list, 1, 1, 0xFF);
-    list = dl_stencil_func(list, 0, 0, 2);
-    list = dl_enable(list, 3);
-    list = dl_pixel_mask(list, 0xFFFFFF);
-    list = dl_alpha_test(list, 6, 0, 0xFF);
-    list = dl_enable(list, 0);
-    list = dl_blend_func(list, 0, 2, 3, 0, 0);
-    list = dl_enable(list, 4);
-    v = dl_alloc_inline(&list, sizeof(FxVtx2DT) * 4);
+    list = EhPckt_GuTexFilter(list, 0, 0);
+    list = EhGimPckt_SetTextureSimple(list, lp->pnl01);
+    list = EhGumPckt_DrawArray(list, 4, 0x80011E, 6, 0, v);
+    list = EhPckt_GuStencilFunc(list, 1, 1, 0xFF);
+    list = EhPckt_GuStencilOp(list, 0, 0, 2);
+    list = EhPckt_GuEnable(list, 3);
+    list = EhPckt_GuPixelMask(list, 0xFFFFFF);
+    list = EhPckt_GuAlphaFunc(list, 6, 0, 0xFF);
+    list = EhPckt_GuEnable(list, 0);
+    list = EhPckt_GuBlendFunc(list, 0, 2, 3, 0, 0);
+    list = EhPckt_GuEnable(list, 4);
+    v = EhPckt_GuGetMemory(&list, sizeof(FxVtx2DT) * 4);
     dd_lp_quad(v, x, y, 0, 0, 96, 128, 96, 0xFFFFFFFF);
-    list = dl_set_tex_filter(list, 0, 0);
-    list = draw_array(list, 4, 0x80011E, 4, 0, v);
-    list = dl_pixel_mask(list, 0);
-    list = dl_disable(list, 0);
-    list = dl_stencil_op(list, 2, 1, 0xFF);
-    list = dl_stencil_func(list, 0, 0, 0);
-    list = dl_enable(list, 3);
-    list = dl_blend_func(list, 0, 2, 10, 0, 0xFFFFFFFF);
-    list = dl_enable(list, 4);
+    list = EhPckt_GuTexFilter(list, 0, 0);
+    list = EhGumPckt_DrawArray(list, 4, 0x80011E, 4, 0, v);
+    list = EhPckt_GuPixelMask(list, 0);
+    list = EhPckt_GuDisable(list, 0);
+    list = EhPckt_GuStencilFunc(list, 2, 1, 0xFF);
+    list = EhPckt_GuStencilOp(list, 0, 0, 0);
+    list = EhPckt_GuEnable(list, 3);
+    list = EhPckt_GuBlendFunc(list, 0, 2, 10, 0, 0xFFFFFFFF);
+    list = EhPckt_GuEnable(list, 4);
     bx = (float)x + -16.0f;
     by = (float)y + -32.0f;
-    l = dl_alloc_inline(&list, sizeof(FxVtx2DT) * 4);
+    l = EhPckt_GuGetMemory(&list, sizeof(FxVtx2DT) * 4);
     l[0].u = 64; l[0].v = 192; l[0].x = bx + 160; l[0].y = by; l[0].z = 0; l[0].color = 0x50FFFFFF;
     l[1].u = 0; l[1].v = 192; l[1].x = bx; l[1].y = by; l[1].z = 0; l[1].color = 0x50FFFFFF;
     l[2].u = 64; l[2].v = 256; l[2].x = bx + 160; l[2].y = by + 160; l[2].z = 0; l[2].color = 0x50FFFFFF;
@@ -505,28 +505,28 @@ void *dd_lp_frame(void *list, int x, int y)
 
         p.x = l[i].x;
         p.y = l[i].y;
-        mat3_identity(rot);
-        mat3_rot_z(rot, rot, (float)frame / 20.0f);
-        mat3_identity(t);
+        sceVfpuMatrix3Unit(rot);
+        sceVfpuMatrix3RotZ(rot, rot, (float)frame / 20.0f);
+        sceVfpuMatrix3Unit(t);
         t[8] = 1.0f;
         t[6] = ((float)bx + 80.0f) * -1.0f;
         t[7] = ((float)by + 80.0f) * -1.0f;
-        mat3_mul(m, rot, t);
+        sceVfpuMatrix3Mul(m, rot, t);
         t[6] *= -1.0f;
         t[7] *= -1.0f;
-        mat3_mul(m, t, m);
-        mat3_transform_vec3(&p, m, &p);
+        sceVfpuMatrix3Mul(m, t, m);
+        sceVfpuMatrix3Transform(&p, m, &p);
         l[i].x = p.x;
         l[i].y = p.y;
     }
-    list = dl_set_tex_filter(list, 1, 1);
-    list = draw_array(list, 4, 0x80011E, 4, 0, l);
-    list = dl_disable(list, 3);
-    v = dl_alloc_inline(&list, sizeof(FxVtx2DT) * 4);
+    list = EhPckt_GuTexFilter(list, 1, 1);
+    list = EhGumPckt_DrawArray(list, 4, 0x80011E, 4, 0, l);
+    list = EhPckt_GuDisable(list, 3);
+    v = EhPckt_GuGetMemory(&list, sizeof(FxVtx2DT) * 4);
     dd_lp_quad(v, x, y, 0, 0, 0, 128, 96, 0xFFFFFFFF);
-    list = dl_set_tex_filter(list, 0, 0);
-    list = gim_set_texture(list, lp->pnl02);
-    return list = draw_array(list, 4, 0x80011E, 4, 0, v);   /* the callers go on with this list */
+    list = EhPckt_GuTexFilter(list, 0, 0);
+    list = EhGimPckt_SetTextureSimple(list, lp->pnl02);
+    return list = EhGumPckt_DrawArray(list, 4, 0x80011E, 4, 0, v);   /* the callers go on with this list */
 }
 
 /* Colour of band `i` of the panel shine at `frame`: 9 keys of 5 frames, interpolated. */

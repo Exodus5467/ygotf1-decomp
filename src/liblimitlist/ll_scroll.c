@@ -20,7 +20,7 @@ static void ll_scroll_add(LlScroll *s, int d)
 
 void ll_scroll_pad(LlScroll *s)
 {
-    PadState *pad = pad_get();
+    PadState *pad = EhPad_Get();
 
     if (s) {
         if (pad->b.analog_y > 0x9E)

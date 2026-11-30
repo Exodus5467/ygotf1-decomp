@@ -5,13 +5,13 @@
    and the text search: a Boyer-Moore-Horspool scan over the normalised card name and text. */
 #include "libselect_card.h"
 
-int inv_get_state(unsigned short id);
-void card_get_genre(int id, unsigned short *out);
-void wtext_strip_tags(unsigned short *dst, unsigned short *src);
-void wtext_strip_tags2(unsigned short *dst, unsigned short *src);
-unsigned short *card_get_desc(int id);
-unsigned short towupper(unsigned short c);
-int wcslen(const unsigned short *s);
+int YgSys_GetMark(unsigned short id);
+void CARD_GetCardGenreFlg(int id, unsigned short *out);
+void YgFont_DelRubyFromText(unsigned short *dst, unsigned short *src);
+void YgFont_GetRubyFromText(unsigned short *dst, unsigned short *src);
+unsigned short *CARD_GetCardDesc(int id);
+unsigned short YgSys_toupper(unsigned short c);
+int YgSys_wcslen(const unsigned short *s);
 unsigned short sc_id_count(unsigned short id, ScIdList *l);
 unsigned short *sc_find_text(unsigned short *text, unsigned short *word, int n);
 void sc_fold_text(unsigned short *dst, unsigned short *src);
@@ -22,7 +22,7 @@ unsigned short sc_level_masks[3] = { 0x1E, 0x60, 0xFF80 };
 int sc_filter_level(unsigned short id, unsigned int mask)
 {
     unsigned short bits = 0;
-    unsigned short level = card_get_level(id);
+    unsigned short level = CARD_GetLevel(id);
 
     if (mask & 1)
         bits |= sc_level_masks[0];
@@ -30,7 +30,7 @@ int sc_filter_level(unsigned short id, unsigned int mask)
         bits |= sc_level_masks[1];
     if (mask & 4)
         bits |= sc_level_masks[2];
-    if (card_is_monster(id) && (bits & 1 << level))
+    if (CARD_IsMonster(id) && (bits & 1 << level))
         return 1;
     return 0;
 }
@@ -38,9 +38,9 @@ int sc_filter_level(unsigned short id, unsigned int mask)
 /* spell and trap kinds */
 int sc_filter_atk(unsigned short id, unsigned int mask)
 {
-    switch (card_get_attribute_icon(id)) {
+    switch (CARD_GetFrame(id)) {
     case 7:
-        switch (card_get_prop5_hi(id)) {
+        switch (CARD_GetIcon(id)) {
         case 0:
             if (mask & 0x40)
                 return 1;
@@ -68,7 +68,7 @@ int sc_filter_atk(unsigned short id, unsigned int mask)
         }
         break;
     case 8:
-        switch (card_get_prop5_hi(id)) {
+        switch (CARD_GetIcon(id)) {
         case 0:
             if (mask & 0x200)
                 return 1;
@@ -89,7 +89,7 @@ int sc_filter_atk(unsigned short id, unsigned int mask)
 
 int sc_filter_def(unsigned short id, unsigned int mask)
 {
-    return (mask & 1 << card_get_limit(id)) != 0;
+    return (mask & 1 << CARD_GetLimitation(id)) != 0;
 }
 
 /* genre bits, the "new" cards and the cards with an alternate picture */
@@ -97,11 +97,11 @@ int sc_filter_attr(ScEnt *e, unsigned int *arg)
 {
     unsigned short g[3];
 
-    if ((arg[0] & 1) && inv_get_state(e->id) == 1)
+    if ((arg[0] & 1) && YgSys_GetMark(e->id) == 1)
         return 1;
-    if ((arg[1] & 8) && inv_get_bit3(e->id) && sc_id_count(e->id, res_get(0x8032)) > 0)
+    if ((arg[1] & 8) && YgSys_IsReplace(e->id) && sc_id_count(e->id, res_get(0x8032)) > 0)
         return 1;
-    card_get_genre(e->id, g);
+    CARD_GetCardGenreFlg(e->id, g);
     if (g[0] & (arg[0] & 0xFFFF))
         return 1;
     if (g[1] & (unsigned short)(arg[0] >> 16))
@@ -115,25 +115,25 @@ int sc_text_match(unsigned short id, unsigned short *word)
     unsigned short txt[0x800];
     unsigned short raw[0x800];
     unsigned short w[0x40];
-    unsigned short n = wcslen(word);
+    unsigned short n = YgSys_wcslen(word);
     unsigned short *s;
 
     sc_fold_text(w, word);
-    s = card_get_name(id);
-    wtext_strip_tags(raw, s);
+    s = CARD_GetCardName(id);
+    YgFont_DelRubyFromText(raw, s);
     sc_fold_text(txt, raw);
     if (sc_find_text(txt, w, n))
         return 1;
-    wtext_strip_tags2(raw, s);
+    YgFont_GetRubyFromText(raw, s);
     sc_fold_text(txt, raw);
     if (sc_find_text(txt, w, n))
         return 1;
-    s = card_get_desc(id);
-    wtext_strip_tags(raw, s);
+    s = CARD_GetCardDesc(id);
+    YgFont_DelRubyFromText(raw, s);
     sc_fold_text(txt, raw);
     if (sc_find_text(txt, w, n))
         return 1;
-    wtext_strip_tags2(raw, s);
+    YgFont_GetRubyFromText(raw, s);
     sc_fold_text(txt, raw);
     return sc_find_text(txt, w, n) != 0;
 }
@@ -148,7 +148,7 @@ unsigned short *sc_find_text(unsigned short *text, unsigned short *word, int n)
     unsigned short *t;
     unsigned short *w;
 
-    unsigned char *skip = heap_alloc(sc.heap, 0x10000);
+    unsigned char *skip = EhHeap_Alloc(sc.heap, 0x10000);
 
     if (skip == 0)
         return 0;
@@ -171,7 +171,7 @@ unsigned short *sc_find_text(unsigned short *text, unsigned short *word, int n)
             do {
                 if (j == 0) {
                     if (skip != 0)
-                        heap_set_level(sc.heap, skip);
+                        EhHeap_Free(sc.heap, skip);
                     return &text[k];
                 }
                 t--;
@@ -186,7 +186,7 @@ unsigned short *sc_find_text(unsigned short *text, unsigned short *word, int n)
             k += n - j;
     }
     if (skip != 0)
-        heap_set_level(sc.heap, skip);
+        EhHeap_Free(sc.heap, skip);
     return 0;
 }
 
@@ -202,7 +202,7 @@ void sc_fold_text(unsigned short *dst, unsigned short *src)
         if (c >= 0x30A1 && c < 0x30F5)
             c += 0xFFA0; /* katakana to hiragana: - 0x60 */
         else
-            c = towupper(c);
+            c = YgSys_toupper(c);
         *dst++ = c;
     }
     *dst = 0;

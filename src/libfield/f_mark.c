@@ -4,30 +4,30 @@
    and a pulsing full-screen color where the stencil is set. */
 #include "libfield.h"
 
-void *dl_clear_depth(void *list, int z);
-void *dl_clear(void *list, unsigned int flags);
-void *dl_front_face(void *list, int cw);
-void *dl_color(void *list, unsigned int color);
-void *dl_blend_func(void *list, int op, int src, int dst, unsigned int fixa, unsigned int fixb);
+void *EhPckt_GuClearStencil(void *list, int z);
+void *EhPckt_GuClear(void *list, unsigned int flags);
+void *EhPckt_GuFrontFace(void *list, int cw);
+void *EhPckt_GuColor(void *list, unsigned int color);
+void *EhPckt_GuBlendFunc(void *list, int op, int src, int dst, unsigned int fixa, unsigned int fixb);
 int fld_bg_id(void);
-void mtx_translate(Vec4 *v);
-void mtx_rotate_y(float a);
-void mtx_mult(Mat4 *m);
-void mtx_scale3(Vec4 *s);
+void EhGum_Translate(Vec4 *v);
+void EhGum_RotateY(float a);
+void EhGum_MultMatrix(Mat4 *m);
+void EhGum_Scale(Vec4 *s);
 
 extern FieldVtx8 fmrk_side[15];
 extern FieldVtx8 fmrk_cap[6];
 
 void *fmrk_begin(void *list)
 {
-    list = dl_clear_depth(list, 0);
-    list = dl_clear(list, 2);
-    list = dl_disable(list, 9);
-    list = dl_depth_mask(list, 1);
-    list = dl_enable(list, 3);
-    list = dl_stencil_op(list, 1, 0, 0xFF);
-    list = dl_enable(list, 5);
-    return dl_pixel_mask(list, 0xFFFFFF);
+    list = EhPckt_GuClearStencil(list, 0);
+    list = EhPckt_GuClear(list, 2);
+    list = EhPckt_GuDisable(list, 9);
+    list = EhPckt_GuDepthMask(list, 1);
+    list = EhPckt_GuEnable(list, 3);
+    list = EhPckt_GuStencilFunc(list, 1, 0, 0xFF);
+    list = EhPckt_GuEnable(list, 5);
+    return EhPckt_GuPixelMask(list, 0xFFFFFF);
 }
 
 typedef struct FmrkVec {
@@ -63,28 +63,28 @@ void *fmrk_volume(void *list, Vec4 *pos)
         scale[2] = 4.8f;
         break;
     }
-    mat4_identity((Mat4 *)m);
+    sceVfpuMatrix4Unit((Mat4 *)m);
     m[5] = -1.0f;
     m[10] = -1.0f;
-    mtx_push();
-    mtx_identity();
-    mtx_translate(pos);
-    mtx_translate((Vec4 *)off);
+    EhGum_PushMatrix();
+    EhGum_LoadIdentity();
+    EhGum_Translate(pos);
+    EhGum_Translate((Vec4 *)off);
     if (fld_bg_id() == 3)
-        mtx_rotate_y(-0.39269909f);
-    mtx_mult((Mat4 *)m);
-    mtx_scale3((Vec4 *)scale);
-    mtx_translate((Vec4 *)&top);
-    mtx_scale3((Vec4 *)size);
-    list = dl_stencil_func(list, 0, 0, 4);
-    list = dl_front_face(list, 1);
-    list = draw_array(list, 4, 0xA1, 15, 0, fmrk_side);
-    list = draw_array(list, 3, 0xA1, 6, 0, fmrk_cap);
-    list = dl_stencil_func(list, 0, 0, 5);
-    list = dl_front_face(list, 0);
-    list = draw_array(list, 4, 0xA1, 15, 0, fmrk_side);
-    list = draw_array(list, 3, 0xA1, 6, 0, fmrk_cap);
-    mtx_pop();
+        EhGum_RotateY(-0.39269909f);
+    EhGum_MultMatrix((Mat4 *)m);
+    EhGum_Scale((Vec4 *)scale);
+    EhGum_Translate((Vec4 *)&top);
+    EhGum_Scale((Vec4 *)size);
+    list = EhPckt_GuStencilOp(list, 0, 0, 4);
+    list = EhPckt_GuFrontFace(list, 1);
+    list = EhGumPckt_DrawArray(list, 4, 0xA1, 15, 0, fmrk_side);
+    list = EhGumPckt_DrawArray(list, 3, 0xA1, 6, 0, fmrk_cap);
+    list = EhPckt_GuStencilOp(list, 0, 0, 5);
+    list = EhPckt_GuFrontFace(list, 0);
+    list = EhGumPckt_DrawArray(list, 4, 0xA1, 15, 0, fmrk_side);
+    list = EhGumPckt_DrawArray(list, 3, 0xA1, 6, 0, fmrk_cap);
+    EhGum_PopMatrix();
     return list;
 }
 
@@ -117,26 +117,26 @@ FieldVtx8 fmrk_cap[6] = {
 
 void *fmrk_fill(void *list)
 {
-    float t = fabsf_vfpu((int)(gfx_get_state()[0] % 40 - 20) / 20.0f);
+    float t = sceVfpuScalarAbs((int)(EhGe_GetInfo()[0] % 40 - 20) / 20.0f);
 
-    list = dl_enable(list, 9);
-    list = dl_front_face(list, 1);
-    list = dl_depth_mask(list, 0);
-    list = dl_disable(list, 3);
-    list = dl_stencil_func(list, 0, 0, 0);
-    list = dl_pixel_mask(list, 0);
-    list = dl_enable(list, 3);
-    list = dl_disable(list, 9);
-    list = dl_disable(list, 1);
-    list = dl_stencil_op(list, 4, 0, 0xFF);
-    list = dl_stencil_func(list, 0, 0, 0);
-    list = dl_color(list, (unsigned int)(32.0f + 32.0f * t) << 24 | 0x8080FF);
-    list = dl_blend_func(list, 0, 2, 3, 0, 0);
-    list = dl_enable(list, 4);
-    list = draw_set_offsets(list, 1, 1, 0x1E0, 0x110);
-    list = draw_sprite(list, 0, 0, 0, 0, 0, 0, 0);
-    list = dl_disable(list, 3);
-    list = dl_enable(list, 9);
-    list = dl_enable(list, 1);
-    return dl_color(list, 0xFFFFFFFF);
+    list = EhPckt_GuEnable(list, 9);
+    list = EhPckt_GuFrontFace(list, 1);
+    list = EhPckt_GuDepthMask(list, 0);
+    list = EhPckt_GuDisable(list, 3);
+    list = EhPckt_GuStencilOp(list, 0, 0, 0);
+    list = EhPckt_GuPixelMask(list, 0);
+    list = EhPckt_GuEnable(list, 3);
+    list = EhPckt_GuDisable(list, 9);
+    list = EhPckt_GuDisable(list, 1);
+    list = EhPckt_GuStencilFunc(list, 4, 0, 0xFF);
+    list = EhPckt_GuStencilOp(list, 0, 0, 0);
+    list = EhPckt_GuColor(list, (unsigned int)(32.0f + 32.0f * t) << 24 | 0x8080FF);
+    list = EhPckt_GuBlendFunc(list, 0, 2, 3, 0, 0);
+    list = EhPckt_GuEnable(list, 4);
+    list = EhPckt_GuSpriteMode(list, 1, 1, 0x1E0, 0x110);
+    list = EhPckt_GuDrawSprite(list, 0, 0, 0, 0, 0, 0, 0);
+    list = EhPckt_GuDisable(list, 3);
+    list = EhPckt_GuEnable(list, 9);
+    list = EhPckt_GuEnable(list, 1);
+    return EhPckt_GuColor(list, 0xFFFFFFFF);
 }

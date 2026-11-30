@@ -9,28 +9,28 @@
 void shop_wait_deck_pack(void);
 
 
-unsigned short region_pick_value(int flag);
-void se_play(int id);
-void fade_start_in(unsigned char type, unsigned int color, unsigned short frames);
-int fade_is_done(void);
-int sysstate_get_u32_54(int i);
-void sysstate_set_byte_3e38(int i);
-int inv_get_flag7(unsigned short id);
-void inv_set_flag7(unsigned short id, int on);
-int cardinfo_open(unsigned short card_id, void *window_gim, void *bg_gim);
-void cardinfo_set_lists(void *list_gim, void *text_pack, void *index);
-int cardinfo_has_alt_pict(void);
-int cardinfo_update(void);
-Mat4 *mat4_identity(Mat4 *out);
+unsigned short YgSys_GetAssignButton(int flag);
+void YgSys_SndPlaySE(int id);
+void YgFade_FadeOut(unsigned char type, unsigned int color, unsigned short frames);
+int YgFade_IsFadeFinish(void);
+int YgSys_GetDuelPoint(int i);
+void YgSys_SetPackFlag(int i);
+int YgSys_IsVisible(unsigned short id);
+void YgSys_SetVisible(unsigned short id, int on);
+int YgSys_PerfectDetail_Init(unsigned short card_id, void *window_gim, void *bg_gim);
+void YgSys_PerfectDetail_SetViewOCGPackList(void *list_gim, void *text_pack, void *index);
+int YgSys_PerfectDetail_SetPictChange(void);
+int YgSys_PerfectDetail_Main(void);
+Mat4 *sceVfpuMatrix4Unit(Mat4 *out);
 Mat4 *mat4_mul_rot_x(Mat4 *out, Mat4 *m, float a);
 Mat4 *mat4_mul_rot_y(Mat4 *out, Mat4 *m, float a);
-void mat4_copy(Mat4 *out, Mat4 *m);
-void mat4_transform_vec4(Vec4 *out, Mat4 *m, Vec4 *v);
-void vec3_add_w(Vec4 *out, Vec4 *a, Vec4 *b);
-void vec4_copy(Vec4 *out, Vec4 *v);
-Vec4 *mat3_to_quat(Vec4 *out, Mat4 *m);
-Vec4 *quat_slerp(Vec4 *out, Vec4 *a, Vec4 *b, float t);
-Mat4 *quat_to_mat4(Mat4 *out, Vec4 *q);
+void sceVfpuMatrix4Copy(Mat4 *out, Mat4 *m);
+void sceVfpuMatrix4Transform(Vec4 *out, Mat4 *m, Vec4 *v);
+void sceVfpuVector4AddXYZ(Vec4 *out, Vec4 *a, Vec4 *b);
+void sceVfpuVector4Copy(Vec4 *out, Vec4 *v);
+Vec4 *sceVfpuQuaternionFromMatrix(Vec4 *out, Mat4 *m);
+Vec4 *sceVfpuQuaternionSlerp(Vec4 *out, Vec4 *a, Vec4 *b, float t);
+Mat4 *sceVfpuQuaternionToMatrix(Mat4 *out, Vec4 *q);
 
 int shop_main_input(void);
 void shop_shelf_input(void);
@@ -186,15 +186,15 @@ void shop_main_update(void)
         break;
     case 7:
         if (shop.mode != 1) {
-            if (fade_is_done()) {
+            if (YgFade_IsFadeFinish()) {
                 shop_open_start();
                 shop.state = 8;
-                gfx_overlay_enable(0);
+                YgSys_SetLoading(0);
             }
         } else {
             shop_wait_deck_pack();
-            if (fade_is_done())
-                gfx_overlay_enable(1);
+            if (YgFade_IsFadeFinish())
+                YgSys_SetLoading(1);
         }
         break;
     case 9:
@@ -203,9 +203,9 @@ void shop_main_update(void)
             shop_info_step();
         break;
     case 14:
-        if (fade_is_done()) {
+        if (YgFade_IsFadeFinish()) {
             shop_after_open();
-            fade_start(1, 0xFF000000, 16);
+            YgFade_FadeIn(1, 0xFF000000, 16);
         }
         break;
     }
@@ -221,7 +221,7 @@ unsigned int shop_code_seq[11] = { 0x10, 0x10, 0x40, 0x40, 0x80, 0x20, 0x80, 0x2
 /* input of the current state; 1 once the shop can be left */
 int shop_main_input(void)
 {
-    PadState *pad = pad_get();
+    PadState *pad = EhPad_Get();
 
     if (shop.state < 7) {
         if (pad->b.trig) {
@@ -231,7 +231,7 @@ int shop_main_input(void)
                 if (code.v[shop.code_pos] == 0) {
                     shop.code_done = 1;
                     shop_packs_refresh();
-                    se_play(0x621A);
+                    YgSys_SndPlaySE(0x621A);
                     return 0;
                 }
             } else {
@@ -269,8 +269,8 @@ int shop_main_input(void)
             shop_result_update();
         break;
     case 6:
-        if (fade_is_done() && snd_count_se() == 0) {
-            gfx_overlay_enable(1);
+        if (YgFade_IsFadeFinish() && YgSys_SndGetPlayingNumSE() == 0) {
+            YgSys_SetLoading(1);
             return 1;
         }
         break;
@@ -281,12 +281,12 @@ int shop_main_input(void)
 /* on the shelf: choose the pack kind, buy, leave */
 void shop_shelf_input(void)
 {
-    PadState *pad = pad_get();
+    PadState *pad = EhPad_Get();
     unsigned short pack = shop.pack;
     unsigned short r;
     int n;
 
-    if (shop.back || (pad->b.trig & region_pick_value(0))) {
+    if (shop.back || (pad->b.trig & YgSys_GetAssignButton(0))) {
         r = shop_pack_can_buy(shop.pack);
         /* the original tests 1 and then 2 with the bodies in that same order and a plain return between them:
            case 2 leaves the switch for the code after it (a return that is a branch target, so the dead copies
@@ -296,10 +296,10 @@ void shop_shelf_input(void)
             goto two;
         case 1:
             if (shop_clerk.alt == 0)
-                shop_msg_set(table_get_entry(shop_str_get(0xC001), 0x1D), 0);
+                shop_msg_set(YgSys_GetStrFromResource(shop_str_get(0xC001), 0x1D), 0);
             else
-                shop_msg_set(table_get_entry(shop_str_get(0xC001), 0x1E), 0);
-            se_play(0x6215);
+                shop_msg_set(YgSys_GetStrFromResource(shop_str_get(0xC001), 0x1E), 0);
+            YgSys_SndPlaySE(0x6215);
             break;
         }
         return;
@@ -308,7 +308,7 @@ void shop_shelf_input(void)
             shop.back = 0;
         } else {
             shop_clerk_voice(2);
-            se_play(0x6213);
+            YgSys_SndPlaySE(0x6213);
         }
         shop.timer = 0;
         shop.state = 2;
@@ -325,17 +325,17 @@ void shop_shelf_input(void)
             shop.rot = -26.0f;
         }
         return;
-    } else if (pad->b.trig & region_pick_value(1)) {
+    } else if (pad->b.trig & YgSys_GetAssignButton(1)) {
         if (shop_bought_total() > 0) {
             shop_stock_save();
             shop.state = 7;
             shop_msgwin_close();
-            fade_start_in(1, 0xFF000000, 16);
-            se_play(0x6214);
+            YgFade_FadeOut(1, 0xFF000000, 16);
+            YgSys_SndPlaySE(0x6214);
         } else {
             shop_clerk_voice(5);
             shop_dialog_open(1, 0);
-            se_play(0x621A);
+            YgSys_SndPlaySE(0x621A);
         }
         return;
     } else {
@@ -353,7 +353,7 @@ void shop_shelf_input(void)
             shop_msg_set(0, 0);
             shop.msg_dirty = 1;
             shop.slide[1] = -5.0f;
-            se_play(0x6212);
+            YgSys_SndPlaySE(0x6212);
         }
         if ((pad->b.down & 0xF0) == 0)
             shop_pack_msg_refresh();
@@ -363,15 +363,15 @@ void shop_shelf_input(void)
 /* in front of the shelf of one kind: pick the pack to buy */
 void shop_pick_input(void)
 {
-    PadState *pad = pad_get();
+    PadState *pad = EhPad_Get();
     unsigned short side = SHELF_SIDE(shop.cur);
     int points;
 
-    if (shop.back || (pad->b.trig & region_pick_value(1))) {
+    if (shop.back || (pad->b.trig & YgSys_GetAssignButton(1))) {
         shop.timer = 18;
         shop.state = 5;
-    } else if (pad->b.rep & region_pick_value(0)) {
-        points = sysstate_get_u32_54(0);
+    } else if (pad->b.rep & YgSys_GetAssignButton(0)) {
+        points = YgSys_GetDuelPoint(0);
         if (points < shop_pack_price(shop.pack)) {
             shop_dialog_open(2, 0);
             shop_clerk_voice(4);
@@ -387,13 +387,13 @@ void shop_pick_input(void)
     if (pad->b.rep & 0x10) {
         if (SHELF_IDX(shop.cur) > 0) {
             shop.cur--;
-            se_play(0x6266);
+            YgSys_SndPlaySE(0x6266);
         }
     }
     if (pad->b.rep & 0x40) {
         if (SHELF_IDX(shop.cur) < (shop.stock[shop.pack] >> (side << 2) & 0xF) - 1) {
             shop.cur++;
-            se_play(0x6266);
+            YgSys_SndPlaySE(0x6266);
         }
     }
     if (pad->b.rep & 0x80) {
@@ -403,7 +403,7 @@ void shop_pick_input(void)
             if (SHELF_IDX(shop.cur) >= (shop.stock[shop.pack] & 0xF) - 1)
                 shop.cur = (shop.stock[shop.pack] & 0xF) - 1;
             if (side != SHELF_SIDE(shop.cur))
-                se_play(0x6266);
+                YgSys_SndPlaySE(0x6266);
         }
     }
     if (pad->b.rep & 0x20) {
@@ -414,7 +414,7 @@ void shop_pick_input(void)
                 shop.cur = (shop.stock[shop.pack] >> 4 & 0xF) - 1;
             shop.cur |= 0x80;
             if (side != SHELF_SIDE(shop.cur))
-                se_play(0x6266);
+                YgSys_SndPlaySE(0x6266);
         }
     }
     shop_pack_msg_refresh();
@@ -423,7 +423,7 @@ void shop_pick_input(void)
 /* the list of the cards that came out */
 void shop_list_input(void)
 {
-    PadState *pad = pad_get();
+    PadState *pad = EhPad_Get();
     int cursor = shop.cursor;
     int top = shop.top;
     int n = shop.n_items;
@@ -433,10 +433,10 @@ void shop_list_input(void)
     if (pad->b.rep & 0x10) {
         if (cursor > 0) {
             shop.cursor--;
-            se_play(0x6212);
+            YgSys_SndPlaySE(0x6212);
         } else if (top > 0) {
             shop.top--;
-            se_play(0x6212);
+            YgSys_SndPlaySE(0x6212);
         } else if (pad->b.trig & 0x10) {
             if (n < 5) {
                 shop.top = 0;
@@ -445,19 +445,19 @@ void shop_list_input(void)
                 shop.top = shop.n_items - 5;
                 shop.cursor = shop.n_items - shop.top - 1;
             }
-            se_play(0x6212);
+            YgSys_SndPlaySE(0x6212);
         }
     } else if (pad->b.rep & 0x40) {
         if (cursor < 4) {
             shop.cursor++;
-            se_play(0x6212);
+            YgSys_SndPlaySE(0x6212);
         } else if (top < n - 5) {
             shop.top++;
-            se_play(0x6212);
+            YgSys_SndPlaySE(0x6212);
         } else if (pad->b.trig & 0x40) {
             shop.cursor = 0;
             shop.top = 0;
-            se_play(0x6212);
+            YgSys_SndPlaySE(0x6212);
         }
     } else if (pad->b.down & 0x100) {
         shop.state = 10;
@@ -468,21 +468,21 @@ void shop_list_input(void)
     } else {
         shop.state = 9;
         b = pad->b.trig;
-        if (b & region_pick_value(1)) {
+        if (b & YgSys_GetAssignButton(1)) {
             shop_dialog_open(3, 0);
-            se_play(0x621A);
-        } else if (b & region_pick_value(0)) {
+            YgSys_SndPlaySE(0x621A);
+        } else if (b & YgSys_GetAssignButton(0)) {
             if (it) {
                 shop.info = 1;
                 shop.step = 0;
-                se_play(0x6213);
+                YgSys_SndPlaySE(0x6213);
             }
         } else if (b & 0x1000) {
             if (it)
                 shop_card_detail(it);
             else
                 shop_sort_open();
-            se_play(0x6216);
+            YgSys_SndPlaySE(0x6216);
         }
     }
     shop_sel_update();
@@ -508,11 +508,11 @@ void shop_buy_step(void)
         if ((shop.stock[shop.pack] >> (side << 2) & 0xF) > 0) {
             shop_points_add(-shop_pack_price(shop.pack), 240, 136);
             shop.spent += shop_pack_price(shop.pack);
-            se_play(0x6265);
-            se_play(0x6267);
+            YgSys_SndPlaySE(0x6265);
+            YgSys_SndPlaySE(0x6267);
             shop_clerk_set(4);
             shop_clerk_voice(3);
-            sysstate_set_byte_3e38(shop.pack);
+            YgSys_SetPackFlag(shop.pack);
             shop.step++;
         } else {
             shop.state = 3;
@@ -529,18 +529,18 @@ void shop_buy_step(void)
         unsigned char *s;
         int n;
 
-        mat4_identity(&m);
+        sceVfpuMatrix4Unit(&m);
         mat4_mul_rot_y(&m, &m, 3.1415927f * shop.rot / 180.0f);
         mat4_mul_rot_x(&m, &m, 0.7853982f);
-        mat4_copy(&shop.rot0, &m);
+        sceVfpuMatrix4Copy(&shop.rot0, &m);
         v.x = -3.0f + 6.0f * SHELF_SIDE(shop.cur);
         v.y = shop.lift[SHELF_SIDE(shop.cur)][SHELF_IDX(shop.cur)];
         v.z = -1.4f + 0.3f * SHELF_IDX(shop.cur);
         v.w = 1.0f;
-        mat4_transform_vec4(&v, &m, &v);
-        vec3_add_w(&shop.from, &(Vec4){ 0.0f, -3.0f, -8.0f, 1.0f }, &v);
-        mat4_copy(&shop.rotm, &shop.rot0);
-        vec4_copy(&shop.pos, &shop.from);
+        sceVfpuMatrix4Transform(&v, &m, &v);
+        sceVfpuVector4AddXYZ(&shop.from, &(Vec4){ 0.0f, -3.0f, -8.0f, 1.0f }, &v);
+        sceVfpuMatrix4Copy(&shop.rotm, &shop.rot0);
+        sceVfpuVector4Copy(&shop.pos, &shop.from);
         shop.timer = 0;
         shop.taken = 1;
         c = (Vec4){ 0.0f, -3.44000006f, 5.0f, 1.0f };
@@ -584,17 +584,17 @@ void shop_buy_step(void)
             shop.pos.x = c2 * to.x + (a * shop.from.x + b * shop.ctrl.x);
             shop.pos.y = c2 * to.y + (a * shop.from.y + b * shop.ctrl.y);
             shop.pos.z = c2 * to.z + (a * shop.from.z + b * shop.ctrl.z);
-            mat4_identity(&id);
-            mat3_to_quat(&q0, &shop.rot0);
-            mat3_to_quat(&q1, &id);
-            quat_slerp(&q, &q0, &q1, t);
-            quat_to_mat4(&shop.rotm, &q);
+            sceVfpuMatrix4Unit(&id);
+            sceVfpuQuaternionFromMatrix(&q0, &shop.rot0);
+            sceVfpuQuaternionFromMatrix(&q1, &id);
+            sceVfpuQuaternionSlerp(&q, &q0, &q1, t);
+            sceVfpuQuaternionToMatrix(&shop.rotm, &q);
         } else {
             Vec4 end;
 
             end = (Vec4){ 0.0f, -3.44000006f, 5.0f, 1.0f };
-            vec4_copy(&shop.pos, &end);
-            mat4_identity(&shop.rotm);
+            sceVfpuVector4Copy(&shop.pos, &end);
+            sceVfpuMatrix4Unit(&shop.rotm);
             shop.step++;
             shop.timer = 0;
         }
@@ -625,26 +625,26 @@ void shop_info_step(void)
 
     switch (shop.step) {
     case 0:
-        fade_start_in(1, 0xFF000000, 16);
+        YgFade_FadeOut(1, 0xFF000000, 16);
         shop.step++;
     case 1:
-        if (fade_is_done() == 0)
+        if (YgFade_IsFadeFinish() == 0)
             return;
         it = shop_cur_item();
-        cardinfo_open(it->id, shop_res_get(0x2028), shop_res_get(0x2029));
-        cardinfo_set_lists(shop_res_get(0x2032), shop_str_get(0xC006), shop_str_get(0xC007));
-        cardinfo_has_alt_pict();
+        YgSys_PerfectDetail_Init(it->id, shop_res_get(0x2028), shop_res_get(0x2029));
+        YgSys_PerfectDetail_SetViewOCGPackList(shop_res_get(0x2032), shop_str_get(0xC006), shop_str_get(0xC007));
+        YgSys_PerfectDetail_SetPictChange();
         shop.info_open = 1;
         shop.step++;
         return;
     case 2:
-        if (cardinfo_update() == 0)
+        if (YgSys_PerfectDetail_Main() == 0)
             return;
         shop.info_open = 0;
-        fade_start(1, 0xFF000000, 16);
+        YgFade_FadeIn(1, 0xFF000000, 16);
         shop.step++;
     case 3:
-        if (fade_is_done()) {
+        if (YgFade_IsFadeFinish()) {
             shop.step = 0;
             shop.info = 0;
         }
@@ -655,7 +655,7 @@ void shop_info_step(void)
 /* L/R: page through the list, up/down: jump between groups of the sort key */
 void shop_list_page(void)
 {
-    PadState *pad = pad_get();
+    PadState *pad = EhPad_Get();
     unsigned int b = pad->b.rep;
 
     if (b & 0x8000) {
@@ -663,7 +663,7 @@ void shop_list_page(void)
             shop.top -= 5;
         else
             shop.top = 0;
-        se_play(0x6212);
+        YgSys_SndPlaySE(0x6212);
     } else if (b & 0x2000) {
         if (shop.n_items < 6) {
             shop.top = 0;
@@ -674,36 +674,36 @@ void shop_list_page(void)
             if (shop.top > max)
                 shop.top = max;
         }
-        se_play(0x6212);
+        YgSys_SndPlaySE(0x6212);
     } else if (b & 0x1000) {
         shop_list_jump(1);
-        se_play(0x6212);
+        YgSys_SndPlaySE(0x6212);
     } else if (b & 0x4000) {
         shop_list_jump(0);
-        se_play(0x6212);
+        YgSys_SndPlaySE(0x6212);
     }
 }
 
 /* marks/unmarks the card under the cursor */
 void shop_list_mark(void)
 {
-    PadState *pad = pad_get();
+    PadState *pad = EhPad_Get();
     unsigned int b = pad->b.trig;
     int i;
     unsigned short id;
 
-    if (b & region_pick_value(1)) {
+    if (b & YgSys_GetAssignButton(1)) {
         if ((unsigned short)(i = shop.top + shop.cursor) < shop.n_items) {
             id = shop_item_id_at(i);
-            if (inv_get_flag7(id))
-                inv_set_flag7(id, 0);
+            if (YgSys_IsVisible(id))
+                YgSys_SetVisible(id, 0);
             else
-                inv_set_flag7(id, 1);
-            se_play(0x6213);
+                YgSys_SetVisible(id, 1);
+            YgSys_SndPlaySE(0x6213);
         }
     } else if (b & 0x8000) {
         shop_sort_open();
-        se_play(0x6216);
+        YgSys_SndPlaySE(0x6216);
     }
 }
 

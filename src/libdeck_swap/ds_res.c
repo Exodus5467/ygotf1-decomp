@@ -7,7 +7,7 @@
    sc_main.c). */
 #include "libdeck_swap.h"
 
-typedef struct DsCardListCfg {         /* BOOT cardlist_init */
+typedef struct DsCardListCfg {         /* BOOT YgSys_CardDetail_Init */
     void *gim;
     void *digits_gim;
     void *frame_ehf;
@@ -19,12 +19,12 @@ typedef struct DsCardListCfg {         /* BOOT cardlist_init */
     int frame_view;
 } DsCardListCfg;
 
-int cfg_get_language(void);
-int region_get(void);
+int YgSys_GetLang(void);
+int YgSys_GetSaleZone(void);
 int sprintf(char *buf, const char *fmt, ...);
-int cfg_get_bits_1_0_2(void);
-void sysstate_blob_get(void *dst);
-void cardlist_init(void *cfg);
+int YgSys_GetDeckMenuType(void);
+void YgSys_GetWordList(void *dst);
+void YgSys_CardDetail_Init(void *cfg);
 void ds_lists_init(void);
 void ds_set_mode(unsigned short mode);
 void ds_stream_anim(void);
@@ -134,7 +134,7 @@ void ds_packs_free(void)
 
     for (i = 0, p = ds_packs; i < 2; i++, p++) {
         if (p->data != 0) {
-            heap_set_level(ds.heap, p->data);
+            EhHeap_Free(ds.heap, p->data);
             p->data = 0;
         }
     }
@@ -161,11 +161,11 @@ void *ds_pack_load(unsigned short id)
     if (p->data != 0)
         return p->data;
     if (ds_load.ready) {
-        sprintf(name, p->name, ds_lang[cfg_get_language()]);
+        sprintf(name, p->name, ds_lang[YgSys_GetLang()]);
         ds_load.ready = 0;
-        size = ehfile_get_size(3, name);
-        p->data = heap_alloc(ds.heap, size);
-        ehfile_read_async_alias(3, name, p->data, size, ds_pack_loaded, p->data);
+        size = EhFile_GetFileSize(3, name);
+        p->data = EhHeap_Alloc(ds.heap, size);
+        EhFile_NbRead(3, name, p->data, size, ds_pack_loaded, p->data);
     }
     return 0;
 }
@@ -199,11 +199,11 @@ void *res_get(unsigned short id)
     if (id - 0x8036 < 2u) {
         char lang[7] = "jagfisb";
 
-        sprintf(name, r->name, lang[region_get()]);
+        sprintf(name, r->name, lang[YgSys_GetSaleZone()]);
     } else {
-        sprintf(name, r->name, ds_lang[cfg_get_language()]);
+        sprintf(name, r->name, ds_lang[YgSys_GetLang()]);
     }
-    r->data = ehp_find(pack, name, 0);
+    r->data = EhFolder_SearchFile(pack, name, 0);
     return r->data;
 }
 
@@ -213,7 +213,7 @@ int ds_pack_loaded(void *pack, int size)
 
     if (ok) {
         if (pack != 0)
-            ehp_mount(0, pack);
+            EhFolder_CreateFromMemory(0, pack);
         ds_load.step++;
     }
     ds_load.ready = 1;
@@ -226,11 +226,11 @@ void ds_setup(void)
     DsCardListCfg cfg;
 
     ds_lists_init();
-    sysstate_blob_get(ds.words);
+    YgSys_GetWordList(ds.words);
     dsv.side = 1;
     dsv.pane[0].list = &ds.list[0];
     dsv.pane[1].list = &ds.list[2];
-    ds_set_mode(cfg_get_bits_1_0_2());
+    ds_set_mode(YgSys_GetDeckMenuType());
     ds_stream_anim();
     memset(&cfg, 0, sizeof(cfg));
     cfg.gim = res_get(0x8007);
@@ -239,7 +239,7 @@ void ds_setup(void)
     cfg.attr_gim = res_get(0x8011);
     cfg.kind_gim = res_get(0x8010);
     cfg.cip = ds.cip;
-    cardlist_init(&cfg);
+    YgSys_CardDetail_Init(&cfg);
     dsv.cursor.scroll.id = -1;
     dsv.cursor.id = 0;
     dsv.cursor.key = 0;

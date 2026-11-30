@@ -80,15 +80,15 @@ typedef struct LibcReentTable {        /* 0x088F96BC */
     int module[32];                    /* +0x84 */
 } LibcReentTable;
 
-extern LibcReentTable libc_reent_table;
-extern int libc_malloc_depth;          /* 0x088F96B4 */
-extern int libc_malloc_intr;           /* 0x088F96B8 */
+extern LibcReentTable _modptr;
+extern int locks;          /* 0x088F96B4 */
+extern int saved_status;           /* 0x088F96B8 */
 extern char *libc_global_reent;        /* 0x088EB598 */
 
 /* the malloc lock disables interrupts (nesting) */
 /* _getmodreent: the reent struct of the calling thread's module (its id is kept at +0x37C of the
    thread's reent); the global one, with a message, when there is none */
-void *libc_get_thread_module(void)
+void *_getmodreent(void)
 {
     extern char *libc_thread_reent(void); /* k0 + 4 in the original */
     char *t = libc_thread_reent();
@@ -101,7 +101,7 @@ void *libc_get_thread_module(void)
         int mod = *(int *)(t + 0x37C);
         LibcReentTable *e;
 
-        for (e = &libc_reent_table; e != 0; e = e->next) {
+        for (e = &_modptr; e != 0; e = e->next) {
             if (e->module[mod % 32] == mod) {
                 void *r = e->reent[mod % 32];
 
@@ -117,10 +117,10 @@ void *libc_get_thread_module(void)
 }
 
 /* records r as the reent of module mod; -1 when the module already has one */
-int libc_set_module_reent(int mod, char *r)
+int _setmodreent(int mod, char *r)
 {
     int flags = sceKernelCpuSuspendIntr();
-    LibcReentTable *e = &libc_reent_table;
+    LibcReentTable *e = &_modptr;
     LibcReentTable *last = 0;
     int i = mod % 32;
 
@@ -149,13 +149,13 @@ int libc_set_module_reent(int mod, char *r)
 }
 
 /* removes the module of reent r from the table; returns its id or -1 */
-int libc_module_of(char *r)
+int _clrmodreent(char *r)
 {
     int mod = *(int *)(r + 0x37C);
     int flags = sceKernelCpuSuspendIntr();
     LibcReentTable *e;
 
-    for (e = &libc_reent_table; e != 0; e = e->next) {
+    for (e = &_modptr; e != 0; e = e->next) {
         if (e->module[mod % 32] == mod) {
             e->module[mod % 32] = 0;
             e->reent[mod % 32] = 0;
@@ -171,7 +171,7 @@ int libc_module_of(char *r)
 /* newlib _REENT_INIT_PTR: std streams inside the struct, "C" locale, rand48 seed, and the
    stream area cleared */
 #ifndef __MWERKS__ /* PSP: libc_reent.c */
-void libc_init_reent(char *r)
+void _reent_init_ptr(char *r)
 {
     int i;
 
@@ -225,5 +225,5 @@ void libc_init_reent(char *r)
     *(int *)(r + 0x37C) = 0;
 }
 #else
-void libc_init_reent(char *r);
+void _reent_init_ptr(char *r);
 #endif

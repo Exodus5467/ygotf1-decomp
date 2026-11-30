@@ -117,10 +117,10 @@ int duel_slot_ref_immune(unsigned int p, int z, int opp)
    effects in the spell/trap zones by the effect immunity). */
 int duel_act_immune(DuelAct *a, unsigned int p, int z)
 {
-    if (card_get_type(a->id) == 0x17) {
+    if (CARD_GetType(a->id) == 0x17) {
         return duel_slot_ref_immune(p, z, p != a->player);
     }
-    if (card_get_type(a->id) == 0x16 || (z >= 5 && z < 10 && card_is_monster(a->id))) {
+    if (CARD_GetType(a->id) == 0x16 || (z >= 5 && z < 10 && CARD_IsMonster(a->id))) {
         return duel_slot_immune(p, z, p != a->player);
     }
     return 0;

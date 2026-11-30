@@ -21,7 +21,7 @@ void title_menu_enter(int state, int menu, int no_check)
     TMenu *const m1 = &title.tm[1];
     short m;
 
-    if (no_check == 0 && sysstate_checksum()) {
+    if (no_check == 0 && YgSys_IsUpdatedPersonalInfo()) {
         t->ret_menu = menu;
         menu = 14;
         t->next_sub = menu;
@@ -105,7 +105,7 @@ void title_menu_enter(int state, int menu, int no_check)
     if (no_check == 0) {
         title_ehf_load(5, 2, 0, 480);
         title_ehf_load(6, 2, 0, 480);
-        bgm_play(5);
+        YgSys_SndPlayBGM(5);
     }
 }
 
@@ -223,7 +223,7 @@ void title_menu_open(int cursor)
         m->item[1] = 1;
     if (title_flag8() == 0)
         m->item[8] = 1;
-    if (cfg_get_language() == 0) {
+    if (YgSys_GetLang() == 0) {
         m->n = 8;
         m->x = 160;
         m->w = 160;
@@ -263,7 +263,7 @@ void title_main_menu_update(void)
             case -2:
                 m->blink = 0;
                 m->mode = 2;
-                bgm_cmd(600);
+                YgSys_SndStopBGMAll_FadeOut(600);
                 title_goto_fade(1, 5, 0);
                 t->frame = 0;
                 t->step++;
@@ -276,7 +276,7 @@ void title_main_menu_update(void)
                 t->step++;
                 break;
             case 8:
-                bgm_cmd(600);
+                YgSys_SndStopBGMAll_FadeOut(600);
                 title_goto_fade(1, 13, 0);
                 t->step++;
                 break;
@@ -322,9 +322,9 @@ void *title_main_label(void *list, int i, int x, int y, int w)
     if (m->state >= 2 || (m->fade_color[(unsigned short)i] & 0xFF000000) == 0xFF000000) {
         text = (unsigned short)i + 20;
         c = tmenu_text_color(m, i);
-        font_set_size(15, 15);
-        font_set_color(c);
-        font_set_flag4(1);
+        YgFont_SetSize(15, 15);
+        YgFont_SetDefaultColor(c);
+        YgFont_SetShadowFlg(1);
         if (text >= 24)
             text++;
         list = title_msg_draw(list, x + 8, ty, w - 16, 0, text, 3);
@@ -349,7 +349,7 @@ void title_sub_open_play(void)
     m->n = 4;
     m->b07 = 0;
     tmenu_set_fade(m, 4, 1);
-    if (cfg_get_language() == 0) {
+    if (YgSys_GetLang() == 0) {
         m->x = 180;
         m->y = 81;
         m->w = 160;
@@ -362,11 +362,11 @@ void title_sub_open_play(void)
     }
     m->style = 4;
     m->draw = (TMenuDrawFn)title_sub_label_play;
-    deck_cur_get_u16_0(v);
+    YgSys_GetChapter(v);
     *(short *)&f = v[0];
     if (!f.b0)
         m->item[0] = 1;
-    switch (sysstate_get_u32_97e8()) {
+    switch (YgSys_GetChapterNum()) {
     case 0:
     case 1:
         m->item[2] = 1;
@@ -400,7 +400,7 @@ void title_sub_update_play(void)
         case 1:
         case 2:
         case 3:
-            bgm_cmd(600);
+            YgSys_SndStopBGMAll_FadeOut(600);
             t->step++;
             t->frame = 0;
             title_goto_fade(1, r + 27, 0);
@@ -422,9 +422,9 @@ void *title_sub_label_play(void *list, int i, int x, int y, int w)
     memset(buf, 0, sizeof(buf));
     if (m->state >= 2 || (m->fade_color[(unsigned short)i] & 0xFF000000) == 0xFF000000) {
         c = tmenu_text_color(m, i);
-        font_set_size(15, 15);
-        font_set_color(c);
-        font_set_flag4(1);
+        YgFont_SetSize(15, 15);
+        YgFont_SetDefaultColor(c);
+        YgFont_SetShadowFlg(1);
         list = title_msg_draw(list, x + 8, ty, w - 16, 0, (unsigned short)i + 29, 3);
     }
     return list;
@@ -445,7 +445,7 @@ void title_sub_open_extra(void)
     m->n = 2;
     m->b07 = 0;
     tmenu_set_fade(m, 4, 1);
-    if (cfg_get_language() == 0) {
+    if (YgSys_GetLang() == 0) {
         m->x = 180;
         m->y = 133;
         m->w = 160;
@@ -486,12 +486,12 @@ void title_sub_update_extra(void)
         case -1:
             break;
         case 0:
-            bgm_cmd(600);
+            YgSys_SndStopBGMAll_FadeOut(600);
             title_goto_fade(1, 20, 0);
             t->step++;
             break;
         case 1:
-            bgm_cmd(600);
+            YgSys_SndStopBGMAll_FadeOut(600);
             title_goto_fade(1, 21, 0);
             t->step++;
             break;
@@ -509,9 +509,9 @@ void *title_sub_label_extra(void *list, int i, int x, int y, int w)
     memset(buf, 0, sizeof(buf));
     if (m->state >= 2 || (m->fade_color[(unsigned short)i] & 0xFF000000) == 0xFF000000) {
         c = tmenu_text_color(m, i);
-        font_set_size(15, 15);
-        font_set_color(c);
-        font_set_flag4(1);
+        YgFont_SetSize(15, 15);
+        YgFont_SetDefaultColor(c);
+        YgFont_SetShadowFlg(1);
         list = title_msg_draw(list, x + 8, ty, w - 16, 0, (unsigned short)i + 45, 3);
     }
     return list;
@@ -534,7 +534,7 @@ void title_sub_open_opt(void)
     tmenu_set_fade(m, 4, 1);
     m->item[5] = 2;
     m->item[6] = 2;
-    if (cfg_get_language() == 0) {
+    if (YgSys_GetLang() == 0) {
         m->x = 180;
         m->y = 81;
         m->w = 160;
@@ -572,7 +572,7 @@ void title_sub_update_opt(void)
             t->sub = 2;
             break;
         case 0:
-            bgm_cmd(600);
+            YgSys_SndStopBGMAll_FadeOut(600);
             title_goto_fade(1, 22, 0);
             t->step++;
             break;
@@ -581,7 +581,7 @@ void title_sub_update_opt(void)
             t->step++;
             break;
         case 2:
-            bgm_cmd(600);
+            YgSys_SndStopBGMAll_FadeOut(600);
             title_goto_fade(1, 24, -1);
             t->step++;
             break;
@@ -590,12 +590,12 @@ void title_sub_update_opt(void)
             t->step++;
             break;
         case 4:
-            bgm_cmd(600);
+            YgSys_SndStopBGMAll_FadeOut(600);
             title_goto_fade(1, 26, 0);
             t->step++;
             break;
         case 5:
-            bgm_cmd(600);
+            YgSys_SndStopBGMAll_FadeOut(600);
             title_goto_fade(1, 36, 0);
             t->step++;
             break;
@@ -620,9 +620,9 @@ void *title_sub_label_opt(void *list, int i, int x, int y, int w)
     memset(buf, 0, sizeof(buf));
     if (m->state >= 2 || (m->fade_color[(unsigned short)i] & 0xFF000000) == 0xFF000000) {
         c = tmenu_text_color(m, i);
-        font_set_size(15, 15);
-        font_set_color(c);
-        font_set_flag4(1);
+        YgFont_SetSize(15, 15);
+        YgFont_SetDefaultColor(c);
+        YgFont_SetShadowFlg(1);
         list = title_msg_draw(list, x + 8, ty, w - 16, 0, (unsigned short)i + 47, 3);
     }
     return list;

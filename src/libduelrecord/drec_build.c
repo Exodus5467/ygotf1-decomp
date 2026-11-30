@@ -86,13 +86,13 @@ void drec_build(void)
     DrecEntry *list2;
     unsigned short *text;
 
-    drec.save = (unsigned char *)sysstate2_get_ptr_51c();
-    font_set_size(0xE, 0xE);
-    line_h = font_line_height();
+    drec.save = (unsigned char *)YgSys_GetDuelRecordPtr();
+    YgFont_SetSize(0xE, 0xE);
+    line_h = YgFont_GetStrHeight();
     unlocked = 0;
     total = 0;
     number = 0;
-    list0 = heap_alloc(drec.heap, 0x28 * sizeof(DrecEntry));
+    list0 = EhHeap_Alloc(drec.heap, 0x28 * sizeof(DrecEntry));
     memset(list0, 0, 0x28 * sizeof(DrecEntry));
     n = 0;
     e = list0;
@@ -107,7 +107,7 @@ void drec_build(void)
                 drec.save[DREC_SAVE_NEW0 + i] = 0;
             e->has_value = 1;
             e->value = ((int *)drec.save)[i];
-            e->lines = (font_wtext_lines(0x5280, table_get_entry(drec_get_file(0x1020), drec_text_index(0, i))) + 0x40) / line_h;
+            e->lines = (YgFont_GetStrBoxHeight(0x5280, YgSys_GetStrFromResource(drec_get_file(0x1020), drec_text_index(0, i))) + 0x40) / line_h;
             n++;
             unlocked++;
             e++;
@@ -116,7 +116,7 @@ void drec_build(void)
     drec.entries[0] = list0;
     drec.count[0] = n;
 
-    list2 = heap_alloc(drec.heap, 0x76 * sizeof(DrecEntry));
+    list2 = EhHeap_Alloc(drec.heap, 0x76 * sizeof(DrecEntry));
     memset(list2, 0, 0x76 * sizeof(DrecEntry));
     n = 0;
     number = 0;
@@ -132,7 +132,7 @@ void drec_build(void)
                     drec.save[DREC_SAVE_STATE2 + i] = 2;
                 list2[n].has_value = 0;
                 list2[n].value = 0;
-                list2[n].lines = (font_wtext_lines(0x6600, table_get_entry(drec_get_file(0x1020), drec_text_index(2, i))) + 0x40) / line_h;
+                list2[n].lines = (YgFont_GetStrBoxHeight(0x6600, YgSys_GetStrFromResource(drec_get_file(0x1020), drec_text_index(2, i))) + 0x40) / line_h;
                 unlocked++;
                 n++;
             }
@@ -141,7 +141,7 @@ void drec_build(void)
     drec.entries[2] = list2;
     drec.count[2] = n;
 
-    list1 = heap_alloc(drec.heap, 0x53 * sizeof(DrecEntry));
+    list1 = EhHeap_Alloc(drec.heap, 0x53 * sizeof(DrecEntry));
     memset(list1, 0, 0x53 * sizeof(DrecEntry));
     e = list1;
     n = 0;
@@ -162,14 +162,14 @@ void drec_build(void)
                 case 0: /* decks at level 3 */
                     k = 2;
                     do {
-                        if (deck_slot_get_level(k) == 3)
+                        if (YgSys_GetNpcPairStatus(k) == 3)
                             e->value++;
                         k++;
                     } while (k < 0x98);
                     e->has_value = 1;
                     break;
                 case 1:
-                    e->value = day_next();
+                    e->value = YgSys_GetLevel();
                     e->has_value = 1;
                     break;
                 case 2: /* unlocked items of tab 2 */
@@ -177,11 +177,11 @@ void drec_build(void)
                     e->has_value = 1;
                     break;
                 }
-                text = table_get_entry(drec_get_file(0x1020), drec_text_index(1, i));
+                text = YgSys_GetStrFromResource(drec_get_file(0x1020), drec_text_index(1, i));
                 if (e->has_value)
-                    k = font_wtext_lines(0x5280, text);
+                    k = YgFont_GetStrBoxHeight(0x5280, text);
                 else
-                    k = font_wtext_lines(0x6600, text);
+                    k = YgFont_GetStrBoxHeight(0x6600, text);
                 n++;
                 unlocked++;
                 e->lines = (k + 0x40) / line_h;
@@ -193,45 +193,45 @@ void drec_build(void)
     drec.count[1] = n;
 
     drec.n_tabs = 3;
-    if (!sysflag_test(7))
+    if (!YgSys_IsExtra(7))
         drec.n_tabs--;
     drec.percent = unlocked * 100 / total;
 }
 
 void drec_input(void)
 {
-    PadState *pad = pad_get();
+    PadState *pad = EhPad_Get();
     unsigned int trig = pad->b.trig;
     int rows;
 
     if (trig & 0x6000) {
-        fade_start_in(1, 0xFF000000, 16);
+        YgFade_FadeOut(1, 0xFF000000, 16);
         drec.state = 3;
-        se_play(0x6214);
+        YgSys_SndPlaySE(0x6214);
     } else if (trig & 0x180) {
         drec.tab = (drec.tab + drec.n_tabs - 1) % drec.n_tabs;
-        se_play(0x621B);
+        YgSys_SndPlaySE(0x621B);
     } else if (trig & 0x8220) {
         drec.tab = (drec.tab + 1) % drec.n_tabs;
-        se_play(0x621B);
+        YgSys_SndPlaySE(0x621B);
     } else if (pad->b.rep & 0x10) {
         int t = drec.tab;
 
         if (drec.scroll[t] > 0) {
             drec.scroll[t]--;
-            se_play(0x6212);
+            YgSys_SndPlaySE(0x6212);
         } else if ((trig & 0x10) && drec_tab_rows(t) > 0) {
             drec.scroll[drec.tab] = drec_tab_rows(drec.tab);
-            se_play(0x6212);
+            YgSys_SndPlaySE(0x6212);
         }
     } else if (pad->b.rep & 0x40) {
         rows = drec_tab_rows(drec.tab);
         if (drec.scroll[drec.tab] < rows) {
             drec.scroll[drec.tab]++;
-            se_play(0x6212);
+            YgSys_SndPlaySE(0x6212);
         } else if ((pad->b.trig & 0x40) && rows > 0) {
             drec.scroll[drec.tab] = 0;
-            se_play(0x6212);
+            YgSys_SndPlaySE(0x6212);
         }
     }
 }

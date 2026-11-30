@@ -1,11 +1,11 @@
 // @range 0x0880439C-0x08804414
 // @data 0x08808770-0x08808788
-extern int cfg_get_language(void);
+extern int YgSys_GetLang(void);
 
 /* 0x0880439c: maps the config language id to the download-site language index */
 int lang_to_dl_index(void)
 {
-    switch (cfg_get_language()) {
+    switch (YgSys_GetLang()) {
     case 0: return 0;
     case 1: return 1;
     case 2: return 6;

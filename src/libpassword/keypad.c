@@ -57,7 +57,7 @@ void key_set_anim(unsigned short key, unsigned short mode)
             first = last;
             break;
         }
-        ehf_set_anim(ehf, first, last + 1);
+        EhfDraw_SetLoopRange(ehf, first, last + 1);
     }
 }
 
@@ -69,8 +69,8 @@ int key_anim_done(void)
 
     ehf = res_get(RES_KEYPAD);
     if (ehf != 0) {
-        frame = ehf_get_frame_count(ehf);
-        ehf_get_size(ehf, &target, &limit);
+        frame = EhfDraw_GetCurrentFrame(ehf);
+        EhfDraw_GetLoopRange(ehf, &target, &limit);
         if (frame < limit - 1)
             return 0;
     }
@@ -104,7 +104,7 @@ void digit_set_anim(unsigned short slot, unsigned short glyph)
         default:
             return;
         }
-        ehf_set_anim(ehf, first, last + 1);
+        EhfDraw_SetLoopRange(ehf, first, last + 1);
     }
 }
 

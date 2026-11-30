@@ -100,14 +100,14 @@ int dd_ring_update(int phase, DdRingFx *d)
     }
 
     /* dim the field */
-    list = dl_select_layer(2, 0);
+    list = EhPckt_Open(2, 0);
     list = dd_tex_enable(list, 0, 1, 1, 0, 0, 1, 1);
     list = dd_depth_enable(list, 0, 1);
     list = dd_blend_enable(list, 1, 0, 2, 3, 0, -1);
-    list = dl_color(list, (unsigned int)(128.0f * in * out) << 24);
-    list = draw_set_offsets(list, 0, 0, 480, 272);
-    list = draw_sprite(list, 0, 0, 0, 0, 0, 0, 0);
-    dl_set_list(list);
+    list = EhPckt_GuColor(list, (unsigned int)(128.0f * in * out) << 24);
+    list = EhPckt_GuSpriteMode(list, 0, 0, 480, 272);
+    list = EhPckt_GuDrawSprite(list, 0, 0, 0, 0, 0, 0, 0);
+    EhPckt_Close(list);
 
     if (phase == 1) {
         /* the 8 frames of the flame sheet (4 x 2), 20 units square */
@@ -132,13 +132,13 @@ int dd_ring_update(int phase, DdRingFx *d)
             d->quad[i][1].z = 0.0f;
         }
         /* 20 places on a circle of radius 150 tilted by 60 degrees */
-        mat3_identity(&rot);
-        mat3_rot_x(&rot, &rot, 1.0471976f);
+        sceVfpuMatrix3Unit(&rot);
+        sceVfpuMatrix3RotX(&rot, &rot, 1.0471976f);
         for (i = 0; i < 20; i++) {
             place = 6.2831855f * i / 20.0f;
             f = &d->flame[i];
-            vec3_set(&f->pos, sinf(place) * 150.0f, cosf(place) * 150.0f, 0.0f);
-            mat3_transform_vec3(&f->pos, &rot, &f->pos);
+            sceVfpuVector3Set(&f->pos, sinf(place) * 150.0f, cosf(place) * 150.0f, 0.0f);
+            sceVfpuMatrix3Transform(&f->pos, &rot, &f->pos);
         }
         if (d->count < 20) {
             for (n = 0; n < d->count - 1; n++)
@@ -162,15 +162,15 @@ int dd_ring_update(int phase, DdRingFx *d)
         }
     }
 
-    list = dl_select_layer(6, 0);
+    list = EhPckt_Open(6, 0);
     list = dd_tex_enable(list, 1, 1, 1, 0, 1, 1, 1);
     list = dd_depth_enable(list, 0, 1);
     list = dd_blend_enable(list, 1, 0, 6, 10, 0, -1);
     list = dd_tex_pack(list, 5);
-    list = dl_color(list, 0xFF3050FF);
-    mtx_set_mode(2);
-    mtx_push();
-    mtx_identity();
+    list = EhPckt_GuColor(list, 0xFF3050FF);
+    EhGum_MatrixMode(2);
+    EhGum_PushMatrix();
+    EhGum_LoadIdentity();
     for (i = 0; i < 20; i++) {
         fl = &d->flame[i];
         if (!DD_BIT(fl->flags, 1) == 1)
@@ -179,7 +179,7 @@ int dd_ring_update(int phase, DdRingFx *d)
         sc = 1.0f;
         if (DD_BIT(d->flags, 2) == 1)
             sc = 1.5f;
-        vec3_set(&scale, sc, sc, 0.0f);
+        sceVfpuVector3Set(&scale, sc, sc, 0.0f);
         /* `step` new sparks */
         for (j = 0; j < step; j++) {
             p = &fl->p[fl->next];
@@ -193,7 +193,7 @@ int dd_ring_update(int phase, DdRingFx *d)
             yc = cosf(ang2) * -7.5f;
             q->frame = DD_RAND(r) % 8;
             q->vy = cosf(ang2) * 0.95f + 0.35f;
-            vec3_set(&q->pos, dist * sinf(ang), yc, dist * cosf(ang));
+            sceVfpuVector3Set(&q->pos, dist * sinf(ang), yc, dist * cosf(ang));
             if (fl->next < 31)
                 fl->next++;
             else
@@ -204,38 +204,38 @@ int dd_ring_update(int phase, DdRingFx *d)
             p = &fl->p[j];
             if (!DD_BIT(p->flags, 1) == 1)
                 continue;
-            list = dl_ambient_light(list, (unsigned int)(a * 255.0f * dd_ease_lin(p->t, 4) *
+            list = EhPckt_GuAmbient(list, (unsigned int)(a * 255.0f * dd_ease_lin(p->t, 4) *
                                                          dd_ease_cos(p->t - 16, 16, 1)) << 24 | 0xFFFFFF);
             q = (DdRingSparkMove *)&p->frame;
-            vec3_set(&pos, p->pos.x, p->pos.y + p->vy * p->t, p->pos.z);
+            sceVfpuVector3Set(&pos, p->pos.x, p->pos.y + p->vy * p->t, p->pos.z);
             vec3_scale(&pos, &pos, sc);
-            vec3_add(&pos, &pos, &fl->pos);
-            mtx_push();
-            mtx_translate(&pos);
-            mtx_mult(&bill);
-            mtx_scale3(&scale);
-            list = draw_array(list, 6, 0x183, 2, 0, d->quad[q->frame]);
-            mtx_pop();
+            sceVfpuVector3Add(&pos, &pos, &fl->pos);
+            EhGum_PushMatrix();
+            EhGum_Translate(&pos);
+            EhGum_MultMatrix(&bill);
+            EhGum_Scale(&scale);
+            list = EhGumPckt_DrawArray(list, 6, 0x183, 2, 0, d->quad[q->frame]);
+            EhGum_PopMatrix();
             p->t += step;
             if (p->t >= 32)
                 p->flags &= ~1;
         }
         fl->t += step;
     }
-    mtx_pop();
-    dl_set_list(list);
+    EhGum_PopMatrix();
+    EhPckt_Close(list);
 
     /* white flash of the full ring */
     if (DD_BIT(d->flags, 2) == 1) {
-        list = dl_select_layer(6, 0);
+        list = EhPckt_Open(6, 0);
         a = dd_ease_cos(d->flash, 30, 1);
         list = dd_depth_enable(list, 0, 1);
         list = dd_tex_enable(list, 0, 1, 1, 0, 0, 1, 1);
         list = dd_blend_enable(list, 1, 0, 2, 3, 0, -1);
-        list = dl_color(list, (unsigned int)(a * 200.0f) << 24 | 0xFFFFFF);
-        list = draw_set_offsets(list, 0, 0, 480, 272);
-        list = draw_sprite(list, 0, 0, 0, 0, 0, 0, 0);
-        dl_set_list(list);
+        list = EhPckt_GuColor(list, (unsigned int)(a * 200.0f) << 24 | 0xFFFFFF);
+        list = EhPckt_GuSpriteMode(list, 0, 0, 480, 272);
+        list = EhPckt_GuDrawSprite(list, 0, 0, 0, 0, 0, 0, 0);
+        EhPckt_Close(list);
         d->flash += step;
         if (d->flash > 30)
             d->flash = 30;

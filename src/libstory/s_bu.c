@@ -45,10 +45,10 @@ void st_fld_wait_idle(void)
     int r1;
 
     while (!fld_cmd_poll(12, &r0))
-        sys_frame_wait();
+        blkVSync();
     if (fld_cmd_start(13, &arg)) {
         *count = 0;
         while (!fld_cmd_poll(13, &r1))
-            sys_frame_wait();
+            blkVSync();
     }
 }

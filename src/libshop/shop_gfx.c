@@ -16,7 +16,7 @@ void shop_gfx_open(void)
 {
     unsigned int *list;
 
-    list = dl_select_layer(2, 0);
+    list = EhPckt_Open(2, 0);
     memset(&shop_light, 0, sizeof(shop_light));
     shop_light.type = 0;
     shop_light.ambient = 0xFF000000;
@@ -24,31 +24,31 @@ void shop_gfx_open(void)
     shop_light.specular = 0;
     shop_light.pos = (Vec3){ 0.0f, -0.227982432f, 0.973665237f };
     shop_light.att[0] = 1.0f;
-    list = lighting_enable(list);
-    list = light_enable(list, 0);
-    list = light_set_ambient(list, 0xFF4C4C4C);
+    list = tgLight_EnableLighting(list);
+    list = tgLight_Enable(list, 0);
+    list = tgLight_Ambient(list, 0xFF4C4C4C);
     list = shop_ge_state(list);
-    list = dl_fog(0.0f, 30.0f, list, 0x330019);
-    list = dl_enable(list, 7);
-    list = dl_set_tex_filter(list, 1, 1);
-    mtx_set_mode(0);
-    mtx_identity();
-    mtx_perspective(1.55479038f, 1.7647059f, 1.0f, 20.0f);
-    mtx_set_mode(1);
-    mtx_identity();
-    mtx_set_mode(2);
-    mtx_identity();
-    mtx_set_mode(1);
+    list = EhPckt_GuFog(0.0f, 30.0f, list, 0x330019);
+    list = EhPckt_GuEnable(list, 7);
+    list = EhPckt_GuTexFilter(list, 1, 1);
+    EhGum_MatrixMode(0);
+    EhGum_LoadIdentity();
+    EhGum_Perspective(1.55479038f, 1.7647059f, 1.0f, 20.0f);
+    EhGum_MatrixMode(1);
+    EhGum_LoadIdentity();
+    EhGum_MatrixMode(2);
+    EhGum_LoadIdentity();
+    EhGum_MatrixMode(1);
     {
         Vec4 pos, target, up;
         up = shop_cam2_up;
         target = shop_cam2_target;
         pos = shop_cam2_pos;
-        camera_set(&pos, &target, &up);
+        tgCamera_SetParams(&pos, &target, &up);
     }
-    camera_load_view();
-    list = dl_set_tex_filter(list, 1, 1);
-    dl_set_list(list);
+    tgCamera_SetCurMatrix();
+    list = EhPckt_GuTexFilter(list, 1, 1);
+    EhPckt_Close(list);
 }
 
 Vec4 shop_cam2_pos = { 1.53244734f, 3.12566876f, 6.26977777f, 1.0f };
@@ -60,30 +60,30 @@ void shop_gfx_cards(void)
 {
     unsigned int *list;
 
-    list = dl_select_layer(2, 0);
-    list = lighting_disable(list);
+    list = EhPckt_Open(2, 0);
+    list = tgLight_DisableLighting(list);
     list = shop_ge_state(list);
-    list = dl_fog(50.0f, 100.0f, list, 0x404040);
-    list = dl_disable(list, 7);
-    list = dl_set_tex_filter(list, 1, 1);
-    mtx_set_mode(0);
-    mtx_identity();
-    mtx_perspective(0.696166515f, 1.7647059f, 1.0f, 100.0f);
-    mtx_set_mode(1);
-    mtx_identity();
-    mtx_set_mode(2);
-    mtx_identity();
-    mtx_set_mode(1);
+    list = EhPckt_GuFog(50.0f, 100.0f, list, 0x404040);
+    list = EhPckt_GuDisable(list, 7);
+    list = EhPckt_GuTexFilter(list, 1, 1);
+    EhGum_MatrixMode(0);
+    EhGum_LoadIdentity();
+    EhGum_Perspective(0.696166515f, 1.7647059f, 1.0f, 100.0f);
+    EhGum_MatrixMode(1);
+    EhGum_LoadIdentity();
+    EhGum_MatrixMode(2);
+    EhGum_LoadIdentity();
+    EhGum_MatrixMode(1);
     {
         Vec4 pos, target, up;
         up = shop_cam3_up;
         target = shop_cam3_target;
         pos = shop_cam3_pos;
-        camera_set(&pos, &target, &up);
+        tgCamera_SetParams(&pos, &target, &up);
     }
-    camera_load_view();
-    list = dl_set_tex_filter(list, 1, 1);
-    dl_set_list(list);
+    tgCamera_SetCurMatrix();
+    list = EhPckt_GuTexFilter(list, 1, 1);
+    EhPckt_Close(list);
 }
 
 Vec4 shop_cam3_pos = { -2.26097107f, 17.3653641f, 17.779047f, 1.0f };
@@ -93,25 +93,25 @@ Vec4 shop_cam3_up = { 0.0688634515f, 0.892963231f, -0.444830865f, 0.0f };
 /* GE state shared by the 3D layers */
 unsigned int *shop_ge_state(unsigned int *list)
 {
-    list = dl_offset(list, 0x710, 0x778);
-    list = dl_viewport(list, 0x800, 0x800, 480, 272);
-    list = dl_depth_range(list, 0xFFFF, 0);
-    list = dl_blend_func(list, 0, 2, 3, 0, 0);
-    list = dl_disable(list, 4);
-    list = dl_scissor(list, 0, 0, 480, 272);
-    list = dl_enable(list, 2);
-    list = dl_alpha_test(list, 6, 0, 0xFF);
-    list = dl_disable(list, 0);
-    list = dl_depth_func(list, 7);
-    list = dl_enable(list, 1);
-    list = dl_front_face(list, 1);
-    list = dl_enable(list, 5);
-    list = dl_disable(list, 9);
-    list = dl_shade_model(list, 1);
-    list = dl_enable(list, 8);
-    list = dl_clear_stencil(list, 0);
-    list = dl_clear(list, 0x14);
-    return dl_color(list, 0xFF0000FF);
+    list = EhPckt_GuOffset(list, 0x710, 0x778);
+    list = EhPckt_GuViewport(list, 0x800, 0x800, 480, 272);
+    list = EhPckt_GuDepthRange(list, 0xFFFF, 0);
+    list = EhPckt_GuBlendFunc(list, 0, 2, 3, 0, 0);
+    list = EhPckt_GuDisable(list, 4);
+    list = EhPckt_GuScissor(list, 0, 0, 480, 272);
+    list = EhPckt_GuEnable(list, 2);
+    list = EhPckt_GuAlphaFunc(list, 6, 0, 0xFF);
+    list = EhPckt_GuDisable(list, 0);
+    list = EhPckt_GuDepthFunc(list, 7);
+    list = EhPckt_GuEnable(list, 1);
+    list = EhPckt_GuFrontFace(list, 1);
+    list = EhPckt_GuEnable(list, 5);
+    list = EhPckt_GuDisable(list, 9);
+    list = EhPckt_GuShadeModel(list, 1);
+    list = EhPckt_GuEnable(list, 8);
+    list = EhPckt_GuClearDepth(list, 0);
+    list = EhPckt_GuClear(list, 0x14);
+    return EhPckt_GuColor(list, 0xFF0000FF);
 }
 
 /* the card under the cursor; restarts the info timer when it changes */
@@ -151,7 +151,7 @@ void shop_items_commit(void)
         unsigned short n = shop.items[i].count;
         unsigned short id = shop.items[i].id;
         for (j = 0; j < n; j++)
-            inv_adjust_count(id, 1);
+            YgSys_UpdateTrunk(id, 1);
     }
 }
 
@@ -166,7 +166,7 @@ unsigned int *shop_draw_box(void *list, ShopBox *b, int x, int y)
     p.u = b->x;
     p.v = b->y;
     p.gim = shop_res_get(b->gim);
-    p.text = table_get_entry(shop_str_get(0xC001), b->name);
+    p.text = YgSys_GetStrFromResource(shop_str_get(0xC001), b->name);
     return shop_ui_draw_icon_text(list, &p, x, y);
 }
 

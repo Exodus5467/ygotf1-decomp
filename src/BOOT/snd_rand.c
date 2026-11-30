@@ -3,28 +3,28 @@
    SAS wrappers right after this file come from a different toolchain (sw ra,0(sp) prologue) and
    stay in asm. */
 
-extern volatile unsigned int snd_rng_b;     /* 0x08C1AFC0 */
+extern volatile unsigned int snd_RandBuf;     /* 0x08C1AFC0 */
 extern volatile unsigned int snd_rng_a;     /* 0x08C1AFC4 */
 
 unsigned int snd_rand(void);
 
-void snd_rand_seed(unsigned int seed)
+void Sndi_RandSeed(unsigned int seed)
 {
     snd_rng_a = seed;
-    snd_rng_b = seed;
+    snd_RandBuf = seed;
 }
 
 unsigned int snd_rand(void)
 {
-    unsigned int t = (snd_rng_a << 31) | (snd_rng_b >> 1);
+    unsigned int t = (snd_rng_a << 31) | (snd_RandBuf >> 1);
 
-    snd_rng_a += snd_rng_a + (snd_rng_b & 1);
-    t ^= snd_rng_b << 12;
-    return snd_rng_b = t ^ (t >> 20);
+    snd_rng_a += snd_rng_a + (snd_RandBuf & 1);
+    t ^= snd_RandBuf << 12;
+    return snd_RandBuf = t ^ (t >> 20);
 }
 
 /* 0..n-1 */
-int snd_rand_range(int n)
+int Sndi_GetLimRand(int n)
 {
     if (n < 2)
         return 0;

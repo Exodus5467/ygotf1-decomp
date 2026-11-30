@@ -23,9 +23,9 @@ extern int duel_w_0891A194;
 extern int duel_w_0891A198;
 extern int duel_w_0891A19C;
 
-void* game_state2_get(void);
-DeckSlot *deck_slot_get(int i);
-int deck_slot_get_level(int i);
+void* YgSys_GetDuelResultLatestPtr(void);
+DeckSlot *YgSys_GetUnlockNpcInfo(int i);
+int YgSys_GetNpcPairStatus(int i);
 int duel_stat_get(int);
 int duel_card_used(unsigned int);
 int duel_series_result(void);
@@ -38,14 +38,14 @@ int duel_setup_228_get2(void);
 void duel_deck_stats(RecipeData *d, DeckStats *s);
 void duel_records_update(void);
 void duel_bonus_calc(void);
-int sysflag_test(int);
-void sysstate2_get_triplet(int which, int *out);
-unsigned short inv_collection_permille(void);
-int charmap_lookup(int id, int *out);
-short scene_stack_peek_arg(int);
-int sysvar_get_a98(void);
-unsigned int cfg_get_flag(int);
-void stat_event_record(int id, int kind);
+int YgSys_IsExtra(int);
+void YgSys_GetVsRecord2(int which, int *out);
+unsigned short YgSys_GetAlbumCardCollect(void);
+int YgSys_GetChrPatternID(int id, int *out);
+short YgSys_ModeShift_GetFromID(int);
+int YgSys_IsNetActive(void);
+unsigned int YgSys_IsDuelOption(int);
+void YgSys_SetMovieFlag(int id, int kind);
 DuelChar *duel_char_find(int id);
 int duel_char_data(int id, int k);
 
@@ -57,7 +57,7 @@ int duel_char_known(int id)
         return duel_char_data(id, 0) > 0;
     }
     n = 0;
-    charmap_lookup(id, &n);
+    YgSys_GetChrPatternID(id, &n);
     return n > 0;
 }
 
@@ -75,12 +75,12 @@ void duel_titles_check(void)
     int t[3];
     DeckStats *s;
 
-    game_state2_get();
-    rec = (unsigned char *)sysstate2_get_ptr_51c();
-    g = (unsigned char *)game_state_get();
+    YgSys_GetDuelResultLatestPtr();
+    rec = (unsigned char *)YgSys_GetDuelRecordPtr();
+    g = (unsigned char *)YgSys_GetDuelSettingPtr();
     s = &duel_deck_stats_cur;
-    save = (unsigned char *)sysstate_get();
-    if (sysflag_test(7) == 0) {
+    save = (unsigned char *)YgSys_GetPersonalInfoPtr();
+    if (YgSys_IsExtra(7) == 0) {
         return;
     }
     slot = duel_w_0891A19C * 0x188;
@@ -91,14 +91,14 @@ void duel_titles_check(void)
         v = 0;
         switch (i) {
         case 0:
-            sysstate2_get_triplet(0, t);
+            YgSys_GetVsRecord2(0, t);
             v = t[0] >= 100;
             break;
         case 1:
             k = 2;
             v = 1;
             for (; k < 0x98; k++) {
-                if (duel_char_known(k) && (sysstate2_get_triplet(k, t), t[0] < 10)) {
+                if (duel_char_known(k) && (YgSys_GetVsRecord2(k, t), t[0] < 10)) {
                     v = 0;
                     break;
                 }
@@ -384,8 +384,8 @@ void duel_titles_check(void)
             v = 1;
             for (; k < 0x98; k++) {
                 if (duel_char_known(k)) {
-                    sysstate2_get_triplet(k, t);
-                    if (deck_slot_get(k)->count == 0) {
+                    YgSys_GetVsRecord2(k, t);
+                    if (YgSys_GetUnlockNpcInfo(k)->count == 0) {
                         v = 0;
                         break;
                     }
@@ -393,16 +393,16 @@ void duel_titles_check(void)
             }
             break;
         case 108:
-            v = sysflag_test(2);
+            v = YgSys_IsExtra(2);
             break;
         case 109:
-            v = sysflag_test(1);
+            v = YgSys_IsExtra(1);
             break;
         case 110:
             k = 2;
             v = 1;
             for (; k < 9; k++) {
-                if (deck_slot_get_level(k) != 3) {
+                if (YgSys_GetNpcPairStatus(k) != 3) {
                     v = 0;
                     break;
                 }
@@ -412,20 +412,20 @@ void duel_titles_check(void)
             k = 2;
             v = 1;
             for (; k < 0x98; k++) {
-                if (duel_char_known(k) && deck_slot_get_level(k) != 3) {
+                if (duel_char_known(k) && YgSys_GetNpcPairStatus(k) != 3) {
                     v = 0;
                     break;
                 }
             }
             break;
         case 112:
-            v = inv_collection_permille() >= 300;
+            v = YgSys_GetAlbumCardCollect() >= 300;
             break;
         case 113:
-            v = inv_collection_permille() >= 500;
+            v = YgSys_GetAlbumCardCollect() >= 500;
             break;
         case 114:
-            v = inv_collection_permille() >= 1000;
+            v = YgSys_GetAlbumCardCollect() >= 1000;
             break;
         case 115:
             k = 0;
@@ -438,7 +438,7 @@ void duel_titles_check(void)
             }
             break;
         case 116:
-            if (sysflag_test(7)) {
+            if (YgSys_IsExtra(7)) {
                 k = 0;
                 v = 1;
                 for (; k < 0x2C; k++) {
@@ -462,9 +462,9 @@ void duel_titles_check(void)
    single human player. Returns 1 when they were computed. */
 int duel_finish(void)
 {
-    int scene = (unsigned short)scene_stack_peek_arg(6);
-    GameState *g = game_state_get();
-    DuelResults *r = game_state2_get();
+    int scene = (unsigned short)YgSys_ModeShift_GetFromID(6);
+    GameState *g = YgSys_GetDuelSettingPtr();
+    DuelResults *r = YgSys_GetDuelResultLatestPtr();
     int *cur = r->cur;
     PlayerSlot *b;
     PlayerSlot *a;
@@ -474,7 +474,7 @@ int duel_finish(void)
     int cnt;
     int k;
 
-    sysstate2_get_ptr_51c();
+    YgSys_GetDuelRecordPtr();
     r->result = duel_setup_224_get();
     r->mode = duel_setup_228_get2();
     r->lp[0] = duel_lp_get(0);
@@ -482,13 +482,13 @@ int duel_finish(void)
     if (((unsigned char *)g)[0x119] == 2) {
         r->duels[r->n_duels++] = r->result;
     }
-    if (sysvar_get_a98() == 0 && cfg_get_flag(0) == 1) {
+    if (YgSys_IsNetActive() == 0 && YgSys_IsDuelOption(0) == 1) {
         switch (r->mode) {
         case 3:
-            stat_event_record(0xFBB, 0);
+            YgSys_SetMovieFlag(0xFBB, 0);
             break;
         case 4:
-            stat_event_record(0x1468, 0);
+            YgSys_SetMovieFlag(0x1468, 0);
             break;
         }
     }
@@ -515,9 +515,9 @@ int duel_finish(void)
         b = &g->slot[2];
     }
     if (g->partner_mode == 1) {
-        duel_record_add(r->result, a->type, -1);
+        YgSys_AddVsRecord(r->result, a->type, -1);
     } else {
-        duel_record_add(r->result, a->type, b->type);
+        YgSys_AddVsRecord(r->result, a->type, b->type);
     }
     sc = scene;
     k = sc == 0xD ? 1 : 2;
@@ -543,18 +543,18 @@ int duel_finish(void)
     duel_deck_stats((RecipeData *)((unsigned int)&g->slot[duel_w_0891A19C] + 0x80U), &duel_deck_stats_cur);
     if (g->partner_mode == 2) {
 #ifdef __MWERKS__ /* declaração só para o matching; o port usa o protótipo do arquivo */
-        extern int recipe_get_id();
+        extern int YgSys_Recipe_GetLevel();
 #endif
 
-        duel_w_0891A198 = (recipe_get_id(a->deck_id) + recipe_get_id(b->deck_id)) / 2;
+        duel_w_0891A198 = (YgSys_Recipe_GetLevel(a->deck_id) + YgSys_Recipe_GetLevel(b->deck_id)) / 2;
     } else {
 #ifdef __MWERKS__ /* declaração só para o matching; o port usa o protótipo do arquivo */
-        extern int recipe_get_id();
+        extern int YgSys_Recipe_GetLevel();
 #endif
 
-        duel_w_0891A198 = recipe_get_id(a->deck_id);
+        duel_w_0891A198 = YgSys_Recipe_GetLevel(a->deck_id);
     }
-    duel_w_0891A194 = day_advance(*(volatile int *)&duel_w_0891A198 / (sc == 0xD ? 2 : 1) * 3);
+    duel_w_0891A194 = YgSys_AddExp(*(volatile int *)&duel_w_0891A198 / (sc == 0xD ? 2 : 1) * 3);
     duel_titles_check();
     duel_records_update();
     duel_bonus_calc();

@@ -55,13 +55,13 @@ int sceUtilityOskUpdate(int n);
 int sceUtilityOskGetStatus(void);
 void sceGuSync(int mode, int what);
 
-unsigned short tosk_lang[6] = { 0, 1, 4, 2, 5, 3 };   /* SceUtility language by cfg_get_language() */
+unsigned short tosk_lang[6] = { 0, 1, 4, 2, 5, 3 };   /* SceUtility language by YgSys_GetLang() */
 
 /* starts the keyboard on `text` (at most 23 characters); `done` gets the typed text and the result */
 int tosk_open(unsigned short *text, unsigned short *desc, int maxlen, void (*done)(unsigned short *, int))
 {
     unsigned short *in = tosk.intext;
-    int lang = cfg_get_language();
+    int lang = YgSys_GetLang();
     int dollar = 0;
     unsigned int i;
     unsigned short *s;
@@ -73,10 +73,10 @@ int tosk_open(unsigned short *text, unsigned short *desc, int maxlen, void (*don
     if (lang < 0 || lang >= 6)
         lang = 1;
     memset(&tosk, 0, sizeof(tosk));
-    sysvar_set_a90(1);
+    YgSys_SoftResetDisable(1);
     tosk.target = text;
     tosk.done = done;
-    for (i = 0, s = text, o = in; i < wcslen(text) && (int)i < 23; s++, i++) {
+    for (i = 0, s = text, o = in; i < YgSys_wcslen(text) && (int)i < 23; s++, i++) {
         unsigned short c = *s;
         if (c == '$') {
             if (dollar) {
@@ -94,7 +94,7 @@ int tosk_open(unsigned short *text, unsigned short *desc, int maxlen, void (*don
     p->size = 0x40;
     p->language = tosk_lang[lang];
     d = (TOskData *)(char *)&tosk.data;
-    if (region_pick_value(0) == 0x2000)
+    if (YgSys_GetAssignButton(0) == 0x2000)
         p->button_swap = 0;
     else
         p->button_swap = 1;
@@ -124,7 +124,7 @@ int tosk_open(unsigned short *text, unsigned short *desc, int maxlen, void (*don
     d->outtextlimit = 0;
     r = sceUtilityOskInitStart(p);
     if (r == 0) {
-        fade_start_in(2, 0xA0000000, 8);
+        YgFade_FadeOut(2, 0xA0000000, 8);
         tosk.state = 1;
     }
     return r;
@@ -137,20 +137,20 @@ int tosk_update(int layer)
     case 1:
     case 2:
     case 3: {
-        void *dl = dl_select_layer(layer, 0);
-        if (fade_apply(&dl)) {
+        void *dl = EhPckt_Open(layer, 0);
+        if (YgFade_Draw(&dl)) {
             if (tosk.state == 1)
                 tosk.state = 2;
             if (tosk.state == 3)
                 tosk.state = 4;
         }
-        dl_set_list(dl);
+        EhPckt_Close(dl);
     }
     }
     sceGuSync(0, 0);
     switch (tosk.state) {
     case 0:
-        sysvar_set_a90(0);
+        YgSys_SoftResetDisable(0);
         return 1;
     case 1:
     case 2:
@@ -169,7 +169,7 @@ int tosk_update(int layer)
                 int k;
                 k = 0;
                 i = 0;
-                if (wcslen(tosk.outtext)) {
+                if (YgSys_wcslen(tosk.outtext)) {
                     for (;;) {
                         unsigned short c = tosk.outtext[i];
                         if (c == 0)
@@ -178,7 +178,7 @@ int tosk_update(int layer)
                             tosk.target[k++] = c;
                         tosk.target[k++] = c;
                         i++;
-                        if (i >= wcslen(tosk.outtext))
+                        if (i >= YgSys_wcslen(tosk.outtext))
                             break;
                     }
                 }
@@ -186,7 +186,7 @@ int tosk_update(int layer)
             }
             if (tosk.done)
                 tosk.done(tosk.outtext, r);
-            fade_start(2, 0xA0000000, 8);
+            YgFade_FadeIn(2, 0xA0000000, 8);
             tosk.state = 3;
             break;
         }
@@ -197,7 +197,7 @@ int tosk_update(int layer)
     case 3:
         break;
     case 4:
-        sysvar_set_a90(0);
+        YgSys_SoftResetDisable(0);
         return 1;
     }
     return 0;

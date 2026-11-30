@@ -7,13 +7,13 @@
    dk_panes.c). */
 #include "libdeck_swap.h"
 
-typedef struct DsLineVtx {             /* dl_draw_array vertex: colour + position, 12 bytes */
+typedef struct DsLineVtx {             /* EhPckt_GuDrawArray vertex: colour + position, 12 bytes */
     unsigned int color;
     unsigned short x, y, z;
     unsigned short pad;
 } DsLineVtx;
 
-int sysvar_get_a98(void);
+int YgSys_IsNetActive(void);
 void *ds_draw_bg_ehf(void *list);
 void *ds_draw_window(void *list);
 void *ds_draw_grid_lines(void *list, unsigned short mode);
@@ -32,8 +32,8 @@ void *ds_draw_sort_icon(void *list, int sort, int x, int y);
 void *ds_draw_dir_icon(void *list, int dir, int x, int y);
 void *ds_draw_filter_icon(void *list, int filter, int x, int y);
 unsigned short ds_tab_rect(unsigned short tab, unsigned short sel, DsRect *r);
-void *dl_alloc_inline(void **list, int bytes);
-void *dl_draw_array(void *list, int prim, int vtype, int count, void *indices, void *verts);
+void *EhPckt_GuGetMemory(void **list, int bytes);
+void *EhPckt_GuDrawArray(void *list, int prim, int vtype, int count, void *indices, void *verts);
 
 /* background: bg.ehf, the window, the row lines, the stream window, the pane headers and the
    attribute counters; the time left when the match has a time limit */
@@ -46,7 +46,7 @@ void *ds_draw_bg(void *list)
     list = ds_draw_headers(list);
     list = ds_draw_attr_counts(list);
     list = ds_draw_attr_bars(list);
-    if (sysvar_get_a98())
+    if (YgSys_IsNetActive())
         list = ds_draw_timer(list);
     return list;
 }
@@ -60,13 +60,13 @@ void *ds_draw_bg_ehf(void *list)
     if (e == 0)
         return list;
     memset(opts, 0, sizeof(opts));
-    opts[0] = gfx_get_state()[0];
-    list = gfx_begin_2d(list);
-    list = ehf_draw(list, e, opts);
-    list = gfx_end_2d(list);
-    list = dl_enable(list, 4);
-    list = dl_tex_func(list, 0, 1);
-    return dl_blend_func(list, 0, 2, 3, 0, 0);
+    opts[0] = EhGe_GetInfo()[0];
+    list = EhfDraw_SetupViewPre(list);
+    list = EhfDraw_DrawParam(list, e, opts);
+    list = EhfDraw_SetupViewPost(list);
+    list = EhPckt_GuEnable(list, 4);
+    list = EhPckt_GuTexFunc(list, 0, 1);
+    return EhPckt_GuBlendFunc(list, 0, 2, 3, 0, 0);
 }
 
 /* the window (d_window0.ehf) */
@@ -78,16 +78,16 @@ void *ds_draw_window(void *list)
     if (e == 0)
         return list;
     memset(opts, 0, sizeof(opts));
-    opts[0] = gfx_get_state()[0];
-    list = gfx_begin_2d(list);
-    list = ehf_draw(list, e, opts);
-    return gfx_end_2d(list);
+    opts[0] = EhGe_GetInfo()[0];
+    list = EhfDraw_SetupViewPre(list);
+    list = EhfDraw_DrawParam(list, e, opts);
+    return EhfDraw_SetupViewPost(list);
 }
 
 /* separator lines under the rows of the list panes */
 void *ds_draw_grid_lines(void *list, unsigned short mode)
 {
-    DsLineVtx *v = dl_alloc_inline(&list, 0x240);
+    DsLineVtx *v = EhPckt_GuGetMemory(&list, 0x240);
     DsLineVtx *p = v;
     unsigned short n = 0;
     unsigned short y;
@@ -114,10 +114,10 @@ void *ds_draw_grid_lines(void *list, unsigned short mode)
             n += 4;
         }
     }
-    list = dl_ambient_color(list, 0xFFFFFFFF);
-    list = dl_disable(list, 9);
-    list = dl_draw_array(list, 1, 0x80011C, n, 0, v);
-    list = dl_enable(list, 9);
+    list = EhPckt_GuAmbientColor(list, 0xFFFFFFFF);
+    list = EhPckt_GuDisable(list, 9);
+    list = EhPckt_GuDrawArray(list, 1, 0x80011C, n, 0, v);
+    list = EhPckt_GuEnable(list, 9);
     return list;
 }
 
@@ -167,7 +167,7 @@ void *ds_draw_headers(void *list)
     list = ds_draw_dir_icon(list, l->dir, x + 18, y);
     if (l->filter != 0) {
         show = 1;
-        if (dsv.popup == 4 && dsv.side == 0 && (gfx_get_state()[0] >> 2 & 1))
+        if (dsv.popup == 4 && dsv.side == 0 && (EhGe_GetInfo()[0] >> 2 & 1))
             show = 0;
         if (show) {
             list = ds_draw_filter_icon(list, l->filter, x + 37, y);
@@ -210,7 +210,7 @@ void *ds_draw_headers(void *list)
         list = ds_draw_dir_icon(list, l->dir, x + 18, y);
         if (l->filter != 0) {
             show = 1;
-            if (dsv.popup == 4 && dsv.side == 1 && (gfx_get_state()[0] >> 2 & 1))
+            if (dsv.popup == 4 && dsv.side == 1 && (EhGe_GetInfo()[0] >> 2 & 1))
                 show = 0;
             if (show) {
                 list = ds_draw_filter_icon(list, l->filter, x + 37, y);
@@ -282,12 +282,12 @@ void *ds_draw_count(void *list, unsigned short x, DsRect *r, unsigned short ndig
 {
     if (r->w <= 0 || r->h <= 0)
         return list;
-    list = dl_scissor(list, r->x, r->y, r->w, r->h);
-    list = dl_enable(list, 2);
-    font_set_size(11, 12);
-    font_set_color(0xFF000000);
+    list = EhPckt_GuScissor(list, r->x, r->y, r->w, r->h);
+    list = EhPckt_GuEnable(list, 2);
+    YgFont_SetSize(11, 12);
+    YgFont_SetDefaultColor(0xFF000000);
     list = ds_draw_num_text(list, (short)x, (short)(r->y + 1), value, 8, ndig, 0);
-    return dl_disable(list, 2);
+    return EhPckt_GuDisable(list, 2);
 }
 
 /* the deck's cards per attribute icon */
@@ -365,12 +365,12 @@ void *ds_draw_timer(void *list)
         if (t < 0)
             t = 0;
     }
-    font_set_size(11, 12);
-    font_set_color(0xFFFFFFFF);
+    YgFont_SetSize(11, 12);
+    YgFont_SetDefaultColor(0xFFFFFFFF);
     list = ds_draw_num_text(list, 0x1DC, 5, t / 30 % 60, 8, 2, 1);
-    font_text_set(list);
-    font_draw_text(0x71C0, 0x100, 0x640, colon);
-    list = font_text_clear();
+    YgFont_SetEhPckt(list);
+    YgFont_PrintLine64(0x71C0, 0x100, 0x640, colon);
+    list = YgFont_GetEhPckt();
     return ds_draw_num_text(list, 0x1C4, 5, t / 30 / 60, 8, 2, 0);
 }
 
@@ -382,9 +382,9 @@ void *ds_draw_attr_bar(void *list, int x, int y, int len, int dir, int i)
 
     if (gim == 0)
         return list;
-    list = dl_ambient_color(list, 0xFFFFFFFF);
-    list = dl_set_tex_filter(list, 0, 0);
-    list = gim_set_texture(list, gim);
+    list = EhPckt_GuAmbientColor(list, 0xFFFFFFFF);
+    list = EhPckt_GuTexFilter(list, 0, 0);
+    list = EhGimPckt_SetTextureSimple(list, gim);
     switch (dir) {
     case 1:
     case 3:
@@ -395,8 +395,8 @@ void *ds_draw_attr_bar(void *list, int x, int y, int len, int dir, int i)
         w = 3;
         break;
     }
-    list = draw_set_offsets(list, 3, 1, w, len);
-    return draw_sprite(list, x, y, 0, 0, i + 122, 0, dir);
+    list = EhPckt_GuSpriteMode(list, 3, 1, w, len);
+    return EhPckt_GuDrawSprite(list, x, y, 0, 0, i + 122, 0, dir);
 }
 
 /* the swap stream window and how many cards the main deck is off its size */
@@ -410,10 +410,10 @@ void *ds_draw_stream(void *list)
     if (e == 0)
         return list;
     memset(opts, 0, sizeof(opts));
-    opts[0] = gfx_get_state()[0];
-    list = gfx_begin_2d(list);
-    list = ehf_draw(list, e, opts);
-    list = gfx_end_2d(list);
+    opts[0] = EhGe_GetInfo()[0];
+    list = EhfDraw_SetupViewPre(list);
+    list = EhfDraw_DrawParam(list, e, opts);
+    list = EhfDraw_SetupViewPost(list);
     d = ds.list[0].total - ds.deck->n_main;
     if (d < 0)
         d = -d;
@@ -423,7 +423,7 @@ void *ds_draw_stream(void *list)
         x = 0x11D;
     else
         x = 0x93;
-    font_set_size(11, 12);
-    font_set_color(0xFF000000);
+    YgFont_SetSize(11, 12);
+    YgFont_SetDefaultColor(0xFF000000);
     return ds_draw_num_text(list, x, 4, d, 8, 2, 0);
 }

@@ -7,9 +7,9 @@
 #include "ehsys.h"
 #include "game.h"
 
-int card_get_flag31(int id);
-int card_is_attribute9(int id);
-int card_is_excluded(unsigned short id);
+int CARD_GetCardExistFlag(int id);
+int CARD_IsThisToken(int id);
+int lYgSys_IsThisCardDLOnly(unsigned short id);
 
 typedef struct CharmapEntry {
     unsigned char ch;              /* text code 0x29..0x97, sorted */
@@ -76,7 +76,7 @@ static CharmapRevEntry charmap_rev_table[101] = {     { 0x064, 0, 0, 0, 0 }, { 0
 static unsigned short excluded_card_ids[3] = { 0x143D, 0x1445, 0x1446 };
 
 /* Binary search of `ch`; returns the glyph code (and the kind nibble) or -1. */
-int charmap_lookup(int ch, int *kind_out)
+int YgSys_GetChrPatternID(int ch, int *kind_out)
 {
     int lo = 0;
     int hi = 110;
@@ -99,7 +99,7 @@ int charmap_lookup(int ch, int *kind_out)
     return -1;
 }
 
-int charmap_lookup3(int ch)
+int YgSys_GetChrVoiceKind(int ch)
 {
     int lo = 0;
     int hi = 110;
@@ -119,7 +119,7 @@ int charmap_lookup3(int ch)
     return -1;
 }
 
-int charmap_lookup2(int code, CharmapPos *out)
+int YgSys_GetChrComponent(int code, CharmapPos *out)
 {
     int lo = 0;
     int hi = 100;
@@ -143,7 +143,7 @@ int charmap_lookup2(int code, CharmapPos *out)
     return 0;
 }
 
-unsigned short partner_table_lookup(int flag, unsigned short mode, unsigned short idx, unsigned short *table)
+unsigned short YgSys_GetDuelChrWordsID(int flag, unsigned short mode, unsigned short idx, unsigned short *table)
 {
     unsigned short off;
 
@@ -163,7 +163,7 @@ unsigned short partner_table_lookup(int flag, unsigned short mode, unsigned shor
     return table[off];
 }
 
-int card_is_excluded(unsigned short id)
+int lYgSys_IsThisCardDLOnly(unsigned short id)
 {
     int lo = 0;
     int hi = 2;
@@ -182,27 +182,27 @@ int card_is_excluded(unsigned short id)
 }
 
 /* Per-mille of the collectable cards owned (excluding attribute-9 cards and three fixed ids). */
-unsigned short inv_collection_permille(void)
+unsigned short YgSys_GetAlbumCardCollect(void)
 {
     unsigned short owned = 0;
     unsigned short total = 0;
     int id;
 
     for (id = 0xFA7; id < 0x1B2E; id++) {
-        if (card_get_flag31(id) == 0)
+        if (CARD_GetCardExistFlag(id) == 0)
             continue;
-        if (card_is_attribute9(id))
+        if (CARD_IsThisToken(id))
             continue;
-        if (card_is_excluded(id))
+        if (lYgSys_IsThisCardDLOnly(id))
             continue;
-        if (inv_get_state(id))
+        if (YgSys_GetMark(id))
             owned++;
         total++;
     }
     return owned * 1000 / total;
 }
 
-int wcscmp(const unsigned short *a, const unsigned short *b)
+int YgSys_wcscmp(const unsigned short *a, const unsigned short *b)
 {
     while (*a == *b) {
         if (*a == 0)
@@ -213,7 +213,7 @@ int wcscmp(const unsigned short *a, const unsigned short *b)
     return *a - *b;
 }
 
-int wcslen(const unsigned short *s)
+int YgSys_wcslen(const unsigned short *s)
 {
     int n = 0;
 
@@ -224,7 +224,7 @@ int wcslen(const unsigned short *s)
     return n;
 }
 
-int wcschr_index(const unsigned short *s, unsigned short c)
+int YgSys_wcsfind(const unsigned short *s, unsigned short c)
 {
     int i = 0;
     const unsigned short *p = s;
@@ -238,7 +238,7 @@ int wcschr_index(const unsigned short *s, unsigned short c)
     return -1;
 }
 
-unsigned short *wcscpy(unsigned short *d, const unsigned short *s)
+unsigned short *YgSys_wcscpy(unsigned short *d, const unsigned short *s)
 {
     unsigned short *p = d;
 
@@ -247,7 +247,7 @@ unsigned short *wcscpy(unsigned short *d, const unsigned short *s)
     return d;
 }
 
-unsigned short *wcsncpy(unsigned short *d, const unsigned short *s, unsigned int n)
+unsigned short *YgSys_wcsncpy(unsigned short *d, const unsigned short *s, unsigned int n)
 {
     unsigned short *p = d;
     unsigned int i;
@@ -265,14 +265,14 @@ unsigned short *wcsncpy(unsigned short *d, const unsigned short *s, unsigned int
     return d;
 }
 
-unsigned short *wcscat(unsigned short *d, const unsigned short *s)
+unsigned short *YgSys_wcscat(unsigned short *d, const unsigned short *s)
 {
-    wcscpy(d + wcslen(d), s);
+    YgSys_wcscpy(d + YgSys_wcslen(d), s);
     return d;
 }
 
-unsigned short *wcsncat(unsigned short *d, const unsigned short *s, unsigned int n)
+unsigned short *YgSys_wcsncat(unsigned short *d, const unsigned short *s, unsigned int n)
 {
-    wcsncpy(d + wcslen(d), s, n);
+    YgSys_wcsncpy(d + YgSys_wcslen(d), s, n);
     return d;
 }

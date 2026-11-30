@@ -16,11 +16,11 @@ typedef struct DdWVert {               /* GE vertex: 16-bit texture and position
 
 typedef DdWVert *(*DdWPieceFn)(DdWVert *v, int x0, int y0, int x1, int y1);
 
-unsigned char *syspack_get(void);
-void *ehp_find(void *pack, const char *name, int *size);
-void *gim_set_texture(void *list, void *gim);
-void *dl_alloc_inline(unsigned int **list, int size);
-unsigned int *dl_draw_array(unsigned int *list, int prim, int vtype, int count, void *indices, void *verts);
+unsigned char *YgSys_GetResourceHandle(void);
+void *EhFolder_SearchFile(void *pack, const char *name, int *size);
+void *EhGimPckt_SetTextureSimple(void *list, void *gim);
+void *EhPckt_GuGetMemory(unsigned int **list, int size);
+unsigned int *EhPckt_GuDrawArray(unsigned int *list, int prim, int vtype, int count, void *indices, void *verts);
 
 extern int dd_wline_style;
 
@@ -99,7 +99,7 @@ unsigned int *dd_wline_draw(unsigned int *list, int style, int n, float *pts, in
     void *gim;
 
     dd_wline_style = style;
-    ep = edges = dl_alloc_inline(&list, n * 2 * 2 * sizeof(DdWVert));
+    ep = edges = EhPckt_GuGetMemory(&list, n * 2 * 2 * sizeof(DdWVert));
     cp = corners = edges + n * 2;
     if (closed) {
         prev = n - 1;
@@ -201,11 +201,11 @@ unsigned int *dd_wline_draw(unsigned int *list, int style, int n, float *pts, in
         if (fn != 0)
             ep = fn(ep, ox + a[0], oy + a[1], b[0], b[1]);
     }
-    gim = ehp_find(syspack_get(), dd_wline_gim_name, 0);
+    gim = EhFolder_SearchFile(YgSys_GetResourceHandle(), dd_wline_gim_name, 0);
     if (gim != 0)
-        list = gim_set_texture(list, gim);
-    list = dl_draw_array(list, 6, 0x800102, ((unsigned int)ep - (unsigned int)edges) / 10, 0, edges);
-    list = dl_draw_array(list, 6, 0x800102, ((unsigned int)cp - (unsigned int)corners) / 10, 0, corners);
+        list = EhGimPckt_SetTextureSimple(list, gim);
+    list = EhPckt_GuDrawArray(list, 6, 0x800102, ((unsigned int)ep - (unsigned int)edges) / 10, 0, edges);
+    list = EhPckt_GuDrawArray(list, 6, 0x800102, ((unsigned int)cp - (unsigned int)corners) / 10, 0, corners);
     return list;
 }
 
@@ -215,10 +215,10 @@ unsigned int *dd_wline_sprite(unsigned int *list, int style, float *p0, float *p
     DdWVert *v;
     void *gim;
 
-    gim = ehp_find(syspack_get(), dd_wline_gim_name, 0);
+    gim = EhFolder_SearchFile(YgSys_GetResourceHandle(), dd_wline_gim_name, 0);
     if (gim != 0)
-        list = gim_set_texture(list, gim);
-    v = dl_alloc_inline(&list, 20);
+        list = EhGimPckt_SetTextureSimple(list, gim);
+    v = EhPckt_GuGetMemory(&list, 20);
     v[0].x = p0[0];
     v[0].y = p0[1];
     v[0].z = p0[2];
@@ -229,7 +229,7 @@ unsigned int *dd_wline_sprite(unsigned int *list, int style, float *p0, float *p
     v[0].v = p->v;
     v[1].u = p->u + p->w;
     v[1].v = p->v + p->h;
-    list = dl_draw_array(list, 6, 0x800102, 2, 0, v);
+    list = EhPckt_GuDrawArray(list, 6, 0x800102, 2, 0, v);
     return list;
 }
 

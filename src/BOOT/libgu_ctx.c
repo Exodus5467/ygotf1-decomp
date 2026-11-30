@@ -50,7 +50,7 @@ static unsigned int ctx_f24(float f)
 /* SIGNAL (1), END/FINISH variants: 1 = signal + END, 2 = signal (wait) + END, 3 = signal, JUMP-like
    pair and END */
 #ifndef __MWERKS__ /* PSP: libgu_ctx_gcc.c */
-void gu_ctx_finish(GuList *l, int mode, unsigned int arg)
+void sceGupSignal(GuList *l, int mode, unsigned int arg)
 {
     arg &= 0xFFFF;
     switch (mode) {
@@ -71,13 +71,13 @@ void gu_ctx_finish(GuList *l, int mode, unsigned int arg)
     }
 }
 #else
-void gu_ctx_finish(GuList *l, int mode, unsigned int arg);
+void sceGupSignal(GuList *l, int mode, unsigned int arg);
 #endif
 
 #ifndef __MWERKS__ /* PSP: libgu_ctx_gcc.c (its jump table opens the object's .rodata) */
 /* the enable command of each GU_* state (0..20, a jump table); 2 = scissor test (SCISSOR1/2 from the context or
    the whole display), 21 = color doubling (TFUNC bit 16) */
-void gu_ctx_state(GuList *l, int state, int on)
+void sceGupSetStatus(GuList *l, int state, int on)
 {
     switch (state) {
     case 0:
@@ -185,9 +185,9 @@ void gu_ctx_state(GuList *l, int state, int on)
 /* GU_PROJECTION (0, 4x4) / GU_VIEW (2) / GU_MODEL (1) / GU_TEXTURE (3): index command then the
    float24 elements (4x3 for all but the projection) */
 #ifdef __MWERKS__
-void gu_ctx_matrix(GuList *l, int type, const float *m);
+void sceGupSetMatrix(GuList *l, int type, const float *m);
 #elif !defined(__mips__) /* the port */
-void gu_ctx_matrix(GuList *l, int type, const float *m)
+void sceGupSetMatrix(GuList *l, int type, const float *m)
 {
     static const unsigned int idx[4] = { 0x3E000000, 0x3C000000, 0x3A000000, 0x40000000 };
     int i;
@@ -205,7 +205,7 @@ void gu_ctx_matrix(GuList *l, int type, const float *m)
 }
 #else /* PSP: libgu_ctx_gcc.c. The SDK writes each case as inline asm: per element `lui t,cmd; lwr t,1(m)` puts the
          three high bytes of the float under the command byte (float24), as the C above computes. */
-void gu_ctx_matrix(GuList *l, int type, const float *m)
+void sceGupSetMatrix(GuList *l, int type, const float *m)
 {
     unsigned int *p;
 
@@ -264,7 +264,7 @@ void gu_ctx_matrix(GuList *l, int type, const float *m)
 /* one sprite: two 16-bit vertices (u, v, x, y, z) behind a JUMP, size from the context (+0x38..),
    flip bit 0 swaps u, bit 1 swaps v; rot 1 swaps y, 2 swaps x and y, 3 swaps x */
 #ifdef __MWERKS__
-asm void gu_ctx_sprite(GuList *l, int x, int y, int z, int u, int v, int flip, int rot)
+asm void sceGupDrawSprite(GuList *l, int x, int y, int z, int u, int v, int flip, int rot)
 {
     lw t8, 8(a0)
     lw t7, 56(a0)
@@ -372,7 +372,7 @@ asm void gu_ctx_sprite(GuList *l, int x, int y, int z, int u, int v, int flip, i
     sh t2, 6(t8)
 }
 #elif !defined(__mips__) /* the port (the SDK's GCC sees only the prototype) */
-void gu_ctx_sprite(GuList *l, int x, int y, int z, int u, int v, int flip, int rot)
+void sceGupDrawSprite(GuList *l, int x, int y, int z, int u, int v, int flip, int rot)
 {
     unsigned int *p = l->cur;
     short *s = (short *)(p + 2);
@@ -421,7 +421,7 @@ void gu_ctx_sprite(GuList *l, int x, int y, int z, int u, int v, int flip, int r
    (+0x48..+0x50): one sprite, or with flag 0x10 a strip of 32 (psm 3) or 16 sprites; flags bits
    0-2 = color/stencil/depth */
 #ifdef __MWERKS__
-asm void gu_ctx_clear(GuList *l, int flags)
+asm void sceGupClear(GuList *l, int flags)
 {
     addiu sp, sp, -16
     andi v1, a1, 0x10
@@ -652,7 +652,7 @@ asm void gu_ctx_clear(GuList *l, int flags)
     or t3, t3, v0
 }
 #elif !defined(__mips__) /* the port (the SDK's GCC sees only the prototype) */
-void gu_ctx_clear(GuList *l, int flags)
+void sceGupClear(GuList *l, int flags)
 {
     unsigned int color = l->pad38[4];
     unsigned int mode = ((flags & 7) >> 2) << 10 | ((flags & 3) >> 1) << 9 | (flags & 1) << 8 | 0xD3000001;
@@ -717,7 +717,7 @@ void gu_ctx_clear(GuList *l, int flags)
 
 /* sceGuDepthRange: viewport Z scale/center with the depth offset (+0x5C), MINZ/MAXZ */
 #ifdef __MWERKS__
-asm void gu_ctx_depth_range(GuList *l, int near, int far)
+asm void sceGupDepthRange(GuList *l, int near, int far)
 {
     addu t1, a1, a2
     srl v0, t1, 0x1f
@@ -764,7 +764,7 @@ asm void gu_ctx_depth_range(GuList *l, int near, int far)
     sw t3, 8(t2)
 }
 #elif !defined(__mips__) /* the port (the SDK's GCC sees only the prototype) */
-void gu_ctx_depth_range(GuList *l, int near, int far)
+void sceGupDepthRange(GuList *l, int near, int far)
 {
     float z = (float)((near + far) / 2);
     int lo = near < far ? near : far;
@@ -781,7 +781,7 @@ void gu_ctx_depth_range(GuList *l, int near, int far)
 
 /* sceGuDepthOffset: re-emits the depth range with the new offset */
 #ifdef __MWERKS__
-asm void gu_ctx_depth_offset(GuList *l, int offset)
+asm void sceGupDepthOffset(GuList *l, int offset)
 {
     lw a3, 84(a0)
     lw t0, 88(a0)
@@ -829,7 +829,7 @@ asm void gu_ctx_depth_offset(GuList *l, int offset)
     sw t0, 8(a3)
 }
 #elif !defined(__mips__) /* the port (the SDK's GCC sees only the prototype) */
-void gu_ctx_depth_offset(GuList *l, int offset)
+void sceGupDepthOffset(GuList *l, int offset)
 {
     int near = l->pad38[7];
     int far = l->pad38[8];
@@ -847,7 +847,7 @@ void gu_ctx_depth_offset(GuList *l, int offset)
 
 /* PATCHPRIM: points (2) -> 1... GU_POINTS 0, lines 2, triangles 4 */
 #ifndef __MWERKS__ /* PSP: libgu_ctx_gcc.c */
-void gu_ctx_patch_prim(GuList *l, int prim)
+void sceGupPatchPrim(GuList *l, int prim)
 {
     switch (prim) {
     case 4:
@@ -862,15 +862,15 @@ void gu_ctx_patch_prim(GuList *l, int prim)
     }
 }
 #else
-void gu_ctx_patch_prim(GuList *l, int prim);
+void sceGupPatchPrim(GuList *l, int prim);
 #endif
 
 /* EMISSIVE, DIFFUSE, AMBIENT + ALPHA, SPECULAR */
 #ifdef __MWERKS__
-void gu_ctx_model_color(GuList *l, unsigned int emissive, unsigned int ambient, unsigned int diffuse,
+void sceGupModelColor(GuList *l, unsigned int emissive, unsigned int ambient, unsigned int diffuse,
                         unsigned int specular);
 #else /* PSP: libgu_ctx_gcc.c */
-void gu_ctx_model_color(GuList *l, unsigned int emissive, unsigned int ambient, unsigned int diffuse,
+void sceGupModelColor(GuList *l, unsigned int emissive, unsigned int ambient, unsigned int diffuse,
                         unsigned int specular)
 {
     ctx_push(l, (emissive & 0xFFFFFF) | 0x54000000);
@@ -883,7 +883,7 @@ void gu_ctx_model_color(GuList *l, unsigned int emissive, unsigned int ambient, 
 
 /* material colors selected by mode bits 0 (ambient + alpha), 1 (diffuse), 2 (specular) */
 #ifndef __MWERKS__ /* PSP: libgu_ctx_gcc.c */
-void gu_ctx_material(GuList *l, int mode, unsigned int color)
+void sceGupMaterial(GuList *l, int mode, unsigned int color)
 {
     if (mode & 1) {
         ctx_cmd(l, 0x55, color & 0xFFFFFF);
@@ -897,12 +897,12 @@ void gu_ctx_material(GuList *l, int mode, unsigned int color)
     }
 }
 #else
-void gu_ctx_material(GuList *l, int mode, unsigned int color);
+void sceGupMaterial(GuList *l, int mode, unsigned int color);
 #endif
 
 /* FFACE: 0 = clockwise -> 1 */
 #ifndef __MWERKS__ /* PSP: libgu_ctx_gcc.c */
-void gu_ctx_front_face(GuList *l, int order)
+void sceGupFrontFace(GuList *l, int order)
 {
     if (order == 0) {
         ctx_push(l, 0x9B000001);
@@ -911,7 +911,7 @@ void gu_ctx_front_face(GuList *l, int order)
     }
 }
 #else
-void gu_ctx_front_face(GuList *l, int order);
+void sceGupFrontFace(GuList *l, int order);
 #endif
 
 /* LXP/LYP/LZP of the light position and LTYPE (components, type: 8 -> 2, 6 -> 1, else 0) */
@@ -943,7 +943,7 @@ void gu_ctx_light(GuList *l, int light, int type, int components, const float *p
 #ifndef __MWERKS__ /* PSP: libgu_ctx_gcc.c (its jump table is the object's .rodata); the case order is the one that
    gives the original's registers (regrename) */
 /* ALC/DLC/SLC of light n by component (1 ambient, 2 diffuse, 4 specular, 3 and 6 two at once) */
-void gu_ctx_light_color(GuList *l, int light, int component, unsigned int color)
+void sceGupLightColor(GuList *l, int light, int component, unsigned int color)
 {
     switch (component) {
     case 1:
@@ -966,24 +966,24 @@ void gu_ctx_light_color(GuList *l, int light, int component, unsigned int color)
     }
 }
 #else
-void gu_ctx_light_color(GuList *l, int light, int component, unsigned int color);
+void sceGupLightColor(GuList *l, int light, int component, unsigned int color);
 #endif
 
 /* TMODE (maxmips, a2, swizzle), TPSM, TFLUSH */
 #ifndef __MWERKS__ /* PSP: libgu_ctx_gcc.c */
-void gu_ctx_tex_mode(GuList *l, int tpsm, int maxmips, int a2, int swizzle)
+void sceGupTexMode(GuList *l, int tpsm, int maxmips, int a2, int swizzle)
 {
     ctx_push(l, maxmips << 16 | a2 << 8 | swizzle | 0xC2000000);
     ctx_push(l, tpsm | 0xC3000000);
     ctx_push(l, 0xCB000000);
 }
 #else
-void gu_ctx_tex_mode(GuList *l, int tpsm, int maxmips, int a2, int swizzle);
+void sceGupTexMode(GuList *l, int tpsm, int maxmips, int a2, int swizzle);
 #endif
 
 /* sceGuScissor(x, y, w, h): kept in the context, emitted only while the scissor test is on */
 #ifdef __MWERKS__
-asm void gu_ctx_scissor(GuList *l, int x, int y, int w, int h)
+asm void sceGupScissor(GuList *l, int x, int y, int w, int h)
 {
     sll t4, a2, 0xa
     lui t5, 0xd400
@@ -1020,7 +1020,7 @@ asm void gu_ctx_scissor(GuList *l, int x, int y, int w, int h)
     nop
 }
 #elif !defined(__mips__) /* the port (the SDK's GCC sees only the prototype) */
-void gu_ctx_scissor(GuList *l, int x, int y, int w, int h)
+void sceGupScissor(GuList *l, int x, int y, int w, int h)
 {
     int x1 = x + w - 1;
     int y1 = y + h - 1;
@@ -1041,7 +1041,7 @@ void gu_ctx_scissor(GuList *l, int x, int y, int w, int h)
 
 /* SHADE: smooth (non-zero) -> 1 */
 #ifndef __MWERKS__ /* PSP: libgu_ctx_gcc.c */
-void gu_ctx_shade_model(GuList *l, int mode)
+void sceGupShadeModel(GuList *l, int mode)
 {
     if (mode == 0) {
         ctx_push(l, 0x50000000);
@@ -1050,12 +1050,12 @@ void gu_ctx_shade_model(GuList *l, int mode)
     }
 }
 #else
-void gu_ctx_shade_model(GuList *l, int mode);
+void sceGupShadeModel(GuList *l, int mode);
 #endif
 
 /* GE signal handler: records the signal id (ring of 16), calls the user callback, sets the event */
 #ifndef __MWERKS__ /* PSP: libgu_ctx_gcc.c */
-void gu_signal_handler(int id, void *arg)
+void _sceGuCallbackSignal(int id, void *arg)
 {
     GuCallbacks *c = arg;
     int sid = id & 0xFFFF;
@@ -1069,12 +1069,12 @@ void gu_signal_handler(int id, void *arg)
     sceKernelSetEventFlag(c->event_flag, 1);
 }
 #else
-void gu_signal_handler(int id, void *arg);
+void _sceGuCallbackSignal(int id, void *arg);
 #endif
 
 /* GE finish handler: the user finish callback */
 #ifndef __MWERKS__ /* PSP: libgu_ctx_gcc.c */
-void gu_finish_handler(int id, void *arg)
+void _sceGuCallbackFinish(int id, void *arg)
 {
     GuCallbacks *c = arg;
 
@@ -1083,7 +1083,7 @@ void gu_finish_handler(int id, void *arg)
     }
 }
 #else
-void gu_finish_handler(int id, void *arg);
+void _sceGuCallbackFinish(int id, void *arg);
 #endif
 
 #ifdef NON_MATCHING /* GCC: libgu globals through %hi/%lo */
@@ -1093,26 +1093,26 @@ void gu_set_display_hooks(void (*pre)(void), void (*post)(void), void (*disp)(in
                           void (*draw)(int, unsigned int, int));
 
 /* default settings and the five contexts (none open) */
-void gu_init_contexts(void)
+void _sceGuResetGlobalVariables(void)
 {
     int i;
     GuList *l;
 
-    gu.psm = 1;
-    gu.started = 0;
-    gu.fbw = 480;
-    gu.width = 480;
-    gu.draw_fbp = 0;
-    gu.disp_fbp = 0;
-    gu.depth_fbp = 0;
-    gu.depth_w = 0;
-    gu.display_on = 0;
-    gu.call_mode = 0;
-    gu.list = 0;
-    gu.states = 0;
-    gu.height = 272;
-    gu.cid = -1;
-    l = gu.lists;
+    g_Libgu.psm = 1;
+    g_Libgu.started = 0;
+    g_Libgu.fbw = 480;
+    g_Libgu.width = 480;
+    g_Libgu.draw_fbp = 0;
+    g_Libgu.disp_fbp = 0;
+    g_Libgu.depth_fbp = 0;
+    g_Libgu.depth_w = 0;
+    g_Libgu.display_on = 0;
+    g_Libgu.call_mode = 0;
+    g_Libgu.list = 0;
+    g_Libgu.states = 0;
+    g_Libgu.height = 272;
+    g_Libgu.cid = -1;
+    l = g_Libgu.lists;
     for (i = 0; i < 5; i++, l++) {
         l->pad0 = 4;
         l->obj_depth = 0;
@@ -1141,17 +1141,17 @@ void gu_init_contexts(void)
         l->pad38[11] = 0;
         l->pad38[13] = 0;
         l->pad38[14] = 0;
-        gu.lists[i].next = -1;
+        g_Libgu.lists[i].next = -1;
     }
-    gu_cb.signal = 0;
-    gu_cb.finish = 0;
+    intrParam.signal = 0;
+    intrParam.finish = 0;
 }
 
 /* moves the GE stall address to the write position of the main list */
-int gu_update_stall(void)
+int _sceGuUpdateStallAddr(void)
 {
-    if (gu.cid == 0 && gu.list->obj_depth == 0) {
-        int r = sceGeListUpdateStallAddr(gu.ge_list, gu.list->cur);
+    if (g_Libgu.cid == 0 && g_Libgu.list->obj_depth == 0) {
+        int r = sceGeListUpdateStallAddr(g_Libgu.ge_list, g_Libgu.list->cur);
 
         if (r < 0) {
             return r;
@@ -1169,30 +1169,30 @@ typedef struct GuDebugChar {
     signed char ch;
 } GuDebugChar;
 
-extern int gu_debug_buf;               /* 0x088F1658 */
+extern int gu_debug_frame;               /* 0x088F1658 */
 extern int gu_debug_init;              /* 0x088F165C */
 extern GuDebugChar gu_debug_chars[2][1024]; /* 0x088F1660 */
 extern int gu_debug_count[2];          /* 0x088F9660 */
 extern unsigned int gu_debug_edram;    /* 0x088F9668 */
-extern int gu_debug_psm;               /* 0x088F966C */
-extern unsigned int gu_debug_fbp;      /* 0x088F9670 */
+extern int gu_debug_fpf;               /* 0x088F966C */
+extern unsigned int gu_debug_wbp;      /* 0x088F9670 */
 extern int gu_debug_fbw;               /* 0x088F9674 */
-extern int gu_debug_w;                 /* 0x088F9678 */
-extern int gu_debug_h;                 /* 0x088F967C */
+extern int gu_debug_sw;                 /* 0x088F9678 */
+extern int gu_debug_sh;                 /* 0x088F967C */
 extern const unsigned char gu_debug_font[]; /* 0x08872FF0, 8 bytes per glyph from ' ' */
 
 void sceGuDebugFlush(void);
-void gu_debug_swap(void);
-void gu_debug_set_draw(int psm, unsigned int fbp, int fbw);
-void gu_debug_set_disp(int psm, int w, int h);
+void _sceGuDebugSwapBuffer(void);
+void _sceGuDebugDrawBuffer(int psm, unsigned int fbp, int fbw);
+void _sceGuDebugDispBuffer(int psm, int w, int h);
 
 static void gu_debug_start(void)
 {
     if (!gu_debug_init) {
         gu_debug_edram = (unsigned int)sceGeEdramGetAddr();
-        gu_debug_buf = 0;
-        gu_set_display_hooks(sceGuDebugFlush, gu_debug_swap, (void (*)(int, int, int))gu_debug_set_disp,
-                             gu_debug_set_draw);
+        gu_debug_frame = 0;
+        gu_set_display_hooks(sceGuDebugFlush, _sceGuDebugSwapBuffer, (void (*)(int, int, int))_sceGuDebugDispBuffer,
+                             _sceGuDebugDrawBuffer);
         gu_debug_init = 1;
     }
 }
@@ -1207,8 +1207,8 @@ void sceGuDebugPrint(int x, int y, unsigned int color, const char *str)
     int ch;
 
     gu_debug_start();
-    n = gu_debug_count[gu_debug_buf];
-    c = gu_debug_chars[gu_debug_buf];
+    n = gu_debug_count[gu_debug_frame];
+    c = gu_debug_chars[gu_debug_frame];
     if (n >= 1024) {
         return;
     }
@@ -1221,18 +1221,18 @@ void sceGuDebugPrint(int x, int y, unsigned int color, const char *str)
     a = color >> 24;
     /* each format shifts the components in place: the SDK's GCC then shares the tail `| g << 5 | r` of PSM 0 and 1
        and `| r` of PSM 2 (cross-jumping after reload) */
-    if (gu_debug_psm == 0) {
+    if (gu_debug_fpf == 0) {
         r >>= 3;
         g >>= 2;
         b >>= 3;
         color = b << 11 | g << 5 | r;
-    } else if (gu_debug_psm == 1) {
+    } else if (gu_debug_fpf == 1) {
         r >>= 3;
         g >>= 3;
         b >>= 3;
         a >>= 7;
         color = a << 15 | b << 10 | g << 5 | r;
-    } else if (gu_debug_psm == 2) {
+    } else if (gu_debug_fpf == 2) {
         r >>= 4;
         g >>= 4;
         b >>= 4;
@@ -1259,7 +1259,7 @@ void sceGuDebugPrint(int x, int y, unsigned int color, const char *str)
             }
         }
     }
-    gu_debug_count[gu_debug_buf] = n;
+    gu_debug_count[gu_debug_frame] = n;
 }
 
 void sceGuDebugFlush(void)
@@ -1270,8 +1270,8 @@ void sceGuDebugFlush(void)
     unsigned int mask;
 
     gu_debug_start();
-    n = gu_debug_count[gu_debug_buf];
-    c = gu_debug_chars[gu_debug_buf];
+    n = gu_debug_count[gu_debug_frame];
+    c = gu_debug_chars[gu_debug_frame];
     if (n == 0) {
         return; /* the count stays as it is */
     }
@@ -1284,7 +1284,7 @@ void sceGuDebugFlush(void)
         unsigned int color;
         int row;
 
-        if (y + 7 < gu_debug_h && x + 7 < gu_debug_w && y >= 0 && x >= 0) {
+        if (y + 7 < gu_debug_sh && x + 7 < gu_debug_sw && y >= 0 && x >= 0) {
             /* the 8 rows of a glyph are two little-endian words, one bit per pixel */
             glyph = (const unsigned int *)&gu_debug_font[c->ch * 8];
             color = c->color;
@@ -1302,10 +1302,10 @@ void sceGuDebugFlush(void)
                     mask = 1;
                 }
                 pos = x + (y + row) * gu_debug_fbw;
-                p16 = pos * 2 + gu_debug_edram + gu_debug_fbp;
-                p32 = pos * 4 + gu_debug_edram + gu_debug_fbp;
+                p16 = pos * 2 + gu_debug_edram + gu_debug_wbp;
+                p32 = pos * 4 + gu_debug_edram + gu_debug_wbp;
                 for (col = 0; col < 8; col++) {
-                    if (gu_debug_psm == 3) {
+                    if (gu_debug_fpf == 3) {
                         if (bits & mask) {
                             unsigned short *q = (unsigned short *)PSP_UNCACHED_PHYS(p32);
 
@@ -1322,34 +1322,34 @@ void sceGuDebugFlush(void)
             }
         }
     }
-    gu_debug_count[gu_debug_buf] = 0;
+    gu_debug_count[gu_debug_frame] = 0;
 }
 
-void gu_debug_swap(void)
+void _sceGuDebugSwapBuffer(void)
 {
-    gu_debug_buf = !gu_debug_buf;
+    gu_debug_frame = !gu_debug_frame;
 }
 
-void gu_debug_set_disp(int psm, int w, int h)
+void _sceGuDebugDispBuffer(int psm, int w, int h)
 {
-    gu_debug_psm = psm;
-    gu_debug_w = w;
-    gu_debug_h = h;
+    gu_debug_fpf = psm;
+    gu_debug_sw = w;
+    gu_debug_sh = h;
 }
 
-void gu_debug_set_draw(int psm, unsigned int fbp, int fbw)
+void _sceGuDebugDrawBuffer(int psm, unsigned int fbp, int fbw)
 {
-    gu_debug_fbp = fbp;
+    gu_debug_wbp = fbp;
     gu_debug_fbw = fbw;
 }
 
 /* starts the overlay without printing */
-void gu_debug_open(void)
+void _sceGuDebugFontInit(void)
 {
     gu_debug_edram = (unsigned int)sceGeEdramGetAddr();
-    gu_debug_buf = 0;
-    gu_set_display_hooks(sceGuDebugFlush, gu_debug_swap, (void (*)(int, int, int))gu_debug_set_disp,
-                         gu_debug_set_draw);
+    gu_debug_frame = 0;
+    gu_set_display_hooks(sceGuDebugFlush, _sceGuDebugSwapBuffer, (void (*)(int, int, int))_sceGuDebugDispBuffer,
+                         _sceGuDebugDrawBuffer);
     gu_debug_init = 1;
 }
 #endif
@@ -1360,7 +1360,7 @@ int sceKernelEnableSubIntr(int intno, int no);
 
 /* installs handler as VBLANK sub-interrupt handler number no (removes it when handler is NULL) */
 #ifndef __MWERKS__ /* PSP: libgu_ctx_gcc.c */
-int vblank_handler_set(int no, void *handler, void *arg)
+int sceDisplaySetVblankCallback(int no, void *handler, void *arg)
 {
     int ret;
 
@@ -1375,5 +1375,5 @@ int vblank_handler_set(int no, void *handler, void *arg)
     return ret;
 }
 #else
-int vblank_handler_set(int no, void *handler, void *arg);
+int sceDisplaySetVblankCallback(int no, void *handler, void *arg);
 #endif

@@ -31,11 +31,11 @@ extern unsigned short dk_popup_arg;            /* 0x08823958 */
 extern unsigned short dk_popup_text[0x400];    /* 0x0882395C */
 extern MenuWidget dk_popup;                    /* 0x0882415C */
 
-int card_get_limit(int id);
-int sysflag_test(unsigned int bit);
-unsigned short *wcscpy(unsigned short *d, const unsigned short *s);
-int wsprintf(unsigned short *out, unsigned short *fmt, ...);
-int partner_count_get(void);
+int CARD_GetLimitation(int id);
+int YgSys_IsExtra(unsigned int bit);
+unsigned short *YgSys_wcscpy(unsigned short *d, const unsigned short *s);
+int YgSys_swprintf(unsigned short *out, unsigned short *fmt, ...);
+int YgSys_GetRentalCount(void);
 void dk_layout_scroll(int keep, int cur, unsigned short view, unsigned short total,
                       unsigned short *top, unsigned short *cx, unsigned short *cy);
 void dk_bg_anim_update(void);
@@ -68,12 +68,12 @@ int dk_deck_check(unsigned short *id)
         return 4;
     if (dk_scene_arg == 2)
         return 0;
-    std = sysflag_test(0) != 0;
+    std = YgSys_IsExtra(0) != 0;
     for (k = 0, t = tabs; k < 3; k++, t++) {
         l = &dk_lists[*t];
         for (i = 0; i < l->n; i++) {
             e = &l->ents[i];
-            lim = card_get_limit(e->id);
+            lim = CARD_GetLimitation(e->id);
             if (lim < 3) {
                 if (lim == 0) {
                     n++;
@@ -119,51 +119,51 @@ void dk_popup_open(unsigned short id, unsigned short arg)
     case 1:
         break;
     case 2:
-        wcscpy(dk_popup_text, table_get_entry(dk_res_get(0x8033), dk_popup_msgs2[arg]));
+        YgSys_wcscpy(dk_popup_text, YgSys_GetStrFromResource(dk_res_get(0x8033), dk_popup_msgs2[arg]));
         m->cancel_blocked = 1;
         break;
     case 3:
-        wcscpy(dk_popup_text, table_get_entry(dk_res_get(0x8033), 0x57));
+        YgSys_wcscpy(dk_popup_text, YgSys_GetStrFromResource(dk_res_get(0x8033), 0x57));
         m->initial = 4;
         buttons = 2;
         m->cancel_resets = 1;
         break;
     case 4:
-        wcscpy(dk_popup_text, table_get_entry(dk_res_get(0x8033), dk_popup_msgs4[arg]));
+        YgSys_wcscpy(dk_popup_text, YgSys_GetStrFromResource(dk_res_get(0x8033), dk_popup_msgs4[arg]));
         m->cancel_blocked = 1;
         break;
     case 5:
-        lim = card_get_limit(arg);
-        alt = sysflag_test(0) != 0;
-        name = card_get_name(arg);
+        lim = CARD_GetLimitation(arg);
+        alt = YgSys_IsExtra(0) != 0;
+        name = CARD_GetCardName(arg);
         switch (lim) {
         case 0:
             if (alt > 0)
-                wsprintf(dk_popup_text, table_get_entry(dk_res_get(0x8033), 0x88), alt);
+                YgSys_swprintf(dk_popup_text, YgSys_GetStrFromResource(dk_res_get(0x8033), 0x88), alt);
             else
-                wsprintf(dk_popup_text, table_get_entry(dk_res_get(0x8033), 0x85), name);
+                YgSys_swprintf(dk_popup_text, YgSys_GetStrFromResource(dk_res_get(0x8033), 0x85), name);
             break;
         case 1:
-            wsprintf(dk_popup_text, table_get_entry(dk_res_get(0x8033), 0x86), name);
+            YgSys_swprintf(dk_popup_text, YgSys_GetStrFromResource(dk_res_get(0x8033), 0x86), name);
             break;
         case 2:
-            wsprintf(dk_popup_text, table_get_entry(dk_res_get(0x8033), 0x87), name);
+            YgSys_swprintf(dk_popup_text, YgSys_GetStrFromResource(dk_res_get(0x8033), 0x87), name);
             break;
         }
         m->cancel_blocked = 1;
         break;
     case 6:
         if (arg <= 0)
-            wcscpy(dk_popup_text, table_get_entry(dk_res_get(0x8033), 0x89));
+            YgSys_wcscpy(dk_popup_text, YgSys_GetStrFromResource(dk_res_get(0x8033), 0x89));
         else
-            wsprintf(dk_popup_text, table_get_entry(dk_res_get(0x8033), 0x81), arg);
+            YgSys_swprintf(dk_popup_text, YgSys_GetStrFromResource(dk_res_get(0x8033), 0x81), arg);
         d->auto_size = 1;
         m->initial = 1;
         m->cancel_resets = 1;
         break;
     case 7:
-        wsprintf(dk_popup_text, table_get_entry(dk_res_get(0x8033), 0x8A), arg + 1,
-                 table_get_entry(dk_res_get(0x8033), arg + 0xA3));
+        YgSys_swprintf(dk_popup_text, YgSys_GetStrFromResource(dk_res_get(0x8033), 0x8A), arg + 1,
+                 YgSys_GetStrFromResource(dk_res_get(0x8033), arg + 0xA3));
         m->initial = 3;
         buttons = 3;
         m->cancel_resets = 1;
@@ -187,7 +187,7 @@ void dk_popup_open(unsigned short id, unsigned short arg)
     m->buttons = buttons;
     d->style = 0;
     d->pad_b = 0;
-    menu_open(m);
+    YgSelWnd_Init(m);
     d->x = (0x1E0 - d->w) / 2;
     d->y = (0x110 - d->h) / 2;
     dkv.popup = id;
@@ -200,10 +200,10 @@ unsigned short dk_popup_help4[6] = { 0, 1, 1, 3, 4, 0 };
 int dk_popup_update(void)
 {
     int done = 0;
-    int r = menu_update(&dk_popup);
+    int r = YgSelWnd_Cont(&dk_popup);
     unsigned short id;
 
-    if (pad_get()->b.trig & 8) {
+    if (EhPad_Get()->b.trig & 8) {
         switch (dkv.popup) {
         case 5:
             dk_help_page = 2;
@@ -215,7 +215,7 @@ int dk_popup_update(void)
     }
     if (r != -1) {
         id = dkv.popup;
-        menu_reset(&dk_popup);
+        YgSelWnd_Term(&dk_popup);
         dkv.popup = 0;
         switch (id) {
         case 3:
@@ -478,7 +478,7 @@ int dk_bg_anim(int a, int b)
     int r = 0;
 
     if (dkv.mode < 2) {
-        if (partner_count_get() > 0)
+        if (YgSys_GetRentalCount() > 0)
             r += 4;
         if (a == 5)
             a--;
@@ -489,7 +489,7 @@ int dk_bg_anim(int a, int b)
         else
             r += 9;
         r += a * 5;
-        if (partner_count_get() > 0)
+        if (YgSys_GetRentalCount() > 0)
             r += 2;
         r += b >= 3 ? b - 3 : b;
     }
@@ -502,5 +502,5 @@ void dk_bg_anim_update(void)
     int k = dk_bg_anim(dkv.pane[0].list->tab, dkv.pane[1].list->tab);
 
     if (e != 0)
-        ehf_set_anim(e, k, k + 1);
+        EhfDraw_SetLoopRange(e, k, k + 1);
 }

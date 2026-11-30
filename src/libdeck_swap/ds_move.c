@@ -75,7 +75,7 @@ int ds_flight_open(void)
         return 0;
     if (tab == 1)
         return 0;
-    ds_flight = heap_alloc(ds.heap, 0x34);
+    ds_flight = EhHeap_Alloc(ds.heap, 0x34);
     memset(ds_flight, 0, 0x34);
     ds_flight->sel.side = dsv.side;
     ds_flight->sel.src = tab;
@@ -134,7 +134,7 @@ int ds_input_move(void)
 
     if (ds_hist_pop((DsMove *)&h) == 0)
         return 0;
-    ds_flight = heap_alloc(ds.heap, 0x34);
+    ds_flight = EhHeap_Alloc(ds.heap, 0x34);
     if (ds_flight == 0)
         return 0;
     memset(ds_flight, 0, 0x34);
@@ -341,7 +341,7 @@ void ds_flight_step(void)
 void ds_flight_free(void)
 {
     if (ds_flight != 0) {
-        heap_set_level(ds.heap, ds_flight);
+        EhHeap_Free(ds.heap, ds_flight);
         ds_flight = 0;
     }
 }

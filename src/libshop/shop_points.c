@@ -37,10 +37,10 @@ typedef struct ShopPoints {     /* shop_pts 0x08F8EDA4, 0x5C */
 
 extern ShopPoints shop_pts;
 
-void se_play(int id);
-void money_add(int delta);
-int sysstate_get_u32_54(int i);
-GfxState *gfx_get_state(void);
+void YgSys_SndPlaySE(int id);
+void YgSys_UpdateDuelPoint(int delta);
+int YgSys_GetDuelPoint(int i);
+GfxState *EhGe_GetInfo(void);
 #ifdef __MWERKS__
 void vec2_lerp(float t, float *out, float *a, float *b);
 #else
@@ -49,15 +49,15 @@ void vec2_lerp(float *out, float *a, float *b, float t);
 #endif
 int rand(void);
 int strlen(const char *s);
-float fabsf_vfpu(float x);
-float powf_vfpu(float x, float y);
-float ceilf_vfpu(float x);
-unsigned int *dl_ambient_color(unsigned int *list, unsigned int color);
-unsigned int *dl_tex_mode(unsigned int *list, int psm, int maxmips, int a2, int swizzle);
-unsigned int *dl_tex_wrap(unsigned int *list, int u, int v);
-void *gim_set_texture(void *list, void *gim);
-unsigned int *draw_set_offsets(unsigned int *list, int tw, int th, int w, int h);
-unsigned int *draw_sprite(unsigned int *list, int x, int y, int z, int u, int v, int flip_uv, int flip_xy);
+float sceVfpuScalarAbs(float x);
+float sceVfpuScalarPow(float x, float y);
+float sceVfpuScalarCeil(float x);
+unsigned int *EhPckt_GuAmbientColor(unsigned int *list, unsigned int color);
+unsigned int *EhPckt_GuTexMode(unsigned int *list, int psm, int maxmips, int a2, int swizzle);
+unsigned int *EhPckt_GuTexWrap(unsigned int *list, int u, int v);
+void *EhGimPckt_SetTextureSimple(void *list, void *gim);
+unsigned int *EhPckt_GuSpriteMode(unsigned int *list, int tw, int th, int w, int h);
+unsigned int *EhPckt_GuDrawSprite(unsigned int *list, int x, int y, int z, int u, int v, int flip_uv, int flip_xy);
 
 void shop_pts_free(void);
 void shop_pts_free2(void);
@@ -87,8 +87,8 @@ void shop_tabs_setup(int x0, int y0, int x1, int y1)
     shop_pts.from[1] = y0;
     shop_pts.to[0] = x1;
     shop_pts.to[1] = y1;
-    shop_pts.shown = sysstate_get_u32_54(0);
-    shop_pts.target = sysstate_get_u32_54(0);
+    shop_pts.shown = YgSys_GetDuelPoint(0);
+    shop_pts.target = YgSys_GetDuelPoint(0);
 }
 
 void shop_menu_free(void)
@@ -107,16 +107,16 @@ unsigned int *shop_pts_draw(unsigned int *list)
 {
     if (shop_pts.gim == 0)
         return list;
-    list = dl_blend_func(list, 0, 2, 3, 0, 0);
-    list = dl_enable(list, 4);
-    list = dl_alpha_test(list, 6, 0, 0xFF);
-    list = dl_enable(list, 0);
-    list = dl_disable(list, 1);
-    list = dl_enable(list, 9);
-    list = dl_tex_mode(list, 3, 0, 0, 0);
-    list = dl_tex_func(list, 0, 1);
-    list = dl_tex_wrap(list, 0, 0);
-    list = dl_set_tex_filter(list, 0, 0);
+    list = EhPckt_GuBlendFunc(list, 0, 2, 3, 0, 0);
+    list = EhPckt_GuEnable(list, 4);
+    list = EhPckt_GuAlphaFunc(list, 6, 0, 0xFF);
+    list = EhPckt_GuEnable(list, 0);
+    list = EhPckt_GuDisable(list, 1);
+    list = EhPckt_GuEnable(list, 9);
+    list = EhPckt_GuTexMode(list, 3, 0, 0, 0);
+    list = EhPckt_GuTexFunc(list, 0, 1);
+    list = EhPckt_GuTexWrap(list, 0, 0);
+    list = EhPckt_GuTexFilter(list, 0, 0);
     list = shop_pts_draw_counter(list);
     return shop_pts_draw_fly(list);
 }
@@ -132,9 +132,9 @@ void shop_points_add(int delta, int x, int y)
     ShopPoints *p = &shop_pts;
     ShopFly *f = &shop_pts.fly;
 
-    shop_pts.shown = sysstate_get_u32_54(0);
-    p->target = delta + sysstate_get_u32_54(0) > 0 ? delta + sysstate_get_u32_54(0) : 0;
-    money_add(delta);
+    shop_pts.shown = YgSys_GetDuelPoint(0);
+    p->target = delta + YgSys_GetDuelPoint(0) > 0 ? delta + YgSys_GetDuelPoint(0) : 0;
+    YgSys_UpdateDuelPoint(delta);
     p->state = 3;
     p->step = delta / 10.0f;
     f->scale = 1.0f;
@@ -147,7 +147,7 @@ void shop_points_add(int delta, int x, int y)
     f->pos[1] = p->fly_from[1];
     if (p->step == 0)
         p->step += delta > 0 ? 1 : -1;
-    se_play(0x621D);
+    YgSys_SndPlaySE(0x621D);
 }
 
 void shop_tabs_init(void)
@@ -174,8 +174,8 @@ void shop_pts_slide_update(void)
         break;
     case 5:
         if (p->shown != p->target) {
-            if (gfx_get_state()->frame % 3 == 0)
-                se_play(0x621E);
+            if (EhGe_GetInfo()->frame % 3 == 0)
+                YgSys_SndPlaySE(0x621E);
             p->shown += p->step;
             if (p->step > 0 && p->shown > p->target) {
                 p->shown = p->target;
@@ -205,19 +205,19 @@ unsigned int *shop_pts_draw_counter(unsigned int *list)
 
     if (shop_pts.state == 0)
         return list;
-    if (p->blink && (int)(gfx_get_state()->frame % p->period) < p->on)
+    if (p->blink && (int)(EhGe_GetInfo()->frame % p->period) < p->on)
         return list;
-    list = dl_ambient_color(list, 0xFFFFFFFF);
-    list = gim_set_texture(list, p->gim);
+    list = EhPckt_GuAmbientColor(list, 0xFFFFFFFF);
+    list = EhGimPckt_SetTextureSimple(list, p->gim);
     r = (const short *)(const char *)shop_pts_label;
     o = (const int *)(const char *)shop_pts_label_off;
-    list = dl_ambient_color(list, 0xFF00FFFF);
-    list = draw_set_offsets(list, r[2], r[3], r[2], r[3]);
-    list = draw_sprite(list, s->pos[0] + o[0], s->pos[1] + o[1], 0, r[0], r[1], 0, 0);
-    list = dl_ambient_color(list, 0xFFFFFFFF);
+    list = EhPckt_GuAmbientColor(list, 0xFF00FFFF);
+    list = EhPckt_GuSpriteMode(list, r[2], r[3], r[2], r[3]);
+    list = EhPckt_GuDrawSprite(list, s->pos[0] + o[0], s->pos[1] + o[1], 0, r[0], r[1], 0, 0);
+    list = EhPckt_GuAmbientColor(list, 0xFFFFFFFF);
     switch (p->state) {
     case 5:
-        k = ceilf_vfpu(powf_vfpu(10.0f, shop_digits(fabsf_vfpu(0.1f * p->delta))));
+        k = sceVfpuScalarCeil(sceVfpuScalarPow(10.0f, shop_digits(sceVfpuScalarAbs(0.1f * p->delta))));
         base = p->shown;
         base -= base % k;
         sprintf(buf, "%d", base + (rand() & 0xFFFF) % k);
@@ -227,7 +227,7 @@ unsigned int *shop_pts_draw_counter(unsigned int *list)
         sprintf(buf, "%d", p->shown);
         break;
     default:
-        sprintf(buf, "%d", sysstate_get_u32_54(0));
+        sprintf(buf, "%d", YgSys_GetDuelPoint(0));
         break;
     }
     return shop_draw_digits(list, buf, s->pos[0] + shop_pts_num_off[0], s->pos[1] + shop_pts_num_off[1],
@@ -278,8 +278,8 @@ unsigned int *shop_pts_draw_fly(unsigned int *list)
     switch (shop_pts.state) {
     case 3:
     case 4:
-        list = dl_ambient_color(list, 0xFF0000FF);
-        list = gim_set_texture(list, p->gim);
+        list = EhPckt_GuAmbientColor(list, 0xFF0000FF);
+        list = EhGimPckt_SetTextureSimple(list, p->gim);
         if (p->delta < 0) {
             int n;
             sprintf(buf, "%d", -p->delta);
@@ -303,9 +303,9 @@ void shop_pts_free2(void)
 
 unsigned int *shop_draw_scaled(unsigned int *list, int x, int y, int z, int u, int v, int w, int h, float scale)
 {
-    list = dl_tex_wrap(list, 1, 1);
-    list = draw_set_offsets(list, w, h, (int)(w * scale), (int)(h * scale));
-    return draw_sprite(list, x, y, z, u, v, 0, 0);
+    list = EhPckt_GuTexWrap(list, 1, 1);
+    list = EhPckt_GuSpriteMode(list, w, h, (int)(w * scale), (int)(h * scale));
+    return EhPckt_GuDrawSprite(list, x, y, z, u, v, 0, 0);
 }
 
 /* `s` right-aligned at x: small digits (style 0) or the big ones (style 1) */

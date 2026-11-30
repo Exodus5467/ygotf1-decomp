@@ -8,7 +8,7 @@
 int dt_pack_loaded(void *pack, int size);
 int dt_bsearch(unsigned short key, void *base, int n, int size);
 
-static const unsigned char dt_lang[8] = "jegfis";   /* language letters by cfg_get_language() */
+static const unsigned char dt_lang[8] = "jegfis";   /* language letters by YgSys_GetLang() */
 
 ScPack dt_files[9] = {
     { 0x1010, 0, "story_sys01.gim" },
@@ -30,7 +30,7 @@ void dt_pack_free(void)
 void dt_pack_release(void)
 {
     if (dt_pack) {
-        heap_set_level(dts.heap, dt_pack);
+        EhHeap_Free(dts.heap, dt_pack);
         dt_pack = 0;
     }
 }
@@ -43,9 +43,9 @@ void *dt_pack_load(void)
         return dt_pack;
     if (dt_res.ready) {
         dt_res.ready = 0;
-        size = ehfile_get_size(3, "deck/tutorial.ehp");
-        dt_pack = heap_alloc(dts.heap, size);
-        ehfile_read_async_alias(3, "deck/tutorial.ehp", dt_pack, size, dt_pack_loaded, dt_pack);
+        size = EhFile_GetFileSize(3, "deck/tutorial.ehp");
+        dt_pack = EhHeap_Alloc(dts.heap, size);
+        EhFile_NbRead(3, "deck/tutorial.ehp", dt_pack, size, dt_pack_loaded, dt_pack);
     }
     return 0;
 }
@@ -69,8 +69,8 @@ void *dt_res_get(unsigned short id)
     if (id == 0x1041)
         sprintf(name, f->name, dt.lesson);
     else
-        sprintf(name, f->name, dt_lang[cfg_get_language()]);
-    return f->data = ehp_find(pack, name, 0);
+        sprintf(name, f->name, dt_lang[YgSys_GetLang()]);
+    return f->data = EhFolder_SearchFile(pack, name, 0);
 }
 
 int dt_pack_loaded(void *pack, int size)
@@ -79,7 +79,7 @@ int dt_pack_loaded(void *pack, int size)
 
     if (ok) {
         if (pack)
-            ehp_mount(0, pack);
+            EhFolder_CreateFromMemory(0, pack);
         dt_res.step++;
     }
     dt_res.ready = 1;

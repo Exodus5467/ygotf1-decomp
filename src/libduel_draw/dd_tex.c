@@ -7,17 +7,17 @@
 void *dd_bg_get(int id);           /* effect pack of a card id */
 void *dd_pack_get(int id);
 unsigned int *dd_card_texture(unsigned int *list, int id);
-unsigned char *syspack_get(void);
-void *ehp_find(void *pack, const char *name, int *size);
-void *gim_set_texture(void *list, void *gim);
-unsigned int *dl_tex_mode(unsigned int *list, int psm, int maxmips, int a2, int swizzle);
-unsigned int *dl_tex_image(unsigned int *list, int mip, int w, int h, int tbw, void *addr);
-unsigned int *dl_tex_flush(unsigned int *list);
-unsigned int *dl_tex_sync(unsigned int *list);
-unsigned int *dl_copy_image(unsigned int *list, int psm, int sx, int sy, int w, int h, int srcw, void *src, int dx, int dy, int dstw, void *dst);
-unsigned int *gfx_set_draw_target(unsigned int *list, int base, unsigned int fbp, int w, int h, int psm);
-unsigned int *card_draw(void *list, int x, int y, unsigned int id);
-unsigned int *gfx_set_default_target(unsigned int *list);
+unsigned char *YgSys_GetResourceHandle(void);
+void *EhFolder_SearchFile(void *pack, const char *name, int *size);
+void *EhGimPckt_SetTextureSimple(void *list, void *gim);
+unsigned int *EhPckt_GuTexMode(unsigned int *list, int psm, int maxmips, int a2, int swizzle);
+unsigned int *EhPckt_GuTexImage(unsigned int *list, int mip, int w, int h, int tbw, void *addr);
+unsigned int *EhPckt_GuTexFlush(unsigned int *list);
+unsigned int *EhPckt_GuTexSync(unsigned int *list);
+unsigned int *EhPckt_GuCopyImage(unsigned int *list, int psm, int sx, int sy, int w, int h, int srcw, void *src, int dx, int dy, int dstw, void *dst);
+unsigned int *EhGe_StartRenderBuffer(unsigned int *list, int base, unsigned int fbp, int w, int h, int psm);
+unsigned int *YgSys_CardDetail_DrawSimpleFace(void *list, int x, int y, unsigned int id);
+unsigned int *EhGe_FinishRenderBuffer(unsigned int *list);
 
 char *dd_tex_names[34] = {
     "window01.gim", "st4k_emb02P4O.gim", "eff_nekoptcl01P8O.gim", "lens_aP8A.gim", "PT88_R.gim",
@@ -34,7 +34,7 @@ unsigned int *dd_tex_pack(unsigned int *list, int i)
 
     switch (i) {
     case 0:
-        pack = syspack_get();
+        pack = YgSys_GetResourceHandle();
         break;
     case 25:
         pack = dd_bg_get(4934);
@@ -55,16 +55,16 @@ unsigned int *dd_tex_pack(unsigned int *list, int i)
         pack = dd_pack_get(0x80001);
         break;
     }
-    return gim_set_texture(list, ehp_find(pack, dd_tex_names[i], 0));
+    return EhGimPckt_SetTextureSimple(list, EhFolder_SearchFile(pack, dd_tex_names[i], 0));
 }
 
 unsigned int *dd_tex_fb(unsigned int *list)
 {
     void *fb = dd_fb_addr(0);
 
-    list = dl_tex_mode(list, 3, 0, 0, 0);
-    list = dl_tex_image(list, 0, 512, 512, 512, fb);
-    return dl_tex_flush(list);
+    list = EhPckt_GuTexMode(list, 3, 0, 0, 0);
+    list = EhPckt_GuTexImage(list, 0, 512, 512, 512, fb);
+    return EhPckt_GuTexFlush(list);
 }
 
 unsigned int *dd_tex_fb_rect(unsigned int *list, int x, int y, int w, int h)
@@ -72,9 +72,9 @@ unsigned int *dd_tex_fb_rect(unsigned int *list, int x, int y, int w, int h)
     unsigned char *fb = dd_fb_addr(0);
 
     fb += (x + y * 512) * 4;
-    list = dl_tex_mode(list, 3, 0, 0, 0);
-    list = dl_tex_image(list, 0, w, h, 512, fb);
-    return dl_tex_flush(list);
+    list = EhPckt_GuTexMode(list, 3, 0, 0, 0);
+    list = EhPckt_GuTexImage(list, 0, w, h, 512, fb);
+    return EhPckt_GuTexFlush(list);
 }
 
 unsigned int *dd_tex_fb_copy(unsigned int *list)
@@ -82,13 +82,13 @@ unsigned int *dd_tex_fb_copy(unsigned int *list)
     void *src = dd_fb_addr(1);
     void *dst = dd_vram_addr(0x174000);
 
-    list = dl_tex_sync(list);
-    list = dl_tex_flush(list);
-    list = dl_copy_image(list, 3, 0, 0, 480, 272, 512, src, 0, 0, 512, dst);
-    list = dl_tex_mode(list, 3, 0, 0, 0);
-    list = dl_tex_image(list, 0, 512, 512, 512, dst);
-    list = dl_tex_sync(list);
-    return dl_tex_flush(list);
+    list = EhPckt_GuTexSync(list);
+    list = EhPckt_GuTexFlush(list);
+    list = EhPckt_GuCopyImage(list, 3, 0, 0, 480, 272, 512, src, 0, 0, 512, dst);
+    list = EhPckt_GuTexMode(list, 3, 0, 0, 0);
+    list = EhPckt_GuTexImage(list, 0, 512, 512, 512, dst);
+    list = EhPckt_GuTexSync(list);
+    return EhPckt_GuTexFlush(list);
 }
 
 unsigned int *dd_tex_card(unsigned int *list, int id, int mode)
@@ -98,11 +98,11 @@ unsigned int *dd_tex_card(unsigned int *list, int id, int mode)
     if (mode == 1)
         return dd_card_texture(list, id);
     tex = dd_vram_addr(0x160000);
-    list = dl_tex_flush(list);
-    list = gfx_set_draw_target(list, 0x160000, 0xFFFFFFFF, 128, 256, 3);
-    list = card_draw(list, 0, 0, id);
-    list = gfx_set_default_target(list);
-    list = dl_tex_flush(list);
-    list = dl_tex_mode(list, 3, 0, 0, 0);
-    return dl_tex_image(list, 0, 128, 256, 128, tex);
+    list = EhPckt_GuTexFlush(list);
+    list = EhGe_StartRenderBuffer(list, 0x160000, 0xFFFFFFFF, 128, 256, 3);
+    list = YgSys_CardDetail_DrawSimpleFace(list, 0, 0, id);
+    list = EhGe_FinishRenderBuffer(list);
+    list = EhPckt_GuTexFlush(list);
+    list = EhPckt_GuTexMode(list, 3, 0, 0, 0);
+    return EhPckt_GuTexImage(list, 0, 128, 256, 128, tex);
 }

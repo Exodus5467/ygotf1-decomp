@@ -34,7 +34,7 @@ void duel_cmd(unsigned short cmd, unsigned short a, unsigned short b, int c);
 int duel_hand_count_name(unsigned int p, unsigned short id);
 int duel_find_effect_card(unsigned int p, int id, int z);
 int duel_find_st(unsigned int p, int id);
-int card_is_monster(int id);
+int CARD_IsMonster(int id);
 /* (unsigned int p, int uid), declared without a prototype: with one mwcc adds an andi 0xFF to the owner bit and
    reads it before uid_hi (duel_0884C8E4) */
 unsigned int duel_grave_find_uid();
@@ -139,7 +139,7 @@ unsigned int duel_0884C8E4(int i)
         f = 0;
         break;
     }
-    if (card_is_monster(c->id) != 0 && z - 0xE < 2) {
+    if (CARD_IsMonster(c->id) != 0 && z - 0xE < 2) {
         if (z == 0xE && duel_grave_card_usable(duel_view_player, c->owner,
                                                duel_grave_find_uid(c->owner, CARD_UID(*c))) == 0) {
             f |= 0x80;

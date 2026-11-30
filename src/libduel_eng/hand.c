@@ -28,14 +28,14 @@ int duel_grave_card_usable(unsigned int p, unsigned int q, int i)
     DuelCard *c = &duel.players[q & 1].grave[i];
     unsigned short id = c->id;
 
-    if (card_is_in_group_1a58(id) == 0) {
+    if (CARD_IsAbleToSpecialSummon(id) == 0) {
         return 0;
     }
-    if (card_attribute_icon_in_2_3(id) != 0) {
+    if (CARD_IsThisSpecialSummonMonster(id) != 0) {
         if (c->b14 == 0) {
             return 0;
         }
-        if (card_is_attribute6(id) && duel_has_st_12be(p) == 0) {
+        if (CARD_IsThisToonMonster(id) && duel_has_st_12be(p) == 0) {
             return 0;
         }
         switch (id) {
@@ -83,14 +83,14 @@ int duel_zone_f_card_usable(unsigned int p, unsigned int q, int i)
     DuelCard *c = &duel.players[q & 1].zone_f[i];
     unsigned short id = c->id;
 
-    if (card_is_in_group_1a58(id) == 0) {
+    if (CARD_IsAbleToSpecialSummon(id) == 0) {
         return 0;
     }
-    if (card_attribute_icon_in_2_3(id) != 0) {
+    if (CARD_IsThisSpecialSummonMonster(id) != 0) {
         if (c->b14 == 0) {
             return 0;
         }
-        if (card_is_attribute6(id) && duel_has_st_12be(p) == 0) {
+        if (CARD_IsThisToonMonster(id) && duel_has_st_12be(p) == 0) {
             return 0;
         }
         switch (id) {
@@ -126,10 +126,10 @@ void duel_hand_add(unsigned int p, DuelCard *c)
     if (id == 0) {
         return;
     }
-    if (card_is_attribute9((unsigned short)id) != 0) {
+    if (CARD_IsThisToken((unsigned short)id) != 0) {
         return;
     }
-    if (card_get_attribute_icon(c->id) == 3) {
+    if (CARD_GetFrame(c->id) == 3) {
         duel_c_push(c->owner, c);
     } else {
         duel_card_copy(dst, c);
@@ -172,7 +172,7 @@ int duel_list_card_level(unsigned int p, int i)
     int lvl;
     unsigned int q;
 
-    lvl = card_get_level(id);
+    lvl = CARD_GetLevel(id);
     if (lvl == 0) {
         return 0;
     }
@@ -206,7 +206,7 @@ int duel_hand_first_spell(unsigned int p)
     for (i = 0; i < duel.players[p].n_hand; i++) {
         int id = duel.players[p].hand[i].id;
 
-        if (id != 0 && card_get_type((unsigned short)id) == 0x16) {
+        if (id != 0 && CARD_GetType((unsigned short)id) == 0x16) {
             return i;
         }
     }
@@ -220,7 +220,7 @@ int duel_hand_count_type(unsigned int p, unsigned int type)
 
     p &= 1;
     for (i = 0; i < duel.players[p].n_hand; i++) {
-        if (type == card_get_type(duel.players[p].hand[i].id)) {
+        if (type == CARD_GetType(duel.players[p].hand[i].id)) {
             n++;
         }
     }
@@ -234,7 +234,7 @@ int duel_hand_count_name(unsigned int p, unsigned short id)
 
     p &= 1;
     for (i = 0; i < duel.players[p].n_hand; i++) {
-        if (card_same_name(duel.players[p].hand[i].id, id)) {
+        if (CARD_IsThisSameCard(duel.players[p].hand[i].id, id)) {
             n++;
         }
     }
@@ -247,7 +247,7 @@ int duel_hand_find_name(unsigned int p, int id)
 
     p &= 1;
     for (i = 0; i < duel.players[p].n_hand; i++) {
-        if (card_same_name(duel.players[p].hand[i].id, id)) {
+        if (CARD_IsThisSameCard(duel.players[p].hand[i].id, id)) {
             return i;
         }
     }
@@ -263,7 +263,7 @@ int duel_hand_count_monsters(unsigned int p)
     i = 0;
     n = 0;
     for (; i < duel.players[p].n_hand; i++) {
-        if (card_is_monster(duel.players[p].hand[i].id)) {
+        if (CARD_IsMonster(duel.players[p].hand[i].id)) {
             n++;
         }
     }
@@ -279,7 +279,7 @@ int duel_hand_count_level(unsigned int p, int lvl)
     i = 0;
     n = 0;
     for (; i < duel.players[p].n_hand; i++) {
-        if ((int)card_get_level(duel.players[p].hand[i].id) >= lvl) {
+        if ((int)CARD_GetLevel(duel.players[p].hand[i].id) >= lvl) {
             n++;
         }
     }

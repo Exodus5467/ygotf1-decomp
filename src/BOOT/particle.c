@@ -58,16 +58,16 @@ typedef struct GfxState {
     int fps;
 } GfxState;
 
-extern EhfPool *ehf_pool;              /* 0x088FA020 */
-extern EhfEmitter *ehf_emitter;        /* 0x088FA024 */
-extern int rand3_slot;
+extern EhfPool *gpCurEfsPtcl_Particle_Work;              /* 0x088FA020 */
+extern EhfEmitter *lgpPtclEmitWork;        /* 0x088FA024 */
+extern int gEhMath_nRandIndex;
 extern unsigned int rand3_seeds[][3];
 
 Vec4 ehf_ptcl_x = { 1.0f, 0.0f, 0.0f, 0.0f }; /* fallback cone axis (particle3.c) */
 
-GfxState *gfx_get_state(void);
-void vec3_add(float *out, float *a, float *b);
-void vec3_mul(float *out, float *a, float *b);
+GfxState *EhGe_GetInfo(void);
+void sceVfpuVector3Add(float *out, float *a, float *b);
+void sceVfpuVector3Mul(float *out, float *a, float *b);
 #ifdef __MWERKS__
 void vec3_lerp(float t, float *out, float *a, float *b);
 #else
@@ -78,7 +78,7 @@ float sinf(float x);
 float cosf(float x);
 
 /* 0xE: pool of arg0 particles; drawn children see it as the current pool. */
-int ehf_cmd_pool(EhfPool *pool, EhfNode *node, EhfCmd *cmd, int phase)
+int Efs_Particle(EhfPool *pool, EhfNode *node, EhfCmd *cmd, int phase)
 {
     unsigned int flag = 0;
     int n;
@@ -91,24 +91,24 @@ int ehf_cmd_pool(EhfPool *pool, EhfNode *node, EhfCmd *cmd, int phase)
         pool->n = n;
         pool->p = (EhfParticle *)(pool + 1);
         memset(pool->p, 0, n * sizeof(EhfParticle));
-        ehf_pool = pool;
+        gpCurEfsPtcl_Particle_Work = pool;
         flag = 0x80000000;
     case 1:
         size = cmd->a.i[0] * sizeof(EhfParticle) + 0x10;
         return size | flag;
     case 3:
-        ehf_pool = 0;
+        gpCurEfsPtcl_Particle_Work = 0;
         return 0;
     case 5:
-        ehf_pool = pool;
+        gpCurEfsPtcl_Particle_Work = pool;
         return 0x80000000;
     case 6: {
-        int fps = gfx_get_state()->fps;
+        int fps = EhGe_GetInfo()->fps;
         float dt = node->unk4 * (1.0f / fps);
         EhfParticle *p;
         EhfParticle *end;
 
-        ehf_pool = 0;
+        gpCurEfsPtcl_Particle_Work = 0;
         for (p = pool->p, end = p + pool->n; p < end; p++) {
             if (p->pos.w > 0.0f) {
                 p->pos.w += dt;
@@ -125,7 +125,7 @@ int ehf_cmd_pool(EhfPool *pool, EhfNode *node, EhfCmd *cmd, int phase)
 
 /* 0x1C: emitter: every arg1 seconds a free particle of the current pool gets lifetime arg0, and
    arg2 rounds of the pool are emitted. */
-int ehf_cmd_emitter(void *inst, EhfNode *node, EhfCmd *cmd, int phase)
+int Efs_Ptcl_Emit_Basic(void *inst, EhfNode *node, EhfCmd *cmd, int phase)
 {
     EhfArg *a = (EhfArg *)cmd->a.i;
     EhfEmitter *e = inst;
@@ -141,18 +141,18 @@ int ehf_cmd_emitter(void *inst, EhfNode *node, EhfCmd *cmd, int phase)
         e->bursts = a[2].i;
         e->accum = 0.0f;
         e->next = 0;
-        ehf_emitter = e;
+        lgpPtclEmitWork = e;
         return 0x8000001C;
     case 3:
-        ehf_emitter = 0;
+        lgpPtclEmitWork = 0;
         return 0;
     case 5:
-        ehf_emitter = e;
+        lgpPtclEmitWork = e;
         return 0x80000000;
     case 6: {
-        EhfPool *pool = ehf_pool;
+        EhfPool *pool = gpCurEfsPtcl_Particle_Work;
         EhfParticle *base = pool->p;
-        int fps = gfx_get_state()->fps;
+        int fps = EhGe_GetInfo()->fps;
         float dt = node->unk4 * (1.0f / fps);
         EhfParticle *p;
 
@@ -200,43 +200,43 @@ int ehf_cmd_emitter(void *inst, EhfNode *node, EhfCmd *cmd, int phase)
 #define RAND15(s) ((int)((s) >> 16 & 0x7FFF))
 
 /* Random point in the box. */
-void ehf_ptcl_box(float *out, EhfEmitter *e, EhfBox *b)
+void lPtcl_EmitOpt_Pos_Cube_Clbk(float *out, EhfEmitter *e, EhfBox *b)
 {
     float v[3];
 
-    rand3_seeds[rand3_slot][0] *= 0x41C64E6D;
-    rand3_seeds[rand3_slot][0] += 0x3039;
-    rand3_seeds[rand3_slot][1] *= 0x15A4E35;
-    rand3_seeds[rand3_slot][1] += 1;
-    rand3_seeds[rand3_slot][2] *= 0x343FD;
-    rand3_seeds[rand3_slot][2] += 1;
-    v[0] = RAND15(rand3_seeds[rand3_slot][0]) / 32767.0f;
-    v[1] = RAND15(rand3_seeds[rand3_slot][1]) / 32767.0f;
-    v[2] = RAND15(rand3_seeds[rand3_slot][2]) / 32767.0f;
+    rand3_seeds[gEhMath_nRandIndex][0] *= 0x41C64E6D;
+    rand3_seeds[gEhMath_nRandIndex][0] += 0x3039;
+    rand3_seeds[gEhMath_nRandIndex][1] *= 0x15A4E35;
+    rand3_seeds[gEhMath_nRandIndex][1] += 1;
+    rand3_seeds[gEhMath_nRandIndex][2] *= 0x343FD;
+    rand3_seeds[gEhMath_nRandIndex][2] += 1;
+    v[0] = RAND15(rand3_seeds[gEhMath_nRandIndex][0]) / 32767.0f;
+    v[1] = RAND15(rand3_seeds[gEhMath_nRandIndex][1]) / 32767.0f;
+    v[2] = RAND15(rand3_seeds[gEhMath_nRandIndex][2]) / 32767.0f;
     v[0] -= 0.5f;
     v[1] -= 0.5f;
     v[2] -= 0.5f;
-    vec3_mul(v, v, b->size);
-    vec3_add(out, v, b->center);
+    sceVfpuVector3Mul(v, v, b->size);
+    sceVfpuVector3Add(out, v, b->center);
 }
 
 /* 0xF: positions in the box (center, size). */
-int ehf_cmd_ptcl_box(EhfBox *b, EhfNode *node, EhfCmd *cmd, int phase)
+int Efs_Ptcl_EmitOpt_Pos_CubeVar(EhfBox *b, EhfNode *node, EhfCmd *cmd, int phase)
 {
-    EhfEmitter *e = ehf_emitter;
+    EhfEmitter *e = lgpPtclEmitWork;
 
     switch (phase) {
     case 1:
         return 0x18;
     case 2:
-        e->pos = (void (*)(EhfParticle *, EhfEmitter *, void *))ehf_ptcl_box;
+        e->pos = (void (*)(EhfParticle *, EhfEmitter *, void *))lPtcl_EmitOpt_Pos_Cube_Clbk;
         e->pos_arg = b;
         return 0x18;
     case 5: {
         void *out[2] = { b, b->size };
         char fmt[3] = "II";
 
-        ehf_cmd_args(0, cmd, 0, out, fmt);
+        EfsNode_GetGeneralParam(0, cmd, 0, out, fmt);
         return 0;
     }
     }
@@ -244,54 +244,54 @@ int ehf_cmd_ptcl_box(EhfBox *b, EhfNode *node, EhfCmd *cmd, int phase)
 }
 
 /* Random point in the box moved along its path (the particle's age over `dt`). */
-int ehf_ptcl_box_lerp(float *out, EhfParticle *p, EhfBoxLerp *b)
+int lEfs_Ptcl_EmitOpt_Pos_Cube_TimeInterp_Clbk(float *out, EhfParticle *p, EhfBoxLerp *b)
 {
     float v[3];
     float c[3];
 
-    rand3_seeds[rand3_slot][0] *= 0x41C64E6D;
-    rand3_seeds[rand3_slot][0] += 0x3039;
-    rand3_seeds[rand3_slot][1] *= 0x15A4E35;
-    rand3_seeds[rand3_slot][1] += 1;
-    rand3_seeds[rand3_slot][2] *= 0x343FD;
-    rand3_seeds[rand3_slot][2] += 1;
-    v[0] = RAND15(rand3_seeds[rand3_slot][0]) / 32767.0f;
-    v[1] = RAND15(rand3_seeds[rand3_slot][1]) / 32767.0f;
-    v[2] = RAND15(rand3_seeds[rand3_slot][2]) / 32767.0f;
+    rand3_seeds[gEhMath_nRandIndex][0] *= 0x41C64E6D;
+    rand3_seeds[gEhMath_nRandIndex][0] += 0x3039;
+    rand3_seeds[gEhMath_nRandIndex][1] *= 0x15A4E35;
+    rand3_seeds[gEhMath_nRandIndex][1] += 1;
+    rand3_seeds[gEhMath_nRandIndex][2] *= 0x343FD;
+    rand3_seeds[gEhMath_nRandIndex][2] += 1;
+    v[0] = RAND15(rand3_seeds[gEhMath_nRandIndex][0]) / 32767.0f;
+    v[1] = RAND15(rand3_seeds[gEhMath_nRandIndex][1]) / 32767.0f;
+    v[2] = RAND15(rand3_seeds[gEhMath_nRandIndex][2]) / 32767.0f;
     v[0] -= 0.5f;
     v[1] -= 0.5f;
     v[2] -= 0.5f;
-    vec3_mul(v, v, b->size.v);
+    sceVfpuVector3Mul(v, v, b->size.v);
     vec3_lerp(p->vel.y / b->dt, c, b->c1.v, b->c0.v);
-    vec3_add(out, v, c);
+    sceVfpuVector3Add(out, v, c);
     return 0;
 }
 
 /* 0x17: same moving with the node: the previous center is kept while the node time advances. */
-int ehf_cmd_ptcl_box_lerp(EhfBoxLerp *b, EhfNode *node, EhfCmd *cmd, int phase)
+int Efs_Ptcl_EmitOpt_Pos_Cube_TimeInterp_Var(EhfBoxLerp *b, EhfNode *node, EhfCmd *cmd, int phase)
 {
-    EhfEmitter *e = ehf_emitter;
+    EhfEmitter *e = lgpPtclEmitWork;
 
     switch (phase) {
     case 1:
         return 0x28;
     case 2:
-        e->pos = (void (*)(EhfParticle *, EhfEmitter *, void *))ehf_ptcl_box_lerp;
+        e->pos = (void (*)(EhfParticle *, EhfEmitter *, void *))lEfs_Ptcl_EmitOpt_Pos_Cube_TimeInterp_Clbk;
         e->pos_arg = b;
         return 0x28;
     case 5: {
         void *out[2] = { b, &b->size };
         char fmt[3] = "II";
-        float dt = (float)node->unk4 / gfx_get_state()->fps;
+        float dt = (float)node->unk4 / EhGe_GetInfo()->fps;
 
         if (node->frame == 0) {
-            ehf_cmd_args(0, cmd, 0, out, fmt);
+            EfsNode_GetGeneralParam(0, cmd, 0, out, fmt);
             b->c1 = b->c0;
         }
         if (dt > 1e-06f) {
             b->c1 = b->c0;
             b->dt = dt;
-            ehf_cmd_args(0, cmd, 0, out, fmt);
+            EfsNode_GetGeneralParam(0, cmd, 0, out, fmt);
         }
         return 0;
     }
@@ -300,7 +300,7 @@ int ehf_cmd_ptcl_box_lerp(EhfBoxLerp *b, EhfNode *node, EhfCmd *cmd, int phase)
 }
 
 /* Random point on the disc: random angle, radius between r0 and r1, height +- height/2. */
-int ehf_ptcl_disc(float *out, EhfEmitter *e, EhfDisc *d)
+int lEfs_Ptcl_EmitOpt_Pos_Cylinder_Clbk(float *out, EhfEmitter *e, EhfDisc *d)
 {
     float ang;
     float r;
@@ -308,17 +308,17 @@ int ehf_ptcl_disc(float *out, EhfEmitter *e, EhfDisc *d)
     float h;
     float c;
 
-    rand3_seeds[rand3_slot][0] *= 0x41C64E6D;
-    rand3_seeds[rand3_slot][0] += 0x3039;
-    ang = RAND15(rand3_seeds[rand3_slot][0]) / 32767.0f * 6.283185307179586;
-    rand3_seeds[rand3_slot][0] *= 0x41C64E6D;
-    rand3_seeds[rand3_slot][0] += 0x3039;
-    r = d->r0 + (d->r1 - d->r0) * (RAND15(rand3_seeds[rand3_slot][0]) / 32767.0f);
+    rand3_seeds[gEhMath_nRandIndex][0] *= 0x41C64E6D;
+    rand3_seeds[gEhMath_nRandIndex][0] += 0x3039;
+    ang = RAND15(rand3_seeds[gEhMath_nRandIndex][0]) / 32767.0f * 6.283185307179586;
+    rand3_seeds[gEhMath_nRandIndex][0] *= 0x41C64E6D;
+    rand3_seeds[gEhMath_nRandIndex][0] += 0x3039;
+    r = d->r0 + (d->r1 - d->r0) * (RAND15(rand3_seeds[gEhMath_nRandIndex][0]) / 32767.0f);
     v[0] = r * sinf(ang);
     v[2] = c = r * cosf(ang);
-    rand3_seeds[rand3_slot][0] *= 0x41C64E6D;
-    rand3_seeds[rand3_slot][0] += 0x3039;
-    h = d->height * (RAND15(rand3_seeds[rand3_slot][0]) / 32767.0f - 0.5f);
+    rand3_seeds[gEhMath_nRandIndex][0] *= 0x41C64E6D;
+    rand3_seeds[gEhMath_nRandIndex][0] += 0x3039;
+    h = d->height * (RAND15(rand3_seeds[gEhMath_nRandIndex][0]) / 32767.0f - 0.5f);
     v[1] = h;
     switch (d->axis) {
     case 0:
@@ -331,27 +331,27 @@ int ehf_ptcl_disc(float *out, EhfEmitter *e, EhfDisc *d)
         v[1] = c;
         break;
     }
-    vec3_add(out, d->center, v);
+    sceVfpuVector3Add(out, d->center, v);
     return 0;
 }
 
 /* 0x1E: positions on a disc (center, axis, r0, r1, height). */
-int ehf_cmd_ptcl_disc(EhfDisc *d, EhfNode *node, EhfCmd *cmd, int phase)
+int Efs_Ptcl_EmitOpt_Pos_Cylinder_Var(EhfDisc *d, EhfNode *node, EhfCmd *cmd, int phase)
 {
-    EhfEmitter *e = ehf_emitter;
+    EhfEmitter *e = lgpPtclEmitWork;
 
     switch (phase) {
     case 1:
         return 0x1C;
     case 2:
-        e->pos = (void (*)(EhfParticle *, EhfEmitter *, void *))ehf_ptcl_disc;
+        e->pos = (void (*)(EhfParticle *, EhfEmitter *, void *))lEfs_Ptcl_EmitOpt_Pos_Cylinder_Clbk;
         e->pos_arg = d;
         return 0x1C;
     case 5: {
         void *out[5] = { d, &d->axis, &d->r0, &d->r1, &d->height };
         char fmt[6] = "Infff";
 
-        ehf_cmd_args(0, cmd, 0, out, fmt);
+        EfsNode_GetGeneralParam(0, cmd, 0, out, fmt);
         return 0;
     }
     }

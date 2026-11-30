@@ -228,7 +228,7 @@ int duel_0880750C(unsigned int p, int id, int a, int n, unsigned short *buf)
                 return r;
             }
         }
-        if (st.level < 6 && card_get_atk(id) > st.atk) {
+        if (st.level < 6 && CARD_GetAtk(id) > st.atk) {
             return r;
         }
     }
@@ -512,7 +512,7 @@ int duel_08808410(unsigned int p)
                 if (duel_0880AA04(id, 0) != 0) {
                     return i;
                 }
-                if (card_get_limit(id) < 3) {
+                if (CARD_GetLimitation(id) < 3) {
                     return i;
                 }
             }
@@ -685,7 +685,7 @@ int duel_088087C0(unsigned int p, int id)
                 if (duel_0880AA04(duel_w_0891524C.c[i].id, 0) != 0) {
                     return i;
                 }
-                if (card_get_limit(duel_w_0891524C.c[i].id) < 3) {
+                if (CARD_GetLimitation(duel_w_0891524C.c[i].id) < 3) {
                     return i;
                 }
             }
@@ -702,7 +702,7 @@ int duel_088087C0(unsigned int p, int id)
         for (i = 0; i < n; i++) {
             if (!duel_08808364(i)) {
                 k = duel_w_0891524C.c[i].id;
-                v = MAX(card_get_atk(k), card_get_def(k));
+                v = MAX(CARD_GetAtk(k), CARD_GetDef(k));
                 if (bestv < 0 || v < bestv) {
                     bestv = v;
                     best = i;
@@ -715,7 +715,7 @@ int duel_088087C0(unsigned int p, int id)
             duel_0880AEF4(p, 0x1712) != 0 || duel_0880AEF4(p, 0x17BE) != 0) {
             for (i = 0; i < n; i++) {
                 if (!duel_08808364(i) && duel_w_0891524C.c[i].owner == p &&
-                    card_is_monster(duel_w_0891524C.c[i].id) != 0) {
+                    CARD_IsMonster(duel_w_0891524C.c[i].id) != 0) {
                     return i;
                 }
             }
@@ -754,14 +754,14 @@ int duel_088087C0(unsigned int p, int id)
         /* a field spell from the list when the hand has none */
         found = 0;
         for (i = 0; i < duel.players[p & 1].n_hand; i++) {
-            if (card_get_prop5_hi(duel.players[p & 1].hand[i].id) == 6) {
+            if (CARD_GetIcon(duel.players[p & 1].hand[i].id) == 6) {
                 found = 1;
                 break;
             }
         }
         if (!found) {
             for (i = 0; i < n; i++) {
-                if (card_get_prop5_hi(duel_w_0891524C.c[i].id) == 6) {
+                if (CARD_GetIcon(duel_w_0891524C.c[i].id) == 6) {
                     return i;
                 }
             }
@@ -875,7 +875,7 @@ int duel_088087C0(unsigned int p, int id)
         for (i = 0; i < n; i++) {
             if (!duel_08808364(i)) {
                 v = duel_w_0891524C.c[i].id;
-                if (card_get_limit(v) >= 3 && duel_0880AA04(v, 0) == 0) {
+                if (CARD_GetLimitation(v) >= 3 && duel_0880AA04(v, 0) == 0) {
                     return i;
                 }
             }
@@ -903,7 +903,7 @@ int duel_088087C0(unsigned int p, int id)
     /* is there a monster left in the list? */
     found = 0;
     for (i = 0; i < n; i++) {
-        if (!duel_08808364(i) && card_is_monster(duel_w_0891524C.c[i].id) != 0) {
+        if (!duel_08808364(i) && CARD_IsMonster(duel_w_0891524C.c[i].id) != 0) {
             found = 1;
             break;
         }
@@ -940,8 +940,8 @@ int duel_088087C0(unsigned int p, int id)
             for (i = 0; i < n; i++) {
                 if (!duel_08808364(i) && !duel_088086D4(id, i)) {
                     int cid = duel_w_0891524C.c[i].id;
-                    v = MAX(card_get_atk(cid), card_get_def(cid));
-                    if (bestv < v && (card_get_atk(cid) >= ma || md < card_get_atk(cid) || ma <= card_get_def(cid))) {
+                    v = MAX(CARD_GetAtk(cid), CARD_GetDef(cid));
+                    if (bestv < v && (CARD_GetAtk(cid) >= ma || md < CARD_GetAtk(cid) || ma <= CARD_GetDef(cid))) {
                         bestv = v;
                         best = i;
                     }
@@ -956,7 +956,7 @@ int duel_088087C0(unsigned int p, int id)
         bestv = 0;
         for (i = 0; i < n; i++) {
             if (!duel_08808364(i) && !duel_088086D4(id, i)) {
-                v = card_get_atk(duel_w_0891524C.c[i].id) * 4;
+                v = CARD_GetAtk(duel_w_0891524C.c[i].id) * 4;
                 switch (duel_w_0891524C.where[i].w) {
                 case 0xD:
                     v += 2;

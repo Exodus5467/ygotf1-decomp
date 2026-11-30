@@ -65,7 +65,7 @@ void *dk_draw_button(void *list, DkButton *b, int x, int y, unsigned int color)
     t.u = b->u;
     t.v = b->v;
     t.gim = dk_res_get(b->res);
-    t.text = table_get_entry(dk_res_get(0x8033), b->text);
+    t.text = YgSys_GetStrFromResource(dk_res_get(0x8033), b->text);
     t.color = color;
     return dk_draw_icon_text(list, &t, x, y);
 }
@@ -76,24 +76,24 @@ void *dk_draw_shade(void *list, unsigned short side, unsigned short tab, int sho
     DkLayout *lay = &dkv.pane[side].lay;
     unsigned int pos = dk_tab_pos(tab);
 
-    list = dl_disable(list, 9);
-    list = dl_tex_func(list, 4, 0);
-    list = dl_ambient_color(list, 0x80000000);
-    list = draw_set_offsets(list, 0, 0, lay->w, lay->h);
-    list = draw_sprite(list, lay->x, lay->y, 0, 0, 0, 0, 0);
+    list = EhPckt_GuDisable(list, 9);
+    list = EhPckt_GuTexFunc(list, 4, 0);
+    list = EhPckt_GuAmbientColor(list, 0x80000000);
+    list = EhPckt_GuSpriteMode(list, 0, 0, lay->w, lay->h);
+    list = EhPckt_GuDrawSprite(list, lay->x, lay->y, 0, 0, 0, 0, 0);
     if (show_tab) {
-        list = draw_set_offsets(list, 0, 0, pos >> 16 & 0xFFFF, 15);
-        list = draw_sprite(list, lay->x + (pos & 0xFFFF), 23, 0, 0, 0, 0, 0);
+        list = EhPckt_GuSpriteMode(list, 0, 0, pos >> 16 & 0xFFFF, 15);
+        list = EhPckt_GuDrawSprite(list, lay->x + (pos & 0xFFFF), 23, 0, 0, 0, 0, 0);
     }
-    list = dl_enable(list, 9);
-    list = dl_tex_func(list, 0, 1);
-    return dl_ambient_color(list, 0xFFFFFFFF);
+    list = EhPckt_GuEnable(list, 9);
+    list = EhPckt_GuTexFunc(list, 0, 1);
+    return EhPckt_GuAmbientColor(list, 0xFFFFFFFF);
 }
 
-unsigned int font_sample_glyph_size(void);
-int font_measure_text(unsigned short *text);
-void font_text_set(void *list);
-void *font_text_clear(void);
+unsigned int YgFont_GetRepresentFontSize(void);
+int YgFont_GetStrWidth(unsigned short *text);
+void YgFont_SetEhPckt(void *list);
+void *YgFont_GetEhPckt(void);
 unsigned int dk_sort_value(DkEnt *e, unsigned short sort);
 int dk_kind_icon(unsigned short kind);
 void *dk_draw_box(void *list, int x, int y, int w, int h, void *gim);
@@ -134,8 +134,8 @@ void *dk_draw_detail(void *list)
         h = 0x13;
         break;
     case 1:
-        font_set_size(14, 14);
-        sz = font_sample_glyph_size();
+        YgFont_SetSize(14, 14);
+        sz = YgFont_GetRepresentFontSize();
         sz = (sz >> 16 & 0xFFFF) >> 6;
         w = sz + 13;
         h = sz + 11;
@@ -168,9 +168,9 @@ void *dk_draw_detail(void *list)
     case 1: {
         unsigned short ch[2];
 
-        font_text_set(list);
-        font_set_size(14, 14);
-        font_set_color(0xFFFFFFFF);
+        YgFont_SetEhPckt(list);
+        YgFont_SetSize(14, 14);
+        YgFont_SetDefaultColor(0xFFFFFFFF);
         {
             unsigned char *d = (unsigned char *)ch;
             int n = 4;
@@ -180,10 +180,10 @@ void *dk_draw_detail(void *list)
                     *d++ = 0;
                 } while (--n);
         }
-        ch[0] = card_top_get_letter(v);
-        lw = font_measure_text(ch);
-        font_draw_text((x + 4 + (w - 9) / 2) * 64 - lw / 2, (y + 4) * 64, w << 6, ch);
-        list = font_text_clear();
+        ch[0] = CARD_GetTopCharCode(v);
+        lw = YgFont_GetStrWidth(ch);
+        YgFont_PrintLine64((x + 4 + (w - 9) / 2) * 64 - lw / 2, (y + 4) * 64, w << 6, ch);
+        list = YgFont_GetEhPckt();
         break;
     }
     case 2:

@@ -134,7 +134,7 @@ void duel_08835F34(unsigned int p, int z, int i, int d);
 void duel_0884F07C(int which, unsigned int code, unsigned short uid, unsigned int arg);
 void duel_atk_reset(void);
 void duel_ev_set_list(unsigned int p, int kind, unsigned short *list, int n);
-int card_is_monster(int id);
+int CARD_IsMonster(int id);
 void duel_0884DBAC(DuelAct *a, int i);
 int duel_0886B1F4(DuelAct *a);
 
@@ -286,7 +286,7 @@ int duel_msg_poll(void)
         a = &duel_chain.acts[duel_w_089147D4];
         duel_memcpy(a, &duel_msg_buf[2], 0x18);
         if (!a->b4_1) {
-            if (card_is_monster(a->id) == 0 && duel_view_player == (a->player ^ a->opp)) {
+            if (CARD_IsMonster(a->id) == 0 && duel_view_player == (a->player ^ a->opp)) {
                 duel.list[a->uid].b15 = 1;
             }
             duel_0884DBAC(a, duel_w_089147D4);

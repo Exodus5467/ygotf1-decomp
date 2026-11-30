@@ -29,7 +29,7 @@ void duel_088CC1A0(unsigned int p, int z, unsigned int v)
 
 void duel_088CC1D0(unsigned int p, int z, int f)
 {
-    if (card_is_in_group_1909(field_get_card(p, z)) != 0) {
+    if (CARD_IsThisTurnCountShowCard(field_get_card(p, z)) != 0) {
         if (f != 0) {
             duel_cmd((p ? 0x8000 : 0) | 0x3B, z, 1, 0);
         } else if (duel_slot_value_1909(p, z) != 0) {
@@ -41,7 +41,7 @@ void duel_088CC1D0(unsigned int p, int z, int f)
 void duel_088CC284(unsigned int p, int z, int n)
 {
     int c = duel_slot_e68a0(p, z);
-    int m = card_get_group_value_1983(field_get_card(p, z));
+    int m = CARD_GetMagicCounterCapacity(field_get_card(p, z));
 
     if (m != 0) {
         if (n > 0) {
@@ -67,7 +67,7 @@ void duel_088CC284(unsigned int p, int z, int n)
 
 void duel_088CC4B4(unsigned int p, int z, int n)
 {
-    if (card_is_in_group_1a0c(field_get_card(p, z)) != 0) {
+    if (CARD_IsThisCounterUseCard(field_get_card(p, z)) != 0) {
         int l = duel.players[p & 1].field[z].link;
 
         if (n > 0) {
@@ -114,7 +114,7 @@ void duel_088CC718(int id)
     unsigned int i;
 
     duel_cmd(0x14, id, 1, 0);
-    if (duel_is_cur_card(0x10F4) != 0 && card_same_name(id, 0x10F4) == 0) {
+    if (duel_is_cur_card(0x10F4) != 0 && CARD_IsThisSameCard(id, 0x10F4) == 0) {
         for (i = 0; (int)i < 2; i++) {
             q = duel_turn_player ^ i;
             for (z = 5; z <= 10; z++) {

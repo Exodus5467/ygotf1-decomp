@@ -5,7 +5,7 @@
 #include "duel.h"
 
 int field_get_card(unsigned int, int);
-int card_get_prop5_hi(int);
+int CARD_GetIcon(int);
 int duel_field_atk(unsigned int p, int z);
 unsigned short duel_act_target(DuelAct *a, int i);
 int duel_act_0884E7E8(DuelAct *a);
@@ -14,8 +14,8 @@ int duel_count_field_all(unsigned int p);
 int duel_find_effect_card(unsigned int p, int id, int z);
 unsigned int duel_slot_effect_arg(unsigned int, int, int);
 void duel_act_0887E140(DuelAct *a, int *n);
-unsigned int card_get_type(int);
-int card_is_monster(int id);
+unsigned int CARD_GetType(int);
+int CARD_IsMonster(int id);
 extern unsigned int duel_turn_player;
 
 /* Entry ef is still in force (b, c: extra conditions for some cards). */
@@ -86,7 +86,7 @@ int duel_bit_count(unsigned int x)
 /* Card id can be used from zone kind zone (0xD-0x16) regardless of its type. */
 int duel_card_zone_ok(int id, int zone)
 {
-    if (card_get_prop5_hi(id) == 1) {
+    if (CARD_GetIcon(id) == 1) {
         return 1;
     }
     switch (id) {
@@ -742,7 +742,7 @@ int duel_act_e4168(DuelAct *a)
         if (a->b3_4 == 2) {
             break;
         }
-        if (card_get_type(a->idx) == 0x16) {
+        if (CARD_GetType(a->idx) == 0x16) {
             return 2;
         }
         break;
@@ -1137,7 +1137,7 @@ int duel_act_e50ec(DuelAct *a)
         if (a->b3_4 == 2) {
             break;
         }
-        if (card_is_monster(a->idx)) {
+        if (CARD_IsMonster(a->idx)) {
             return 1;
         }
         break;

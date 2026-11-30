@@ -41,13 +41,13 @@ Nenhum (2026-10-30): todo o `.text` de todos os módulos está em `.c`. O que fa
 
 | Arquivo | Faixa | Batendo | Asm | Conteúdo |
 |---|---|---|---|---|
-| [`crt0.c`](../src/BOOT/crt0.c) | 0x08804000-0x08804A0C | 0 | 1 | crt0 e camada de syscalls do newlib (GCC, funções `asm` com C portável sob `#else`): module_start, threads de entrada, `_exit`, sbrk, stubs de arquivo |
+| [`crt0.c`](../src/BOOT/crt0.c) | 0x08804000-0x08804A0C | 0 | 1 | crt0 e camada de syscalls do newlib (GCC, funções `asm` com C portável sob `#else`): _start, threads de entrada, `_exit`, sbrk, stubs de arquivo |
 | [`crt0_gcc.c`](../src/BOOT/crt0_gcc.c) | 0x08804000-0x08804A04+ | 28 | 0 | trilha GCC: fonte original (newlib/libgcc) compilado pelo psp-gcc da Sony |
 | [`libgu.c`](../src/BOOT/libgu.c) | 0x08804A0C-0x08805EC4 | 0 | 0 | libgu do SDK (sceGu*, nomes pelos NIDs): listas de exibição, sinais, chamadas, estado, buffers de tela e desenho |
 | [`libgu_gcc.c`](../src/BOOT/libgu_gcc.c) | 0x08804A0C-0x08805E98+ | 41 | 0 | trilha GCC: fonte original (newlib/libgcc) compilado pelo psp-gcc da Sony |
 | [`libgu_state.c`](../src/BOOT/libgu_state.c) | 0x08805EC4-0x08807070 | 0 | 1 | libgu: comandos de estado do GE (desenho de arrays/bezier/spline, sprites, cópia de imagem, clear, luzes, material, textura, CLUT, névoa, testes, blend, matrizes de osso) |
 | [`libgu_state_gcc.c`](../src/BOOT/libgu_state_gcc.c) | 0x08805EC4-0x08807034+ | 56 | 0 | trilha GCC: fonte original (newlib/libgcc) compilado pelo psp-gcc da Sony |
-| [`libgu_ctx.c`](../src/BOOT/libgu_ctx.c) | 0x08807070-0x088087F8 | 5 | 2 | libgu: contextos de lista, inicialização, sceGuDebugPrint/Flush, vblank_handler_set |
+| [`libgu_ctx.c`](../src/BOOT/libgu_ctx.c) | 0x08807070-0x088087F8 | 5 | 2 | libgu: contextos de lista, inicialização, sceGuDebugPrint/Flush, sceDisplaySetVblankCallback |
 | [`libgu_ctx_gcc.c`](../src/BOOT/libgu_ctx_gcc.c) | 0x08807070-0x08808790+ | 19 | 0 | trilha GCC: fonte original (newlib/libgcc) compilado pelo psp-gcc da Sony |
 | [`libm.c`](../src/BOOT/libm.c) | 0x088087F8-0x0880A5C0 | 0 | 0 | libm float do newlib (fdlibm): kernels de sin/cos/tan, atan2f, sqrtf e wrappers SVID, abs |
 | [`nl_ef_asin.c`](../src/BOOT/nl_ef_asin.c) | 0x088087F8-0x088087F8+ | 1 | 0 | trilha GCC: fonte original (newlib/libgcc) compilado pelo psp-gcc da Sony |
@@ -154,7 +154,7 @@ Nenhum (2026-10-30): todo o `.text` de todos os módulos está em `.c`. O que fa
 | [`ccc_gcc.c`](../src/BOOT/ccc_gcc.c) | 0x08818E64-0x08819BCC+ | 26 | 0 | trilha GCC: fonte original (newlib/libgcc) compilado pelo psp-gcc da Sony |
 | [`fpu.c`](../src/BOOT/fpu.c) | 0x08819BEC-0x08819F0C | 0 | 0 | libfpu da Sony (sceFpu*): arredondamento, max/min, fmod/frac, testes de sinal/zero/denormal/inf, NaN, FCR31 |
 | [`fpu_gcc.c`](../src/BOOT/fpu_gcc.c) | 0x08819BEC-0x08819EDC+ | 36 | 0 | trilha GCC: fonte original (newlib/libgcc) compilado pelo psp-gcc da Sony |
-| [`vfpu_math.c`](../src/BOOT/vfpu_math.c) | 0x08819F0C-0x0881AB1C | 0 | 2 | libvfpu (funções `asm` com C portável): isinf_sign, sceFpuSin/Cos/Atan/Asin/Acos, Vector2 |
+| [`vfpu_math.c`](../src/BOOT/vfpu_math.c) | 0x08819F0C-0x0881AB1C | 0 | 2 | libvfpu (funções `asm` com C portável): sceFpuIsInfOrNaN, sceFpuSin/Cos/Atan/Asin/Acos, Vector2 |
 | [`vfpu_math_gcc.c`](../src/BOOT/vfpu_math_gcc.c) | 0x08819F0C-0x0881AAA0+ | 39 | 0 | trilha GCC: fonte original (newlib/libgcc) compilado pelo psp-gcc da Sony |
 | [`vfpu_vec3.c`](../src/BOOT/vfpu_vec3.c) | 0x0881AB1C-0x0881B244 | 0 | 0 | libvfpu: sceVfpuVector3* |
 | [`vfpu_vec3_gcc.c`](../src/BOOT/vfpu_vec3_gcc.c) | 0x0881AB1C-0x0881B1BC+ | 35 | 0 | trilha GCC: fonte original (newlib/libgcc) compilado pelo psp-gcc da Sony |
@@ -177,7 +177,7 @@ Nenhum (2026-10-30): todo o `.text` de todos os módulos está em `.c`. O que fa
 | [`gzip.c`](../src/BOOT/gzip.c) | 0x0881F6E4-0x0881FFB0 | 1 | 0 | libdeflt: cabeçalho gzip e o decodificador deflate escrito à mão (C portável: inflate completo) |
 | [`gzip_gcc.c`](../src/BOOT/gzip_gcc.c) | 0x0881F6E4-0x0881F9B8+ | 6 | 0 | trilha GCC: fonte original (newlib/libgcc) compilado pelo psp-gcc da Sony |
 | [`postfx.c`](../src/BOOT/postfx.c) | 0x0881FFB0-0x08820ED4 | 11 | 0 | efeitos de tela cheia por texturas de trabalho na VRAM: redução, cópia escurecida, blends aditivos de cópias deslocadas e limiar por CLUT |
-| [`ehf_args.c`](../src/BOOT/ehf_args.c) | 0x08820ED4-0x08822F84 | 1 | 0 | `ehf_cmd_args`: conversão dos argumentos dos comandos EHF por letra de destino (n o p q / O P Q N inteiros, f g h i / G H I F floats, r palavra crua) e de origem (F N f n V I v i), por macros |
+| [`ehf_args.c`](../src/BOOT/ehf_args.c) | 0x08820ED4-0x08822F84 | 1 | 0 | `EfsNode_GetGeneralParam`: conversão dos argumentos dos comandos EHF por letra de destino (n o p q / O P Q N inteiros, f g h i / G H I F floats, r palavra crua) e de origem (F N f n V I v i), por macros |
 | [`ehf_cmd.c`](../src/BOOT/ehf_cmd.c) | 0x08822F84-0x08823BD0 | 19 | 0 | handlers dos comandos EHF: janelas e laços de quadros, palavras GE cruas, transformações, matrizes por mensagem, esferas de visibilidade, billboards, matriz de osso, escala, tremor aleatório, rastros em anel de uma ou duas trilhas suavizados por spline cíclica, interpolação de chaves, callbacks |
 | [`ehf_cmd2.c`](../src/BOOT/ehf_cmd2.c) | 0x08823BD0-0x08824040 | 7 | 0 | handlers dos comandos EHF: janelas e laços de quadros, palavras GE cruas, transformações, matrizes por mensagem, esferas de visibilidade, billboards, matriz de osso, escala, tremor aleatório, rastros em anel de uma ou duas trilhas suavizados por spline cíclica, interpolação de chaves, callbacks |
 | [`ehf_cmd3.c`](../src/BOOT/ehf_cmd3.c) | 0x08824040-0x088243E4 | 3 | 0 | handlers dos comandos EHF: janelas e laços de quadros, palavras GE cruas, transformações, matrizes por mensagem, esferas de visibilidade, billboards, matriz de osso, escala, tremor aleatório, rastros em anel de uma ou duas trilhas suavizados por spline cíclica, interpolação de chaves, callbacks |
@@ -204,7 +204,7 @@ Nenhum (2026-10-30): todo o `.text` de todos os módulos está em `.c`. O que fa
 | [`heap.c`](../src/BOOT/heap.c) | 0x08837B28-0x088390C4 | 8 | 0 | heap HOGE: tabela ordenada de fronteiras com bit de livre, guardada num bloco do próprio heap e dobrada quando enche, alocação best fit com divisão pelo topo, liberação com fusão, compactação |
 | [`transform.c`](../src/BOOT/transform.c) | 0x088390C4-0x08839A8C | 4 | 0 | splines cúbicas pelas chaves: termos de segunda derivada por sistema tridiagonal, aberto ou em anel, e avaliação num índice fracionário |
 | [`pad.c`](../src/BOOT/pad.c) | 0x08839A8C-0x08839F50 | 3 | 0 | controle: amostra por quadro com reaproveitamento, máscaras de borda e auto-repeat por botão, analógico dobrado em direcional com repetição própria, tempos de repetição pela taxa de quadros, ângulo do analógico ou do direcional |
-| [`dl.c`](../src/BOOT/dl.c) | 0x08839F50-0x0883CEB0 | 79 | 0 | listas de comandos do GE: heap em duas metades com tabela de 16 camadas encadeadas por JUMP, troca de camada, e uma função por estado ou primitiva do GE montando as palavras no stack e empurrando com dl_push: enable/disable, matrizes, luzes, material, textura, CLUT, névoa, scissor, testes, blend, dither, sprite, clear, cópia de imagem; SysConf com os campos reais |
+| [`dl.c`](../src/BOOT/dl.c) | 0x08839F50-0x0883CEB0 | 79 | 0 | listas de comandos do GE: heap em duas metades com tabela de 16 camadas encadeadas por JUMP, troca de camada, e uma função por estado ou primitiva do GE montando as palavras no stack e empurrando com EhGe_SetRegs: enable/disable, matrizes, luzes, material, textura, CLUT, névoa, scissor, testes, blend, dither, sprite, clear, cópia de imagem; SysConf com os campos reais |
 | [`sys.c`](../src/BOOT/sys.c) | 0x0883CEB0-0x0883D708 | 12 | 0 | System glue: display defaults, the "ehscript" scene thread (one gmodule at a time, cooperative with BOOT's main loop), init order and the per-scene state stack |
 | [`ehf_cam.c`](../src/BOOT/ehf_cam.c) | 0x0883D708-0x0883DD58 | 5 | 0 | comandos EHF de câmera perspectiva/orto/look-at e animação de material TGMA |
 | [`main.c`](../src/BOOT/main.c) | 0x0883DD58-0x0883E670 | 23 | 0 | BOOT entry after the C runtime: init order, the frame loop, soft reset, the loading overlay and small accessors of the game globals |
@@ -221,8 +221,8 @@ Nenhum (2026-10-30): todo o `.text` de todos os módulos está em `.c`. O que fa
 | [`card_db.c`](../src/BOOT/card_db.c) | 0x0884C8D0-0x0884EA38 | 11 | 0 | receitas RCP*.ydc, cardinfo_<lang>.ehp, acessores de carta, 64 + 2 callbacks de cena |
 | [`card_groups.c`](../src/BOOT/card_groups.c) | 0x0884EA38-0x08850A70 | 2 | 0 | listas de ids hard-coded como `switch`, classes especiais e ids alternativos |
 | [`pmf_umd.c`](../src/BOOT/pmf_umd.c) | 0x08850A70-0x0885133C | 18 | 0 | thread do ring buffer sceMpeg, wrappers DvdUmdRetry* da Sony, carga dos módulos de codec |
-| [`movie.c`](../src/BOOT/movie.c) | 0x0885133C-0x08853A2C | 68 | 0 | player PSMF da Sony: movie_run, threads display/read/sound, filas de pts e sincronia A/V |
-| [`cip.c`](../src/BOOT/cip.c) | 0x08853A2C-0x08854920 | 24 | 0 | pilha de cenas scene_push/pop_to/reset_to + leitor CIP/CPM das imagens de carta com anel de slots e prefetch |
+| [`movie.c`](../src/BOOT/movie.c) | 0x0885133C-0x08853A2C | 68 | 0 | player PSMF da Sony: movie_play_simple2, threads display/read/sound, filas de pts e sincronia A/V |
+| [`cip.c`](../src/BOOT/cip.c) | 0x08853A2C-0x08854920 | 24 | 0 | pilha de cenas YgSys_ModeShift_Call/pop_to/reset_to + leitor CIP/CPM das imagens de carta com anel de slots e prefetch |
 | [`cardlist.c`](../src/BOOT/cardlist.c) | 0x08854920-0x08859044 | 58 | 0 | desenho de carta e painel: imagem com cross-fade, moldura cil_0000, estrelas, atributo, ATK/DEF, caixa de descrição com barra de rolagem, coluna de comparação do editor de deck, tabelas de vértices de 16 bits |
 | [`modmgr.c`](../src/BOOT/modmgr.c) | 0x08859044-0x08859824 | 18 | 0 | Frame wait, a debug text menu, synchronous file/module loads and the module manager |
 | [`fade.c`](../src/BOOT/fade.c) | 0x08859824-0x08859DF0 | 9 | 0 | fades de tela linear/quadrático/wipe |
@@ -240,7 +240,7 @@ Nenhum (2026-10-30): todo o `.text` de todos os módulos está em `.c`. O que fa
 | [`libsas_gcc.c`](../src/BOOT/libsas_gcc.c) | 0x08862D28-0x088634C4+ | 24 | 0 | trilha GCC: fonte original (newlib/libgcc) compilado pelo psp-gcc da Sony |
 | [`libwave.c`](../src/BOOT/libwave.c) | 0x088634EC-0x08865260 | 0 | 5 | libwave: 8 canais VAG/PCM em software misturados pela thread SceWaveMain, 4 canais de hardware, fades |
 | [`libwave_gcc.c`](../src/BOOT/libwave_gcc.c) | 0x088634EC-0x08864410+ | 26 | 0 | trilha GCC: fonte original (newlib/libgcc) compilado pelo psp-gcc da Sony |
-| [`sndapi.c`](../src/BOOT/sndapi.c) | 0x08865260-0x08866068 | 59 | 0 | API de som exportada aos gmodules: BGM/SE, callbacks de leitura/heap da biblioteca de som, tabelas de voz por personagem, filas de voz por jogador, movie_play, caminhos de save-data |
+| [`sndapi.c`](../src/BOOT/sndapi.c) | 0x08865260-0x08866068 | 59 | 0 | API de som exportada aos gmodules: BGM/SE, callbacks de leitura/heap da biblioteca de som, tabelas de voz por personagem, filas de voz por jogador, YgSys_Movie_PlayFile, caminhos de save-data |
 | [`savedata.c`](../src/BOOT/savedata.c) | 0x08866068-0x088668C0 | 10 | 0 | bloco de parâmetros do sceUtilitySavedata, textos SFO, ícones de msd.ehp, chave, inícios por modo |
 | [`msd.c`](../src/BOOT/msd.c) | 0x088668C0-0x08868DC8 | 10 | 0 | máquinas de estado de save-data por operação: novo jogo, verificação, autoload, carregar, salvar, apagar; carga de msd.ehp e despacho por quadro |
 | [`net_main.c`](../src/BOOT/net_main.c) | 0x08868DC8-0x0886A6EC | 49 | 0 | entrada de estados, listas do lobby, driver por quadro com watchdogs de pad/UMD/link, exports para os gmodules, diálogos netconf/mensagem, carga dos módulos de rede |
@@ -447,7 +447,7 @@ Nenhum (2026-10-30): todo o `.text` de todos os módulos está em `.c`. O que fa
 | [`effects_o.c`](../src/libduel_eng/effects_o.c) | 0x088FDE68-0x088FE160 | 2 | 0 | handlers |
 | [`duel_net.c`](../src/libduel_eng/duel_net.c) | 0x088FE160-0x088FE638 | 11 | 0 | duelo on-line: mensagens de duelo pelos registros do netsync do BOOT, máscara de destino por classe, espera de todos os jogadores, acessores do estado do duelo |
 | [`duel_api.c`](../src/libduel_eng/duel_api.c) | 0x088FE638-0x088FF0DC | 73 | 0 | acessores exportados à libduel_draw: LP, contagens e uids por zona, campos dos slots, jogador da vez, fase, tipo de jogador, `DuelSetup` em 0x089139F0 com os decks; jogador de cada lado no duelo em dupla, log de entradas, callback do host |
-| [`duel_text.c`](../src/libduel_eng/duel_text.c) | 0x088FF0DC-0x088FF3FC | 7 | 0 | memset/memcpy do módulo, wcscpy/wcscat aceitando id de texto do diálogo, número decimal em UCS-2, substituição de %s/%d |
+| [`duel_text.c`](../src/libduel_eng/duel_text.c) | 0x088FF0DC-0x088FF3FC | 7 | 0 | memset/memcpy do módulo, YgSys_wcscpy/YgSys_wcscat aceitando id de texto do diálogo, número decimal em UCS-2, substituição de %s/%d |
 | [`duel_result.c`](../src/libduel_eng/duel_result.c) | 0x088FF3FC-0x08900C94 | 7 | 0 | resultado de uma série de duelos em dupla, estatísticas do deck para as recompensas, marcas de uma vez no save, atualização dos 40 recordes de duelo, cálculo dos 82 bônus do duelo |
 | [`duel_finish.c`](../src/libduel_eng/duel_finish.c) | 0x08900C94-0x08901BA0 | 5 | 0 | fim do duelo: resultados, 118 títulos, tabela de personagens com busca binária |
 
@@ -455,7 +455,7 @@ Nenhum (2026-10-30): todo o `.text` de todos os módulos está em `.c`. O que fa
 
 | Arquivo | Faixa | Batendo | Asm | Conteúdo |
 |---|---|---|---|---|
-| [`html_net.c`](../src/libhtml_view/html_net.c) | 0x08804000-0x0880439C | 9 | 0 | entrada da cena (ehscript_register), laço por quadro e subida/descida da pilha de rede do visor: módulos de rede, sceNet/Inet/Resolver/Apctl, SSL, HTTP/HTTPS e cookies |
+| [`html_net.c`](../src/libhtml_view/html_net.c) | 0x08804000-0x0880439C | 9 | 0 | entrada da cena (EhScript_RegisterScript), laço por quadro e subida/descida da pilha de rede do visor: módulos de rede, sceNet/Inet/Resolver/Apctl, SSL, HTTP/HTTPS e cookies |
 | [`lang_remap.c`](../src/libhtml_view/lang_remap.c) | 0x0880439C-0x08804414 | 1 | 0 | 0x0880439c: maps the config language id to the download-site language index |
 | [`html_url.c`](../src/libhtml_view/html_url.c) | 0x08804414-0x088044B8 | 1 | 0 | página inicial do visor: página de download do Tag Force no site da Konami conforme a região (jp, us, eu) |
 | [`save_path.c`](../src/libhtml_view/save_path.c) | 0x088044B8-0x08804508 | 1 | 0 | 0x088044b8: builds "/PSP/SAVEDATA/<GAMEID>" |
@@ -491,7 +491,7 @@ Nenhum (2026-10-30): todo o `.text` de todos os módulos está em `.c`. O que fa
 |---|---|---|---|---|
 | [`password_main.c`](../src/libpassword/password_main.c) | 0x08804000-0x08804844 | 11 | 0 | entrada da Password Machine, despacho dos estados, recursos de labo/password.ehp (leitura assíncrona, tabela id→nome com qsort e busca binária, letra do idioma) |
 | [`draw.c`](../src/libpassword/draw.c) | 0x08804844-0x0880597C | 8 | 0 | desenho: fundo, monitor, janela de mensagens com texto rolando e cursor piscante, imagem da carta em 154 linhas com ondulação senoidal, teclado e dígitos (EHF) |
-| [`states.c`](../src/libpassword/states.c) | 0x0880597C-0x08807460 | 8 | 0 | cenas: introdução, teclado de 8 dígitos, conferência da senha (card_id_from_password, faixa 0xFA7-0x1B2D, 6 ids excluídos), carta encontrada e adicionada, não encontrada, sair |
+| [`states.c`](../src/libpassword/states.c) | 0x0880597C-0x08807460 | 8 | 0 | cenas: introdução, teclado de 8 dígitos, conferência da senha (CARD_GetCardIDByPassword, faixa 0xFA7-0x1B2D, 6 ids excluídos), carta encontrada e adicionada, não encontrada, sair |
 | [`keypad.c`](../src/libpassword/keypad.c) | 0x08807460-0x088078D0 | 6 | 0 | layout do teclado 3x4 e cursor, faixas de animação de key.ehf/nixi.ehf, ids de carta excluídos |
 
 ## libduel_mgr (5 arquivos, 97 funções batendo, 61 em asm)
@@ -800,7 +800,7 @@ Nenhum (2026-10-30): todo o `.text` de todos os módulos está em `.c`. O que fa
 | [`s_free.c`](../src/libstory/s_free.c) | 0x088165F8-0x08816890 | 18 | 0 | calendário do duelo livre (datas → entrada da tabela, entrada de hoje) e três palavras de estado |
 | [`s_ev.c`](../src/libstory/s_ev.c) | 0x08816890-0x088171F4 | 31 | 0 | getters de personagem normal/alternativo, início do script de evento por tipo, modo da história, pedidos ao campo (lição, saída, noite), fade do campo |
 | [`s_morning.c`](../src/libstory/s_morning.c) | 0x088171F4-0x08817500 | 18 | 0 | plano da manhã (datas → script ESM), pacotes de texto da manhã, pontes para o calendário |
-| [`s_mod.c`](../src/libstory/s_mod.c) | 0x08817500-0x088177C4 | 8 | 0 | módulos de sub-tela (12 slots, carga via ehfile_request_module + sceKernelStartModule, descarga, gancho por quadro) |
+| [`s_mod.c`](../src/libstory/s_mod.c) | 0x08817500-0x088177C4 | 8 | 0 | módulos de sub-tela (12 slots, carga via EhFile_NbReadModule + sceKernelStartModule, descarga, gancho por quadro) |
 | [`s_bu.c`](../src/libstory/s_bu.c) | 0x088177C4-0x08817930 | 4 | 0 | retratos (bust-up) pedidos ao campo (carga pelo comando 12, descarga pelo 13) |
 | [`s_snd.c`](../src/libstory/s_snd.c) | 0x08817930-0x08817E64 | 16 | 0 | música e sons (bgm da sala por dia/noite/duelo, tocar/parar/esperar, efeito de variação de pontos) |
 
@@ -810,7 +810,7 @@ Nenhum (2026-10-30): todo o `.text` de todos os módulos está em `.c`. O que fa
 |---|---|---|---|---|
 | [`dd_res.c`](../src/libduel_draw/dd_res.c) | 0x08804000-0x08804788 | 11 | 0 | tabelas de recursos: packs EHP por região/idioma, modelos, texturas, EHF, tabelas de strings |
 | [`dd_cache.c`](../src/libduel_draw/dd_cache.c) | 0x08804788-0x08805BF4 | 26 | 0 | cache de imagens de cartas (CIP m/h), fundos duel/bg/fmagicNNNN.ehp, cut-ins com rostos/vozes, busca binária |
-| [`dd_api.c`](../src/libduel_draw/dd_api.c) | 0x08805BF4-0x08806434 | 26 | 0 | module_start e API da libduel_mgr (25 exports dd_api_*) |
+| [`dd_api.c`](../src/libduel_draw/dd_api.c) | 0x08805BF4-0x08806434 | 26 | 0 | _start e API da libduel_mgr (25 exports dd_api_*) |
 | [`dd_scene.c`](../src/libduel_draw/dd_scene.c) | 0x08806434-0x08807064 | 31 | 0 | flags da cena, cena de teste standalone (carrega libduel_eng.prx), desenho por camada, estado da vista, consultas do game state |
 | [`dd_view.c`](../src/libduel_draw/dd_view.c) | 0x08807064-0x0880720C | 5 | 0 | init/free/draw/update da vista |
 | [`dd_field.c`](../src/libduel_draw/dd_field.c) | 0x0880720C-0x08807CD4 | 14 | 0 | fundo 3D com dois slots e troca por magia de campo |

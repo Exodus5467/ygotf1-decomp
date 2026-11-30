@@ -7,26 +7,26 @@
 
 typedef int (*EhfileCallback)(void *arg, int result);
 
-void gfx_overlay_enable(int on);
-void fade_start(unsigned char type, unsigned int color, unsigned short frames);
-void fade_start_in(unsigned char type, unsigned int color, unsigned short frames);
-int fade_is_done(void);
-unsigned short region_pick_value(int flag);
-int ehfile_request_module(int dir, const char *name, EhfileCallback cb, void *arg);
-void scene_pop_to(unsigned short from, unsigned short arg);
+void YgSys_SetLoading(int on);
+void YgFade_FadeIn(unsigned char type, unsigned int color, unsigned short frames);
+void YgFade_FadeOut(unsigned char type, unsigned int color, unsigned short frames);
+int YgFade_IsFadeFinish(void);
+unsigned short YgSys_GetAssignButton(int flag);
+int EhFile_NbReadModule(int dir, const char *name, EhfileCallback cb, void *arg);
+void YgSys_ModeShift_Return(unsigned short from, unsigned short arg);
 void *memset(void *, int, unsigned int);
-unsigned int *dl_clear_color(unsigned int *list, unsigned int color);
-unsigned int *dl_clear_depth(unsigned int *list, unsigned int z);
-unsigned int *dl_clear_stencil(unsigned int *list, unsigned int s);
-unsigned int *dl_clear(unsigned int *list, unsigned int flags);
-int font_set_layer(char layer);
-unsigned int *dl_select_layer(int layer, unsigned int *size);
-int dl_set_list(unsigned int *list);
-void font_set_size(int w, int h);
-unsigned int font_set_color(unsigned int c);
-void font_printf(int x, int y, const char *fmt, ...);
-unsigned int *gfx_get_state(void);
-int fade_apply(void **list);
+unsigned int *EhPckt_GuClearColor(unsigned int *list, unsigned int color);
+unsigned int *EhPckt_GuClearStencil(unsigned int *list, unsigned int z);
+unsigned int *EhPckt_GuClearDepth(unsigned int *list, unsigned int s);
+unsigned int *EhPckt_GuClear(unsigned int *list, unsigned int flags);
+int YgFont_SetPckt(char layer);
+unsigned int *EhPckt_Open(int layer, unsigned int *size);
+int EhPckt_Close(unsigned int *list);
+void YgFont_SetSize(int w, int h);
+unsigned int YgFont_SetDefaultColor(unsigned int c);
+void YgFont_Printf(int x, int y, const char *fmt, ...);
+unsigned int *EhGe_GetInfo(void);
+int YgFade_Draw(void **list);
 
 /* sub-screen gmodules, imported by NID (stub names come from tools/link_map.py):
    init / update (nonzero = finished) / draw */
@@ -85,7 +85,7 @@ int labo_module_loaded(void *arg, int modid);
 
 int module_entry(void)
 {
-    ehscript_register((int (*)(void))labo_main, (int (*)(void))labo_exit, labo_scene_data);
+    EhScript_RegisterScript((int (*)(void))labo_main, (int (*)(void))labo_exit, labo_scene_data);
     return 0;
 }
 
@@ -93,20 +93,20 @@ void labo_main(void)
 {
     PadState *pad;
 
-    gfx_overlay_enable(0);
-    sys_state_set_callbacks(9, (int (*)(void))labo_draw, (int (*)(void))labo_draw_exit);
-    fade_start(1, 0xFF000000, 16);
+    YgSys_SetLoading(0);
+    EhSys_ChangeMode(9, (int (*)(void))labo_draw, (int (*)(void))labo_draw_exit);
+    YgFade_FadeIn(1, 0xFF000000, 16);
     memset(&labo, 0, sizeof labo);
     labo.state = 1;
     for (;;) {
-        sys_frame_wait();
+        blkVSync();
         switch (labo.state) {
         case 1:
-            pad = pad_get();
-            if (pad->b.trig & region_pick_value(1)) {
-                fade_start_in(1, 0xFF000000, 16);
+            pad = EhPad_Get();
+            if (pad->b.trig & YgSys_GetAssignButton(1)) {
+                YgFade_FadeOut(1, 0xFF000000, 16);
                 labo.state = 11;
-            } else if (pad->b.trig & region_pick_value(0)) {
+            } else if (pad->b.trig & YgSys_GetAssignButton(0)) {
                 int arg = 1;
                 if (labo.cursor == 8) {
                     voicetest_load();
@@ -115,11 +115,11 @@ void labo_main(void)
                 } else {
                     labo.state = 0;
                     labo.load = 0;
-                    gfx_overlay_enable(arg);
-                    if (ehfile_request_module(2, labo_module_names[labo.cursor], labo_module_loaded, 0) == 0)
+                    YgSys_SetLoading(arg);
+                    if (EhFile_NbReadModule(2, labo_module_names[labo.cursor], labo_module_loaded, 0) == 0)
                         return;
                     while (labo.load == 0)
-                        sys_frame_wait();
+                        blkVSync();
                     sceKernelStartModule(labo.modid, 4, &arg, 0, 0);
                     labo.state = labo.cursor + 2;
                 }
@@ -139,8 +139,8 @@ void labo_main(void)
                 if (password_update()) {
                     sceKernelStopModule(labo.modid, 0, 0, 0, 0);
                     sceKernelUnloadModule(labo.modid);
-                    fade_start(1, 0xFF000000, 16);
-                    gfx_overlay_enable(0);
+                    YgFade_FadeIn(1, 0xFF000000, 16);
+                    YgSys_SetLoading(0);
                     labo.state = 1;
                     labo.load = 0;
                     labo.modid = 0;
@@ -158,8 +158,8 @@ void labo_main(void)
                 if (libselect_card_088041C4()) {
                     sceKernelStopModule(labo.modid, 0, 0, 0, 0);
                     sceKernelUnloadModule(labo.modid);
-                    fade_start(1, 0xFF000000, 16);
-                    gfx_overlay_enable(0);
+                    YgFade_FadeIn(1, 0xFF000000, 16);
+                    YgSys_SetLoading(0);
                     labo.state = 1;
                     labo.load = 0;
                     labo.modid = 0;
@@ -177,8 +177,8 @@ void labo_main(void)
                 if (conv_update()) {
                     sceKernelStopModule(labo.modid, 0, 0, 0, 0);
                     sceKernelUnloadModule(labo.modid);
-                    fade_start(1, 0xFF000000, 16);
-                    gfx_overlay_enable(0);
+                    YgFade_FadeIn(1, 0xFF000000, 16);
+                    YgSys_SetLoading(0);
                     labo.state = 1;
                     labo.load = 0;
                     labo.modid = 0;
@@ -196,8 +196,8 @@ void labo_main(void)
                 if (cardalbum_update()) {
                     sceKernelStopModule(labo.modid, 0, 0, 0, 0);
                     sceKernelUnloadModule(labo.modid);
-                    fade_start(1, 0xFF000000, 16);
-                    gfx_overlay_enable(0);
+                    YgFade_FadeIn(1, 0xFF000000, 16);
+                    YgSys_SetLoading(0);
                     labo.state = 1;
                     labo.load = 0;
                     labo.modid = 0;
@@ -215,8 +215,8 @@ void labo_main(void)
                 if (charalist_update()) {
                     sceKernelStopModule(labo.modid, 0, 0, 0, 0);
                     sceKernelUnloadModule(labo.modid);
-                    fade_start(1, 0xFF000000, 16);
-                    gfx_overlay_enable(0);
+                    YgFade_FadeIn(1, 0xFF000000, 16);
+                    YgSys_SetLoading(0);
                     labo.state = 1;
                     labo.load = 0;
                     labo.modid = 0;
@@ -234,8 +234,8 @@ void labo_main(void)
                 if (duelrecord_update()) {
                     sceKernelStopModule(labo.modid, 0, 0, 0, 0);
                     sceKernelUnloadModule(labo.modid);
-                    fade_start(1, 0xFF000000, 16);
-                    gfx_overlay_enable(0);
+                    YgFade_FadeIn(1, 0xFF000000, 16);
+                    YgSys_SetLoading(0);
                     labo.state = 1;
                     labo.load = 0;
                     labo.modid = 0;
@@ -253,8 +253,8 @@ void labo_main(void)
                 if (limitlist_update()) {
                     sceKernelStopModule(labo.modid, 0, 0, 0, 0);
                     sceKernelUnloadModule(labo.modid);
-                    fade_start(1, 0xFF000000, 16);
-                    gfx_overlay_enable(0);
+                    YgFade_FadeIn(1, 0xFF000000, 16);
+                    YgSys_SetLoading(0);
                     labo.state = 1;
                     labo.load = 0;
                     labo.modid = 0;
@@ -272,8 +272,8 @@ void labo_main(void)
                 if (tlist_update()) {
                     sceKernelStopModule(labo.modid, 0, 0, 0, 0);
                     sceKernelUnloadModule(labo.modid);
-                    fade_start(1, 0xFF000000, 16);
-                    gfx_overlay_enable(0);
+                    YgFade_FadeIn(1, 0xFF000000, 16);
+                    YgSys_SetLoading(0);
                     labo.state = 1;
                     labo.load = 0;
                     labo.modid = 0;
@@ -289,8 +289,8 @@ void labo_main(void)
                 break;
             case 2:
                 if (voicetest_update()) {
-                    fade_start(1, 0xFF000000, 16);
-                    gfx_overlay_enable(0);
+                    YgFade_FadeIn(1, 0xFF000000, 16);
+                    YgSys_SetLoading(0);
                     labo.state = 1;
                     labo.load = 0;
                     labo.modid = 0;
@@ -299,11 +299,11 @@ void labo_main(void)
             }
             break;
         case 11:
-            if (fade_is_done()) {
-                sys_state_set_callbacks(0, 0, 0);
-                gfx_overlay_enable(1);
-                sys_frame_wait();
-                scene_pop_to(9, 0);
+            if (YgFade_IsFadeFinish()) {
+                EhSys_ChangeMode(0, 0, 0);
+                YgSys_SetLoading(1);
+                blkVSync();
+                YgSys_ModeShift_Return(9, 0);
                 return;
             }
             break;
@@ -323,12 +323,12 @@ void labo_draw(void)
     if (labo_draw_table[labo.state]) {
         labo_draw_table[labo.state]();
     } else {
-        dl = dl_select_layer(0, 0);
-        dl = dl_clear_color(dl, 0xFF000000);
-        dl = dl_clear_depth(dl, 0);
-        dl = dl_clear_stencil(dl, 0);
-        dl = dl_clear(dl, 0x17);
-        dl_set_list(dl);
+        dl = EhPckt_Open(0, 0);
+        dl = EhPckt_GuClearColor(dl, 0xFF000000);
+        dl = EhPckt_GuClearStencil(dl, 0);
+        dl = EhPckt_GuClearDepth(dl, 0);
+        dl = EhPckt_GuClear(dl, 0x17);
+        EhPckt_Close(dl);
     }
 }
 
@@ -343,26 +343,26 @@ void labo_menu_draw(void)
     const char *item;
     int y;
 
-    dl = dl_select_layer(0, 0);
-    dl = dl_clear_color(dl, 0xFF404000);
-    dl = dl_clear_depth(dl, 0);
-    dl = dl_clear_stencil(dl, 0);
-    dl = dl_clear(dl, 0x17);
-    dl_set_list(dl);
-    font_set_layer(4);
-    font_set_size(20, 20);
-    font_set_color(0xFFFFFFFF);
-    font_printf(24, 2, labo_title);
-    if ((*gfx_get_state() >> 3) & 1)  /* cursor blink */
-        font_printf(0, labo.cursor * 24 + 48, labo_cursor_mark);
+    dl = EhPckt_Open(0, 0);
+    dl = EhPckt_GuClearColor(dl, 0xFF404000);
+    dl = EhPckt_GuClearStencil(dl, 0);
+    dl = EhPckt_GuClearDepth(dl, 0);
+    dl = EhPckt_GuClear(dl, 0x17);
+    EhPckt_Close(dl);
+    YgFont_SetPckt(4);
+    YgFont_SetSize(20, 20);
+    YgFont_SetDefaultColor(0xFFFFFFFF);
+    YgFont_Printf(24, 2, labo_title);
+    if ((*EhGe_GetInfo() >> 3) & 1)  /* cursor blink */
+        YgFont_Printf(0, labo.cursor * 24 + 48, labo_cursor_mark);
     for (i = 0, item = labo_menu_items[0], y = 48; i < 9; i++, item += 64, y += 24)
-        font_printf(24, y, item);
-    dl = dl_select_layer(4, 0);
-    fade_apply((void **)&dl);
-    dl_set_list(dl);
+        YgFont_Printf(24, y, item);
+    dl = EhPckt_Open(4, 0);
+    YgFade_Draw((void **)&dl);
+    EhPckt_Close(dl);
 }
 
-/* ehfile_request_module callback: the gmodule is loaded */
+/* EhFile_NbReadModule callback: the gmodule is loaded */
 int labo_module_loaded(void *arg, int modid)
 {
     int loaded = modid > 0;

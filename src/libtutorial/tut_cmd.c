@@ -271,7 +271,7 @@ void tut_cmd_dispatch(int player, int cmd, unsigned short a, unsigned short b)
 {
     int sub = (unsigned short)cmd >> 8;
 
-    req_flag_set(0x3E);
+    YgSys_xDuel_SetBusy(0x3E);
     switch (cmd & 0xFF) {
     case 0:
         tut_cmd_talk(player, sub, a, b);

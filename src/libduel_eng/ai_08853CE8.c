@@ -17,10 +17,10 @@ int duel_slot_ef098(unsigned int p, int z);
 #define duel_slot_ef098(a0, a1, a2) duel_slot_ef098(a0, a1) /* port: the definition takes 2 arguments, the rest are not read */
 #endif
 int duel_slot_count_src(unsigned int p, int z, int id);
-int card_same_name(int id, int id2);
-int card_is_in_group_18be(int id);
-int card_is_in_group_1a6x(int id);
-int card_get_attribute_icon(int id);
+int CARD_IsThisSameCard(int id, int id2);
+int CARD_IsNamedNinja(int id);
+int CARD_IsNamedDHero(int id);
+int CARD_GetFrame(int id);
 int duel_08853C80(DuelAct *a, unsigned int p, int z);
 
 int duel_act_check_08853CE8(DuelAct *a, unsigned int p, int z)
@@ -64,7 +64,7 @@ int duel_act_check_08853CE8(DuelAct *a, unsigned int p, int z)
         }
         return duel_slot_count_src(p, z, 0xFEE) != 0 ? -1 : 1;
     case 0x10E3:
-        if (card_same_name(card, 0xFE4) != 0 || card == 0xFE5) {
+        if (CARD_IsThisSameCard(card, 0xFE4) != 0 || card == 0xFE5) {
             return 1;
         }
         return 0;
@@ -87,7 +87,7 @@ int duel_act_check_08853CE8(DuelAct *a, unsigned int p, int z)
     case 0x159E:
         return duel_field_atk(p, z) < 1001;
     case 0x16CC:
-        return card_is_in_group_18be(card);
+        return CARD_IsNamedNinja(card);
     case 0x1759:
         return duel_field_level(p, z) == 1;
     case 0x17A0:
@@ -102,12 +102,12 @@ int duel_act_check_08853CE8(DuelAct *a, unsigned int p, int z)
         if (duel_field_level(p, z) > 6) {
             return 0;
         }
-        return card_get_attribute_icon(id) == 3 ? 1 : 0;
+        return CARD_GetFrame(id) == 3 ? 1 : 0;
     case 0x17FB:
         if (duel_field_level(p, z) > 6) {
             return 0;
         }
-        return card_get_attribute_icon(id) == 2 ? 1 : 0;
+        return CARD_GetFrame(id) == 2 ? 1 : 0;
     case 0x18D0:
         switch (card) {
         case 0x185A:
@@ -132,12 +132,12 @@ int duel_act_check_08853CE8(DuelAct *a, unsigned int p, int z)
         }
         return 0;
     case 0x1A69:
-        if (card_is_in_group_1a6x(card) == 0) {
+        if (CARD_IsNamedDHero(card) == 0) {
             return 0;
         }
         return a->player != p ? -1 : 1;
     case 0x1A9E:
-        return card_is_in_group_1a6x(card);
+        return CARD_IsNamedDHero(card);
     case 0x15B0:
         if (duel_08853C80(a, p, z) == 0) {
             return 0;

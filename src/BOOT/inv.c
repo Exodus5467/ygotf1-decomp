@@ -6,34 +6,34 @@
 #include "ehsys.h"
 #include "game.h"
 
-int card_index_from_id2(int id);
-int card_is_attribute9(int id);
-int card_attribute_icon_is3(int id);
-unsigned short *wcsncpy(unsigned short *, const unsigned short *, int);
-unsigned short *sysmsg_get(int i);
+int DuelCard_GetIndexFromMRK(int id);
+int CARD_IsThisToken(int id);
+int CARD_IsThisFusionMonster(int id);
+unsigned short *YgSys_wcsncpy(unsigned short *, const unsigned short *, int);
+unsigned short *YgSys_GetSysMessage(int i);
 
-static InvRec *inv_rec(int id)
+static InvRec *YgSys_GetTrunkFromMRK(int id)
 {
-    SysSave *s = sysstate_get();
-    int idx = card_index_from_id2(id);
+    SysSave *s = YgSys_GetPersonalInfoPtr();
+    int idx = DuelCard_GetIndexFromMRK(id);
 
-    if (idx == 0 || card_is_attribute9(id))
+    if (idx == 0 || CARD_IsThisToken(id))
         return 0;
     return &s->inv[idx];
 }
 
-int inv_get_count(unsigned short id)
+int YgSys_GetTrunk(unsigned short id)
 {
-    InvRec *r = inv_rec(id);
+    InvRec *r = YgSys_GetTrunkFromMRK(id);
 
     if (r)
         return r->count;
     return 0;
 }
 
-void inv_set_count(unsigned short id, int n)
+void YgSys_SetTrunk(unsigned short id, int n)
 {
-    InvRec *r = inv_rec(id);
+    InvRec *r = YgSys_GetTrunkFromMRK(id);
 
     if (r == 0)
         return;
@@ -53,9 +53,9 @@ void inv_set_count(unsigned short id, int n)
 }
 
 /* dir 0: one less (not below 0); otherwise one more (up to 99) and mark as seen */
-void inv_adjust_count(unsigned short id, int dir)
+void YgSys_UpdateTrunk(unsigned short id, int dir)
 {
-    InvRec *r = inv_rec(id);
+    InvRec *r = YgSys_GetTrunkFromMRK(id);
 
     if (r == 0)
         return;
@@ -70,52 +70,52 @@ void inv_adjust_count(unsigned short id, int dir)
     }
 }
 
-void inv_set_state2(unsigned short id)
+void YgSys_SetMarkNormal(unsigned short id)
 {
-    InvRec *r = inv_rec(id);
+    InvRec *r = YgSys_GetTrunkFromMRK(id);
 
     if (r != 0)
         r->state = 2;
 }
 
-int inv_state_is1(unsigned short id)
+int YgSys_IsMarkNew(unsigned short id)
 {
-    InvRec *r = inv_rec(id);
+    InvRec *r = YgSys_GetTrunkFromMRK(id);
 
     if (r)
         return r->state == 1;
     return 0;
 }
 
-int inv_get_state(unsigned short id)
+int YgSys_GetMark(unsigned short id)
 {
-    InvRec *r = inv_rec(id);
+    InvRec *r = YgSys_GetTrunkFromMRK(id);
 
     if (r)
         return r->state;
     return 0;
 }
 
-void inv_set_bit7(unsigned short id)
+void YgSys_SetDelivery(unsigned short id)
 {
-    InvRec *r = inv_rec(id);
+    InvRec *r = YgSys_GetTrunkFromMRK(id);
 
     if (r != 0)
         r->bit7 = 1;
 }
 
-int inv_get_bit7_default1(unsigned short id)
+int YgSys_IsDelivery(unsigned short id)
 {
-    InvRec *r = inv_rec(id);
+    InvRec *r = YgSys_GetTrunkFromMRK(id);
 
     if (r)
         return r->bit7;
     return 1;
 }
 
-void inv_set_flag7(unsigned short id, int on)
+void YgSys_SetVisible(unsigned short id, int on)
 {
-    InvRec *r = inv_rec(id);
+    InvRec *r = YgSys_GetTrunkFromMRK(id);
 
     if (r == 0)
         return;
@@ -125,88 +125,88 @@ void inv_set_flag7(unsigned short id, int on)
         r->flag7b = 0;
 }
 
-int inv_get_flag7(unsigned short id)
+int YgSys_IsVisible(unsigned short id)
 {
-    InvRec *r = inv_rec(id);
+    InvRec *r = YgSys_GetTrunkFromMRK(id);
 
     if (r)
         return r->flag7b;
     return 0;
 }
 
-void inv_set_bit0(unsigned short id)
+void YgSys_SetRental(unsigned short id)
 {
-    InvRec *r = inv_rec(id);
+    InvRec *r = YgSys_GetTrunkFromMRK(id);
 
     if (r != 0)
         r->flag0 = 1;
 }
 
-int inv_get_bit0(unsigned short id)
+int YgSys_IsRental(unsigned short id)
 {
-    InvRec *r = inv_rec(id);
+    InvRec *r = YgSys_GetTrunkFromMRK(id);
 
     if (r)
         return r->flag0;
     return 0;
 }
 
-void inv_set_bit3(unsigned short id)
+void YgSys_SetReplace(unsigned short id)
 {
-    InvRec *r = inv_rec(id);
+    InvRec *r = YgSys_GetTrunkFromMRK(id);
 
     if (r != 0)
         r->flag3 = 1;
 }
 
-int inv_get_bit3(unsigned short id)
+int YgSys_IsReplace(unsigned short id)
 {
-    InvRec *r = inv_rec(id);
+    InvRec *r = YgSys_GetTrunkFromMRK(id);
 
     if (r)
         return r->flag3;
     return 0;
 }
 
-void inv_set_hi(unsigned short id, int v)
+void YgSys_SetCardOffset(unsigned short id, int v)
 {
-    InvRec *r = inv_rec(id);
+    InvRec *r = YgSys_GetTrunkFromMRK(id);
 
     if (r != 0 && v >= 0 && v < 8)
         r->hi = v;
 }
 
-int inv_get_hi(unsigned short id)
+int YgSys_GetCardOffset(unsigned short id)
 {
-    InvRec *r = inv_rec(id);
+    InvRec *r = YgSys_GetTrunkFromMRK(id);
 
     if (r)
         return r->hi;
     return 0;
 }
 
-void sysstate_set_player_name(const unsigned short *name)
+void YgSys_SetLimitationTitle(const unsigned short *name)
 {
-    SysSave *s = sysstate_get();
+    SysSave *s = YgSys_GetPersonalInfoPtr();
 
     if (s == 0)
         return;
     memset(s->player_name, 0, sizeof s->player_name);
-    wcsncpy(s->player_name, name, PLAYER_NAME_LEN - 1);
+    YgSys_wcsncpy(s->player_name, name, PLAYER_NAME_LEN - 1);
 }
 
-unsigned short *sysstate_get_player_name_ptr(void)
+unsigned short *YgSys_GetLimitationTitle(void)
 {
-    SysSave *s = sysstate_get();
+    SysSave *s = YgSys_GetPersonalInfoPtr();
 
     if (s)
         return s->player_name;
     return 0;
 }
 
-void inv_set_limit(unsigned short id, unsigned short v)
+void YgSys_SetLimitation(unsigned short id, unsigned short v)
 {
-    InvRec *r = inv_rec(id);
+    InvRec *r = YgSys_GetTrunkFromMRK(id);
 
     if (r == 0)
         return;
@@ -214,67 +214,67 @@ void inv_set_limit(unsigned short id, unsigned short v)
         r->limit = v;
 }
 
-int inv_get_limit(unsigned short id)
+int YgSys_GetLimitation(unsigned short id)
 {
-    InvRec *r = inv_rec(id);
+    InvRec *r = YgSys_GetTrunkFromMRK(id);
 
     if (r)
         return r->limit;
     return 3;
 }
 
-void newgame_init_inventory(void)
+void YgSys_SetDefaultLimitationList(void)
 {
     int i;
 
     for (i = 4007; i < 0x1B2E; i++)
-        inv_set_limit(i, 3);
-    for (i = 0; i < sizeof(card_limit_table) / sizeof(card_limit_table[0]); i += 2)
-        inv_set_limit(card_limit_table[i], card_limit_table[i + 1]);
-    sysstate_set_player_name(sysmsg_get(0x17));
+        YgSys_SetLimitation(i, 3);
+    for (i = 0; i < sizeof(s_stLimitation) / sizeof(s_stLimitation[0]); i += 2)
+        YgSys_SetLimitation(s_stLimitation[i], s_stLimitation[i + 1]);
+    YgSys_SetLimitationTitle(YgSys_GetSysMessage(0x17));
 }
 
-unsigned short card_limit_default(unsigned short id)
+unsigned short YgSys_GetLimitation_Default(unsigned short id)
 {
     unsigned int i;
 
     for (i = 0; i < 0xA6; i += 2) {
-        if (id == card_limit_table[i])
-            return card_limit_table[i + 1];
+        if (id == s_stLimitation[i])
+            return s_stLimitation[i + 1];
     }
     return 3;
 }
 
-RecipeData *deck_get(void)
+RecipeData *YgSys_GetDeckPtr(void)
 {
-    return &sysstate_get()->deck;
+    return &YgSys_GetPersonalInfoPtr()->deck;
 }
 
-void deck_copy_out(RecipeData *dst)
+void YgSys_CopyDeck(RecipeData *dst)
 {
-    memcpy(dst, deck_get(), sizeof(RecipeData));
+    memcpy(dst, YgSys_GetDeckPtr(), sizeof(RecipeData));
 }
 
-void deck_name_copy_out(void *dst)
+void YgSys_GetDeckName(void *dst)
 {
-    SysSave *s = sysstate_get();
+    SysSave *s = YgSys_GetPersonalInfoPtr();
     memcpy(dst, s->deck_name, sizeof s->deck_name);
 }
 
-void deck_name_copy_in(const void *src)
+void YgSys_SetDeckName(const void *src)
 {
-    SysSave *s = sysstate_get();
+    SysSave *s = YgSys_GetPersonalInfoPtr();
     memcpy(s->deck_name, src, sizeof s->deck_name);
 }
 
-void deck_clear(void)
+void YgSys_CleanDeck(void)
 {
-    memset(deck_get(), 0, sizeof(RecipeData));
+    memset(YgSys_GetDeckPtr(), 0, sizeof(RecipeData));
 }
 
-int deck_count(int which)
+int YgSys_GetDeckCount(int which)
 {
-    RecipeData *d = deck_get();
+    RecipeData *d = YgSys_GetDeckPtr();
 
     switch (which) {
     case 1:
@@ -287,9 +287,9 @@ int deck_count(int which)
     return 0;
 }
 
-void deck_set_count(int which, unsigned int n)
+void YgSys_SetDeckCount(int which, unsigned int n)
 {
-    RecipeData *d = deck_get();
+    RecipeData *d = YgSys_GetDeckPtr();
 
     switch (which) {
     case 1:
@@ -304,9 +304,9 @@ void deck_set_count(int which, unsigned int n)
     }
 }
 
-unsigned short deck_get_card(int which, int i)
+unsigned short YgSys_GetCardInDeck(int which, int i)
 {
-    RecipeData *d = deck_get();
+    RecipeData *d = YgSys_GetDeckPtr();
 
     if (i < 0)
         return 0;
@@ -327,9 +327,9 @@ unsigned short deck_get_card(int which, int i)
     return 0;
 }
 
-void deck_set_card(int which, int i, unsigned short id)
+void YgSys_SetCardInDeck(int which, int i, unsigned short id)
 {
-    RecipeData *d = deck_get();
+    RecipeData *d = YgSys_GetDeckPtr();
 
     if (i < 0)
         return;
@@ -349,9 +349,9 @@ void deck_set_card(int which, int i, unsigned short id)
     }
 }
 
-void deck_add_card(int which, unsigned short id)
+void YgSys_AddCardInDeck(int which, unsigned short id)
 {
-    RecipeData *d = deck_get();
+    RecipeData *d = YgSys_GetDeckPtr();
     unsigned int n;
 
     switch (which) {
@@ -379,40 +379,40 @@ void deck_add_card(int which, unsigned short id)
     }
 }
 
-int partner_count_get(void)
+int YgSys_GetRentalCount(void)
 {
-    return sysstate_get()->partner_count;
+    return YgSys_GetPersonalInfoPtr()->partner_count;
 }
 
-void partner_count_set(unsigned short v)
+void YgSys_SetRentalCount(unsigned short v)
 {
-    SysSave *s = sysstate_get();
+    SysSave *s = YgSys_GetPersonalInfoPtr();
 
     if (v >= 0 && v < 4)
         s->partner_count = v;
 }
 
-unsigned short partner_id_get(int i)
+unsigned short YgSys_GetRentalCard(int i)
 {
-    SysSave *s = sysstate_get();
+    SysSave *s = YgSys_GetPersonalInfoPtr();
 
     if (i < 0 || i >= 3)
         return 0;
     return s->partner_ids[i];
 }
 
-void partner_id_set(int i, unsigned short v)
+void YgSys_SetRentalCard(int i, unsigned short v)
 {
-    SysSave *s = sysstate_get();
+    SysSave *s = YgSys_GetPersonalInfoPtr();
 
     if (i < 0 || i >= 3)
         return;
     s->partner_ids[i] = v;
 }
 
-int partner_state_get(int i)
+int YgSys_GetRentalTo(int i)
 {
-    SysSave *s = sysstate_get();
+    SysSave *s = YgSys_GetPersonalInfoPtr();
 
     if (i >= 0) {
         if (i < 3)
@@ -421,22 +421,22 @@ int partner_state_get(int i)
     return 0;
 }
 
-void partner_state_set(int i, unsigned short v)
+void YgSys_SetRentalTo(int i, unsigned short v)
 {
-    SysSave *s = sysstate_get();
+    SysSave *s = YgSys_GetPersonalInfoPtr();
 
     if (i >= 0 && i < 3)
         s->partner_state[i] = v;
 }
 
 /* Partners in state 1 or 3, plus state 2 when `include2` */
-int partner_count_active(int include2)
+int YgSys_GetRentalInDeck(int include2)
 {
     int i;
     int n = 0;
 
-    for (i = 0; i < partner_count_get(); i++) {
-        switch (partner_state_get(i)) {
+    for (i = 0; i < YgSys_GetRentalCount(); i++) {
+        switch (YgSys_GetRentalTo(i)) {
         case 1:
         case 3:
             n++;
@@ -455,26 +455,26 @@ int NAME(unsigned short id)                                                     
 {                                                                               \
     int in_deck = 0;                                                            \
     int in_partner = 0;                                                         \
-    int have = inv_get_count(id);                                               \
+    int have = YgSys_GetTrunk(id);                                               \
     int i;                                                                      \
     int st;                                                                     \
                                                                                 \
-    deck_get();                                                                 \
-    if (card_attribute_icon_is3(id)) {                                          \
-        for (i = 0; i < deck_count(3); i++)                                     \
-            if (id == deck_get_card(3, i))                                      \
+    YgSys_GetDeckPtr();                                                                 \
+    if (CARD_IsThisFusionMonster(id)) {                                          \
+        for (i = 0; i < YgSys_GetDeckCount(3); i++)                                     \
+            if (id == YgSys_GetCardInDeck(3, i))                                      \
                 in_deck++;                                                      \
     } else {                                                                    \
-        for (i = 0; i < deck_count(1); i++)                                     \
-            if (id == deck_get_card(1, i))                                      \
+        for (i = 0; i < YgSys_GetDeckCount(1); i++)                                     \
+            if (id == YgSys_GetCardInDeck(1, i))                                      \
                 in_deck++;                                                      \
-        for (i = 0; i < deck_count(2); i++)                                     \
-            if (id == deck_get_card(2, i))                                      \
+        for (i = 0; i < YgSys_GetDeckCount(2); i++)                                     \
+            if (id == YgSys_GetCardInDeck(2, i))                                      \
                 in_deck++;                                                      \
     }                                                                           \
-    for (i = 0; i < partner_count_get(); i++) {                                 \
-        if (id == partner_id_get(i)) {                                          \
-            st = partner_state_get(i);                                          \
+    for (i = 0; i < YgSys_GetRentalCount(); i++) {                                 \
+        if (id == YgSys_GetRentalCard(i)) {                                          \
+            st = YgSys_GetRentalTo(i);                                          \
             switch (st) {                                                       \
             case 1:                                                             \
             case 2:                                                             \
@@ -489,24 +489,24 @@ int NAME(unsigned short id)                                                     
 
 /* Copies owned minus copies already in the deck (partner cards count as available). Two identical
    exported copies exist in the original. */
-DECK_FREE_COUNT(deck_card_free_count_b)
-DECK_FREE_COUNT(deck_card_free_count_a)
+DECK_FREE_COUNT(YgSys_HowManyUseTrade)
+DECK_FREE_COUNT(YgSys_HowManyTheCardInTrunk)
 
-void sysstate_blob_get(void *dst)
+void YgSys_GetWordList(void *dst)
 {
-    SysSave *s = sysstate_get();
+    SysSave *s = YgSys_GetPersonalInfoPtr();
     memcpy(dst, s->blob, sizeof s->blob);
 }
 
-void sysstate_blob_set(const void *src)
+void YgSys_SetWordList(const void *src)
 {
-    SysSave *s = sysstate_get();
+    SysSave *s = YgSys_GetPersonalInfoPtr();
     memcpy(s->blob, src, sizeof s->blob);
 }
 
-FlagRec *flagrec_get(int id)
+FlagRec *YgSys_GetBoxPtr(int id)
 {
-    SysSave *s = sysstate_get();
+    SysSave *s = YgSys_GetPersonalInfoPtr();
 
     if (id >= 0x30)
         return 0;

@@ -10,23 +10,23 @@ typedef struct ShopSortEnt {    /* one line while sorting, 8 bytes */
     int value;                  /* -2 = no value, sorted last */
 } ShopSortEnt;
 
-/* order of the spell and trap icons (card_get_prop5_hi) under the "type" key */
+/* order of the spell and trap icons (CARD_GetIcon) under the "type" key */
 unsigned char shop_spell_order[8] = { 9, 9, 2, 1, 4, 0, 3, 0 };
 unsigned char shop_trap_order[8] = { 0x13, 0x0A, 0x13, 0x13, 0x0B, 0x13, 0x13, 0x00 };
 
-int inv_get_state(unsigned short id);
-int inv_get_flag7(unsigned short id);
-int card_get_prop6_hi(unsigned short id);
-int card_get_sort(unsigned short id);
-int card_get_sort_position(unsigned short id);
-int card_get_attribute_icon(unsigned short id);
-int card_get_limit(unsigned short id);
-int card_get_prop5_hi(unsigned short id);
-int card_get_level(unsigned short id);
-int card_get_atk_q(unsigned short id);
-int card_get_def_q(unsigned short id);
-int card_get_type(unsigned short id);
-int card_get_kind(unsigned short id);
+int YgSys_GetMark(unsigned short id);
+int YgSys_IsVisible(unsigned short id);
+int CARD_GetRarity(unsigned short id);
+int CARD_GetNameSort(unsigned short id);
+int CARD_WhereThisCardInTopCharKind(unsigned short id);
+int CARD_GetFrame(unsigned short id);
+int CARD_GetLimitation(unsigned short id);
+int CARD_GetIcon(unsigned short id);
+int CARD_GetLevel(unsigned short id);
+int CARD_GetAtk2(unsigned short id);
+int CARD_GetDef2(unsigned short id);
+int CARD_GetType(unsigned short id);
+int CARD_GetAttr(unsigned short id);
 
 int shop_sort_value(ShopItem *it, unsigned short key);
 int shop_sort_cmp_up(const void *pa, const void *pb);
@@ -40,7 +40,7 @@ void shop_list_sort(unsigned short key, unsigned short dir)
     unsigned short id;
 
     n = shop.n_items;
-    e = heap_alloc(shop.heap, n << 3);
+    e = EhHeap_Alloc(shop.heap, n << 3);
     for (i = 0; i < n; i++) {
         id = shop.order[i];
         e[i].item = id;
@@ -54,7 +54,7 @@ void shop_list_sort(unsigned short key, unsigned short dir)
     for (i = 0; i < n; i++)
         shop.order[i] = e[i].item;
     if (e != 0)
-        heap_set_level(shop.heap, e);
+        EhHeap_Free(shop.heap, e);
     shop.sort = key;
     shop.order_dir = dir;
 }
@@ -116,50 +116,50 @@ int shop_sort_value(ShopItem *it, unsigned short key)
         v = it->pack;
         break;
     case 2:
-        v = inv_get_state(it->id) != 0;
+        v = YgSys_GetMark(it->id) != 0;
         break;
     case 3:
-        v = -card_get_prop6_hi(it->id);
+        v = -CARD_GetRarity(it->id);
         break;
     case 4:
-        v = -inv_get_flag7(it->id);
+        v = -YgSys_IsVisible(it->id);
         break;
     case 5:
-        return card_get_sort(it->id);
+        return CARD_GetNameSort(it->id);
     case 6:
-        v = card_get_attribute_icon(it->id);
+        v = CARD_GetFrame(it->id);
         break;
     case 13:
-        v = card_get_limit(it->id);
+        v = CARD_GetLimitation(it->id);
         break;
     default:
-        switch (card_get_attribute_icon(it->id)) {
+        switch (CARD_GetFrame(it->id)) {
         case 7:
             if (key == 12)
-                return shop_spell_order[card_get_prop5_hi(it->id)];
+                return shop_spell_order[CARD_GetIcon(it->id)];
             break;
         case 8:
             if (key != 12)
                 break;
-            return shop_trap_order[card_get_prop5_hi(it->id)];
+            return shop_trap_order[CARD_GetIcon(it->id)];
         default:
             switch (key) {
             case 7:
-                return 0xFFFF - card_get_level(it->id);
+                return 0xFFFF - CARD_GetLevel(it->id);
             case 8:
-                v = card_get_atk_q(it->id);
+                v = CARD_GetAtk2(it->id);
                 if (v == 0xFFFF)
                     return 0x10000;
                 return 0xFFFF - v;
             case 9:
-                v = card_get_def_q(it->id);
+                v = CARD_GetDef2(it->id);
                 if (v == 0xFFFF)
                     return 0x10000;
                 return 0xFFFF - v;
             case 10:
-                return card_get_type(it->id);
+                return CARD_GetType(it->id);
             case 11:
-                return card_get_kind(it->id);
+                return CARD_GetAttr(it->id);
             }
             break;
         }
@@ -180,29 +180,29 @@ int shop_item_key(ShopItem *it, unsigned short key)
         v = it->pack;
         break;
     case 2:
-        v = inv_get_state(it->id) == 0;
+        v = YgSys_GetMark(it->id) == 0;
         break;
     case 3:
-        return card_get_prop6_hi(it->id);
+        return CARD_GetRarity(it->id);
     case 4:
-        v = inv_get_flag7(it->id);
+        v = YgSys_IsVisible(it->id);
         break;
     case 5:
-        v = card_get_sort_position(it->id);
+        v = CARD_WhereThisCardInTopCharKind(it->id);
         break;
     case 6:
-        v = card_get_attribute_icon(it->id);
+        v = CARD_GetFrame(it->id);
         break;
     case 13:
-        v = card_get_limit(it->id);
+        v = CARD_GetLimitation(it->id);
         break;
     default:
-        switch (card_get_attribute_icon(it->id)) {
+        switch (CARD_GetFrame(it->id)) {
         case 7:
         case 8:
             switch (key) {
             case 12:
-                v = card_get_prop5_hi(it->id);
+                v = CARD_GetIcon(it->id);
                 v = v == 0 ? 7 : v;
                 break;
             default:
@@ -212,21 +212,21 @@ int shop_item_key(ShopItem *it, unsigned short key)
         default:
             switch (key) {
             case 7:
-                v = card_get_level(it->id);
+                v = CARD_GetLevel(it->id);
                 break;
             case 8:
-                v = card_get_atk_q(it->id);
+                v = CARD_GetAtk2(it->id);
                 v = v == 0xFFFF ? -1 : v;
                 break;
             case 9:
-                v = card_get_def_q(it->id);
+                v = CARD_GetDef2(it->id);
                 v = v == 0xFFFF ? -1 : v;
                 break;
             case 10:
-                v = card_get_type(it->id);
+                v = CARD_GetType(it->id);
                 break;
             case 11:
-                v = card_get_kind(it->id);
+                v = CARD_GetAttr(it->id);
                 break;
             default:
             none:

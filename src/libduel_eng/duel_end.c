@@ -44,20 +44,20 @@ int duel_msg_poll(void);
 int duel_req_088D557C(void);
 int duel_08827544(int id);
 int duel_card_used_e66ac(unsigned int id);
-unsigned int card_get_type(int);
-int card_get_prop5_hi(int);
+unsigned int CARD_GetType(int);
+int CARD_GetIcon(int);
 int field_get_card(unsigned int, int);
 int duel_field_atk(unsigned int p, int z);
 int duel_zone_usable(unsigned int p, unsigned int z);
-int card_is_attribute9(int);
-int card_same_name(int id, int id2);
+int CARD_IsThisToken(int);
+int CARD_IsThisSameCard(int id, int id2);
 int duel_req_flag(int f);
 int duel_host_call(int, int, unsigned int, int);
 void duel_0884E02C(void);
 void duel_0884C588(unsigned int, int, int, int);
 int duel_0882AF5C(int, int, int);
 void duel_088348BC(int a, unsigned int p, int b);
-int card_is_monster(int id);
+int CARD_IsMonster(int id);
 void duel_08834734(int a, int b, int c);
 void duel_08834614(int a);
 void duel_0883449C(int a);
@@ -353,13 +353,13 @@ void duel_0884DBAC(DuelAct *a, int i)
     if (duel_view_player != (a->player ^ a->opp)) {
         return;
     }
-    if (card_get_type(a->id) == 0x17) {
+    if (CARD_GetType(a->id) == 0x17) {
         duel_0884DA24(0x3A, 1);
         if (a->b3_4 != 0) {
             return;
         }
         duel_0884DB38(0x21, 1);
-        if (card_get_prop5_hi(a->id) != 1) {
+        if (CARD_GetIcon(a->id) != 1) {
             return;
         }
         f = 0;
@@ -382,7 +382,7 @@ void duel_0884DBAC(DuelAct *a, int i)
         if (f) {
             duel_0884DB38(0x22, 1);
         }
-    } else if (card_get_type(a->id) == 0x16) {
+    } else if (CARD_GetType(a->id) == 0x16) {
         duel_0884DA24(0x39, 1);
         if (a->b3_4 != 0) {
             return;
@@ -391,7 +391,7 @@ void duel_0884DBAC(DuelAct *a, int i)
         if (duel_turn_player != (duel_view_player ^ 1)) {
             return;
         }
-        if (card_get_prop5_hi(a->id) != 5) {
+        if (CARD_GetIcon(a->id) != 5) {
             return;
         }
         duel_0884DB38(0x20, 1);
@@ -422,10 +422,10 @@ void duel_0884DD94(void)
     }
     if (n >= 3) {
         for (z = 0; z <= n - 3; z++) {
-            if (card_is_attribute9(ids[z]) == 0) {
+            if (CARD_IsThisToken(ids[z]) == 0) {
                 c = 0;
                 for (j = z + 1; j < n; j++) {
-                    if (card_same_name(ids[z], ids[j]) != 0) {
+                    if (CARD_IsThisSameCard(ids[z], ids[j]) != 0) {
                         c++;
                     }
                 }
@@ -503,7 +503,7 @@ void duel_0884E02C(void)
     case 3:
         switch (duel_w_08919650) {
         case 0xB:
-            if (card_is_monster(duel_w_08919628)) {
+            if (CARD_IsMonster(duel_w_08919628)) {
                 duel_08834614(0);
             } else {
                 duel_08834734(1, 0, 0);

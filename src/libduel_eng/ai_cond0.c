@@ -269,7 +269,7 @@ int duel_ai_0881DAF0(DuelAct *a)
             if (a->uid != CARD_UID(duel.players[a->player & 1].hand[i])) {
                 unsigned int id = duel.players[a->player & 1].hand[i].id;
 
-                if (duel_08806730(a->player, 1, id) == 0 && card_get_limit(id) >= 3 && duel_0880AA04(id, 0) == 0) {
+                if (duel_08806730(a->player, 1, id) == 0 && CARD_GetLimitation(id) >= 3 && duel_0880AA04(id, 0) == 0) {
                     n++;
                 }
             }
@@ -326,7 +326,7 @@ int duel_ai_0881DDF4(DuelAct *a)
 int duel_ai_0881DE54(DuelAct *a)
 {
     if (duel_08809B50(a->player, (unsigned short)a->id, 0) >= 0) {
-        return (int)card_get_level(duel_0884C7CC()->id) > 4;
+        return (int)CARD_GetLevel(duel_0884C7CC()->id) > 4;
     }
     return 0;
 }
@@ -339,7 +339,7 @@ int duel_ai_0881DEA0(DuelAct *a)
     if (duel_08809B50(a->player, a->id, 0) >= 0) {
         unsigned int id = duel_0884C7CC()->id;
         unsigned int p = a->player;
-        int atk = card_get_atk(id);
+        int atk = CARD_GetAtk(id);
         int x = duel_0880A8AC(p, p);
         if (atk + x >= duel.players[(1 - a->player) & 1].lp) {
             return 1;
@@ -354,7 +354,7 @@ int duel_ai_0881DF94(DuelAct *a)
     int z;
 
     if (duel_08809B50(a->player, a->id, 0) >= 0) {
-        lv = card_get_level(duel_0884C7CC()->id);
+        lv = CARD_GetLevel(duel_0884C7CC()->id);
         for (z = 0; z < 5; z++) {
             if (duel.players[a->player & 1].field[z].card.id != 0 && duel_field_level(a->player, z) >= lv) {
                 return 0;

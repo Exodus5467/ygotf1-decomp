@@ -22,8 +22,8 @@ int duel_0880B17C(unsigned int p, int i);
 void duel_0884ADAC(int a, int b, int c, int d, int e, int f);
 void duel_08832974(unsigned int p, int a, int b);
 void duel_088C77EC(unsigned int p, int uid);
-int card_is_monster(int id);
-unsigned int card_get_type(int);
+int CARD_IsMonster(int id);
+unsigned int CARD_GetType(int);
 int duel_088C4604(DuelAct*, unsigned int, int);
 int duel_0884E9E8(DuelAct *a, int b);
 void duel_088328E8(unsigned int, unsigned short, int);
@@ -135,13 +135,13 @@ int duel_088941B8(DuelAct *a, int b)
         id = duel.players[1 - a->player & 1].hand[duel_w_089148FC].id;
         switch (a->w[0]) {
         case 0:
-            ok = card_is_monster(id);
+            ok = CARD_IsMonster(id);
             break;
         case 1:
-            ok = card_get_type(id) == 0x16;
+            ok = CARD_GetType(id) == 0x16;
             break;
         case 2:
-            ok = card_get_type(id) == 0x17;
+            ok = CARD_GetType(id) == 0x17;
             break;
         }
         if (ok) {
@@ -537,13 +537,13 @@ int duel_0889522C(DuelAct *a)
         id = duel.players[a->player & 1].hand[duel_w_089148FC].id;
         switch (duel_w_0891968C) {
         case 0:
-            ok = card_is_monster(id);
+            ok = CARD_IsMonster(id);
             break;
         case 1:
-            ok = card_get_type(id) == 0x16;
+            ok = CARD_GetType(id) == 0x16;
             break;
         case 2:
-            ok = card_get_type(id) == 0x17;
+            ok = CARD_GetType(id) == 0x17;
             break;
         }
         if (!ok) {

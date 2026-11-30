@@ -2,7 +2,7 @@
 // @data 0x088ED960-0x088ED9A8
 /* EHF animation player (a Flash-like format: coordinates in twips, a timeline of place/remove
    commands, nested sprites, shapes and text). An instance holds a pool of 0x28-byte clips linked
-   in circular lists sorted by depth; ehf_draw advances the timeline once per tick and walks the
+   in circular lists sorted by depth; EhfDraw_DrawParam advances the timeline once per tick and walks the
    display list, evaluating each clip's keyframe track (matrix, color transform, morph ratio) and
    drawing shapes with stencil masking. */
 #include "psp.h"
@@ -11,7 +11,7 @@
 
 #define EHF_MAGIC 0x1A464845           /* "EHF\x1a" */
 /* A file or an instance: files resolve to their instance. */
-#define EHF_INST(p) (*(int *)(p) == EHF_MAGIC ? ehf_resolve((EhfFile *)(p)) : (EhfInst *)(p))
+#define EHF_INST(p) (*(int *)(p) == EHF_MAGIC ? EhfDraw_GetDefaultWorkPointer((EhfFile *)(p)) : (EhfInst *)(p))
 
 typedef struct EhfInst EhfInst;
 
@@ -108,7 +108,7 @@ struct EhfInst {
     int tick;                          /* +0x1C last tick drawn */
     unsigned short target;             /* +0x20 frame to stop at */
     unsigned short limit;              /* +0x22 */
-    short saved;                       /* +0x24 target saved by ehf_seek */
+    short saved;                       /* +0x24 target saved by EhfDraw_SetPauseStateFrame */
     short pad26;
     EhfClip root;                      /* +0x28 */
     EhfClip pool[1];                   /* +0x50 up to hdr->inst_size */
@@ -143,7 +143,7 @@ typedef struct EhfEval {               /* handed to EhfOpts.eval_cb, which may c
     unsigned int frame;
 } EhfEval;
 
-EhfColor ehf_color_identity = { { 0x100, 0x100, 0x100, 0x100 }, { 0, 0, 0, 0 } };
+EhfColor gEhfDraw_UnitCxForm = { { 0x100, 0x100, 0x100, 0x100 }, { 0, 0, 0, 0 } };
 
 /* Element-wise copy (the original does not use a struct copy here). */
 #define EHF_COLOR_SET(d, s) \
@@ -160,30 +160,30 @@ extern int ehf_hold;                   /* 0x08903848 tick value that does not ad
 extern float ehf_light_pos[3];         /* 0x08903850 */
 extern int gfx_saved_mtx_mode;         /* 0x0890385C */
 
-unsigned int *gfx_get_state(void);
-void mat4_identity(float *m);
-void mat4_mul(float *out, float *a, float *b);
-float cosf_vfpu(float x);
-float sinf_vfpu(float x);
-void mtx_set_mode(int mode);
-void mtx_push(void);
-void mtx_pop(void);
-void mtx_identity(void);
-void mtx_scale3(float *v);
-void mtx_get34(float *m);
-void *mtx_commit(void *list);
-void *dl_enable(void *list, int state);
-void *dl_disable(void *list, int state);
-void *dl_tex_func(void *list, int func, int rgba);
+unsigned int *EhGe_GetInfo(void);
+void sceVfpuMatrix4Unit(float *m);
+void sceVfpuMatrix4Mul(float *out, float *a, float *b);
+float sceVfpuScalarCos(float x);
+float sceVfpuScalarSin(float x);
+void EhGum_MatrixMode(int mode);
+void EhGum_PushMatrix(void);
+void EhGum_PopMatrix(void);
+void EhGum_LoadIdentity(void);
+void EhGum_Scale(float *v);
+void EhGum_StoreMatrix(float *m);
+void *EhGumPckt_SetCurMatrix(void *list);
+void *EhPckt_GuEnable(void *list, int state);
+void *EhPckt_GuDisable(void *list, int state);
+void *EhPckt_GuTexFunc(void *list, int func, int rgba);
 #ifdef __MWERKS__
 void *dl_specular_power(void *list, float p);
 #else
 void *dl_specular_power(float p, void *list);
 #define dl_specular_power(list, p) dl_specular_power(p, list) /* port: argument order of the definition */
 #endif
-void *dl_tex_wrap(void *list, int u, int v);
-void *dl_material_colors(void *list, unsigned int e, unsigned int a, unsigned int d, unsigned int s);
-void *dl_color_material(void *list, int comps);
+void *EhPckt_GuTexWrap(void *list, int u, int v);
+void *EhPckt_GuModelColor(void *list, unsigned int e, unsigned int a, unsigned int d, unsigned int s);
+void *EhPckt_GuColorMaterial(void *list, int comps);
 #ifdef __MWERKS__
 void *dl_tex_offset(void *list, float u, float v);
 #else
@@ -196,45 +196,45 @@ void *dl_tex_scale(void *list, float u, float v);
 void *dl_tex_scale(float u, float v, void *list);
 #define dl_tex_scale(list, u, v) dl_tex_scale(u, v, list) /* port: argument order of the definition */
 #endif
-void *dl_set_tex_filter(void *list, int min, int mag);
-void *dl_blend_func(void *list, int op, int src, int dst, unsigned int fixa, unsigned int fixb);
-void *dl_shade_model(void *list, int mode);
-void *dl_stencil_op(void *list, int fail, int zfail, int zpass);
-void *dl_stencil_func(void *list, int func, int ref, int mask);
-void *dl_pixel_mask(void *list, unsigned int mask);
-void *dl_clear_depth(void *list, int z);
-void *dl_clear(void *list, int flags);
-void *dl_ambient_light(void *list, unsigned int color);
-void *dl_set_matrix(void *list, int type, float *m);
-void *dl_morph_weight(float w, void *list, int i);
-void *dl_light_mode(void *list, int mode);
-void *dl_draw_array(void *list, int prim, int vtype, int count, void *indices, void *verts);
-void *gim_set_texture(void *list, void *gim);
-void *dl_light(void *list, int light, int type, int comps, float *pos);
-void *dl_light_color(void *list, int light, int comp, unsigned int color);
-void *dl_material(void *list, int mode, unsigned int color);
+void *EhPckt_GuTexFilter(void *list, int min, int mag);
+void *EhPckt_GuBlendFunc(void *list, int op, int src, int dst, unsigned int fixa, unsigned int fixb);
+void *EhPckt_GuShadeModel(void *list, int mode);
+void *EhPckt_GuStencilFunc(void *list, int fail, int zfail, int zpass);
+void *EhPckt_GuStencilOp(void *list, int func, int ref, int mask);
+void *EhPckt_GuPixelMask(void *list, unsigned int mask);
+void *EhPckt_GuClearStencil(void *list, int z);
+void *EhPckt_GuClear(void *list, int flags);
+void *EhPckt_GuAmbient(void *list, unsigned int color);
+void *EhPckt_GuSetMatrix(void *list, int type, float *m);
+void *EhPckt_GuMorphWeight(float w, void *list, int i);
+void *EhPckt_GuLightMode(void *list, int mode);
+void *EhPckt_GuDrawArray(void *list, int prim, int vtype, int count, void *indices, void *verts);
+void *EhGimPckt_SetTextureSimple(void *list, void *gim);
+void *EhPckt_GuLight(void *list, int light, int type, int comps, float *pos);
+void *EhPckt_GuLightColor(void *list, int light, int comp, unsigned int color);
+void *EhPckt_GuMaterial(void *list, int mode, unsigned int color);
 
-EhfInst *ehf_resolve(EhfFile *f);
-int ehf_inst_reset(EhfInst *e, EhfFile *f, int keep);
-int ehf_clip_step(EhfInst *e, EhfClip *c);
-static void ehf_track_eval(float *m, EhfColor *cx, int *ratio, EhfTrack *t, int start, int frame);
-void *ehf_draw_list(void *list, EhfInst *e, EhfClip *clip, float *mtx, EhfColor *color, EhfOpts *o);
-void *ehf_draw_shape(void *list, EhfInst *e, EhfClip *c, unsigned int frame, float *mtx, EhfColor *color, EhfOpts *o);
-void *ehf_draw_text(void *list, EhfInst *e, EhfClip *c, unsigned int frame, float *mtx, EhfColor *color);
-EhfClip *ehf_clip_alloc(EhfInst *e);
-EhfClip *ehf_list_insert(EhfClip *head, EhfClip *c);
-EhfClip *ehf_list_remove(EhfClip *head, unsigned int depth);
-void ehf_clip_free(EhfClip *c);
-void mat4_scale2(float *m, float sx, float sy);
-void mat4_translate2(float *m, float x, float y);
-void mat4_rotate_z(float *m, int angle);
-static float mat4_det(float *m);
-void mat4_inverse(float *out, float *m);
-int ehf_get_data_ptr(EhfFile *f);
+EhfInst *EhfDraw_GetDefaultWorkPointer(EhfFile *f);
+int lEhfDraw_Restart(EhfInst *e, EhfFile *f, int keep);
+int lEhfDraw_ExecScript(EhfInst *e, EhfClip *c);
+static void lEhfDraw_GetAnimMatrix(float *m, EhfColor *cx, int *ratio, EhfTrack *t, int start, int frame);
+void *lEhfDraw_DrawPrim(void *list, EhfInst *e, EhfClip *clip, float *mtx, EhfColor *color, EhfOpts *o);
+void *lEhfDraw_SetupShape(void *list, EhfInst *e, EhfClip *c, unsigned int frame, float *mtx, EhfColor *color, EhfOpts *o);
+void *lEhfDraw_SetupFont(void *list, EhfInst *e, EhfClip *c, unsigned int frame, float *mtx, EhfColor *color);
+EhfClip *lEhfDraw_AllocItem(EhfInst *e);
+EhfClip *lEhfDraw_InsertItem(EhfClip *head, EhfClip *c);
+EhfClip *lEhfDraw_RemoveItem(EhfClip *head, unsigned int depth);
+void lEhfDraw_RemoveChild(EhfClip *c);
+void EhfGeom_ScaleMatrix(float *m, float sx, float sy);
+void EhfGeom_TransMatrix(float *m, float x, float y);
+void EhfGeom_RotationMatrix(float *m, int angle);
+static float EhfGeom_DetMatrix(float *m);
+void EhfGeom_InvertMatrix(float *out, float *m);
+int EhfDraw_GetLastFrame(EhfFile *f);
 
 /* Calls cb(arg, entry) for each texture entry and stores the next byte of `flags` (0 when none)
    in the entry's flags. */
-int ehf_tex_foreach(EhfFile *f, unsigned char *flags, void (*cb)(void *arg, EhfTex *t), void *arg)
+int EhfDraw_EnumTextures(EhfFile *f, unsigned char *flags, void (*cb)(void *arg, EhfTex *t), void *arg)
 {
     EhfHdr *h = &f->h;
     EhfTex *t;
@@ -252,7 +252,7 @@ int ehf_tex_foreach(EhfFile *f, unsigned char *flags, void (*cb)(void *arg, EhfT
     return 1;
 }
 
-int ehf_tex_set(EhfFile *f, void *gim, int i)
+int EhfDraw_TexturesChange(EhfFile *f, void *gim, int i)
 {
     EhfHdr *hd;
     EhfTex *t;
@@ -273,17 +273,17 @@ int ehf_tex_set(EhfFile *f, void *gim, int i)
     return 1;
 }
 
-int ehf_get_u32_1c(EhfFile *f)
+int EhfDraw_GetWorkSize(EhfFile *f)
 {
     return f->h.inst_size;
 }
 
-void ehf_attach(EhfFile *f, EhfInst *e)
+void EhfDraw_SetDefaultWorkPointer(EhfFile *f, EhfInst *e)
 {
     f->h.attached = e;
 }
 
-EhfInst *ehf_resolve(EhfFile *f)
+EhfInst *EhfDraw_GetDefaultWorkPointer(EhfFile *f)
 {
     EhfHdr *h = &f->h;
     EhfInst *e = h->attached;
@@ -313,11 +313,11 @@ EhfInst *ehf_inst_init(float w, float h, EhfFile *f, EhfInst *e)
     e->target = 0;
     e->limit = mv->frames;
     gfx_saved_mtx_mode = -1;
-    ehf_inst_reset(e, f, 0);
+    lEhfDraw_Restart(e, f, 0);
     return e;
 }
 
-int ehf_set_frame(EhfInst *e, unsigned int frame)
+int EhfDraw_SkipFrame(EhfInst *e, unsigned int frame)
 {
     EhfInst *i;
     EhfClip *root;
@@ -328,27 +328,27 @@ int ehf_set_frame(EhfInst *e, unsigned int frame)
         return 0;
     }
     if (*(int *)e == EHF_MAGIC) {
-        i = ehf_resolve((EhfFile *)e);
+        i = EhfDraw_GetDefaultWorkPointer((EhfFile *)e);
     } else {
         i = e;
     }
     root = &i->root;
     if ((int)frame < i->root.frame) {
-        ehf_inst_reset(i, i->file, 0);
+        lEhfDraw_Restart(i, i->file, 0);
     }
     target = i->target;
     limit = i->limit;
     i->target = 0;
     i->limit = i->movie->frames;
     while (root->frame != frame) {
-        ehf_clip_step(i, root);
+        lEhfDraw_ExecScript(i, root);
     }
     i->target = target;
     i->limit = limit;
     return 1;
 }
 
-int ehf_set_anim(EhfInst *e, int target, int limit)
+int EhfDraw_SetLoopRange(EhfInst *e, int target, int limit)
 {
     unsigned short keep;
 
@@ -364,18 +364,18 @@ int ehf_set_anim(EhfInst *e, int target, int limit)
     }
     keep = e->unk1a;
     if (target == 0) {
-        ehf_inst_reset(e, e->file, 0);
+        lEhfDraw_Restart(e, e->file, 0);
         e->unk1a = keep;
     } else {
         e->target--;
-        ehf_inst_reset(e, e->file, 0);
+        lEhfDraw_Restart(e, e->file, 0);
         e->target = target;
         e->unk1a = keep;
     }
     return 1;
 }
 
-int ehf_get_frame_count(EhfInst *e)
+int EhfDraw_GetCurrentFrame(EhfInst *e)
 {
     if (e == 0) {
         return -1;
@@ -384,12 +384,12 @@ int ehf_get_frame_count(EhfInst *e)
     return e->root.frame;
 }
 
-int ehf_set_frame_alias(EhfInst *e, unsigned int frame)
+int EhfDraw_SetCurrentFrame(EhfInst *e, unsigned int frame)
 {
-    return ehf_set_frame(e, frame);
+    return EhfDraw_SkipFrame(e, frame);
 }
 
-int ehf_get_data_ptr(EhfFile *f)
+int EhfDraw_GetLastFrame(EhfFile *f)
 {
     if (f == 0) {
         return -1;
@@ -398,12 +398,12 @@ int ehf_get_data_ptr(EhfFile *f)
     return *(int *)((char *)f + f->h.movie);
 }
 
-void ehf_hold_set(int tick)
+void EhfDraw_SetPauseState(int tick)
 {
     ehf_hold = tick;
 }
 
-void ehf_seek(EhfInst *e, int frame)
+void EhfDraw_SetPauseStateFrame(EhfInst *e, int frame)
 {
     EhfInst *i;
 
@@ -411,7 +411,7 @@ void ehf_seek(EhfInst *e, int frame)
         return;
     }
     i = EHF_INST(e);
-    if (ehf_get_data_ptr((EhfFile *)e) < frame) {
+    if (EhfDraw_GetLastFrame((EhfFile *)e) < frame) {
         frame = 1;
     }
     ehf_hold = frame;
@@ -421,15 +421,15 @@ void ehf_seek(EhfInst *e, int frame)
     } else {
         i->target = frame;
     }
-    ehf_inst_reset(i, i->file, 0);
+    lEhfDraw_Restart(i, i->file, 0);
 }
 
-void ehf_hold_clear(void)
+void EhfDraw_ResetPauseState(void)
 {
     ehf_hold = 0;
 }
 
-void ehf_hold_release(EhfInst *e)
+void EhfDraw_ResetPauseStateFrame(EhfInst *e)
 {
     EhfInst *i;
 
@@ -439,11 +439,11 @@ void ehf_hold_release(EhfInst *e)
     i = EHF_INST(e);
     ehf_hold = 0;
     i->target = i->saved;
-    ehf_set_frame(e, i->target);
-    ehf_inst_reset(i, i->file, 0);
+    EhfDraw_SkipFrame(e, i->target);
+    lEhfDraw_Restart(i, i->file, 0);
 }
 
-int ehf_get_cur_frame(EhfInst *e)
+int EhfDraw_GetFrameMarker(EhfInst *e)
 {
     if (e == 0) {
         return -1;
@@ -452,7 +452,7 @@ int ehf_get_cur_frame(EhfInst *e)
     return e->tick;
 }
 
-void ehf_get_size(EhfInst *e, int *target, int *limit)
+void EhfDraw_GetLoopRange(EhfInst *e, int *target, int *limit)
 {
     if (e == 0) {
         *limit = -1;
@@ -464,7 +464,7 @@ void ehf_get_size(EhfInst *e, int *target, int *limit)
     *limit = e->limit;
 }
 
-int ehf_set_pos(EhfInst *e, short x, short y)
+int EhfDraw_SetLocation(EhfInst *e, short x, short y)
 {
     if (e == 0) {
         return 0;
@@ -475,13 +475,13 @@ int ehf_set_pos(EhfInst *e, short x, short y)
     return 1;
 }
 
-void *ehf_draw_begin(void *list, EhfInst *e, EhfOpts *o);
-void *ehf_draw_end(void *list, EhfInst *e, EhfOpts *o);
-void ehf_nop(EhfInst *e, EhfClip *c);
-int ehf_camera(EhfInst *e, float *out);
+void *lEhfDraw_PrepareProcess(void *list, EhfInst *e, EhfOpts *o);
+void *lEhfDraw_PostProcess(void *list, EhfInst *e, EhfOpts *o);
+void lEhfDraw_SetupTexture(EhfInst *e, EhfClip *c);
+int lEhfDraw_CheckRootMatrix(EhfInst *e, float *out);
 
 /* Advances `e` by one frame when o->time changed and enough ticks passed, then draws it. */
-void *ehf_draw(void *list, EhfInst *e, EhfOpts *o)
+void *EhfDraw_DrawParam(void *list, EhfInst *e, EhfOpts *o)
 {
     float m[16];
     EhfColor color;
@@ -493,51 +493,51 @@ void *ehf_draw(void *list, EhfInst *e, EhfOpts *o)
         return list;
     }
     e = EHF_INST(e);
-    list = ehf_draw_begin(list, e, o);
+    list = lEhfDraw_PrepareProcess(list, e, o);
     if (ehf_debug_range == 0 && ehf_hold != o->time && e->tick != o->time) {
         e->tick = o->time;
         if (e->wait > 0) {
             e->wait--;
         } else {
             e->wait = e->movie->rate - 1;
-            st = gfx_get_state();
+            st = EhGe_GetInfo();
             if ((int)st[1] < 60) {
                 e->wait = st[1] / (60 / e->movie->rate) - 1;
             }
-            ehf_clip_step(e, &e->root);
+            lEhfDraw_ExecScript(e, &e->root);
         }
     }
-    ehf_nop(e, &e->root);
-    mat4_identity(m);
+    lEhfDraw_SetupTexture(e, &e->root);
+    sceVfpuMatrix4Unit(m);
     if (o->flags & 0x80000) {
-        mtx_get34(cur);
-        mat4_mul(m, m, cur);
+        EhGum_StoreMatrix(cur);
+        sceVfpuMatrix4Mul(m, m, cur);
     } else {
-        mat4_translate2(m, e->x, e->y);
+        EhfGeom_TransMatrix(m, e->x, e->y);
     }
     if (o->flags & 0x10000) {
-        mat4_translate2(m, o->x, o->y);
+        EhfGeom_TransMatrix(m, o->x, o->y);
     }
     if (o->flags & 0x20000) {
-        mat4_scale2(m, 0.05f * o->sx, 0.05f * o->sy);
+        EhfGeom_ScaleMatrix(m, 0.05f * o->sx, 0.05f * o->sy);
     } else {
-        mat4_scale2(m, 0.05f, 0.05f);
+        EhfGeom_ScaleMatrix(m, 0.05f, 0.05f);
     }
     if (o->flags & 0x40000) {
-        mat4_rotate_z(m, o->angle);
+        EhfGeom_RotationMatrix(m, o->angle);
     }
-    mat4_translate2(m, -(float)e->movie->xmin, -(float)e->movie->ymin);
-    ehf_camera(e, m);
+    EhfGeom_TransMatrix(m, -(float)e->movie->xmin, -(float)e->movie->ymin);
+    lEhfDraw_CheckRootMatrix(e, m);
     if (o->flags & 4) {
         color = o->color;
     } else {
-        EHF_COLOR_SET(color, ehf_color_identity);
+        EHF_COLOR_SET(color, gEhfDraw_UnitCxForm);
     }
-    list = ehf_draw_list(list, e, &e->root, m, &color, o);
-    return ehf_draw_end(list, e, o);
+    list = lEhfDraw_DrawPrim(list, e, &e->root, m, &color, o);
+    return lEhfDraw_PostProcess(list, e, o);
 }
 
-float *mat4_inv_rigid(float *out, float *m)
+float *inverse_orthonormal(float *out, float *m)
 {
     float tx = -m[12];
     float ty = -m[13];
@@ -578,7 +578,7 @@ float *mat4_inv_rigid(float *out, float *m)
     return out;
 }
 
-float *vec3_rotate(float *out, float *m, float *v)
+float *rotate_vector3(float *out, float *m, float *v)
 {
     float x = v[0];
     float y = v[1];
@@ -592,88 +592,88 @@ float *vec3_rotate(float *out, float *m, float *v)
 
 /* GE state for EHF drawing; pushes the projection and view matrices and computes the light
    position used by shapes. */
-void *ehf_draw_begin(void *list, EhfInst *e, EhfOpts *o)
+void *lEhfDraw_PrepareProcess(void *list, EhfInst *e, EhfOpts *o)
 {
     float scale[3];
     float pos[3];
     float m[18];
     float inv[16];
 
-    list = dl_disable(list, 0);
-    list = dl_disable(list, 0x11);
-    list = dl_disable(list, 7);
-    list = dl_disable(list, 5);
-    list = dl_disable(list, 0xF);
-    list = dl_disable(list, 0x10);
-    list = dl_disable(list, 0x12);
-    list = dl_disable(list, 0x13);
-    list = dl_disable(list, 0x14);
-    list = dl_tex_func(list, 0, 1);
-    list = dl_disable(list, 0x15);
-    list = dl_disable(list, 8);
-    list = dl_enable(list, 10);
-    list = dl_disable(list, 0xB);
-    list = dl_disable(list, 0xC);
-    list = dl_disable(list, 0xD);
-    list = dl_disable(list, 0xE);
+    list = EhPckt_GuDisable(list, 0);
+    list = EhPckt_GuDisable(list, 0x11);
+    list = EhPckt_GuDisable(list, 7);
+    list = EhPckt_GuDisable(list, 5);
+    list = EhPckt_GuDisable(list, 0xF);
+    list = EhPckt_GuDisable(list, 0x10);
+    list = EhPckt_GuDisable(list, 0x12);
+    list = EhPckt_GuDisable(list, 0x13);
+    list = EhPckt_GuDisable(list, 0x14);
+    list = EhPckt_GuTexFunc(list, 0, 1);
+    list = EhPckt_GuDisable(list, 0x15);
+    list = EhPckt_GuDisable(list, 8);
+    list = EhPckt_GuEnable(list, 10);
+    list = EhPckt_GuDisable(list, 0xB);
+    list = EhPckt_GuDisable(list, 0xC);
+    list = EhPckt_GuDisable(list, 0xD);
+    list = EhPckt_GuDisable(list, 0xE);
     list = dl_specular_power(list, 0.0f);
-    list = dl_tex_wrap(list, 1, 1);
-    list = dl_material_colors(list, 0xFF000000, 0xFF000000, 0xFF000000, 0xFF000000);
-    list = dl_color_material(list, 7);
+    list = EhPckt_GuTexWrap(list, 1, 1);
+    list = EhPckt_GuModelColor(list, 0xFF000000, 0xFF000000, 0xFF000000, 0xFF000000);
+    list = EhPckt_GuColorMaterial(list, 7);
     list = dl_tex_offset(list, 0.0f, 0.0f);
     list = dl_tex_scale(list, 16.0f, 16.0f);
     if (o->flags & 0x400) {
-        list = dl_set_tex_filter(list, 1, 1);
+        list = EhPckt_GuTexFilter(list, 1, 1);
     } else {
-        list = dl_set_tex_filter(list, 0, 0);
+        list = EhPckt_GuTexFilter(list, 0, 0);
     }
-    list = dl_enable(list, 4);
+    list = EhPckt_GuEnable(list, 4);
     if (o->flags & 0x100) {
-        list = dl_blend_func(list, 0, 2, 10, 0xFFFFFFFF, 0xFFFFFFFF);
+        list = EhPckt_GuBlendFunc(list, 0, 2, 10, 0xFFFFFFFF, 0xFFFFFFFF);
     } else {
-        list = dl_blend_func(list, 0, 2, 3, 0, 0);
+        list = EhPckt_GuBlendFunc(list, 0, 2, 3, 0, 0);
     }
-    list = dl_shade_model(list, 1);
+    list = EhPckt_GuShadeModel(list, 1);
     if (!(o->flags & 0x800)) {
-        list = dl_disable(list, 3);
+        list = EhPckt_GuDisable(list, 3);
     }
     if (o->flags & 0x40) {
-        list = dl_enable(list, 1);
+        list = EhPckt_GuEnable(list, 1);
     } else {
-        list = dl_disable(list, 1);
+        list = EhPckt_GuDisable(list, 1);
     }
-    mtx_set_mode(1);
-    mtx_push();
-    mtx_set_mode(2);
-    mtx_push();
-    mtx_identity();
+    EhGum_MatrixMode(1);
+    EhGum_PushMatrix();
+    EhGum_MatrixMode(2);
+    EhGum_PushMatrix();
+    EhGum_LoadIdentity();
     scale[0] = ehf_light_scale[0];
     scale[1] = ehf_light_scale[1];
     scale[2] = ehf_light_scale[2];
-    mtx_scale3(scale);
-    mtx_get34(m);
-    mat4_inv_rigid(inv, m);
+    EhGum_Scale(scale);
+    EhGum_StoreMatrix(m);
+    inverse_orthonormal(inv, m);
     pos[0] = ehf_light_dir[0];
     pos[1] = ehf_light_dir[1];
     pos[2] = ehf_light_dir[2];
-    vec3_rotate(ehf_light_pos, inv, pos);
-    return mtx_commit(list);
+    rotate_vector3(ehf_light_pos, inv, pos);
+    return EhGumPckt_SetCurMatrix(list);
 }
 
-void *ehf_draw_end(void *list, EhfInst *e, EhfOpts *o)
+void *lEhfDraw_PostProcess(void *list, EhfInst *e, EhfOpts *o)
 {
-    mtx_set_mode(1);
-    mtx_pop();
-    list = mtx_commit(list);
-    mtx_set_mode(2);
-    mtx_pop();
-    list = mtx_commit(list);
+    EhGum_MatrixMode(1);
+    EhGum_PopMatrix();
+    list = EhGumPckt_SetCurMatrix(list);
+    EhGum_MatrixMode(2);
+    EhGum_PopMatrix();
+    list = EhGumPckt_SetCurMatrix(list);
     return dl_tex_scale(list, 1.0f, 1.0f);
 }
 
 /* Runs the timeline of `c` for one frame: places and removes characters, then steps the nested
    sprites. */
-int ehf_clip_step(EhfInst *e, EhfClip *c)
+int lEhfDraw_ExecScript(EhfInst *e, EhfClip *c)
 {
     EhfCmd *cmd;
     EhfClip *n;
@@ -684,13 +684,13 @@ int ehf_clip_step(EhfInst *e, EhfClip *c)
     c->frame++;
     if (c->frame >= c->frames || (c == &e->root && c->frame >= e->limit)) {
         if (c == &e->root) {
-            ehf_inst_reset(e, e->file, 1);
+            lEhfDraw_Restart(e, e->file, 1);
         } else {
             c->cmd = (EhfCmd *)((char *)c->chr + c->chr[2]);
             c->frame = 0;
             c->wait = 0;
             if (c->child != 0) {
-                ehf_clip_free(c);
+                lEhfDraw_RemoveChild(c);
             }
         }
     }
@@ -704,10 +704,10 @@ int ehf_clip_step(EhfInst *e, EhfClip *c)
             }
             if (cmd->chr == -1) {
                 if (cmd->depth != 0xFFFF) {
-                    c->child = ehf_list_remove(c->child, cmd->depth);
+                    c->child = lEhfDraw_RemoveItem(c->child, cmd->depth);
                 }
             } else {
-                n = ehf_clip_alloc(e);
+                n = lEhfDraw_AllocItem(e);
                 n->chr = (int *)((char *)e->file + e->hdr->chars + cmd->chr * 0x10);
                 n->depth = cmd->depth;
                 n->start = c->frame;
@@ -730,7 +730,7 @@ int ehf_clip_step(EhfInst *e, EhfClip *c)
                     break;
                 }
                 n->track = (EhfTrack *)(tbl + ((int *)tbl)[cmd->track]);
-                c->child = ehf_list_insert(c->child, n);
+                c->child = lEhfDraw_InsertItem(c->child, n);
             }
             if (cmd->wait > 0) {
                 c->wait = cmd->wait - 1;
@@ -745,7 +745,7 @@ int ehf_clip_step(EhfInst *e, EhfClip *c)
     if (k != 0) {
         do {
             if (k->chr[0] == 3) {
-                ehf_clip_step(e, k);
+                lEhfDraw_ExecScript(e, k);
             }
             k = k->next;
         } while (k != c->child);
@@ -753,13 +753,13 @@ int ehf_clip_step(EhfInst *e, EhfClip *c)
     return 1;
 }
 
-void ehf_nop(EhfInst *e, EhfClip *c)
+void lEhfDraw_SetupTexture(EhfInst *e, EhfClip *c)
 {
 }
 
 /* A sprite marked as camera (chr[6]) holding a shape: replaces `out` with the view that maps the
    camera rectangle onto the instance. */
-int ehf_camera(EhfInst *e, float *out)
+int lEhfDraw_CheckRootMatrix(EhfInst *e, float *out)
 {
     float cam[16];
     float m1[16];
@@ -783,18 +783,18 @@ int ehf_camera(EhfInst *e, float *out)
         if (c->chr[0] == 3 && c->chr[6] != 0 && c->child != 0 && c->child->child != 0) {
             shape = c->child->child->chr;
             if (shape[0] == 0) {
-                ehf_track_eval(m1, &cx, 0, c->track, c->start, root->frame);
-                ehf_track_eval(m2, &cx, 0, c->child->track, c->child->start, c->frame);
-                mat4_mul(m1, m1, m2);
-                mat4_inverse(inv, m1);
-                mat4_identity(out);
-                mat4_translate2(out, e->x, e->y);
-                mat4_translate2(out, -(float)e->w * 0.5f, -(float)e->h * 0.5f);
+                lEhfDraw_GetAnimMatrix(m1, &cx, 0, c->track, c->start, root->frame);
+                lEhfDraw_GetAnimMatrix(m2, &cx, 0, c->child->track, c->child->start, c->frame);
+                sceVfpuMatrix4Mul(m1, m1, m2);
+                EhfGeom_InvertMatrix(inv, m1);
+                sceVfpuMatrix4Unit(out);
+                EhfGeom_TransMatrix(out, e->x, e->y);
+                EhfGeom_TransMatrix(out, -(float)e->w * 0.5f, -(float)e->h * 0.5f);
                 mv = e->movie;
                 s = ((float *)shape)[3] * 2048.0f;
                 r = (float)(mv->xmax - mv->xmin) / (float)(mv->ymax - mv->ymin);
-                mat4_scale2(out, (float)e->w / s, r * (float)e->h / s);
-                mat4_mul(out, out, inv);
+                EhfGeom_ScaleMatrix(out, (float)e->w / s, r * (float)e->h / s);
+                sceVfpuMatrix4Mul(out, out, inv);
                 return 1;
             }
         }
@@ -807,7 +807,7 @@ int ehf_camera(EhfInst *e, float *out)
 /* Combines the clip's color transform `cx` with the parent's `p` into `cx`. */
 #define EHF_DIV256(x) ((x) / 256)
 
-void *ehf_draw_list(void *list, EhfInst *e, EhfClip *clip, float *mtx, EhfColor *p, EhfOpts *o)
+void *lEhfDraw_DrawPrim(void *list, EhfInst *e, EhfClip *clip, float *mtx, EhfColor *p, EhfOpts *o)
 {
     EhfEval ev;
     float m2[16];
@@ -833,28 +833,28 @@ void *ehf_draw_list(void *list, EhfInst *e, EhfClip *clip, float *mtx, EhfColor 
             goto next;
         }
         if (c->clip > 0) {
-            list = dl_clear_depth(list, 0);
-            list = dl_clear(list, 0x12);
-            list = dl_stencil_op(list, 1, 0xFF, 0xFF);
-            list = dl_stencil_func(list, 2, 2, 2);
-            list = dl_enable(list, 3);
-            list = dl_pixel_mask(list, 0xFFFFFF);
+            list = EhPckt_GuClearStencil(list, 0);
+            list = EhPckt_GuClear(list, 0x12);
+            list = EhPckt_GuStencilFunc(list, 1, 0xFF, 0xFF);
+            list = EhPckt_GuStencilOp(list, 2, 2, 2);
+            list = EhPckt_GuEnable(list, 3);
+            list = EhPckt_GuPixelMask(list, 0xFFFFFF);
             masking = c->clip;
         } else if (c->depth < masking) {
-            list = dl_stencil_op(list, 1, 0xFF, 0xFF);
-            list = dl_stencil_op(list, 2, 0xFF, 0xFF);
-            list = dl_stencil_func(list, 0, 2, 2);
-            list = dl_enable(list, 3);
+            list = EhPckt_GuStencilFunc(list, 1, 0xFF, 0xFF);
+            list = EhPckt_GuStencilFunc(list, 2, 0xFF, 0xFF);
+            list = EhPckt_GuStencilOp(list, 0, 2, 2);
+            list = EhPckt_GuEnable(list, 3);
         } else if (masking > 0) {
-            list = dl_disable(list, 3);
+            list = EhPckt_GuDisable(list, 3);
             masking = -1;
         }
         switch (c->chr[0]) {
         case 0:
-            list = ehf_draw_shape(list, e, c, clip->frame, mtx, p, o);
+            list = lEhfDraw_SetupShape(list, e, c, clip->frame, mtx, p, o);
             break;
         case 1:
-            list = ehf_draw_text(list, e, c, clip->frame, mtx, p);
+            list = lEhfDraw_SetupFont(list, e, c, clip->frame, mtx, p);
             break;
         case 3:
             if (c->chr[6] != 0) {
@@ -868,14 +868,14 @@ void *ehf_draw_list(void *list, EhfInst *e, EhfClip *clip, float *mtx, EhfColor 
                 ev.track = c->track;
                 ev.start = c->start;
                 ev.frame = clip->frame;
-                ev.fn = ehf_track_eval;
+                ev.fn = lEhfDraw_GetAnimMatrix;
                 if (o->eval_cb(c->depth, o->eval_arg, &ev) == 0) {
-                    ehf_track_eval(m, &cx, 0, c->track, c->start, clip->frame);
+                    lEhfDraw_GetAnimMatrix(m, &cx, 0, c->track, c->start, clip->frame);
                 }
             } else {
-                ehf_track_eval(m, &cx, 0, c->track, c->start, clip->frame);
+                lEhfDraw_GetAnimMatrix(m, &cx, 0, c->track, c->start, clip->frame);
             }
-            mat4_mul(m2, mtx, m);
+            sceVfpuMatrix4Mul(m2, mtx, m);
             mb = EHF_DIV256(cx.mul[2] * p->mul[2]);
             mg = EHF_DIV256(cx.mul[1] * p->mul[1]);
             ma = EHF_DIV256(cx.mul[3] * p->mul[3]);
@@ -892,26 +892,26 @@ void *ehf_draw_list(void *list, EhfInst *e, EhfClip *clip, float *mtx, EhfColor 
             cx.add[1] = ag;
             cx.add[2] = ab;
             cx.add[3] = aa;
-            list = ehf_draw_list(list, e, c, m2, &cx, o);
+            list = lEhfDraw_DrawPrim(list, e, c, m2, &cx, o);
             break;
         default:
             return list;
         }
         if (c->clip > 0) {
-            list = dl_disable(list, 3);
-            list = dl_pixel_mask(list, 0);
+            list = EhPckt_GuDisable(list, 3);
+            list = EhPckt_GuPixelMask(list, 0);
         }
     next:
         c = c->next;
     } while (c != clip->child);
     if (masking >= 0) {
-        list = dl_disable(list, 3);
+        list = EhPckt_GuDisable(list, 3);
     }
     return list;
 }
 
 /* Base matrix and color of a track at `frame`, interpolated between the surrounding keys. */
-static void ehf_track_eval(float *m, EhfColor *cx, int *ratio, EhfTrack *t, int start, int frame)
+static void lEhfDraw_GetAnimMatrix(float *m, EhfColor *cx, int *ratio, EhfTrack *t, int start, int frame)
 {
     unsigned short f;
     unsigned short size;
@@ -940,7 +940,7 @@ static void ehf_track_eval(float *m, EhfColor *cx, int *ratio, EhfTrack *t, int 
     m[13] = t->m[5];
     m[14] = 0.0f;
     m[15] = 1.0f;
-    *cx = ehf_color_identity;
+    *cx = gEhfDraw_UnitCxForm;
     if (t->nkeys > 0) {
         f = frame - start;
         size = t->key_size;
@@ -1066,7 +1066,7 @@ typedef struct EhfMesh {               /* 0x18 per mesh of a shape */
     unsigned int prim;                 /* +0x14 prim << 16 | count */
 } EhfMesh;
 
-void *ehf_draw_shape(void *list, EhfInst *e, EhfClip *c, unsigned int frame, float *mtx, EhfColor *p, EhfOpts *o)
+void *lEhfDraw_SetupShape(void *list, EhfInst *e, EhfClip *c, unsigned int frame, float *mtx, EhfColor *p, EhfOpts *o)
 {
     int ratio;
     EhfEval ev;
@@ -1092,7 +1092,7 @@ void *ehf_draw_shape(void *list, EhfInst *e, EhfClip *c, unsigned int frame, flo
 
     ratio = -1;
     shape = c->chr;
-    ehf_track_eval(m, &cx, &ratio, c->track, c->start, frame);
+    lEhfDraw_GetAnimMatrix(m, &cx, &ratio, c->track, c->start, frame);
     if (o->flags & 0x80) {
         ev.m = m;
         ev.cx = &cx;
@@ -1100,10 +1100,10 @@ void *ehf_draw_shape(void *list, EhfInst *e, EhfClip *c, unsigned int frame, flo
         ev.parent = mtx;
         ev.track = c->track;
         ev.start = c->start;
-        ev.fn = ehf_track_eval;
+        ev.fn = lEhfDraw_GetAnimMatrix;
         ev.frame = frame;
         if (o->eval_cb(c->depth, o->eval_arg, &ev) == 0) {
-            ehf_track_eval(m, &cx, &ratio, c->track, c->start, frame);
+            lEhfDraw_GetAnimMatrix(m, &cx, &ratio, c->track, c->start, frame);
         }
     }
     b = EHF_DIV256(cx.mul[2] * p->mul[2]);
@@ -1126,73 +1126,73 @@ void *ehf_draw_shape(void *list, EhfInst *e, EhfClip *c, unsigned int frame, flo
     cx.mul[1] = ALLEGREX_MIN(ALLEGREX_MAX(cx.mul[1], 0), 0xFF);
     cx.mul[0] = ALLEGREX_MIN(ALLEGREX_MAX(cx.mul[0], 0), 0xFF);
     cx.mul[3] = ALLEGREX_MIN(ALLEGREX_MAX(cx.mul[3], 0), 0xFF);
-    list = dl_ambient_light(list, cx.mul[0] + ((cx.mul[1] << 8) + ((cx.mul[3] << 24) + (cx.mul[2] << 16))));
-    mat4_translate2(m, ((float *)shape)[1], ((float *)shape)[2]);
-    mat4_scale2(m, ((float *)shape)[3], ((float *)shape)[3]);
-    mat4_mul(m, mtx, m);
-    list = dl_set_matrix(list, 1, m);
+    list = EhPckt_GuAmbient(list, cx.mul[0] + ((cx.mul[1] << 8) + ((cx.mul[3] << 24) + (cx.mul[2] << 16))));
+    EhfGeom_TransMatrix(m, ((float *)shape)[1], ((float *)shape)[2]);
+    EhfGeom_ScaleMatrix(m, ((float *)shape)[3], ((float *)shape)[3]);
+    sceVfpuMatrix4Mul(m, mtx, m);
+    list = EhPckt_GuSetMatrix(list, 1, m);
     if (ratio >= 0) {
         w = (float)ratio;
-        list = dl_morph_weight(1.0f - w * (1.0f / 65535.0f), list, 0);
-        list = dl_morph_weight(w * (1.0f / 65535.0f), list, 1);
+        list = EhPckt_GuMorphWeight(1.0f - w * (1.0f / 65535.0f), list, 0);
+        list = EhPckt_GuMorphWeight(w * (1.0f / 65535.0f), list, 1);
     }
     cur = 0xFFFFFFFF;
     if (o->flags & 0x100) {
-        list = dl_blend_func(list, 0, 2, 10, 0xFFFFFFFF, 0xFFFFFFFF);
+        list = EhPckt_GuBlendFunc(list, 0, 2, 10, 0xFFFFFFFF, 0xFFFFFFFF);
     } else {
-        list = dl_blend_func(list, 0, 2, 3, 0, 0);
+        list = EhPckt_GuBlendFunc(list, 0, 2, 3, 0, 0);
     }
     mh = (EhfMesh *)((char *)shape + shape[4]);
     end = (EhfMesh *)((char *)mh + shape[5]);
     for (; mh < end; mh++) {
         if (mh->tex != 0) {
             if (cur != (mh->tex & 0xFFFF)) {
-                list = dl_enable(list, 9);
+                list = EhPckt_GuEnable(list, 9);
                 cur = (unsigned short)mh->tex;
                 tex = (EhfTex *)((char *)e->file + e->hdr->tex + cur);
-                list = dl_tex_func(list, 0, 1);
+                list = EhPckt_GuTexFunc(list, 0, 1);
                 if (o->tex_cb == 0) {
-                    list = gim_set_texture(list, tex->gim);
+                    list = EhGimPckt_SetTextureSimple(list, tex->gim);
                 } else {
                     list = o->tex_cb(list, o->tex_arg, tex, cur);
                 }
                 if ((o->flags & 0x100) || (tex->flags & 1)) {
-                    list = dl_blend_func(list, 0, 2, 10, 0xFFFFFFFF, 0xFFFFFFFF);
+                    list = EhPckt_GuBlendFunc(list, 0, 2, 10, 0xFFFFFFFF, 0xFFFFFFFF);
                 } else {
-                    list = dl_blend_func(list, 0, 2, 3, 0, 0);
+                    list = EhPckt_GuBlendFunc(list, 0, 2, 3, 0, 0);
                 }
                 if ((tex->flags & 0x10) || (o->flags & 0x400)) {
-                    list = dl_set_tex_filter(list, 1, 1);
+                    list = EhPckt_GuTexFilter(list, 1, 1);
                 } else {
-                    list = dl_set_tex_filter(list, 0, 0);
+                    list = EhPckt_GuTexFilter(list, 0, 0);
                 }
             }
         } else {
             cur = 0xFFFFFFFF;
-            list = dl_disable(list, 9);
+            list = EhPckt_GuDisable(list, 9);
         }
         cx.add[2] = ALLEGREX_MIN(ALLEGREX_MAX(cx.add[2], 0), 0xFF);
         cx.add[1] = ALLEGREX_MIN(ALLEGREX_MAX(cx.add[1], 0), 0xFF);
         cx.add[0] = ALLEGREX_MIN(ALLEGREX_MAX(cx.add[0], 0), 0xFF);
         cx.add[3] = ALLEGREX_MIN(ALLEGREX_MAX(cx.add[3], 0), 0xFF);
         col = cx.add[0] + ((cx.add[1] << 8) + ((cx.add[3] << 24) + (cx.add[2] << 16)));
-        list = dl_material_colors(list, col, 0xFFFFFFFF, 0xFFFFFFFF, 0xFFFFFFFF);
-        list = dl_material(list, 1, ((unsigned char)mh->alpha << 24) + (mh->color & 0xFFFFFF));
+        list = EhPckt_GuModelColor(list, col, 0xFFFFFFFF, 0xFFFFFFFF, 0xFFFFFFFF);
+        list = EhPckt_GuMaterial(list, 1, ((unsigned char)mh->alpha << 24) + (mh->color & 0xFFFFFF));
         zero[0] = 0.0f;
         zero[1] = 0.0f;
         zero[2] = 0.0f;
-        list = dl_light_color(list, 0, 2, col);
-        list = dl_light_color(list, 0, 4, col);
-        list = dl_light(list, 0, 0, 6, zero);
+        list = EhPckt_GuLightColor(list, 0, 2, col);
+        list = EhPckt_GuLightColor(list, 0, 4, col);
+        list = EhPckt_GuLight(list, 0, 0, 6, zero);
         lpos[0] = ehf_light_pos[0];
         lpos[1] = ehf_light_pos[1] * -1.0f;
         lpos[2] = ehf_light_pos[2];
-        list = dl_light_color(list, 1, 2, col);
-        list = dl_light_color(list, 1, 4, col);
-        list = dl_light(list, 1, 0, 6, lpos);
-        list = dl_enable(list, 0xB);
-        list = dl_light_mode(list, 1);
-        list = dl_draw_array(list, (mh->prim >> 16) & 7, mh->vtype & 0xFFFFFF, mh->prim & 0xFFFF, 0,
+        list = EhPckt_GuLightColor(list, 1, 2, col);
+        list = EhPckt_GuLightColor(list, 1, 4, col);
+        list = EhPckt_GuLight(list, 1, 0, 6, lpos);
+        list = EhPckt_GuEnable(list, 0xB);
+        list = EhPckt_GuLightMode(list, 1);
+        list = EhPckt_GuDrawArray(list, (mh->prim >> 16) & 7, mh->vtype & 0xFFFFFF, mh->prim & 0xFFFF, 0,
                              (char *)shape + shape[6] + mh->verts);
     }
     return list;
@@ -1206,7 +1206,7 @@ typedef struct EhfGlyph {              /* 0x14 per glyph of a text */
 } EhfGlyph;
 
 /* A text: one glyph shape per character, placed by its own offset and scale. */
-void *ehf_draw_text(void *list, EhfInst *e, EhfClip *c, unsigned int frame, float *mtx, EhfColor *p)
+void *lEhfDraw_SetupFont(void *list, EhfInst *e, EhfClip *c, unsigned int frame, float *mtx, EhfColor *p)
 {
     int *txt = c->chr;
     EhfGlyph *gl = (EhfGlyph *)((char *)txt + txt[1]);
@@ -1222,7 +1222,7 @@ void *ehf_draw_text(void *list, EhfInst *e, EhfClip *c, unsigned int frame, floa
     EhfMesh *mh;
     EhfMesh *mend;
 
-    ehf_track_eval(m, &cx, 0, c->track, c->start, frame);
+    lEhfDraw_GetAnimMatrix(m, &cx, 0, c->track, c->start, frame);
     r = (float *)txt;
     mb = EHF_DIV256(cx.mul[2] * p->mul[2]);
     mg = EHF_DIV256(cx.mul[1] * p->mul[1]);
@@ -1256,8 +1256,8 @@ void *ehf_draw_text(void *list, EhfInst *e, EhfClip *c, unsigned int frame, floa
     base[13] = r[10];
     base[14] = 0.0f;
     base[15] = 1.0f;
-    mat4_mul(m, m, base);
-    mat4_mul(m, mtx, m);
+    sceVfpuMatrix4Mul(m, m, base);
+    sceVfpuMatrix4Mul(m, mtx, m);
     for (; gl < end; gl++) {
         g2[0] = m[0];
         g2[1] = m[1];
@@ -1275,16 +1275,16 @@ void *ehf_draw_text(void *list, EhfInst *e, EhfClip *c, unsigned int frame, floa
         g2[13] = m[13];
         g2[14] = m[14];
         g2[15] = m[15];
-        mat4_translate2(g2, gl->x, gl->y);
-        mat4_scale2(g2, gl->scale, gl->scale);
+        EhfGeom_TransMatrix(g2, gl->x, gl->y);
+        EhfGeom_ScaleMatrix(g2, gl->scale, gl->scale);
         shape = (int *)((char *)e->file + e->hdr->chars + gl->chr);
-        mat4_translate2(g2, ((float *)shape)[1], ((float *)shape)[2]);
-        list = dl_set_matrix(list, 1, g2);
-        list = dl_material(list, 1, gl->color);
+        EhfGeom_TransMatrix(g2, ((float *)shape)[1], ((float *)shape)[2]);
+        list = EhPckt_GuSetMatrix(list, 1, g2);
+        list = EhPckt_GuMaterial(list, 1, gl->color);
         mh = (EhfMesh *)((char *)shape + 0x20);
         mend = (EhfMesh *)((char *)mh + shape[3]);
         for (; mh < mend; mh++) {
-            list = dl_draw_array(list, (mh->prim >> 16) & 7, mh->vtype & 0xFFFFFF, mh->prim & 0xFFFF, 0,
+            list = EhPckt_GuDrawArray(list, (mh->prim >> 16) & 7, mh->vtype & 0xFFFFFF, mh->prim & 0xFFFF, 0,
                                  (char *)shape + shape[4] + mh->verts);
         }
     }
@@ -1293,7 +1293,7 @@ void *ehf_draw_text(void *list, EhfInst *e, EhfClip *c, unsigned int frame, floa
 
 /* Rewinds `e` to frame 0 of `f` and replays up to the target frame (`keep`: called from the
    timeline at the end of the movie). */
-int ehf_inst_reset(EhfInst *e, EhfFile *f, int keep)
+int lEhfDraw_Restart(EhfInst *e, EhfFile *f, int keep)
 {
     EhfClip *root;
     char *cmds;
@@ -1314,21 +1314,21 @@ int ehf_inst_reset(EhfInst *e, EhfFile *f, int keep)
     if (keep) {
         while (root->frame != e->target) {
             root->frame--;
-            ehf_clip_step(e, root);
+            lEhfDraw_ExecScript(e, root);
             root->frame++;
         }
     } else {
         root->frame--;
-        ehf_clip_step(e, root);
+        lEhfDraw_ExecScript(e, root);
         while (root->frame != e->target) {
-            ehf_clip_step(e, root);
+            lEhfDraw_ExecScript(e, root);
         }
     }
     e->ready = 1;
     return 1;
 }
 
-EhfClip *ehf_clip_alloc(EhfInst *e)
+EhfClip *lEhfDraw_AllocItem(EhfInst *e)
 {
     EhfClip *last = (EhfClip *)((char *)e + e->hdr->inst_size) - 1;
     EhfClip *c;
@@ -1343,7 +1343,7 @@ EhfClip *ehf_clip_alloc(EhfInst *e)
 }
 
 /* Inserts `c` in the depth-sorted list `head` (replacing a clip at the same depth). */
-EhfClip *ehf_list_insert(EhfClip *head, EhfClip *c)
+EhfClip *lEhfDraw_InsertItem(EhfClip *head, EhfClip *c)
 {
     EhfClip *k;
 
@@ -1356,7 +1356,7 @@ EhfClip *ehf_list_insert(EhfClip *head, EhfClip *c)
     for (;;) {
         if (k->depth == c->depth) {
             if (k->child != 0) {
-                ehf_clip_free(k);
+                lEhfDraw_RemoveChild(k);
             }
             if (k->next == k) {
                 k->chr = 0;
@@ -1394,7 +1394,7 @@ EhfClip *ehf_list_insert(EhfClip *head, EhfClip *c)
     }
 }
 
-EhfClip *ehf_list_remove(EhfClip *head, unsigned int depth)
+EhfClip *lEhfDraw_RemoveItem(EhfClip *head, unsigned int depth)
 {
     EhfClip *k = head;
 
@@ -1408,7 +1408,7 @@ EhfClip *ehf_list_remove(EhfClip *head, unsigned int depth)
 found:
     k->chr = 0;
     if (k->child != 0) {
-        ehf_clip_free(k);
+        lEhfDraw_RemoveChild(k);
     }
     if (k->prev == k) {
         return 0;
@@ -1421,13 +1421,13 @@ found:
     return head;
 }
 
-void ehf_clip_free(EhfClip *c)
+void lEhfDraw_RemoveChild(EhfClip *c)
 {
     EhfClip *k = c->child;
 
     do {
         if (k->child != 0) {
-            ehf_clip_free(k);
+            lEhfDraw_RemoveChild(k);
         }
         k->chr = 0;
         k = k->next;
@@ -1435,43 +1435,43 @@ void ehf_clip_free(EhfClip *c)
     c->child = 0;
 }
 
-void mat4_scale2(float *m, float sx, float sy)
+void EhfGeom_ScaleMatrix(float *m, float sx, float sy)
 {
     float s[16];
 
-    mat4_identity(s);
+    sceVfpuMatrix4Unit(s);
     s[0] = sx;
     s[5] = sy;
-    mat4_mul(m, m, s);
+    sceVfpuMatrix4Mul(m, m, s);
 }
 
-void mat4_translate2(float *m, float x, float y)
+void EhfGeom_TransMatrix(float *m, float x, float y)
 {
     float t[16];
 
-    mat4_identity(t);
+    sceVfpuMatrix4Unit(t);
     t[12] = x;
     t[13] = y;
-    mat4_mul(m, m, t);
+    sceVfpuMatrix4Mul(m, m, t);
 }
 
-void mat4_rotate_z(float *m, int angle)
+void EhfGeom_RotationMatrix(float *m, int angle)
 {
     float r[16];
     float a;
     float c;
 
-    mat4_identity(r);
+    sceVfpuMatrix4Unit(r);
     a = angle * 3.1415927f / 32768.0f;
-    c = cosf_vfpu(a);
-    r[4] = sinf_vfpu(a);
+    c = sceVfpuScalarCos(a);
+    r[4] = sceVfpuScalarSin(a);
     r[1] = -r[4];
     r[0] = c;
     r[5] = c;
-    mat4_mul(m, m, r);
+    sceVfpuMatrix4Mul(m, m, r);
 }
 
-static float mat4_det(float *m)
+static float EhfGeom_DetMatrix(float *m)
 {
     return m[0] * (m[5] * m[10] * m[15] + m[6] * m[11] * m[13] + m[7] * m[9] * m[14] - m[7] * m[10] * m[13] - m[6] * m[9] * m[15] - m[5] * m[11] * m[14])
          - m[1] * (m[4] * m[10] * m[15] + m[6] * m[11] * m[12] + m[7] * m[8] * m[14] - m[7] * m[10] * m[12] - m[6] * m[8] * m[15] - m[4] * m[11] * m[14])
@@ -1479,7 +1479,7 @@ static float mat4_det(float *m)
          - m[3] * (m[4] * m[9] * m[14] + m[5] * m[10] * m[12] + m[6] * m[8] * m[13] - m[6] * m[9] * m[12] - m[5] * m[8] * m[14] - m[4] * m[10] * m[13]);
 }
 
-void mat4_inverse(float *out, float *m)
+void EhfGeom_InvertMatrix(float *out, float *m)
 {
     float m0 = m[0], m1 = m[1], m2 = m[2], m3 = m[3];
     float m4 = m[4], m5 = m[5], m6 = m[6], m7 = m[7];
@@ -1497,7 +1497,7 @@ void mat4_inverse(float *out, float *m)
     float k = m0 * m9 - m1 * m8;
     float l = m0 * m13 - m1 * m12;
     float n = m0 * m5 - m1 * m4;
-    float det = 1.0f / mat4_det(m);
+    float det = 1.0f / EhfGeom_DetMatrix(m);
     float ndet = -det;
 
     out[0] = det * (m13 * a + (m5 * c - m9 * b));

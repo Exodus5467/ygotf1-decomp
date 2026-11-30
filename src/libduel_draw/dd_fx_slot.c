@@ -5,8 +5,8 @@
    summon effects. */
 #include "dd_fx.h"
 
-void *model_hook(void *m, int which, void *v);
-void snd_cmd_fef9(void);
+void *tgModel_SetUserCallBack(void *m, int which, void *v);
+void YgSys_SndStopSEOnly(void);
 
 /* the effect tasks (start functions; the task's user data is the DdFxSlot) */
 int dd_fx13_start(DdFxSlot *s, int a, int b);          /* 13-23 */
@@ -296,23 +296,23 @@ void dd_fx3_start(DdFxOwner *o, int id)
         switch (id) {
         case 100:
             dd_fx_fade_set(71, 15);
-            model_hook(o->model, 1, dd_fx_fade_cb);
+            tgModel_SetUserCallBack(o->model, 1, dd_fx_fade_cb);
             break;
         case 101:
             dd_fx_fade_set(61, 15);
-            model_hook(o->model, 1, dd_fx_fade_cb);
+            tgModel_SetUserCallBack(o->model, 1, dd_fx_fade_cb);
             break;
         case 113: case 114:
             dd_fx_fade_set(1, 15);
-            model_hook(o->model, 1, dd_fx_fade_cb);
+            tgModel_SetUserCallBack(o->model, 1, dd_fx_fade_cb);
             break;
         default:
-            model_hook(o->model, 1, 0);
+            tgModel_SetUserCallBack(o->model, 1, 0);
             break;
         }
         break;
     default:
-        model_hook(o->model, 1, 0);
+        tgModel_SetUserCallBack(o->model, 1, 0);
         break;
     }
 }
@@ -322,7 +322,7 @@ void dd_fx3_stop(DdFxOwner *o)
     DdFxSlot *s = o->fx3;
 
     if (s != 0) {
-        snd_cmd_fef9();
+        YgSys_SndStopSEOnly();
         dd_task_kill(s->task);
         s->task = -1;
         o->fx3 = 0;

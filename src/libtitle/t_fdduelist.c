@@ -20,7 +20,7 @@ int tpartner_update_net(void);
 void *tpartner_draw(void *list);
 void tpt_set_name(short i, int kind, int type2, int src, int deck, void *name);
 void *tframe_cursor(void *list, unsigned int color, int x, int y, int w, int h);
-void *extdata_draw();
+void *YgSysDLFile_Draw();
 void *tfd_show_duelinfo(void *list, int i, int x, int y, int w, int h);
 void *tfd_sprite_anim(void *list, int i, int x, int y, int w, int h);
 void tfd_adhoctop_draw(int step);
@@ -200,9 +200,9 @@ void *tfd_duelist_draw2(void *list)
         }
         list = title_ehf_draw(list, 0xC);
         if (title_ehf_frame(0xC) == 0x17)
-            se_play(0x628C);
+            YgSys_SndPlaySE(0x628C);
         else if (title_ehf_frame(0xC) == 0x4B)
-            se_play(0x628D);
+            YgSys_SndPlaySE(0x628D);
         if (t->step >= 11) {
             list = tbox_header(list, tfd_show_duelinfo);
             list = tbox_corner(list, tfd_sprite_anim);
@@ -223,7 +223,7 @@ void *tfd_duelist_draw2(void *list)
             }
         }
     } else if (t->step >= 0x23 && t->step < 0x26) {
-        list = extdata_draw(list);
+        list = YgSysDLFile_Draw(list);
     } else if (t->step > 0x26) {
         list = tdl_deck_draw(title_ehf_draw(list, 10));
     }

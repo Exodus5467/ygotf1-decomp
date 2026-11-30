@@ -37,51 +37,51 @@ extern unsigned short postfx_vtx_088ED080[];
 extern unsigned short postfx_vtx_088ED180[];
 extern unsigned int postfx_clut_a[256];  /* 0x088F9800 */
 extern unsigned int postfx_clut_b[256];  /* 0x088F9C00 */
-extern int postfx_param;                 /* 0x088FA000 */
+extern int gEfsEfscr_pvOpenedPacket;                 /* 0x088FA000 */
 
 void *sceGeEdramGetAddr(void);
-unsigned int *gfx_get_state(void);
-unsigned int *gfx_set_draw_target(unsigned int *list, int base, unsigned int fbp, int w, int h, int psm);
-unsigned int *gfx_set_default_target(unsigned int *list);
-unsigned int *dl_clear_depth(unsigned int *list, unsigned int z);
-unsigned int *dl_clear(unsigned int *list, unsigned int flags);
-unsigned int *dl_color(unsigned int *list, unsigned int color);
-unsigned int *dl_enable(unsigned int *list, int state);
-unsigned int *dl_disable(unsigned int *list, int state);
-unsigned int *dl_tex_mode(unsigned int *list, int psm, int maxmips, int a2, int swizzle);
-unsigned int *dl_tex_func(unsigned int *list, int func, int comp);
-unsigned int *dl_set_tex_filter(unsigned int *list, int min, int mag);
-unsigned int *dl_tex_image(unsigned int *list, int mip, int w, int h, int tbw, void *addr);
-unsigned int *dl_tex_sync(unsigned int *list);
-unsigned int *dl_tex_flush(unsigned int *list);
-unsigned int *dl_tex_wrap(unsigned int *list, int u, int v);
-unsigned int *dl_blend_func(unsigned int *list, int op, int src, int dst, unsigned int srcfix, unsigned int dstfix);
-unsigned int *dl_draw_array(unsigned int *list, int prim, unsigned int vtype, int count, void *indices, void *vertices);
-unsigned int *dl_clut_mode(unsigned int *list, int psm, int shift, int mask, int start);
-unsigned int *dl_clut_load(unsigned int *list, int n, void *clut);
-unsigned int *dl_stencil_op(unsigned int *list, int fail, int zfail, int zpass);
-unsigned int *dl_stencil_func(unsigned int *list, int func, int ref, int mask);
+unsigned int *EhGe_GetInfo(void);
+unsigned int *EhGe_StartRenderBuffer(unsigned int *list, int base, unsigned int fbp, int w, int h, int psm);
+unsigned int *EhGe_FinishRenderBuffer(unsigned int *list);
+unsigned int *EhPckt_GuClearStencil(unsigned int *list, unsigned int z);
+unsigned int *EhPckt_GuClear(unsigned int *list, unsigned int flags);
+unsigned int *EhPckt_GuColor(unsigned int *list, unsigned int color);
+unsigned int *EhPckt_GuEnable(unsigned int *list, int state);
+unsigned int *EhPckt_GuDisable(unsigned int *list, int state);
+unsigned int *EhPckt_GuTexMode(unsigned int *list, int psm, int maxmips, int a2, int swizzle);
+unsigned int *EhPckt_GuTexFunc(unsigned int *list, int func, int comp);
+unsigned int *EhPckt_GuTexFilter(unsigned int *list, int min, int mag);
+unsigned int *EhPckt_GuTexImage(unsigned int *list, int mip, int w, int h, int tbw, void *addr);
+unsigned int *EhPckt_GuTexSync(unsigned int *list);
+unsigned int *EhPckt_GuTexFlush(unsigned int *list);
+unsigned int *EhPckt_GuTexWrap(unsigned int *list, int u, int v);
+unsigned int *EhPckt_GuBlendFunc(unsigned int *list, int op, int src, int dst, unsigned int srcfix, unsigned int dstfix);
+unsigned int *EhPckt_GuDrawArray(unsigned int *list, int prim, unsigned int vtype, int count, void *indices, void *vertices);
+unsigned int *EhPckt_GuClutMode(unsigned int *list, int psm, int shift, int mask, int start);
+unsigned int *EhPckt_GuClutLoad(unsigned int *list, int n, void *clut);
+unsigned int *EhPckt_GuStencilFunc(unsigned int *list, int fail, int zfail, int zpass);
+unsigned int *EhPckt_GuStencilOp(unsigned int *list, int func, int ref, int mask);
 
-void postfx_blur(unsigned int *list, int src, int dst, int w, void *v0, int n0, void *v1, int n1, void *v2, int n2, void *v3, int n3);
+void lEffect_Outline_DrawCore(unsigned int *list, int src, int dst, int w, void *v0, int n0, void *v1, int n1, void *v2, int n2, void *v3, int n3);
 
-void postfx_clear_depth(unsigned int *list)
+void Effect_Outline_Prepare(unsigned int *list)
 {
-    dl_clear(dl_clear_depth(list, 0), 0x12);
+    EhPckt_GuClear(EhPckt_GuClearStencil(list, 0), 0x12);
 }
 
-void postfx_blur_a(unsigned int *list)
+void Effect_Outline_Draw128(unsigned int *list)
 {
-    postfx_blur(list, 0x1F8000, 0x1F0000, 0x80, postfx_vtx_088EB9E0, 2, postfx_vtx_088EBA00, 16, postfx_vtx_088EBB00, 16, postfx_vtx_088EBC00, 4);
+    lEffect_Outline_DrawCore(list, 0x1F8000, 0x1F0000, 0x80, postfx_vtx_088EB9E0, 2, postfx_vtx_088EBA00, 16, postfx_vtx_088EBB00, 16, postfx_vtx_088EBC00, 4);
 }
 
-void postfx_blur_b(unsigned int *list)
+void Effect_Outline_Draw256(unsigned int *list)
 {
-    postfx_blur(list, 0x1F0000, 0x1E0000, 0x100, postfx_vtx_088EBC40, 2, postfx_vtx_088EBC60, 16, postfx_vtx_088EBD60, 64, postfx_vtx_088EC160, 8);
+    lEffect_Outline_DrawCore(list, 0x1F0000, 0x1E0000, 0x100, postfx_vtx_088EBC40, 2, postfx_vtx_088EBC60, 16, postfx_vtx_088EBD60, 64, postfx_vtx_088EC160, 8);
 }
 
 /* The vertex tables live in locals and the frame address is built as `frame = edram; frame += ...`
    (the original keeps both in $s; edram + fb in one expression is folded into the use). */
-void postfx_glow_a(unsigned int *list)
+void Effect_Outline_InnerDraw256(unsigned int *list)
 {
     unsigned short *v1e0;
     unsigned short *v200;
@@ -106,54 +106,54 @@ void postfx_glow_a(unsigned int *list)
     v580 = postfx_vtx_088EC580;
     edram = sceGeEdramGetAddr();
     frame = edram;
-    frame += (*gfx_get_state() & 1) ? 0 : 0x88000;
-    list = gfx_set_draw_target(list, 0x1F0000, 0xFFFFFFFE, 0x100, 0x80, 0);
-    list = dl_disable(list, 1);
-    list = dl_enable(list, 9);
-    list = dl_tex_mode(list, 3, 0, 0, 0);
-    list = dl_tex_func(list, 4, 1);
-    list = dl_tex_image(list, 0, 0x200, 0x200, 0x200, frame);
-    list = dl_tex_sync(list);
-    list = dl_tex_flush(list);
-    list = dl_tex_wrap(list, 1, 1);
-    list = dl_enable(list, 4);
-    list = dl_blend_func(list, 0, 2, 10, 0xFFFFFFFF, 0);
-    list = dl_draw_array(list, 6, 0x800182, 0x10, 0, v200);
-    list = gfx_set_default_target(list);
-    list = gfx_set_draw_target(list, 0x1E0000, 0xFFFFFFFE, 0x100, 0x80, 0);
-    list = dl_disable(list, 3);
-    list = dl_disable(list, 1);
-    list = dl_disable(list, 9);
-    list = dl_color(list, 0);
-    list = dl_draw_array(list, 6, 0x800182, 2, 0, v1e0);
-    list = dl_enable(list, 9);
-    list = dl_color(list, 0xFFFFFFFF);
-    list = dl_tex_mode(list, 0, 0, 0, 0);
-    list = dl_tex_func(list, 0, 1);
-    list = dl_tex_image(list, 0, 0x100, 0x80, 0x100, edram + 0x1F0000);
-    list = dl_enable(list, 4);
-    list = dl_tex_sync(list);
-    list = dl_tex_flush(list);
-    list = dl_blend_func(list, 0, 10, 10, 0xFBFBFBFB, 0xFFFFFFFF);
-    list = dl_draw_array(list, 6, 0x800182, 8, 0, postfx_vtx_088EC500);
-    list = dl_blend_func(list, 2, 10, 10, 0x3F3F3F3F, 0xFFFFFFFF);
-    list = dl_draw_array(list, 6, 0x800182, 32, 0, v300);
-    list = gfx_set_default_target(list);
-    list = dl_tex_sync(list);
-    list = dl_tex_flush(list);
-    list = dl_tex_mode(list, 6, 0, 0, 0);
-    list = dl_tex_image(list, 0, 0x100, 0x80, 0x100, edram + 0x1E0000);
-    list = dl_tex_func(list, 1, 0);
-    list = dl_clut_mode(list, 3, 5, 0x3F, 0);
-    list = dl_clut_load(list, 0x20, postfx_clut_a);
-    list = dl_blend_func(list, 2, 10, 10, 0xFFFFFFFF, 0xFFFFFFFF);
-    list = dl_draw_array(list, 6, 0x800182, 8, 0, v580);
-    list = dl_draw_array(list, 6, 0x800182, 8, 0, v580);
-    list = dl_disable(list, 9);
-    dl_disable(list, 4);
+    frame += (*EhGe_GetInfo() & 1) ? 0 : 0x88000;
+    list = EhGe_StartRenderBuffer(list, 0x1F0000, 0xFFFFFFFE, 0x100, 0x80, 0);
+    list = EhPckt_GuDisable(list, 1);
+    list = EhPckt_GuEnable(list, 9);
+    list = EhPckt_GuTexMode(list, 3, 0, 0, 0);
+    list = EhPckt_GuTexFunc(list, 4, 1);
+    list = EhPckt_GuTexImage(list, 0, 0x200, 0x200, 0x200, frame);
+    list = EhPckt_GuTexSync(list);
+    list = EhPckt_GuTexFlush(list);
+    list = EhPckt_GuTexWrap(list, 1, 1);
+    list = EhPckt_GuEnable(list, 4);
+    list = EhPckt_GuBlendFunc(list, 0, 2, 10, 0xFFFFFFFF, 0);
+    list = EhPckt_GuDrawArray(list, 6, 0x800182, 0x10, 0, v200);
+    list = EhGe_FinishRenderBuffer(list);
+    list = EhGe_StartRenderBuffer(list, 0x1E0000, 0xFFFFFFFE, 0x100, 0x80, 0);
+    list = EhPckt_GuDisable(list, 3);
+    list = EhPckt_GuDisable(list, 1);
+    list = EhPckt_GuDisable(list, 9);
+    list = EhPckt_GuColor(list, 0);
+    list = EhPckt_GuDrawArray(list, 6, 0x800182, 2, 0, v1e0);
+    list = EhPckt_GuEnable(list, 9);
+    list = EhPckt_GuColor(list, 0xFFFFFFFF);
+    list = EhPckt_GuTexMode(list, 0, 0, 0, 0);
+    list = EhPckt_GuTexFunc(list, 0, 1);
+    list = EhPckt_GuTexImage(list, 0, 0x100, 0x80, 0x100, edram + 0x1F0000);
+    list = EhPckt_GuEnable(list, 4);
+    list = EhPckt_GuTexSync(list);
+    list = EhPckt_GuTexFlush(list);
+    list = EhPckt_GuBlendFunc(list, 0, 10, 10, 0xFBFBFBFB, 0xFFFFFFFF);
+    list = EhPckt_GuDrawArray(list, 6, 0x800182, 8, 0, postfx_vtx_088EC500);
+    list = EhPckt_GuBlendFunc(list, 2, 10, 10, 0x3F3F3F3F, 0xFFFFFFFF);
+    list = EhPckt_GuDrawArray(list, 6, 0x800182, 32, 0, v300);
+    list = EhGe_FinishRenderBuffer(list);
+    list = EhPckt_GuTexSync(list);
+    list = EhPckt_GuTexFlush(list);
+    list = EhPckt_GuTexMode(list, 6, 0, 0, 0);
+    list = EhPckt_GuTexImage(list, 0, 0x100, 0x80, 0x100, edram + 0x1E0000);
+    list = EhPckt_GuTexFunc(list, 1, 0);
+    list = EhPckt_GuClutMode(list, 3, 5, 0x3F, 0);
+    list = EhPckt_GuClutLoad(list, 0x20, postfx_clut_a);
+    list = EhPckt_GuBlendFunc(list, 2, 10, 10, 0xFFFFFFFF, 0xFFFFFFFF);
+    list = EhPckt_GuDrawArray(list, 6, 0x800182, 8, 0, v580);
+    list = EhPckt_GuDrawArray(list, 6, 0x800182, 8, 0, v580);
+    list = EhPckt_GuDisable(list, 9);
+    EhPckt_GuDisable(list, 4);
 }
 
-void postfx_glow_b(unsigned int *list)
+void Effect_Outline_Inner2Draw256(unsigned int *list)
 {
     unsigned short *v600;
     unsigned short *v620;
@@ -178,129 +178,129 @@ void postfx_glow_b(unsigned int *list)
     v9a0 = postfx_vtx_088EC9A0;
     edram = sceGeEdramGetAddr();
     frame = edram;
-    frame += (*gfx_get_state() & 1) ? 0 : 0x88000;
-    list = gfx_set_draw_target(list, 0x1F0000, 0xFFFFFFFE, 0x100, 0x80, 0);
-    list = dl_disable(list, 1);
-    list = dl_enable(list, 9);
-    list = dl_tex_mode(list, 3, 0, 0, 0);
-    list = dl_tex_func(list, 4, 1);
-    list = dl_tex_image(list, 0, 0x200, 0x200, 0x200, frame);
-    list = dl_tex_sync(list);
-    list = dl_tex_flush(list);
-    list = dl_tex_wrap(list, 1, 1);
-    list = dl_enable(list, 4);
-    list = dl_blend_func(list, 0, 2, 10, 0xFFFFFFFF, 0);
-    list = dl_draw_array(list, 6, 0x800182, 0x10, 0, v620);
-    list = gfx_set_default_target(list);
-    list = gfx_set_draw_target(list, 0x1E0000, 0xFFFFFFFE, 0x100, 0x80, 0);
-    list = dl_disable(list, 3);
-    list = dl_disable(list, 1);
-    list = dl_disable(list, 9);
-    list = dl_color(list, 0);
-    list = dl_draw_array(list, 6, 0x800182, 2, 0, v600);
-    list = dl_enable(list, 9);
-    list = dl_color(list, 0xFFFFFFFF);
-    list = dl_tex_mode(list, 0, 0, 0, 0);
-    list = dl_tex_func(list, 0, 1);
-    list = dl_tex_image(list, 0, 0x100, 0x80, 0x100, edram + 0x1F0000);
-    list = dl_enable(list, 4);
-    list = dl_tex_sync(list);
-    list = dl_tex_flush(list);
-    list = dl_blend_func(list, 0, 10, 10, 0x3F3F3F3F, 0xFFFFFFFF);
-    list = dl_draw_array(list, 6, 0x800182, 32, 0, v720);
-    list = dl_blend_func(list, 2, 10, 10, 0xFBFBFBFB, 0xFFFFFFFF);
-    list = dl_draw_array(list, 6, 0x800182, 8, 0, postfx_vtx_088EC920);
-    list = gfx_set_default_target(list);
-    list = dl_tex_sync(list);
-    list = dl_tex_flush(list);
-    list = dl_tex_mode(list, 6, 0, 0, 0);
-    list = dl_tex_image(list, 0, 0x100, 0x80, 0x100, edram + 0x1E0000);
-    list = dl_tex_func(list, 1, 0);
-    list = dl_clut_mode(list, 3, 5, 0x3F, 0);
-    list = dl_clut_load(list, 0x20, postfx_clut_b);
-    list = dl_blend_func(list, 2, 10, 10, 0xFFFFFFFF, 0xFFFFFFFF);
-    list = dl_draw_array(list, 6, 0x800182, 8, 0, v9a0);
-    list = dl_draw_array(list, 6, 0x800182, 8, 0, v9a0);
-    list = dl_disable(list, 9);
-    dl_disable(list, 4);
+    frame += (*EhGe_GetInfo() & 1) ? 0 : 0x88000;
+    list = EhGe_StartRenderBuffer(list, 0x1F0000, 0xFFFFFFFE, 0x100, 0x80, 0);
+    list = EhPckt_GuDisable(list, 1);
+    list = EhPckt_GuEnable(list, 9);
+    list = EhPckt_GuTexMode(list, 3, 0, 0, 0);
+    list = EhPckt_GuTexFunc(list, 4, 1);
+    list = EhPckt_GuTexImage(list, 0, 0x200, 0x200, 0x200, frame);
+    list = EhPckt_GuTexSync(list);
+    list = EhPckt_GuTexFlush(list);
+    list = EhPckt_GuTexWrap(list, 1, 1);
+    list = EhPckt_GuEnable(list, 4);
+    list = EhPckt_GuBlendFunc(list, 0, 2, 10, 0xFFFFFFFF, 0);
+    list = EhPckt_GuDrawArray(list, 6, 0x800182, 0x10, 0, v620);
+    list = EhGe_FinishRenderBuffer(list);
+    list = EhGe_StartRenderBuffer(list, 0x1E0000, 0xFFFFFFFE, 0x100, 0x80, 0);
+    list = EhPckt_GuDisable(list, 3);
+    list = EhPckt_GuDisable(list, 1);
+    list = EhPckt_GuDisable(list, 9);
+    list = EhPckt_GuColor(list, 0);
+    list = EhPckt_GuDrawArray(list, 6, 0x800182, 2, 0, v600);
+    list = EhPckt_GuEnable(list, 9);
+    list = EhPckt_GuColor(list, 0xFFFFFFFF);
+    list = EhPckt_GuTexMode(list, 0, 0, 0, 0);
+    list = EhPckt_GuTexFunc(list, 0, 1);
+    list = EhPckt_GuTexImage(list, 0, 0x100, 0x80, 0x100, edram + 0x1F0000);
+    list = EhPckt_GuEnable(list, 4);
+    list = EhPckt_GuTexSync(list);
+    list = EhPckt_GuTexFlush(list);
+    list = EhPckt_GuBlendFunc(list, 0, 10, 10, 0x3F3F3F3F, 0xFFFFFFFF);
+    list = EhPckt_GuDrawArray(list, 6, 0x800182, 32, 0, v720);
+    list = EhPckt_GuBlendFunc(list, 2, 10, 10, 0xFBFBFBFB, 0xFFFFFFFF);
+    list = EhPckt_GuDrawArray(list, 6, 0x800182, 8, 0, postfx_vtx_088EC920);
+    list = EhGe_FinishRenderBuffer(list);
+    list = EhPckt_GuTexSync(list);
+    list = EhPckt_GuTexFlush(list);
+    list = EhPckt_GuTexMode(list, 6, 0, 0, 0);
+    list = EhPckt_GuTexImage(list, 0, 0x100, 0x80, 0x100, edram + 0x1E0000);
+    list = EhPckt_GuTexFunc(list, 1, 0);
+    list = EhPckt_GuClutMode(list, 3, 5, 0x3F, 0);
+    list = EhPckt_GuClutLoad(list, 0x20, postfx_clut_b);
+    list = EhPckt_GuBlendFunc(list, 2, 10, 10, 0xFFFFFFFF, 0xFFFFFFFF);
+    list = EhPckt_GuDrawArray(list, 6, 0x800182, 8, 0, v9a0);
+    list = EhPckt_GuDrawArray(list, 6, 0x800182, 8, 0, v9a0);
+    list = EhPckt_GuDisable(list, 9);
+    EhPckt_GuDisable(list, 4);
 }
 
-void postfx_blur_c(unsigned int *list)
+void Effect_Outline_L_R(unsigned int *list)
 {
-    postfx_blur(list, 0x1F0000, 0x1E0000, 0x100, postfx_vtx_088ECA20, 2, postfx_vtx_088ECA40, 16, postfx_vtx_088ECB40, 16, postfx_vtx_088ECC40, 8);
+    lEffect_Outline_DrawCore(list, 0x1F0000, 0x1E0000, 0x100, postfx_vtx_088ECA20, 2, postfx_vtx_088ECA40, 16, postfx_vtx_088ECB40, 16, postfx_vtx_088ECC40, 8);
 }
 
-void postfx_blur_d(unsigned int *list)
+void Effect_Outline_U_D(unsigned int *list)
 {
-    postfx_blur(list, 0x1F0000, 0x1E0000, 0x100, postfx_vtx_088ECCC0, 2, postfx_vtx_088ECCE0, 16, postfx_vtx_088ECDE0, 16, postfx_vtx_088ECEE0, 8);
+    lEffect_Outline_DrawCore(list, 0x1F0000, 0x1E0000, 0x100, postfx_vtx_088ECCC0, 2, postfx_vtx_088ECCE0, 16, postfx_vtx_088ECDE0, 16, postfx_vtx_088ECEE0, 8);
 }
 
-void postfx_blur_e(unsigned int *list)
+void Effect_Outline_UL_DR(unsigned int *list)
 {
-    postfx_blur(list, 0x1F0000, 0x1E0000, 0x100, postfx_vtx_088ECF60, 2, postfx_vtx_088ECF80, 16, postfx_vtx_088ED080, 16, postfx_vtx_088ED180, 8);
+    lEffect_Outline_DrawCore(list, 0x1F0000, 0x1E0000, 0x100, postfx_vtx_088ECF60, 2, postfx_vtx_088ECF80, 16, postfx_vtx_088ED080, 16, postfx_vtx_088ED180, 8);
 }
 
 /* Shrinks the frame buffer into `src` (v1), darkens `dst` (v0), adds `src` into `dst` (v2) and
    draws `dst` back through the stencil (v3). */
-void postfx_blur(unsigned int *list, int src, int dst, int w, void *v0, int n0, void *v1, int n1, void *v2, int n2, void *v3, int n3)
+void lEffect_Outline_DrawCore(unsigned int *list, int src, int dst, int w, void *v0, int n0, void *v1, int n1, void *v2, int n2, void *v3, int n3)
 {
     char *edram;
     char *frame;
 
     edram = sceGeEdramGetAddr();
     frame = edram;
-    frame += (*gfx_get_state() & 1) ? 0 : 0x88000;
-    list = gfx_set_draw_target(list, src, 0xFFFFFFFE, w, 0x80, 0);
-    list = dl_color(list, 0xFFFFFFFF);
-    list = dl_disable(list, 1);
-    list = dl_enable(list, 9);
-    list = dl_tex_mode(list, 3, 0, 0, 0);
-    list = dl_tex_func(list, 4, 1);
-    list = dl_set_tex_filter(list, 1, 1);
-    list = dl_tex_image(list, 0, 0x200, 0x200, 0x200, frame);
-    list = dl_tex_sync(list);
-    list = dl_tex_flush(list);
-    list = dl_tex_wrap(list, 1, 1);
-    list = dl_enable(list, 4);
-    list = dl_blend_func(list, 0, 6, 10, 0xFFFFFFFF, 0);
-    list = dl_draw_array(list, 6, 0x800182, n1, 0, v1);
-    list = gfx_set_default_target(list);
-    list = gfx_set_draw_target(list, dst, 0xFFFFFFFE, w, 0x80, 0);
-    list = dl_disable(list, 3);
-    list = dl_disable(list, 1);
-    list = dl_disable(list, 9);
-    list = dl_color(list, 0);
-    list = dl_draw_array(list, 6, 0x800182, n0, 0, v0);
-    list = dl_enable(list, 9);
-    list = dl_color(list, 0xFFFFFFFF);
-    list = dl_tex_mode(list, 0, 0, 0, 0);
-    list = dl_tex_func(list, 0, 1);
-    list = dl_tex_image(list, 0, w, 0x80, w, edram + src);
-    list = dl_enable(list, 4);
-    list = dl_tex_sync(list);
-    list = dl_tex_flush(list);
-    list = dl_blend_func(list, 0, 10, 10, 0xFFFFFFFF, 0xFFFFFFFF);
-    list = dl_draw_array(list, 6, 0x800182, n2, 0, v2);
-    list = gfx_set_default_target(list);
-    list = dl_stencil_op(list, 3, 0xFF, 0xFF);
-    list = dl_stencil_func(list, 0, 0, 0);
-    list = dl_enable(list, 3);
-    list = dl_tex_sync(list);
-    list = dl_tex_flush(list);
-    list = dl_tex_image(list, 0, w, 0x80, w, edram + dst);
-    list = dl_tex_func(list, 1, 0);
-    list = dl_blend_func(list, 2, 10, 10, 0xFFFFFFFF, 0xFFFFFFFF);
-    list = dl_draw_array(list, 6, 0x800182, n3, 0, v3);
-    list = dl_disable(list, 9);
-    dl_disable(list, 4);
+    frame += (*EhGe_GetInfo() & 1) ? 0 : 0x88000;
+    list = EhGe_StartRenderBuffer(list, src, 0xFFFFFFFE, w, 0x80, 0);
+    list = EhPckt_GuColor(list, 0xFFFFFFFF);
+    list = EhPckt_GuDisable(list, 1);
+    list = EhPckt_GuEnable(list, 9);
+    list = EhPckt_GuTexMode(list, 3, 0, 0, 0);
+    list = EhPckt_GuTexFunc(list, 4, 1);
+    list = EhPckt_GuTexFilter(list, 1, 1);
+    list = EhPckt_GuTexImage(list, 0, 0x200, 0x200, 0x200, frame);
+    list = EhPckt_GuTexSync(list);
+    list = EhPckt_GuTexFlush(list);
+    list = EhPckt_GuTexWrap(list, 1, 1);
+    list = EhPckt_GuEnable(list, 4);
+    list = EhPckt_GuBlendFunc(list, 0, 6, 10, 0xFFFFFFFF, 0);
+    list = EhPckt_GuDrawArray(list, 6, 0x800182, n1, 0, v1);
+    list = EhGe_FinishRenderBuffer(list);
+    list = EhGe_StartRenderBuffer(list, dst, 0xFFFFFFFE, w, 0x80, 0);
+    list = EhPckt_GuDisable(list, 3);
+    list = EhPckt_GuDisable(list, 1);
+    list = EhPckt_GuDisable(list, 9);
+    list = EhPckt_GuColor(list, 0);
+    list = EhPckt_GuDrawArray(list, 6, 0x800182, n0, 0, v0);
+    list = EhPckt_GuEnable(list, 9);
+    list = EhPckt_GuColor(list, 0xFFFFFFFF);
+    list = EhPckt_GuTexMode(list, 0, 0, 0, 0);
+    list = EhPckt_GuTexFunc(list, 0, 1);
+    list = EhPckt_GuTexImage(list, 0, w, 0x80, w, edram + src);
+    list = EhPckt_GuEnable(list, 4);
+    list = EhPckt_GuTexSync(list);
+    list = EhPckt_GuTexFlush(list);
+    list = EhPckt_GuBlendFunc(list, 0, 10, 10, 0xFFFFFFFF, 0xFFFFFFFF);
+    list = EhPckt_GuDrawArray(list, 6, 0x800182, n2, 0, v2);
+    list = EhGe_FinishRenderBuffer(list);
+    list = EhPckt_GuStencilFunc(list, 3, 0xFF, 0xFF);
+    list = EhPckt_GuStencilOp(list, 0, 0, 0);
+    list = EhPckt_GuEnable(list, 3);
+    list = EhPckt_GuTexSync(list);
+    list = EhPckt_GuTexFlush(list);
+    list = EhPckt_GuTexImage(list, 0, w, 0x80, w, edram + dst);
+    list = EhPckt_GuTexFunc(list, 1, 0);
+    list = EhPckt_GuBlendFunc(list, 2, 10, 10, 0xFFFFFFFF, 0xFFFFFFFF);
+    list = EhPckt_GuDrawArray(list, 6, 0x800182, n3, 0, v3);
+    list = EhPckt_GuDisable(list, 9);
+    EhPckt_GuDisable(list, 4);
 }
 
-int postfx_get_param(void)
+int EfsNode_GetPckt(void)
 {
-    return postfx_param;
+    return gEfsEfscr_pvOpenedPacket;
 }
 
-void postfx_set_param(int v)
+void EfsNode_SetPckt(int v)
 {
-    postfx_param = v;
+    gEfsEfscr_pvOpenedPacket = v;
 }

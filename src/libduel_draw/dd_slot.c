@@ -7,7 +7,7 @@
 
 typedef int (*DdUidFn)(int player, int i);
 
-void quat_mul(DdXyzw *out, DdXyzw *a, DdXyzw *b);
+void sceVfpuQuaternionMul(DdXyzw *out, DdXyzw *a, DdXyzw *b);
 float dd_stack_y(int n);
 void dd_hand_layout0(int a, int b);
 void dd_hand_layout1(int a, int b);
@@ -87,8 +87,8 @@ void dd_slot_xform(DdXyzw *pos, DdXyzw *rot, DdPos at)
     if (at.f15) { DdXyzw t = { 0.0f, 0.707107f, 0.0f, 0.707107f }; qd = *(DdXyzw *)&t; }
     if (at.player) { DdXyzw t = { 0.0f, 1.0f, 0.0f, 0.0f }; r = *(DdXyzw *)&t; }
     *rot = r;
-    quat_mul(rot, rot, &qd);
-    quat_mul(rot, rot, &qf);
+    sceVfpuQuaternionMul(rot, rot, &qd);
+    sceVfpuQuaternionMul(rot, rot, &qf);
 }
 
 /* number of card objects in a zone */

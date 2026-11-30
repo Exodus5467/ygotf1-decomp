@@ -28,7 +28,7 @@ extern int duel_w_089148FC;
 extern unsigned int duel_turn_player;
 int duel_0886CE38(DuelAct *a, int b);
 unsigned int duel_card_locate(unsigned int);
-int card_is_monster(int id);
+int CARD_IsMonster(int id);
 int duel_grave_card_usable(unsigned int p, unsigned int q, int i);
 void duel_088263A8(unsigned int p, DuelCard *c, int a, unsigned int b);
 int duel_0888D5A8(DuelAct *a, int b);
@@ -148,7 +148,7 @@ int duel_eff_fdaf8(DuelAct *a, int b)
         t = duel_card_locate(a->idx);
         q = t & 0xFF;
         i = (unsigned short)(t >> 16);
-        if ((unsigned char)((t & 0xFFFF) >> 8) == 0xE && card_is_monster(duel.list[a->idx].id) != 0 &&
+        if ((unsigned char)((t & 0xFFFF) >> 8) == 0xE && CARD_IsMonster(duel.list[a->idx].id) != 0 &&
             duel_grave_card_usable(a->player, q, i) != 0) {
             duel_w_089148FC = duel_pick_monster_zone(a->player);
             duel_088263A8(a->player, &duel.players[q & 1].grave[i], 1, a->id << 16);

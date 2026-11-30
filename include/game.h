@@ -1,4 +1,4 @@
-/* BOOT's game-level globals: one 0x107A4-byte block at 0x08A66A80 zeroed by loading_screen_init, holding
+/* BOOT's game-level globals: one 0x107A4-byte block at 0x08A66A80 zeroed by YgSys_InitApplication, holding
    runtime flags, the save state ("sysstate", 0x08A66B98) and the per-session game state. Field names
    are partial; offsets are the ground truth. */
 #ifndef GAME_H
@@ -37,7 +37,7 @@ typedef struct InvRec {                /* per-card inventory record, 4 bytes, Sy
     unsigned char pad3;
 } InvRec;
 
-typedef struct RecipeData {            /* recipe_load output / current deck, 0x108 */
+typedef struct RecipeData {            /* YgSys_Recipe_Id2Deck output / current deck, 0x108 */
     unsigned int n_main, n_extra, n_side;
     unsigned short main_ids[80];
     unsigned short extra_ids[15];
@@ -45,23 +45,23 @@ typedef struct RecipeData {            /* recipe_load output / current deck, 0x1
 } RecipeData;
 
 typedef struct SysConfig {             /* SysSave +0x5C, options */
-    unsigned char lang : 3;            /* cfg_set_byte0_bits0_2 */
+    unsigned char lang : 3;            /* YgSys_SetLang */
     unsigned char bit3 : 1;
     unsigned char bits4_5 : 2;
     unsigned char hi2 : 2;
     unsigned char b1_0_2 : 3;
     unsigned char b1_3_4 : 2;
-    unsigned char flag0 : 1;           /* cfg_set_flag(0..3) */
+    unsigned char flag0 : 1;           /* YgSys_SetDuelOption(0..3) */
     unsigned char flag1 : 1;
     unsigned char flag2 : 1;
     unsigned char flag3 : 1;
     unsigned char b2_pad : 7;
-    unsigned char bytes3[5];           /* +3 cfg_set_byte3(i): low nibble values (volumes) */
+    unsigned char bytes3[5];           /* +3 YgSys_SetSndVolume(i): low nibble values (volumes) */
 } SysConfig;
 
 typedef struct FlagRec {               /* SysSave +0x8FF0, 48 records (sysflag2) */
     unsigned char byte0;
-    unsigned char val : 2;             /* sysflag_set2/get2 */
+    unsigned char val : 2;             /* YgSys_SetBoxStatus/get2 */
     unsigned char pad : 6;
     unsigned short data[0x14];
 } FlagRec;                             /* 0x2A */
@@ -81,7 +81,7 @@ typedef struct FlagRec {               /* SysSave +0x8FF0, 48 records (sysflag2)
 #define SYSSAVE_USED 0xFCA4
 #endif
 
-typedef struct SaveRec {               /* SysSave +0x4BF8, saved decks (sysstate_rec_get) */
+typedef struct SaveRec {               /* SysSave +0x4BF8, saved decks (YgSys_GetUserRecipePtr) */
     int used;
     unsigned short name[DECK_NAME_LEN];
     unsigned char unk44[0x10];
@@ -132,7 +132,7 @@ typedef struct DeckCur {               /* SysSave +0x97EC */
 
 typedef struct SysSave {               /* 0x08A66B98, 0xFCA4 bytes used (+4 pad in GameGlobals) */
     int version;                       /* +0x00 0x10002 */
-    unsigned int flags;                /* +0x04 bit flags (sysflag_test/set) */
+    unsigned int flags;                /* +0x04 bit flags (YgSys_IsExtra/set) */
     unsigned int play_counter;         /* +0x08 frames played, saturating */
     unsigned char psid[16];            /* +0x0C sceOpenPSIDGetOpenPSID; checksum covers from here */
     unsigned short name[24];           /* +0x1C player name, UTF-16, '$' doubled */
@@ -147,7 +147,7 @@ typedef struct SysSave {               /* 0x08A66B98, 0xFCA4 bytes used (+4 pad 
     SaveExtra extra;                   /* +0x13C0 */
     unsigned char unk145c[0x1558 - 0x145C];
     InvRec inv[2600];                  /* +0x1558 indexed by card index */
-    unsigned char event_seen[0x40];    /* +0x3DF8 stat_event_record */
+    unsigned char event_seen[0x40];    /* +0x3DF8 YgSys_SetMovieFlag */
     unsigned char flag_3e38[0x4820 - 0x3E38];
     RecipeData deck;                   /* +0x4820 current deck */
     unsigned short partner_count;      /* +0x4928 < 4 */
@@ -161,20 +161,20 @@ typedef struct SysSave {               /* 0x08A66B98, 0xFCA4 bytes used (+4 pad 
     unsigned char unk8d38[0x8FF0 - 0x8D38 - SAVE_GAP_SHRINK];
     FlagRec flagrec[48];               /* +0x8FF0 */
     unsigned char byte_97d0[0x18];     /* +0x97D0 */
-    int unk97e8;                       /* +0x97E8 max stage reached (sysflag_apply) */
+    int unk97e8;                       /* +0x97E8 max stage reached (YgSys_InitChapter) */
     DeckCur deck_cur;                  /* +0x97EC */
     unsigned char pad97ee[2];
     unsigned char unk97f0[0xFCA8 - 0x97F0];
 } SysSave;
 
-typedef struct SceneTrans {            /* how the current scene was entered (scene_get_transition_info) */
+typedef struct SceneTrans {            /* how the current scene was entered (YgSys_ModeShift_GetLatestInfo) */
     unsigned short type;               /* 1 push, 2 pop, 3 reset */
     unsigned short from;               /* scene id to return to on pop */
-    unsigned short scene;              /* module id, see scene_module_name */
+    unsigned short scene;              /* module id, see lYgSys_ModeShift_GetPrxName */
     unsigned short arg;
 } SceneTrans;
 
-typedef struct SceneStack {            /* g_game.info, 0x8C */
+typedef struct SceneStack {            /* gYgSys.info, 0x8C */
     int count;
     SceneTrans cur;
     SceneTrans stack[16];
@@ -189,62 +189,62 @@ typedef struct GameGlobals {           /* 0x08A66A80 */
     int var_a94;
     int var_a98;                       /* +0x018 gates net start */
     int overlay_enabled;               /* +0x01C loading overlay drawn each frame */
-    unsigned int save_checksum;        /* +0x020 sysstate_checksum */
+    unsigned int save_checksum;        /* +0x020 YgSys_IsUpdatedPersonalInfo */
     void *loading_ehf;                 /* +0x024 "loading.ehf" from pack_loading */
-    unsigned char info[0x8C];          /* +0x028 sys_info_get() */
+    unsigned char info[0x8C];          /* +0x028 lYgSys_GetModeShiftWorkPtr() */
     unsigned int frame_counter;        /* +0x0B4 */
     unsigned char req_flags[0x60];     /* +0x0B8 */
     SysSave save;                      /* +0x118 */
     GameState game_state;              /* +0xFDC0 */
     unsigned char game_state2[0x2A0];  /* +0x10500 */
-    void *heap;                        /* +0x107A0 heap_create(game_heap_mem, 0x4000) */
+    void *heap;                        /* +0x107A0 EhHeap_Create(gYgHeap, 0x4000) */
 } GameGlobals;
 
-extern GameGlobals g_game;
-extern unsigned char game_heap_mem[0x4000];   /* 0x08A62A80 */
-extern unsigned char dl_heap[];               /* 0x08906A80, 0x15C000 bytes */
+extern GameGlobals gYgSys;
+extern unsigned char gYgHeap[0x4000];   /* 0x08A62A80 */
+extern unsigned char lEhMain_PacketArea[];               /* 0x08906A80, 0x15C000 bytes */
 
 /* EHP archives embedded in BOOT's .data */
-extern unsigned char pack_chr_name[];   /* chr_name_?.bin */
-extern unsigned char pack_sysgfx[];     /* icons, fonts */
-extern unsigned char pack_recipes[];    /* RCP*.ydc */
+extern unsigned char _binary_cname_bin[];   /* chr_name_?.bin */
+extern unsigned char _binary_interface_bin[];     /* icons, fonts */
+extern unsigned char _binary_interface_bin_end[];    /* RCP*.ydc */
 extern unsigned char pack_loading[];    /* loading.ehf + gims */
-extern unsigned char pack_sysmsg[];     /* sysmsg_?.bin */
+extern unsigned char _binary_sysmsg_bin[];     /* sysmsg_?.bin */
 
-SysSave *sysstate_get(void);
-FlagRec *flagrec_get(int id);
-int inv_get_state(unsigned short id);
-DeckCur *deck_cur_get(void);
-DeckSlot *deck_slots_get(void);
-DeckName *deck_names_get(void);
-void sysflag_recs_init(void);
-SysConfig *cfg_get(void);
-int region_get(void);
-int cfg_get_language(void);
-SaveRec *sysstate_rec_get(int i);
-GameState *game_state_get(void);
-unsigned short *sysstate_get_name(void);
-void deck_name_copy_out(void *dst);
-void deck_copy_out(RecipeData *dst);
-RecipeData *deck_get(void);
-int deck_count(int which);
-unsigned short deck_get_card(int which, int i);
-int partner_count_get(void);
-unsigned short partner_id_get(int i);
-int partner_state_get(int i);
-int inv_get_count(unsigned short id);
-void inv_set_limit(unsigned short id, unsigned short v);
-void sysstate_set_player_name(const unsigned short *name);
-extern const unsigned short card_limit_table[0xA6];   /* 0x0887544C: (card id, limit) pairs */
-DuelRecords *duel_records_get(void);
-SaveExtra *sysstate2_get_ptr_51c(void);
-int sysstate_checksum(void);
+SysSave *YgSys_GetPersonalInfoPtr(void);
+FlagRec *YgSys_GetBoxPtr(int id);
+int YgSys_GetMark(unsigned short id);
+DeckCur *YgSys_GetChapterPtr(void);
+DeckSlot *YgSys_GetUnlockNpcPtr(void);
+DeckName *YgSys_GetFixRecipePtr(void);
+void lYgSys_ResetAllPackStock(void);
+SysConfig *YgSys_GetOption(void);
+int YgSys_GetSaleZone(void);
+int YgSys_GetLang(void);
+SaveRec *YgSys_GetUserRecipePtr(int i);
+GameState *YgSys_GetDuelSettingPtr(void);
+unsigned short *YgSys_GetUserName(void);
+void YgSys_GetDeckName(void *dst);
+void YgSys_CopyDeck(RecipeData *dst);
+RecipeData *YgSys_GetDeckPtr(void);
+int YgSys_GetDeckCount(int which);
+unsigned short YgSys_GetCardInDeck(int which, int i);
+int YgSys_GetRentalCount(void);
+unsigned short YgSys_GetRentalCard(int i);
+int YgSys_GetRentalTo(int i);
+int YgSys_GetTrunk(unsigned short id);
+void YgSys_SetLimitation(unsigned short id, unsigned short v);
+void YgSys_SetLimitationTitle(const unsigned short *name);
+extern const unsigned short s_stLimitation[0xA6];   /* 0x0887544C: (card id, limit) pairs */
+DuelRecords *YgSys_GetScorePtr(void);
+SaveExtra *YgSys_GetDuelRecordPtr(void);
+int YgSys_IsUpdatedPersonalInfo(void);
 unsigned int rand_next(void);
 void srand(unsigned int seed);
-unsigned int rand(void);               /* MSVC LCG on g_game.rand_state */
-int day_threshold(int day);
-int day_advance(int delta);
-void money_add(int delta);
-void duel_record_add(int kind, int opp1, int opp2);
+unsigned int rand(void);               /* MSVC LCG on gYgSys.rand_state */
+int lYgSys_Lv2Exp(int day);
+int YgSys_AddExp(int delta);
+void YgSys_UpdateDuelPoint(int delta);
+void YgSys_AddVsRecord(int kind, int opp1, int opp2);
 
 #endif

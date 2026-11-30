@@ -3,25 +3,25 @@
 /* Room loading and drawing: the models of each area and their stencil shadows, the placed objects,
    the camera of the room, the mesh mask by area and the hook that hides the door meshes ("_DD."). */
 #include "libfield.h"
-void *mat4_transform_vec4(void *out, void *m, void *v);
+void *sceVfpuMatrix4Transform(void *out, void *m, void *v);
 
 int fld_story_flag(int id, int arg);           /* 0x0880F228 */
 int fld_bg_hook(void **list, void *m, int a, int b, int phase);
-void *dl_tex_flush(void *list);
-void *gfx_set_draw_target(void *list, int base, int fbp, int w, int h, int psm);
-void *gfx_set_default_target(void *list);
-void *dl_offset(void *list, int x, int y);
-void *dl_viewport(void *list, int cx, int cy, int w, int h);
-void *dl_clear_color(void *list, unsigned int rgba);
-void *dl_clear_stencil(void *list, unsigned int s);
-void *dl_clear_depth(void *list, int z);
-void *dl_clear(void *list, int flags);
+void *EhPckt_GuTexFlush(void *list);
+void *EhGe_StartRenderBuffer(void *list, int base, int fbp, int w, int h, int psm);
+void *EhGe_FinishRenderBuffer(void *list);
+void *EhPckt_GuOffset(void *list, int x, int y);
+void *EhPckt_GuViewport(void *list, int cx, int cy, int w, int h);
+void *EhPckt_GuClearColor(void *list, unsigned int rgba);
+void *EhPckt_GuClearDepth(void *list, unsigned int s);
+void *EhPckt_GuClearStencil(void *list, int z);
+void *EhPckt_GuClear(void *list, int flags);
 FieldStory *fld_story_get(void);
 int fld_bg_index(int id);
 int fld_time_index(int t);
 void fld_bg_mask_area(void *m, int area);
 void fld_bg_door_se(int open, int side);
-void *dl_draw_array(void *list, int prim, int vtype, int count, void *indices, void *verts);
+void *EhPckt_GuDrawArray(void *list, int prim, int vtype, int count, void *indices, void *verts);
 
 extern const char str_DD[];                    /* "_DD." */
 extern const char str_Dd[];                    /* "_Dd." */
@@ -45,13 +45,13 @@ typedef struct FieldDoorInfo {          /* placed object (door) of a room, 0x2C:
 
 extern char *field_bg_models[][2];             /* 0x0883A340 the two area models of each room */
 extern FieldDoorInfo field_bg_doors[][10];     /* 0x08834E3C */
-void *ehp_get_name_by_index(void *pack, int i, char *name);
+void *EhFolder_EnumFiles(void *pack, int i, char *name);
 char *fld_after_dot(char *s);
-void *model_load(void *data, void **anims);
-void *ehp_find(void *pack, const char *name, int flags);
-void model_set_tgma(void *m, void *a);
-void model_anim_set(void *m, void *data);
-int model_anim_play(void *m, int n, unsigned int flags);
+void *tgModel_Create(void *data, void **anims);
+void *EhFolder_SearchFile(void *pack, const char *name, int flags);
+void tgModel_SetCurrentMaterialAnimation(void *m, void *a);
+void tgModel_SetUniqueMotion(void *m, void *data);
+int tgModel_SetCurrentMotion(void *m, int n, unsigned int flags);
 void fld_obj_init(FieldObj *o);
 void fld_bg_set_hook(int id);
 int fld_bg_index(int id);
@@ -96,13 +96,13 @@ void fld_bg_loaded(int *file)
     ndoors = 0;
     nobj = 0;
     for (i = 0;; i++) {
-        data = ehp_get_name_by_index(pack, i, name);
+        data = EhFolder_EnumFiles(pack, i, name);
         if (data == 0)
             break;
         ext = fld_after_dot(name);
         if (strcmp(ext, "tms") == 0) {
             if (strstr(name, "door") != 0) {
-                b->door[ndoors] = model_load(data, 0);
+                b->door[ndoors] = tgModel_Create(data, 0);
                 for (j = 0; j < 10; j++) {
                     e = &field_bg_doors[fld_bg_index(b->id)][j];
                     if (e->name != 0 && strcmp(e->name, name) == 0) {
@@ -117,15 +117,15 @@ void fld_bg_loaded(int *file)
                 for (k = 0; k < 2; k++) {
                     p = field_bg_models[fld_bg_index(b->id)][k];
                     if (p != 0 && strcmp(name, p) == 0) {
-                        b->model[k] = model_load(data, 0);
+                        b->model[k] = tgModel_Create(data, 0);
                         nmodels++;
                         strcpy(mask, name);
                         p = strstr(mask, ".tms");
                         if (p != 0) {
                             strcpy(p, "_mask.tms");
-                            data = ehp_find(pack, mask, 0);
+                            data = EhFolder_SearchFile(pack, mask, 0);
                             if (data != 0)
-                                b->model2[k] = model_load(data, 0);
+                                b->model2[k] = tgModel_Create(data, 0);
                         }
                         break;
                     }
@@ -159,15 +159,15 @@ void fld_bg_loaded(int *file)
             for (x = 0; x < ntma; x++) {
                 FieldBgAnim *q = &tmas[x];
                 if (strcmp(tma, q->name) == 0) {
-                    model_set_tgma(b->model[m], q->data);
+                    tgModel_SetCurrentMaterialAnimation(b->model[m], q->data);
                     break;
                 }
             }
             for (j = 0; j < ntmt; j++) {
                 FieldBgAnim *q = &tmts[j];
                 if (strcmp(tmt, q->name) == 0) {
-                    model_anim_set(b->model[m], q->data);
-                    model_anim_play(b->model[m], 0, 2);
+                    tgModel_SetUniqueMotion(b->model[m], q->data);
+                    tgModel_SetCurrentMotion(b->model[m], 0, 2);
                     break;
                 }
             }
@@ -181,7 +181,7 @@ void fld_bg_loaded(int *file)
         w = v;
         b->light = l;
         for (n = 0; n < b->map->n_vert; n++)
-            vec3_sub(&w[n], &v[n], &l);
+            sceVfpuVector3Sub(&w[n], &v[n], &l);
     }
     if (st != 0) {
         i = fld_time_index(*(int *)st->w[3]);
@@ -217,7 +217,7 @@ void fld_bg_mask_area(void *m, int area)
         }
         mask |= b << i;
     }
-    model_set_mask(m, mask);
+    tgModel_SetOptionModelVisible(m, mask);
 }
 
 /* area of a cell: the hostel outside has two (x < 15 and the rest) */
@@ -242,7 +242,7 @@ int fld_area_at(int cx, int cz)
 void fld_obj_init(FieldObj *o)
 {
     memset(o, 0, sizeof(FieldObj));
-    mat4_identity(&o->mtx);
+    sceVfpuMatrix4Unit(&o->mtx);
     o->mode = 2;
     o->open = 0;
 }
@@ -277,7 +277,7 @@ void fld_bg_doors_update(void)
         p.y = ((float *)o->info)[4] + -1.0f * b->light.y;
         p.z = ((float *)o->info)[5] + -1.0f * b->light.z;
         ok = 1;
-        vec3_sub(&d, &pl->pos, &p);
+        sceVfpuVector3Sub(&d, &pl->pos, &p);
         near = fld_vec3_len(&d) <= 0.75f;
         switch (fld_bg_id()) {
         case 2:
@@ -392,9 +392,9 @@ void fld_bg_slide_update(FieldObj *o)
     r.y = 3.1415927f * ((float *)o->info)[7] / 180.0f;
     r.z = 3.1415927f * ((float *)o->info)[8] / 180.0f;
     r.w = 0.0f;
-    mat4_identity(&m);
-    mat4_rotate_xyz(&m, &m, &r);
-    mat4_transform_vec4(&d, &m, &d);
+    sceVfpuMatrix4Unit(&m);
+    sceVfpuMatrix4Rot(&m, &m, &r);
+    sceVfpuMatrix4Transform(&d, &m, &d);
     dir.x = d.x;
     dir.y = d.y;
     dir.z = d.z;
@@ -433,9 +433,9 @@ void fld_bg_slide_update(FieldObj *o)
     p.y = y + v.y;
     p.z = z + v.z;
     p.w = 0.0f;
-    mat4_identity(&o->mtx);
-    mat4_mul(&o->mtx, &o->mtx, &m);
-    mat4_translate(&o->mtx, &o->mtx, &p);
+    sceVfpuMatrix4Unit(&o->mtx);
+    sceVfpuMatrix4Mul(&o->mtx, &o->mtx, &m);
+    sceVfpuMatrix4Transfer(&o->mtx, &o->mtx, &p);
 }
 
 /* door of the room: opens/closes by 0.1 + 10% a frame, turned around y by info[9] turns when open,
@@ -477,17 +477,17 @@ void fld_bg_door_update(FieldObj *o)
         break;
     }
     ang = o->open * turn;
-    mat4_identity(&o->mtx);
+    sceVfpuMatrix4Unit(&o->mtx);
     r.x = 3.1415927f * ((float *)o->info)[6] / 180.0f;
     r.y = 3.1415927f * ((float *)o->info)[7] / 180.0f + ang;
     r.z = 3.1415927f * ((float *)o->info)[8] / 180.0f;
     r.w = 0.0f;
-    mat4_rotate_xyz(&o->mtx, &o->mtx, &r);
+    sceVfpuMatrix4Rot(&o->mtx, &o->mtx, &r);
     p.x = ((float *)o->info)[3] + -1.0f * b->light.x;
     p.y = ((float *)o->info)[4] + -1.0f * b->light.y;
     p.z = ((float *)o->info)[5] + -1.0f * b->light.z;
     p.w = 0.0f;
-    mat4_translate(&o->mtx, &o->mtx, &p);
+    sceVfpuMatrix4Transfer(&o->mtx, &o->mtx, &p);
 }
 
 void fld_bg_draw_models(void)
@@ -501,9 +501,9 @@ void fld_bg_draw_models(void)
     o.b = 2;
     if (field_bg_state.area == -1) {
         for (i = 0; i < b->n_models; i++)
-            model_draw(b->model[i], &o);
+            tgModel_Draw(b->model[i], &o);
     } else {
-        model_draw(b->model[b->area], &o);
+        tgModel_Draw(b->model[b->area], &o);
     }
 }
 
@@ -522,14 +522,14 @@ void fld_bg_draw_objs(void)
     for (i = 0; i < b->n_objs; i++) {
         p = &b->obj[i];
         if (b->area == -1 || p->info[2] == b->area) {
-            mat4_identity(&t);
+            sceVfpuMatrix4Unit(&t);
             t.m[14] = -0.01f;
-            mat4_mul(&m, &p->mtx, &t);
-            mtx_set_mode(2);
-            mtx_push();
-            mtx_load(&m);
-            model_draw(p->model, &o);
-            mtx_pop();
+            sceVfpuMatrix4Mul(&m, &p->mtx, &t);
+            EhGum_MatrixMode(2);
+            EhGum_PushMatrix();
+            EhGum_LoadMatrix(&m);
+            tgModel_Draw(p->model, &o);
+            EhGum_PopMatrix();
         }
     }
 }
@@ -537,23 +537,23 @@ void fld_bg_draw_objs(void)
 void fld_bg_draw_shadow(void)
 {
     FieldBg *b = &field_bg_state;
-    void *dl = dl_select_layer(1, 0);
+    void *dl = EhPckt_Open(1, 0);
     ModelDrawOpts o;
     int i;
 
-    dl = dl_depth_mask(dl, 1);
-    dl = dl_stencil_op(dl, 1, 0, 0xFF);
-    dl = dl_stencil_func(dl, 0, 0, 2);
-    dl_set_list(dl);
+    dl = EhPckt_GuDepthMask(dl, 1);
+    dl = EhPckt_GuStencilFunc(dl, 1, 0, 0xFF);
+    dl = EhPckt_GuStencilOp(dl, 0, 0, 2);
+    EhPckt_Close(dl);
     if (field_bg_state.model2[0]) {
         memset(&o, 0, sizeof(o));
         o.a = 1;
         o.b = 2;
         if (b->area == -1) {
             for (i = 0; i < b->n_models; i++)
-                model_draw(b->model2[i], &o);
+                tgModel_Draw(b->model2[i], &o);
         } else {
-            model_draw(b->model2[b->area], &o);
+            tgModel_Draw(b->model2[b->area], &o);
         }
     }
 }
@@ -563,7 +563,7 @@ void fld_bg_draw_shadow(void)
    keep 136 and 272 next to their use (docs/matching.md, Rodada 34 lC) */
 void *fld_bg_draw_sky(void *list)
 {
-    FieldSkyVtx *v = dl_alloc_inline(&list, sizeof(FieldSkyVtx) * 6);
+    FieldSkyVtx *v = EhPckt_GuGetMemory(&list, sizeof(FieldSkyVtx) * 6);
     FieldStory *st = fld_story_get();
     int bg = fld_bg_index(field_bg_state.id);
     int t = fld_time_index(*(int *)st->w[3]);
@@ -598,18 +598,18 @@ void *fld_bg_draw_sky(void *list)
     v[4].x = 480;
     v[4].y = 272;
     v[4].z = 0;
-    list = dl_ambient_color(list, 0xFFFFFFFF);
-    list = dl_disable(list, 9);
-    list = dl_enable(list, 3);
-    list = dl_disable(list, 4);
-    list = dl_disable(list, 1);
-    list = dl_stencil_op(list, 2, 0, 0xFF);
-    list = dl_stencil_func(list, 0, 0, 0);
-    mtx_set_mode(2);
-    mtx_push();
-    mtx_identity();
-    list = dl_draw_array(list, 4, 0x80011C, 6, 0, v);
-    mtx_pop();
+    list = EhPckt_GuAmbientColor(list, 0xFFFFFFFF);
+    list = EhPckt_GuDisable(list, 9);
+    list = EhPckt_GuEnable(list, 3);
+    list = EhPckt_GuDisable(list, 4);
+    list = EhPckt_GuDisable(list, 1);
+    list = EhPckt_GuStencilFunc(list, 2, 0, 0xFF);
+    list = EhPckt_GuStencilOp(list, 0, 0, 0);
+    EhGum_MatrixMode(2);
+    EhGum_PushMatrix();
+    EhGum_LoadIdentity();
+    list = EhPckt_GuDrawArray(list, 4, 0x80011C, 6, 0, v);
+    EhGum_PopMatrix();
     return list;
 }
 
@@ -622,53 +622,53 @@ void fld_bg_draw_to_tex(void)
     memset(&o, 0, sizeof(o));
     o.a = 1;
     o.b = 1;
-    dl = dl_select_layer(1, 0);
-    dl = dl_tex_flush(dl);
-    dl = gfx_set_draw_target(dl, 0x164000, -2, 0x100, 0x100, 3);
-    dl = dl_offset(dl, 0x780, 0x780);
-    dl = dl_viewport(dl, 0x800, 0x800, 0x100, 0x100);
-    dl = dl_scissor(dl, 0, 0, 0x100, 0x100);
-    dl = dl_enable(dl, 2);
-    dl = dl_enable(dl, 1);
-    dl = dl_clear_color(dl, 0);
-    dl = dl_clear_stencil(dl, 0);
-    dl = dl_clear_depth(dl, 0);
-    dl = dl_clear(dl, 0x17);
-    dl_set_list(dl);
-    model_draw(field_bg_state.model[field_bg_state.prev_area], &o);
-    dl = dl_select_layer(1, 0);
-    dl = gfx_set_default_target(dl);
-    dl = dl_offset(dl, 0x710, 0x778);
-    dl = dl_viewport(dl, 0x800, 0x800, 480, 272);
-    dl = dl_scissor(dl, 0, 0, 480, 272);
-    dl = dl_enable(dl, 2);
-    dl_set_list(dl);
+    dl = EhPckt_Open(1, 0);
+    dl = EhPckt_GuTexFlush(dl);
+    dl = EhGe_StartRenderBuffer(dl, 0x164000, -2, 0x100, 0x100, 3);
+    dl = EhPckt_GuOffset(dl, 0x780, 0x780);
+    dl = EhPckt_GuViewport(dl, 0x800, 0x800, 0x100, 0x100);
+    dl = EhPckt_GuScissor(dl, 0, 0, 0x100, 0x100);
+    dl = EhPckt_GuEnable(dl, 2);
+    dl = EhPckt_GuEnable(dl, 1);
+    dl = EhPckt_GuClearColor(dl, 0);
+    dl = EhPckt_GuClearDepth(dl, 0);
+    dl = EhPckt_GuClearStencil(dl, 0);
+    dl = EhPckt_GuClear(dl, 0x17);
+    EhPckt_Close(dl);
+    tgModel_Draw(field_bg_state.model[field_bg_state.prev_area], &o);
+    dl = EhPckt_Open(1, 0);
+    dl = EhGe_FinishRenderBuffer(dl);
+    dl = EhPckt_GuOffset(dl, 0x710, 0x778);
+    dl = EhPckt_GuViewport(dl, 0x800, 0x800, 480, 272);
+    dl = EhPckt_GuScissor(dl, 0, 0, 480, 272);
+    dl = EhPckt_GuEnable(dl, 2);
+    EhPckt_Close(dl);
 }
 
 int fld_bg_stencil_hook(void **list, void *m, int a, int b, int phase)
 {
     switch (phase) {
     case 0:
-        *list = dl_pixel_mask(*list, 0xFFFFFF);
-        *list = dl_depth_mask(*list, 1);
-        *list = dl_enable(*list, 1);
-        *list = dl_enable(*list, 3);
-        *list = dl_stencil_op(*list, 1, 1, 0xFF);
-        *list = dl_stencil_func(*list, 0, 0, 2);
+        *list = EhPckt_GuPixelMask(*list, 0xFFFFFF);
+        *list = EhPckt_GuDepthMask(*list, 1);
+        *list = EhPckt_GuEnable(*list, 1);
+        *list = EhPckt_GuEnable(*list, 3);
+        *list = EhPckt_GuStencilFunc(*list, 1, 1, 0xFF);
+        *list = EhPckt_GuStencilOp(*list, 0, 0, 2);
         break;
     case 1:
-        *list = dl_pixel_mask(*list, 0);
-        *list = dl_depth_mask(*list, 0);
+        *list = EhPckt_GuPixelMask(*list, 0);
+        *list = EhPckt_GuDepthMask(*list, 0);
         break;
     }
     return 0;
 }
 
-void *dl_tex_mode(void *list, int psm, int maxmips, int a2, int swizzle);
+void *EhPckt_GuTexMode(void *list, int psm, int maxmips, int a2, int swizzle);
 void *sceGeEdramGetAddr(void);
-void *dl_tex_image(void *list, int mip, int w, int h, int tbw, void *addr);
-void *dl_tex_func(void *list, int func, int rgba);
-void *dl_tex_wrap(void *list, int u, int v);
+void *EhPckt_GuTexImage(void *list, int mip, int w, int h, int tbw, void *addr);
+void *EhPckt_GuTexFunc(void *list, int func, int rgba);
+void *EhPckt_GuTexWrap(void *list, int u, int v);
 #ifdef __MWERKS__
 void *dl_tex_offset(void *list, float u, float v);
 #else
@@ -681,37 +681,37 @@ void *dl_tex_scale(void *list, float u, float v);
 void *dl_tex_scale(float u, float v, void *list);
 #define dl_tex_scale(list, u, v) dl_tex_scale(u, v, list) /* port: argument order of the definition */
 #endif
-void *dl_set_tex_filter(void *list, int min, int mag);
-void *dl_blend_func(void *list, int op, int src, int dst, unsigned int fixa, unsigned int fixb);
+void *EhPckt_GuTexFilter(void *list, int min, int mag);
+void *EhPckt_GuBlendFunc(void *list, int op, int src, int dst, unsigned int fixa, unsigned int fixb);
 
 /* lays the 256x256 texture drawn by fld_bg_draw_to_tex over the screen in four strips, through the
    stencil, faded by field_bg_state.fade_t */
 void fld_bg_draw_from_tex(void)
 {
-    void *list = dl_select_layer(1, 0);
+    void *list = EhPckt_Open(1, 0);
     unsigned int color;
     FieldTexVtx *v;
     int i;
     int a;
     int b;
 
-    list = dl_enable(list, 3);
-    list = dl_stencil_op(list, 2, 1, 0xFF);
-    list = dl_stencil_func(list, 0, 0, 0);
-    list = dl_tex_flush(list);
-    list = dl_enable(list, 9);
-    list = dl_tex_mode(list, 3, 0, 0, 0);
-    list = dl_tex_image(list, 0, 0x100, 0x100, 0x100, (char *)sceGeEdramGetAddr() + 0x164000);
-    list = dl_tex_func(list, 0, 0);
-    list = dl_tex_wrap(list, 0, 0);
+    list = EhPckt_GuEnable(list, 3);
+    list = EhPckt_GuStencilFunc(list, 2, 1, 0xFF);
+    list = EhPckt_GuStencilOp(list, 0, 0, 0);
+    list = EhPckt_GuTexFlush(list);
+    list = EhPckt_GuEnable(list, 9);
+    list = EhPckt_GuTexMode(list, 3, 0, 0, 0);
+    list = EhPckt_GuTexImage(list, 0, 0x100, 0x100, 0x100, (char *)sceGeEdramGetAddr() + 0x164000);
+    list = EhPckt_GuTexFunc(list, 0, 0);
+    list = EhPckt_GuTexWrap(list, 0, 0);
     list = dl_tex_offset(list, 0.0f, 0.0f);
     list = dl_tex_scale(list, 1.0f, 1.0f);
-    list = dl_set_tex_filter(list, 1, 1);
-    list = dl_blend_func(list, 0, 2, 3, 0, 0);
-    list = dl_enable(list, 4);
-    list = dl_disable(list, 1);
+    list = EhPckt_GuTexFilter(list, 1, 1);
+    list = EhPckt_GuBlendFunc(list, 0, 2, 3, 0, 0);
+    list = EhPckt_GuEnable(list, 4);
+    list = EhPckt_GuDisable(list, 1);
     color = (unsigned int)(255.0f - 8.5f * (float)field_bg_state.fade_t) << 24 | 0xFFFFFF;
-    v = dl_alloc_inline(&list, sizeof(FieldTexVtx) * 8);
+    v = EhPckt_GuGetMemory(&list, sizeof(FieldTexVtx) * 8);
     for (i = 0, a = 0, b = 1; i < 4; a += 2, b += 2, i++) {
         FieldTexVtx *p = (FieldTexVtx *)((char *)v + a * sizeof(FieldTexVtx));
         FieldTexVtx *q;
@@ -730,17 +730,17 @@ void fld_bg_draw_from_tex(void)
         q->y = 272;
         q->z = 0;
     }
-    mtx_set_mode(2);
-    mtx_push();
-    mtx_identity();
-    list = dl_draw_array(list, 6, 0x80011E, 8, 0, v);
-    mtx_pop();
-    dl_set_list(list);
+    EhGum_MatrixMode(2);
+    EhGum_PushMatrix();
+    EhGum_LoadIdentity();
+    list = EhPckt_GuDrawArray(list, 6, 0x80011E, 8, 0, v);
+    EhGum_PopMatrix();
+    EhPckt_Close(list);
 }
 
 void fld_bg_set_hook(int id)
 {
-    model_hook(field_bg_state.model[0], 1, fld_bg_hook);
+    tgModel_SetUserCallBack(field_bg_state.model[0], 1, fld_bg_hook);
 }
 
 void fld_bg_model_update(int id)
@@ -768,11 +768,11 @@ int fld_bg_hook(void **list, void *m, int a, int b, int phase)
     switch (phase) {
     case 0:
         if (hit)
-            *list = dl_disable(*list, 1);
+            *list = EhPckt_GuDisable(*list, 1);
         break;
     case 1:
         if (hit)
-            *list = dl_enable(*list, 1);
+            *list = EhPckt_GuEnable(*list, 1);
         break;
     }
     return 0;

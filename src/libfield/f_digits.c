@@ -24,21 +24,21 @@ void *fld_draw_cell1(void *list, int x, int y, int u, int v, int w, int h);
             buf[1] = 0;                                                                        \
             buf[0] = c % 10 + '0';                                                             \
             c /= 10;                                                                           \
-            font_text_set(list);                                                               \
+            YgFont_SetEhPckt(list);                                                               \
             x = s->pos.x + (float)x0 + (float)((2 - i) * 12) dx;                                \
-            font_draw_text(x << 6, (int)(s->pos.y + (float)y0) << 6, (480 - x) << 6, buf);     \
-            list = font_text_clear();                                                          \
+            YgFont_PrintLine64(x << 6, (int)(s->pos.y + (float)y0) << 6, (480 - x) << 6, buf);     \
+            list = YgFont_GetEhPckt();                                                          \
         }                                                                                      \
     }
 
 #define FLD_HUD_LABEL(n, k, e)                                                                 \
     if ((n) >= 0) {                                                                            \
-        font_text_set(list);                                                                   \
-        text = table_get_entry(fld_gim_get(5), e);                                             \
-        font_draw_text((int)(s->pos.x + (float)field_hudbox_pos[k][0]) << 6,                    \
+        YgFont_SetEhPckt(list);                                                                   \
+        text = YgSys_GetStrFromResource(fld_gim_get(5), e);                                             \
+        YgFont_PrintLine64((int)(s->pos.x + (float)field_hudbox_pos[k][0]) << 6,                    \
                        (int)(s->pos.y + (float)field_hudbox_pos[k][1]) << 6,                    \
                        (480 - (int)(s->pos.x + (float)field_hudbox_pos[k][0])) << 6, text);     \
-        list = font_text_clear();                                                              \
+        list = YgFont_GetEhPckt();                                                              \
     }
 
 /* the info box of the HUD (field_hud.boxw): its text, the three counters p[1..3] (with labels in the
@@ -59,16 +59,16 @@ void *fld_hud_draw_all(void *list)
     fld_story_get();
     if (s->state == 0)
         return list;
-    font_set_size(15, 15);
-    font_set_flag4(1);
-    font_set_color(0xFF000000);
+    YgFont_SetSize(15, 15);
+    YgFont_SetShadowFlg(1);
+    YgFont_SetDefaultColor(0xFF000000);
     if (p[0] != 0) {
-        font_text_set(list);
-        font_draw_wtext((int)(s->pos.x + (float)field_hudbox_pos[2][0]) << 6,
+        YgFont_SetEhPckt(list);
+        YgFont_PrintLineFit64((int)(s->pos.x + (float)field_hudbox_pos[2][0]) << 6,
                         (int)(s->pos.y + (float)field_hudbox_pos[2][1]) << 6, 0x2580, (unsigned short *)p[0]);
-        list = font_text_clear();
+        list = YgFont_GetEhPckt();
     }
-    if (region_get() == 0) {
+    if (YgSys_GetSaleZone() == 0) {
         FLD_HUD_COUNT(p[1], field_hudbox_pos[3][0], field_hudbox_pos[3][1], )
         FLD_HUD_COUNT(p[2], field_hudbox_pos[5][0], field_hudbox_pos[5][1], )
         FLD_HUD_COUNT(p[3], field_hudbox_pos[7][0], field_hudbox_pos[7][1], )
@@ -79,9 +79,9 @@ void *fld_hud_draw_all(void *list)
         FLD_HUD_COUNT(p[1], field_hudbox_pos[3][0], field_hudbox_pos[3][1], + 15.0f)
         FLD_HUD_COUNT(p[2], field_hudbox_pos[5][0], field_hudbox_pos[5][1], + 15.0f)
         FLD_HUD_COUNT(p[3], field_hudbox_pos[7][0], field_hudbox_pos[7][1], + 15.0f)
-        list = gim_set_texture(list, h->gim19);
-        list = dl_ambient_color(list, 0xFFFFFFFF);
-        list = dl_set_tex_filter(list, 0, 0);
+        list = EhGimPckt_SetTextureSimple(list, h->gim19);
+        list = EhPckt_GuAmbientColor(list, 0xFFFFFFFF);
+        list = EhPckt_GuTexFilter(list, 0, 0);
         if (p[1] >= 0)
             list = fld_draw_cell1(list, s->pos.x + (float)field_hudbox_pos[3][0], s->pos.y + (float)field_hudbox_pos[3][1] + 1.0f,
                                   field_hudbox_icons[0][0], field_hudbox_icons[0][1], 13, 13);
@@ -92,19 +92,19 @@ void *fld_hud_draw_all(void *list)
             list = fld_draw_cell1(list, s->pos.x + (float)field_hudbox_pos[7][0], s->pos.y + (float)field_hudbox_pos[7][1] + 1.0f,
                                   field_hudbox_icons[2][0], field_hudbox_icons[2][1], 13, 13);
     }
-    list = dl_ambient_color(list, 0xFFFFFFFF);
-    list = dl_set_tex_filter(list, 0, 0);
+    list = EhPckt_GuAmbientColor(list, 0xFFFFFFFF);
+    list = EhPckt_GuTexFilter(list, 0, 0);
     c = field_hudbox_cells;
     q = field_hudbox_pos;
     if (p[0] != 0) {
-        list = gim_set_texture(list, *(void **)((char *)h + c[0].gim * 4 + 4)); /* (&h->gim0)[gim] */
+        list = EhGimPckt_SetTextureSimple(list, *(void **)((char *)h + c[0].gim * 4 + 4)); /* (&h->gim0)[gim] */
         list = fld_draw_cell1(list, s->pos.x + (float)q[0][0], s->pos.y + (float)q[0][1],
                               c[0].u, c[0].v, c[0].w,
                               c[0].h);
     }
     n = p[4];
     if (n > 0) {
-        list = gim_set_texture(list, (&h->gim0)[field_hudbox_cells[1].gim]);
+        list = EhGimPckt_SetTextureSimple(list, (&h->gim0)[field_hudbox_cells[1].gim]);
         list = fld_draw_cell1(list, s->pos.x + (float)field_hudbox_pos[1][0], s->pos.y + (float)field_hudbox_pos[1][1],
                               field_hudbox_cells[1].u, field_hudbox_cells[1].v, n * field_hudbox_cells[1].w,
                               field_hudbox_cells[1].h);
@@ -118,8 +118,8 @@ void fld_hud_draw_free(void)
 
 void *fld_digit(void *list, int x, int y, int z, int u, int v, int w, int h, int frame, float scale)
 {
-    list = draw_set_offsets(list, w, h, (int)(w * scale), (int)(h * scale));
-    return draw_sprite(list, x, y, z, u + w * frame, v, 0, 0);
+    list = EhPckt_GuSpriteMode(list, w, h, (int)(w * scale), (int)(h * scale));
+    return EhPckt_GuDrawSprite(list, x, y, z, u + w * frame, v, 0, 0);
 }
 
 void *fld_digits(void *list, char *s, int x, int y, int z, int u, int v, int w, int h, int gap,
@@ -171,10 +171,10 @@ void *fld_clock_hands(void *list, int x, int y, int z, int h, int m)
                           0x20, 3, 0x27);
 }
 
-void vec3_set(Vec3 *out, float x, float y, float z);
-void mat3_rot_z(float *out, float *m, float angle);
-void *dl_tex_wrap(void *list, int u, int v);
-void *dl_draw_array(void *list, int prim, int vtype, int count, void *indices, void *verts);
+void sceVfpuVector3Set(Vec3 *out, float x, float y, float z);
+void sceVfpuMatrix3RotZ(float *out, float *m, float angle);
+void *EhPckt_GuTexWrap(void *list, int u, int v);
+void *EhPckt_GuDrawArray(void *list, int prim, int vtype, int count, void *indices, void *verts);
 
 /* a hand of the clock: the w x h cell (u, v) as a quad turned by angle around its centre, at
    (x, y) with depth z */
@@ -189,12 +189,12 @@ void *fld_clock_hand(float angle, void *list, int x, int y, int z, int u, int v,
     float ch;
     FieldTexVtx *q;
 
-    vec3_set(&p0, 0.0f, 0.0f, 0.0f);
-    vec3_set(&p1, w, 0.0f, 0.0f);
-    vec3_set(&p2, 0.0f, h, 0.0f);
-    vec3_set(&p3, w, h, 0.0f);
-    mat3_identity(m);
-    mat3_rot_z(m, m, angle);
+    sceVfpuVector3Set(&p0, 0.0f, 0.0f, 0.0f);
+    sceVfpuVector3Set(&p1, w, 0.0f, 0.0f);
+    sceVfpuVector3Set(&p2, 0.0f, h, 0.0f);
+    sceVfpuVector3Set(&p3, w, h, 0.0f);
+    sceVfpuMatrix3Unit(m);
+    sceVfpuMatrix3RotZ(m, m, angle);
     cw = 0.5f * w;
     ch = 0.5f * h;
     p0.x -= cw;
@@ -205,10 +205,10 @@ void *fld_clock_hand(float angle, void *list, int x, int y, int z, int u, int v,
     p2.y -= ch;
     p3.x -= cw;
     p3.y -= ch;
-    mat3_transform_vec3(&p0, m, &p0);
-    mat3_transform_vec3(&p1, m, &p1);
-    mat3_transform_vec3(&p2, m, &p2);
-    mat3_transform_vec3(&p3, m, &p3);
+    sceVfpuMatrix3Transform(&p0, m, &p0);
+    sceVfpuMatrix3Transform(&p1, m, &p1);
+    sceVfpuMatrix3Transform(&p2, m, &p2);
+    sceVfpuMatrix3Transform(&p3, m, &p3);
     p0.x += cw;
     p0.y += ch;
     p1.x += cw;
@@ -217,7 +217,7 @@ void *fld_clock_hand(float angle, void *list, int x, int y, int z, int u, int v,
     p2.y += ch;
     p3.x += cw;
     p3.y += ch;
-    q = dl_alloc_inline(&list, sizeof(FieldTexVtx) * 4);
+    q = EhPckt_GuGetMemory(&list, sizeof(FieldTexVtx) * 4);
     q[0].u = u + w;
     q[0].v = v + h;
     q[0].color = 0xFFFFFFFF;
@@ -242,14 +242,14 @@ void *fld_clock_hand(float angle, void *list, int x, int y, int z, int u, int v,
     q[3].x = p0.x + (float)x;
     q[3].y = p0.y + (float)y;
     q[3].z = z;
-    mtx_set_mode(2);
-    mtx_push();
-    mtx_identity();
-    list = dl_set_tex_filter(list, 1, 1);
-    list = dl_tex_wrap(list, 1, 1);
-    list = dl_draw_array(list, 4, 0x80011E, 4, 0, q);
-    mtx_pop();
-    list = dl_set_tex_filter(list, 0, 0);
-    list = dl_tex_wrap(list, 0, 0);
+    EhGum_MatrixMode(2);
+    EhGum_PushMatrix();
+    EhGum_LoadIdentity();
+    list = EhPckt_GuTexFilter(list, 1, 1);
+    list = EhPckt_GuTexWrap(list, 1, 1);
+    list = EhPckt_GuDrawArray(list, 4, 0x80011E, 4, 0, q);
+    EhGum_PopMatrix();
+    list = EhPckt_GuTexFilter(list, 0, 0);
+    list = EhPckt_GuTexWrap(list, 0, 0);
     return list;
 }

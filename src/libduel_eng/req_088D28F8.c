@@ -277,7 +277,7 @@ void duel_req_088D28F8(void)
             if (duel.players[p & 1].field[z].faceup == 0) {
                 duel_0884DB38(0x1C, 1);
             }
-            if (card_is_attribute9(c->id) != 0) {
+            if (CARD_IsThisToken(c->id) != 0) {
                 duel_0884DB38(0x17, 1);
             }
         }
@@ -817,7 +817,7 @@ void duel_req_088D43F8(int gain)
                 duel_0884DAF0(9, duel_stat_get(10));
                 if (duel_atk_direct != 0) {
                     duel_0884DB38(7, -d);
-                    if (card_is_attribute6(id) != 0) {
+                    if (CARD_IsThisToonMonster(id) != 0) {
                         duel_0884DB38(0xB, -d);
                     }
                 }
@@ -1445,7 +1445,7 @@ void duel_req_088D5830(void)
             switch (field_get_card(p, z)) {
             case 0x1433:
                 if (SLOT_ACTIVE(&duel.players[p & 1].field[z]) &&
-                    card_get_special_group(duel.players[tp & 1].field[tz].card.id) == 1) {
+                    CARD_IsThisReverseMonster(duel.players[tp & 1].field[tz].card.id) == 1) {
                     duel_slot_effect_add(tp, tz, 3, 0x1433, 0);
                 }
                 break;
@@ -1796,7 +1796,7 @@ void duel_req_088D6708(void)
         if (tz == 0xE && fz != 0xF) {
             duel_add_counters(0, 0x1361, 1 << (c->owner << 3));
             duel_add_counters(1, 0x1361, 1 << (c->owner << 3));
-            if (card_is_monster(c->id) != 0) {
+            if (CARD_IsMonster(c->id) != 0) {
                 duel_set_flag4(1 - c->owner, 0x1574);
             }
         }
@@ -1807,7 +1807,7 @@ void duel_req_088D6708(void)
         if (fp == (duel_view_player ^ 1) && at != 0) {
             if (tz == 0xF) {
                 duel_0884DB38(0x26, 1);
-                if (card_is_monster(duel_card_tmp.id) != 0 && !(w & 0x80)) {
+                if (CARD_IsMonster(duel_card_tmp.id) != 0 && !(w & 0x80)) {
                     duel_0884DB38(0x27, 1);
                 }
             }

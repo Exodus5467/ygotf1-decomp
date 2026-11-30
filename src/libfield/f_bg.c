@@ -41,15 +41,15 @@ void fld_bg_free(void)
         b->cells = 0;
     }
     for (i = 0; i < b->n_models; i++) {
-        model_free(b->model[i]);
+        tgModel_Free(b->model[i]);
         b->model[i] = 0;
         if (b->model2[i]) {
-            model_free(b->model2[i]);
+            tgModel_Free(b->model2[i]);
             b->model2[i] = 0;
         }
     }
     for (i = 0; i < b->n_doors; i++) {
-        model_free(b->door[i]);
+        tgModel_Free(b->door[i]);
         b->door[i] = 0;
     }
     b->map = 0;
@@ -66,7 +66,7 @@ void fld_bg_update(void)
 
     for (i = 0; i < b->n_models; i++) {
         if (b->model[i])
-            model_update(b->model[i], 0);
+            tgModel_Animate(b->model[i], 0);
     }
     p = fld_player_get();
     if (p) {
@@ -89,13 +89,13 @@ void fld_bg_update(void)
     fld_bg_model_update(b->id);
 }
 
-void *dl_clear_depth(void *list, int z);
-void *dl_clear(void *list, int flags);
-void *dl_alpha_test(void *list, int func, int ref, int mask);
-void *dl_blend_func(void *list, int op, int src, int dst, unsigned int fixa, unsigned int fixb);
-void *dl_set_tex_filter(void *list, int min, int mag);
-void mtx_translate(Vec4 *v);
-void *model_hook(void *m, int which, void *v);
+void *EhPckt_GuClearStencil(void *list, int z);
+void *EhPckt_GuClear(void *list, int flags);
+void *EhPckt_GuAlphaFunc(void *list, int func, int ref, int mask);
+void *EhPckt_GuBlendFunc(void *list, int op, int src, int dst, unsigned int fixa, unsigned int fixb);
+void *EhPckt_GuTexFilter(void *list, int min, int mag);
+void EhGum_Translate(Vec4 *v);
+void *tgModel_SetUserCallBack(void *m, int which, void *v);
 void *fcam_apply(void *list);
 void *fmrk_begin(void *list);
 void *fmrk_volume(void *list, Vec4 *pos);
@@ -134,63 +134,63 @@ void fld_bg_draw(void)
     FieldVec3w t1;
 
     if (field_bg_state.file != 0 && *b->file != 0) {
-        list = dl_select_layer(1, 0);
-        list = dl_clear_depth(list, 0);
-        list = dl_clear(list, 2);
-        list = dl_enable(list, 3);
-        list = dl_enable(list, 1);
-        list = dl_blend_func(list, 0, 2, 3, 0, 0);
-        list = dl_enable(list, 4);
-        list = dl_alpha_test(list, 6, 0, 0xFF);
-        list = dl_enable(list, 0);
-        list = dl_set_tex_filter(list, 1, 1);
-        list = dl_stencil_op(list, 1, 2, 0xFF);
-        list = dl_stencil_func(list, 0, 0, 2);
-        dl_set_list(list);
-        list = dl_select_layer(2, 0);
-        list = dl_enable(list, 1);
-        list = dl_blend_func(list, 0, 2, 3, 0, 0);
-        list = dl_enable(list, 4);
-        list = dl_alpha_test(list, 6, 0, 0xFF);
-        list = dl_enable(list, 0);
-        list = dl_stencil_op(list, 1, 0, 0xFF);
-        dl_set_list(list);
+        list = EhPckt_Open(1, 0);
+        list = EhPckt_GuClearStencil(list, 0);
+        list = EhPckt_GuClear(list, 2);
+        list = EhPckt_GuEnable(list, 3);
+        list = EhPckt_GuEnable(list, 1);
+        list = EhPckt_GuBlendFunc(list, 0, 2, 3, 0, 0);
+        list = EhPckt_GuEnable(list, 4);
+        list = EhPckt_GuAlphaFunc(list, 6, 0, 0xFF);
+        list = EhPckt_GuEnable(list, 0);
+        list = EhPckt_GuTexFilter(list, 1, 1);
+        list = EhPckt_GuStencilFunc(list, 1, 2, 0xFF);
+        list = EhPckt_GuStencilOp(list, 0, 0, 2);
+        EhPckt_Close(list);
+        list = EhPckt_Open(2, 0);
+        list = EhPckt_GuEnable(list, 1);
+        list = EhPckt_GuBlendFunc(list, 0, 2, 3, 0, 0);
+        list = EhPckt_GuEnable(list, 4);
+        list = EhPckt_GuAlphaFunc(list, 6, 0, 0xFF);
+        list = EhPckt_GuEnable(list, 0);
+        list = EhPckt_GuStencilFunc(list, 1, 0, 0xFF);
+        EhPckt_Close(list);
         memset(&o, 0, sizeof(o));
         o.a = 1;
         o.b = 2;
-        mtx_set_mode(2);
-        mtx_push();
-        mtx_identity();
+        EhGum_MatrixMode(2);
+        EhGum_PushMatrix();
+        EhGum_LoadIdentity();
         vec3_scale(&l, &l, -1.0f);
-        mtx_translate((Vec4 *)&l);
+        EhGum_Translate((Vec4 *)&l);
         switch (b->fade) {
         case 0:
             fld_bg_draw_objs();
             fld_bg_draw_models();
             fld_bg_draw_shadow();
-            list = dl_select_layer(1, 0);
+            list = EhPckt_Open(1, 0);
             list = fld_bg_draw_sky(list);
-            dl_set_list(list);
+            EhPckt_Close(list);
             break;
         case 1:
             fld_bg_draw_objs();
             fld_bg_draw_models();
             fld_bg_draw_shadow();
-            list = dl_select_layer(1, 0);
+            list = EhPckt_Open(1, 0);
             list = fld_bg_draw_sky(list);
-            dl_set_list(list);
+            EhPckt_Close(list);
             fld_bg_draw_to_tex();
             o.a = 1;
             o.b = 1;
-            hook = model_hook(b->model[b->prev_area], 1, fld_bg_stencil_hook);
-            model_draw(b->model[b->prev_area], &o);
-            model_hook(b->model[b->prev_area], 1, hook);
+            hook = tgModel_SetUserCallBack(b->model[b->prev_area], 1, fld_bg_stencil_hook);
+            tgModel_Draw(b->model[b->prev_area], &o);
+            tgModel_SetUserCallBack(b->model[b->prev_area], 1, hook);
             fld_bg_draw_from_tex();
             break;
         }
-        mtx_set_mode(2);
-        mtx_pop();
-        list = dl_select_layer(1, 0);
+        EhGum_MatrixMode(2);
+        EhGum_PopMatrix();
+        list = EhPckt_Open(1, 0);
         list = fcam_apply(list);
         list = fmrk_begin(list);
         if (fld_bg_id() == 3) {
@@ -210,7 +210,7 @@ void fld_bg_draw(void)
             }
         }
         list = fmrk_fill(list);
-        dl_set_list(list);
+        EhPckt_Close(list);
         fld_bg_model_draw(b->id);
     }
 }

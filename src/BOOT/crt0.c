@@ -2,8 +2,8 @@
 // @gcc 0x08804000-0x08804624
 // @asm 0x08804624-0x08804714
 // @gcc 0x08804714-0x08804A0C
-/* crt0 and the newlib system-call layer of the Sony SDK libc (GCC). module_start starts the
-   "user_main" thread, which splits the argument block into argv, sets up the thread's reentrancy
+/* crt0 and the newlib system-call layer of the Sony SDK libc (GCC). _start starts the
+   "_main" thread, which splits the argument block into argv, sets up the thread's reentrancy
    struct and calls main() then exit(). The _open/_read/... stubs map newlib calls to sceIo*, with
    fds 0-2 translated to the kernel's stdin/stdout/stderr. All of it is kept as the original
    instructions (`asm` functions, or split asm where it loads globals); the C is the port's
@@ -12,7 +12,7 @@
 #include "libc.h"
 
 int sceKernelSetCompiledSdkVersion(unsigned int ver);
-int SysMemUserForUser_F77D77CB(unsigned int ver);
+int sceKernelSetCompilerVersion(unsigned int ver);
 SceUID sceKernelGetModuleIdByAddress(void *addr);
 int sceKernelStdin(void);
 int sceKernelStdout(void);
@@ -26,8 +26,8 @@ int sceKernelLibcClock(void);
 int sceKernelLibcTime(int *t);
 int sceKernelLibcGettimeofday(void *tp, void *tzp);
 int sceKernelPrintf(const char *fmt, ...);
-int ModuleMgrForUser_F0A26395(void);
-int ModuleMgrForUser_8F2DF740(int, int, int, int, int);
+int sceKernelGetModuleId(void);
+int sceKernelStopUnloadSelfModuleWithStatus(int, int, int, int, int);
 int main(int argc, char **argv);
 void exit(int status);
 
@@ -49,22 +49,22 @@ extern char crt0_str_user_main[], crt0_str_C[], crt0_str_exit[], crt0_str_not_ma
 #define CRT0_S(name, lit) lit
 #endif
 
-extern int crt0_heap_kb CRT0_WEAK;     /* 0x088EB9C4 sce_newlib_heap_kb_size */
-extern unsigned int sbrk_cur;          /* 0x088F0CC0 */
+extern int sce_newlib_heap_kb_size CRT0_WEAK;     /* 0x088EB9C4 sce_newlib_heap_kb_size */
+extern unsigned int currentheap;          /* 0x088F0CC0 */
 
 #ifdef NON_MATCHING /* GCC: loads the weak sce_newlib_* globals through %hi/%lo */
-int user_main(SceSize args, void *argp);
+int _main(SceSize args, void *argp);
 
-extern char crt0_thread_name[] CRT0_WEAK;       /* 0x088EB9C8 "user_main" */
-extern int crt0_thread_prio CRT0_WEAK;           /* 0x088EB9D8 */
-extern int crt0_stack_kb CRT0_WEAK;              /* 0x088EB9D4 */
-extern unsigned int crt0_thread_attr CRT0_WEAK;  /* 0x088EB9DC */
-extern void (*crt0_init_hook)(void);   /* 0x08872B44 weak */
-extern unsigned int crt0_sbrk_base;    /* 0x088F0CC4 */
-extern unsigned int crt0_sbrk_end;     /* 0x088F0CC8 */
-extern SceUID crt0_sbrk_block;         /* 0x088F0CCC */
+extern char sce_user_main_thread_name[] CRT0_WEAK;       /* 0x088EB9C8 "_main" */
+extern int sce_user_main_thread_priority CRT0_WEAK;           /* 0x088EB9D8 */
+extern int sce_user_main_thread_stack_kb_size CRT0_WEAK;              /* 0x088EB9D4 */
+extern unsigned int sce_user_main_thread_attribute CRT0_WEAK;  /* 0x088EB9DC */
+extern void (*sce_newlib_stop_func)(void);   /* 0x08872B44 weak */
+extern unsigned int minheap;    /* 0x088F0CC4 */
+extern unsigned int maxheap;     /* 0x088F0CC8 */
+extern SceUID mbid;         /* 0x088F0CCC */
 
-int module_start(SceSize args, void *argp)
+int _start(SceSize args, void *argp)
 {
     const char *name;
     int prio;
@@ -73,32 +73,32 @@ int module_start(SceSize args, void *argp)
     SceUID th;
 
     sceKernelSetCompiledSdkVersion(0x02080010);
-    SysMemUserForUser_F77D77CB(0x00030306);
-    if (&crt0_thread_name != 0) {
-        name = crt0_thread_name;
+    sceKernelSetCompilerVersion(0x00030306);
+    if (&sce_user_main_thread_name != 0) {
+        name = sce_user_main_thread_name;
     } else {
         name = CRT0_S(crt0_str_user_main, "user_main");
     }
     prio = 32;
-    if (&crt0_thread_prio != 0) {
-        prio = crt0_thread_prio;
+    if (&sce_user_main_thread_priority != 0) {
+        prio = sce_user_main_thread_priority;
     }
     stack = 0x40000;
-    if (&crt0_stack_kb != 0) {
-        stack = crt0_stack_kb << 10;
+    if (&sce_user_main_thread_stack_kb_size != 0) {
+        stack = sce_user_main_thread_stack_kb_size << 10;
     }
-    if (&crt0_thread_attr != 0) {
-        attr = crt0_thread_attr | 0x80000000;
+    if (&sce_user_main_thread_attribute != 0) {
+        attr = sce_user_main_thread_attribute | 0x80000000;
     } else {
         attr = 0x80000000;
     }
-    th = sceKernelCreateThread(name, user_main, prio, stack, attr, 0);
+    th = sceKernelCreateThread(name, _main, prio, stack, attr, 0);
     sceKernelStartThread(th, args, argp);
     return 0;
 }
 
-void libc_init_reent(void *r) CRT0_WEAK;
-int libc_set_module_reent(SceUID mod, void *r);
+void _reent_init_ptr(void *r) CRT0_WEAK;
+int _setmodreent(SceUID mod, void *r);
 int atexit(void (*fn)(void));
 unsigned int _sbrk(int incr);
 void libc_fini(void);
@@ -111,13 +111,13 @@ extern int crt0_heap_lazy CRT0_WEAK;   /* a setting the game does not define: _s
 #include "sdk_reent.h"
 #define CRT0_REENT_INIT(var) SDK_REENT_INIT_PTR(var, CRT0_S(crt0_str_C, "C"))
 #else
-#define CRT0_REENT_INIT(r) libc_init_reent(r)
+#define CRT0_REENT_INIT(r) _reent_init_ptr(r)
 struct _reent;
 #endif
 
 /* argv from the NUL-separated argument block (at most 20 entries), the thread's reent struct,
    then main() and exit(). */
-int user_main(SceSize args, void *argp)
+int _main(SceSize args, void *argp)
 {
     char *argv[20];
     char reent[0x380];
@@ -133,9 +133,9 @@ int user_main(SceSize args, void *argp)
         p += strlen(p) + 1;
     }
     argv[argc] = 0;
-    if (libc_init_reent != 0) {
-        libc_init_reent(r);
-        if (libc_set_module_reent(sceKernelGetModuleIdByAddress(module_start), r) < 0) {
+    if (_reent_init_ptr != 0) {
+        _reent_init_ptr(r);
+        if (_setmodreent(sceKernelGetModuleIdByAddress(_start), r) < 0) {
             goto out;
         }
     } else {
@@ -157,10 +157,10 @@ out:
 }
 
 /* calls the weak init hook when it is linked in */
-int crt0_run_init(void)
+int _stop(void)
 {
-    if (&crt0_init_hook != 0) {
-        crt0_init_hook();
+    if (&sce_newlib_stop_func != 0) {
+        sce_newlib_stop_func();
     }
     return 0;
 }
@@ -251,18 +251,18 @@ int _lseek(int fd, int offset, int whence);
 #endif
 
 #ifdef NON_MATCHING /* GCC: loads globals through %hi/%lo */
-SceUID libc_get_thread_module(void) CRT0_WEAK;
+SceUID _getmodreent(void) CRT0_WEAK;
 SceUID heap_get_current(void);
 #if !(defined(__mips__) && !defined(__MWERKS__)) /* else newlib's, from <sys/reent.h> */
 void _reclaim_reent(SceUID mod);
 #endif
-SceUID libc_module_of(SceUID mod);
+SceUID _clrmodreent(SceUID mod);
 
 /* newlib _exit: only the main thread may call it; unloads a sub-module or exits the game. */
 void _exit(int status)
 {
-    if (&libc_get_thread_module != 0) {
-        SceUID cur = libc_get_thread_module();
+    if (&_getmodreent != 0) {
+        SceUID cur = _getmodreent();
         SceUID mod;
         int res;
 
@@ -271,57 +271,57 @@ void _exit(int status)
             sceKernelExitThread(status);
         }
         _reclaim_reent(cur);
-        mod = libc_module_of(cur);
-        if (ModuleMgrForUser_F0A26395() != mod) {
+        mod = _clrmodreent(cur);
+        if (sceKernelGetModuleId() != mod) {
             sceKernelStopModule(mod, 0, 0, &res, 0);
             sceKernelUnloadModule(mod);
             sceKernelExitThread(status);
         }
     }
-    ModuleMgrForUser_8F2DF740(1, 0, 0, 0, 0);
+    sceKernelStopUnloadSelfModuleWithStatus(1, 0, 0, 0, 0);
 }
 
-/* newlib _sbrk over a "UserSbrk" partition block of crt0_heap_kb KB allocated on first use. */
+/* newlib _sbrk over a "UserSbrk" partition block of sce_newlib_heap_kb_size KB allocated on first use. */
 unsigned int _sbrk(int incr)
 {
     unsigned int old;
     unsigned int next;
 
-    if (crt0_sbrk_base == 0) {
+    if (minheap == 0) {
         int size;
 
         size = 0x10000;
-        if (&crt0_heap_kb != 0) {
-            size = crt0_heap_kb << 10;
-            if (crt0_heap_kb == 0) {
+        if (&sce_newlib_heap_kb_size != 0) {
+            size = sce_newlib_heap_kb_size << 10;
+            if (sce_newlib_heap_kb_size == 0) {
                 return 0xFFFFFFFF;
             }
         }
         if (size != 0) {
             SceUID b = sceKernelAllocPartitionMemory(2, CRT0_S(crt0_str_user_sbrk, "UserSbrk"), 3, size, (void *)0x1000);
 
-            crt0_sbrk_block = b;
+            mbid = b;
             if (b > 0) {
                 unsigned int h = (unsigned int)sceKernelGetBlockHeadAddr(b);
 
-                crt0_sbrk_end = h + size;
-                sbrk_cur = h;
-                crt0_sbrk_base = h;
+                maxheap = h + size;
+                currentheap = h;
+                minheap = h;
             }
         }
     }
-    if (crt0_sbrk_base == 0) {
+    if (minheap == 0) {
         return 0xFFFFFFFF;
     }
-    old = sbrk_cur;
+    old = currentheap;
     next = old + incr;
-    if (next < crt0_sbrk_base) {
+    if (next < minheap) {
         return 0xFFFFFFFF;
     }
-    if (next > crt0_sbrk_end) {
+    if (next > maxheap) {
         return 0xFFFFFFFF;
     }
-    sbrk_cur = next;
+    currentheap = next;
     return old;
 }
 #endif
@@ -483,11 +483,11 @@ int libc_nosys_08804954(void);
 
 #ifdef NON_MATCHING /* GCC: loads globals through %hi/%lo */
 /* frees the UserSbrk block */
-void _sbrk_free(void)
+void __free_heap(void)
 {
-    if (crt0_sbrk_block != 0) {
-        sceKernelFreePartitionMemory(crt0_sbrk_block);
-        crt0_sbrk_block = 0;
+    if (mbid != 0) {
+        sceKernelFreePartitionMemory(mbid);
+        mbid = 0;
     }
 }
 #endif

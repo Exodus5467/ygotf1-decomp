@@ -23,11 +23,11 @@ extern unsigned short duel_h_0891968E;
 extern int duel_player_type[2];
 extern unsigned short duel_w_0891968C;
 
-int card_is_monster(int id);
-int card_is_attribute9(int);
-int card_attribute_icon_is3(int);
-int card_attribute_icon_in_2_3(int id);
-int card_get_level(int);
+int CARD_IsMonster(int id);
+int CARD_IsThisToken(int);
+int CARD_IsThisFusionMonster(int);
+int CARD_IsThisSpecialSummonMonster(int id);
+int CARD_GetLevel(int);
 void duel_088D19B4(DuelAct *a, unsigned int mask);
 void duel_088C78E0(unsigned int p);
 int duel_phase_ok2();
@@ -75,8 +75,8 @@ unsigned int duel_card_locate(unsigned int);
 int duel_zone_f_card_usable(unsigned int p, unsigned int q, int i);
 int duel_grave_card_usable(unsigned int p, unsigned int q, int i);
 DuelCard *duel_card_by_uid(int uid);
-int card_get_prop5_hi(int);
-unsigned short *dlg_table_sel(int i);
+int CARD_GetIcon(int);
+unsigned short *DIALOG_GetNameOfAttr(int i);
 void duel_08832988(unsigned int p, unsigned short id, unsigned short n, int a);
 void duel_wfmt_s(unsigned short *dst, int fmt, unsigned short *arg);
 void duel_0884ACD8(unsigned int p, void *msg);
@@ -125,7 +125,7 @@ int duel_08889BE4(DuelAct *a)
         for (i = 0; i < 2; i++) {
             for (z = 0; z < 5; z++) {
                 id = duel.players[i & 1].field[z].card.id;
-                if (card_is_monster(id) != 0 && card_is_attribute9(id) == 0 && card_attribute_icon_is3(id) == 0) {
+                if (CARD_IsMonster(id) != 0 && CARD_IsThisToken(id) == 0 && CARD_IsThisFusionMonster(id) == 0) {
                     a->w[duel.players[i & 1].field[z].card.owner]++;
                 }
             }
@@ -155,9 +155,9 @@ int duel_08889BE4(DuelAct *a)
                 duel_088C7880(p);
             }
             duel_088CB980(p);
-            if (card_is_monster(id) != 0) {
+            if (CARD_IsMonster(id) != 0) {
                 a->w[(int)p]--;
-                if (card_get_level(id) < 5 && duel_card_dfac8(p, id, 1) != 0 && duel_no_1a1b(p) != 0 &&
+                if (CARD_GetLevel(id) < 5 && duel_card_dfac8(p, id, 1) != 0 && duel_no_1a1b(p) != 0 &&
                     duel_count_free_monster_zones(o) > 0 && (duel_w_08914900 >> o & 1)) {
                     duel_card_copy(duel_w_0891525C, c);
                     return 0x7D;
@@ -169,7 +169,7 @@ int duel_08889BE4(DuelAct *a)
     case 0x7D:
         c = duel_w_08915258.cards;
         o = c->owner;
-        duel_0882619C(o, c, card_attribute_icon_in_2_3(c->id), 1, 0);
+        duel_0882619C(o, c, CARD_IsThisSpecialSummonMonster(c->id), 1, 0);
         a->w[2 + o] |= 1 << duel_pick_monster_zone(o);
         return 0x7B;
     case 0x7C:
@@ -341,7 +341,7 @@ int duel_0888A52C(DuelAct *a, int b)
                 return 0x7F;
             }
         }
-        if (card_get_prop5_hi(a->id) == 3) {
+        if (CARD_GetIcon(a->id) == 3) {
             a->b4_3 = 1;
         }
         return 0;
@@ -418,7 +418,7 @@ int duel_0888A938(DuelAct *a)
         duel_08832988(1 - a->player, a->id, 1, duel_w_0891968C);
         return 0x7E;
     case 0x7E:
-        duel_wfmt_s(buf, 0x108, dlg_table_sel(duel_h_0891968E));
+        duel_wfmt_s(buf, 0x108, DIALOG_GetNameOfAttr(duel_h_0891968E));
         duel_0884ACD8(a->player, buf);
         return 0x7D;
     case 0x7D:

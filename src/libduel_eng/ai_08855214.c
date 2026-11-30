@@ -14,9 +14,9 @@ int duel_field_attr_is(unsigned int p, int z, int attr);
 int duel_count_free_monster_zones(unsigned int p);
 unsigned short duel_slot_src_attr8(unsigned int p, int z, int active);
 int field_get_card(unsigned int, int);
-int card_get_atk(int);
-int card_is_in_group_1911(int id);
-int card_attribute_to_group(int id);
+int CARD_GetAtk(int);
+int CARD_IsNamedDemon(int id);
+int CARD_IsThisEffectiveMonster(int id);
 
 int duel_08855214(DuelAct *a, unsigned int p, int z)
 {
@@ -53,7 +53,7 @@ int duel_08855214(DuelAct *a, unsigned int p, int z)
         k = a->zone;
         q = a->player;
         if (a->uid != CARD_UID(duel.players[q & 1].field[k].card)) {
-            x = card_get_atk(duel.list[a->uid].id);
+            x = CARD_GetAtk(duel.list[a->uid].id);
         } else {
             x = duel_field_atk(q, k);
         }
@@ -70,7 +70,7 @@ int duel_08855214(DuelAct *a, unsigned int p, int z)
         }
         return r;
     case 0x1690:
-        return card_is_in_group_1911(field_get_card(p, z));
+        return CARD_IsNamedDemon(field_get_card(p, z));
     case 0x16C0:
         k = a->zone;
         q = a->player;
@@ -107,7 +107,7 @@ int duel_08855214(DuelAct *a, unsigned int p, int z)
     case 0x19F1:
         return duel_field_attr_is(p, z, 5);
     case 0x1A6D:
-        return a->uid == CARD_UID(duel.players[p & 1].field[z].card) ? 0 : card_attribute_to_group(id);
+        return a->uid == CARD_UID(duel.players[p & 1].field[z].card) ? 0 : CARD_IsThisEffectiveMonster(id);
     case 0x1A7C:
         return duel_count_free_monster_zones(p) != 0;
     }

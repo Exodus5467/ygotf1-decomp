@@ -35,7 +35,7 @@ int duel_field_base_atk(unsigned int p, int z);
 void duel_088C87A8(unsigned int p, int z, unsigned short id, unsigned short a, unsigned short b);
 unsigned int duel_088D1920(DuelAct *a, unsigned int mask);
 int field_get_card(unsigned int, int);
-int card_is_in_group_160f(int id);
+int CARD_IsNamedAmazoness(int id);
 int duel_088BFFD8();
 int duel_0887FCA8(unsigned int p, int z, int k);
 void duel_0881956C(unsigned int p, unsigned short id, int (*fn)(unsigned int q, int z, int i));
@@ -211,7 +211,7 @@ int duel_08891F38(DuelAct *a, DuelAct *b)
             z = (unsigned short)t >> 8 & 0xFF;
             if (z < 5) {
                 p = t & 0xFF;
-                if (duel.players[p & 1].field[z].faceup != 0 && card_is_in_group_160f(field_get_card(p, z))) {
+                if (duel.players[p & 1].field[z].faceup != 0 && CARD_IsNamedAmazoness(field_get_card(p, z))) {
                     mask |= 1 << (z + p * 16);
                 }
             }

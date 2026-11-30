@@ -6,10 +6,10 @@
    cards, "new" marks seen). */
 #include "libdeck_swap.h"
 
-int inv_get_state(unsigned short id);
-void inv_set_state2(unsigned short id);
-void sysstate_blob_set(const void *src);
-void cfg_set_bits_1_0_2(int v);
+int YgSys_GetMark(unsigned short id);
+void YgSys_SetMarkNormal(unsigned short id);
+void YgSys_SetWordList(const void *src);
+void YgSys_SetDeckMenuType(int v);
 int ds_mode_for(unsigned short panes, int narrow, unsigned short mode_a, unsigned short mode_b);
 void ds_list_sort(DsList *l, unsigned short sort, unsigned short dir);
 void ds_layout_scroll(short keep, unsigned short count, unsigned short view, unsigned short total, unsigned short *top, unsigned short *cx, unsigned short *cy);
@@ -21,8 +21,8 @@ unsigned short ds_list_build_extra(DsList *l, RecipeData *d);
 
 void ds_list_alloc(DsList *l, unsigned short n)
 {
-    l->ents = heap_alloc(ds.heap, n * 6);
-    l->order = heap_alloc(ds.heap, n * 2);
+    l->ents = EhHeap_Alloc(ds.heap, n * 6);
+    l->order = EhHeap_Alloc(ds.heap, n * 2);
 }
 
 unsigned short (*ds_list_builders[3])(DsList *l, RecipeData *d) = {
@@ -75,7 +75,7 @@ unsigned short name(DsList *l, RecipeData *d)                                   
     k = ds.n_partners;                                                                \
     for (i = 0; i < k; i++) {                                                         \
         if (ds.partners[i] == kind) {                                                 \
-            id = partner_id_get(i);                                                   \
+            id = YgSys_GetRentalCard(i);                                                   \
             for (j = n - 1; j >= 0; j--) {                                            \
                 e = &l->ents[j];                                                      \
                 if (e->id == id && !e->fixed) {                                       \
@@ -100,11 +100,11 @@ void ds_lists_free(void)
     for (i = 0; i < 3; i++) {
         l = &ds.list[i];
         if (l->order != 0) {
-            heap_set_level(ds.heap, l->order);
+            EhHeap_Free(ds.heap, l->order);
             l->order = 0;
         }
         if (l->ents != 0) {
-            heap_set_level(ds.heap, l->ents);
+            EhHeap_Free(ds.heap, l->ents);
             l->ents = 0;
         }
     }
@@ -190,7 +190,7 @@ void ds_attr_count_update(void)
 
     memset(ds.attr_count, 0, sizeof(ds.attr_count));
     for (i = 0; i < l->n; i++) {
-        k = ds_kind_icon(card_get_attribute_icon(l->ents[i].id));
+        k = ds_kind_icon(CARD_GetFrame(l->ents[i].id));
         if (k >= 0)
             ds.attr_count[k]++;
     }
@@ -289,8 +289,8 @@ void ds_lists_commit(int save)
     int j;
     DsEnt *e;
 
-    sysstate_blob_set(ds.words);
-    cfg_set_bits_1_0_2(ds_mode_for(dsv.mode > 1 ? 2 : 1, dsv.mode < 4, dsv.pane[0].list_mode, dsv.pane[1].list_mode));
+    YgSys_SetWordList(ds.words);
+    YgSys_SetDeckMenuType(ds_mode_for(dsv.mode > 1 ? 2 : 1, dsv.mode < 4, dsv.pane[0].list_mode, dsv.pane[1].list_mode));
     if (save == 0)
         return;
     for (i = 0; i < ds.n_partners; i++) {
@@ -303,13 +303,13 @@ void ds_lists_commit(int save)
         d->main_ids[i] = e->id;
         if (e->fixed) {
             for (j = 0; j < ds.n_partners; j++) {
-                if (ds.partners[j] == 0 && e->id == partner_id_get(j)) {
+                if (ds.partners[j] == 0 && e->id == YgSys_GetRentalCard(j)) {
                     ds.partners[j] = 1;
                     break;
                 }
             }
-        } else if (inv_get_state(e->id) == 1 && e->marked) {
-            inv_set_state2(e->id);
+        } else if (YgSys_GetMark(e->id) == 1 && e->marked) {
+            YgSys_SetMarkNormal(e->id);
         }
     }
     d->n_main = l->n;
@@ -319,13 +319,13 @@ void ds_lists_commit(int save)
         d->extra_ids[i] = e->id;
         if (e->fixed) {
             for (j = 0; j < ds.n_partners; j++) {
-                if (ds.partners[j] == 0 && e->id == partner_id_get(j)) {
+                if (ds.partners[j] == 0 && e->id == YgSys_GetRentalCard(j)) {
                     ds.partners[j] = 2;
                     break;
                 }
             }
-        } else if (inv_get_state(e->id) == 1 && e->marked) {
-            inv_set_state2(e->id);
+        } else if (YgSys_GetMark(e->id) == 1 && e->marked) {
+            YgSys_SetMarkNormal(e->id);
         }
     }
     d->n_extra = l->n;

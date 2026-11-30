@@ -73,12 +73,12 @@ int rv_kind_icon(unsigned short kind)
 /* partners that hold card `id` */
 int rv_partner_count(int id)
 {
-    int n = partner_count_get();
+    int n = YgSys_GetRentalCount();
     int i;
     int c = 0;
 
     for (i = 0; i < n; i++) {
-        if (id == partner_id_get(i))
+        if (id == YgSys_GetRentalCard(i))
             c++;
     }
     return c;

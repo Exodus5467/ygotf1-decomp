@@ -52,7 +52,7 @@ void dd_bigcard_leave(DdTask *t, void *arg);
 DdTask *dd_popup_now(int player, int card, int flag, int text);
 void dd_cursor_lock(int on);
 int dv_zone_faceup(int player, int zone, int idx);
-float *quat_mul(float *out, float *a, float *b);
+float *sceVfpuQuaternionMul(float *out, float *a, float *b);
 void func_08820A8C(void *out, void *q, int back);
 float dd_count_scale(int player, int zone);
 int dd_fx_spiral_start_ex(int id, float *pos, float s, float zone_kind, void *dir, void (*done)(DdTask *), DdTask *t);
@@ -153,14 +153,14 @@ void dd_beam(DdCard *c, DdBeamFn fn)
         up[1] = ((float *)&dd_beam_up)[1];
         up[2] = ((float *)&dd_beam_up)[2];
         up[3] = ((float *)&dd_beam_up)[3];
-        quat_mul(rot, (float *)((char *)c + 0x40), up);
+        sceVfpuQuaternionMul(rot, (float *)((char *)c + 0x40), up);
     } else {
         *(DdVec4 *)rot = *(DdVec4 *)((char *)c + 0x40);
     }
     func_08820A8C(dir, rot, ((float *)c)[6] < 0.0f);
     *h = fn(known != 0 ? c->id : -1, (float *)((char *)c + 0x10), 1.0f,
             dd_count_scale(c->loc.player, c->loc.zone), dir, dd_effect_detach, task);
-    req_flag_set(0x2A);
+    YgSys_xDuel_SetBusy(0x2A);
 }
 
 /* set beam: the face shown is the one of the destination */
@@ -185,7 +185,7 @@ void dd_beam_set(DdCard *c, int player, int zone, DdBeamFn fn)
         up[1] = ((float *)&dd_beam_up2)[1];
         up[2] = ((float *)&dd_beam_up2)[2];
         up[3] = ((float *)&dd_beam_up2)[3];
-        quat_mul(rot, (float *)((char *)c + 0x40), up);
+        sceVfpuQuaternionMul(rot, (float *)((char *)c + 0x40), up);
     } else {
         *(DdVec4 *)rot = *(DdVec4 *)((char *)c + 0x40);
     }
@@ -193,7 +193,7 @@ void dd_beam_set(DdCard *c, int player, int zone, DdBeamFn fn)
     *h = fn(dv_zone_faceup(player, zone, zone < 0xB ? 0 : ((DdLoc *)&c->loc)->idx) != 0 ? c->id : -1,
             (float *)((char *)c + 0x10), 1.0f, dd_count_scale(c->loc.player, c->loc.zone), dir,
             dd_effect_detach, task);
-    req_flag_set(0x2D);
+    YgSys_xDuel_SetBusy(0x2D);
 }
 
 void dd_beam_summon(DdCard *c)
@@ -314,7 +314,7 @@ void dd_destroy_wait(float dt, DdTask *t, void *arg)
     int a = (int)t->arg;
 
     if (dd_cobjs_busy() != 0 || dd_cobjs_idle() == 0) {
-        req_flag_set(0x10);
+        YgSys_xDuel_SetBusy(0x10);
     } else {
         dd_cobj_sync_extra(a);
         dd_task_remove_cur();
@@ -333,13 +333,13 @@ void dd_destroy(int a)
         t.update = dd_destroy_wait;
         t.arg = (void *)a;
         dd_task_add(&t);
-        req_flag_set(0x10);
+        YgSys_xDuel_SetBusy(0x10);
     }
 }
 
 void dd_move_wait(float dt, DdTask *t, void *arg)
 {
-    req_flag_set(0x27);
+    YgSys_xDuel_SetBusy(0x27);
     if (dd_cobjs_busy() == 0 && dd_cobjs_idle() != 0 && dd_cobjs_free() != 0) {
         dd_cobj_gather(((int *)t->arg)[0], ((int *)t->arg)[1]);
         dd_task_remove_cur();
@@ -351,7 +351,7 @@ void dd_move(int a, int b)
     int *p;
     DdTask t;
 
-    req_flag_set(0x27);
+    YgSys_xDuel_SetBusy(0x27);
     if (dd_cobjs_busy() == 0 && dd_cobjs_idle() != 0 && dd_cobjs_free() != 0) {
         dd_cobj_gather(a, b);
         return;
@@ -375,10 +375,10 @@ void dd_flip(DdCard *c)
 
     if (c->moving || c->moving2) {
         c->flip_pending = 1;
-        req_flag_set(0x1D);
+        YgSys_xDuel_SetBusy(0x1D);
         return;
     }
-    quat_to_mat4(m, (float *)((char *)c + 0x40));
+    sceVfpuQuaternionToMatrix(m, (float *)((char *)c + 0x40));
     func_08820988(dir, m);
     dd_fx_shatter_start_t(c->id, (float *)((char *)c + 0x10), dir, 0, 0, 1.0f, dd_count_scale(c->loc.player, c->loc.zone));
 }
@@ -388,7 +388,7 @@ void dd_flip_now(DdCard *c)
     float dir[4];
     float m[16];
 
-    quat_to_mat4(m, (float *)((char *)c + 0x40));
+    sceVfpuQuaternionToMatrix(m, (float *)((char *)c + 0x40));
     func_08820988(dir, m);
     dd_fx_shatter_start_t(c->id, (float *)((char *)c + 0x10), dir, 0, 0, 1.0f, dd_count_scale(c->loc.player, c->loc.zone));
 }
@@ -424,7 +424,7 @@ void dd_stat_counter(DdCard *c, int delta, int def)
 
 void dd_counter_flag(float dt, DdTask *t, DdCounter *c)
 {
-    req_flag_set(c->flag);
+    YgSys_xDuel_SetBusy(c->flag);
 }
 
 void dd_counter_done(DdCounter *c)
@@ -452,7 +452,7 @@ void dd_damage_counter(float *pos, int value, int uid)
     t.draw = 0;
     t.arg = c;
     c->popup = dd_task_add(&t);
-    req_flag_set(c->flag);
+    YgSys_xDuel_SetBusy(c->flag);
     dd_fx_counter_start(pos, from, to, dd_counter_done, c);
 }
 
@@ -470,7 +470,7 @@ void dd_counter_wait(float dt, DdTask *t, void *arg)
         p = p->prev;
     } while (p != head);
     if (p != head) {
-        req_flag_set(c->flag);
+        YgSys_xDuel_SetBusy(c->flag);
     } else {
         char *d = (char *)pos;
         int n = 16;
@@ -504,7 +504,7 @@ void dd_counter(DdCard *card, int value, int uid)
     t.draw = (void (*)(DdTask *, void *))dd_counter_wait;
     t.arg = c;
     dd_task_add(&t);
-    req_flag_set(0x23);
+    YgSys_xDuel_SetBusy(0x23);
 }
 
 /* stat counters of the other kinds (0 ATK, 1 level, 2 ..., 3 counters) */
@@ -545,7 +545,7 @@ void dd_num_counter(DdCard *c, int delta, int kind)
 
 void dd_flag_task_update(float dt, DdTask *t, int *flag)
 {
-    req_flag_set(*flag);
+    YgSys_xDuel_SetBusy(*flag);
 }
 
 void dd_flag_task_done(DdTask *t)
@@ -568,7 +568,7 @@ DdTask *dd_flag_task(int flag)
     t.draw = 0;
     t.arg = f;
     r = dd_task_add(&t);
-    req_flag_set(*f);
+    YgSys_xDuel_SetBusy(*f);
     return r;
 }
 
@@ -578,7 +578,7 @@ void dd_lock_update(float dt, DdTask *t, void *arg)
         dd_cursor_lock(0);
         dd_task_remove_cur();
     } else {
-        req_flag_set(0x17);
+        YgSys_xDuel_SetBusy(0x17);
     }
 }
 
@@ -594,7 +594,7 @@ void dd_lock_cursor(void)
     t.arg = 0;
     dd_cursor_lock(1);
     dd_task_add(&t);
-    req_flag_set(0x17);
+    YgSys_xDuel_SetBusy(0x17);
 }
 
 void dd_task_free_pair(int *p)

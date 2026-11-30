@@ -39,7 +39,7 @@ typedef struct DuelMoveEv {            /* event argument of a card moving (see d
     unsigned short pad;
 } DuelMoveEv;
 
-int card_attribute_icon_is3(int);
+int CARD_IsThisFusionMonster(int);
 void duel_088C4448(unsigned int, int, int);
 void duel_088C77D4(unsigned int p, unsigned short id, unsigned short a, unsigned short b);
 #ifdef __MWERKS__
@@ -52,7 +52,7 @@ void duel_088C7E68(unsigned int, int, int, int);
 void duel_088C7BA4(void);
 void duel_088C7CF0(void);
 unsigned int duel_dfc10(void);
-int card_is_monster(int id);
+int CARD_IsMonster(int id);
 int duel_locks_ok(int p, int monster);
 int duel_d_count_name(unsigned int p, unsigned short id);
 int duel_c_count_name(unsigned int p, unsigned short id);
@@ -335,14 +335,14 @@ int duel_088C5510(unsigned int p, int n, int f)
 
             duel_088C4508(p, id);
             duel_088C77EC(p, CARD_UID(*c));
-            if (e1 && card_is_monster(id) && card_get_atk(id) >= 1500) {
+            if (e1 && CARD_IsMonster(id) && CARD_GetAtk(id) >= 1500) {
                 duel_088C77D4(p, 0x123B, 2, CARD_UID(*c));
             }
-            if (e2 && card_is_monster(id) && card_get_atk_q(id) <= 1500
+            if (e2 && CARD_IsMonster(id) && CARD_GetAtk2(id) <= 1500
                 && !duel_slot_effect_with(p, 0xB, 0x12A1, CARD_UID(*c))) {
                 duel_088C77D4(p, 0x188C, 2, CARD_UID(*c));
             }
-            if (is1209 && card_get_type(id) == 22) {
+            if (is1209 && CARD_GetType(id) == 22) {
                 duel_088C77D4(p, 0x1209, 2, CARD_UID(*c));
             }
         }
@@ -497,7 +497,7 @@ void duel_088C5E78(unsigned int p, unsigned int n, int x, int y)
 #endif
                 break;
             }
-            if (card_get_type(id) == 9) {
+            if (CARD_GetType(id) == 9) {
                 for (z = 0; z <= 4; z++) {
                     if (duel_slot_e8170((int)c->owner, z, 0x1A8D)) {
                         duel_088C7E68((int)c->owner, z, 4, 1);
@@ -525,7 +525,7 @@ void duel_088C626C(unsigned int p, unsigned int uid, int x)
 {
     unsigned int id = duel.list[uid].id;
     unsigned int o = uid & 1;
-    int k = card_attribute_icon_is3(id) ? 0xC : 0xD;
+    int k = CARD_IsThisFusionMonster(id) ? 0xC : 0xD;
     int i;
     DuelMoveEv ev;
 
@@ -562,7 +562,7 @@ void duel_088C626C(unsigned int p, unsigned int uid, int x)
 #endif
         break;
     }
-    if (card_get_type(id) == 9) {
+    if (CARD_GetType(id) == 9) {
         for (i = 0; i <= 4; i++) {
             if (duel_slot_e8170(o, i, 0x1A8D)) {
                 duel_088C7E68(o, i, 4, 1);
@@ -579,7 +579,7 @@ void duel_088C6508(unsigned int p, int id, int all, int x)
     unsigned int i;
     int n = 0;
 
-    if (duel_locks_ok(p, card_is_monster(id)) == 0) {
+    if (duel_locks_ok(p, CARD_IsMonster(id)) == 0) {
         duel_088C67F0(p, id, all, x);
         return;
     }
@@ -588,7 +588,7 @@ void duel_088C6508(unsigned int p, int id, int all, int x)
     }
     duel_088C7BA4();
     for (i = 0; i < duel.players[p & 1].n_d; i++) {
-        if (card_same_name(duel.players[p & 1].zone_d[i].id, id)) {
+        if (CARD_IsThisSameCard(duel.players[p & 1].zone_d[i].id, id)) {
             DuelCard *c = &duel.players[p & 1].zone_d[i];
 
             if ((c->owner ^ p) == 0) {
@@ -601,7 +601,7 @@ void duel_088C6508(unsigned int p, int id, int all, int x)
         }
     }
     for (i = 0; i < duel.players[p & 1].n_18; i++) {
-        if (card_same_name(duel.players[p & 1].zone_c[i].id, id)) {
+        if (CARD_IsThisSameCard(duel.players[p & 1].zone_c[i].id, id)) {
             DuelCard *c = &duel.players[p & 1].zone_c[i];
 
             if (!all && n) {
@@ -620,7 +620,7 @@ void duel_088C6728(unsigned int p, unsigned int uid, int a)
     unsigned int id = duel.list[uid].id;
 
     if (duel_088DFCC8(uid) == 0) {
-        int k = card_attribute_icon_is3(id) ? 0xC : 0xD;
+        int k = CARD_IsThisFusionMonster(id) ? 0xC : 0xD;
         int f = a != 0;
 
         duel_cmd((p ? 0x8000 : 0) | 0x33, k, f, uid);
@@ -638,7 +638,7 @@ void duel_088C67F0(unsigned int p, int id, int all, int x)
     int f;
 
     for (i = 0; i < duel.players[p & 1].n_d; i++) {
-        if (card_same_name(duel.players[p & 1].zone_d[i].id, id)) {
+        if (CARD_IsThisSameCard(duel.players[p & 1].zone_d[i].id, id)) {
             DuelCard *c = &duel.players[p & 1].zone_d[i];
 
             if (!all && n) {
@@ -650,7 +650,7 @@ void duel_088C67F0(unsigned int p, int id, int all, int x)
         }
     }
     for (i = 0; i < duel.players[p & 1].n_18; i++) {
-        if (card_same_name(duel.players[p & 1].zone_c[i].id, id)) {
+        if (CARD_IsThisSameCard(duel.players[p & 1].zone_c[i].id, id)) {
             DuelCard *c = &duel.players[p & 1].zone_c[i];
 
             if (!all && n) {
@@ -677,7 +677,7 @@ int duel_088C6A10(unsigned int p, unsigned short id, int x)
     int r;
 
     for (i = 0; i < duel.players[p & 1].n_d; i++) {
-        r = !card_same_name(duel.players[p & 1].zone_d[i].id, (unsigned short)id);
+        r = !CARD_IsThisSameCard(duel.players[p & 1].zone_d[i].id, (unsigned short)id);
         if (!r) {
             duel_088CB728(p, 0xD, CARD_UID(duel.players[p & 1].zone_d[i]), p, x, 1, 0);
             return 1;
@@ -702,10 +702,10 @@ void duel_088C6B24(unsigned int p)
 #ifdef NON_MATCHING
 extern unsigned int duel_turn_player;
 extern unsigned int duel_phase;
-int card_is_attribute9(int);
-int card_is_in_group_1911(int id);
-int card_is_monster(int id);
-int card_attribute_icon_is3(int);
+int CARD_IsThisToken(int);
+int CARD_IsNamedDemon(int id);
+int CARD_IsMonster(int id);
+int CARD_IsThisFusionMonster(int);
 int duel_card_protected(int id, int uid);
 int duel_d_find_name(unsigned int, int);
 
@@ -738,7 +738,7 @@ void duel_088C6BC8(unsigned int p, int z, int i, DuelCard *c, int x)
     {
         int u = !ban;
         if (u) {
-            int t = !card_is_attribute9(id);
+            int t = !CARD_IsThisToken(id);
             if (t) {
                 i = 1;
             }
@@ -808,7 +808,7 @@ void duel_088C6BC8(unsigned int p, int z, int i, DuelCard *c, int x)
         duel_0884F30C((p << 31 & 0x80000000) | 0x3C501445, 0, *(int *)&ev);
 #endif
     }
-    if (i && card_is_monster(id) && card_is_in_group_1911(id)) {
+    if (i && CARD_IsMonster(id) && CARD_IsNamedDemon(id)) {
         for (q = 0; q < 2; q++) {
             if (duel_slot_e8170(q, 10, 0x169F)) {
                 duel_0884F30C(((unsigned int)q << 31 & 0x80000000) | 0x3C000000 | ((o != q) << 24 & 0x1000000) | 0x2A169F,
@@ -820,7 +820,7 @@ void duel_088C6BC8(unsigned int p, int z, int i, DuelCard *c, int x)
             }
         }
     }
-    if (i && card_attribute_icon_is3(id)) {
+    if (i && CARD_IsThisFusionMonster(id)) {
         for (q = 0; q < 2; q++) {
             if (duel_slot_e8170(q, 10, 0x187F)) {
                 duel_0884F30C(((unsigned int)q << 31 & 0x80000000) | 0x3C000000 | ((o != q) << 24 & 0x1000000) | 0x2A187F,
@@ -832,7 +832,7 @@ void duel_088C6BC8(unsigned int p, int z, int i, DuelCard *c, int x)
             }
         }
     }
-    if (card_get_type(id) == 9 && i) {
+    if (CARD_GetType(id) == 9 && i) {
         for (q = 0; q <= 4; q++) {
             if (duel_slot_e8170(o, q, 0x1A8D)) {
                 duel_088C7E68(o, q, 4, 1);
@@ -900,7 +900,7 @@ int duel_088C7548(unsigned int p, int i, int set)
     unsigned int id = duel.players[p & 1].hand[i].id;
     struct DuelActX ev;
 
-    if (card_get_type(id) == 0x16 && card_get_prop5_hi(id) == 2) {
+    if (CARD_GetType(id) == 0x16 && CARD_GetIcon(id) == 2) {
         if (duel.players[p & 1].field[10].card.id != 0) {
             duel_088D1438(p, 10, 0, 0);
         }
@@ -910,7 +910,7 @@ int duel_088C7548(unsigned int p, int i, int set)
     duel_cmd((p ? 0x8000 : 0) | 0x50, id, (set & 1) << 14 | ((p & 1) | (z & 0x1F) << 1),
              CARD_UID(duel.players[p & 1].hand[i]));
     if (set) {
-        if (card_get_type(id) == 0x17) {
+        if (CARD_GetType(id) == 0x17) {
             duel_088C77D4(p, 0x198A, 1, 1);
         }
     } else if (!set) {

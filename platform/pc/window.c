@@ -218,7 +218,7 @@ void host_pump(void)
 
 /* TAGFORCE_PAD="poll:mask[:polls],...": hold the PSP buttons mask (hex) from that pad poll on, for polls
    (default 1); for runs without a keyboard (headless, tests). Step 6: the unit is the game's pad reads
-   (sceCtrlPeek/ReadBufferPositive, host_pad_polls in kernel.c), not presented frames: pad_update runs once per main
+   (sceCtrlPeek/ReadBufferPositive, host_pad_polls in kernel.c), not presented frames: EhPad_VSync runs once per main
    loop pass, so a one-poll Down moves exactly once (with frames a 6-frame press moved twice or not at all) */
 static unsigned int scripted(void)
 {

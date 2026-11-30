@@ -7,7 +7,7 @@ void dd_zone_sync(int player, int zone);
 
 void dd_cobj_goto(DdPos from, DdPos to, int uid, int kind);
 void vec3_lerp_w(DdXyzw *out, DdXyzw *a, DdXyzw *b, float t);
-void req_flag_set(int i);
+void YgSys_xDuel_SetBusy(int i);
 void dd_card_fx_start(DdCobj *o);
 void dd_banner_summon(DdCobj *o);
 void dd_banner_set(DdCobj *o);
@@ -17,7 +17,7 @@ int dv_slot_uid(int player, int zone);
 int dv_side_to_player(int side);
 void dv_field_stats(int player, int zone, int *out);
 char *dv_special(void);
-unsigned int cfg_get_bits_1_3_4(void);
+unsigned int YgSys_GetDuelActionSpeed(void);
 void dd_cobjs_dirty(void);
 
 /* gathers the monsters of `mask` (zones 0..4 of player p) in the middle of them, lifted */
@@ -71,7 +71,7 @@ void dd_cobj_end_a3(DdCobj *o)
 {
     if (o->t < o->dur) {
         o->a3 = 1;
-        req_flag_set(0x33);
+        YgSys_xDuel_SetBusy(0x33);
     } else {
         dd_banner_summon(o);
     }
@@ -81,7 +81,7 @@ void dd_cobj_end_a4(DdCobj *o)
 {
     if (o->t < o->dur) {
         o->a4 = 1;
-        req_flag_set(0x34);
+        YgSys_xDuel_SetBusy(0x34);
     } else {
         dd_banner_set(o);
     }
@@ -332,7 +332,7 @@ void dd_zone_anim_update(int live)
                 za->b1 = bv;
                 za->t = 0.0f;
                 za->dur = dd_move_time();
-                if ((int)cfg_get_bits_1_3_4() >= 3) {
+                if ((int)YgSys_GetDuelActionSpeed() >= 3) {
                     za->a = a;
                     za->b = bv;
                     za->t = za->dur;

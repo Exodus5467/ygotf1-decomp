@@ -5,17 +5,17 @@
    cards fly out and turn over one by one (names drawn under them, gold for the rare ones), and the
    cards are added to the bought list (copies of the same card are counted) before the list opens. */
 #include "libshop.h"
-unsigned short region_pick_value(int flag);
-void *mat4_copy(void *out, void *m);
+unsigned short YgSys_GetAssignButton(int flag);
+void *sceVfpuMatrix4Copy(void *out, void *m);
 void shop_gfx_open(void);
 void shop_gfx_cards(void);
 
-typedef struct ModelDrawOpts {  /* BOOT model_draw options, 0x34 */
+typedef struct ModelDrawOpts {  /* BOOT tgModel_Draw options, 0x34 */
     int layer[2];
     int pad[11];
 } ModelDrawOpts;
 
-typedef struct CardListCfg {    /* BOOT cardlist_init argument, 0x24 */
+typedef struct CardListCfg {    /* BOOT YgSys_CardDetail_Init argument, 0x24 */
     void *gim_icons;
     void *gim_digits;
     void *ehf;
@@ -35,34 +35,34 @@ Vec4 shop_open_v5 = { -8.0f, -20.0f, 0.0f, 1.0f };      /* leaving: target */
 Vec4 shop_open_v4 = { -9.0f, -1.0f, -5.0f, 1.0f };      /* leaving: origin */
 Vec4 shop_open_v6 = { -9.0f, -1.0f, -5.0f, 1.0f };      /* leaving: base the offset is added to */
 
-void cardlist_init(CardListCfg *cfg);
+void YgSys_CardDetail_Init(CardListCfg *cfg);
 void *malloc(unsigned int n);
 void free(void *p);
-int partner_count_get(void);
-int partner_id_get(int i);
-int inv_get_count(unsigned short id);
-int inv_get_state(unsigned short id);
-void mtx_get34(Mat4 *m);
-void mtx_load(Mat4 *m);
-void model_update(Model *m, float *dt);
-void model_draw(Model *m, ModelDrawOpts *o);
-void model_hook(Model *m, int which, void *fn);
-Mat4 *mat4_translate(Mat4 *out, Mat4 *m, Vec4 *v);
+int YgSys_GetRentalCount(void);
+int YgSys_GetRentalCard(int i);
+int YgSys_GetTrunk(unsigned short id);
+int YgSys_GetMark(unsigned short id);
+void EhGum_StoreMatrix(Mat4 *m);
+void EhGum_LoadMatrix(Mat4 *m);
+void tgModel_Animate(Model *m, float *dt);
+void tgModel_Draw(Model *m, ModelDrawOpts *o);
+void tgModel_SetUserCallBack(Model *m, int which, void *fn);
+Mat4 *sceVfpuMatrix4Transfer(Mat4 *out, Mat4 *m, Vec4 *v);
 Mat4 *mat4_mul_rot_y(Mat4 *out, Mat4 *m, float a);
 Mat4 *mat4_mul_rot_x(Mat4 *out, Mat4 *m, float a);
-void mat4_mul(Mat4 *r, Mat4 *a, Mat4 *b);
-void vec4_copy(Vec4 *out, Vec4 *v);
-void vec4_sub(Vec4 *out, Vec4 *a, Vec4 *b);
-void vec4_scale(Vec4 *out, Vec4 *v, float s);
-void vec3_add_w(Vec4 *out, Vec4 *a, Vec4 *b);
-int cip_query(void *c, unsigned short id, int alt);
-int inv_get_hi(unsigned short id);
-unsigned short *card_get_name(unsigned short id);
-int card_get_prop6_hi(unsigned short id);
+void sceVfpuMatrix4Mul(Mat4 *r, Mat4 *a, Mat4 *b);
+void sceVfpuVector4Copy(Vec4 *out, Vec4 *v);
+void sceVfpuVector4Sub(Vec4 *out, Vec4 *a, Vec4 *b);
+void sceVfpuVector4Scale(Vec4 *out, Vec4 *v, float s);
+void sceVfpuVector4AddXYZ(Vec4 *out, Vec4 *a, Vec4 *b);
+int YgSysCIP_GetCardStatus(void *c, unsigned short id, int alt);
+int YgSys_GetCardOffset(unsigned short id);
+unsigned short *CARD_GetCardName(unsigned short id);
+int CARD_GetRarity(unsigned short id);
 unsigned short shop_pack_n_cards(unsigned short pack);
 unsigned short shop_ui_sort_key(unsigned short id, unsigned short *tab);
 void shop_pack_open(int pack, unsigned short *out);
-int font_draw_wtext(int x, int y, int w, unsigned short *text);
+int YgFont_PrintLineFit64(int x, int y, int w, unsigned short *text);
 void *sceGeEdramGetAddr(void);
 void shop_open_layout(void);
 void shop_open_fly(Vec4 *out, Vec4 *a, Vec4 *b, Vec4 *c, float t);
@@ -88,7 +88,7 @@ void shop_open_start(void)
 {
     CardListCfg cfg;
 
-    shop_open = heap_alloc(shop.heap, sizeof(ShopOpen));
+    shop_open = EhHeap_Alloc(shop.heap, sizeof(ShopOpen));
     memset(shop_open, 0, sizeof(ShopOpen));
     memset(&cfg, 0, sizeof(cfg));
     cfg.gim_icons = shop_res_get(0x2023);
@@ -97,18 +97,18 @@ void shop_open_start(void)
     cfg.file_tbl = shop_res_get(0x2031);
     cfg.spelltrap = shop_res_get(0x2030);
     cfg.cip = shop.cip;
-    cardlist_init(&cfg);
+    YgSys_CardDetail_Init(&cfg);
     memset(&shop.sel_id, 0, 0x1C);
     shop.sel_id = -1;
     shop_open_layout();
     shop_open->pack.kind = shop_open_next_kind(-1);
-    fade_start(1, 0xFF000000, 16);
+    YgFade_FadeIn(1, 0xFF000000, 16);
 }
 
 /* the opening, step by step; 1 once START (skip) was pressed or all packs are open */
 int shop_result_input(void)
 {
-    PadState *pad = pad_get();
+    PadState *pad = EhPad_Get();
     int speed = 1;
     int i;
     int all;
@@ -122,9 +122,9 @@ int shop_result_input(void)
     Vec4 a5;
     Vec4 c5;
 
-    if (pad->b.trig & region_pick_value(0))
+    if (pad->b.trig & YgSys_GetAssignButton(0))
         return 1;
-    if (pad->b.down & region_pick_value(1))
+    if (pad->b.down & YgSys_GetAssignButton(1))
         speed += 2;
     shop_open->speed = speed;
     switch (shop_open->step) {
@@ -133,24 +133,24 @@ int shop_result_input(void)
         shop_open_setup();
         shop_open->step++;
         shop_open->timer = 0;
-        se_play(0x6268);
+        YgSys_SndPlaySE(0x6268);
         break;
     case 1:
         shop_open->timer += speed;
         if (shop_open->timer >= 24) {
             e = shop_open_v3;
-            vec4_copy(&shop_open->pack.pos, &e);
+            sceVfpuVector4Copy(&shop_open->pack.pos, &e);
             shop_open->pack.rot = 0.0f;
             for (i = 0; i < shop_open->n_cards; i++) {
                 ShopOpenCard *c = &shop_open->cards[i];
-                vec4_copy(&c->pos, &shop_open->card_from);
-                mat4_copy(&c->rot, &shop_open->card_rot);
+                sceVfpuVector4Copy(&c->pos, &shop_open->card_from);
+                sceVfpuMatrix4Copy(&c->rot, &shop_open->card_rot);
                 c->state = 0;
                 c->timer = 0;
             }
             shop_open->timer = 0;
             shop_open->step = 2;
-            se_play(0x6269);
+            YgSys_SndPlaySE(0x6269);
         } else {
             a1 = shop_open_v0;
             b1 = shop_open_v1;
@@ -166,12 +166,12 @@ int shop_result_input(void)
         all = 1;
         for (k = 0; k < shop_open->n_cards; k++) {
             int id = shop_open->cards[k].id;
-            if (cip_query(shop.cip, id, inv_get_hi(id)))
+            if (YgSysCIP_GetCardStatus(shop.cip, id, YgSys_GetCardOffset(id)))
                 all = 0;
         }
         if (all) {
             shop_open->cards[0].state = 1;
-            se_play(0x6267);
+            YgSys_SndPlaySE(0x6267);
             shop_open->step = 4;
         }
         break;
@@ -197,10 +197,10 @@ int shop_result_input(void)
         } else {
             a5 = shop_open_v4;
             b5 = shop_open_v5;
-            vec4_sub(&d, &b5, &a5);
-            vec4_scale(&d, &d, shop_open->timer / 12.0f);
+            sceVfpuVector4Sub(&d, &b5, &a5);
+            sceVfpuVector4Scale(&d, &d, shop_open->timer / 12.0f);
             c5 = shop_open_v6;
-            vec3_add_w(&shop_open->pack.pos, &c5, &d);
+            sceVfpuVector4AddXYZ(&shop_open->pack.pos, &c5, &d);
         }
         break;
     }
@@ -222,65 +222,65 @@ void shop_draw_open(void)
     unsigned short *hint;
 
     shop_gfx_open();
-    mtx_set_mode(2);
+    EhGum_MatrixMode(2);
     shop_open_draw_bg();
     shop_gfx_cards();
-    mtx_set_mode(2);
+    EhGum_MatrixMode(2);
     shop_open_draw_pack(&shop_open->pack);
     for (x = 0; x < shop_open->n_cards; x++) {
         ShopOpenCard *c = &shop_open->cards[x];
         if (c->state != 0 && c->state != 5)
             shop_open_draw_card(c);
     }
-    list = dl_select_layer(4, 0);
+    list = EhPckt_Open(4, 0);
     list = shop_dl_2d(list);
-    font_text_set(list);
-    font_set_flag4(0);
+    YgFont_SetEhPckt(list);
+    YgFont_SetShadowFlg(0);
     k = 0;
     if (k < shop_open->n_cards) {
         off = 0;
         do {
             ShopOpenCard *c = ((ShopOpen *)((char *)shop_open + off))->cards;
-            name = card_get_name(c->id);
-            font_set_size(18, 18);
+            name = CARD_GetCardName(c->id);
+            YgFont_SetSize(18, 18);
             if (c->state == 3) {
-                w = font_measure_text(name);
+                w = YgFont_GetStrWidth(name);
                 x = (0x7800 - w) / 2;
             } else if (c->state == 4) {
-                w = font_measure_text(name);
+                w = YgFont_GetStrWidth(name);
                 x = (0x7800 - w) / 2;
                 { int t = x + w; x -= t * c->timer / 14; }
             } else if (c->state == 2) {
-                w = font_measure_text(name);
+                w = YgFont_GetStrWidth(name);
                 x = 0x7800 - (0x7800 - (0x7800 - w) / 2) * c->timer / 16;
             } else {
                 continue;
             }
             color = 0xFFFFFFFF;
-            font_set_color(0xFF000000);
-            switch (card_get_prop6_hi(c->id)) {
+            YgFont_SetDefaultColor(0xFF000000);
+            switch (CARD_GetRarity(c->id)) {
             case 3:
             case 4:
-                font_set_color(0xFF008080);
+                YgFont_SetDefaultColor(0xFF008080);
                 color = 0xFF00FFFF;
                 break;
             }
-            font_draw_wtext(x & ~0x3F, 0x3840, w << 6, name);
-            font_draw_wtext(((x >> 6) + 2) << 6, 0x3840, w << 6, name);
-            font_draw_wtext(((x >> 6) + 1) << 6, 0x3800, w << 6, name);
-            font_draw_wtext(((x >> 6) + 1) << 6, 0x3880, w << 6, name);
-            font_set_color(color);
-            font_draw_wtext(((x >> 6) + 1) << 6, 0x3840, w << 6, name);
+            YgFont_PrintLineFit64(x & ~0x3F, 0x3840, w << 6, name);
+            YgFont_PrintLineFit64(((x >> 6) + 2) << 6, 0x3840, w << 6, name);
+            YgFont_PrintLineFit64(((x >> 6) + 1) << 6, 0x3800, w << 6, name);
+            YgFont_PrintLineFit64(((x >> 6) + 1) << 6, 0x3880, w << 6, name);
+            YgFont_SetDefaultColor(color);
+            YgFont_PrintLineFit64(((x >> 6) + 1) << 6, 0x3840, w << 6, name);
         } while (k++, off += sizeof(ShopOpenCard), k < shop_open->n_cards);
     }
-    font_set_flag4(1);
-    font_set_color(0xFFFFFFFF);
-    font_set_size(14, 14);
-    hint = table_get_entry(shop_str_get(0xC001), 0x1B);
-    w = font_measure_text(hint) + 0x40;
-    font_draw_text(0x7700 - w, 0x4300 - font_line_height(),
-                   w, table_get_entry(shop_str_get(0xC001), 0x1B));
-    dl_set_list(font_text_clear());
+    YgFont_SetShadowFlg(1);
+    YgFont_SetDefaultColor(0xFFFFFFFF);
+    YgFont_SetSize(14, 14);
+    hint = YgSys_GetStrFromResource(shop_str_get(0xC001), 0x1B);
+    w = YgFont_GetStrWidth(hint) + 0x40;
+    YgFont_PrintLine64(0x7700 - w, 0x4300 - YgFont_GetStrHeight(),
+                   w, YgSys_GetStrFromResource(shop_str_get(0xC001), 0x1B));
+    EhPckt_Close(YgFont_GetEhPckt());
 }
 
 /* opens the packs left (skip), builds the display order of the bought list, goes to the list */
@@ -307,10 +307,10 @@ void shop_result_update(void)
         (*kind)++;
     }
     if (shop_open) {
-        heap_set_level(shop.heap, shop_open);
+        EhHeap_Free(shop.heap, shop_open);
         shop_open = 0;
     }
-    shop.order = heap_alloc(shop.heap, shop.n_items * 2);
+    shop.order = EhHeap_Alloc(shop.heap, shop.n_items * 2);
     shop.n_owned = 0;
     for (i = 0; i < shop.n_items; i++) {
         shop.order[i] = i;
@@ -320,7 +320,7 @@ void shop_result_update(void)
     shop.sort = 1;
     shop.order_dir = 0;
     for (i = 0; i < shop.n_items; i++)
-        card_get_prop6_hi(shop.items[i].id);
+        CARD_GetRarity(shop.items[i].id);
     shop.state = 9;
 }
 
@@ -410,20 +410,20 @@ int shop_items_grow(int n)
     tmp = malloc(shop.n_items * sizeof(ShopItem));
     if (tmp == 0) {
         from_heap = 0;
-        tmp = heap_alloc(shop.heap, shop.n_items * sizeof(ShopItem));
+        tmp = EhHeap_Alloc(shop.heap, shop.n_items * sizeof(ShopItem));
         if (tmp == 0)
             return 0;
     }
     memcpy(tmp, shop.items, shop.n_items * sizeof(ShopItem));
     if (shop.items)
-        heap_set_level(shop.heap, shop.items);
-    shop.items = heap_alloc(shop.heap, (shop.n_items + n) * sizeof(ShopItem));
+        EhHeap_Free(shop.heap, shop.items);
+    shop.items = EhHeap_Alloc(shop.heap, (shop.n_items + n) * sizeof(ShopItem));
     memcpy(shop.items, tmp, shop.n_items * sizeof(ShopItem));
     if (from_heap) {
         free(tmp);
         return 1;
     }
-    heap_set_level(shop.heap, tmp);
+    EhHeap_Free(shop.heap, tmp);
     return 1;
 }
 
@@ -434,11 +434,11 @@ void shop_item_refresh(ShopItem *it)
     int i;
 
     it->partners = 0;
-    for (i = 0; i < partner_count_get(); i++) {
-        if (id == (unsigned short)partner_id_get(i))
+    for (i = 0; i < YgSys_GetRentalCount(); i++) {
+        if (id == (unsigned short)YgSys_GetRentalCard(i))
             it->partners++;
     }
-    it->owned = inv_get_count(id);
+    it->owned = YgSys_GetTrunk(id);
 }
 
 /* the duel field behind the opening */
@@ -450,10 +450,10 @@ void shop_open_draw_bg(void)
     memset(&o, 0, sizeof(o));
     o.layer[0] = 2;
     o.layer[1] = 2;
-    mtx_identity();
+    EhGum_LoadIdentity();
     m = shop_model_get(0x8005);
-    model_update(m, 0);
-    model_draw(m, &o);
+    tgModel_Animate(m, 0);
+    tgModel_Draw(m, &o);
 }
 
 /* the pack turning in front of the camera; it bursts once its animation reaches frame 40 */
@@ -468,24 +468,24 @@ void shop_open_draw_pack(ShopOpenPack *p)
     memset(&o, 0, sizeof(o));
     o.layer[0] = 2;
     o.layer[1] = 2;
-    mtx_identity();
+    EhGum_LoadIdentity();
     mdl = shop_model_get(0x8004);
     memset(dt, 0, sizeof(dt));
     dt[0] = p->speed;
-    mtx_get34(&m);
+    EhGum_StoreMatrix(&m);
     v.y = -6.0f;
     v.w = 1.0f;
     v.x = 0.0f;
     v.z = 0.0f;
-    mat4_translate(&m, &m, &v);
+    sceVfpuMatrix4Transfer(&m, &m, &v);
     mat4_mul_rot_x(&m, &m, p->rot);
     v.y *= -1.0f;
-    mat4_translate(&m, &m, &v);
-    vec4_copy(&v, &p->pos);
-    mat4_translate(&m, &m, &v);
-    mtx_load(&m);
-    model_update(mdl, dt);
-    model_draw(mdl, &o);
+    sceVfpuMatrix4Transfer(&m, &m, &v);
+    sceVfpuVector4Copy(&v, &p->pos);
+    sceVfpuMatrix4Transfer(&m, &m, &v);
+    EhGum_LoadMatrix(&m);
+    tgModel_Animate(mdl, dt);
+    tgModel_Draw(mdl, &o);
     if (dt[0] > 0.0f && mdl->frame >= 40.0f) {
         p->speed = 0.0f;
         shop_open->step = 3;
@@ -503,19 +503,19 @@ void shop_open_draw_card(ShopOpenCard *c)
     memset(&o, 0, sizeof(o));
     o.layer[0] = 2;
     o.layer[1] = 2;
-    mtx_identity();
+    EhGum_LoadIdentity();
     mdl = shop_model_get(0x8003);
     shop_open->cur = &c->id;
-    model_hook(mdl, 0, shop_card_tex_hook);
-    mtx_get34(&m);
-    mat4_mul(&m, &m, &c->rot);
-    vec4_copy(&v, &c->pos);
-    mat4_translate(&m, &m, &v);
-    mtx_load(&m);
-    model_update(mdl, 0);
-    model_draw(mdl, &o);
-    if (c->state == 3 && card_get_prop6_hi(c->id) != 0) {
-        if (shop_card_glow(c->timer, &m, (unsigned short)card_get_prop6_hi(c->id), shop_open->speed,
+    tgModel_SetUserCallBack(mdl, 0, shop_card_tex_hook);
+    EhGum_StoreMatrix(&m);
+    sceVfpuMatrix4Mul(&m, &m, &c->rot);
+    sceVfpuVector4Copy(&v, &c->pos);
+    sceVfpuMatrix4Transfer(&m, &m, &v);
+    EhGum_LoadMatrix(&m);
+    tgModel_Animate(mdl, 0);
+    tgModel_Draw(mdl, &o);
+    if (c->state == 3 && CARD_GetRarity(c->id) != 0) {
+        if (shop_card_glow(c->timer, &m, (unsigned short)CARD_GetRarity(c->id), shop_open->speed,
                            (char *)sceGeEdramGetAddr() + 0x160000)) {
             c->state++;
             c->timer = 0;

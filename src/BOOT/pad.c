@@ -12,32 +12,32 @@ typedef struct GfxState {
     int fps;
 } GfxState;
 
-extern PadState pad_state;             /* 0x08905534 */
-extern signed char pad_repeat_rate;    /* 0x08905530 */
-extern signed char pad_repeat_delay;   /* 0x08905531 */
-extern signed char pad_repeat_count[32]; /* 0x08905510 */
+extern PadState lEhPad_epl;             /* 0x08905534 */
+extern signed char nRepInterval;    /* 0x08905530 */
+extern signed char nRepStart;   /* 0x08905531 */
+extern signed char nRepStatus[32]; /* 0x08905510 */
 
 int sceCtrlSetSamplingMode(int mode);
 int sceCtrlPeekBufferPositive(PadCtrl *data, int count);
-GfxState *gfx_get_state(void);
+GfxState *EhGe_GetInfo(void);
 int int_abs(int x);
 float atan2f(float y, float x);
-float nanf_value(void);
+float sceFpuPositiveQNaN(void);
 
-unsigned int pad_repeat(unsigned int down);
-void pad_set_repeat_from_fps(void);
+unsigned int lEhPad_CheckRepeat(unsigned int down);
+void EhPad_SetRepCountDefault(void);
 
-int pad_init(void)
+int EhPad_Init(void)
 {
-    memset(&pad_state, 0, sizeof(pad_state));
+    memset(&lEhPad_epl, 0, sizeof(lEhPad_epl));
     sceCtrlSetSamplingMode(1);
-    pad_set_repeat_from_fps();
+    EhPad_SetRepCountDefault();
     return 1;
 }
 
-int pad_update(void)
+int EhPad_VSync(void)
 {
-    PadState *s = &pad_state;
+    PadState *s = &lEhPad_epl;
     PadBits p;
     PadCtrl ctrl;
 
@@ -53,7 +53,7 @@ int pad_update(void)
     p.down = ctrl.buttons;
     p.release = ~ctrl.buttons & s->b.down;
     p.trig = ctrl.buttons & ~s->b.down;
-    p.rep = p.trig | pad_repeat(p.down);
+    p.rep = p.trig | lEhPad_CheckRepeat(p.down);
     p.dir = p.down;
     if (p.analog_x < 0x21) {
         p.dir = p.down | 0x80;
@@ -89,13 +89,13 @@ int pad_update(void)
     return 1;
 }
 
-PadState *pad_get(void)
+PadState *EhPad_Get(void)
 {
-    return &pad_state;
+    return &lEhPad_epl;
 }
 
 /* Buttons whose repeat counter elapsed this frame (first repeat after the delay). */
-unsigned int pad_repeat(unsigned int down)
+unsigned int lEhPad_CheckRepeat(unsigned int down)
 {
     unsigned int out;
     signed char rate;
@@ -105,11 +105,11 @@ unsigned int pad_repeat(unsigned int down)
     signed char *c;
 
     out = 0;
-    rate = pad_repeat_rate;
+    rate = nRepInterval;
     i = 0;
     bit = 1;
-    start = pad_repeat_delay - pad_repeat_rate;
-    c = pad_repeat_count;
+    start = nRepStart - nRepInterval;
+    c = nRepStatus;
     do {
         if (!(down & bit)) {
             *c = -start;
@@ -124,32 +124,32 @@ unsigned int pad_repeat(unsigned int down)
     return out;
 }
 
-void pad_set_repeat_from_fps(void)
+void EhPad_SetRepCountDefault(void)
 {
-    int fps = gfx_get_state()->fps;
+    int fps = EhGe_GetInfo()->fps;
 
-    pad_repeat_delay = fps * 30 / 60;
-    pad_repeat_rate = fps * 8 / 60;
+    nRepStart = fps * 30 / 60;
+    nRepInterval = fps * 8 / 60;
 }
 
-void pad_set_repeat(int delay, int rate)
+void EhPad_SetRepCount(int delay, int rate)
 {
     if (delay >= 0) {
-        pad_repeat_delay = delay;
+        nRepStart = delay;
     }
     if (rate > 0) {
-        pad_repeat_rate = rate;
+        nRepInterval = rate;
     }
 }
 
-unsigned int pad_get_repeat(void)
+unsigned int EhPad_GetRepCount(void)
 {
-    return pad_repeat_delay << 16 | pad_repeat_rate & 0xFFFF;
+    return nRepStart << 16 | nRepInterval & 0xFFFF;
 }
 
 /* Direction of the stick (atan2 of the offsets from the center), or of the d-pad in steps of
    pi/4 when the stick is centered; NaN when nothing is pressed. */
-float pad_angle(PadBits *p)
+float EhPad_GetDirection(PadBits *p)
 {
     static const signed char dir_steps[9] = { -3, -4, 3, -2, 0, 2, -1, 0, 1 };
     int dx = p->analog_x - 0x80;
@@ -173,7 +173,7 @@ float pad_angle(PadBits *p)
         d--;
     }
     if (d == 4) {
-        return nanf_value();
+        return sceFpuPositiveQNaN();
     }
     return dir_steps[d] * 0.7853982f;
 }

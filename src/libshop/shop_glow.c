@@ -113,15 +113,15 @@ typedef struct RandSeed {       /* BOOT rand3_seeds entry, 12 bytes (variable im
     unsigned int lcg;           /* x * 0x41C64E6D + 0x3039 */
     unsigned int b, c;
 } RandSeed;
-extern int rand3_slot;
+extern int gEhMath_nRandIndex;
 extern RandSeed rand3_seeds[];
 #define GLOW_RAND(r) ((r)->lcg *= 0x41C64E6D, (r)->lcg += 0x3039, (int)((r)->lcg >> 16 & 0x7FFF))
 
-unsigned int *dl_ambient_light(unsigned int *list, unsigned int color);
-unsigned int *dl_depth_mask(unsigned int *list, int mask);
-unsigned int *dl_light_mode(unsigned int *list, int mode);
-unsigned int *dl_material_colors(unsigned int *list, unsigned int emissive, unsigned int ambient, unsigned int diffuse, unsigned int specular);
-unsigned int *dl_color_material(unsigned int *list, int comps);
+unsigned int *EhPckt_GuAmbient(unsigned int *list, unsigned int color);
+unsigned int *EhPckt_GuDepthMask(unsigned int *list, int mask);
+unsigned int *EhPckt_GuLightMode(unsigned int *list, int mode);
+unsigned int *EhPckt_GuModelColor(unsigned int *list, unsigned int emissive, unsigned int ambient, unsigned int diffuse, unsigned int specular);
+unsigned int *EhPckt_GuColorMaterial(unsigned int *list, int comps);
 #ifdef __MWERKS__
 unsigned int *dl_tex_offset(unsigned int *list, float u, float v);
 #else
@@ -134,34 +134,34 @@ unsigned int *dl_tex_scale(unsigned int *list, float u, float v); /* args in a0,
 unsigned int *dl_tex_scale(float u, float v, unsigned int *list);
 #define dl_tex_scale(list, u, v) dl_tex_scale(u, v, list) /* port: argument order of the definition */
 #endif
-unsigned int *dl_tex_wrap(unsigned int *list, int u, int v);
-Mat4 *mat4_transpose(Mat4 *out, Mat4 *m);
-Mat4 *mat4_copy(Mat4 *out, Mat4 *m);
-void mat4_mul(Mat4 *r, Mat4 *a, Mat4 *b);
-void mtx_get34(Mat4 *m);
-Vec4 *vec4_set(Vec4 *out, float x, float y, float z, float w);
-Mat4 *mat4_identity(Mat4 *out);
-void mat4_transform_vec4(Vec4 *out, Mat4 *m, Vec4 *v);
-unsigned int *dl_tex_map_mode(unsigned int *list, int mode, int a, int b);
-unsigned int *draw_array(unsigned int *list, int prim, int vtype, int count, void *indices, void *vertices);
-void mtx_scale3(float *v);
-void mtx_translate(float *v);
-void mtx_push(void);
-void mtx_pop(void);
-void mtx_load(Mat4 *m);
-void mtx_rotate_z(float a);
+unsigned int *EhPckt_GuTexWrap(unsigned int *list, int u, int v);
+Mat4 *sceVfpuMatrix4Transpose(Mat4 *out, Mat4 *m);
+Mat4 *sceVfpuMatrix4Copy(Mat4 *out, Mat4 *m);
+void sceVfpuMatrix4Mul(Mat4 *r, Mat4 *a, Mat4 *b);
+void EhGum_StoreMatrix(Mat4 *m);
+Vec4 *sceVfpuVector4Set(Vec4 *out, float x, float y, float z, float w);
+Mat4 *sceVfpuMatrix4Unit(Mat4 *out);
+void sceVfpuMatrix4Transform(Vec4 *out, Mat4 *m, Vec4 *v);
+unsigned int *EhPckt_GuTexMapMode(unsigned int *list, int mode, int a, int b);
+unsigned int *EhGumPckt_DrawArray(unsigned int *list, int prim, int vtype, int count, void *indices, void *vertices);
+void EhGum_Scale(float *v);
+void EhGum_Translate(float *v);
+void EhGum_PushMatrix(void);
+void EhGum_PopMatrix(void);
+void EhGum_LoadMatrix(Mat4 *m);
+void EhGum_RotateZ(float a);
 Mat4 *mat4_mul_rot_y(Mat4 *out, Mat4 *m, float a);
 float cosf(float x);
 float sinf(float x);
-void mtx_identity(void);
-void mtx_mult(Mat4 *m);
-Vec4 *vec4_copy(Vec4 *out, Vec4 *v);
-Vec4 *vec3_add_w(Vec4 *out, Vec4 *a, Vec4 *b);
-Vec4 *vec3_scale_w(Vec4 *out, Vec4 *a, float s);
-unsigned int *dl_tex_image(unsigned int *list, int mip, int w, int h, int tbw, void *addr);
-float roundf_vfpu(float x);
-float sqrtf_vfpu(float x);
-float atan2f_vfpu(float y, float x);
+void EhGum_LoadIdentity(void);
+void EhGum_MultMatrix(Mat4 *m);
+Vec4 *sceVfpuVector4Copy(Vec4 *out, Vec4 *v);
+Vec4 *sceVfpuVector4AddXYZ(Vec4 *out, Vec4 *a, Vec4 *b);
+Vec4 *sceVfpuVector4ScaleXYZ(Vec4 *out, Vec4 *a, float s);
+unsigned int *EhPckt_GuTexImage(unsigned int *list, int mip, int w, int h, int tbw, void *addr);
+float sceVfpuScalarRound(float x);
+float sceVfpuScalarSqrt(float x);
+float sceVfpuScalarAtan2(float y, float x);
 
 void shop_glow_view_rot(Mat4 *out);
 void shop_glow_rot_only(Mat4 *out, Mat4 *m);
@@ -175,75 +175,75 @@ int shop_glow_ultra(int t, Mat4 *m, unsigned short speed, void *vram);
 
 void shop_glow_ge_state(int layer)
 {
-    unsigned int *list = dl_select_layer(layer, 0);
+    unsigned int *list = EhPckt_Open(layer, 0);
 
-    list = dl_enable(list, 0);
-    list = dl_disable(list, 2);
-    list = dl_disable(list, 3);
-    list = dl_disable(list, 5);
-    list = dl_disable(list, 6);
-    list = dl_disable(list, 7);
-    list = dl_enable(list, 8);
-    list = dl_enable(list, 10);
-    list = dl_disable(list, 11);
-    list = dl_disable(list, 12);
-    list = dl_disable(list, 13);
-    list = dl_disable(list, 14);
-    list = dl_disable(list, 15);
-    list = dl_enable(list, 16);
-    list = dl_disable(list, 17);
-    list = dl_disable(list, 18);
-    list = dl_disable(list, 19);
-    list = dl_disable(list, 20);
-    list = dl_disable(list, 21);
-    list = dl_color(list, 0);
-    list = dl_light_mode(list, 0);
-    list = dl_ambient_light(list, 0);
-    list = dl_material_colors(list, 0, 0, 0, 0);
-    list = dl_color_material(list, 7);
-    list = dl_shade_model(list, 1);
-    list = dl_front_face(list, 1);
-    list = dl_tex_map_mode(list, 0, 0, 0);
+    list = EhPckt_GuEnable(list, 0);
+    list = EhPckt_GuDisable(list, 2);
+    list = EhPckt_GuDisable(list, 3);
+    list = EhPckt_GuDisable(list, 5);
+    list = EhPckt_GuDisable(list, 6);
+    list = EhPckt_GuDisable(list, 7);
+    list = EhPckt_GuEnable(list, 8);
+    list = EhPckt_GuEnable(list, 10);
+    list = EhPckt_GuDisable(list, 11);
+    list = EhPckt_GuDisable(list, 12);
+    list = EhPckt_GuDisable(list, 13);
+    list = EhPckt_GuDisable(list, 14);
+    list = EhPckt_GuDisable(list, 15);
+    list = EhPckt_GuEnable(list, 16);
+    list = EhPckt_GuDisable(list, 17);
+    list = EhPckt_GuDisable(list, 18);
+    list = EhPckt_GuDisable(list, 19);
+    list = EhPckt_GuDisable(list, 20);
+    list = EhPckt_GuDisable(list, 21);
+    list = EhPckt_GuColor(list, 0);
+    list = EhPckt_GuLightMode(list, 0);
+    list = EhPckt_GuAmbient(list, 0);
+    list = EhPckt_GuModelColor(list, 0, 0, 0, 0);
+    list = EhPckt_GuColorMaterial(list, 7);
+    list = EhPckt_GuShadeModel(list, 1);
+    list = EhPckt_GuFrontFace(list, 1);
+    list = EhPckt_GuTexMapMode(list, 0, 0, 0);
     list = dl_tex_offset(list, 0.0f, 0.0f);
     list = dl_tex_scale(list, 1.0f, 1.0f);
-    list = dl_alpha_test(list, 6, 0, 0xFF);
-    list = dl_depth_func(list, 7);
-    dl_set_list(list);
+    list = EhPckt_GuAlphaFunc(list, 6, 0, 0xFF);
+    list = EhPckt_GuDepthFunc(list, 7);
+    EhPckt_Close(list);
 }
 
 unsigned int *shop_glow_tex(unsigned int *list, int on, int min, int mag, int func, int comp, int wrap_u, int wrap_v)
 {
     if (on == 1) {
-        list = dl_enable(list, 9);
-        list = dl_set_tex_filter(list, min, mag);
-        list = dl_tex_func(list, func, comp);
-        list = dl_tex_wrap(list, wrap_u, wrap_v);
+        list = EhPckt_GuEnable(list, 9);
+        list = EhPckt_GuTexFilter(list, min, mag);
+        list = EhPckt_GuTexFunc(list, func, comp);
+        list = EhPckt_GuTexWrap(list, wrap_u, wrap_v);
         return dl_tex_offset(list, 0.0f, 0.0f);
     }
-    return dl_disable(list, 9);
+    return EhPckt_GuDisable(list, 9);
 }
 
 unsigned int *shop_glow_depth(unsigned int *list, int on, int mask)
 {
     if (on == 1) {
-        list = dl_enable(list, 1);
-        return dl_depth_mask(list, mask);
+        list = EhPckt_GuEnable(list, 1);
+        return EhPckt_GuDepthMask(list, mask);
     }
-    return dl_disable(list, 1);
+    return EhPckt_GuDisable(list, 1);
 }
 
 unsigned int *shop_glow_blend(unsigned int *list, int on, int op, int src, int dst, unsigned int sfix, unsigned int dfix)
 {
     if (on == 1) {
-        list = dl_enable(list, 4);
-        return dl_blend_func(list, op, src, dst, sfix, dfix);
+        list = EhPckt_GuEnable(list, 4);
+        return EhPckt_GuBlendFunc(list, op, src, dst, sfix, dfix);
     }
-    return dl_disable(list, 4);
+    return EhPckt_GuDisable(list, 4);
 }
 
 void *shop_glow_set_res(unsigned int *list, int id)
 {
-    return gim_set_texture(list, shop_res_get(id));
+    return EhGimPckt_SetTextureSimple(list, shop_res_get(id));
 }
 
 /* rotation part of the view matrix, inverted */
@@ -251,12 +251,12 @@ void shop_glow_view_rot(Mat4 *out)
 {
     Mat4 m, view;
 
-    mtx_set_mode(1);
-    mtx_get34(&view);
-    mtx_set_mode(2);
-    mat4_transpose(&m, &view);
+    EhGum_MatrixMode(1);
+    EhGum_StoreMatrix(&view);
+    EhGum_MatrixMode(2);
+    sceVfpuMatrix4Transpose(&m, &view);
     shop_glow_rot_only(&m, &m);
-    mat4_copy(out, &m);
+    sceVfpuMatrix4Copy(out, &m);
 }
 
 void shop_glow_scale(float x, float y, float z)
@@ -266,7 +266,7 @@ void shop_glow_scale(float x, float y, float z)
     v.x = x;
     v.y = y;
     v.z = z;
-    mtx_scale3(&v.x);
+    EhGum_Scale(&v.x);
 }
 
 void shop_glow_translate(float x, float y, float z)
@@ -276,7 +276,7 @@ void shop_glow_translate(float x, float y, float z)
     v.x = x;
     v.y = y;
     v.z = z;
-    mtx_translate(&v.x);
+    EhGum_Translate(&v.x);
 }
 
 /* projection * view * model */
@@ -284,16 +284,16 @@ void shop_glow_mvp(Mat4 *out)
 {
     Mat4 model, view, proj, r;
 
-    mtx_set_mode(2);
-    mtx_get34(&model);
-    mtx_set_mode(1);
-    mtx_get34(&view);
-    mtx_set_mode(0);
-    mtx_get34(&proj);
-    mat4_mul(&r, &view, &model);
-    mat4_mul(&r, &proj, &r);
-    mtx_set_mode(2);
-    mat4_copy(out, &r);
+    EhGum_MatrixMode(2);
+    EhGum_StoreMatrix(&model);
+    EhGum_MatrixMode(1);
+    EhGum_StoreMatrix(&view);
+    EhGum_MatrixMode(0);
+    EhGum_StoreMatrix(&proj);
+    sceVfpuMatrix4Mul(&r, &view, &model);
+    sceVfpuMatrix4Mul(&r, &proj, &r);
+    EhGum_MatrixMode(2);
+    sceVfpuMatrix4Copy(out, &r);
 }
 
 /* drops the translation */
@@ -301,12 +301,12 @@ void shop_glow_rot_only(Mat4 *out, Mat4 *m)
 {
     Mat4 t;
 
-    mat4_copy(&t, m);
-    vec4_set((Vec4 *)&t.m[12], 0.0f, 0.0f, 0.0f, 1.0f);
+    sceVfpuMatrix4Copy(&t, m);
+    sceVfpuVector4Set((Vec4 *)&t.m[12], 0.0f, 0.0f, 0.0f, 1.0f);
     t.m[3] = 0.0f;
     t.m[7] = 0.0f;
     t.m[11] = 0.0f;
-    mat4_copy(out, &t);
+    sceVfpuMatrix4Copy(out, &t);
 }
 
 static float shop_glow_ratio(int t, int max)
@@ -404,35 +404,35 @@ void shop_glow_draw_bar(int first, Mat4 *m, int t, int max, int r, int g, int b,
             bar->idx[i][0] = i * 3;
             bar->idx[i][1] = i * 3 + 1;
         }
-        vec4_set(&bar->corner[0], -(w / 2.0f), h / 2.0f, 0.0f, one);
-        vec4_set(&bar->corner[1], w / 2.0f, -(h / 2.0f), 0.0f, one);
+        sceVfpuVector4Set(&bar->corner[0], -(w / 2.0f), h / 2.0f, 0.0f, one);
+        sceVfpuVector4Set(&bar->corner[1], w / 2.0f, -(h / 2.0f), 0.0f, one);
     }
-    list = dl_select_layer(3, 0);
+    list = EhPckt_Open(3, 0);
     list = shop_glow_tex(list, 0, 1, 1, 0, 1, 1, 1);
     list = shop_glow_depth(list, 0, 1);
     list = shop_glow_blend(list, 1, 0, 2, 10, 0, -1);
-    mtx_set_mode(2);
-    mtx_push();
-    mtx_load(m);
+    EhGum_MatrixMode(2);
+    EhGum_PushMatrix();
+    EhGum_LoadMatrix(m);
     shop_glow_mvp(&mvp);
     for (j = 0; j < 2; j++) {
-        mat4_transform_vec4(&scr[j], &mvp, &bar->corner[j]);
-        scr[j].x = roundf_vfpu(2048.0f + 240.0f * scr[j].x / scr[j].w - 1808.0f);
-        scr[j].y = roundf_vfpu(2048.0f + -136.0f * scr[j].y / scr[j].w - 1912.0f);
+        sceVfpuMatrix4Transform(&scr[j], &mvp, &bar->corner[j]);
+        scr[j].x = sceVfpuScalarRound(2048.0f + 240.0f * scr[j].x / scr[j].w - 1808.0f);
+        scr[j].y = sceVfpuScalarRound(2048.0f + -136.0f * scr[j].y / scr[j].w - 1912.0f);
     }
-    list = dl_scissor(list, scr[0].x, scr[0].y, scr[1].x - scr[0].x, scr[1].y - scr[0].y);
-    list = dl_enable(list, 2);
-    ang = 1.5707964f - atan2f_vfpu(h, w);
-    len = (sqrtf_vfpu(h * h + w * w) / 2.0f + 1.0f) * (-1.0f + 2.0f * shop_glow_ratio(t, max));
-    mtx_rotate_z(ang);
+    list = EhPckt_GuScissor(list, scr[0].x, scr[0].y, scr[1].x - scr[0].x, scr[1].y - scr[0].y);
+    list = EhPckt_GuEnable(list, 2);
+    ang = 1.5707964f - sceVfpuScalarAtan2(h, w);
+    len = (sceVfpuScalarSqrt(h * h + w * w) / 2.0f + 1.0f) * (-1.0f + 2.0f * shop_glow_ratio(t, max));
+    EhGum_RotateZ(ang);
     shop_glow_translate(0.0f, len, 0.0f);
-    list = dl_ambient_light(list, -1);
+    list = EhPckt_GuAmbient(list, -1);
     for (k = 0; k < 2; k++)
-        list = draw_array(list, 4, 0x99C, 4, bar->idx, &bar->v[0][k]);
-    list = dl_scissor(list, 0, 0, 480, 272);
-    list = dl_disable(list, 2);
-    mtx_pop();
-    dl_set_list(list);
+        list = EhGumPckt_DrawArray(list, 4, 0x99C, 4, bar->idx, &bar->v[0][k]);
+    list = EhPckt_GuScissor(list, 0, 0, 480, 272);
+    list = EhPckt_GuDisable(list, 2);
+    EhGum_PopMatrix();
+    EhPckt_Close(list);
 }
 
 /* rare: one sweep, then a short wait */
@@ -452,9 +452,9 @@ int shop_glow_rare(int t, Mat4 *m, unsigned short speed, void *vram)
     shop_glow_view_rot(&view);
     shop_glow_ratio(g->t, 8);
     shop_glow_ratio_inv(g->t - 7, 1);
-    mat4_identity(&rot);
+    sceVfpuMatrix4Unit(&rot);
     mat4_mul_rot_y(&rot, &rot, 3.14159274f);
-    mat4_mul(&rot, m, &rot);
+    sceVfpuMatrix4Mul(&rot, m, &rot);
     shop_glow_draw_bar(first, &rot, g->t, 8, 0xFF, 0xE1, 0xCD, 200);
     g->t += speed;
     if (g->t >= 8)
@@ -487,9 +487,9 @@ int shop_glow_super(int t, Mat4 *m, unsigned short speed, void *vram)
     shop_glow_view_rot(&view);
     fade_in = shop_glow_ratio(g->t, 8);
     fade_out = shop_glow_ratio_inv(g->t - 34, 16);
-    mat4_identity(&rot);
+    sceVfpuMatrix4Unit(&rot);
     mat4_mul_rot_y(&rot, &rot, 3.14159274f);
-    mat4_mul(&rot, m, &rot);
+    sceVfpuMatrix4Mul(&rot, m, &rot);
 
     /* halo */
     if (first == 1) {
@@ -516,25 +516,25 @@ int shop_glow_super(int t, Mat4 *m, unsigned short speed, void *vram)
         g->halo[3].y = -h;
         g->halo[3].z = 0.0f;
     }
-    list = dl_select_layer(3, 0);
+    list = EhPckt_Open(3, 0);
     list = shop_glow_tex(list, 1, 1, 1, 0, 0, 1, 1);
     list = shop_glow_depth(list, 0, 1);
     list = shop_glow_blend(list, 1, 0, 2, 10, 0, -1);
-    list = dl_tex_image(list, 0, 128, 256, 128, vram);
-    mtx_set_mode(2);
-    mtx_push();
-    mtx_load(&rot);
-    list = dl_ambient_light(list, (unsigned int)(255.0f * fade_in * fade_out) << 24 | 0xFFFFFF);
+    list = EhPckt_GuTexImage(list, 0, 128, 256, 128, vram);
+    EhGum_MatrixMode(2);
+    EhGum_PushMatrix();
+    EhGum_LoadMatrix(&rot);
+    list = EhPckt_GuAmbient(list, (unsigned int)(255.0f * fade_in * fade_out) << 24 | 0xFFFFFF);
     for (i = 0; i < 8; i++) {
         k = 1.0f + 0.3f * i / 8.0f;
-        mtx_push();
+        EhGum_PushMatrix();
         shop_glow_scale(k, k, 0.0f);
-        list = dl_color(list, (8 - i) * 100 / 8 << 24 | 0xFFBE82);
-        list = draw_array(list, 4, 0x183, 4, 0, g->halo);
-        mtx_pop();
+        list = EhPckt_GuColor(list, (8 - i) * 100 / 8 << 24 | 0xFFBE82);
+        list = EhGumPckt_DrawArray(list, 4, 0x183, 4, 0, g->halo);
+        EhGum_PopMatrix();
     }
-    mtx_pop();
-    dl_set_list(list);
+    EhGum_PopMatrix();
+    EhPckt_Close(list);
     shop_glow_draw_bar(first, &rot, g->t, 8, 0x82, 0xBE, 0xFF, 200);
 
     /* orbs */
@@ -580,7 +580,7 @@ int shop_glow_super(int t, Mat4 *m, unsigned short speed, void *vram)
         o->t = 0;
         j = 0;
         do {
-            r = &rand3_seeds[rand3_slot];
+            r = &rand3_seeds[gEhMath_nRandIndex];
             o->ang[j] = 6.2831855f * ((float)GLOW_RAND(r) / 32767.0f);
             o->rad[j] = 1.5f * ((float)GLOW_RAND(r) / 32767.0f);
         } while (++j < 2);
@@ -589,14 +589,14 @@ int shop_glow_super(int t, Mat4 *m, unsigned short speed, void *vram)
         else
             g->next = 0;
     }
-    list = dl_select_layer(3, 0);
+    list = EhPckt_Open(3, 0);
     list = shop_glow_tex(list, 1, 1, 1, 0, 1, 1, 1);
     list = shop_glow_depth(list, 1, 1);
     list = shop_glow_blend(list, 1, 0, 6, 10, 0, -1);
     list = shop_glow_set_res(list, 0x2041);
-    mtx_set_mode(2);
-    mtx_push();
-    mtx_identity();
+    EhGum_MatrixMode(2);
+    EhGum_PushMatrix();
+    EhGum_LoadIdentity();
     for (i = 0; i < 24; i++) {
         ShopGlowOrb *o = &g->orb[i];
         int jb;
@@ -607,7 +607,7 @@ int shop_glow_super(int t, Mat4 *m, unsigned short speed, void *vram)
             continue;
         f = o->t / 24.0f;
         al = fade_out * (fade_in * (255.0f * shop_glow_ratio(o->t, 4) * shop_glow_ratio_inv(o->t - 20, 4)));
-        list = dl_ambient_light(list, al << 24 | 0xFFFFFF);
+        list = EhPckt_GuAmbient(list, al << 24 | 0xFFFFFF);
         ph = 3.14159274f * f;
         o->alpha = al;
         y = 11.0f * f - 5.5f;
@@ -615,20 +615,20 @@ int shop_glow_super(int t, Mat4 *m, unsigned short speed, void *vram)
             float an = o->ang[jb] + 0.13962634f * o->t;
             float rr = 3.0f + o->rad[jb] * sinf(ph);
 
-            vec4_set(&o->pos[jb], rr * sinf(an), y, 0.5f * (rr * cosf(an)), 1.0f);
-            mat4_transform_vec4(&a, &rot, &o->pos[jb]);
-            mtx_push();
+            sceVfpuVector4Set(&o->pos[jb], rr * sinf(an), y, 0.5f * (rr * cosf(an)), 1.0f);
+            sceVfpuMatrix4Transform(&a, &rot, &o->pos[jb]);
+            EhGum_PushMatrix();
             shop_glow_translate(a.x, a.y, a.z);
-            mtx_mult(&view);
-            list = draw_array(list, 5, 0x19F, 6, 0, g->fan);
-            mtx_pop();
+            EhGum_MultMatrix(&view);
+            list = EhGumPckt_DrawArray(list, 5, 0x19F, 6, 0, g->fan);
+            EhGum_PopMatrix();
         }
         o->t += speed;
         if (o->t >= 24)
             o->flags &= ~1;
     }
-    mtx_pop();
-    dl_set_list(list);
+    EhGum_PopMatrix();
+    EhPckt_Close(list);
 
     /* small sparks */
     if (first == 1) {
@@ -661,26 +661,26 @@ int shop_glow_super(int t, Mat4 *m, unsigned short speed, void *vram)
             s->flags |= 1;
             s->t = 0;
             s->alpha = o->alpha;
-            vec4_copy(&s->pos, &o->pos[jb]);
-            r = &rand3_seeds[rand3_slot];
+            sceVfpuVector4Copy(&s->pos, &o->pos[jb]);
+            r = &rand3_seeds[gEhMath_nRandIndex];
             an = 6.2831855f * ((float)GLOW_RAND(r) / 32767.0f);
             s->kind = GLOW_RAND(r) % 8;
-            vec4_set(&s->vel, 0.2f * sinf(an), -1.5f, 0.2f * cosf(an), 1.0f);
+            sceVfpuVector4Set(&s->vel, 0.2f * sinf(an), -1.5f, 0.2f * cosf(an), 1.0f);
             if (q->next < 5)
                 q->next++;
             else
                 q->next = 0;
         }
     }
-    list = dl_select_layer(3, 0);
+    list = EhPckt_Open(3, 0);
     list = shop_glow_tex(list, 1, 1, 1, 0, 0, 1, 1);
     list = shop_glow_depth(list, 1, 1);
     list = shop_glow_blend(list, 1, 0, 2, 10, 0, -1);
     list = shop_glow_set_res(list, 0x2040);
-    list = dl_color(list, 0xFFFFBE82);
-    mtx_set_mode(2);
-    mtx_push();
-    mtx_identity();
+    list = EhPckt_GuColor(list, 0xFFFFBE82);
+    EhGum_MatrixMode(2);
+    EhGum_PushMatrix();
+    EhGum_LoadIdentity();
     for (lp2 = 0; lp2 < 24; lp2++) {
         for (lp3 = 0; lp3 < 2; lp3++) {
             ShopGlowSparks *q = &g->spark_a[lp2][lp3];
@@ -691,23 +691,23 @@ int shop_glow_super(int t, Mat4 *m, unsigned short speed, void *vram)
                 if (!(s->flags & 1) == 1)
                     continue;
                 f = s->t / 6.0f;
-                list = dl_ambient_light(list, (unsigned int)(fade_out * (fade_in * ((float)s->alpha * shop_glow_ease(s->t, 6, 1)))) << 24 | 0xFFFFFF);
-                vec4_set(&b, s->vel.x, s->vel.y * f, s->vel.z, 1.0f);
-                vec3_add_w(&b, &b, &s->pos);
-                mat4_transform_vec4(&b, &rot, &b);
-                mtx_push();
+                list = EhPckt_GuAmbient(list, (unsigned int)(fade_out * (fade_in * ((float)s->alpha * shop_glow_ease(s->t, 6, 1)))) << 24 | 0xFFFFFF);
+                sceVfpuVector4Set(&b, s->vel.x, s->vel.y * f, s->vel.z, 1.0f);
+                sceVfpuVector4AddXYZ(&b, &b, &s->pos);
+                sceVfpuMatrix4Transform(&b, &rot, &b);
+                EhGum_PushMatrix();
                 shop_glow_translate(b.x, b.y, b.z);
-                mtx_mult(&view);
-                list = draw_array(list, 6, 0x183, 2, 0, g->spark_uv_a[s->kind]);
-                mtx_pop();
+                EhGum_MultMatrix(&view);
+                list = EhGumPckt_DrawArray(list, 6, 0x183, 2, 0, g->spark_uv_a[s->kind]);
+                EhGum_PopMatrix();
                 s->t += speed;
                 if (s->t >= 6)
                     s->flags &= ~1;
             }
         }
     }
-    mtx_pop();
-    dl_set_list(list);
+    EhGum_PopMatrix();
+    EhPckt_Close(list);
 
     /* large sparks */
     if (first == 1) {
@@ -740,26 +740,26 @@ int shop_glow_super(int t, Mat4 *m, unsigned short speed, void *vram)
             s->flags |= 1;
             s->t = 0;
             s->alpha = o->alpha;
-            vec4_copy(&s->pos, &o->pos[jb]);
-            r = &rand3_seeds[rand3_slot];
+            sceVfpuVector4Copy(&s->pos, &o->pos[jb]);
+            r = &rand3_seeds[gEhMath_nRandIndex];
             an = 6.2831855f * ((float)GLOW_RAND(r) / 32767.0f);
             s->kind = GLOW_RAND(r) % 4;
-            vec4_set(&s->vel, 0.3f * sinf(an), -1.5f, 0.3f * cosf(an), 1.0f);
+            sceVfpuVector4Set(&s->vel, 0.3f * sinf(an), -1.5f, 0.3f * cosf(an), 1.0f);
             if (q->next < 5)
                 q->next++;
             else
                 q->next = 0;
         }
     }
-    list = dl_select_layer(3, 0);
+    list = EhPckt_Open(3, 0);
     list = shop_glow_tex(list, 1, 1, 1, 0, 0, 1, 1);
     list = shop_glow_depth(list, 1, 1);
     list = shop_glow_blend(list, 1, 0, 2, 10, 0, -1);
     list = shop_glow_set_res(list, 0x2042);
-    list = dl_color(list, 0xC8FFBE82);
-    mtx_set_mode(2);
-    mtx_push();
-    mtx_identity();
+    list = EhPckt_GuColor(list, 0xC8FFBE82);
+    EhGum_MatrixMode(2);
+    EhGum_PushMatrix();
+    EhGum_LoadIdentity();
     for (lp7 = 0; lp7 < 24; lp7++) {
         for (lp8 = 0; lp8 < 2; lp8++) {
             ShopGlowSparks *q = &g->spark_b[lp7][lp8];
@@ -770,23 +770,23 @@ int shop_glow_super(int t, Mat4 *m, unsigned short speed, void *vram)
                 if (!(s->flags & 1) == 1)
                     continue;
                 f = s->t / 6.0f;
-                list = dl_ambient_light(list, (unsigned int)(fade_out * (fade_in * ((float)s->alpha * shop_glow_ease(s->t, 6, 1)))) << 24 | 0xFFFFFF);
-                vec4_set(&c, s->vel.x, s->vel.y * f, s->vel.z, 1.0f);
-                vec3_add_w(&c, &c, &s->pos);
-                mat4_transform_vec4(&c, &rot, &c);
-                mtx_push();
+                list = EhPckt_GuAmbient(list, (unsigned int)(fade_out * (fade_in * ((float)s->alpha * shop_glow_ease(s->t, 6, 1)))) << 24 | 0xFFFFFF);
+                sceVfpuVector4Set(&c, s->vel.x, s->vel.y * f, s->vel.z, 1.0f);
+                sceVfpuVector4AddXYZ(&c, &c, &s->pos);
+                sceVfpuMatrix4Transform(&c, &rot, &c);
+                EhGum_PushMatrix();
                 shop_glow_translate(c.x, c.y, c.z);
-                mtx_mult(&view);
-                list = draw_array(list, 6, 0x183, 2, 0, g->spark_uv_b[s->kind]);
-                mtx_pop();
+                EhGum_MultMatrix(&view);
+                list = EhGumPckt_DrawArray(list, 6, 0x183, 2, 0, g->spark_uv_b[s->kind]);
+                EhGum_PopMatrix();
                 s->t += speed;
                 if (s->t >= 6)
                     s->flags &= ~1;
             }
         }
     }
-    mtx_pop();
-    dl_set_list(list);
+    EhGum_PopMatrix();
+    EhPckt_Close(list);
     g->t += speed;
     if (g->t >= 50)
         g->done = 1;
@@ -819,9 +819,9 @@ int shop_glow_ultra(int t, Mat4 *m, unsigned short speed, void *vram)
     shop_glow_view_rot(&view);
     fade_in = shop_glow_ratio(g->t, 16);
     fade_out = shop_glow_ratio_inv(g->t - 18, 32);
-    mat4_identity(&rot);
+    sceVfpuMatrix4Unit(&rot);
     mat4_mul_rot_y(&rot, &rot, 3.14159274f);
-    mat4_mul(&rot, m, &rot);
+    sceVfpuMatrix4Mul(&rot, m, &rot);
 
     /* halo */
     if (first == 1) {
@@ -848,26 +848,26 @@ int shop_glow_ultra(int t, Mat4 *m, unsigned short speed, void *vram)
         g->halo[3].y = -h;
         g->halo[3].z = 0.0f;
     }
-    list = dl_select_layer(3, 0);
+    list = EhPckt_Open(3, 0);
     list = shop_glow_tex(list, 1, 1, 1, 0, 0, 1, 1);
     list = shop_glow_depth(list, 0, 1);
     list = shop_glow_blend(list, 1, 0, 2, 10, 0, -1);
-    list = dl_tex_image(list, 0, 128, 256, 128, vram);
-    mtx_set_mode(2);
-    mtx_push();
-    mtx_load(&rot);
+    list = EhPckt_GuTexImage(list, 0, 128, 256, 128, vram);
+    EhGum_MatrixMode(2);
+    EhGum_PushMatrix();
+    EhGum_LoadMatrix(&rot);
     al = (unsigned int)(255.0f * fade_in * fade_out) << 24 | 0xFFFFFF;
-    list = dl_ambient_light(list, al);
+    list = EhPckt_GuAmbient(list, al);
     for (lp0 = 0; lp0 < 8; lp0++) {
         k = 1.0f + 0.3f * lp0 / 8.0f;
-        mtx_push();
+        EhGum_PushMatrix();
         shop_glow_scale(k, k, 0.0f);
-        list = dl_color(list, (8 - lp0) * 100 / 8 << 24 | 0x6ED2FF);
-        list = draw_array(list, 4, 0x183, 4, 0, g->halo);
-        mtx_pop();
+        list = EhPckt_GuColor(list, (8 - lp0) * 100 / 8 << 24 | 0x6ED2FF);
+        list = EhGumPckt_DrawArray(list, 4, 0x183, 4, 0, g->halo);
+        EhGum_PopMatrix();
     }
-    mtx_pop();
-    dl_set_list(list);
+    EhGum_PopMatrix();
+    EhPckt_Close(list);
     shop_glow_draw_bar(first, &rot, g->t, 8, 0xFF, 0xD2, 0x6E, 0xFF);
 
     /* flash */
@@ -906,20 +906,20 @@ int shop_glow_ultra(int t, Mat4 *m, unsigned short speed, void *vram)
         g->fan[4].z = 0.0f;
         g->fan[5] = g->fan[1];
     }
-    list = dl_select_layer(3, 0);
+    list = EhPckt_Open(3, 0);
     list = shop_glow_tex(list, 1, 1, 1, 0, 1, 1, 1);
     list = shop_glow_depth(list, 0, 1);
     list = shop_glow_blend(list, 1, 0, 2, 10, 0, -1);
     list = shop_glow_set_res(list, 0x2041);
-    mtx_set_mode(2);
-    mtx_push();
-    mtx_identity();
+    EhGum_MatrixMode(2);
+    EhGum_PushMatrix();
+    EhGum_LoadIdentity();
     shop_glow_translate(rot.m[12], rot.m[13], rot.m[14]);
-    mtx_mult(&view);
-    list = dl_ambient_light(list, al);
-    list = draw_array(list, 5, 0x19F, 6, 0, g->fan);
-    mtx_pop();
-    dl_set_list(list);
+    EhGum_MultMatrix(&view);
+    list = EhPckt_GuAmbient(list, al);
+    list = EhGumPckt_DrawArray(list, 5, 0x19F, 6, 0, g->fan);
+    EhGum_PopMatrix();
+    EhPckt_Close(list);
 
     /* bursts */
     if (first == 1) {
@@ -946,26 +946,26 @@ int shop_glow_ultra(int t, Mat4 *m, unsigned short speed, void *vram)
         for (lp2 = 0; lp2 < 16; lp2++) {
             float an, len;
 
-            r = &rand3_seeds[rand3_slot];
+            r = &rand3_seeds[gEhMath_nRandIndex];
             an = 6.2831855f * ((float)GLOW_RAND(r) / 32767.0f);
             len = 1.0f + 5.0f * ((float)GLOW_RAND(r) / 32767.0f);
             b->kind[lp2] = GLOW_RAND(r) % 8;
-            vec4_set(&b->dir[lp2], len * sinf(an), len * cosf(an), 0.0f, 1.0f);
+            sceVfpuVector4Set(&b->dir[lp2], len * sinf(an), len * cosf(an), 0.0f, 1.0f);
         }
         if (g->next_burst < 15)
             g->next_burst++;
         else
             g->next_burst = 0;
     }
-    list = dl_select_layer(3, 0);
+    list = EhPckt_Open(3, 0);
     list = shop_glow_tex(list, 1, 1, 1, 0, 0, 1, 1);
     list = shop_glow_depth(list, 0, 1);
     list = shop_glow_blend(list, 1, 0, 2, 10, 0, -1);
     list = shop_glow_set_res(list, 0x2040);
-    list = dl_color(list, 0xFF6ED2FF);
-    mtx_set_mode(2);
-    mtx_push();
-    mtx_identity();
+    list = EhPckt_GuColor(list, 0xFF6ED2FF);
+    EhGum_MatrixMode(2);
+    EhGum_PushMatrix();
+    EhGum_LoadIdentity();
     for (i = 0; i < 16; i++) {
         ShopGlowBurst *b = &g->burst[i];
         unsigned int ba;
@@ -975,22 +975,22 @@ int shop_glow_ultra(int t, Mat4 *m, unsigned short speed, void *vram)
             continue;
         ba = fade_out * (fade_in * (255.0f * sinf(3.14159274f * b->t / 16.0f)));
         sc = 0.7f + 0.3f * shop_glow_ratio(b->t, 16);
-        list = dl_ambient_light(list, ba << 24 | 0xFFFFFF);
+        list = EhPckt_GuAmbient(list, ba << 24 | 0xFFFFFF);
         for (j = 0; j < 16; j++) {
-            vec3_scale_w(&a, &b->dir[j], sc);
-            mat4_transform_vec4(&a, &rot, &a);
-            mtx_push();
+            sceVfpuVector4ScaleXYZ(&a, &b->dir[j], sc);
+            sceVfpuMatrix4Transform(&a, &rot, &a);
+            EhGum_PushMatrix();
             shop_glow_translate(a.x, a.y, a.z);
-            mtx_mult(&view);
-            list = draw_array(list, 6, 0x183, 2, 0, g->spark_uv[b->kind[j]]);
-            mtx_pop();
+            EhGum_MultMatrix(&view);
+            list = EhGumPckt_DrawArray(list, 6, 0x183, 2, 0, g->spark_uv[b->kind[j]]);
+            EhGum_PopMatrix();
         }
         b->t += speed;
         if (b->t >= 16)
             b->flags &= ~1;
     }
-    mtx_pop();
-    dl_set_list(list);
+    EhGum_PopMatrix();
+    EhPckt_Close(list);
 
     /* the sparks only show over the card: depth mask of its rectangle */
     if (first == 1) {
@@ -998,11 +998,11 @@ int shop_glow_ultra(int t, Mat4 *m, unsigned short speed, void *vram)
         Vec4 scr[2];
         Mat4 mvp __attribute__((aligned(16)));
 
-        vec4_set(&scr[0], -w, h, 0.0f, 1.0f);
-        vec4_set(&scr[1], w, -h, 0.0f, 1.0f);
+        sceVfpuVector4Set(&scr[0], -w, h, 0.0f, 1.0f);
+        sceVfpuVector4Set(&scr[1], w, -h, 0.0f, 1.0f);
         shop_glow_mvp(&mvp);
         for (lp3 = 0; lp3 < 2; lp3++) {
-            mat4_transform_vec4(&scr[lp3], &mvp, (Vec4 *)((char *)scr + lp3 * 16));
+            sceVfpuMatrix4Transform(&scr[lp3], &mvp, (Vec4 *)((char *)scr + lp3 * 16));
             scr[lp3].x = 2048.0f + 240.0f * scr[lp3].x / scr[lp3].w - 1808.0f;
             scr[lp3].y = 2048.0f + -136.0f * scr[lp3].y / scr[lp3].w - 1912.0f;
             g->mask[lp3].x = scr[lp3].x;
@@ -1010,15 +1010,15 @@ int shop_glow_ultra(int t, Mat4 *m, unsigned short speed, void *vram)
             g->mask[lp3].z = -1;
         }
     }
-    list = dl_select_layer(3, 0);
+    list = EhPckt_Open(3, 0);
     list = shop_glow_tex(list, 0, 1, 1, 0, 0, 1, 1);
     list = shop_glow_depth(list, 1, 0);
     list = shop_glow_blend(list, 1, 0, 2, 3, 0, 0);
-    list = dl_color(list, 0);
-    list = dl_alpha_test(list, 7, 0, 0xFF);
-    list = draw_array(list, 6, 0x800100, 2, 0, g->mask);
-    list = dl_alpha_test(list, 6, 0, 0xFF);
-    dl_set_list(list);
+    list = EhPckt_GuColor(list, 0);
+    list = EhPckt_GuAlphaFunc(list, 7, 0, 0xFF);
+    list = EhGumPckt_DrawArray(list, 6, 0x800100, 2, 0, g->mask);
+    list = EhPckt_GuAlphaFunc(list, 6, 0, 0xFF);
+    EhPckt_Close(list);
 
     /* rays */
     if (first == 1) {
@@ -1055,9 +1055,9 @@ int shop_glow_ultra(int t, Mat4 *m, unsigned short speed, void *vram)
         y->t = 0;
         j = 0;
         do {
-            r = &rand3_seeds[rand3_slot];
+            r = &rand3_seeds[gEhMath_nRandIndex];
             y->kind[j] = GLOW_RAND(r) % 8;
-            r2 = &rand3_seeds[rand3_slot];
+            r2 = &rand3_seeds[gEhMath_nRandIndex];
             y->ang[j] = 6.2831855f * ((float)GLOW_RAND(r2) / 32767.0f);
         } while (++j < 16);
         if (g->next_ray < 15)
@@ -1065,15 +1065,15 @@ int shop_glow_ultra(int t, Mat4 *m, unsigned short speed, void *vram)
         else
             g->next_ray = 0;
     }
-    list = dl_select_layer(3, 0);
+    list = EhPckt_Open(3, 0);
     list = shop_glow_tex(list, 1, 1, 1, 0, 0, 1, 1);
     list = shop_glow_depth(list, 1, 1);
     list = shop_glow_blend(list, 1, 0, 2, 10, 0, -1);
     list = shop_glow_set_res(list, 0x2040);
-    list = dl_color(list, 0xFF6ED2FF);
-    mtx_set_mode(2);
-    mtx_push();
-    mtx_load(&rot);
+    list = EhPckt_GuColor(list, 0xFF6ED2FF);
+    EhGum_MatrixMode(2);
+    EhGum_PushMatrix();
+    EhGum_LoadMatrix(&rot);
     for (i = 0; i < 16; i++) {
         ShopGlowRay *y = &g->ray[i];
         unsigned int ya;
@@ -1082,22 +1082,22 @@ int shop_glow_ultra(int t, Mat4 *m, unsigned short speed, void *vram)
             continue;
         ya = fade_out * (fade_in * (255.0f * shop_glow_ratio(y->t, 4)));
         k = 20.0f * y->t / 16.0f;
-        list = dl_ambient_light(list, ya << 24 | 0xFFFFFF);
-        mtx_push();
+        list = EhPckt_GuAmbient(list, ya << 24 | 0xFFFFFF);
+        EhGum_PushMatrix();
         shop_glow_translate(0.0f, 0.0f, k);
         for (lp6 = 0; lp6 < 16; lp6++) {
-            mtx_push();
-            mtx_rotate_z(y->ang[lp6]);
-            list = draw_array(list, 4, 0x183, 4, 0, g->ray_uv[y->kind[lp6]]);
-            mtx_pop();
+            EhGum_PushMatrix();
+            EhGum_RotateZ(y->ang[lp6]);
+            list = EhGumPckt_DrawArray(list, 4, 0x183, 4, 0, g->ray_uv[y->kind[lp6]]);
+            EhGum_PopMatrix();
         }
-        mtx_pop();
+        EhGum_PopMatrix();
         y->t += speed;
         if (y->t >= 16)
             y->flags &= ~1;
     }
-    mtx_pop();
-    dl_set_list(list);
+    EhGum_PopMatrix();
+    EhPckt_Close(list);
     g->t += speed;
     if (g->t >= 50)
         g->done = 1;

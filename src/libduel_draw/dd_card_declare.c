@@ -7,7 +7,7 @@
 typedef struct DeclareList {           /* 0x26CC, heap */
     int ids[2480];
     int count;                         /* 0x26C0 */
-    int result;                        /* 0x26C4 menu_update */
+    int result;                        /* 0x26C4 YgSelWnd_Cont */
     MenuWidget *menu;                  /* 0x26C8 */
 } DeclareList;
 
@@ -25,7 +25,7 @@ void func_088259FC(void (*cb)(void));
 void func_08825A08(int (*cb)(void));
 int func_08825728(void);
 void dv_w624_set(int v);
-void se_play(int id);
+void YgSys_SndPlaySE(int id);
 
 void declare_build(int kind);
 void declare_menu_setup(MenuWidget *w, int init);
@@ -53,7 +53,7 @@ void declare_open(int kind)
     dd_mode_set_flag(49);
     func_088259FC(declare_close);
     func_08825A08(declare_update);
-    se_play(0x621A);
+    YgSys_SndPlaySE(0x621A);
 }
 
 void declare_menu_setup(MenuWidget *w, int init)
@@ -81,7 +81,7 @@ void declare_close(void)
 
 unsigned short *declare_name(int i)
 {
-    return card_get_name(declare_list->ids[i]);
+    return CARD_GetCardName(declare_list->ids[i]);
 }
 
 void *declare_draw_item(void *dl, int index, int x, int y)
@@ -89,14 +89,14 @@ void *declare_draw_item(void *dl, int index, int x, int y)
     unsigned short *name;
     int h;
 
-    font_set_size(12, 12);
-    font_set_color(0xFF000000);
+    YgFont_SetSize(12, 12);
+    YgFont_SetDefaultColor(0xFF000000);
     name = declare_name((unsigned short)index);
-    font_measure_text(name);
-    h = font_line_height() >> 6;
-    font_text_set(dl);
-    font_draw_text(x << 6, (y + (9 - h / 2)) << 6, 300 << 6, name);
-    return font_text_clear();
+    YgFont_GetStrWidth(name);
+    h = YgFont_GetStrHeight() >> 6;
+    YgFont_SetEhPckt(dl);
+    YgFont_PrintLine64(x << 6, (y + (9 - h / 2)) << 6, 300 << 6, name);
+    return YgFont_GetEhPckt();
 }
 
 void declare_build(int kind)
@@ -110,7 +110,7 @@ void declare_build(int kind)
     default:
         id = 4007;
         do {
-            if (card_get_flag31(id) != 0 && card_is_attribute9(id) == 0) {
+            if (CARD_GetCardExistFlag(id) != 0 && CARD_IsThisToken(id) == 0) {
                 d->ids[d->count] = id;
                 d->count++;
             }
@@ -120,7 +120,7 @@ void declare_build(int kind)
     case 76:
         id = 4007;
         do {
-            if (card_get_flag31(id) != 0 && card_is_attribute9(id) == 0 && card_get_attribute_icon(id) != 3) {
+            if (CARD_GetCardExistFlag(id) != 0 && CARD_IsThisToken(id) == 0 && CARD_GetFrame(id) != 3) {
                 d->ids[d->count] = id;
                 d->count++;
             }
@@ -130,8 +130,8 @@ void declare_build(int kind)
     case 77:
         id = 4007;
         do {
-            if (card_get_flag31(id) != 0 && card_is_attribute9(id) == 0 && card_get_attribute_icon(id) != 3 &&
-                card_is_monster(id) != 0) {
+            if (CARD_GetCardExistFlag(id) != 0 && CARD_IsThisToken(id) == 0 && CARD_GetFrame(id) != 3 &&
+                CARD_IsMonster(id) != 0) {
                 d->ids[d->count] = id;
                 d->count++;
             }
@@ -145,9 +145,9 @@ void declare_build(int kind)
 int declare_cmp(const void *a, const void *b)
 {
     int ib = *(int *)b;
-    int sa = card_get_sort(*(int *)a);
+    int sa = CARD_GetNameSort(*(int *)a);
 
-    return sa - card_get_sort(ib);
+    return sa - CARD_GetNameSort(ib);
 }
 
 int declare_update(void)
@@ -157,25 +157,25 @@ int declare_update(void)
     int pos, cur, step, moved;
 
     if (dd_input_on()) {
-        d->result = menu_update(d->menu);
+        d->result = YgSelWnd_Cont(d->menu);
         if (d->menu->state == 3) {
             pad = dd_pad();
             pos = d->menu->scroll + d->menu->cursor;
-            cur = card_get_sort_position(d->ids[pos]);
+            cur = CARD_WhereThisCardInTopCharKind(d->ids[pos]);
             moved = 0;
             if (pad->b.rep & 0x80) {
-                if (pos > 0 && card_get_sort_position(d->ids[pos]) != card_get_sort_position(d->ids[pos - 1]))
+                if (pos > 0 && CARD_WhereThisCardInTopCharKind(d->ids[pos]) != CARD_WhereThisCardInTopCharKind(d->ids[pos - 1]))
                     step = 2;
                 else
                     step = 1;
                 cur -= step;
-                while (pos > 0 && card_get_sort_position(d->ids[pos]) != cur)
+                while (pos > 0 && CARD_WhereThisCardInTopCharKind(d->ids[pos]) != cur)
                     pos--;
-                if (card_get_sort_position(d->ids[pos]) == cur)
+                if (CARD_WhereThisCardInTopCharKind(d->ids[pos]) == cur)
                     pos++;
                 moved = 1;
             } else if (pad->b.rep & 0x20) {
-                while (pos < d->count - 1 && card_get_sort_position(d->ids[pos]) == cur)
+                while (pos < d->count - 1 && CARD_WhereThisCardInTopCharKind(d->ids[pos]) == cur)
                     pos++;
                 moved = 1;
             } else if ((pad->b.down & 0x200) && (pad->b.rep & 0x10)) {

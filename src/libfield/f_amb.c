@@ -62,11 +62,11 @@ void famb_start(void)
     }
 }
 
-void snd_cmd_fef9_arg(int arg);
+void YgSys_SndStopSEOnly_FadeOut(int arg);
 
 void famb_stop(void)
 {
-    snd_cmd_fef9_arg(1500);
+    YgSys_SndStopSEOnly_FadeOut(1500);
 }
 
 void famb_update(void)
@@ -83,10 +83,10 @@ void famb_update(void)
     case 0x1D:
         dx = pos.x - 15.75f;
         dz = pos.z - 9.75f;
-        d = sqrtf_vfpu(dx * dx + dz * dz);
+        d = sceVfpuScalarSqrt(dx * dx + dz * dz);
         v = 7.0555553f * (18.0f - d);
         v = ALLEGREX_MAX(v, 0);
-        bgm_set_volume(0x6253, ALLEGREX_MIN(v, 0x7F), 0);
+        YgSys_SndSetMute(0x6253, ALLEGREX_MIN(v, 0x7F), 0);
         break;
     }
 }

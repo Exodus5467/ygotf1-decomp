@@ -17,8 +17,8 @@ typedef struct DdFxGlow {              /* 0x20 */
     int ring;                          /* +0x1C frames of the rings */
 } DdFxGlow;
 
-unsigned int *draw_set_offsets(unsigned int *list, int tw, int th, int w, int h);
-unsigned int *draw_sprite(unsigned int *list, int x, int y, int z, int u, int v, int flip_uv, int flip_xy);
+unsigned int *EhPckt_GuSpriteMode(unsigned int *list, int tw, int th, int w, int h);
+unsigned int *EhPckt_GuDrawSprite(unsigned int *list, int x, int y, int z, int u, int v, int flip_uv, int flip_xy);
 
 int dd_fx_ringglow_update(int state, DdFxGlow *fx);
 
@@ -54,19 +54,19 @@ int dd_fx_ringglow_update(int state, DdFxGlow *fx)
     int i, w;
 
     dd_cue_se(0x6229, fx->in, 0, &fx->se, 1);
-    list = dl_select_layer(6, 0);
+    list = EhPckt_Open(6, 0);
     list = dd_depth_enable(list, 0, 1);
     list = dd_tex_enable(list, 1, 1, 1, 0, 1, 1, 1);
     list = dd_blend_enable(list, 1, 0, 2, 3, 0, 0xFFFFFFFF);
     list = dd_tex_pack(list, 33);
     base = in * 0.5f + 0.5f;
     w = 128.0f * base;
-    list = dl_color(list, ((unsigned int)(in * 255.0f * out) << 24) | 0xFFFFFF);
-    list = draw_set_offsets(list, 128, 128, w, w);
-    list = draw_sprite(list, fx->pos.x - w / 2, fx->pos.y - w / 2, 0, 0, 0, 0, 0);
-    dl_set_list(list);
+    list = EhPckt_GuColor(list, ((unsigned int)(in * 255.0f * out) << 24) | 0xFFFFFF);
+    list = EhPckt_GuSpriteMode(list, 128, 128, w, w);
+    list = EhPckt_GuDrawSprite(list, fx->pos.x - w / 2, fx->pos.y - w / 2, 0, 0, 0, 0, 0);
+    EhPckt_Close(list);
     if (fx->ring < 32) {
-        list = dl_select_layer(6, 0);
+        list = EhPckt_Open(6, 0);
         list = dd_depth_enable(list, 0, 1);
         list = dd_tex_enable(list, 1, 1, 1, 0, 1, 1, 1);
         list = dd_blend_enable(list, 1, 0, 2, 10, 0, 0xFFFFFFFF);
@@ -77,14 +77,14 @@ int dd_fx_ringglow_update(int state, DdFxGlow *fx)
             unsigned int c = a * dd_ease_lin_inv(i, 15);
 
             w = 128.0f * (base + 0.25f * dd_ease_lin(i + 1, 16));
-            list = dl_color(list, (c << 24) | 0x646464);
-            list = draw_set_offsets(list, 128, 128, w, w);
-            list = draw_sprite(list, fx->pos.x - w / 2, fx->pos.y - w / 2, 0, 0, 0, 0, 0);
+            list = EhPckt_GuColor(list, (c << 24) | 0x646464);
+            list = EhPckt_GuSpriteMode(list, 128, 128, w, w);
+            list = EhPckt_GuDrawSprite(list, fx->pos.x - w / 2, fx->pos.y - w / 2, 0, 0, 0, 0, 0);
         }
         fx->ring += step;
         if (fx->ring > 32)
             fx->ring = 32;
-        dl_set_list(list);
+        EhPckt_Close(list);
     }
     if (!dd_task_flag_test(fx->id, 1)) {
         fx->in += step;

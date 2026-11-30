@@ -41,7 +41,7 @@ int duel_field_level(unsigned int p, int z);
 void duel_088AFD5C(int kind, unsigned int a);
 void duel_0884ACD0(int a);
 int duel_st_affects(unsigned int p, int z, unsigned int q, int sz);
-int card_get_special_group(int);
+int CARD_IsThisReverseMonster(int);
 extern int duel_phase;
 void duel_088C7BA4(void);
 void duel_088C7CF0(void);
@@ -58,8 +58,8 @@ int duel_card_protected(int id, int uid);
 int duel_slot_effect_with(unsigned int, int, int, int);
 int duel_slot_value_1909(unsigned int p, int z);
 void duel_088CC1D0(unsigned int p, int z, int a);
-int card_is_monster(int id);
-int card_is_attribute9(int);
+int CARD_IsMonster(int id);
+int CARD_IsThisToken(int);
 int duel_card_check_9148(unsigned int p, int id);
 int duel_088C1D80(unsigned int p);
 int duel_088DFCC8(unsigned int uid);
@@ -494,7 +494,7 @@ int duel_0883A2BC(unsigned int p)
         }
         return 1;
     case 10: /* the target flipped by the attack */
-        if (duel_special.unk24 != 0 && card_get_special_group(duel_special.unk24) != 0) {
+        if (duel_special.unk24 != 0 && CARD_IsThisReverseMonster(duel_special.unk24) != 0) {
             x.s_uid = o->uid;
             x.s_player = tp;
             x.s_zone = o->unk4;
@@ -751,7 +751,7 @@ int duel_0883B4A8(unsigned int p)
             duel_0884F30C(ev, o->uid, 0);
         }
         /* the target flipped by the attack */
-        if (duel_special.unk24 != 0 && card_get_special_group(duel_special.unk24) != 0) {
+        if (duel_special.unk24 != 0 && CARD_IsThisReverseMonster(duel_special.unk24) != 0) {
             x.s_uid = o->uid;
             x.s_player = tp;
             x.s_zone = o->unk4;
@@ -905,7 +905,7 @@ int duel_0883BB00(unsigned int p)
                 }
                 break;
             case 0x12A6:
-                if (oon && card_is_monster(a->id) != 0) {
+                if (oon && CARD_IsMonster(a->id) != 0) {
                     duel_088C87A8(tp, duel_atk_tz, 0x12A6, 3, tp + a->uid * 2);
                 }
                 break;
@@ -963,7 +963,7 @@ int duel_0883BB00(unsigned int p)
                 }
                 break;
             case 0x12A6:
-                if (aon && card_is_monster(o->id) != 0) {
+                if (aon && CARD_IsMonster(o->id) != 0) {
                     duel_088C87A8(p, duel_atk_zone, 0x12A6, 3, p + o->uid * 2);
                 }
                 break;
@@ -1010,7 +1010,7 @@ int duel_0883BB00(unsigned int p)
             }
         } else if (adead) {
             ACT_X_INIT(ax, a, p, tp);
-            if (card_is_attribute9(a->id) != 0 || (a->id == 0x16F8 && duel_spec_act_ok(a) != 0) ||
+            if (CARD_IsThisToken(a->id) != 0 || (a->id == 0x16F8 && duel_spec_act_ok(a) != 0) ||
                 duel_088DFCC8(a->uid) == 0) {
                 ax.s_zone2 = 0xF;
             }
@@ -1033,7 +1033,7 @@ int duel_0883BB00(unsigned int p)
                     break;
                 }
             }
-            if (card_is_attribute9(a->id) == 0 && duel_count_active(0x1797) != 0) {
+            if (CARD_IsThisToken(a->id) == 0 && duel_count_active(0x1797) != 0) {
                 ax.s_zone2 = 0xD;
                 both |= 1 << (ax.s_uid & 1);
             }
@@ -1107,7 +1107,7 @@ int duel_0883BB00(unsigned int p)
             }
         } else if (odead) {
             ACT_X_INIT(ox, o, tp, p);
-            if (card_is_attribute9(o->id) != 0 || (o->id == 0x16F8 && duel_spec_act_ok(o) != 0) ||
+            if (CARD_IsThisToken(o->id) != 0 || (o->id == 0x16F8 && duel_spec_act_ok(o) != 0) ||
                 duel_088DFCC8(o->uid) == 0) {
                 ox.s_zone2 = 0xF;
             }
@@ -1130,7 +1130,7 @@ int duel_0883BB00(unsigned int p)
                     break;
                 }
             }
-            if (card_is_attribute9(o->id) == 0 && duel_count_active(0x1797) != 0) {
+            if (CARD_IsThisToken(o->id) == 0 && duel_count_active(0x1797) != 0) {
                 ox.s_zone2 = 0xD;
                 both |= 1 << (ox.s_uid & 1);
             }
@@ -1602,7 +1602,7 @@ int duel_0883E63C(unsigned int p)
             ap = duel_turn_player ^ uid;
             arg = ap << 4;
             for (zz = 0; zz < 5; zz++, arg++) {
-                if (ATK_SLOT(ap, zz)->card.id != 0 && card_is_monster(ATK_SLOT(ap, zz)->card.id) == 0 &&
+                if (ATK_SLOT(ap, zz)->card.id != 0 && CARD_IsMonster(ATK_SLOT(ap, zz)->card.id) == 0 &&
                     duel_field_flag9(ap, zz) == 0 && duel_slot_has_effect(ap, zz, 0x1362) != 0) {
                     mask |= 1 << arg;
                 }

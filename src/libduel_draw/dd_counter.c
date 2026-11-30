@@ -3,27 +3,27 @@
    red when they fall), the selection count marker over a card, and small helpers. */
 #include "dd_d1.h"
 
-void mtx_set_mode(int mode);
-void mtx_get34(DdMtx *m);
-void mat4_transform_vec4(DdXyzw *out, DdMtx *m, DdXyzw *v);
-void mat4_mul(DdMtx *out, DdMtx *a, DdMtx *b);
-void mat4_identity(DdMtx *m);
-void mat4_translate(DdMtx *out, DdMtx *m, DdXyzw *v);
-void *draw_sprite(void *list, int x, int y, int z, int u, int v, int a, int b);
+void EhGum_MatrixMode(int mode);
+void EhGum_StoreMatrix(DdMtx *m);
+void sceVfpuMatrix4Transform(DdXyzw *out, DdMtx *m, DdXyzw *v);
+void sceVfpuMatrix4Mul(DdMtx *out, DdMtx *a, DdMtx *b);
+void sceVfpuMatrix4Unit(DdMtx *m);
+void sceVfpuMatrix4Transfer(DdMtx *out, DdMtx *m, DdXyzw *v);
+void *EhPckt_GuDrawSprite(void *list, int x, int y, int z, int u, int v, int a, int b);
 
-void *dl_set_tex_filter(void *list, int min, int mag);
-void *dl_tex_func(void *list, int func, int comp);
-void *dl_blend_func(void *list, int op, int src, int dst, unsigned int srcfix, unsigned int dstfix);
-void *dl_ambient_color(void *list, unsigned int color);
-int wcslen(const unsigned short *s);
-unsigned short *wtext_from_int(int v, unsigned short *out);
-void font_set_size(int w, int h);
-unsigned int font_set_color(unsigned int c);
-int font_measure_text(unsigned short *text);
-int font_draw_text(int x, int y, int w, unsigned short *text);
+void *EhPckt_GuTexFilter(void *list, int min, int mag);
+void *EhPckt_GuTexFunc(void *list, int func, int comp);
+void *EhPckt_GuBlendFunc(void *list, int op, int src, int dst, unsigned int srcfix, unsigned int dstfix);
+void *EhPckt_GuAmbientColor(void *list, unsigned int color);
+int YgSys_wcslen(const unsigned short *s);
+unsigned short *YgSys_itow10(int v, unsigned short *out);
+void YgFont_SetSize(int w, int h);
+unsigned int YgFont_SetDefaultColor(unsigned int c);
+int YgFont_GetStrWidth(unsigned short *text);
+int YgFont_PrintLine64(int x, int y, int w, unsigned short *text);
 float dd_stack_y(int n);
-void font_text_set(void *list);
-void *font_text_clear(void);
+void YgFont_SetEhPckt(void *list);
+void *YgFont_GetEhPckt(void);
 void dv_field_stats(int player, int zone, int *out);
 
 typedef struct DdRgba {
@@ -89,19 +89,19 @@ void *dd_counter_draw(void *list, DdPos at, DdXyzw *pos)
     int y;
     int ty;
 
-    mtx_set_mode(1);
-    mtx_get34(&view);
-    mtx_set_mode(0);
-    mtx_get34(&proj);
-    mat4_mul(&vp, &proj, &view);
-    mtx_set_mode(2);
+    EhGum_MatrixMode(1);
+    EhGum_StoreMatrix(&view);
+    EhGum_MatrixMode(0);
+    EhGum_StoreMatrix(&proj);
+    sceVfpuMatrix4Mul(&vp, &proj, &view);
+    EhGum_MatrixMode(2);
     off = dd_counter_off;
     if (pos->z < 0.0f)
         off.z *= -1.0f;
-    mat4_identity(&m);
-    mat4_translate(&m, &m, pos);
-    mat4_transform_vec4(&p, &m, &off);
-    mat4_transform_vec4(&s, &vp, &p);
+    sceVfpuMatrix4Unit(&m);
+    sceVfpuMatrix4Transfer(&m, &m, pos);
+    sceVfpuMatrix4Transform(&p, &m, &off);
+    sceVfpuMatrix4Transform(&s, &vp, &p);
     s.x = s.x * 480.0f / s.w;
     s.y = s.y * -272.0f / s.w;
     s.x += 2122.0f;
@@ -148,20 +148,20 @@ void *dd_counter_draw(void *list, DdPos at, DdXyzw *pos)
             y = (int)(s.y + 9.0f - (float)h);
         else
             y = (int)(s.y - 9.0f - (float)h);
-        list = dl_enable(list, 9);
-        list = dl_set_tex_filter(list, 0, 0);
+        list = EhPckt_GuEnable(list, 9);
+        list = EhPckt_GuTexFilter(list, 0, 0);
         for (k = 0; k < 2; k++) {
-            c = wtext_from_int(val.v[k], txt);
-            x = (int)(s.x - (float)(w * wcslen(c) / 2));
+            c = YgSys_itow10(val.v[k], txt);
+            x = (int)(s.x - (float)(w * YgSys_wcslen(c) / 2));
             ty = y + k * h;
-            list = dl_ambient_color(list, col.v[k]);
+            list = EhPckt_GuAmbientColor(list, col.v[k]);
             for (; *c; c++, x += w) {
-                list = draw_set_offsets(list, 7, 9, w, h);
-                list = draw_sprite(list, x, ty, 0, (*c - '0') * 7, 0, 0, 0);
+                list = EhPckt_GuSpriteMode(list, 7, 9, w, h);
+                list = EhPckt_GuDrawSprite(list, x, ty, 0, (*c - '0') * 7, 0, 0, 0);
             }
         }
     }
-    return dl_set_tex_filter(list, 1, 1);
+    return EhPckt_GuTexFilter(list, 1, 1);
 }
 #ifdef __MWERKS__
 #pragma opt_decomposeaggregates reset
@@ -207,43 +207,43 @@ void dd_counter_sel(DdXyzw *pos, int stack, int n)
     void *gim;
     int w;
 
-    mtx_set_mode(1);
-    mtx_get34(&view);
-    mtx_set_mode(0);
-    mtx_get34(&proj);
-    mtx_set_mode(2);
-    mat4_mul(&vp, &proj, &view);
+    EhGum_MatrixMode(1);
+    EhGum_StoreMatrix(&view);
+    EhGum_MatrixMode(0);
+    EhGum_StoreMatrix(&proj);
+    EhGum_MatrixMode(2);
+    sceVfpuMatrix4Mul(&vp, &proj, &view);
     p = *pos;
     p.y += dd_stack_y(stack);
     p.y += 0.1f;
     p.z -= 44.0f;
     p.w = 1.0f;
-    mat4_transform_vec4(&s, &vp, &p);
+    sceVfpuMatrix4Transform(&s, &vp, &p);
     s.x = s.x * 480.0f / s.w;
     s.y = s.y * -272.0f / s.w;
     s.x += 2122.0f;
     s.y += 2044.0f;
     s.x -= 1808.0f;
     s.y -= 1912.0f;
-    list = dl_select_layer(4, 0);
-    list = dl_disable(list, 1);
+    list = EhPckt_Open(4, 0);
+    list = EhPckt_GuDisable(list, 1);
     gim = dd_gim_get(0x4001E);
     if (gim)
-        list = gim_set_texture(list, gim);
-    list = dl_tex_func(list, 0, 1);
-    list = dl_enable(list, 4);
-    list = dl_blend_func(list, 0, 2, 3, 0, 0);
-    list = draw_set_offsets(list, 0x34, 0x36, 0x1C, 0xE);
-    list = draw_sprite(list, (int)s.x - 0xE, (int)s.y, 0, 0x2E, 0x48, 0, 0);
-    font_set_size(12, 12);
-    font_set_color(0xFFFFFFFF);
-    wtext_from_int(n, txt);
-    w = font_measure_text(txt);
-    font_text_set(list);
-    font_draw_text((int)s.x * 64 - w / 2, (int)s.y << 6, 0x8000, txt);
-    list = font_text_clear();
-    list = dl_enable(list, 1);
-    dl_set_list(list);
+        list = EhGimPckt_SetTextureSimple(list, gim);
+    list = EhPckt_GuTexFunc(list, 0, 1);
+    list = EhPckt_GuEnable(list, 4);
+    list = EhPckt_GuBlendFunc(list, 0, 2, 3, 0, 0);
+    list = EhPckt_GuSpriteMode(list, 0x34, 0x36, 0x1C, 0xE);
+    list = EhPckt_GuDrawSprite(list, (int)s.x - 0xE, (int)s.y, 0, 0x2E, 0x48, 0, 0);
+    YgFont_SetSize(12, 12);
+    YgFont_SetDefaultColor(0xFFFFFFFF);
+    YgSys_itow10(n, txt);
+    w = YgFont_GetStrWidth(txt);
+    YgFont_SetEhPckt(list);
+    YgFont_PrintLine64((int)s.x * 64 - w / 2, (int)s.y << 6, 0x8000, txt);
+    list = YgFont_GetEhPckt();
+    list = EhPckt_GuEnable(list, 1);
+    EhPckt_Close(list);
 }
 
 /* takes the ATK/DEF of the monster at (p, z) from the engine without animation */
@@ -267,7 +267,7 @@ void dd_counter_reset(int p, int z)
 /* sprite (u, v) of a 2D table entry at x, y */
 void *dd_sprite_at(void *list, int x, int y, unsigned short *uv)
 {
-    return draw_sprite(draw_set_offsets(list, uv[2], uv[3], uv[2], uv[3]), x, y, 0, uv[0], uv[1], 0, 0);
+    return EhPckt_GuDrawSprite(EhPckt_GuSpriteMode(list, uv[2], uv[3], uv[2], uv[3]), x, y, 0, uv[0], uv[1], 0, 0);
 }
 
 void dd_lpp_clear(void)

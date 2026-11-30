@@ -22,7 +22,7 @@ int fld_cmd_poll(int kind, void *arg);
 int module_entry(int arg)
 {
     if (arg == 0)
-        ehscript_register((int (*)(void))field_main, (int (*)(void))field_exit, field_scene_data);
+        EhScript_RegisterScript((int (*)(void))field_main, (int (*)(void))field_exit, field_scene_data);
     return 0;
 }
 
@@ -30,21 +30,21 @@ void field_main(void)
 {
     int done = 0;
 
-    gfx_overlay_enable(0);
-    field_room = menu_wait_select(field_room_menu, -1, 0);
+    YgSys_SetLoading(0);
+    field_room = blkSelect(field_room_menu, -1, 0);
     if (field_room == -1)
         field_room = 0;
     field_bg = field_bg_of_room(field_room);
     if (field_init()) {
-        sys_state_set_callbacks(2, field_draw_cb, (int (*)(void))field_exit_cb);
+        EhSys_ChangeMode(2, field_draw_cb, (int (*)(void))field_exit_cb);
         do {
             done |= field_seq_update();
-            sys_frame_wait();
-            if (!(pad_get()->b.dir_release & 1))
+            blkVSync();
+            if (!(EhPad_Get()->b.dir_release & 1))
                 continue;
-            sys_state_set_default_callbacks();
-            sys_frame_wait();
-            scene_pop_to(5, 0);
+            YgSys_LoadingStart();
+            blkVSync();
+            YgSys_ModeShift_Return(5, 0);
             break;
         } while (!done);
     }
@@ -52,11 +52,11 @@ void field_main(void)
 
 void field_exit(void)
 {
-    menu_free_items(&field_seq.menu);
+    ygBasicWindow_Term(&field_seq.menu);
     for (;;) {
         if (fld_sys_term())
             break;
-        sys_frame_wait();
+        blkVSync();
     }
 }
 
@@ -67,11 +67,11 @@ int field_init(void)
 
     memset(s, 0, sizeof(FieldSeq));
     sceKernelChangeCurrentThreadAttr(0, 0x4000);
-    money_add(99999);
+    YgSys_UpdateDuelPoint(99999);
     fld_sys_init();
-    menu_init(&field_seq.menu, fld_heap_get());
+    ygBasicWindow_Init(&field_seq.menu, fld_heap_get());
     for (i = 0; i < 12; i++)
-        font_mbs_to_wcs(s->text[i], 0x400, field_seq_src[i]);
+        YgFont_ConvertSJIStoUTF16(s->text[i], 0x400, field_seq_src[i]);
     return 1;
 }
 

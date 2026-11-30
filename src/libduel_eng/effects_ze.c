@@ -37,7 +37,7 @@ int duel_card_fits_zone(unsigned int p, int z, int id);
 int duel_st_affects(unsigned int p, int z, unsigned int q, int sz);
 int duel_slot_can_act(unsigned int p, unsigned int z, int x, int y);
 void duel_088C8DC4(int loc, unsigned short t);
-int card_get_special_group(int);
+int CARD_IsThisReverseMonster(int);
 int duel_08835AC0(void);
 void duel_088D147C(DuelAct *a, unsigned int p, int z);
 int duel_0884E5E0(DuelAct *a);
@@ -51,7 +51,7 @@ int duel_088D14B8(DuelAct *a, unsigned int p, int z);
 void duel_088C9344(DuelAct *a, unsigned int p, int z, int b);
 void duel_088C4508(unsigned int p, int id);
 void duel_088C7B90(int n);
-unsigned int card_get_type(int);
+unsigned int CARD_GetType(int);
 int duel_0886AF00(unsigned int p, int z, int id);
 void duel_088C4448(unsigned int, int, int);
 void duel_0884F91C(unsigned int a, unsigned short b);
@@ -270,7 +270,7 @@ int duel_08891088(DuelAct *a, DuelAct *b)
     if (a->uid != CARD_UID(duel.players[a->player & 1].field[a->zone].card)) {
         return 0;
     }
-    if (b != 0 && card_get_special_group(b->id) == 1) {
+    if (b != 0 && CARD_IsThisReverseMonster(b->id) == 1) {
         a->b4_2 = a->b4_1 = 1;
     }
     return 0;
@@ -360,7 +360,7 @@ int duel_08891438(DuelAct *a)
                 duel_088C9344(a, p, z, 0);
                 duel_088C4508(p, t);
                 duel_088C7B90(0x1E);
-                if (card_get_type(t) == 0x17 && !a->b4_4) {
+                if (CARD_GetType(t) == 0x17 && !a->b4_4) {
                     if (duel_0886AF00(p, z, t) != 0) {
                         duel_088C4448(p, z, CARD_UID(duel.players[p & 1].field[z].card));
                         duel_0884F91C((unsigned short)t | ((p << 31 & 0x80000000) | 0x44000000 | (z << 16 & 0x1F0000)),

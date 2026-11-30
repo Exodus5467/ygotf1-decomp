@@ -32,7 +32,7 @@ unsigned int duel_field_flag9(unsigned int, int);
 unsigned int duel_slot_effect_arg(unsigned int, int, int);
 void duel_088D147C(DuelAct *a, unsigned int p, int z);
 void duel_088D1DA4(DuelAct *a, unsigned int p, int z, unsigned int q, int y);
-int card_get_prop5_hi(int);
+int CARD_GetIcon(int);
 int duel_pick_st_zone(unsigned int p);
 int duel_card_check_9148(unsigned int p, int id);
 int duel_count_faceup_name(unsigned int p, int id);
@@ -403,7 +403,7 @@ int duel_088C2300(void)
                         return 1;
                     }
                     if (duel.players[q & 1].field[z].flags >> 5 & 1) {
-                        if (card_get_prop5_hi(id) == 4) {
+                        if (CARD_GetIcon(id) == 4) {
                             duel_088D1DA4(&a, q, z, q, t);
                         } else {
                             duel_088D1BEC(q, z, 0, 0);

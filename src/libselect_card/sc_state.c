@@ -4,7 +4,7 @@
    switching with the saved scroll of each list, scroll clamping, and the undo history of moves. */
 #include "libselect_card.h"
 
-typedef struct ScCardListCfg {         /* BOOT cardlist_init */
+typedef struct ScCardListCfg {         /* BOOT YgSys_CardDetail_Init */
     void *gim;
     void *digits_gim;
     void *frame_ehf;
@@ -16,14 +16,14 @@ typedef struct ScCardListCfg {         /* BOOT cardlist_init */
     int frame_view;
 } ScCardListCfg;
 
-int cfg_get_bits_1_0_2(void);
-void sysstate_blob_get(void *dst);
-void cardlist_init(void *cfg);
-void cardinfo_open(int id, void *gim, void *bg);
-int cardinfo_update(void);
-void cardinfo_set_lists(void *gim, void *names, void *list);
-int cardinfo_has_alt_pict(void);
-unsigned short *card_get_desc(int id);
+int YgSys_GetDeckMenuType(void);
+void YgSys_GetWordList(void *dst);
+void YgSys_CardDetail_Init(void *cfg);
+void YgSys_PerfectDetail_Init(int id, void *gim, void *bg);
+int YgSys_PerfectDetail_Main(void);
+void YgSys_PerfectDetail_SetViewOCGPackList(void *gim, void *names, void *list);
+int YgSys_PerfectDetail_SetPictChange(void);
+unsigned short *CARD_GetCardDesc(int id);
 void sc_lists_build(int count, unsigned short *ids);
 void sc_set_mode(unsigned short mode);
 void sc_window_anim(void);
@@ -60,26 +60,26 @@ void sc_info_anim(void)
 
     switch (sc.info_step) {
     case 0:
-        fade_start_in(1, 0xFF000000, 16);
+        YgFade_FadeOut(1, 0xFF000000, 16);
         sc.info_step++;
     case 1:
-        if (fade_is_done() == 0)
+        if (YgFade_IsFadeFinish() == 0)
             return;
         e = sc_cur_entry(scv.side);
-        cardinfo_open(e->id, res_get(0x800C), res_get(0x8012));
-        cardinfo_set_lists(res_get(0x8015), res_get(0x8036), res_get(0x8037));
-        cardinfo_has_alt_pict();
+        YgSys_PerfectDetail_Init(e->id, res_get(0x800C), res_get(0x8012));
+        YgSys_PerfectDetail_SetViewOCGPackList(res_get(0x8015), res_get(0x8036), res_get(0x8037));
+        YgSys_PerfectDetail_SetPictChange();
         scv.info = 1;
         sc.info_step++;
         return;
     case 2:
-        if (cardinfo_update() == 0)
+        if (YgSys_PerfectDetail_Main() == 0)
             return;
         scv.info = 0;
-        fade_start(1, 0xFF000000, 16);
+        YgFade_FadeIn(1, 0xFF000000, 16);
         sc.info_step++;
     case 3:
-        if (fade_is_done()) {
+        if (YgFade_IsFadeFinish()) {
             sc.info_step = 0;
             sc.info_open = 0;
         }
@@ -98,11 +98,11 @@ void sc_setup(void)
         sc_lists_build(0, 0);
     else
         sc_lists_build(*sc.out_count, sc.out_ids);
-    sysstate_blob_get(sc.words);
+    YgSys_GetWordList(sc.words);
     scv.side = 0;
     scv.pane[0].list = &sc.list[0];
     scv.pane[1].list = &sc.list[1];
-    sc_set_mode(cfg_get_bits_1_0_2());
+    sc_set_mode(YgSys_GetDeckMenuType());
     memset(&cfg, 0, sizeof(cfg));
     cfg.gim = res_get(0x8007);
     cfg.digits_gim = res_get(0x8009);
@@ -110,7 +110,7 @@ void sc_setup(void)
     cfg.attr_gim = res_get(0x8011);
     cfg.kind_gim = res_get(0x8010);
     cfg.cip = sc.cip;
-    cardlist_init(&cfg);
+    YgSys_CardDetail_Init(&cfg);
     scv.cursor.scroll.id = -1;
     scv.cursor.id = 0;
     scv.cursor.key = 0;
@@ -165,8 +165,8 @@ void sc_info_update(void)
     scv.cursor.id = id;
     scv.cursor.key = e->key;
     scv.cursor.ent = e;
-    font_set_size(12, 12);
-    m = font_measure_text(card_get_desc(id)) - 0x4F40;
+    YgFont_SetSize(12, 12);
+    m = YgFont_GetStrWidth(CARD_GetCardDesc(id)) - 0x4F40;
     scv.scroll_pos = 0;
     if (m <= 0)
         scv.scroll_max = 0;

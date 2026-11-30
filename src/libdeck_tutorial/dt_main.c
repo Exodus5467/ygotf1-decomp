@@ -15,14 +15,14 @@ typedef struct DtShape {
     DtVert *v;
 } DtShape;
 
-void inv_set_flag7(unsigned short id, int on);
-int inv_get_flag7(unsigned short id);
-void *dl_clear_color(void *list, unsigned int color);
-void *dl_clear_depth(void *list, unsigned int z);
-void *dl_clear_stencil(void *list, unsigned int s);
-void *dl_clear(void *list, unsigned int flags);
-void *dl_alloc_inline(void **list, int bytes);
-void *dl_draw_array(void *list, int prim, int vtype, int count, void *indices, void *verts);
+void YgSys_SetVisible(unsigned short id, int on);
+int YgSys_IsVisible(unsigned short id);
+void *EhPckt_GuClearColor(void *list, unsigned int color);
+void *EhPckt_GuClearStencil(void *list, unsigned int z);
+void *EhPckt_GuClearDepth(void *list, unsigned int s);
+void *EhPckt_GuClear(void *list, unsigned int flags);
+void *EhPckt_GuGetMemory(void **list, int bytes);
+void *EhPckt_GuDrawArray(void *list, int prim, int vtype, int count, void *indices, void *verts);
 int dt_pack_poll(void);
 unsigned int dt_tab_pos(int which);
 void dt_lists_free(void);
@@ -52,21 +52,21 @@ void dt_init(unsigned short lesson, DtCfg *cfg)
     memset(&dt, 0, 0x107C);
     dt.lesson = lesson;
     for (id = 0xFA7; id < 0x1B2E; id++) {
-        dt.saved_flags[id - 0xFA7] = inv_get_flag7(id);
-        inv_set_flag7(id, 0);
+        dt.saved_flags[id - 0xFA7] = YgSys_IsVisible(id);
+        YgSys_SetVisible(id, 0);
     }
-    dt.saved_cfg = cfg_get_byte0_hi2();
-    cfg_set_byte0_hi2(0);
+    dt.saved_cfg = YgSys_GetDeckViewMode();
+    YgSys_SetDeckViewMode(0);
     memset(&dts, 0, sizeof(dts));
     memset(&dtv, 0, 0x94);
     if (cfg != 0 && cfg->heap != 0) {
         dt.parent_heap = cfg->heap;
-        dt.fpl_mem = heap_alloc(cfg->heap, 0x500000);
-        dts.heap = heap_create(dt.fpl_mem, 0x500000);
+        dt.fpl_mem = EhHeap_Alloc(cfg->heap, 0x500000);
+        dts.heap = EhHeap_Create(dt.fpl_mem, 0x500000);
     } else {
         dt.fpl = sceKernelCreateFpl("", 2, 0, 0x500000, 1, 0);
         sceKernelAllocateFpl(dt.fpl, &dt.fpl_mem, 0);
-        dts.heap = heap_create(dt.fpl_mem, 0x500000);
+        dts.heap = EhHeap_Create(dt.fpl_mem, 0x500000);
     }
     if (cfg != 0)
         dts.cfg_cip = cfg->cip;
@@ -83,37 +83,37 @@ int dt_update(void)
     case 0:
         if (dt_load_step()) {
             dt_editor_start(dt.lesson);
-            fade_start(1, 0xFF000000, 16);
-            gfx_overlay_enable(0);
+            YgFade_FadeIn(1, 0xFF000000, 16);
+            YgSys_SetLoading(0);
             dt.state = 1;
         }
         break;
     case 1:
-        if (fade_is_done())
+        if (YgFade_IsFadeFinish())
             dt.state = 2;
         break;
     case 2:
         if (dt.quit_open) {
-            r = menu_update(&dt.quit);
+            r = YgSelWnd_Cont(&dt.quit);
             if (r != -1) {
                 if (r == 2) {
                     dt.state = 3;
-                    fade_start_in(1, 0xFF000000, 16);
+                    YgFade_FadeOut(1, 0xFF000000, 16);
                 } else {
                     dt.quit_open = 0;
                 }
-                menu_reset(&dt.quit);
+                YgSelWnd_Term(&dt.quit);
             }
         } else {
             dt_editor_update();
             dt_cursor_update();
             dt_input(&dt.pad);
-            if (pad_get()->b.trig & 8)
+            if (EhPad_Get()->b.trig & 8)
                 dt_pause_open();
         }
         break;
     case 3:
-        if (fade_is_done())
+        if (YgFade_IsFadeFinish())
             dt.state = 4;
         break;
     case 4:
@@ -132,14 +132,14 @@ int dt_unload(void)
     switch (dts.unload_step) {
     case 0:
         if (dts.cip != 0) {
-            cip_close(dts.cip);
+            YgSysCIP_DestroyHandle(dts.cip);
             dts.unload_step++;
         } else {
             dts.unload_step += 2;
         }
         break;
     case 1:
-        if (cip_is_idle(dts.cip)) {
+        if (YgSysCIP_IsDestroyed(dts.cip)) {
             dts.cip = 0;
             dts.unload_step++;
         }
@@ -147,16 +147,16 @@ int dt_unload(void)
     case 2:
         dt_text_term();
         if (dt.win.state)
-            menu_reset(&dt.win);
+            YgSelWnd_Term(&dt.win);
         if (dt.board_win.state)
-            menu_reset(&dt.board_win);
+            YgSelWnd_Term(&dt.board_win);
         if (dt.menu.state)
-            menu_reset(&dt.menu);
+            YgSelWnd_Term(&dt.menu);
         dts.unload_step++;
         break;
     case 3:
         if (dts.mark != 0) {
-            heap_set_level(dts.heap, dts.mark);
+            EhHeap_Free(dts.heap, dts.mark);
             dts.mark = 0;
         }
         dt_pack_free();
@@ -165,12 +165,12 @@ int dt_unload(void)
             sceKernelFreeFpl(dt.fpl, dt.fpl_mem);
             sceKernelDeleteFpl(dt.fpl);
         } else {
-            heap_free_block(dts.heap);
-            heap_set_level(dt.parent_heap, dt.fpl_mem);
+            EhHeap_Destroy(dts.heap);
+            EhHeap_Free(dt.parent_heap, dt.fpl_mem);
         }
         for (id = 0xFA7; id < 0x1B2E; id++)
-            inv_set_flag7(id, dt.saved_flags[id - 0xFA7]);
-        cfg_set_byte0_hi2(dt.saved_cfg);
+            YgSys_SetVisible(id, dt.saved_flags[id - 0xFA7]);
+        YgSys_SetDeckViewMode(dt.saved_cfg);
         dts.unload_step = 0;
         return 1;
     }
@@ -180,25 +180,25 @@ int dt_unload(void)
 /* export: once per frame after dt_update */
 void dt_draw(void)
 {
-    void *list = dl_select_layer(0, 0);
+    void *list = EhPckt_Open(0, 0);
 
-    list = dl_clear_color(list, 0xFF000000);
-    list = dl_clear_depth(list, 0);
-    list = dl_clear_stencil(list, 0);
-    list = dl_clear(list, 0x17);
-    dl_set_list(list);
+    list = EhPckt_GuClearColor(list, 0xFF000000);
+    list = EhPckt_GuClearStencil(list, 0);
+    list = EhPckt_GuClearDepth(list, 0);
+    list = EhPckt_GuClear(list, 0x17);
+    EhPckt_Close(list);
     if (dt.state != 4 && dt.state != 0) {
         dt_editor_draw();
-        list = dl_select_layer(4, 0);
-        list = dl_enable(list, 9);
-        list = dl_enable(list, 4);
-        list = dl_tex_func(list, 0, 1);
-        list = dl_set_tex_filter(list, 0, 0);
-        list = dl_blend_func(list, 0, 2, 3, 0, 0);
-        list = dl_disable(list, 1);
+        list = EhPckt_Open(4, 0);
+        list = EhPckt_GuEnable(list, 9);
+        list = EhPckt_GuEnable(list, 4);
+        list = EhPckt_GuTexFunc(list, 0, 1);
+        list = EhPckt_GuTexFilter(list, 0, 0);
+        list = EhPckt_GuBlendFunc(list, 0, 2, 3, 0, 0);
+        list = EhPckt_GuDisable(list, 1);
         if (dt.quit_open) {
             menu_draw(&list, &dt.quit);
-            dl_set_list(list);
+            EhPckt_Close(list);
         } else {
             if (dt.show & 2)
                 list = dt_draw_highlight(list, dt.hl);
@@ -211,19 +211,19 @@ void dt_draw(void)
                 if (dt.text_box)
                     dt_text_draw(&list);
                 if (dt.show & 1) {
-                    if (cfg_get_language() == 0)
-                        font_set_line_extra(0xC0);
+                    if (YgSys_GetLang() == 0)
+                        YgFont_SetLinePitch(0xC0);
                     menu_draw(&list, &dt.win);
-                    if (cfg_get_language() == 0)
-                        font_set_line_extra(0);
+                    if (YgSys_GetLang() == 0)
+                        YgFont_SetLinePitch(0);
                 }
                 if (dt.board)
                     list = dt_draw_board(list);
                 if (dt.show & 0x40)
                     menu_draw(&list, &dt.menu);
             }
-            fade_apply(&list);
-            dl_set_list(list);
+            YgFade_Draw(&list);
+            EhPckt_Close(list);
         }
     }
 }
@@ -641,7 +641,7 @@ void *dt_draw_highlight(void *list, unsigned short kind)
         break;
     }
     if (s != 0) {
-        v = dl_alloc_inline(&list, s->n * 12);
+        v = EhPckt_GuGetMemory(&list, s->n * 12);
         memcpy(v, s->v, s->n * 12);
         if (fixed) {
             v[0].x = x;
@@ -654,31 +654,31 @@ void *dt_draw_highlight(void *list, unsigned short kind)
             v[3].y = pane->y + pane->h;
         }
     }
-    list = dl_clear_depth(list, 1);
-    list = dl_clear(list, 2);
-    list = dl_disable(list, 9);
-    list = dl_disable(list, 0);
-    list = dl_stencil_func(list, 0, 1, 1);
-    list = dl_stencil_op(list, 3, 0, 0xF);
-    list = dl_enable(list, 3);
-    list = dl_tex_func(list, 4, 0);
-    t = *gfx_get_state() & 0xF;
+    list = EhPckt_GuClearStencil(list, 1);
+    list = EhPckt_GuClear(list, 2);
+    list = EhPckt_GuDisable(list, 9);
+    list = EhPckt_GuDisable(list, 0);
+    list = EhPckt_GuStencilOp(list, 0, 1, 1);
+    list = EhPckt_GuStencilFunc(list, 3, 0, 0xF);
+    list = EhPckt_GuEnable(list, 3);
+    list = EhPckt_GuTexFunc(list, 4, 0);
+    t = *EhGe_GetInfo() & 0xF;
     if (t > 8)
         t = 16 - t;
     a = t * 0xA0 / 8;
     for (i = 0; i < s->n; i++)
         v[i].color |= a << 24;
     if (s != 0 && v != 0)
-        list = dl_draw_array(list, 6, 0x80011C, s->n, 0, v);
-    list = dl_stencil_op(list, 3, 0, 0xF);
-    list = dl_ambient_color(list, 0xC0000000);
-    list = draw_set_offsets(list, 0, 0, 0x1E0, 0x110);
-    list = draw_sprite(list, 0, 0, 0, 0, 0, 0, 0);
-    list = dl_disable(list, 3);
-    list = dl_enable(list, 9);
-    list = dl_blend_func(list, 0, 2, 3, 0, 0);
-    list = dl_tex_func(list, 0, 1);
-    list = dl_ambient_color(list, 0xFFFFFFFF);
+        list = EhPckt_GuDrawArray(list, 6, 0x80011C, s->n, 0, v);
+    list = EhPckt_GuStencilFunc(list, 3, 0, 0xF);
+    list = EhPckt_GuAmbientColor(list, 0xC0000000);
+    list = EhPckt_GuSpriteMode(list, 0, 0, 0x1E0, 0x110);
+    list = EhPckt_GuDrawSprite(list, 0, 0, 0, 0, 0, 0, 0);
+    list = EhPckt_GuDisable(list, 3);
+    list = EhPckt_GuEnable(list, 9);
+    list = EhPckt_GuBlendFunc(list, 0, 2, 3, 0, 0);
+    list = EhPckt_GuTexFunc(list, 0, 1);
+    list = EhPckt_GuAmbientColor(list, 0xFFFFFFFF);
     return list;
 }
 
@@ -721,17 +721,17 @@ void *dt_draw_button(void *list, int x, int y, unsigned short kind, int lit, int
         h = 0x1B;
         break;
     }
-    list = dl_ambient_color(list, 0xFFFFFFFF);
-    list = dl_set_tex_filter(list, 0, 0);
-    list = gim_set_texture(list, gim);
-    list = draw_set_offsets(list, w, h, w, h);
+    list = EhPckt_GuAmbientColor(list, 0xFFFFFFFF);
+    list = EhPckt_GuTexFilter(list, 0, 0);
+    list = EhGimPckt_SetTextureSimple(list, gim);
+    list = EhPckt_GuSpriteMode(list, w, h, w, h);
     y += dy;
-    list = draw_sprite(list, x, y, 0, u, v, 0, 0);
+    list = EhPckt_GuDrawSprite(list, x, y, 0, u, v, 0, 0);
     if (arrow) {
-        unsigned short f = (*gfx_get_state() >> 3) % 3;
+        unsigned short f = (*EhGe_GetInfo() >> 3) % 3;
 
-        list = draw_set_offsets(list, 0x1A, 0x20, 0x1A, 0x20);
-        list = draw_sprite(list, x, y - 0x20, 0, f * 0x1A + 0x62, 0, 0, 0);
+        list = EhPckt_GuSpriteMode(list, 0x1A, 0x20, 0x1A, 0x20);
+        list = EhPckt_GuDrawSprite(list, x, y - 0x20, 0, f * 0x1A + 0x62, 0, 0, 0);
     }
     return list;
 }
@@ -739,42 +739,42 @@ void *dt_draw_button(void *list, int x, int y, unsigned short kind, int lit, int
 /* the d-pad: bit 0 up, 1 down, 2 left, 3 right */
 void *dt_draw_dpad(void *list, int x, int y, unsigned short lit, unsigned short arrow)
 {
-    unsigned short f = (*gfx_get_state() >> 3) % 3;
+    unsigned short f = (*EhGe_GetInfo() >> 3) % 3;
     void *gim = dt_res_get(0x1012);
     int u;
 
     if (gim == 0)
         return list;
-    list = dl_ambient_color(list, 0xFFFFFFFF);
-    list = dl_set_tex_filter(list, 0, 0);
-    list = gim_set_texture(list, gim);
+    list = EhPckt_GuAmbientColor(list, 0xFFFFFFFF);
+    list = EhPckt_GuTexFilter(list, 0, 0);
+    list = EhGimPckt_SetTextureSimple(list, gim);
     u = (lit & 1) ? 0x4F : 0x3C;
-    list = draw_set_offsets(list, 0x13, 0x14, 0x13, 0x14);
-    list = draw_sprite(list, x + 0x11, y, 0, u, 0, 0, 0);
+    list = EhPckt_GuSpriteMode(list, 0x13, 0x14, 0x13, 0x14);
+    list = EhPckt_GuDrawSprite(list, x + 0x11, y, 0, u, 0, 0, 0);
     if (arrow & 1) {
-        list = draw_set_offsets(list, 0x1A, 0x20, 0x1A, 0x20);
-        list = draw_sprite(list, x + 0xE, y - 0x20, 0, f * 0x1A + 0x62, 0, 0, 0);
+        list = EhPckt_GuSpriteMode(list, 0x1A, 0x20, 0x1A, 0x20);
+        list = EhPckt_GuDrawSprite(list, x + 0xE, y - 0x20, 0, f * 0x1A + 0x62, 0, 0, 0);
     }
     u = (lit & 2) ? 0x4F : 0x3C;
-    list = draw_set_offsets(list, 0x13, 0x14, 0x13, 0x14);
-    list = draw_sprite(list, x + 0x11, y + 0x14, 0, u, 0x14, 0, 0);
+    list = EhPckt_GuSpriteMode(list, 0x13, 0x14, 0x13, 0x14);
+    list = EhPckt_GuDrawSprite(list, x + 0x11, y + 0x14, 0, u, 0x14, 0, 0);
     if (arrow & 2) {
-        list = draw_set_offsets(list, 0x1A, 0x20, 0x1A, 0x20);
-        list = draw_sprite(list, x + 0xE, y - 0xC, 0, f * 0x1A + 0x62, 0, 0, 0);
+        list = EhPckt_GuSpriteMode(list, 0x1A, 0x20, 0x1A, 0x20);
+        list = EhPckt_GuDrawSprite(list, x + 0xE, y - 0xC, 0, f * 0x1A + 0x62, 0, 0, 0);
     }
     u = (lit & 4) ? 0x4F : 0x3C;
-    list = draw_set_offsets(list, 0x13, 0x14, 0x13, 0x14);
-    list = draw_sprite(list, x, y + 10, 0, u, 0x28, 0, 0);
+    list = EhPckt_GuSpriteMode(list, 0x13, 0x14, 0x13, 0x14);
+    list = EhPckt_GuDrawSprite(list, x, y + 10, 0, u, 0x28, 0, 0);
     if (arrow & 4) {
-        list = draw_set_offsets(list, 0x1A, 0x20, 0x1A, 0x20);
-        list = draw_sprite(list, x - 3, y - 0x16, 0, f * 0x1A + 0x62, 0, 0, 0);
+        list = EhPckt_GuSpriteMode(list, 0x1A, 0x20, 0x1A, 0x20);
+        list = EhPckt_GuDrawSprite(list, x - 3, y - 0x16, 0, f * 0x1A + 0x62, 0, 0, 0);
     }
     u = (lit & 8) ? 0x4F : 0x3C;
-    list = draw_set_offsets(list, 0x13, 0x14, 0x13, 0x14);
-    list = draw_sprite(list, x + 0x20, y + 10, 0, u, 0x3C, 0, 0);
+    list = EhPckt_GuSpriteMode(list, 0x13, 0x14, 0x13, 0x14);
+    list = EhPckt_GuDrawSprite(list, x + 0x20, y + 10, 0, u, 0x3C, 0, 0);
     if (arrow & 8) {
-        list = draw_set_offsets(list, 0x1A, 0x20, 0x1A, 0x20);
-        list = draw_sprite(list, x + 0x1D, y - 0x16, 0, f * 0x1A + 0x62, 0, 0, 0);
+        list = EhPckt_GuSpriteMode(list, 0x1A, 0x20, 0x1A, 0x20);
+        list = EhPckt_GuDrawSprite(list, x + 0x1D, y - 0x16, 0, f * 0x1A + 0x62, 0, 0, 0);
     }
     return list;
 }
@@ -852,7 +852,7 @@ void *dt_draw_hint_buttons(void *list)
     int lit = 0;
     unsigned short pad;
 
-    if ((*gfx_get_state() >> 4) & 1)
+    if ((*EhGe_GetInfo() >> 4) & 1)
         lit = 1;
     x = 0x1D8;
 
@@ -901,18 +901,18 @@ void *dt_draw_board(void *list)
     if (gim == 0)
         return list;
     {
-        list = gim_set_texture(list, gim);
-        list = dl_ambient_color(list, 0xFFFFFFFF);
-        list = dl_set_tex_filter(list, 0, 0);
-        list = draw_set_offsets(list, 0x40, 0x100, 0x40, 0x100);
+        list = EhGimPckt_SetTextureSimple(list, gim);
+        list = EhPckt_GuAmbientColor(list, 0xFFFFFFFF);
+        list = EhPckt_GuTexFilter(list, 0, 0);
+        list = EhPckt_GuSpriteMode(list, 0x40, 0x100, 0x40, 0x100);
         for (i = 0, x = 0; i < 7; i++, x += 0x40)
-            list = draw_sprite(list, x, 0, 0, x, 0, 0, 0);
-        list = draw_set_offsets(list, 0x20, 0x100, 0x20, 0x100);
-        list = draw_sprite(list, i * 0x40, 0, 0, i * 0x40, 0, 0, 0);
-        list = draw_set_offsets(list, 0x10, 0x40, 0x40, 0x10);
+            list = EhPckt_GuDrawSprite(list, x, 0, 0, x, 0, 0, 0);
+        list = EhPckt_GuSpriteMode(list, 0x20, 0x100, 0x20, 0x100);
+        list = EhPckt_GuDrawSprite(list, i * 0x40, 0, 0, i * 0x40, 0, 0, 0);
+        list = EhPckt_GuSpriteMode(list, 0x10, 0x40, 0x40, 0x10);
         for (j = 0, v = 0; j < 4; j++, v += 0x40) {
-            list = draw_sprite(list, 0x100 - (j + 1) * 0x40, 0x100, 0, 0x1E0, v, 0, 3);
-            list = draw_sprite(list, 0x200 - (j + 1) * 0x40, 0x100, 0, 0x1F0, v, 0, 3);
+            list = EhPckt_GuDrawSprite(list, 0x100 - (j + 1) * 0x40, 0x100, 0, 0x1E0, v, 0, 3);
+            list = EhPckt_GuDrawSprite(list, 0x200 - (j + 1) * 0x40, 0x100, 0, 0x1F0, v, 0, 3);
         }
         menu_draw(&list, &dt.board_win);
     }

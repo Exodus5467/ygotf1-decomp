@@ -3,11 +3,11 @@
 #include "duel.h"
 
 int duel_act_resolve_6a230(DuelAct *a);
-int card_get_type_class(int id);
-int card_is_monster(int id);
+int CARD_GetSpellSpeed(int id);
+int CARD_IsMonster(int id);
 int duel_08860A88(DuelAct *a);
 int duel_count_active(int id);
-int card_get_prop5_hi(int);
+int CARD_GetIcon(int);
 int duel_pick_st_zone(unsigned int p);
 DuelCard *duel_card_by_uid(int uid);
 int duel_0884E9E8(DuelAct *a, DuelAct *b);
@@ -24,10 +24,10 @@ int duel_slot_affected(unsigned int p, int z, int id);
 int duel_find_effect_card(unsigned int p, int id, int z);
 int duel_card_check_9148(unsigned int p, int id);
 void duel_0886B6B8(int *f);
-int card_is_in_group_147e(int id);
-int card_attribute_to_group(int id);
-int card_get_special_group(int);
-unsigned int card_get_type(int);
+int CARD_IsThisCantDisableCard(int id);
+int CARD_IsThisEffectiveMonster(int id);
+int CARD_IsThisReverseMonster(int);
+unsigned int CARD_GetType(int);
 unsigned int duel_field_flag9(unsigned int, int);
 int duel_card_fits_zone(unsigned int p, int z, int id);
 int duel_count_monster_active_atk(unsigned int p, int id);
@@ -64,12 +64,12 @@ int duel_0886AAB4(DuelAct *a, DuelAct *b)
         return 0;
     }
     if (b != 0) {
-        if (card_get_type_class(a->id) < card_get_type_class(b->id)) {
+        if (CARD_GetSpellSpeed(a->id) < CARD_GetSpellSpeed(b->id)) {
             return 0;
         }
         switch (b->id) {
         case 0x19A3:
-            if (!card_is_monster(a->id)) {
+            if (!CARD_IsMonster(a->id)) {
                 return 0;
             }
             break;
@@ -85,7 +85,7 @@ int duel_0886AAB4(DuelAct *a, DuelAct *b)
         }
         return 0;
     }
-    if (a->b3_4 == 0 && !card_is_monster(a->id) && card_get_prop5_hi(a->id) != 2) {
+    if (a->b3_4 == 0 && !CARD_IsMonster(a->id) && CARD_GetIcon(a->id) != 2) {
         z = a->zone;
         if (z == 0xB) {
             n = duel_pick_st_zone(a->player);
@@ -172,7 +172,7 @@ int duel_0886B1F4(DuelAct *a)
         return 0;
     }
     if (a->b4_2) {
-        switch (card_get_prop5_hi(a->id)) {
+        switch (CARD_GetIcon(a->id)) {
         case 2:
         case 3:
             if (a->b3_4 != 0 && a->id != 0x1909) {
@@ -212,7 +212,7 @@ int duel_0886B1F4(DuelAct *a)
             break;
         }
     }
-    switch (card_get_prop5_hi(a->id)) {
+    switch (CARD_GetIcon(a->id)) {
     case 2:
     case 3:
     case 4:
@@ -448,11 +448,11 @@ int duel_0886BCDC(void)
         for (z = 0; z <= 10; z++) {
             id = field_get_card(q, z);
             neg = 0;
-            if (id == 0 || pl->field[z].faceup == 0 || (pl->field[z].flags >> 1 & 1) || card_is_in_group_147e(id)) {
+            if (id == 0 || pl->field[z].faceup == 0 || (pl->field[z].flags >> 1 & 1) || CARD_IsThisCantDisableCard(id)) {
                 goto check;
             }
-            if (z < 5 && card_attribute_to_group(id) && !duel_slot_has_effect(q, z, 0x1A5C)) {
-                extern int card_get_special_group(int);
+            if (z < 5 && CARD_IsThisEffectiveMonster(id) && !duel_slot_has_effect(q, z, 0x1A5C)) {
+                extern int CARD_IsThisReverseMonster(int);
 
                 switch (id) {
                 case 0x1437:
@@ -477,7 +477,7 @@ int duel_0886BCDC(void)
                 if (pl->field[z].card.b21) {
                     neg = 1;
                 }
-                if (card_get_special_group(id) == 1) {
+                if (CARD_IsThisReverseMonster(id) == 1) {
                     if (f[6]) {
                         neg = 1;
                     }
@@ -491,25 +491,25 @@ int duel_0886BCDC(void)
                 if (duel_slot_count_src(q, z, 0x1A6D)) {
                     neg = 1;
                 }
-                if (card_get_type(id) == 9 && duel_slot_affected(q, z, 0x1A9B)) {
+                if (CARD_GetType(id) == 9 && duel_slot_affected(q, z, 0x1A9B)) {
                     neg = 1;
                 }
             }
             if (z >= 5 || duel_field_flag9(q, z)) {
-                if (card_get_type(id) == 0x17 && !(pl->field[z].flags >> 8 & 1)) {
+                if (CARD_GetType(id) == 0x17 && !(pl->field[z].flags >> 8 & 1)) {
                     if (*g == 2 && id != 0x1302) {
                         neg = 1;
                     } else if (*g == 1) {
                         neg = 1;
                     }
-                    if (f[7] && card_get_prop5_hi(id) == 4) {
+                    if (f[7] && CARD_GetIcon(id) == 4) {
                         neg = 1;
                     }
                 } else {
                     if (g[2]) {
                         neg = 1;
                     }
-                    if (f[8] && card_get_prop5_hi(id) == 4) {
+                    if (f[8] && CARD_GetIcon(id) == 4) {
                         neg = 1;
                     }
                 }
@@ -532,7 +532,7 @@ int duel_0886BCDC(void)
                         for (y = 0; y <= 4; y++) {
                             switch (field_get_card(r, y)) {
                             case 0x1812:
-                                if (r != q && card_get_type(id) != 0x17 && SLOT_ACTIVE(&rp->field[y]) && duel_slot_has_src(q, z, r, y)) {
+                                if (r != q && CARD_GetType(id) != 0x17 && SLOT_ACTIVE(&rp->field[y]) && duel_slot_has_src(q, z, r, y)) {
                                     neg = 1;
                                 }
                                 break;
@@ -573,30 +573,30 @@ int duel_0886C2E0(int q, int id)
     int f[12];
 
     duel_0886B6B8(f);
-    if (card_is_in_group_147e(id)) {
+    if (CARD_IsThisCantDisableCard(id)) {
         return 0;
     }
-    if (card_get_type(id) == 0x17) {
+    if (CARD_GetType(id) == 0x17) {
         if (f[q] == 2 && id != 0x1302) {
             return 1;
         }
         if (f[q] == 1) {
             return 1;
         }
-        if (f[7] && card_get_prop5_hi(id) == 4) {
+        if (f[7] && CARD_GetIcon(id) == 4) {
             return 1;
         }
     } else {
         if (f[q + 2]) {
             return 1;
         }
-        if (f[8] && card_get_prop5_hi(id) == 4) {
+        if (f[8] && CARD_GetIcon(id) == 4) {
             return 1;
         }
-        if (f[10] && (card_get_prop5_hi(id) == 3 || card_is_monster(id))) {
+        if (f[10] && (CARD_GetIcon(id) == 3 || CARD_IsMonster(id))) {
             return 1;
         }
-        if (f[9] && card_get_prop5_hi(id) == 2) {
+        if (f[9] && CARD_GetIcon(id) == 2) {
             return 1;
         }
     }
@@ -612,9 +612,9 @@ int duel_0886C448(DuelAct *a)
     int i;
     int m;
 
-    if (card_is_monster(a->id) && card_attribute_to_group(a->id)) {
+    if (CARD_IsMonster(a->id) && CARD_IsThisEffectiveMonster(a->id)) {
         loc = duel_card_locate(a->uid);
-        if (card_get_special_group(a->id) == 1) {
+        if (CARD_IsThisReverseMonster(a->id) == 1) {
             if (duel_count_active(0x148E)) {
                 return 1;
             }
@@ -681,7 +681,7 @@ int duel_0886C448(DuelAct *a)
                 return 1;
             }
         }
-    } else if (card_get_type(a->id) == 0x17) {
+    } else if (CARD_GetType(a->id) == 0x17) {
         loc = duel_card_locate(a->uid);
         if (loc != 0x1000) {
             if (duel_field_card_deb2c(loc & 0xFF, (unsigned char)((loc & 0xFFFF) >> 8), loc >> 16 & 0xFFFF)->b21) {
@@ -694,7 +694,7 @@ int duel_0886C448(DuelAct *a)
             return 1;
         }
     }
-    if (!card_is_monster(a->id)) {
+    if (!CARD_IsMonster(a->id)) {
         if (duel_slot_effect_with(a->player, 0xB, 0x1679, 2)) {
             return 1;
         }
@@ -743,17 +743,17 @@ int duel_0886C99C(unsigned int p, int n, int uid, int mode)
         case 0:
             break;
         case 7:
-            if (card_get_type(id) != 0x16) {
+            if (CARD_GetType(id) != 0x16) {
                 ok = 0;
             }
             break;
         case 8:
-            if (card_get_type(id) != 0x17) {
+            if (CARD_GetType(id) != 0x17) {
                 ok = 0;
             }
             break;
         default:
-            if (!card_is_monster(id)) {
+            if (!CARD_IsMonster(id)) {
                 ok = 0;
             }
             break;

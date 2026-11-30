@@ -179,22 +179,22 @@ void *mem_move(void *dst0, const void *src0, size_t len0)
 
 int sceKernelCpuSuspendIntr(void);
 void sceKernelCpuResumeIntr(int flags);
-extern int libc_malloc_depth;          /* 0x088F96B4 */
-extern int libc_malloc_intr;           /* 0x088F96B8 */
+extern int locks;          /* 0x088F96B4 */
+extern int saved_status;           /* 0x088F96B8 */
 
 void __malloc_lock(void *r)
 {
     int flags = sceKernelCpuSuspendIntr();
 
-    if (libc_malloc_depth == 0) {
-        libc_malloc_intr = flags;
+    if (locks == 0) {
+        saved_status = flags;
     }
-    libc_malloc_depth++;
+    locks++;
 }
 
 void __malloc_unlock(void *r)
 {
-    if (--libc_malloc_depth == 0) {
-        sceKernelCpuResumeIntr(libc_malloc_intr);
+    if (--locks == 0) {
+        sceKernelCpuResumeIntr(saved_status);
     }
 }

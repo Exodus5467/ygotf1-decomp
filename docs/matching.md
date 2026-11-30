@@ -4,7 +4,7 @@ Desde 2026-10-30 todo o `.text` de todos os módulos está em C. O que falta par
 mantidas como `// @asm A-B`, com o C equivalente sob `#ifdef NON_MATCHING`. Este arquivo é o ponto de partida
 de cada sessão dessa etapa: leia só ele (e o trecho de `docs/build.md` que ele indicar), não o repositório inteiro.
 
-Estado em 2026-11-18, após a rodada 43 (6 agentes Opus): gancho do cc1 esvazia a fila de pós-incremento antes da atribuição do `expand_increment` (`_dtoa_r` com o dtoa.c do newlib 1.12.0 sem alteração), caudas repetidas por ramo para o crossjump (`gu_ctx_state`, `sceGuDebugPrint`), `$9` no clobber dos asm (`vfpu_memcpy`). ByteMatch: 99,0% do código, 99,8% fuzzy, 10999/11036 funções (BOOT 97,7%/98,4%); 17 com C que não bate. Skip com 24 entradas, todas alocação de registradores/regrename ou escalonamento (o mecanismo de cada família está em `docs/build.md` "Trilha GCC" e nas seções das rodadas). **Fila vazia**: todo
+Estado em 2026-11-18, após a rodada 43 (6 agentes Opus): gancho do cc1 esvazia a fila de pós-incremento antes da atribuição do `expand_increment` (`_dtoa_r` com o dtoa.c do newlib 1.12.0 sem alteração), caudas repetidas por ramo para o crossjump (`sceGupSetStatus`, `sceGuDebugPrint`), `$9` no clobber dos asm (`sceVfpuMemcpy`). ByteMatch: 99,0% do código, 99,8% fuzzy, 10999/11036 funções (BOOT 97,7%/98,4%); 17 com C que não bate. Skip com 24 entradas, todas alocação de registradores/regrename ou escalonamento (o mecanismo de cada família está em `docs/build.md` "Trilha GCC" e nas seções das rodadas). **Fila vazia**: todo
 `@asm` restante está em `docs/matching_skip.tsv` com o motivo (toda função tem
 C que compila), fora o SDK do BOOT (inclusive arquivos com um só `@asm` cobrindo
 o `@range` inteiro), as de `docs/matching_skip.tsv` e as marcadas `matched` em `symbols/`.
@@ -158,7 +158,7 @@ Os casos mais comuns nesta etapa:
 | `blez; sw; move zero; sw` / `bgez; nop; move zero; negu` | `if (n > 0) n = 0;` com local; `-(n < 0 ? 0 : n)` |
 | `x * -K` em shifts contra `mult` | shifts = multiplicação com sinal: `(int)` no campo `unsigned`; `mult` = campo realmente `unsigned` |
 | `n = cond ? 1 : x` com o `1` vindo de um registrador de comparação anterior | `n = cond == 0 ? x : 1` |
-| chamada com menos argumentos que a definição (protótipo K&R `f();`; lista: `tools/argaudit.py`) | ver no original o registrador do argumento logo antes do `jal`: se for carregado (muitas vezes no teste anterior: `li a0,1` de um `switch`, a global comparada em `a2`), o argumento existe (`dd_ev_61`, `cardinfo_update`, `duel_088A7C88`, `duel_ai_0881D0D8`); se não for, o original também chama com menos |
+| chamada com menos argumentos que a definição (protótipo K&R `f();`; lista: `tools/argaudit.py`) | ver no original o registrador do argumento logo antes do `jal`: se for carregado (muitas vezes no teste anterior: `li a0,1` de um `switch`, a global comparada em `a2`), o argumento existe (`dd_ev_61`, `YgSys_PerfectDetail_Main`, `duel_088A7C88`, `duel_ai_0881D0D8`); se não for, o original também chama com menos |
 | função de 1 parâmetro cujo callee recebe `a1` sem que ninguém o carregue | a função tem 2 parâmetros e repassa o segundo (`duel_088A3CB4(a, b)`) |
 | `lhu x,OFF(base)` com o deslocamento do campo fora da relocação | ponteiro para o elemento: `DsList *l = &d->list[tab]; return l->count;` |
 | `v0` já vale a constante do teste, mas o original salta para um `li v0,K` próprio | agrupar os `case` com o mesmo corpo (`case 1: case 3:`) |
@@ -167,7 +167,7 @@ Os casos mais comuns nesta etapa:
 | `b fim; move v0,zero` e depois `beqz/bnez; nop` para o mesmo `move v0,zero` (o mwcc faz `b??l` + cópia no 1º) | `default: break;` (ou `goto` ao `return` comum) em vez de `default: return 0;`: a cópia vai para o `b` |
 | cópia morta do 1º comando do `else` depois do `b` do `then` | `else { if (...) {...} return r; } return r;` em vez de `else if` |
 | vértices com `lui K; sw` e `mtc1 K; neg.s` do mesmo valor (dd_fx_*) | raio num local: `float r = 75.0f; ... -r, r` (literal `-75.0f` e parâmetro de inline são dobrados) |
-| `lui/lw rand3_slot` repetido a cada sorteio | macro que reatribui `r = &rand3_seeds[rand3_slot]` em cada `DD_RAND` |
+| `lui/lw gEhMath_nRandIndex` repetido a cada sorteio | macro que reatribui `r = &rand3_seeds[gEhMath_nRandIndex]` em cada `DD_RAND` |
 | `andi; sltu; xori; beq x,1` no teste de um bit | `if (!(p->flags & 1) != 1) { ... }` |
 | contador e ponteiro de laço com `$s` trocados | um contador próprio por laço (o do laço interno declarado no bloco do externo); dois laços seguidos podem dividir o mesmo |
 | laço de bytes zerando um vetor local dentro de laço sem chamadas, sem ser içado | `float p[3] = { x, 0.0f, z };` (o idioma `do { *d++ = 0; }` é içado) |
@@ -202,7 +202,7 @@ defini-lo); todas as funções com `static` do arquivo saem do asm juntas (o C s
 o `static`, e o buraco desloca o resto do `.bss`); tirar do asm uma função com `switch` denso exige a
 `@rodata`/`@data` da tabela (`dd_event_dispatch`: `@rodata 0x08870074-0x088700A8`). Feito em
 `dd_chr_models*.c` (36 buscas de ossos), `dd_event.c`, `dd_chara06.c`, `dd_disc_hook.c`, `dd_scene_mode.c`,
-`dd_mon_anim.c`, `f_sys.c` (`fld_sys_term`, 5 flags) e `movie.c` (`movie_poll_input`, `pad_prev/pad_cur`).
+`dd_mon_anim.c`, `f_sys.c` (`fld_sys_term`, 5 flags) e `movie.c` (`pad_read`, `pad_prev/pad_cur`).
 
 ### Zona antes do jogador (`duel.players[p & 1].field[z]`)
 
@@ -255,8 +255,8 @@ mwcc 219, que também explicam o original:
   O `||` seguido de `return` (`if (a || b) return; ...`) também deixa a cópia.
 - **`case` separados que voltam a se juntar:** `duel_08865ABC` tinha `case 0xB: case 0xC: case 0x10: return
   0x800;` (o `beql` do 0x10 leva a cópia, os de 0xB/0xC ficam `beq; nop`) e `default: goto none;` no 1º
-  `switch`; `card_id_remap_1a6c`, dois `case …: break;` para o mesmo `return 0`. `snd_fx_setup`: `return r`
-  dentro do `if` e `r = snd_fx_type` lido **antes** das gravações (o load sai depois de qualquer jeito, mas a
+  `switch`; `CARD_IsTextedMonster`, dois `case …: break;` para o mesmo `return 0`. `Snd_SetEffectTyp`: `return r`
+  dentro do `if` e `r = snd_EffectTyp` lido **antes** das gravações (o load sai depois de qualquer jeito, mas a
   coloração muda).
 - **Cabeça de laço:** no original a cópia da 1ª instrução da cabeça é do desvio de volta do laço (`bnel` para
   cabeça+4, `dd_cobj_find`) ou de ninguém (o de volta já tem o delay preenchido: `st_scr_find_es`,
@@ -374,7 +374,7 @@ Seis das funções de 2-4 KB de efeitos do libduel_draw bateram com as mesmas re
   `%lo` relocados (`REL`) e os imports de variável do BOOT (`rand3_*`, que valem 0 no ELF).
 - **Ordem de avaliação entre chamadas**: um valor calculado no original entre duas chamadas (no delay do `jal`) ou
   guardado num `$f20+` através de uma chamada é um comando separado no fonte: `alpha = ... << 24; spin = ...;
-  dl_ambient_light(list, alpha | 0xFFFFFF)`; `k = ang; mat3_identity(); mat3_rot_z(m3, m3, k)`; `in = 0.8f * a255;`
+  EhPckt_GuAmbient(list, alpha | 0xFFFFFF)`; `k = ang; sceVfpuMatrix3Unit(); sceVfpuMatrix3RotZ(m3, m3, k)`; `in = 0.8f * a255;`
   antes da expressão com `sinf` (reaproveitar uma variável da função; um local novo de uso único é propagado de volta).
 - **`fade * (x * 255.0f)` contra `fade * x * 255.0f`**: a ordem dos `mul.s` diz a associatividade; `a | (b | K | c)`
   idem para `or`.
@@ -451,7 +451,7 @@ Receita (bateu `dd_fx32_s0`, `s2`, `s4`, `s5`, `s6`, `s7`, `s8`):
 3. Um contador que tem de ficar *acima* dos outros: variável nova declarada **antes** de todas (`int col;` em
    `dd_fx32_s0`, laço 64x32); o acumulador que tem de ficar abaixo, no bloco (`{ int x; ... }`).
 4. Valor de linha içado para fora do laço interno num `$s` (`trunc` de `i / 15.0f * 272.0f`): `int gy` calculado no
-   laço externo (`gy = i / 15.0f * 272.0f;` e `... = gy + roundf_vfpu(...)`), não `(int)(...)` dentro do interno.
+   laço externo (`gy = i / 15.0f * 272.0f;` e `... = gy + sceVfpuScalarRound(...)`), não `(int)(...)` dentro do interno.
 5. Busca automática: renomear o contador de cada `for` para uma variável nova declarada no topo da função, no fim das
    declarações ou no início do bloco que contém o laço, e manter a que reduz as palavras (descida gulosa; script
    `build/tmp/fx32/loops.py` da worktree `fx32`, não versionado). Achou 74 → 18 em `dd_fx32_s5`, 71 → 3 em `dd_fx32_s4` e 107 → 21 em `dd_fx32_s1`.
@@ -482,8 +482,8 @@ era idêntica e só faltavam registradores. O que resolveu, além da regra da ro
 - **Ordem dos comandos sem dependência decide o `$s` de uma flag**: `off = tmpl; tilt = 0.0f; flip = 1;` (não
   `tilt; off; flip`) fez `flip` herdar o registrador de `s` (`dd_halo_update`).
 - **Constante em `ft`** num `fr * K + C`: local no bloco do laço (`float dr = -600.0f; radius = fr * dr + 800.0f;`).
-- **`list` dividida em duas variáveis** (`dd_orb_draw`, 12 → 2 palavras): a partir do primeiro `draw_sprite`, o
-  resto da função usa `l2 = draw_sprite(list, ...)`; o valor de 31 do halo reaproveita `v` em vez de `t`.
+- **`list` dividida em duas variáveis** (`dd_orb_draw`, 12 → 2 palavras): a partir do primeiro `EhPckt_GuDrawSprite`, o
+  resto da função usa `l2 = EhPckt_GuDrawSprite(list, ...)`; o valor de 31 do halo reaproveita `v` em vez de `t`.
 - **`dd_fx_summon_update` (290 → 0)**: descida gulosa de nomes (contadores próprios no topo, cores do anel em
   variáveis próprias) levou a 30; o resto: `bb[16] __attribute__((aligned(16)))` (a matriz vai para o fundo da pilha),
   `alpha` sem o `<< 24` e o deslocamento na chamada (`alpha << 24 | 0xFFFFFF`), constantes das somas dos vértices em
@@ -505,7 +505,7 @@ era idêntica e só faltavam registradores. O que resolveu, além da regra da ro
   float b) { return a * b; }` chamado com `m(expr, in)`) fixa a ordem dos operandos (`dd_fx_spin_update`).
 - **Ponteiro de indução com o deslocamento do campo no argumento** (`move s1,d` e `addiu a0,s1,0x5610` na chamada,
   contador abaixo do ponteiro): `char *pc` no topo, `for (n = 0, pc = (char *)d; ...; n++, pc += sizeof(T))` e
-  `((Struct *)pc)->campo[0]` (`dd_trail_update`, laço de `spline_eval`: 16 → 9 palavras, não aplicado; sobra o derrame).
+  `((Struct *)pc)->campo[0]` (`dd_trail_update`, laço de `EhMath_Spline_Interp`: 16 → 9 palavras, não aplicado; sobra o derrame).
 
 ### Rodada 11 (família dk_/dt_, librecipe_viewer)
 - **Temporários de um laço idêntico a outro que bate** (`dk/dt_set_mode`, 39 → 0): o 2º laço de releitura dos painéis
@@ -612,7 +612,7 @@ Funções de vários KB com fuzzy baixo costumam ter a lógica certa e a forma e
   (`DmgrResMf *m = (DmgrResMf *)&r->pad179 - 1;`, recalculado junto com `r = dmgr_res`), inclusive os testes; o mwcc dobra
   `m->campo` em `376(s1)` nos testes e materializa `v0` para os outros usos. Misturar `r->campo` e `m->campo` impede o
   reaproveitamento do `lbu` do teste no RMW (`dmgr_result_update`).
-- **`dmgr_res` em `s1` através de chamadas**: um local `r = dmgr_res;` no topo, recarregado depois de `menu_update`, e
+- **`dmgr_res` em `s1` através de chamadas**: um local `r = dmgr_res;` no topo, recarregado depois de `YgSelWnd_Cont`, e
   `switch (r->state)` / `r->sub` / `r->state = 7` onde o original usa `s1`; o resto com `dmgr_res->` (relido).
 - **Bitfield gravado com o literal 0** sai `andi x,zero,K` (como o local da rodada 8); só constantes não nulas dão `li`.
 - **`k = (prev + 4 - i) % 4` num `for (i = 1; i < 4; i++)`** com `int k` (resto com sinal, `bgez/andi/addiu -4`) e o
@@ -624,10 +624,10 @@ Funções de vários KB com fuzzy baixo costumam ter a lógica certa e a forma e
 - **Gêmeas entre módulos**: `dmgr_res_draw_scrollbar` é `tlist_draw_scrollbar` (libtutoriallist); portar a forma (track
   reaproveitado como deslocamento, `h - 2 - len` recalculado, `period_up`/`period_down`, `len + (y + track - 3)`) bateu
   de primeira, depois de ordens de declaração e reescritas locais não mudarem nada.
-- **`andi a0,v0,0xff` antes de `font_set_size`** = `font_measure_wtext` devolve `int` (o protótipo local dizia `unsigned char`).
+- **`andi a0,v0,0xff` antes de `YgFont_SetSize`** = `YgFont_GetFontSizeFit64` devolve `int` (o protótipo local dizia `unsigned char`).
 - **`dmgr_jk_pick` (janken, 25 palavras, sem solução)**: no `case 2` o original não usa `v0` depois de `lb v1,2(v0)` até o
   fim do laço (todos os temporários deslocados um registrador). O mesmo efeito aparece no `case 3` (que bate): depois de um
-  `peer_get` o mwcc evita `v0` no resto do laço, mas quando `peer` é lido no bloco de junção (`peer[2]`) o `lb` reaproveita
+  `YgAdh_Game_GetRcvPtr` o mwcc evita `v0` no resto do laço, mas quando `peer` é lido no bloco de junção (`peer[2]`) o `lb` reaproveita
   `v0`. Uma leitura de `peer` depois do `if` reproduz todos os registradores (prova de que `peer` vive até lá no original),
   mas acrescenta instruções. Não mudaram: escopo/posição da declaração de `peer`, `peer[2]` num local, `switch (i)`,
   `continue`, `do/while`, `goto`, `volatile`, função `inline`, atribuições encadeadas, leituras mortas de `peer`.
@@ -646,7 +646,7 @@ Funções de vários KB com fuzzy baixo costumam ter a lógica certa e a forma e
   palavras e bateu com um contador por laço (`i`, `j`, `k`). Sinal: o original mantém um `$f`/`$v` temporário (não
   `$s`/`$f20+`) vivo através do `jal` da folha.
 - **Mesmo endereço por duas expressões = dois ponteiros de indução**: o original tinha `a0` e `a2` de
-  `mat4_transform_vec4(out, &mvp, in)` em `$s` diferentes, ambos `&scr[i]`; `(Vec4 *)((char *)scr + i * 16)` num
+  `sceVfpuMatrix4Transform(out, &mvp, in)` em `$s` diferentes, ambos `&scr[i]`; `(Vec4 *)((char *)scr + i * 16)` num
   deles e `&scr[i]` no outro reproduz (`shop_glow_ultra`).
 - **Temporário float calculado antes de uma chamada** (`div.s $f20` no delay slot do `jal`): o local `f` declarado
   no escopo da função, não no bloco do laço (no bloco o mwcc guarda o int em `$s` e converte depois da chamada).
@@ -747,22 +747,22 @@ id do slot `& 0xFFFF` em vez da constante comparada, `kind` em vez da constante 
 
 | No asm original | Fonte |
 |---|---|
-| `andi a0,sX,0xFFFF` antes de **cada** chamada, sem registrador a mais para a cópia u16 | parâmetro `int` na função e protótipo do chamado com `unsigned short` (`cardinfo_draw_list_entry` → `cardinfo_get_text(unsigned short)`); um local u16 ou `(unsigned short)p` gasta um `$s` a mais |
+| `andi a0,sX,0xFFFF` antes de **cada** chamada, sem registrador a mais para a cópia u16 | parâmetro `int` na função e protótipo do chamado com `unsigned short` (`lYgSys_PerfectDetail_DrawAOCGPack` → `lYgSys_PerfectDetail_GetOCGPackName(unsigned short)`); um local u16 ou `(unsigned short)p` gasta um `$s` a mais |
 | `addu` com os operandos trocados numa soma de campos + globais | quebrar em `mw = a + 2 + b; mw += G1; mw += G2;` (o mwcc reassocia a expressão inteira, parênteses não mudam) |
-| ponteiro de busca reaproveitado como ponteiro dos dados no mesmo `$t` (`addiu t1,t1,2`) | reusar a variável: `k += 2;` em vez de `pa = k + 2` (`ehf_track_eval`) |
+| ponteiro de busca reaproveitado como ponteiro dos dados no mesmo `$t` (`addiu t1,t1,2`) | reusar a variável: `k += 2;` em vez de `pa = k + 2` (`lEhfDraw_GetAnimMatrix`) |
 | `b exact; move t1,t2` logo depois do teste | `if (!(*lo < f)) { k = lo; goto exact; }` (atribuição dentro do ramo, não antes) |
 | `slt at` num teste que o C deu com temporário | inverter a comparação (`*hi <= f` em vez de `!(f < *hi)`), regra do `$at` da tabela acima |
 | cópia de matriz `lwc1/swc1` em grupos de 3 dentro de um laço | 16 atribuições `g2[i] = m[i];` (struct com `float[16]` dá laço de `lw/sw`) |
 | `bc1f; nop; lui; mtc1; swc1` (gravação incondicional) | `d->s = d->s == 0.0f ? 1.0f : d->s;` (com `if` ou local sai `bc1fl` com cópia) |
 | campo lido uma vez, salvo e usado (`lw; sll; sw saved`) | local: `c = d->color; it->saved = c; d->color = lerp(c & 0xFFFFFF, c);` |
 | `beqzl x; li K` / `b; subu` / `subu` | `cw = x != 0 ? x - mw : K - mw;` |
-| `add.s` agrupado como `k + (a + b)` | escrever os parênteses: a soma de float não é associativa (bug de fidelidade em `menu_item_build_text`) |
+| `add.s` agrupado como `k + (a + b)` | escrever os parênteses: a soma de float não é associativa (bug de fidelidade em `ygBasicWindow_Draw1Window`) |
 
-Também: helper `static` definido antes no mesmo `.c` (`mat4_det`, `ehf_track_eval`) faz o chamador manter
+Também: helper `static` definido antes no mesmo `.c` (`EhfGeom_DetMatrix`, `lEhfDraw_GetAnimMatrix`) faz o chamador manter
 `$a`/`$t` através do `jal` (ver `docs/build.md`); quando um asm ainda o chama, a linha em `symbols/` leva
 `type:func static`. Família não resolvida: cópia morta do destino nos `u32 → float` (`bltzl; srl` com o `srl`
-original mantido depois do `b`) em `cardlist_draw_arrow`: o mwcc 219 a remove nessa função, embora a mantenha em
-`ehf_track_eval`.
+original mantido depois do `b`) em `YgSys_CardDetail_Raw_DrawScrollArray`: o mwcc 219 a remove nessa função, embora a mantenha em
+`lEhfDraw_GetAnimMatrix`.
 
 ## Rodada 9: família dk_/ds_/dt_/sc_ e `tools/find_twins.py`
 
@@ -824,7 +824,7 @@ no atraso; o 219 dá `bnez; nop`), `tfd_chr_copy_draw` (o 219 junta os `case 2`/
 | No asm original | Fonte |
 |---|---|
 | máscara montada em tempo de execução (`move v1,zero; ori 1; ori 2; ori 4; sw`) que o mwcc dobra para `li 7` | `|=` direto no campo da struct: `s->padac[2] = 0; s->padac[2] |= 1; …` (os stores mortos somem depois da dobra; um local não serve) (`fld_scene_frame`) |
-| argumentos guardados em `$s` (`(x + 9) << 6`, `480 - …`, `rows + i`) calculados **depois** do `jal` da última chamada-argumento; o mwcc os calcula antes | resultado da chamada num temporário de bloco e os argumentos depois: `{ unsigned short *t = table_get_entry(…); lw = …; lx = …; font_draw_text(lx, …, lw, t); }` (`pda_draw_status`, `pda_draw_options`: de ~450 para 0 palavras com isso e o item abaixo) |
+| argumentos guardados em `$s` (`(x + 9) << 6`, `480 - …`, `rows + i`) calculados **depois** do `jal` da última chamada-argumento; o mwcc os calcula antes | resultado da chamada num temporário de bloco e os argumentos depois: `{ unsigned short *t = YgSys_GetStrFromResource(…); lw = …; lx = …; YgFont_PrintLine64(lx, …, lw, t); }` (`pda_draw_status`, `pda_draw_options`: de ~450 para 0 palavras com isso e o item abaixo) |
 | laços com várias variáveis de indução (`x + i*K`, ponteiro de tabela, `i*2`) só depois do teste de entrada | escrever as expressões em função do contador (`x + 3 + row * 0x36`, `pda_tab_names[i]`) e deixar o mwcc criar as variáveis de indução; com vírgulas no `for` elas saem antes do teste (`pda_draw_calendar`, `pda_draw_tabs`) |
 | `$s` de contadores trocados em laços aninhados | trocar qual variável é o contador de fora e qual o de dentro (busca exaustiva das 4 escolhas por par de laços); um `tx` próprio no bloco de um laço o põe abaixo dos ponteiros de indução |
 | `i*2` mantido como variável de indução e `+ 2` somado no uso (o C dava a variável de indução `i*2+2`) | `n <= (int)(i * 2 + 2u)` / `d = i * 2 + 2u - n` (`pda_draw_tabs`) |
@@ -874,18 +874,18 @@ Famílias sem forma nesta rodada:
 
 | No asm original | Fonte |
 |---|---|
-| parâmetro com o `$s` **mais baixo** (criado por último), os outros em ordem | parâmetro `void *in` copiado para um local tipado: `EfsInst *inst = in;` (`efs_cmd_inst`, 28 → 0); com o mesmo tipo no parâmetro não muda nada |
-| valores novos de um bloco no `$s` de parâmetros já mortos (`ty` no registrador de `y`, `x - scroll` no de `mask`) | variáveis novas declaradas no bloco (`int sc, sx, ty;` no `if` do nome rolante), em vez de reatribuir o parâmetro (`card_draw_stats`, 72 → 0) |
-| segundo laço sobre o mesmo vetor com `i`/`pos` e `id`/`s` trocados | ponteiro do laço num bloco próprio em volta do `for` (`{ int *pos2; for (...) }`) e `int id2;` como **primeira** declaração da função (`cardlist_draw_pair_at`, 47 → 0); o modelo do vetor local passa a sair do objeto: apague o global que o asm usava (`cardlist_pair_init`) |
-| `edram + fb` calculado logo depois da chamada num `$s` (`addu s6,s0,v0`), não no uso | `frame = edram; frame += (*gfx_get_state() & 1) ? 0 : 0x88000;` (`frame = edram + fb` e o ternário inteiro são dobrados para dentro do uso); endereços das tabelas de vértices em locais atribuídos antes da chamada (`postfx_glow_a/b`, `postfx_blur`) |
-| `move a0,sX` com o `u16` cru para um chamado e o `andi` só no teste | declaração K&R local `int wc_no_line_start();` dentro da função (o protótipo do header mascara e o mwcc junta a máscara do teste com a do argumento) (`font_ruby_layout`) |
-| carga do 4º argumento antes do 2º (`lw a3,12(s0)` antes de `lw a1,4(s0)`) | tipo do parâmetro no protótipo local: `unsigned int slot` em vez de `int` reordenou as cargas (`font_layout_end`, 7 → 2) |
-| `s6 = f + i*16` e `s0 = s6 + off` a cada volta | laço por índice com `c = &f->cmds[i];` no corpo, não ponteiro incrementado (`font_layout_end`, 273 → 7) |
+| parâmetro com o `$s` **mais baixo** (criado por último), os outros em ordem | parâmetro `void *in` copiado para um local tipado: `EfsInst *inst = in;` (`Efs_EfScrCreate`, 28 → 0); com o mesmo tipo no parâmetro não muda nada |
+| valores novos de um bloco no `$s` de parâmetros já mortos (`ty` no registrador de `y`, `x - scroll` no de `mask`) | variáveis novas declaradas no bloco (`int sc, sx, ty;` no `if` do nome rolante), em vez de reatribuir o parâmetro (`lYgSys_CardDetail_DrawCurrentStatus`, 72 → 0) |
+| segundo laço sobre o mesmo vetor com `i`/`pos` e `id`/`s` trocados | ponteiro do laço num bloco próprio em volta do `for` (`{ int *pos2; for (...) }`) e `int id2;` como **primeira** declaração da função (`YgSys_CardDetail_Draw2_WithPosition`, 47 → 0); o modelo do vetor local passa a sair do objeto: apague o global que o asm usava (`cardlist_pair_init`) |
+| `edram + fb` calculado logo depois da chamada num `$s` (`addu s6,s0,v0`), não no uso | `frame = edram; frame += (*EhGe_GetInfo() & 1) ? 0 : 0x88000;` (`frame = edram + fb` e o ternário inteiro são dobrados para dentro do uso); endereços das tabelas de vértices em locais atribuídos antes da chamada (`Effect_Outline_InnerDraw256/b`, `lEffect_Outline_DrawCore`) |
+| `move a0,sX` com o `u16` cru para um chamado e o `andi` só no teste | declaração K&R local `int lYgFont_IsThisRequireToBeTop();` dentro da função (o protótipo do header mascara e o mwcc junta a máscara do teste com a do argumento) (`lYgFont_PrintRuby`) |
+| carga do 4º argumento antes do 2º (`lw a3,12(s0)` antes de `lw a1,4(s0)`) | tipo do parâmetro no protótipo local: `unsigned int slot` em vez de `int` reordenou as cargas (`lYgFont_OpBufFlash`, 7 → 2) |
+| `s6 = f + i*16` e `s0 = s6 + off` a cada volta | laço por índice com `c = &f->cmds[i];` no corpo, não ponteiro incrementado (`lYgFont_OpBufFlash`, 273 → 7) |
 
 Busca automática: gerar variantes inteiras da função (declarações em blocos, renomeações, ordens) e compilar
 todas num só TU em lotes de 200 (`perm_decls.py --alts` estoura o limite de argumentos com mais de ~1000
 variantes; o script `build/tmp/boot2/alts.py` da worktree boot2 lê as variantes de um JSON). 1100 variantes de
-`cardlist_draw_at` (subconjuntos e ordens de locais movidos para um bloco) em ~3 min levaram 14 → 5 palavras.
+`YgSys_CardDetail_Draw_WithPosition` (subconjuntos e ordens de locais movidos para um bloco) em ~3 min levaram 14 → 5 palavras.
 ## Rodada 9 (`duel_draws.c`, `duel_result.c`, `effects_0886AAB4.c`, `effects_088B7D94.c`, `field_active.c`)
 
 | No asm original | Fonte |
@@ -940,17 +940,17 @@ Bateram `duel_ai_atk_update`, `duel_0881657C`, `duel_08816A74`, `duel_0880DC1C`,
 | No asm original | Fonte |
 |---|---|
 | contador e ponteiro de laço com `$s` trocados só no 2º e 3º laço de uma série de blocos (`dk_deck_load`) | `dst` e `i` **da função**, compartilhados pelos blocos, e só `id` em cada bloco (`DkList *dst; unsigned int i;` no topo, `dst = &dk_lists[k];` em cada bloco) |
-| `li` de uma constante no atraso de um `bnezl` (o mwcc dá `bnez`) | inicializar o local **depois** do primeiro teste (`int i; if (day > 99) return 0; i = 1;`), não na declaração (`day_threshold`) |
+| `li` de uma constante no atraso de um `bnezl` (o mwcc dá `bnez`) | inicializar o local **depois** do primeiro teste (`int i; if (day > 99) return 0; i = 1;`), não na declaração (`lYgSys_Lv2Exp`) |
 | locais inicializados na declaração com `$s` acima do esperado | declarar sem inicializar, na ordem dos `$s` (do mais alto ao mais baixo), e atribuir depois de todas as declarações (`st_mail_open`: `int k;` primeiro, `p = st_mail_find(id) + 10;` depois) |
 | variáveis de indução (`x+8`, `x+10`, `x+0x22`, ponteiro da tabela) em ordem diferente | o mwcc as cria na ordem do primeiro uso no corpo: `x = i * 0x74 + 0x22;` entre a 2ª chamada e o acesso à tabela (`tfd_adhoc_pass_init`) |
 
 Busca: `build/tmp/bootdeck/alts.py` (worktree bootdeck) compila variantes inteiras de uma função em lotes de 150
 num só TU (cabeçalho = o `.c` sem `NON_MATCHING`); `greedy.py` faz a descida gulosa movendo cada declaração
-(topo, outra posição, bloco marcado `{BLK}`): `movie_run` 35 → 20.
-Sem forma: `font_layout_end` (2: `n * 32` em v1), `cardlist_draw_at` (3, escalonamento dos argumentos),
-`snd_group_cmd` (1: `bne v0,s3` com operandos invertidos, tipos/ordens/formas testados), `*_draw_info` (3, `list` e `r`
+(topo, outra posição, bloco marcado `{BLK}`): `movie_play_simple2` 35 → 20.
+Sem forma: `lYgFont_OpBufFlash` (2: `n * 32` em v1), `YgSys_CardDetail_Draw_WithPosition` (3, escalonamento dos argumentos),
+`Snd_StopAll` (1: `bne v0,s3` com operandos invertidos, tipos/ordens/formas testados), `*_draw_info` (3, `list` e `r`
 dividem `$s0`; ordem de declarações, `r` em bloco, ramos invertidos testados), `vm_skip` (10: `depth`/`ca` trocados,
-3600 variantes), `snd_obj_begin` (43, a descida gulosa não mexe).
+3600 variantes), `Sndi_PlayGo` (43, a descida gulosa não mexe).
 
 ## Rodada 10 (gêmeas pequenas: libshop, libtutorial, libfield, libcharalist)
 
@@ -964,7 +964,7 @@ Bateram `shop_msgwin_draw`, `tut_text_draw` (forma de `dt_text_draw`), `fmsg_cre
 - **Argumentos `u + 8`/`v + 8` depois de `x + 8`/`y + 8`**: reaproveitar locais mortos (`rx = u + 8; by = v + 8;`) (`pda_draw_frame`).
 - **Contador por laço interno** declarado no bloco do laço de fora, depois do ponteiro do elemento (`ShopGlowOrb *o = …; int jb;`):
   resolveu a rotação de `$s` dos três laços de `shop_glow_super` (busca em `build/tmp/twsmall/gl.py`).
-- Cuidado com `sed` sem âncora ao trocar um argumento: `menu_item_rect(&m->menu, d, …)` aparecia em outras três funções e
+- Cuidado com `sed` sem âncora ao trocar um argumento: `ygBasicWindow_GetWndStringRect(&m->menu, d, …)` aparecia em outras três funções e
   quebrou duas que batiam (o `check_file` acusa).
 Sem forma: `fld_scene_update` (`move a0,v0; jal; nop` de `fld_voice_play`), `fld_chr_draw_model` e `fclk_time_draw` (ordem
 de dois `lw` de argumentos vizinhos, 4 palavras), `pda_draw_tabs` (4: `bne`+`b; li` contra `beql`).
@@ -1023,22 +1023,22 @@ que `v0` vale 1 no `default`), `duel_piles_swap` (o original soma `sp+24` e `+6`
 qualquer forma testada), `duel_bonus_calc` (36: 1680 posições de declarações sem efeito).
 ## Rodada 11 (`bfs`: BOOT, libstory, libfield, libshop)
 
-Bateram `gamestate_fill_partner_list`, `heap_create`, `vm_skip`, `vm_update`, `movie_run`. O que resolveu:
+Bateram `YgSys_Recipe_SetRentalCardInDuel`, `EhHeap_Create`, `vm_skip`, `vm_update`, `movie_play_simple2`. O que resolveu:
 - **Contador de outro laço reaproveitado** também em `$a`/`$t` (não só `$s`): os três laços do deck usam o `k` do laço
-  dos parceiros e `j` some (`gamestate_fill_partner_list`; ordem/tipos de declaração não mexiam em nada).
+  dos parceiros e `j` some (`YgSys_Recipe_SetRentalCardInDuel`; ordem/tipos de declaração não mexiam em nada).
 - **`x - x` que o original não dobra** (`subu v0,a0,a0`): a cópia passa por `+ 0` (`h = (Heap *)((char *)mem + 0);
   h->pad = (char *)h - (char *)mem;`); `h = mem` ou atribuição encadeada dobram para 0. Bitfield de 6 bits gravado com
-  `li 252` sem os registradores do `0x3F`: `h->pad = -1` (`heap_create`).
+  `li 252` sem os registradores do `0x3F`: `h->pad = -1` (`EhHeap_Create`).
 - **`default:` primeiro no `switch` interno** com `return K` (`vm_update`); o `@rodata` da tabela do `switch` externo
   pode cair num `data_N` sem dono (antes do `@data`): declarar `// @rodata` e regenerar o config.
-- **Argumento que faltava**: `lw a0,reader; beqzl a0` antes de `jal pmf_reader_term` = `pmf_reader_term(reader)`
+- **Argumento que faltava**: `lw a0,reader; beqzl a0` antes de `jal read_delete` = `read_delete(reader)`
   (definição com parâmetro não usado). Busca de posição de 2 declarações + `(int)mem + es_size` + mover um comando de
-  zeragem (`avc_es = 0;` logo depois de `mem = ...`) levou `movie_run` de 20 a 0.
+  zeragem (`avc_es = 0;` logo depois de `mem = ...`) levou `movie_play_simple2` de 20 a 0.
 Sem forma (skip): `fld_chr_collide`, `fld_player_update` (e `fpt_update`, `fld_draw_add`, mesma família: o original
 divide `q.x / 0.5f` antes de carregar `q.z` reusando `$f0`; locais, inline, ponteiro, cast, ordem e `float h` não
-mudam), `tms_draw_prims` (7, `d` em v0), `pda_draw_mail_item` (13, `face` em t0, arg 4 = 0 materializado tarde),
-`fld_map_walkable` (5, último teste `beqz; nop` + bloco `r = 0` próprio), `gim_walk` (cópia morta do `case 0xFF`),
-`font_glyph_cache` (60, `f`/`font` em s1/s5 trocados; posição e inicialização das declarações não mudam),
+mudam), `l_tgMesh_DrawPolyGrps` (7, `d` em v0), `pda_draw_mail_item` (13, `face` em t0, arg 4 = 0 materializado tarde),
+`fld_map_walkable` (5, último teste `beqz; nop` + bloco `r = 0` próprio), `lEhGim_PrintChunk` (cópia morta do `case 0xFF`),
+`lYgFont_GetAndSetCharCodeInChache` (60, `f`/`font` em s1/s5 trocados; posição e inicialização das declarações não mudam),
 `shop_shelf_input` (testes 1 depois 2 com corpos na mesma ordem; nenhuma forma de switch/if chegou perto).
 
 ## Rodada 12 (`engE`: libduel_eng, funções 97-98% nunca tentadas)
@@ -1069,7 +1069,7 @@ o teste e deixe o retorno por último: `if (!A || !B || !C) { …resto… } retu
 achados: o 5º argumento de `duel_088C87A8` é o byte do jogador (`duel_088859A8`, era bug de lógica); tabelas locais
 inicializadas (`t0[side][k]`) pedem `// @data` com os modelos (`duel_tag_slot`).
 `bootx`: `- 12U` em `x + 20 + (d + 2) - 12U` impede o mwcc de dobrar `20 - 12` e reproduz a aritmética do original
-(`shop_shelf_cursor`); em `ehp_unload`, atribuir o ponteiro auxiliar só depois do teste de entrada do laço põe o
+(`shop_shelf_cursor`); em `EhFolder_Destroy`, atribuir o ponteiro auxiliar só depois do teste de entrada do laço põe o
 ponteiro da entrada no delay slot do primeiro desvio.
 
 ## Rodada 13 (`engF`: libduel_eng, funções 95-98% nunca tentadas)
@@ -1135,8 +1135,8 @@ Sem forma: `duel_088D1F1C` (8: o original copia o `lbu a0,a->player` nos dois ca
 - **Chamada indireta com float** (`dd_tasks_update`): o original monta `a0` antes de `$f12`; o tipo do ponteiro tinha
   `dt` por último (mesmos registradores na EABI). Cast sob `#ifdef __MWERKS__`, chamada portável no `#else`.
 - **Sem solução**: `dk/dt/sc_draw_rows(_small)` (o mwcc 219 põe o `lhu` de `row_w` da junção no atraso do teste
-  do ternário em vez de fazer `bnezl` com o `sll` do ramo; 12 palavras em todas); `snd_curve_volume` (6, posição do
-  `lhu vol_far`); `menu_layout` (67, cópia desenrolada).
+  do ternário em vez de fazer `bnezl` com o `sll` do ramo; 12 palavras em todas); `Sndi_Get3DVolRate` (6, posição do
+  `lhu vol_far`); `ygBasicWindow_Draw` (67, cópia desenrolada).
 ## Rodada 14 (`engH`: libduel_eng, funções 94-98% nunca tentadas)
 
 - **Protótipo local de `duel_088C77D4` por arquivo** (`effects_z.c`): com `(unsigned int p, unsigned short id,
@@ -1179,20 +1179,20 @@ Bateram `dmgr_partner_update` (gêmea de `tpartner_update`; `dmgr_partner_draw` 
 
 ## Rodada 14 (`mix`: BOOT, libshop, libstory, libfield, liblimitlist)
 
-- **Contador de laço da função reaproveitado em laços consecutivos** (`deck_validate`, 105 -> 0): os três laços que
+- **Contador de laço da função reaproveitado em laços consecutivos** (`YgSys_Recipe_DoUseDuel`, 105 -> 0): os três laços que
   copiam main/side/extra usam o mesmo `k` do laço seguinte (não o `i` do laço de parceiros nem um contador de bloco).
   Junto com a ordem das declarações (`cur`, `run` primeiro; `used_partner` antes de `n`), que só passou a importar
   depois disso. Testar cada laço com cada local já existente é barato (combinações em script).
-- **Variáveis de laço declaradas no bloco do `if`, em ordem** (`snd_fx_apply`, 37 -> 0): ponteiro, contador, `any` e
+- **Variáveis de laço declaradas no bloco do `if`, em ordem** (`Sndi_OutputEffectPrg`, 37 -> 0): ponteiro, contador, `any` e
   amostra do último laço declarados dentro do `if (fx->vpl >= 0) { ... }` nessa ordem; também `in = buf;` antes
   das contas de `lvl`/`pos` (o `in` precisa nascer antes) e `pos = ...; pos += fx->pos;` em duas linhas para a ordem
   dos operandos do `addu`. Permutar subconjuntos de declarações movidas para o bloco (24 variantes) achou a ordem.
 - **Endereço de linha de tabela que o original não junta** (`shop_box_tex_get`): `if ((row = tab[pack])[i]) return row[i];`
-  e, no store, `row += i; return *row = ehp_find(...);` mantêm a linha e o `i*4` em registradores separados até o fim.
-- **Parâmetro como a variável que muda** (`snd_obj_start`, 46 -> 24): quando o original copia o parâmetro para um
+  e, no store, `row += i; return *row = EhFolder_SearchFile(...);` mantêm a linha e o `i*4` em registradores separados até o fim.
+- **Parâmetro como a variável que muda** (`Sndi_Play`, 46 -> 24): quando o original copia o parâmetro para um
   `$s` e usa a cópia como valor fixo, o parâmetro é o que o laço altera e o local guarda o original.
-- Static usada por ponteiro e definida no meio do arquivo pode ter de ir para depois (`card_db_loaded` depois de
-  `card_db_load`): ao promover a última função em asm de `card_db.c`, o `make check` acusou o deslocamento.
+- Static usada por ponteiro e definida no meio do arquivo pode ter de ir para depois (`lDuelCard_CallBack` depois de
+  `DuelCard_IsReady`): ao promover a última função em asm de `card_db.c`, o `make check` acusou o deslocamento.
 
 ## Rodada 15 (`misc`: BOOT, libduel_draw, libstory, libshop, libfield)
 
@@ -1200,15 +1200,15 @@ Bateram `dmgr_partner_update` (gêmea de `tpartner_update`; `dmgr_partner_draw` 
   `default: case 1: r = 1; break; case 2: r = 2; break;` (`default:` antes do `case`, não depois).
 - **Quadro de pilha 16 bytes maior sem local visível** (`func_08820CC0`): o parâmetro é uma struct passada por
   valor (`DdLoc at`, como os chamadores a passam); o `seh` no atraso do `jal` vem da conversão para `short`.
-- **`andi x,zero,0xFFFF; seh x` gravado num campo** (`snd_obj_meter_level`): `short t; t = s->meter = 0; ...
+- **`andi x,zero,0xFFFF; seh x` gravado num campo** (`Snd_GetAtracWaveVolume`): `short t; t = s->meter = 0; ...
   s->tick = t;` (atribuição encadeada para um local de outro tipo, gravado depois).
-- **Ponteiro induzido no `$s` mais baixo** (`snd_channels_update`): o laço interno não avança `q`, indexa
+- **Ponteiro induzido no `$s` mais baixo** (`YgSys_SndCvCue_Act`): o laço interno não avança `q`, indexa
   `&tab.ch[slot].q[i]`; o mwcc cria o ponteiro induzido por último.
-- **Retorno somado no atraso do `b` para o epílogo** (`dl_set_matrix`, 60 -> 0): o bloco comum dentro do
+- **Retorno somado no atraso do `b` para o epílogo** (`EhPckt_GuSetMatrix`, 60 -> 0): o bloco comum dentro do
   `switch` (`case 1: ...; goto m43; case 3: ... m43: ...; p += 12; break; default: return list;` com o `default`
   no fim); fora do `switch` o ponteiro de retorno coalesce com o parâmetro.
-- **`lw a0` morto no atraso de um `beqzl` antes de um `jal` sem argumentos** (`movie_main_loop`): o original
-  passa um argumento que o chamado ignora (`movie_poll_input(vid->disp)`, protótipo K&R).
+- **`lw a0` morto no atraso de um `beqzl` antes de um `jal` sem argumentos** (`playMovie`): o original
+  passa um argumento que o chamado ignora (`pad_read(vid->disp)`, protótipo K&R).
 - **`script[pc - 1]` com `addiu -1` antes do `mult`** (`op_choice`): `pc - 1U` impede a dobra no deslocamento.
 ## Rodada 15 (`proto`: protótipos locais divergentes)
 
@@ -1250,7 +1250,7 @@ Bateram `dmgr_partner_update` (gêmea de `tpartner_update`; `dmgr_partner_draw` 
   `shop_item_key(ShopItem *, unsigned short)` (a da definição) levou `shop_list_find_group` de 177 para 108 palavras
   e fechou com `--i` na 1ª chamada, `key == 8 || key == 9` e um `return i` comum às duas direções; a única função
   que perdia com o protótipo (`shop_list_key_bubble`) volta a bater com a chave local `unsigned short`.
-- Quando o protótipo "certo" piora o `@asm` (`snd_obj_alloc(..., unsigned short)` contra `snd_obj_start`, 24 -> 147;
+- Quando o protótipo "certo" piora o `@asm` (`Sndi_GetPlayerIndex(..., unsigned short)` contra `Sndi_Play`, 24 -> 147;
   `dk_draw_flag_icon` K&R muda o tamanho em 2 instruções, o original tem 1 a menos), a causa é outra: não force.
 - `proto_conflicts.py` não acha os rascunhos `@asm` dos gmodules (`#ifdef NON_MATCHING /* comentário */` na mesma
   linha; a regex exige `\n` logo depois de `NON_MATCHING`), então a coluna `asm:` sai vazia fora do libduel_eng.
@@ -1276,13 +1276,13 @@ Bateram `dmgr_partner_update` (gêmea de `tpartner_update`; `dmgr_partner_draw` 
 
 - **Feito:** 89 chamados passaram a ter uma assinatura só em todos os `.c` do libduel_eng (61 com a da definição ou,
   sem definição no módulo, a candidata `lost 0`; 17 com a definição retipada para a assinatura das chamadas, que
-  continua batendo; `duel_host_call`, `card_get_type`, `card_is_attribute7/8/9`, `card_attribute_icon_is3`,
-  `card_get_special_group`, `duel_088BFC64`, `duel_088D1AC8`, `duel_08845070`, `duel_088328E8` com ajuste no
+  continua batendo; `duel_host_call`, `CARD_GetType`, `CARD_IsThisSpiritMonster/8/9`, `CARD_IsThisFusionMonster`,
+  `CARD_IsThisReverseMonster`, `duel_088BFC64`, `duel_088D1AC8`, `duel_08845070`, `duel_088328E8` com ajuste no
   chamador que perdia). Sozinha, a unificação quase não mexe nos `@asm` (só `duel_field_base_stats` 91 -> 90): as
   divergências que importavam já tinham sido corrigidas na rodada 15.
 - **Quando a candidata perde 1-2 funções**, o ajuste fica no chamador, sem mudar a semântica:
   parâmetro `unsigned short` no protótipo de quem perdeu = `(unsigned short)x` explícito no argumento
-  (`card_get_type((unsigned short)id)`); o inverso (o protótipo comum é `int` e o local era `unsigned short` já
+  (`CARD_GetType((unsigned short)id)`); o inverso (o protótipo comum é `int` e o local era `unsigned short` já
   guardado num local `u16`) = local `int`; contador passado a parâmetro `unsigned` = contador `unsigned` com
   `(int)i < 5` para manter o `slti`; global passado a parâmetro `unsigned` = `extern unsigned int` como nos outros
   arquivos (`duel_w_0891964C`).
@@ -1327,7 +1327,7 @@ Bateram `zone_cmd`, `func_08822914`, `func_08823344`, `dd_face_frame`, `dd_fx_ma
 - **Array local maior que o `memset`**: `int opts[26]` com `memset(opts, 0, 0x60)` dá o buraco de 8 bytes na pilha.
 ## Rodada 17 (`otherK`: BOOT e menus, funções 85-97% nunca tentadas)
 
-Batendo: `font_glyph_find`, `netsync_queue_pop`, `ptp_accept` (BOOT), `fld_npc_facing`, `ftalk_choice` (libfield),
+Batendo: `lYgFont_SearchCharCode`, `lAdh_Game_CheckSendQueue2`, `net_recv_members_ptp` (BOOT), `fld_npc_facing`, `ftalk_choice` (libfield),
 `sc_layout_scroll` (libselect_card). Reduzidas: `rv_menu_open` 210 -> 39, `shop_open_layout` 114 -> 14.
 - **Global vizinha de uma struct é campo dela** (`netsync_q_delay`/`netsync_send_size` = `NetQueue.delay`/`.send_size`
   em +0x10C/+0x110 de `netsync_q`): com símbolos separados o mwcc sabe que o store não toca a fila e o sobe acima do
@@ -1341,7 +1341,7 @@ Batendo: `font_glyph_find`, `netsync_queue_pop`, `ptp_accept` (BOOT), `fld_npc_f
   bloco de `else` esvaziado pelo preenchimento likely fica no original quando a forma do fonte o cria: valor padrão
   antes do `if` (`i = count; if (keep == 1) { ... }` em vez de `else i = count;`), `if (A || B) i = cur; else i = -1;`
   em vez de dois `if` aninhados, e o `return` antecipado sem `else` (`if (keep == 0) { ... } return;`). Os gêmeos
-  `dk_layout_scroll`, `ds_layout_scroll` e `dt_layout_scroll` devem aceitar a mesma forma. Em `efs_run` (68 bytes de
+  `dk_layout_scroll`, `ds_layout_scroll` e `dt_layout_scroll` devem aceitar a mesma forma. Em `lEfScrSys_RecursiveDispatcher` (68 bytes de
   cópias mortas depois de `return -1` em laços) nem `else` explícito nem `goto` reproduziram.
 - **`-1` não dobrado no deslocamento** (`(mid - 1) * 4` + `lhu 0x800`, não `mid * 4` + `0x7FC`): índice num local de
   bloco `int i = mid - 1;` (`- 1U` e cast não bastam). Retorno calculado na própria variável (`if (lo >= mid) mid +=
@@ -1364,7 +1364,7 @@ Batendo: `font_glyph_find`, `netsync_queue_pop`, `ptp_accept` (BOOT), `fld_npc_f
   r |= g();` em dois comandos mantêm o `or s0,s2,v0` (`duel_08834A84`).
 - **Escritas por um ponteiro-base em vez do campo:** o original grava `r->bonus[3..5]` como `cur[43..45]`
   (`cur = r->cur`, já em `$s`): o deslocamento do `sw` denuncia a base (`duel_finish`). Retorno sem `andi` de uma
-  função `unsigned short` no header: `{ extern int recipe_get_id(); ... }` no bloco.
+  função `unsigned short` no header: `{ extern int YgSys_Recipe_GetLevel(); ... }` no bloco.
 - **`case K: break;` + código depois do `switch`** = o `beq K` vai direto ao código comum e o `default` some
   (`duel_finish`, testes 3,2,1,0 com `case 0, 1, 2, 3` na fonte).
 - **Mais globais internos do `Duel` como campos:** `duel_w_08917DC4 = duel.unk1f68`, `duel_w_089195E4 =
@@ -1416,7 +1416,7 @@ Batendo: `duel_088719DC`, `duel_088770C0`, `duel_08881054`, `duel_08890730`, `du
 ## Rodada 18 (`otherL`: menus e BOOT, funções 60-92% nunca tentadas)
 
 Bateram `scal_period_a`/`scal_period_b` (libstory), `tpt_flip` (libtitle) = `dmgr_pt_flip` (libduel_mgr),
-`st_cond_partner_flag` (libstory), `dmgr_attr_single` (libduel_mgr), `dl_depth_range_i` (BOOT). Idiomas novos:
+`st_cond_partner_flag` (libstory), `dmgr_attr_single` (libduel_mgr), `EhPckt_GuDepthOffset` (BOOT). Idiomas novos:
 - **Helper `static inline` com `return` em cada ramo** explica dois sintomas que nenhuma forma direta reproduzia:
   (1) `bne; nop; b fim; nop` sem encadeamento de desvios (o `return` do inline vira um `b` para o fim do corpo
   inlinado, que o mwcc não funde com o teste: `scal_period_a`, busca da faixa com `return i;`); (2) **cópias mortas
@@ -1428,12 +1428,12 @@ Bateram `scal_period_a`/`scal_period_b` (libstory), `tpt_flip` (libtitle) = `dmg
   `b` do `default` levar a cópia do `move v0,zero` e os testes dos `case` ficarem `beqz; nop` para ela.
 - **`if (on == 0) return 0; else { if (len != 0) { ...; return r; } } return 0;`** dá `bnezl` + `b fim` + cópia
   morta e o `return 0` separado depois do `return r` (`tpt_flip`).
-- **Tipo de retorno**: `snd_bank_open_async` era `void` e o original deixa `r` em `v0` nos dois retornos (31 -> 8).
+- **Tipo de retorno**: `Snd_InitUseAllInFile` era `void` e o original deixa `r` em `v0` nos dois retornos (31 -> 8).
 - **Locais sem inicializar na declaração**, atribuídos na ordem dos `move` do original (`n = 0; i = 0;`), e
   `if (n == 0 || n > 1) return 7;` (`dmgr_attr_single`).
 - Sem forma (lista para `matching_skip`): `fclk_list_item`, `fld_hud_name_init` (o original guarda `&global`
   num `$s` no início mesmo com um só uso; casts, `register`, ordem e inline não seguram); `fld_sys_init` (laço de 25
-  desenrolado x8 com resto no original, x5 aqui); `snd_output`, `dl_tex_image` (escalonamento).
+  desenrolado x8 com resto no original, x5 aqui); `soundbuf_swapbuf`, `EhPckt_GuTexImage` (escalonamento).
 
 ## Rodada 18 (`drawL`: libduel_draw, funções 68-85% nunca tentadas)
 
@@ -1463,7 +1463,7 @@ Bateram `dd_lp_rect`, `dd_chr_init`, `dd_rand_dir`, `declare_update`, `dd_ev_49`
   ordem inversa dos testes (`dd_wline_draw`).
 - **Índice de dois vetores com o mesmo deslocamento** (`lw 80(t0)`, `lw 72(t0)` com `t0 = f * 4 + sp`): eram dois
   vetores (`offx[2]`, `offy[2]`), não `off[f + 2]`/`off[f]` de um só (`dd_face_panel`).
-- **`&tab[i]` guardado num `$s` antes de uma chamada** (`s0 = lp_digit3d_uv + cur * 8` antes do `dl_alloc_inline`):
+- **`&tab[i]` guardado num `$s` antes de uma chamada** (`s0 = lp_digit3d_uv + cur * 8` antes do `EhPckt_GuGetMemory`):
   ponteiro local atribuído antes da chamada (`lpc_drum`). Ao contrário, quando o original recalcula
   `d->ids[pos]` sem ponteiro, tirar o ponteiro do draft (`declare_update`).
 - **Template local de função ainda em asm dentro do `@data`**: um `.c` só tem um `@data`; quando o template de
@@ -1479,14 +1479,14 @@ Bateram `dd_lp_rect`, `dd_chr_init`, `dd_rand_dir`, `declare_update`, `dd_ev_49`
 
 ## Rodada 19 (`menuM`: menus e BOOT, funções nunca tentadas)
 
-Bateram `extdata_load_list` (BOOT), `fld_res_update` (libfield), `shop_open_cards_done` (libshop),
+Bateram `lYgSysDLFile_GetLimitList` (BOOT), `fld_res_update` (libfield), `shop_open_cards_done` (libshop),
 `st_chr_g_update` (libstory), `rv_input_recipe` (librecipe_viewer). Idiomas novos:
 - **Ordem das atribuições iniciais por busca** (`st_chr_g_update`): declarar os ponteiros de tabela sem
   inicializador e permutar as atribuições (`gs = ...; s = ...; gp = ...`) acertou a ordem das cargas do prólogo
   depois que a ordem das declarações (busca gulosa) já tinha acertado os `$s`. 3 de 60 ordens dão 0.
 - **`case K: k = 0; break;` explícito**, com `k = 0` já atribuído antes do `switch` (`fld_res_update`): mantém o teste
   do `case` e os corpos mortos `li; b; nop` do original (com só `break;` o mwcc funde o caso no `default`).
-- **Subexpressão comum forçada pela forma** (`extdata_load_list`): o original calcula `count << 1` antes do teste
+- **Subexpressão comum forçada pela forma** (`lYgSysDLFile_GetLimitList`): o original calcula `count << 1` antes do teste
   `count > 0xA28` porque o teste de tamanho é `(count << 1) * sizeof(short)`; o mwcc reaproveita o `count << 1`
   na guarda do laço `i < count << 1`.
 - **Deslocamento de laço como variável própria** (`shop_draw_open`): `$s` de contador e deslocamento `k * 96`
@@ -1503,7 +1503,7 @@ Bateram `extdata_load_list` (BOOT), `fld_res_update` (libfield), `shop_open_card
   uma declaração por todas as posições, compila todas as candidatas num só TU, aceita a melhor, repete) baixou
   `dk/dt_draw_headers` 291 -> 203, `sc_draw_counts` 95 -> 82.
 - Não bateram (palavras restantes): `shop_pack_open` 39 (contadores dos laços das não possuídas), `shop_draw_open` 3
-  (o `k = 0` antes da guarda `blez`), `ehf_draw_shape` 57 (coloração dos temporários dos clamps, já buscado),
+  (o `k = 0` antes da guarda `blez`), `lEhfDraw_SetupShape` 57 (coloração dos temporários dos clamps, já buscado),
   `fld_npc_cmd_place` 118 (o mwcc iça os endereços de `fld_npc_loaded_a/b` para fora do laço; o original os
   recalcula), `tfd_lobby_handler` 171 e `dk/dt_select_tab` (cópias mortas depois de `b??l` em toda a cadeia; helper
   `static inline` com `return`s não reproduz), `fcal_draw_tabs` 162 (derrames de `unfolding/last`).
@@ -1546,11 +1546,11 @@ switch (state) { case 0: return; } ... }`), dando `beql K -> epílogo; beqz -> e
 (`switch (cm.state) { case 0: return; }` + `case 3` antes de `case 4: case 5:`; o mwcc testa os `case` na ordem
 inversa da do fonte).
 
-**Sem gatilho conhecido:** funções que devolvem valor (`duel_ai_0881E27C`, `efs_run`, `gim_walk`,
-`fld_map_walkable`, `duel_count_tributes`, `duel_act_e3920`, `dmgr_res_summary_row`, `cardlist_draw_arrow`,
+**Sem gatilho conhecido:** funções que devolvem valor (`duel_ai_0881E27C`, `lEfScrSys_RecursiveDispatcher`, `lEhGim_PrintChunk`,
+`fld_map_walkable`, `duel_count_tributes`, `duel_act_e3920`, `dmgr_res_summary_row`, `YgSys_CardDetail_Raw_DrawScrollArray`,
 `fbm_draw_marks`): nenhum `return valor` liga o modo (testados `||`, `else return`, `switch`/`case`). `op_bgm`,
 `rv_scroll_add` e `dk_help_topics_result` são outro fenômeno (sem cópias mortas; `b; nop` sem preencher / `li`
-repetido). `gfx_save_tga`/`gfx_save_bmp` (void) têm outras 200+ palavras de diferença; o gatilho sozinho não muda.
+repetido). `EhGe_WriteScreenshotTga`/`EhGe_WriteScreenshotBmp` (void) têm outras 200+ palavras de diferença; o gatilho sozinho não muda.
 
 **Registradores (`duel_0886DE70`, `duel_08865838`):** o endereço `&duel_chain.srcs[i]` sai num `$a1`/`$s0` próprio
 quando o ponteiro `x = &duel_chain.srcs[i]` é declarado no bloco do teste de `kinds[i]` e **todos** os campos
@@ -1631,7 +1631,7 @@ Bateram `story_date_in_range`, `stext_names` (libstory), `fld_bg_loaded` (libfie
   os slots de derrame (139 -> 30).
 - **Slots de derrame na ordem das declarações** das variáveis derramadas (`tfd_icon_draw`: b, sx, sy, v de 76 a 64);
   a busca gulosa (um movimento por vez) não acha quando são preciso dois: permutar só as derramadas.
-- **Valor calculado antes da chamada**: `v += row * 0x11;` antes de `draw_set_offsets` (o original soma antes de
+- **Valor calculado antes da chamada**: `v += row * 0x11;` antes de `EhPckt_GuSpriteMode` (o original soma antes de
   montar os argumentos); `row = 1;` antes de `u += 0x88;` decide o que vai no delay slot do `b`.
 - **Gatilho das cópias mortas por `case 0: ...; return;`** (`recipe_viewer_draw` 283 -> 0): o ramo final
   `if (state == 0) {...} else {...}` reescrito como `switch (state) { case 0: ...; return; } {...}` (o `switch case 7:
@@ -1656,13 +1656,13 @@ Bateram `story_date_in_range`, `stext_names` (libstory), `fld_bg_loaded` (libfie
 - **Cadeia `if / else if` sem `return` até o epílogo comum**: `b epílogo` com o delay ocupado (e não `b` para o
   `lw ra`) indica que cada ramo cai no fim da função; os `return` intermediários viram `else if` (`cl_input`).
 - **Desvio para o fim do laço sem `likely`**: `case 'F': case 'f': q++; break;` juntos reproduzem o `beq` + bloco
-  separado do F e, de quebra, o `beqz ...; nop` do resto do laço (`font_word_width` 199 -> 25); em
-  `font_run_width` o `else break;` final (em vez de `else return w;`) fez o mesmo.
+  separado do F e, de quebra, o `beqz ...; nop` do resto do laço (`lYgFont_GetNextStringNoTaboo` 199 -> 25); em
+  `lYgFont_GetWordWidth` o `else break;` final (em vez de `else return w;`) fez o mesmo.
 - **`lh` + `andi` em cada passagem**: o local é `int` recebendo um `short` (o `short` faz o mwcc carregar com `lhu`
   e não mascarar), `cl_voices_build` 133 -> 0. O valor de retorno comparado sem `andi`: protótipo local `int f();`
-  em vez de `unsigned char f(int)` (`cfg_get_byte3_b`).
+  em vez de `unsigned char f(int)` (`YgSys_GetSndVolume`).
 - **Parâmetro `unsigned short` deduzido dos chamadores**: todos os chamadores passam o `u16` sem `andi` e a definição
-  mascara só no uso: o protótipo é `unsigned short` (`font_glyph_cache`; o `c` de `font_draw_wtext_simple`, que era
+  mascara só no uso: o protótipo é `unsigned short` (`lYgFont_GetAndSetCharCodeInChache`; o `c` de `YgFont_RectPrintRaw64`, que era
   `int` só para fugir da máscara, voltou a `unsigned short`).
 - **Inicialização de ponteiro depois do teste do laço** (`blez n; sw zero,k` e só então `sw a1,p`): `k = 0; if (k <
   n) { p = src; do { ... } while (p++, ++k < n); }` (`cl_entries_build`). `continue` dentro do `do` cai na condição.
@@ -1673,7 +1673,7 @@ Bateram `story_date_in_range`, `stext_names` (libstory), `fld_bg_loaded` (libfie
   enquanto o tamanho difere.
 ## Rodada 21 (`near`): três quase-batidas
 
-Bateram `dd_fx_flipup_update` (libduel_draw) e `font_init` (BOOT); `ll_draw_row` (liblimitlist) foi de 1 para 3
+Bateram `dd_fx_flipup_update` (libduel_draw) e `YgFont_Init` (BOOT); `ll_draw_row` (liblimitlist) foi de 1 para 3
 palavras (forma mais fiel, falta uma ordem do escalonador).
 - **Ordem dos operandos de `mul.s` com constante**: o mwcc canoniza `2.0f * hh` e `hh * 2.0f` para o mesmo
   `mul.s fd,hh,k`; o original (`mul.s fd,k,hh`) é `2.0F * (float)hh` (o cast redundante inverte). A posição da
@@ -1686,7 +1686,7 @@ palavras (forma mais fiel, falta uma ordem do escalonador).
 - **`switch` com dois `case` juntos**: a ordem dos testes segue a do fonte invertida (`case 0: case 1:` testa 1 antes).
 - **Global em `.data` copiado por `lwc1/swc1`**: um `extern const T g;` gera `lwc1`; ao definir `g` no arquivo, `const`
   o manda para a `.rodata` e sem `const` a cópia vira `lw/sw`. Ler por `*(const T *)&g` mantém `lwc1` com `g` em
-  `.data` (`font_glyph_quad`, com o `@data` de `font.c` estendido sobre o modelo).
+  `.data` (`lYgFont_DrawOneChara`, com o `@data` de `font.c` estendido sobre o modelo).
 - **Escalonador e morte de variável** (`ll_draw_row`): o mwcc monta o argumento `or a1,s0,s4` antes dos `move` só
   quando o valor em `s0` morre ali; no ramo de magia isso veio de `x += 18; draw(x | yy); x += 175;` (o x + 18
   re-mascarado a partir de `s1`, como no original). No ramo de monstro o original faz o mesmo com `s0` ainda vivo
@@ -1707,12 +1707,12 @@ palavras (forma mais fiel, falta uma ordem do escalonador).
   Com `short su = expr;` o mwcc mantém o short em registrador e cria no pré-cabeçalho do laço uma cópia `int` extra
   (`seh` duplicado + spill tardio) (`tmenu_draw` 398 -> 263). Já `u`/`v` que vão como argumento `short`
   (`seh` na chamada) são `short u = tu + selu;` com `int tu = s.u;` carregado antes do `if`.
-- **`sx += x;` antes da primeira chamada** quando o original soma em `$s` antes de `draw_set_offsets` e só faz `seh`
+- **`sx += x;` antes da primeira chamada** quando o original soma em `$s` antes de `EhPckt_GuSpriteMode` e só faz `seh`
   na chamada seguinte; `px = sx + x` numa variável nova é propagado para depois da chamada.
 - **`unsigned char a = m->mode; if (!a)`** dá `andi v0` + `bnezl v0` com o `andi v1,v0` do teste seguinte no delay
   slot; `if (a == 0)` põe o valor em `v1` e o `li` do próximo teste no slot. Atribuir constantes com `if/else`
   (não ternário) evita o `andi 0xFF` no ponto de junção.
-- **Ordem dos operandos de `and`**: `c = a | ...; dl_color(list, c & mask)` deu `and a1,a1,v0`; a mesma expressão
+- **Ordem dos operandos de `and`**: `c = a | ...; EhPckt_GuColor(list, c & mask)` deu `and a1,a1,v0`; a mesma expressão
   inline sai invertida em qualquer ordem do fonte.
 - **Tabela local inicializada copiada com `lwc1/swc1`**: `int ids[4] = {10, 11, 12};` dentro da função (o modelo
   fica no `@data` do arquivo; o global antigo some).
@@ -1721,18 +1721,18 @@ palavras (forma mais fiel, falta uma ordem do escalonador).
 
 - **Cópia `p = param` mantida num `$s`** (`move s3,a2; move v0,s3` no original, `move v0,a2` no nosso): um cast
   redundante na atribuição, `p = (unsigned short *)text;` com `text` já `unsigned short *`, impede a propagação da
-  cópia. Bateram `font_layout_text` e `font_layout_wtext` (1 instrução cada; ordem de declarações, `p = end =
+  cópia. Bateram `lYgFont_GetStrSizeLocal` e `lYgFont_PrintLine64Local` (1 instrução cada; ordem de declarações, `p = end =
   text`, rótulos e blocos não mudavam nada). Vale tentar em qualquer `move sN,aK` seguido de `move vX,sN`.
 - **Callee já batendo marcado `static` sob `NON_MATCHING`** muda a alocação do chamador também fora dos laços:
-  `snd_echo_mix` static deu `lw a0,idx` + `addu a0,v1,a0` na chamada final de `snd_streams_decode` (21 -> 15).
+  `Sndi_ThreadAtracReverbMixProg` static deu `lw a0,idx` + `addu a0,v1,a0` na chamada final de `Sndi_MainThreadProgAtrac` (21 -> 15).
 - **`andi 0xFFFF` e `andi 0x8000` separados** de um parâmetro `unsigned int`: `(unsigned short)flags & 0x8000`
   (`(flags & 0xFFFF) & 0x8000` é dobrado num só `andi`). Com isso e `SndObj *o;` declarado antes dos inicializadores
-  (`data`, `d`), `snd_obj_start` foi de 24 para 0.
+  (`data`, `d`), `Sndi_Play` foi de 24 para 0.
 - **Releitura de um elemento de array local já carregado** (`lwc1 c[5]` duas vezes, sem store entre elas): só
-  `((volatile float *)c)[5]` no 2º uso reproduziu (`draw_sphere_visible`, mesmo tamanho a partir daí, 125 -> 60).
+  `((volatile float *)c)[5]` no 2º uso reproduziu (`EhGum_CheckInView`, mesmo tamanho a partir daí, 125 -> 60).
   Ordem dos cálculos float segue o original: `c[2]` antes de `c[5]`, `kx` calculado só antes do 3º plano.
 - **`switch (cond) { case 0: ... }`** mantém o `b; nop` de um teste que pula um `b` (o mwcc não inverte desvios de
-  `switch`), mas materializa a condição com `slt` (`snd_bank_open_async`, não bateu).
+  `switch`), mas materializa a condição com `slt` (`Snd_InitUseAllInFile`, não bateu).
 ## Rodada 22 (`menuP`): libshop, libstory, libtitle, libfield
 
 Bateram `shop_pack_open` (39), `op_choice` (1), `tfd_chr_copy_draw` (62), `fld_draw_add` (5), `fpt_update` (20),
@@ -1756,7 +1756,7 @@ Bateram `shop_pack_open` (39), `op_choice` (1), `tfd_chr_copy_draw` (62), `fld_d
   testados inteiro constante, ponteiro, índice zero, `volatile`, laço indexado), `tdl_rules_draw`/`ttab_draw` (o modo
   sem limpeza pós-likely em função que devolve valor: `beqzl` para a instrução seguinte, `b; nop` sem preencher),
   `tpanel_draw_split` (24: argumentos de `tframe_cursor` e `i`/`iy` do laço de `b->draw`, buscados contador × `y` ×
-  ordem), `shop_open_layout` (14: o `vec4_set` de `card_ctrl1` lê `card_up.z` primeiro com `shop_open` em `v1`).
+  ordem), `shop_open_layout` (14: o `sceVfpuVector4Set` de `card_ctrl1` lê `card_up.z` primeiro com `shop_open` em `v1`).
 ## Rodada 22 (`drawP`): libduel_draw/libduel_mgr, quase-acertos e reescritas médias
 
 Bateram `dd_fx_aura_halo` (241 -> 0), `dd_cobj_goto` (192 -> 0), `dd_fcam_from_tms` (89 -> 0), `guide_draw`
@@ -1801,7 +1801,7 @@ Bateram `duel_place_monster`, `duel_place_st` (estava em `matching_skip`), `duel
   campo sem o `++` prefixo não reproduzem.
 - **Dois testes que caem no mesmo `return K`** (`beqzl` + `li K` direto ao epílogo no 1º, `li K; b fim; nop` no 2º):
   um só `if (A == 0 || B == 0) return K;` (`duel_088A2950`). O `return 0x7C` comum de `duel_08889BE4` saiu de
-  `if (card_is_monster(id) != 0) { ... } return 0x7C;` em vez do teste invertido com `return` próprio.
+  `if (CARD_IsMonster(id) != 0) { ... } return 0x7C;` em vez do teste invertido com `return` próprio.
 - **Endereço `&a->w[p]` guardado num `$s` entre o teste e o `a->w[p]--`**: `a->w[(int)p]--` faz o mwcc refazer o
   endereço (tipo diferente, sem CSE). Ponteiro global de struct em `$s` (`lui/addiu s2` no caso 0x7D): o global
   que é campo de outra struct (`duel_w_0891525C` = `duel_w_08915258.cards`) acessado como campo.
@@ -1831,7 +1831,7 @@ famílias estavam em `matching_skip`); `sc_draw_counts` 82 -> 21, `dk/ds_search_
   cada vez e depois permutar os comandos. `sc_draw_counts`: `*(volatile int *)&...total` põe a carga antes do `sh`.
 - **`andi` de um local u16 reaproveitado entre ramos** (`*_draw_row`: no original `tx << 6` refaz `andi v0,s4` e
   cada ramo tem o seu): `(unsigned int)tx << 6` (o cast muda a expressão e o mwcc não faz CSE com os usos de `tx`
-  nos ramos) e o nome lido antes (`name = card_get_name(id); font_draw_text(..., name)`).
+  nos ramos) e o nome lido antes (`name = CARD_GetCardName(id); YgFont_PrintLine64(..., name)`).
 - **`addiu; andi` repetido no fim dos dois ramos e `andi sN,sN` na junção**: a atribuição (`tx += 193`) está no fim
   de cada ramo, não depois do `if`.
 - **Primeira volta de laço desenrolada com o ponteiro já em `$s`** (`sc_draw_counts`, `lui s5` + `move s4,zero`
@@ -1879,7 +1879,7 @@ Rascunhos: `shop_result_input` 344 -> 2, `st_chr_update` 145 -> 15, `shop_item_k
   antes de `p[6].y` (`fclk_time_draw`); `((volatile Vec3 *)&pl->pos)->x / 0.5f` põe a constante 0,5 no registrador do
   original (`fld_scene_input`); `*(volatile int *)&c->anim` lê `anim` antes de `dir` (`fld_chr_draw_model`). Para um
   argumento que o original carrega PRIMEIRO apesar de vir por último: lê-lo por volatile num temporário de bloco
-  antes da chamada (`float z = vol->z + 2.0f; vec4_set(..., z, 1.0f)`, `shop_open_layout`). O volatile só ordena as
+  antes da chamada (`float z = vol->z + 2.0f; sceVfpuVector4Set(..., z, 1.0f)`, `shop_open_layout`). O volatile só ordena as
   cargas entre si; não impede o escalonador de mover stores (família `rv_menu_open`/`fclk_list_setup` continua).
 - **Constante reaproveitada de um registrador** (`move a0,s1` / `move v0,s1` com `s1 = speed = 1` no lugar de `li 1`):
   a variável é `int` e muda por `speed += 2` (não `speed = 3`); com `+=` o mwcc sabe que `s1` vale 1 no caminho do
@@ -1900,43 +1900,43 @@ Rascunhos: `shop_result_input` 344 -> 2, `st_chr_update` 145 -> 15, `shop_item_k
 - Sem forma: `tfd_main_text` (8: o original calcula `y + 16` e o `move a1,a2` antes do `sw ra`), `fface_free` (5: a cópia
   de `f` para `$s1` sai no atraso do 2º `beqz`), `fld_chr_tex` (6: os testes saem 3, 1, 2 com corpos iguais aos do
   original; 72 ordens de `case`/`default` testadas), `st_chr_step_value` (10: registradores do `level`/tabela; 288
-  ordens de declaração/atribuição × tipos), `shop_result_input` (2: `b; nop` depois do `se_play` do passo 1, o nosso
+  ordens de declaração/atribuição × tipos), `shop_result_input` (2: `b; nop` depois do `YgSys_SndPlaySE` do passo 1, o nosso
   preenche com o `move v0,zero` do alvo), `op_bgm` (4: o modo sem limpeza pós-likely aparece com um `return` artificial;
   nenhum plausível achado).
 ## Rodada 23 (`bootQ`): BOOT, reescritas do asm
 
-Bateram `spline_init` (estava em `matching_skip`), `spline_init_ring`, `ehf_cmd_prim_ribbon` e `menu_draw`;
-`cardinfo_draw` 588 -> 89, `model_outline_begin` 306 -> 40, `ehf_cmd_keys` 102 -> 51, `menu_update` 415 -> 282.
+Bateram `EhMath_Spline_Prepare` (estava em `matching_skip`), `EhMath_Spline_Prepare_RingBuffer`, `Efs_PrimXYZListF32_BillboardLineStrip` e `menu_draw`;
+`YgSys_PerfectDetail_Draw` 588 -> 89, `ltgModel_Draw_DynamicToonTexUse_Pre` 306 -> 40, `Efs_Misc_VectorLinear` 102 -> 51, `YgSelWnd_Cont` 415 -> 282.
 - **Endereço que o original recalcula em vez de compartilhar** (`addu v0,base,i16; addiu a2,v0,512` depois de já
   ter usado `base + i16`, ou dois ponteiros de indução com o mesmo início): escrever um dos usos em deslocamento de
   bytes, `(Vec4 *)((char *)w + (i << 4) + 512)` ou `(Vec4 *)((char *)w + (i << 4))`. A árvore diferente impede o
-  CSE e a indução única (`spline_init` 56 -> 0, `spline_init_ring`).
+  CSE e a indução única (`EhMath_Spline_Prepare` 56 -> 0, `EhMath_Spline_Prepare_RingBuffer`).
 - **Divisões calculadas antes da primeira chamada mas afundadas pelo mwcc até o uso**: o mwcc propaga para o uso um
   local atribuído uma vez só; reaproveitar o mesmo local em outro laço (`cur`/`next` atribuídos também no laço de
   volta) mantém o cálculo no lugar do fonte.
 - **Modelo `{0, 0, 0, 1}` do qual o original copia só a palavra que não é sobrescrita** (`lw v0,modelo+12; sw`
   isolado, e as outras palavras vêm dos campos): o mwcc 219 copia o modelo inteiro com `Vec4 t = {v[0], v[1],
   v[2], 1.0f}`. Reproduz: `t.x = v[0]; t.y = v[1]; t.z = v[2]; *(int *)&t.w = *(int *)&modelo.w;` com o modelo
-  global com nome (`ehf_cmd_prim_ribbon`).
+  global com nome (`Efs_PrimXYZListF32_BillboardLineStrip`).
 - **Locais de uma função inline ficam abaixo dos locais do chamador na pilha**: os `size` de `TOON_ALLOC` (macro
   com `&size`) ficavam acima dos modelos dos vértices; como `static inline` a alocação da sublista põe os
-  tamanhos no fim do quadro, como no original (`model_outline_begin`). Vale para qualquer macro com local de
+  tamanhos no fim do quadro, como no original (`ltgModel_Draw_DynamicToonTexUse_Pre`). Vale para qualquer macro com local de
   endereço tomado cuja posição na pilha não bate.
 - **`b X; ... X: b fim; nop` (desvio para desvio só num ramo)**: ternário no lugar de `if/else` com a mesma
   atribuição (`*dl = f ? f(...) : g(...);`): o `sw` comum vai para o delay slot e o desvio fica apontando para o
   `b` seguinte (`menu_draw`).
 - **Saída antecipada de tela `*_draw` com `beql K -> epílogo; beqz -> epílogo; nop`**: `switch (estado) { case 0:
-  case 4: return; }` liga o modo sem limpeza pós-likely sem inverter os testes (`cardinfo_draw`, como nas telas da
+  case 4: return; }` liga o modo sem limpeza pós-likely sem inverter os testes (`YgSys_PerfectDetail_Draw`, como nas telas da
   rodada 19).
 - **Teste de campo depois de outro `return`**: `if ((d = &w->def)->visible == 0) return;` põe o `addiu d` no delay
   slot do teste, como no original.
 - **Temporário de expressão nova em vez de reaproveitar a variável**: a contagem do bloco de centralização em
   `menu_draw` era outro local (`int m`) e não o `n` da lista (o `n` derramado mudava de posição na pilha).
-- Bugs de lógica achados nos rascunhos: `menu_update` lia `pad->b.dir_rep`/`trig` onde o original lê `trig`/`rep`;
-  `menu_draw` não guardava o retorno de `menu_draw_selected` (que devolve a lista: `void *` em `menu.h`);
-  `cardinfo_draw` tinha `gfx_get_state()[1]`/`[0]` trocados entre as duas chamadas.
-- Sem forma: `menu_update` (o modo sem limpeza pós-likely numa função que devolve valor, `li v0,-1; b; nop`),
-  `snd_group_cmd`/`netsync_transfer` (ordem dos operandos de `bne`/`addu`; testadas a ordem dos operandos, casts,
+- Bugs de lógica achados nos rascunhos: `YgSelWnd_Cont` lia `pad->b.dir_rep`/`trig` onde o original lê `trig`/`rep`;
+  `menu_draw` não guardava o retorno de `YgSelWnd_DrawSelectItemBG` (que devolve a lista: `void *` em `menu.h`);
+  `YgSys_PerfectDetail_Draw` tinha `EhGe_GetInfo()[1]`/`[0]` trocados entre as duas chamadas.
+- Sem forma: `YgSelWnd_Cont` (o modo sem limpeza pós-likely numa função que devolve valor, `li v0,-1; b; nop`),
+  `Snd_StopAll`/`YgAdh_Game_ActTrans128` (ordem dos operandos de `bne`/`addu`; testadas a ordem dos operandos, casts,
   `volatile`, variável própria para o deslocamento).
 ## Rodada 23 (`drawQ`): libduel_draw, reescritas do asm
 
@@ -2096,8 +2096,8 @@ Bateram `duel_08842D98` (1 -> 0) e `duel_088420F4` (167 -> 0, nunca tinha entrad
 ## Rodada 25 (`fldR`): libfield, libstory, BOOT
 
 Bateram `fld_chr_sprite_quad` (121 -> 0; promovida junto com `fld_chr_draw_model` e `fld_chr_model_quads`, cujas
-tabelas de saltos são contíguas: `@rodata 0x08834DB4`), `st_chr_update` (15 -> 0) e `model_outline_begin` (40 -> 0).
-`ehf_cmd_keys` 51 -> 49.
+tabelas de saltos são contíguas: `@rodata 0x08834DB4`), `st_chr_update` (15 -> 0) e `ltgModel_Draw_DynamicToonTexUse_Pre` (40 -> 0).
+`Efs_Misc_VectorLinear` 51 -> 49.
 - **Escalonamento de float que "carrega todas as constantes antes"** (`fld_chr_sprite_quad`): o rascunho guardava
   os `u0/u1/v0/v1` em locais; o original escrevia cada vértice por extenso (`q[2].u = (u + 51) / 512.0f;` repetido
   em `q[0].u`) e o mwcc faz o CSE. A ordem de criação dos registradores float muda e as 121 palavras somem de uma
@@ -2106,19 +2106,19 @@ tabelas de saltos são contíguas: `@rodata 0x08834DB4`), `st_chr_update` (15 ->
   o trecho é um `static inline` com `return` em cada saída (`if (cur == key) return k; if (cur < key || key == 0)
   return k - 1;`), que liga localmente o modo sem limpeza da rodada 18. A posição do `move a2,zero` antes do `move
   a1,s3` saiu de pôr também a chamada que produz `cur` dentro do helper.
-- **`$s` de locais de uma função inline usada duas vezes** (`model_outline_begin`): o valor relido no fim do helper
-  (`layer = dl_get_layer()` pela 2ª vez) era **outra variável** (`cur`), e `unsigned int size;` vem antes nas
+- **`$s` de locais de uma função inline usada duas vezes** (`ltgModel_Draw_DynamicToonTexUse_Pre`): o valor relido no fim do helper
+  (`layer = EhPckt_GetCurType()` pela 2ª vez) era **outra variável** (`cur`), e `unsigned int size;` vem antes nas
   declarações do helper. A busca foi por permutação das declarações de uma 2ª cópia do inline só para a metade que
   diferia (37 -> 8); a forma que bateu serviu para as duas chamadas.
 - **`move` do ponteiro do laço depois do `blez`/`bnez` da guarda** (o nosso o põe antes): do/while guardado com o
   ponteiro atribuído dentro da guarda, `i = 0; if (i < n) { p = v; do { ... } while (i++, p += 2, i < n); }`
-  (`model_outline_begin` 8 -> 0, `ehf_cmd_keys` 51 -> 49). `for (i = 0, p = v; ...)` e `p = v;` antes do `for` não servem.
+  (`ltgModel_Draw_DynamicToonTexUse_Pre` 8 -> 0, `Efs_Misc_VectorLinear` 51 -> 49). `for (i = 0, p = v; ...)` e `p = v;` antes do `for` não servem.
 - **Soma de deslocamentos** `sll a2,k,4; sll t0,k,8; addu a2,k,a2; addu a2,t0,a2`: `k + (k << 4) + (k << 8)` (não
   `k * 0x101 + k * 0x10` nem `k * 0x111`).
 - Modelos de inicializadores: `toon_ramp0/1` eram os templates do próprio mwcc (`RampVtx t = {...}`); ao promover,
   as definições e os símbolos saem e o `@data` continua cobrindo a faixa.
-- Sem forma: `cardinfo_draw` (89: `id` e o temporário do `lhu` ficam sempre nos `$s` mais altos; ordem/posição em
-  bloco das declarações, atribuições explícitas dos `= 0` e tipos não mudam isso), `ehf_cmd_keys` (49: só `$t/$v`;
+- Sem forma: `YgSys_PerfectDetail_Draw` (89: `id` e o temporário do `lhu` ficam sempre nos `$s` mais altos; ordem/posição em
+  bloco das declarações, atribuições explícitas dos `= 0` e tipos não mudam isso), `Efs_Misc_VectorLinear` (49: só `$t/$v`;
   720 ordens de declaração), `tut_script_preload_faces` (8-9: o `sltu` de `!done` sobe acima do `tut_pc++`; `tut_pc`
   como campo de `tut_script`, volatile, do/while testados), `st_fld_setup_items` (240: corpos iguais mantidos em
   separado nos `case 1`/`case 27` além do modo sem limpeza; um `return` artificial liga o modo mas não separa os
@@ -2179,12 +2179,12 @@ Caminho: casar a cópia do libdeck e copiar a forma para as outras quatro (só r
   juntar as constantes; já era idioma das rodadas 12-13).
 - **`if (c) A else B` com o desvio `bnezl` para B**: inverta a condição (`if (fit >= 12) {...} else {wtext}`) quando o
   original cai no ramo que o rascunho tinha como `else`; o mesmo no `if (alt != 0)` do ícone final.
-- **Valor medido em local antes da conta** (`tx = font_measure_text(text) >> 6; tx = x + 5 + ((0x4Du - tx) >> 1);`):
+- **Valor medido em local antes da conta** (`tx = YgFont_GetStrWidth(text) >> 6; tx = x + 5 + ((0x4Du - tx) >> 1);`):
   dá o `sra a0` e o `x + 5` antes do `srl` do original.
 - **`*_draw_digits`**: `case 3: step = -1;` **caindo** no `case 0: w = 7; break;` (com `w = 7` nos dois casos o
   mwcc cria `w` depois de `px` e troca s4-s8), `int px = (short)(pos & 0xFFFF)` (com `short px` sai um `seh` a mais)
   e `w + step` escrito nos dois usos em vez de `step += w`. Ficam 2 palavras: o original põe `move t0,a2` antes do
-  `jal draw_set_offsets` e `move a3,s7` no atraso; aqui é o contrário (args `9U`, `(short)`, local `h`, protótipo
+  `jal EhPckt_GuSpriteMode` e `move a3,s7` no atraso; aqui é o contrário (args `9U`, `(short)`, local `h`, protótipo
   K&R, helper inline, cópia de `w`, corpos dos `case 1/2` não mudam). `rv_draw_digits` (librecipe_viewer) é a
   mesma função.
 - **`*_draw_headers` (dk/ds/dt/sc, em `matching_skip` desde a rodada 13; 168-205 palavras -> 0)**: três passos.
@@ -2226,7 +2226,7 @@ Antes de reescrever uma função de 64-70% num módulo de menu, procure a gêmea
 - Ordem de `if/else` ao contrário do rascunho (`if (n <= 0) {...} else {...}` quando o `then` original está no fim,
   alcançado por `bgtzl`), `if (ok == 2) ... else if (ok == 0)` era `switch (ok) { case 0: ...; case 2: ...; }`,
   `a = u * u` antes de `b = 2.0f * t * u` decide os registradores float, `step++` antes de `timer = 0`.
-- Sem forma: `shop_result_input` (2: `b; nop` depois do `se_play` do passo 1, o nosso preenche com o `move v0,zero` do
+- Sem forma: `shop_result_input` (2: `b; nop` depois do `YgSys_SndPlaySE` do passo 1, o nosso preenche com o `move v0,zero` do
   alvo; testados `default:` primeiro/último, `return 0` no `then`, `if` invertido, `break` antecipado) e
   `shop_item_key` (20: o `default` do `switch` interno fica num bloco próprio `li v0,-2` antes do epílogo com `b; nop`
   no despacho; testados `int v = -2`, `goto`, `return -2` final, `return` em todos os casos, `default` sem `break`).
@@ -2384,7 +2384,7 @@ funcionou: estrutura primeiro (`fd.py --struct`), depois slots de pilha, por fim
   ponteiro `s` só existe onde o original o guarda (na pilha, para o teste do fim). Isso sozinho levou a moldura de
   176 para os 192 do original e 2214 -> 699 palavras.
 - **`if ((id = x) != 0)` com `unsigned short id`**: o teste usa o valor largo e o `andi 0xffff` sai depois, onde o
-  `id` é usado (`andi s0,a0,0xffff` antes do `jal card_get_type`). `id = x; if (id != 0)` não gera o `andi`.
+  `id` é usado (`andi s0,a0,0xffff` antes do `jal CARD_GetType`). `id = x; if (id != 0)` não gera o `andi`.
 - **Slots de pilha das variáveis derramadas = ordem de declaração** (a 1ª declarada no endereço mais alto), mas
   cada uso independente de uma variável (um contador que só existe num `case`) e cada temporário CSE (`1 - p`
   usado duas vezes) entram como variáveis novas: dê-lhes variável própria (`k` para o contador do `0x19EF`, `op =
@@ -2516,39 +2516,39 @@ Bateram `fld_sys_init`, `fld_dir_vec`, `fld_npc_cmd_place`, `fclk_list_item`, `f
   ponteiro; `peephole off` também não), `tut_event_hook`, `fld_scene_update`.
 ## Rodada 27 (`skB`): reteste do skip do BOOT, helpers inline em funções que devolvem valor
 
-Bateram `snd_output`, `snd_bank_open_async`, `snd_obj_alloc`, `gfx_save_bmp` e `gfx_save_tga`; `menu_update` 282 -> 275.
+Bateram `soundbuf_swapbuf`, `Snd_InitUseAllInFile`, `Sndi_GetPlayerIndex`, `EhGe_WriteScreenshotBmp` e `EhGe_WriteScreenshotTga`; `YgSelWnd_Cont` 282 -> 275.
 - **`b; nop` sem preencher / `bltzl` para a instrução seguinte numa função que devolve valor**: não é o modo sem
   limpeza da rodada 19 (que só liga em `void`), é um **helper `static inline` com `return` em cada saída** (o
   `return` do inline vira `b` para o fim do corpo inlinado, que o mwcc não funde com o teste seguinte).
-  `snd_bank_open_async`: `open + wait` num helper (`if (r < 0) return r; ... if (ret == 0) return (int)res;
-  return ret;`) dá o `bgezl` + `b; nop` e o `bnez; nop` (8 -> 0); `snd_obj_alloc`: `if (same >= 0) return same;
+  `Snd_InitUseAllInFile`: `open + wait` num helper (`if (r < 0) return r; ... if (ret == 0) return (int)res;
+  return ret;`) dá o `bgezl` + `b; nop` e o `bnez; nop` (8 -> 0); `Sndi_GetPlayerIndex`: `if (same >= 0) return same;
   return low;` num helper dá o `bltzl` degenerado + `b fim` (34 -> 0). O sentido do teste dentro do helper importa
-  (`if (same < 0) return low;` não serve). `menu_update`: casos 2/5 com helper `menu_opened` e
+  (`if (same < 0) return low;` não serve). `YgSelWnd_Cont`: casos 2/5 com helper `menu_opened` e
   `if (aberto) { ... } else return -1;`.
 - **Bloco trampolim (`b X; sll` para um `b topo; nop`)** num laço de duplicação (`gfx_save_*`, 219/253 -> 0): o
   teste de saída é `if (fd >= 0) { close(fd); } else { if (n < 2) { count += n; goto done; } break; }` dentro do
   `for (n = 1; ; n <<= 1)`; o `else` sai fora de linha (`bltzl`), o incremento vai para o delay slot do `b` ao
   trampolim. Depois: ordem das declarações do macro (`lo` antes de `n`), da função (`path` por último), ordem
   `s = p + 4; d = p + 3;` e `s += 4; d += 3;`, e `(void *)((int)base + fb)` para os operandos do `addu`.
-- **`static` de função em `.bss` (`snd_output`, 26 -> 0)**: `lui` da global antes do `sw ra`; o `@bss` de
+- **`static` de função em `.bss` (`soundbuf_swapbuf`, 26 -> 0)**: `lui` da global antes do `sw ra`; o `@bss` de
   `movie.c` foi estendido de `0x08BE8EDC` a `0x08BE8EFC` definindo no C as globais do meio (`= 0`, em ordem de
-  fonte, depois do `static` de `movie_poll_input`) e `static int snd_out_idx;` na função; `int n = s->bufsize;`
+  fonte, depois do `static` de `pad_read`) e `static int snd_out_idx;` na função; `int n = s->bufsize;`
   antes do `memcpy` dá a ordem dos argumentos.
-- `font_glyph_cache` (302 palavras agora): com `code` `unsigned short` na definição o mwcc faz `andi` na entrada;
-  o original não (passa `code` cru a `font_glyph_find` e mascara só no teste `< 0x2300`). Com `unsigned int code`
+- `lYgFont_GetAndSetCharCodeInChache` (302 palavras agora): com `code` `unsigned short` na definição o mwcc faz `andi` na entrada;
+  o original não (passa `code` cru a `lYgFont_SearchCharCode` e mascara só no teste `< 0x2300`). Com `unsigned int code`
   (protótipo em `font.h`) volta a 60 palavras (f/font trocam s1/s5); não aplicado (mexe em header compartilhado e
   nos chamadores já batendo).
 - Script: `build/tmp/skB/perm.py SRC FUNC N [--types]` (busca aleatória da ordem/tipo das declarações em cópias,
-  sem tocar o fonte; achou a ordem de `gfx_save_tga`).
+  sem tocar o fonte; achou a ordem de `EhGe_WriteScreenshotTga`).
 ## Rodada 27 (`skD`): reteste do skip de libduel_draw/libduel_mgr
 
 - **Sorteios com sinal antes das contas** (`dd_fx_shatter_update`, 1079 -> 639 palavras, 205 -> 60 linhas de
-  estrutura): `DD_RAND(r) / 32767.0f * s * (DD_RAND(r) % 2 * 2 - 1)` nos três argumentos de um `vec3_set` gera, para
+  estrutura): `DD_RAND(r) / 32767.0f * s * (DD_RAND(r) % 2 * 2 - 1)` nos três argumentos de um `sceVfpuVector3Set` gera, para
   cada argumento, o `% 2` com sinal (`bgez; beqzl`), e esses desvios partem o bloco básico: sorteios e divisões
   ficam intercalados e o `32767.0f` é recarregado a cada uso. O original faz os seis sorteios seguidos (z, y, x;
   sinal antes da magnitude), divide cada magnitude logo depois do seu sorteio com o `32767.0f` num registrador só,
   e só então calcula sinais e produtos. Fonte: locais de bloco `int zs, ys, xs; float zm, ym, xm;` preenchidos em
-  ordem (`zs = DD_RAND(r); zm = DD_RAND(r) / 32767.0f; ...`, macro `DD_RAND6`) e `vec3_set(p, xm * 35.0f * (xs % 2
+  ordem (`zs = DD_RAND(r); zm = DD_RAND(r) / 32767.0f; ...`, macro `DD_RAND6`) e `sceVfpuVector3Set(p, xm * 35.0f * (xs % 2
   * 2 - 1), ...)`; com fator externo, `step * (xm * k * sg)` entre parênteses (sem eles o `step` é convertido uma
   vez e multiplica primeiro). Locais no nível da função pioram (308 -> 412 linhas). Vale para qualquer
   `DD_RAND_SGN` repetido num mesmo comando; a ordem é a mesma do port (`#ifndef __MWERKS__`).
@@ -2591,7 +2591,7 @@ Bateu `dd_cobj_find` (4 -> 0, no skip desde a rodada 7). As outras 30 entradas n
   todas 2 ou piores), `dd_disc_tex_hook` (o teste de `+0x158` não vai por `bnezl` ao epílogo: 14 formas com e sem
   helper), `dd_ev_47` (temporários `v1/a1/a0` x `a0/v1/a1` na conta de `h`: 24 expressões, struct de visão,
   helper), `dd_fx32_s3_update` (ordem de içamento de `700` e `-1,0`: 10 formas, local, ordem dos fatores),
-  `dmgr_jk_pick` (o `lb` de `peer[2]` evita `v0` e `a1`: protótipo de `peer_get` sem cast, `void *`, K&R, cópia
+  `dmgr_jk_pick` (o `lb` de `peer[2]` evita `v0` e `a1`: protótipo de `YgAdh_Game_GetRcvPtr` sem cast, `void *`, K&R, cópia
   `q`, volatile), `dmgr_res_summary_row` (o helper inline com `return` em cada saída não gera a cópia morta
   `move a0` depois do `b`; 157), `func_0882228C` (o `move a0,v0` vai para o delay slot do `beqz` em vez de
   `beqzl` com `lw ra`: helper, `return` antecipado, `else return`, `goto`), `dd_chr_attach_mtx` (cópia `move a3,a2`
@@ -2622,7 +2622,7 @@ das duas tabelas de saltos); `tut_script_preload_faces` 9 -> 6. As duas técnica
   instrução seguinte de todo o jogo — `bnext.py`; 36 ordens de case/default em helper e fora), `fld_digits` e
   `fbm_icon` (2: posição do `sw` do argumento de pilha entre os `move`; outros chamadores batendo põem o `sw`
   primeiro; só o escalonador decide), `st_scr_find_es` e `st_pl_card_bit_set` (2: o original não copia a cabeça do
-  laço no desvio de entrada; os únicos precedentes batendo — `cardinfo_calc_scroll`, `duel_088087C0` — têm a cabeça
+  laço no desvio de entrada; os únicos precedentes batendo — `lYgSys_PerfectDetail_SetScrollArea`, `duel_088087C0` — têm a cabeça
   com `jal` e o desvio de volta também sem preencher; helpers com `return`, `goto`, `switch (p != 0)`, do/while: nada),
   `op_bgm` (4: o `if` invertido dá o `bnezl` + `sw` no atraso e só falta o `b; nop` sem preencher — família
   `rv_scroll_add`, mas sem o `||`; ternário, `switch`, `id = -2; if (a) id = a`, helpers), `fld_map_walkable` (5:
@@ -2718,9 +2718,9 @@ Bateram `dk/ds/dt/sc_draw_info` (3 palavras cada, no skip desde a rodada 10) e `
 `opt_propagation`, `opt_lifetimes`, `opt_dead_assignments`, `opt_common_subs` e `peephole` em todas: só pioram) nem com
 o helper `static inline` com `return` por saída, nem com gêmeas já batendo (`twins_matched.py`: nenhuma).
 - **Duas variáveis para o mesmo valor em ramos diferentes** (`*_draw_info`: `list` em `$s1` e `r` em `$s0` no
-  original, o nosso juntava as duas em `$s0`): o ramo de um painel usa `r = cardlist_build(list, ...)` e o ramo de
+  original, o nosso juntava as duas em `$s0`): o ramo de um painel usa `r = YgSys_CardDetail_DrawSimple(list, ...)` e o ramo de
   vários painéis reatribui o **próprio parâmetro** (`list = dk_draw_kind_icon(list, ...)`, ..., `list =
-  font_text_clear()`) e só a última chamada vai para `r` (`r = dl_disable(list, 2)`), que o `return r` comum
+  YgFont_GetEhPckt()`) e só a última chamada vai para `r` (`r = EhPckt_GuDisable(list, 2)`), que o `return r` comum
   devolve. O sinal no asm: um ramo faz `move sN,v0` num registrador e o outro noutro, e o parâmetro de entrada
   fica no registrador do segundo ramo. Inicializador `r = list`, cast redundante, `volatile`, ordem das
   declarações e `opt_propagation off` não mudam nada; a forma certa é qual variável recebe cada chamada.
@@ -2753,55 +2753,55 @@ o helper `static inline` com `return` por saída, nem com gêmeas já batendo (`
   numerados), `promote.py` (tira o `#ifdef NON_MATCHING`, a linha `@asm` exata e marca `matched`).
 ## Rodada 28 (`r28B`): reteste #2 do skip do BOOT (pragmas e helpers em todas as entradas)
 
-Bateram `tms_draw_prims` (7 -> 0), `scene_reset_to` (27 -> 0) e `snd_obj_3d` (27 -> 0); melhoraram `movie_main_loop`
-(52 -> 2), `snd_box_filter` (31 -> 11) e `dl_enable` (9 -> 2). As pragmas foram varridas em TODAS as entradas
+Bateram `l_tgMesh_DrawPolyGrps` (7 -> 0), `YgSys_ModeShift_ForceJump` (27 -> 0) e `Sndi_3DSoundMain` (27 -> 0); melhoraram `playMovie`
+(52 -> 2), `Sndi_ThreadAtracLowPassFilter` (31 -> 11) e `EhPckt_GuEnable` (9 -> 2). As pragmas foram varridas em TODAS as entradas
 (`build/tmp/fableE_tools/prag.py` com `opt_propagation off` e `opt_lifetimes off`): só duas entradas reagiram.
-- **`#pragma opt_lifetimes off` por função** (`movie_main_loop`, 52 -> 2): quando o original tem *uma variável por
+- **`#pragma opt_lifetimes off` por função** (`playMovie`, 52 -> 2): quando o original tem *uma variável por
   registrador* (`r` em `s0`, parâmetros em `s1..s5`) e nenhuma ordem de declaração move o `$s` do local, é o mwcc
   sem fusão de tempos de vida. Vale tentar junto com `opt_propagation off` em toda entrada "só registradores".
-- **`opt_propagation off` + cópia `int` de um parâmetro `unsigned short` num bloco** (`scene_reset_to`): `int id =
-  scene;` dentro de um bloco depois do `s = sys_info_get()`, usado só na última chamada; sem a pragma o mwcc
+- **`opt_propagation off` + cópia `int` de um parâmetro `unsigned short` num bloco** (`YgSys_ModeShift_ForceJump`): `int id =
+  scene;` dentro de um bloco depois do `s = lYgSys_GetModeShiftWorkPtr()`, usado só na última chamada; sem a pragma o mwcc
   propaga a cópia (27 palavras), com a pragma e o local no nível da função sobra 1.
-- **Leitura volátil de dois campos para atrasar a carga de um terceiro** (`tms_draw_prims`): `draw_array(list,
+- **Leitura volátil de dois campos para atrasar a carga de um terceiro** (`l_tgMesh_DrawPolyGrps`): `EhGumPckt_DrawArray(list,
   *(volatile int *)&d->prim, p->vtype, *(volatile int *)&d->count, 0, t->verts + d->offset)` faz o mwcc ler
   `offset` por último e somar no delay slot do `jal`, e põe `&draws[k]` em `v0` em vez de `a2`. Variante da
   regra da rodada 23 (volátil força a ordem das cargas): aqui o volátil vai nos campos que o original lê PRIMEIRO.
-- **Constante float antes do endereço de um array local** (`snd_obj_3d`): `pv = v;` depois de `in[3] = 1.0f;`
+- **Constante float antes do endereço de um array local** (`Sndi_3DSoundMain`): `pv = v;` depois de `in[3] = 1.0f;`
   (o `lui 0x3f80` sai antes do `addiu s2,sp,80`); **produto num local de bloco para fixar o 1º operando do
   `mul.s`**: `float k = dot * 4096.0f; pitch = -(int)(k * sp);` (com a expressão inteira o `sp` em `$f20` vinha
   primeiro).
 - **Busca exaustiva das 720 ordens de declaração** (`build/tmp/r28B/exh.py SRC FUNC`, 8 compilações em
-  paralelo, ~3 min): `snd_box_filter` 31 -> 11 (`save, k, l, r, idx, i`); a busca aleatória com tipos (perm_skB)
+  paralelo, ~3 min): `Sndi_ThreadAtracLowPassFilter` 31 -> 11 (`save, k, l, r, idx, i`); a busca aleatória com tipos (perm_skB)
   achava 13 trocando `i` para `unsigned` (sltiu errado). Para blocos de até 7 declarações é mais barato que a
   aleatória.
-- **Família "operando do `addu` com invariante içado"** (`netsync_transfer`, 1 palavra): o mwcc põe o invariante
+- **Família "operando do `addu` com invariante içado"** (`YgAdh_Game_ActTrans128`, 1 palavra): o mwcc põe o invariante
   içado (`(chunk - 1) << 7` em `s0`) sempre como 1º operando, em qualquer forma (`&dst[...]`, `int + ptr`,
   `* 128U`, variável explícita muda o tamanho). Não corrigível pelo fonte.
-- **Constante do `case` compartilhada com um argumento** (`msgbox_open`): `2U`, `(short)2`, `switch` em
+- **Constante do `case` compartilhada com um argumento** (`YgSys_SysMsg_Init`): `2U`, `(short)2`, `switch` em
   `unsigned`, bloco com `if/else`, ordem dos `case` e pragmas não separam o `li a3,2` do teste do `a3 = 2` do
   4º argumento; o original ainda iça o `li v0,1` do teste de `flag` para o delay slot do `beql` do case 2.
-- Sem efeito (testado com pragmas, helpers inline, volátil, ordem x tipo): `snd_group_cmd` (operandos do `bne`),
-  `font_layout_end` (`v1` em vez de `v0` para `n << 5`), `ehf_cmd_matrix_slot` (cópia de `st` no delay slot do 1º
-  `beq` em vez do `addiu` de `a`), `cardlist_draw_at` (`&v->shown_cmp` antes de `a0/a2`), `snd_curve_volume`
+- Sem efeito (testado com pragmas, helpers inline, volátil, ordem x tipo): `Snd_StopAll` (operandos do `bne`),
+  `lYgFont_OpBufFlash` (`v1` em vez de `v0` para `n << 5`), `Efs_GeomMatrix_Event` (cópia de `st` no delay slot do 1º
+  `beq` em vez do `addiu` de `a`), `YgSys_CardDetail_Draw_WithPosition` (`&v->shown_cmp` antes de `a0/a2`), `Sndi_Get3DVolRate`
   (`vol_far` lido entre a carga e o `c.lt` de `far`; qualquer forma que o leia no bloco perde o `move v0,a1`),
-  `cardinfo_draw_frame`/`cardinfo_draw_window` (ordem dos `move` de argumento; `v5` reaproveitando a variável
-  `x5` dá o mesmo código), `dl_clear`, `snd_group_release_all` (`i` em bloco, `start`, cópia de `free`),
-  `ehf_ptcl_cone` (o original mantém `a0..a2` vivos no 1º bloco e usa `t0/t1`; 4º parâmetro, K&R, `void *`,
-  cópia com cast não mudam), `extdata_verify` (variáveis novas por laço pioram), `font_word_width`,
-  `snd_obj_begin` (troca `smp`/`t` de `s0/s3` resiste à ordem de declaração), `gim_walk` (helper inline não repõe
-  a cópia morta do `case 0xFF`), `efs_run` (helpers inline com `return` por saída para os casos 1 e 2 não
-  repõem os 68 bytes de cópias mortas), `font_glyph_cache` (K&R com `unsigned int code` conflita com o protótipo
-  de `include/font.h`; só mudando o header), e os grandes `ehf_cmd_keys`, `menu_layout`, `draw_sphere_visible`,
-  `ehf_draw_shape`, `cardinfo_draw` (150 ordens x tipos cada, sem ganho).
+  `lYgSys_PerfectDetail_DrawNameFrame`/`lYgSys_PerfectDetail_DrawFrame` (ordem dos `move` de argumento; `v5` reaproveitando a variável
+  `x5` dá o mesmo código), `EhPckt_GuClear`, `Snd_UnLoadPackDataAll` (`i` em bloco, `start`, cópia de `free`),
+  `lEfs_Ptcl_EmitOpt_Pos_Cone_Clbk` (o original mantém `a0..a2` vivos no 1º bloco e usa `t0/t1`; 4º parâmetro, K&R, `void *`,
+  cópia com cast não mudam), `lYgSysDLFile_DoCheckFile` (variáveis novas por laço pioram), `lYgFont_GetNextStringNoTaboo`,
+  `Sndi_PlayGo` (troca `smp`/`t` de `s0/s3` resiste à ordem de declaração), `lEhGim_PrintChunk` (helper inline não repõe
+  a cópia morta do `case 0xFF`), `lEfScrSys_RecursiveDispatcher` (helpers inline com `return` por saída para os casos 1 e 2 não
+  repõem os 68 bytes de cópias mortas), `lYgFont_GetAndSetCharCodeInChache` (K&R com `unsigned int code` conflita com o protótipo
+  de `include/font.h`; só mudando o header), e os grandes `Efs_Misc_VectorLinear`, `ygBasicWindow_Draw`, `EhGum_CheckInView`,
+  `lEhfDraw_SetupShape`, `YgSys_PerfectDetail_Draw` (150 ordens x tipos cada, sem ganho).
 
 ## Rodada 29 (`r29M1`): reteste das entradas quase batendo de libdeck*, libselect_card, libshop, librecipe_viewer
 
 Bateram as seis `*_draw_digits` (dk, ds, dt, sc, shop_ui, rv; 2 palavras desde a rodada 25, ~70 formas testadas);
 `dk/dt_flight_undo` 5 -> 2, `shop_open_layout` 4 -> 2.
 - **Constante repetida nos argumentos que vem de uma variável atribuída num `case`** (`*_draw_digits`: o original
-  faz `move t0,a2` antes do `jal draw_set_offsets` e põe `move a3,s7` no atraso; o nosso, o contrário): a altura
+  faz `move t0,a2` antes do `jal EhPckt_GuSpriteMode` e põe `move a3,s7` no atraso; o nosso, o contrário): a altura
   `9` era uma variável `h` atribuída junto com a largura no `case 0` (`case 0: w = 7; h = 9; break;`) e a chamada
-  `draw_set_offsets(list, w, h, w, h)`. A constante continua saindo como `li a2,9` na junção, mas a ordem das
+  `EhPckt_GuSpriteMode(list, w, h, w, h)`. A constante continua saindo como `li a2,9` na junção, mas a ordem das
   cópias para os registradores de argumento muda. `int h = 9` no topo ou num bloco, `9U`, casts, protótipo e
   wrapper não mexem. Sinal: o original copia um argumento constante de outro registrador de argumento numa ordem
   diferente da nossa só em volta de um `jal`.
@@ -2812,7 +2812,7 @@ Bateram as seis `*_draw_digits` (dk, ds, dt, sc, shop_ui, rv; 2 palavras desde a
   `x` um campo de bits) o `switch` sempre começa com o `beqz` do `case 0`, e não há forma.
 - Levantamento útil: `objdump` de todos os ELFs procurando a sequência exata do original (aqui `bXXl; li r,1;
   move r,zero`) e cruzando o endereço com `symbols/` acha funções JÁ batendo com o mesmo idioma
-  (`gamestate_partner_mode`, `lpc_digit_update`, `fld_hud_hidden`): nelas o `if/else` 0/1 não vira `slti` porque a
+  (`YgSys_SndGetCvPack_Kind`, `lpc_digit_update`, `fld_hud_hidden`): nelas o `if/else` 0/1 não vira `slti` porque a
   junção tem mais de dois predecessores (`else if` em cadeia, `||`) ou é um `switch`.
 - Sem forma: `shop_result_input`/`shop_item_key` (2/20: nos dois o original não preenche um `b` cujo alvo é um bloco
   de uma instrução que cai no epílogo — `move v0,zero` / `li v0,-2`; testados variável de retorno, `goto` para o
@@ -2858,32 +2858,32 @@ nas duas (6 e 8); o local sozinho é propagado (6 e 8); juntos batem.
   formas do `iy - 1` do `tframe_cursor`, local + pragma).
 ## Rodada 29 (`r29B`): reteste das entradas do skip do BOOT com até 30 palavras
 
-Bateram `extdata_verify` (17 -> 0) e `ehf_cmd_matrix_slot` (2 -> 0); `dl_tex_image` 29 -> 23. Varredura de
+Bateram `lYgSysDLFile_DoCheckFile` (17 -> 0) e `Efs_GeomMatrix_Event` (2 -> 0); `EhPckt_GuTexImage` 29 -> 23. Varredura de
 `opt_lifetimes`, `opt_propagation`, `opt_strength_reduction`, `opt_loop_invariants`, `opt_common_subs`,
 `opt_dead_assignments` e `opt_unroll_loops` (todas `off`) em todas as 19 entradas: só `opt_unroll_loops` rendeu.
-- **`#pragma opt_unroll_loops off` por função** (`extdata_verify`): o rascunho usava `do/while` guardado por
+- **`#pragma opt_unroll_loops off` por função** (`lYgSysDLFile_DoCheckFile`): o rascunho usava `do/while` guardado por
   `if (n != 0)` porque o `for` natural era desenrolado pelo mwcc e o original não desenrola o laço do 3º checksum
   (`sum += *p++ >> (k & 3)`). Com a pragma (sob `#ifdef __MWERKS__`, `push`/`pop` em volta da função) os três
   laços voltam a ser `for (k = 0; (unsigned int)k < hdr - 2; k++)` e a soma/índice trocados somem: 17 -> 8.
   Sinal no asm: laço com contador e teste `sltu` que o mwcc, sem a pragma, desdobraria em 4 cópias do corpo.
-- **Ponteiro próprio por laço** (`extdata_verify`, 8 -> 0): `q` para o 2º checksum (declarado primeiro) troca
+- **Ponteiro próprio por laço** (`lYgSysDLFile_DoCheckFile`, 8 -> 0): `q` para o 2º checksum (declarado primeiro) troca
   o `$t` do ponteiro e do contador; reaproveitar `p` dava `t1/t2` invertidos. Mesma família da rodada 26
   (ponteiro antes do contador), agora com `$t`.
-- **Parâmetro `void *` com cópia tipada depois das outras declarações** (`ehf_cmd_matrix_slot`): os outros
+- **Parâmetro `void *` com cópia tipada depois das outras declarações** (`Efs_GeomMatrix_Event`): os outros
   handlers EHF recebem `void *ctx`; com `int argc = cmd->argc; int *a = cmd->a.i; EhfMtxState *st = ctx;` o
   `move s0,a0` vai para o atraso do 1º `beq` e o `addiu` de `a` sobe antes dele, como no original. É a cópia de
   parâmetro com mudança de tipo da rodada 28 (`duel_wfmt_s/d`) aplicada ao 1º parâmetro: procure-a quando o
   `move sN,aK` de um parâmetro sai no lugar errado em relação ao 1º desvio.
-- Sem forma (testado nesta rodada): `snd_group_cmd` (operandos do `bne`: 11 formas do teste, cópias de
-  parâmetro, helper inline), `font_layout_end` (n * 32 em `v0`: 10 formas do endereço), `dl_enable` (os dois
-  `addiu -1`: 8 formas), `snd_group_release_all` (`free`/`i` em `s0/s1`: contador no parâmetro `which`, helper
-  inline do laço, cópias de `free` com tipo trocado), `font_word_width` (`w`/`c`: as 49 posições das duas
-  declarações e os tipos de `c` não mexem), `cardinfo_draw_frame` (90 combinações de locais x expressões),
-  `cardinfo_draw_window` (o `x + 5` da última chamada é sempre CSE de `x5`, inclusive com `5U`, `5 + x`, `x - -5`
-  e `x5` reaproveitado para `v + 5`: o mwcc separa as teias), `cardlist_draw_at`, `snd_curve_volume`
-  (`volatile` em `far`/`near`/`vol_far`, retornos antecipados), `movie_main_loop` (helpers com `return` e
-  `goto` para o `return r` comum), `ehf_ptcl_cone` (`void *` com cópia tipada em `out`/`c`), `dl_clear`
-  (`opt_unroll_loops off` desfaz o laço de zeramento), `dl_tex_image` (as 630 ordens dos 7 stores: melhor 23).
+- Sem forma (testado nesta rodada): `Snd_StopAll` (operandos do `bne`: 11 formas do teste, cópias de
+  parâmetro, helper inline), `lYgFont_OpBufFlash` (n * 32 em `v0`: 10 formas do endereço), `EhPckt_GuEnable` (os dois
+  `addiu -1`: 8 formas), `Snd_UnLoadPackDataAll` (`free`/`i` em `s0/s1`: contador no parâmetro `which`, helper
+  inline do laço, cópias de `free` com tipo trocado), `lYgFont_GetNextStringNoTaboo` (`w`/`c`: as 49 posições das duas
+  declarações e os tipos de `c` não mexem), `lYgSys_PerfectDetail_DrawNameFrame` (90 combinações de locais x expressões),
+  `lYgSys_PerfectDetail_DrawFrame` (o `x + 5` da última chamada é sempre CSE de `x5`, inclusive com `5U`, `5 + x`, `x - -5`
+  e `x5` reaproveitado para `v + 5`: o mwcc separa as teias), `YgSys_CardDetail_Draw_WithPosition`, `Sndi_Get3DVolRate`
+  (`volatile` em `far`/`near`/`vol_far`, retornos antecipados), `playMovie` (helpers com `return` e
+  `goto` para o `return r` comum), `lEfs_Ptcl_EmitOpt_Pos_Cone_Clbk` (`void *` com cópia tipada em `out`/`c`), `EhPckt_GuClear`
+  (`opt_unroll_loops off` desfaz o laço de zeramento), `EhPckt_GuTexImage` (as 630 ordens dos 7 stores: melhor 23).
 ## Rodada 29 (`r29D`): reteste das entradas curtas do skip de libduel_draw, libduel_mgr e libfield
 
 Bateram `fface_free` (5), `dd_fx_lines_update` (6), `fld_map_walkable` (5) e `dd_trail_update` (16). As outras 14 entradas
@@ -2916,76 +2916,76 @@ não mudaram (pragmas `opt_lifetimes`/`opt_propagation`/`opt_common_subs`/`opt_d
   substituição `velho>>>novo`, `@@` separa, `PRE>>>` insere antes da função), `ren.py` (troca de contadores),
   `dmove.py` (move 1-2 declarações por todas as posições), `sbs.sh`/`nd.sh` (diff lado a lado e normalizado).
 
-## Rodada 30 (`bA`): `menu_update` (275 -> 0), helpers inline em função que devolve valor
+## Rodada 30 (`bA`): `YgSelWnd_Cont` (275 -> 0), helpers inline em função que devolve valor
 
-O "modo sem limpeza" que parecia não ter gatilho em função que devolve valor era, em `menu_update`, a forma do fonte:
+O "modo sem limpeza" que parecia não ter gatilho em função que devolve valor era, em `YgSelWnd_Cont`, a forma do fonte:
 três trechos são helpers `static inline` com `return` em cada saída, e o `return -1` final de cada corpo inlinado é o
 destino dos `b; nop` sem preencher.
 - **Entrada depois do `switch` num helper**: `return menu_input(w, pad);` com o corpo em `if (cancelar) {...} else if
   (aceitar) {...} else if (estilo) {...} else if (botões) {...} return -1;`. Os caminhos que caem no `return -1` do
   fim viram `b <li v0,-1>; nop` / `beqz ...; nop`; os `return -1`/`return -2` explícitos vão direto ao epílogo.
-  `if (!bloqueado) {...} else se_play(...);` põe o ramo do bloqueio fora de linha (`bnezl` + `li a0`), como o original.
-- **Leitura do pad num helper** (`static inline PadState *menu_pad(w) { if (w->pad == 0) return pad_get(); return
+  `if (!bloqueado) {...} else YgSys_SndPlaySE(...);` põe o ramo do bloqueio fora de linha (`bnezl` + `li a0`), como o original.
+- **Leitura do pad num helper** (`static inline PadState *menu_pad(w) { if (w->pad == 0) return EhPad_Get(); return
   w->pad; }`): corrigiu a troca `s1`/`s2` de `pad` com as variáveis da entrada (28 -> 4). Com um local `p` no helper
   continuava trocado: o que conta é o `return` em cada saída.
-- **`if (keep_open) { ...; if (botões) return botão; } else { menu_finish(w); } return -1;`** em vez de
-  `if (botões) return botão; return -1; } menu_finish(w);`: o mwcc deixa de juntar os dois retornos num bloco e o
+- **`if (keep_open) { ...; if (botões) return botão; } else { YgSelWnd_ReqestCloseAnim(w); } return -1;`** em vez de
+  `if (botões) return botão; return -1; } YgSelWnd_ReqestCloseAnim(w);`: o mwcc deixa de juntar os dois retornos num bloco e o
   `jal` cai no `li v0,-1` compartilhado (4 -> 0, e o `b; nop` morto do `default` aparece como no original).
 - Teste booleano materializado `sltu; xori 1; bnezl`: helper `return !((bits & (1 << k)) ? 1 : 0);` usado em
   `if (menu_bit_off(...)) continue;` (com `!= 0` ou `!helper()` o mwcc funde o `!` no desvio).
-- `unsigned int accept = region_pick_value(0)` (que devolve `unsigned short`): sem o `andi 0xFFFF` repetido no `and`.
-`menu_layout` segue em 67: só a coloração dos temporários (item do 1º laço em `a1` contra `t0`, constantes do
+- `unsigned int accept = YgSys_GetAssignButton(0)` (que devolve `unsigned short`): sem o `andi 0xFFFF` repetido no `and`.
+`ygBasicWindow_Draw` segue em 67: só a coloração dos temporários (item do 1º laço em `a1` contra `t0`, constantes do
 desenrolamento uma posição acima); nenhuma forma da busca/deslocamento/cópia muda isso.
 ## Rodada 30 (`bB`): o gatilho do modo sem limpeza em funções que devolvem valor
 
 O modo sem limpeza da rodada 19 (cópias mortas depois de `b`, `b` sobre blocos mortos) **também liga em funções
 que devolvem valor**: o gatilho é um desvio condicional para um `return` **vazio**, isto é, cujo valor já está em
 `v0` (medido com o mwcc 219 num arquivo de teste e conferido nas funções já batendo do BOOT):
-- `case K: return K;` comparado logo depois do `li v0,K` do despacho (`modmgr_update`: `case 1: return 1;`;
-  `efs_cmd_ref`: `case 1: return 4;` depois do `li v0,4`);
+- `case K: return K;` comparado logo depois do `li v0,K` do despacho (`EhModule_Unload`: `case 1: return 1;`;
+  `Efs_EfScrLink`: `case 1: return 4;` depois do `li v0,4`);
   o mwcc compara os `case` na ordem inversa do fonte, então o `case` do retorno tem de vir ANTES no fonte;
 - `if (A || B) return r;`, `if (r == 0) {...} else return r;` e `switch (r) { case 0: return r; }` com `r` em `v0`
-  (resultado de chamada); `if (c) {...} return size;` com `size` calculado em `v0` (`ehf_cmd_trail`, `case 2`);
+  (resultado de chamada); `if (c) {...} return size;` com `size` calculado em `v0` (`Efs_Misc_HistoryBuffer`, `case 2`);
 - não ligam: `return -1`/`return 0` com `||` (o `li` vai para o bloco), `if (r < 0) return r;` simples, código morto
   (`if (0)`, `int k = 0; if (k)`, depois de `for (;;)`), `if (...) ; else`, atribuição vazia que não é `return`,
   e um retorno redundante (`if (r == 0) return r; return r;` some antes).
 Sinal no asm: um desvio condicional direto para o epílogo (`beqz v0,fim` / `beql ...,fim+4` com `lw ra`).
-`efs_run` e `gim_walk` estão no modo sem nenhum desvio desses no original: com um gatilho artificial (`case 0:
-return 1;` em `efs_run`, `if (r == 0 || end == 0) return r;` em `gim_walk`) o resto bate palavra por palavra, mas
+`lEfScrSys_RecursiveDispatcher` e `lEhGim_PrintChunk` estão no modo sem nenhum desvio desses no original: com um gatilho artificial (`case 0:
+return 1;` em `lEfScrSys_RecursiveDispatcher`, `if (r == 0 || end == 0) return r;` em `lEhGim_PrintChunk`) o resto bate palavra por palavra, mas
 o gatilho custa 2 palavras. Há então outro gatilho, sem código, ainda desconhecido; testados sem efeito: helpers
 inline (por `case`, do corpo do `case 0xFF`, da condição do laço, com `return` em cada `case`), `goto`/`break` para
 um `return` comum, `default: break;`, `do {} while (0)`, `switch` vazio, rótulos, pragmas (`opt_*`, `peephole`,
 `scheduling`, `optimization_level`), o build 121. `#pragma opt_common_subs off` explica as releituras de
-`child`/`size` de `gim_walk` sem o `volatile`. `efs_run`: o `default` lê `id = cmd->h.id & 0xFFFFFF` antes do 1º
+`child`/`size` de `lEhGim_PrintChunk` sem o `volatile`. `lEfScrSys_RecursiveDispatcher`: o `default` lê `id = cmd->h.id & 0xFFFFFF` antes do 1º
 teste (`lw v1,0(s2)` antes de `lw v0,36(sp)`), 26 -> 17 palavras alinhadas, todas do modo.
 ## Rodada 30 (`bC`): parâmetro u16 que o original não mascara na entrada
 
-`font_glyph_cache(img, unsigned short code)`: o mwcc só faz o `andi 0xFFFF` de um parâmetro u16 **na entrada** (e guarda a
+`lYgFont_GetAndSetCharCodeInChache(img, unsigned short code)`: o mwcc só faz o `andi 0xFFFF` de um parâmetro u16 **na entrada** (e guarda a
 cópia mascarada num `$s`) quando algum uso exige o valor estendido, por exemplo passá-lo a um callee cujo protótipo tem
 `unsigned int`/`int`. No original o u16 fica cru num `$s` e só há `andi` no uso aritmético (`code < 0x2300`): os callees
-que recebem `code` (`font_glyph_find`, `sceFontGetCharInfo`, `sceFontGetCharGlyphImage`) tinham protótipo `unsigned short`.
+que recebem `code` (`lYgFont_SearchCharCode`, `sceFontGetCharInfo`, `sceFontGetCharGlyphImage`) tinham protótipo `unsigned short`.
 Os chamadores confirmam o tipo do parâmetro: `move a1,s2` cru antes do `jal` = protótipo u16 (com `unsigned int` sai
 `andi a1,s2,0xffff`). Trocar o parâmetro para `unsigned int` no draft baixa as palavras mas quebra os chamadores que já
 batiam; o certo é mudar o protótipo dos callees (sob `#ifdef __MWERKS__` quando é API do firmware que o port implementa).
 302 -> 55 palavras (resta só `f`/`font` com `s1`/`s5` trocados).
-## Rodada 30 (`bD`): `cardinfo_draw` e `ehf_draw_shape` (BOOT) batendo
+## Rodada 30 (`bD`): `YgSys_PerfectDetail_Draw` e `lEhfDraw_SetupShape` (BOOT) batendo
 
-- **Variável que ignora a ordem das declarações = os laços dividem um contador** (`cardinfo_draw`, 54 -> 0): o `id`
+- **Variável que ignora a ordem das declarações = os laços dividem um contador** (`YgSys_PerfectDetail_Draw`, 54 -> 0): o `id`
   (`unsigned short` lido de global) ficava sempre em `s4` e o `n` em `s5`, em qualquer posição da declaração (17 posições
   de cada testadas); só `title`/`hint_l`/`hint_r`/`i` giravam entre `s0`..`s3`. Com um contador próprio por laço (`i` na
   aba de gêneros, `k` na lista, `j` nos ícones) e um `y` próprio por laço (`y`, `ly`), todos declarados no fim, o `id` cai
   para `s2` como no original (54 -> 33); depois a ordem simples resolve: `title` antes de `hint_l` (15) e `n` declarado
   depois dos novos contadores (0). Quando um `$s` não se mexe com a ordem das declarações, dividir os laços primeiro e
   só então buscar ordem. O `i` não usado deixa de existir (variáveis declaradas e não usadas não mudaram nada aqui).
-- **Clamp nos campos da struct, não nos locais** (`ehf_draw_shape`, 57 -> 0): o rascunho fazia `g = MAX(g, 0); g =
+- **Clamp nos campos da struct, não nos locais** (`lEhfDraw_SetupShape`, 57 -> 0): o rascunho fazia `g = MAX(g, 0); g =
   MIN(g, 0xFF); ...` nos locais antes de gravar `cx.mul[]`; o original grava os locais e clampa os campos:
   `cx.mul[k] = ALLEGREX_MIN(ALLEGREX_MAX(cx.mul[k], 0), 0xFF);` na ordem 2,1,0,3 (a mesma do laço com `cx.add`) e a cor
   é `c[0] + ((c[1] << 8) + ((c[3] << 24) + (c[2] << 16)))` nos dois lugares (57 -> 15). Restos: `(alpha << 24) + cor`
   em vez de `alpha * 0x1000000 + cor` (operandos do `addu`) e as declarações `r, a, g, b` (busca conjunta de 24 ordens
   de declaração x 24 ordens de clamp). `if`/ternário não geram `max`/`min`; helper `static inline` de clamp não muda.
-- Sem forma: `cardinfo_draw_frame` (7: as 16 combinações de variável x expressão para `x1/y1/x5/y5`, as ordens de
+- Sem forma: `lYgSys_PerfectDetail_DrawNameFrame` (7: as 16 combinações de variável x expressão para `x1/y1/x5/y5`, as ordens de
   declaração, reuso de `y1` para `y5` e as posições de cada atribuição não mexem na ordem dos `move` de argumento),
-  `cardinfo_draw_window` (9: `x5 = x + 5U`/`5 + x`/`(unsigned)x + 5` contra `x + 5` no fim continuam CSE).
+  `lYgSys_PerfectDetail_DrawFrame` (9: `x5 = x + 5U`/`5 + x`/`(unsigned)x + 5` contra `x + 5` no fim continuam CSE).
 
 ## Rodada 31 (`cD`): varredura de tipo de retorno nos gmodules
 
@@ -3002,8 +3002,8 @@ descrição basta para refazer):
    Função que termina em `j alvo` (chamada em cauda: `duel_088D184C/1920/1D58` -> `duel_act_apply`) não tem `jr ra`
    e devolve o que o alvo devolve.
 2. **Imports**: o mesmo teste nos `jal` para os stubs (`import:` em `symbols/`), contra a definição no módulo que
-   exporta. Achou só funções do BOOT (lista no relatório da rodada; a principal é `gfx_begin_2d`, `void` em
-   `src/BOOT/ehp.c` e com o retorno usado em 48 de 48 chamadas: falta `return mtx_commit(list);`).
+   exporta. Achou só funções do BOOT (lista no relatório da rodada; a principal é `EhfDraw_SetupViewPre`, `void` em
+   `src/BOOT/ehp.c` e com o retorno usado em 48 de 48 chamadas: falta `return EhGumPckt_SetCurMatrix(list);`).
 3. **Protótipo x definição** (texto): definição `void` com protótipo local não-`void` em outro arquivo E uso do valor
    nesse arquivo (`x = f(`, `return f(`, `if (f(`). É o critério completo para chamadores que já batem (o C deles só
    compila usando o valor se o protótipo local devolver valor). Os `int f();` K&R de `dd_event_cmd.c` são ruído:
@@ -3011,8 +3011,8 @@ descrição basta para refazer):
 4. **Ponteiros de função**: o próprio gcc lista toda conversão entre tipos de função
    (`gcc -m32 -std=gnu89 -fsyntax-only -DNON_MATCHING -Wincompatible-pointer-types -Wcast-function-type`; sem `-w`) e
    `-Wpedantic` lista as que passam por `void *`. Filtrando as que trocam `void` por valor: zero nos gmodules depois
-   do conserto de 2026-11-14. `void (*)(void)` é curinga para o gcc (callbacks de cena em `ehscript_register` /
-   `sys_state_set_callbacks`): conferido à mão, o BOOT não lê o retorno deles. Do lado do binário, a lista dos
+   do conserto de 2026-11-14. `void (*)(void)` é curinga para o gcc (callbacks de cena em `EhScript_RegisterScript` /
+   `EhSys_ChangeMode`): conferido à mão, o BOOT não lê o retorno deles. Do lado do binário, a lista dos
    consumidores é "funções com `jalr` cujo `v0` é lido depois"; como quase todos batem, o tipo do ponteiro no C
    deles já devolve valor.
 
@@ -3021,47 +3021,47 @@ que a última chamada de desenho deixou, que é a lista; `void *` com `return li
 `dd_popup_now` (`return dd_task_add(&t);`, `dd_counter` guarda a tarefa), `duel_0887DBB4` (`return
 duel_088D13CC(a, mask);`), `duel_088D184C`, `duel_088D1920`, `duel_088D1D58` (`return duel_act_apply(...)`).
 `make host-lto` classifica `void` x valor como benigno; só é benigno quando o lado `void` é o do chamador.
-## Rodada 31 (`cC`): `cardlist_draw_arrow`, `cardinfo_draw_window` e `cardinfo_draw_frame` (BOOT) batendo
+## Rodada 31 (`cC`): `YgSys_CardDetail_Raw_DrawScrollArray`, `lYgSys_PerfectDetail_DrawFrame` e `lYgSys_PerfectDetail_DrawNameFrame` (BOOT) batendo
 
-- **Gatilho do modo sem limpeza com várias saídas antecipadas** (`cardlist_draw_arrow`, 156 -> 0): as três saídas num
+- **Gatilho do modo sem limpeza com várias saídas antecipadas** (`YgSys_CardDetail_Raw_DrawScrollArray`, 156 -> 0): as três saídas num
   só `if (t0 == 0 || (t1 != 0 && now > t1 + period) || (t1 != 0 && now < t1)) return list;` (o `list` é o resultado da
   chamada anterior, ainda em `v0`). Sinais no asm: o 1º termo vira `beqzl ...,epílogo+4` com o `lw ra` no atraso, o termo
   do meio desvia direto para o epílogo (`bnez at,fim; nop`) e só o último termo fica como teste que pula um `b fim; nop`.
   Com dois `if` separados, com `if (...) {...} else return list;` ou com os testes aninhados o modo liga mas a forma de
   um dos três testes muda (ou `list` vai para `a0`, com `move v0,a0` em cada saída).
-- **Expressão escrita por extenso no último uso** (`cardinfo_draw_window` 9 -> 0, `cardinfo_draw_frame` 7 -> 0): o
+- **Expressão escrita por extenso no último uso** (`lYgSys_PerfectDetail_DrawFrame` 9 -> 0, `lYgSys_PerfectDetail_DrawNameFrame` 7 -> 0): o
   reaproveitamento de valor do mwcc depende dos registradores. Uma expressão igual à atribuída a uma variável
   (`x5 = x + 5; ... f(x + 5)`) só reaproveita o registrador da variável enquanto ele não foi sobrescrito, e as
   expressões por extenso mantêm vivos os operandos (`y`, `v`), o que impede o mwcc de dar o registrador deles a outro
   valor. Na janela o original tem UMA variável temporária reutilizada (`t = v + 12`, depois `t = x + 5`, depois
-  `t = v + 5`) e a última chamada é `draw_sprite(list, x + 5, y + 5, 0, 5, v + 5, 0, 0)`: `y + 5` e `v + 5` saem dos
+  `t = v + 5`) e a última chamada é `EhPckt_GuDrawSprite(list, x + 5, y + 5, 0, 5, v + 5, 0, 0)`: `y + 5` e `v + 5` saem dos
   registradores de `y1`/`t` e `x + 5` é recalculado (`addiu a1,s5,5`). Na moldura, `x5`/`y5` são variáveis e só a
   última chamada usa `x + 5, y + 5` por extenso: isso muda a ordem dos `move` de argumento de três chamadas
   ANTERIORES. Quando a diferença é a ordem dos `move` depois de uma chamada ou um `$s` reaproveitado, testar para cada
   valor {variável em todos os usos, expressão em todos, variável e expressão só no último uso} (256 combinações na
   moldura, 7 batem).
 - Sem forma (medições novas para a lista de skip):
-  - `font_word_width` (25): `c` fica sempre no `$s` mais baixo (120 ordens de declaração, tipos, variável própria na
+  - `lYgFont_GetNextStringNoTaboo` (25): `c` fica sempre no `$s` mais baixo (120 ordens de declaração, tipos, variável própria na
     cauda, laço `for(;;)`/`continue`, helper inline do avanço, 320 variantes aleatórias de 16 mutações). Sem o
     `c = rtotal` do rubi o `c` sobe um registrador, mas continua abaixo de `w`; o original tem `w` abaixo de `c`.
-  - `font_layout_end` (2): o `n * 32` do caso 1 do 2º laço sai em `v1` quando `n` não é zerado dentro do laço (sem os
+  - `lYgFont_OpBufFlash` (2): o `n * 32` do caso 1 do 2º laço sai em `v1` quando `n` não é zerado dentro do laço (sem os
     `n = 0` dos casos 3 e 4) e em `v0` com eles; variáveis próprias (`n2`, `verts2`) no 2º laço são fundidas.
-  - `cardlist_draw_at` (3): `sh`/`cmp`/`mask` como variáveis ou por extenso em qualquer ordem (48 formas) não mudam
+  - `YgSys_CardDetail_Draw_WithPosition` (3): `sh`/`cmp`/`mask` como variáveis ou por extenso em qualquer ordem (48 formas) não mudam
     a ordem `a0, a2, jal, a3`; o `&v->shown` por extenso nos dois usos não é reaproveitado entre chamadas.
-  - `msgbox_open` (11): o 2 do teste fica em `a3` junto com o 4º argumento com qualquer forma do argumento (ternário,
+  - `YgSys_SysMsg_Init` (11): o 2 do teste fica em `a3` junto com o 4º argumento com qualquer forma do argumento (ternário,
     if/else, variável, helper inline com `return` por saída, tipo do parâmetro `initial`, cast no `switch`).
-  - `netsync_transfer` (1): 84 formas da soma (`((chunk - 1) << 7) + x->size * i`, ordem, casts, variável hoisted)
+  - `YgAdh_Game_ActTrans128` (1): 84 formas da soma (`((chunk - 1) << 7) + x->size * i`, ordem, casts, variável hoisted)
     dão sempre `addu v1,s0,v1`.
 ## Rodada 31 (`cA`): som do BOOT, identidade de variáveis
 
-Quatro entradas antigas do skip batendo (`snd_obj_begin` 43, `snd_streams_decode` 15, `snd_box_filter` 11,
-`snd_curve_volume` 6); em todas a causa era **qual variável guarda o quê**, não ordem de declaração:
+Quatro entradas antigas do skip batendo (`Sndi_PlayGo` 43, `Sndi_MainThreadProgAtrac` 15, `Sndi_ThreadAtracLowPassFilter` 11,
+`Sndi_Get3DVolRate` 6); em todas a causa era **qual variável guarda o quê**, não ordem de declaração:
 
-- **Resultado de chamada guardado numa variável e convertido em outra** (`snd_obj_begin`): `t = snd_data_ptr_18(...)`
+- **Resultado de chamada guardado numa variável e convertido em outra** (`Sndi_PlayGo`): `t = Snd_DataGetToneDatAddressFromWaveBank(...)`
   (protótipo local devolvendo `SndTone *`) deixava `t` sempre no registrador mais baixo (`s0`), qualquer que fosse a
   ordem das declarações, o tipo, o bloco ou o lugar da chamada. Com o protótipo igual à definição (`unsigned char *`) e
-  `e = snd_data_ptr_18(grp, p); t = (SndTone *)e;` (o `e` já existente), `t` passa a seguir a ordem das declarações como
-  as outras. O cast direto `t = (SndTone *)snd_data_ptr_18(...)` não serve; tem de haver a variável intermediária.
+  `e = Snd_DataGetToneDatAddressFromWaveBank(grp, p); t = (SndTone *)e;` (o `e` já existente), `t` passa a seguir a ordem das declarações como
+  as outras. O cast direto `t = (SndTone *)Snd_DataGetToneDatAddressFromWaveBank(...)` não serve; tem de haver a variável intermediária.
   Depois disso, `pitch` declarado no bloco do laço (variável de bloco = registrador mais baixo) fecha os `$s`.
   Sintoma para reconhecer: um `$s` que **nenhuma** ordem de declaração move e que é definido direto de um `jal`.
 - Sonda usada para achar isso: compilar variantes mutiladas (tirar trechos, trocar a definição de uma variável) e ler
@@ -3069,41 +3069,41 @@ Quatro entradas antigas do skip batendo (`snd_obj_begin` 43, `snd_streams_decode
   Mostrou que com pressão de registradores as variáveis baratas (poucos usos no laço) recebem os `$s` mais altos em
   ordem de custo crescente, as demais seguem a ordem das declarações (mais cedo = mais alto), e que somar usos a uma
   variável barata (`grp` +5 usos) a devolve à ordem das declarações.
-- **Reaproveitar a variável temporária da função** (`snd_streams_decode`): nos dois laços de mistura saturada a amostra
+- **Reaproveitar a variável temporária da função** (`Sndi_MainThreadProgAtrac`): nos dois laços de mistura saturada a amostra
   esquerda é calculada em `tmp` (a mesma variável do canal direito, que tem o endereço tomado por
   `sceAtracGetLoopStatus`) e somada numa variável separada (`sum = tmp + dst[0]`); com um `lo` próprio o mwcc escolhe
   outros `$t` (t1/t0/t1 em vez de t0/t1/t3). Os stores mortos em `tmp` da metade esquerda somem; só os do canal
   direito ficam (`sw t0,152(sp)`), o que é a pista: um local com endereço tomado gravado na pilha dentro de um laço
   que não precisa dele é o temporário geral da função.
-- **Ordem das atribuições no `for`** (`snd_box_filter`): `for (k = (n - 16) * 2, i = 0; ...)` em vez de `i = 0, k = ...`
+- **Ordem das atribuições no `for`** (`Sndi_ThreadAtracLowPassFilter`): `for (k = (n - 16) * 2, i = 0; ...)` em vez de `i = 0, k = ...`
   troca `t0/t1` de `k` e `i` **no laço seguinte** (as mesmas variáveis); depois `idx = k; r = 0; l = 0; i = 0;` na ordem
   do asm. A busca das 720 ordens de declaração não podia achar: a ordem que conta é a da primeira atribuição.
-- **Calcular no próprio resultado** (`snd_curve_volume`): `v = (c->vol_mid - base) * ... ; if (v < 0) v = -v; v = v +
+- **Calcular no próprio resultado** (`Sndi_Get3DVolRate`): `v = (c->vol_mid - base) * ... ; if (v < 0) v = -v; v = v +
   base;` em vez de um `d` separado. `v` redefinido com `base` vivo faz os dois interferirem, o mwcc deixa de fundir
   `v = base` (`lhu v1` + `move v0,v1` no delay slot em vez de `lhu v0`), e o `base = c->vol_far` pode ficar dentro do
   `if` (onde o original o carrega) sem encolher a função.
-- `snd_echo_mix`, `snd_stereo_widen` e `snd_box_filter` são `static` de verdade (`#ifdef __MWERKS__`, `type:func
+- `Sndi_ThreadAtracReverbMixProg`, `Sndi_ThreadAtracSurroundFilter` e `Sndi_ThreadAtracLowPassFilter` são `static` de verdade (`#ifdef __MWERKS__`, `type:func
   static` em `symbols/` para o `PROVIDE` que `snd_out.c` usa): `snd_mix.c` e `snd_out.c` eram uma unidade só no original.
-- Sem forma: `snd_group_release_all` (12: o original dá `s1` a `free` e `s0` ao contador; tipos, variável de início/fim
+- Sem forma: `Snd_UnLoadPackDataAll` (12: o original dá `s1` a `free` e `s0` ao contador; tipos, variável de início/fim
   intermediária, contador de bloco, helper inline do laço, `which` reaproveitado como contador ou limite (196 B), cópia
-  local de `free`, usos extras: `free` fica sempre por último), `snd_group_cmd` (1: `bne v0,s3`; `val = mask` nos
+  local de `free`, usos extras: `free` fica sempre por último), `Snd_StopAll` (1: `bne v0,s3`; `val = mask` nos
   casos, tipos x ordem dos operandos, `continue`, `goto`, local para o valor mascarado).
 ## Rodada 31 (`cB`): quatro famílias novas no BOOT (5 funções do skip batendo)
 
-- **A zeragem `if (p) do { *p++ = 0; } while (--n);` é o que o mwcc gera para `T x = { 0 };`** (`ehf_cmd_keys`,
+- **A zeragem `if (p) do { *p++ = 0; } while (--n);` é o que o mwcc gera para `T x = { 0 };`** (`Efs_Misc_VectorLinear`,
   49 -> 0). Escrita à mão, os dois temporários do laço são variáveis do fonte e entram na coloração em outra posição:
   o sintoma é "só alocação de `$t`/`$v`" em volta de um laço de bytes com `beqz` de ponteiro nulo sobre um endereço de
   pilha. Trocar por `Vec4 kv = { 0 };` (ou `unsigned int cmd[4] = { 0 };`, como em `dl.c`) antes de qualquer busca de
   ordem. Vale retestar as entradas do skip que têm esse laço escrito à mão.
-- **Expressão escrita por extenso no lugar da variável local** (`draw_sphere_visible` 60 -> 0, `dl_clear` 11 -> 0):
+- **Expressão escrita por extenso no lugar da variável local** (`EhGum_CheckInView` 60 -> 0, `EhPckt_GuClear` 11 -> 0):
   quando o código é idêntico e só a numeração dos registradores difere, repetir a expressão (`c[1] * (c[2] * v[1])`,
   `c->clear_depth << 24 | c->clear_color & 0xFFFFFF` dentro do laço) e deixar o CSE/o hoisting criarem o temporário.
   O valor passa a ser um temporário do compilador, colorido depois das variáveis do fonte, e libera o registrador
   que a variável local ocupava. Testar por uso (só os usos tardios por extenso já bastam) e depois buscar a ordem
   das declarações.
-- **`x &= M; x |= v;` em duas instruções** (`dl_tex_image` 23 -> 0) não é o mesmo que `x = x & M | v`: muda qual
+- **`x &= M; x |= v;` em duas instruções** (`EhPckt_GuTexImage` 23 -> 0) não é o mesmo que `x = x & M | v`: muda qual
   operando fica com o registrador de destino do `or` e desfaz o agendamento atrasado dos stores anteriores.
-- **Estado da unidade de tradução: a primeira função que usa aritmética de `double`** (`ehf_ptcl_cone` 13 -> 0).
+- **Estado da unidade de tradução: a primeira função que usa aritmética de `double`** (`lEfs_Ptcl_EmitOpt_Pos_Cone_Clbk` 13 -> 0).
   Na primeira função do arquivo que chama `__muldf3`/`__adddf3`, o mwcc dá `a0`/`a1` aos temporários do primeiro
   bloco; nas seguintes, `t0`/`t1` (e a cópia do parâmetro para `$s` desce). O original tinha `ring`, `shell` e
   `cone` na mesma unidade; o nosso corte de arquivo punha `cone` como primeira função de `particle3.c`. Correção:
@@ -3111,7 +3111,7 @@ Quatro entradas antigas do skip batendo (`snd_obj_begin` 43, `snd_streams_decode
   cujo sintoma seja "`a0`/`a1` no lugar de `t0`/`t1` no início da função": colar antes dela
   `double dummy_(double x, double y) { return x * y; }` numa cópia do arquivo e medir; se bater, a função pertence
   à unidade do arquivo anterior. `__extendsfdf2`/`__truncdfsf2` sozinhos e chamadas comuns não disparam.
-- Não resolvido: `dl_enable` (2 palavras, ordem dos dois `addiu -1`; 40 formas novas, nenhuma abaixo de 2).
+- Não resolvido: `EhPckt_GuEnable` (2 palavras, ordem dos dois `addiu -1`; 40 formas novas, nenhuma abaixo de 2).
 ## Rodada 32 (`dA`): o teste de entrada mantido é um contador `enum` (libduel_draw, 12 funções batendo)
 
 - **Família "laço interno com o teste de entrada mantido" resolvida** (no skip desde a rodada 9, 10 funções): o contador
@@ -3245,7 +3245,7 @@ Bateram `fld_sprite_quad`, `pda_draw_mail_item`, `fbag_draw`, `fcal_draw_tabs`, 
   desvio condicional vai para o 1º corpo e o outro caminho sai por `b` (`beql x,K,A+4; b B+4`), a fonte é
   `switch (x) { case K: A; break; default: B; break; }`, mesmo com A e B iguais (case 27). Um `if (n > 0 && n < 4)
   ... else ...` com `blezl; slti v0; bnezl; b; nop` é `switch (n) { case 1 ... 3: ...; break; default: ... }`.
-  `fbag_draw`: `switch (b->state) { case 0: case 12: return list; }` e o idioma por `switch (cfg_get_language())
+  `fbag_draw`: `switch (b->state) { case 0: case 12: return list; }` e o idioma por `switch (YgSys_GetLang())
   { case 1: default: en; break; case 0: jp; break; }` (o `li v1,1` morto).
 - **Locais não inicializados copiados da pilha no prólogo** (`st_chr_dn_find`, `lw v0,92(sp); sw v0,60(sp)` e
   `lw s7,76(sp)` antes de qualquer store): é uma **struct local** só preenchida em alguns caminhos (`struct { int
@@ -3293,7 +3293,7 @@ Nove entradas antigas batendo, uma a 4 instruções. Em nenhuma a causa era orde
   O laço de bytes escrito à mão trocava `a0/v0` e a carga de `a->player`; `x = { 0 }` no escopo da função zera no
   início da função (203 palavras): tem de ser no bloco.
 - **Resultado de chamada por um temporário próprio, um por chamada** (`duel_bonus_calc`, 36 -> 0): `t =
-  game_state2_get(); r = (DuelResults *)t;` e `u = sysstate2_get_ptr_51c(); rec = (unsigned char *)u;` (`void *t,
+  YgSys_GetDuelResultLatestPtr(); r = (DuelResults *)t;` e `u = YgSys_GetDuelRecordPtr(); rec = (unsigned char *)u;` (`void *t,
   *u`). Sem eles `r` não se move e `rec` fica sempre um registrador abaixo de `k` (tabela ordem -> registradores com
   `build/tmp/eC/regs.py`: 24 resultados para 120 ordens = um par amarrado). Com os dois, a ordem `b, t, u, i, k, rec`
   bate. Quando a tabela mostra duas variáveis sempre adjacentes, uma delas precisa de outra identidade.
@@ -3338,7 +3338,7 @@ Nove entradas antigas batendo, uma a 4 instruções. Em nenhuma a causa era orde
   ALINHADO (`build/tmp/mA/sbr.py`), que mostrou "todos os registradores certos menos `top`" com `top` por extenso,
   e depois variável x expressão por uso (`sb5.py`, 280 formas).
 - **Resultado de chamada por uma variável `unsigned` antes do `int`** (`*_search_finish` x4, 8 -> 0):
-  `unsigned int n; n = wcslen(word); len = n;` com as declarações `i, n, k, len, v`. É a "identidade" da rodada 31
+  `unsigned int n; n = YgSys_wcslen(word); len = n;` com as declarações `i, n, k, len, v`. É a "identidade" da rodada 31
   com outro tipo: o `len` definido direto do `jal` ficava sempre no `$s` mais baixo.
 - **Inicializador na declaração x atribuição em instrução** decide a ordem das cargas e os temporários:
   `tpanel_init` (2 -> 0: `TTab *t = p->tab; TBox *b = &p->box;` no topo, antes das gravações pelo parâmetro),
@@ -3402,7 +3402,7 @@ Nove entradas antigas batendo, uma a 4 instruções. Em nenhuma a causa era orde
   conversão implícita (unsigned -> int do protótipo) é carregado primeiro. Varrer int/unsigned dos globais
   (`duel_w_08919654` é unsigned) e, onde o protótipo unificado atrapalha, ler o global com o tipo do parâmetro
   (`*(int *)&duel_w_0891964C`) em vez de mudar o protótipo.
-- `card_get_type(pl->field[zz].card.id & 0xFFFF)` dá o `andi a0,a0,0xffff` no delay slot quando o id já está em
+- `CARD_GetType(pl->field[zz].card.id & 0xFFFF)` dá o `andi a0,a0,0xffff` no delay slot quando o id já está em
   `a0` do teste anterior (`duel_field_controller`, 102 -> 101); `(unsigned short)` é dobrado.
 - Sem forma (ver o comentário de cada `NON_MATCHING`): `duel_req_mill` (9; `p` sempre em `$s5`: busca conjunta
   ordem x inicializador x tipos, 150 amostras, a melhor é a atual; corpo ou só o cálculo de `banish` num inline; id
@@ -3423,7 +3423,7 @@ As duas últimas funções sem C nenhum. Escritas a partir do asm e batendo na p
   definição (aqui antes do template `int step[4]` da função), o que dá a ordem do original mesmo quando ela não é
   a de uso ("Undo" antes de "FildMagic").
 - **Macro x `static inline` pelo momento em que o argumento é lido**: o bloco de destaque repetido 6 vezes relê
-  `m->sel` DEPOIS das chamadas (`lw` logo antes do `draw_sprite`) = macro (o inline avalia o argumento antes e
+  `m->sel` DEPOIS das chamadas (`lw` logo antes do `EhPckt_GuDrawSprite`) = macro (o inline avalia o argumento antes e
   o guarda em `$s`). Já o envio para `zone_cmd` é `static inline` recebendo `m`: o local dele fica ABAIXO dos
   locais da função na pilha e o global `debug_target` é lido por endereço absoluto dentro dele, enquanto a função
   o tem em `$s1`.
@@ -3483,7 +3483,7 @@ era ordem de declaração; os mecanismos, do mais geral para o mais específico:
 - **Variável que não existe no original (a expressão é repetida e o temporário é do CSE)**. Sinal: posições de pilha
   ou `$f`/`$s` trocados que nenhuma ordem de declaração move. Um local com nome é criado na ordem das declarações;
   o temporário do CSE é criado quando o mwcc acha a SEGUNDA ocorrência, na ordem em que as redundâncias aparecem.
-  - `dd_fx_shatter_update`: sem `alpha`/`tint`; `dl_ambient_light(list, (unsigned)(255.0f * fade) << 24 | 0xFFFFFF)`
+  - `dd_fx_shatter_update`: sem `alpha`/`tint`; `EhPckt_GuAmbient(list, (unsigned)(255.0f * fade) << 24 | 0xFFFFFF)`
     escrito nas 3 chamadas e a expressão do tint nas 2 (macros `DD_SHATTER_ALPHA`/`DD_SHATTER_TINT`). O tint ganha o
     slot 116 e o alfa o 112 (a 2ª ocorrência do tint vem antes da 2ª do alfa), abaixo do ponteiro de indução do 1º
     laço de desenho (120). Com locais, o alfa (declarado antes) ficava em 120.
@@ -3507,7 +3507,7 @@ era ordem de declaração; os mecanismos, do mais geral para o mais específico:
 - **Bloco do local até o último uso**: `DdShatterTint c` vive num bloco que vai até o fim da 2ª passada (o tint é
   recalculado lá); declarado no nível da função fica 24 bytes acima na pilha.
 - **Parâmetro modificado no lugar** (`dmgr_pt_sprite`, 127 -> 0; vale para a gêmea `tpt_sprite`): `x += w; y += 9;
-  u = (i - 0xE) * 0xC + 0x79; ... draw_sprite(list, x, y, 0, u, 0xC0, 0, 0);` em vez de `v = x + w` e `(short)(y +
+  u = (i - 0xE) * 0xC + 0x79; ... EhPckt_GuDrawSprite(list, x, y, 0, u, 0xC0, 0, 0);` em vez de `v = x + w` e `(short)(y +
   9)` no argumento. Com as duas definições novas `x` e `y` ganham custo e o mwcc derrama `p` (2 usos) e não `x`:
   é isso o "x em s8, p na pilha" do motivo antigo. Sinal: `lh v1,62(sp); move s2,v1` (o parâmetro derramado relido
   para um `$s` que acabou de ficar livre) = o parâmetro tem uma segunda definição adiante.
@@ -3576,7 +3576,7 @@ era ordem de declaração; os mecanismos, do mais geral para o mais específico:
 ## Rodada 33 (`gA`): segundo passe no skip do BOOT (8 de 14 batendo)
 
 - **Estado da unidade de tradução sem função vizinha que o explique: função `static` descartada pelo linker**
-  (`wsprintf`, 276 -> 0). O sintoma era o da rodada 31 (`cB`): o original nunca usa `a2`/`a3` como temporários
+  (`YgSys_swprintf`, 276 -> 0). O sintoma era o da rodada 31 (`cB`): o original nunca usa `a2`/`a3` como temporários
   (`t0`/`t1`/`t2` no lugar). Colar `double dummy_(double x, double y) { return x * y; }` antes da função derruba 293
   -> 186 palavras alinhadas, e `pad` declarado antes de `sign` fecha o resto. O que liga o estado, medido com funções
   de teste: qualquer função ANTERIOR do arquivo que gere chamada de runtime de `double` (`__muldf3`, `__adddf3`,
@@ -3584,7 +3584,7 @@ era ordem de declaração; os mecanismos, do mais geral para o mais específico:
   metade alta). Não ligam: `__extendsfdf2`/`__truncdfsf2`/`__fixdfsi`/`__floatsidf` sozinhos, soma/deslocamento/
   comparação de `long long`, divisão, float, varargs, chamadas com 8+ argumentos, protótipos, globais `double`,
   `static inline` sem uso (não é compilada), `f *= 10.0` (o mwcc estreita para `mul.s`). Nenhuma função do binário
-  entre 0x0881A000 e 0x08870000 perto de `wsprintf` chama esses helpers, logo a função que ligava o estado não está
+  entre 0x0881A000 e 0x08870000 perto de `YgSys_swprintf` chama esses helpers, logo a função que ligava o estado não está
   no módulo: o linker original (dead-strip) a removeu. Reprodução sem mexer em ferramentas, sob `__MWERKS__`:
   `static double wfmt_tu_state(double x, double y) __attribute__((section(".init")));` + a definição. Uma `static`
   sem uso É emitida pelo mwcc (seção `.text` própria, 8 bytes) e deslocaria o módulo; em `.init` (o atributo só
@@ -3594,42 +3594,42 @@ era ordem de declaração; os mecanismos, do mais geral para o mais específico:
   Vale retestar no skip toda entrada cujo motivo seja "temporários um registrador acima" / "`a2`/`a3` no lugar de
   `t0`" com o dummy colado antes (`build/tmp/gA/tu3.py` roda uma bateria de 33 dummies por função e lista só os que
   mudam a contagem alinhada; nas outras 13 entradas do BOOT nenhum muda nada).
-- **Resultado de chamada por um temporário do MESMO tipo estreito** (`font_word_width`, 25 -> 0): `c` (`unsigned
-  short`) definido direto de `wtext_next_char(...)` ficava sempre no `$s` mais baixo; `ch = wtext_next_char(...); c =
+- **Resultado de chamada por um temporário do MESMO tipo estreito** (`lYgFont_GetNextStringNoTaboo`, 25 -> 0): `c` (`unsigned
+  short`) definido direto de `lYgFont_GetNextChar(...)` ficava sempre no `$s` mais baixo; `ch = lYgFont_GetNextChar(...); c =
   ch;` com `unsigned short ch` o devolve à ordem das declarações (com `ch` `int`/`unsigned int`, ou passando por
   `slot`, não muda nada: 25-26). Depois disso a busca conjunta (ordem das declarações x inicializador ou instrução
   x ordem das instruções, `build/tmp/gA/f2.py`) acha a ordem em 150 amostras. É a "identidade" das rodadas 31/32 com
   a condição nova de o temporário ter o tipo do destino.
-- **Endereço de campo com aritmética inteira muda a ordem dos argumentos** (`cardlist_draw_at`, 3 -> 0):
+- **Endereço de campo com aritmética inteira muda a ordem dos argumentos** (`YgSys_CardDetail_Draw_WithPosition`, 3 -> 0):
   `(CardStats *)((int)v + 0xD8)` no lugar de `&v->shown_cmp` faz o mwcc calcular esse argumento ANTES dos `move` dos
   outros (ele deixa de ser "endereço simples", que o mwcc emite por último e põe no atraso do `jal`). As formas com
   `char *`, `&(&v->shown)[1]`, `&v[0].shown_cmp`, `volatile` e a variável local não mudam. Sob `__MWERKS__`; o port
   fica com `&v->shown_cmp`.
-- **Busca conjunta de FORMA x ordem das instruções** (`dl_enable`, 2 -> 0, 40 formas manuais antes): sorteando ao
+- **Busca conjunta de FORMA x ordem das instruções** (`EhPckt_GuEnable`, 2 -> 0, 40 formas manuais antes): sorteando ao
   mesmo tempo a forma de cada valor (uma expressão só / duas instruções / temporário próprio / `--`) e a ordem das
   instruções respeitando as dependências (`build/tmp/gA/d1.py`), 2 de 500 amostras batem: `sx` lido antes de `sy`,
   `right = sx + c->scissor_w; x = right - 1;` (temporário próprio para a borda) e `y` numa expressão só. Ao promover,
   o `@rodata` de `dl.c` teve de crescer para cobrir a jump table de 22 entradas (0x0887539C).
-- **`if` aninhado no lugar de `switch` conserta o atraso do `jal` do ramo `default`** (`msgbox_open`, 10 -> 8
+- **`if` aninhado no lugar de `switch` conserta o atraso do `jal` do ramo `default`** (`YgSys_SysMsg_Init`, 10 -> 8
   alinhadas): `if (type != 2) { if (type != 1) A else B } else C` dá o `move a1` no atraso do `jal` de `A` (com o
   `switch`, o argumento vem do bloco de despacho e o mwcc deixa `nop`). O que sobra é o 2 do teste em `a3` junto com
   o do 4º argumento (`type - 2 != 0` / `type ^ 2` separam, mas trocam a instrução do teste).
-- Sem efeito em `efs_run`/`gim_walk` (modo sem limpeza): os gatilhos da rodada 32 (`return A && B` em helper, helper
+- Sem efeito em `lEfScrSys_RecursiveDispatcher`/`lEhGim_PrintChunk` (modo sem limpeza): os gatilhos da rodada 32 (`return A && B` em helper, helper
   void com `||`/`else return`, `case 0: case K: default:`, `switch` com o `case` do retorno primeiro), todos os ~190
   pragmas booleanos do compilador (lista tirada das strings do `mwccpsp.exe`, `build/tmp/gA/ps.py`), `-inline`/`-opt`
   na linha de comando, `static`/`inline`/K&R na definição, e uma função anterior (emitida ou `static`) com o gatilho
   (o modo não vaza entre funções). As duas são recursivas; `inline` na definição faz o mwcc expandir a recursão um
-  nível (0x21C bytes em `gim_walk`), não é isso.
+  nível (0x21C bytes em `lEhGim_PrintChunk`), não é isso.
 - **Operandos de `addu`/`bne` trocados (o original põe o temporário primeiro, o mwcc o termo de vida longa)**: o
-  temporário era uma VARIÁVEL do fonte. `snd_group_cmd` (1 -> 0): `if ((int)val < 0 || (id = cur->id & mask, id ==
+  temporário era uma VARIÁVEL do fonte. `Snd_StopAll` (1 -> 0): `if ((int)val < 0 || (id = cur->id & mask, id ==
   val))` com `unsigned int id` (atribuição dentro da condição, com vírgula; `(id = ...) == val` e a atribuição numa
-  instrução antes do `if` não servem). `netsync_transfer` (1 -> 0): `p = peer_get(i) + 4; done = x->size * i;
+  instrução antes do `if` não servem). `YgAdh_Game_ActTrans128` (1 -> 0): `p = YgAdh_Game_GetRcvPtr(i) + 4; done = x->size * i;
   memcpy(x->dst + (done + ((chunk - 1) << 7)), p, 0x80);` reaproveitando `done` e `p` (uma variável nova ganha um
   `$s` e aumenta o quadro; a atribuição tem de vir DEPOIS da chamada que produz a origem). Estavam no skip desde as
   rodadas 9/10 como "ordem dos operandos, sem forma".
-- `movie_main_loop` (2 -> 0) com o mecanismo do agente jA (um bloco dá a cópia likely a UM desvio só): um único
+- `playMovie` (2 -> 0) com o mecanismo do agente jA (um bloco dá a cópia likely a UM desvio só): um único
   `out: return r;` alcançado pelas três saídas (`goto out` na saída do input e na saída normal, `fail:` caindo nele).
-  Em `efs_run` o mesmo (rótulo único para os três `return 0` e/ou os dois `return -1`) piora: 20-31 alinhadas.
+  Em `lEfScrSys_RecursiveDispatcher` o mesmo (rótulo único para os três `return 0` e/ou os dois `return -1`) piora: 20-31 alinhadas.
 
 ## Rodada 34 (lG): SDK do BOOT pelo GCC da Sony
 
@@ -3726,7 +3726,7 @@ Scripts (em `build/tmp/lA/`): `ad_all.sh` (distância alinhada de todas as varia
 ## Rodada 34 (`lC`): cópia apagada na cabeça do laço, alias de `const` no escalonador, callee `static` que mantém v0, arquivos que são uma unidade só
 
 Terceira passada nas 16 entradas de BOOT, libfield, libstory e libtutorial: 8 batendo (`st_scr_find_es`,
-`st_pl_card_bit_set`, `fbm_icon`, `fld_digits`, `font_layout_end`, `tut_event_hook`, `fld_bg_draw_sky`; `wsprintf` já
+`st_pl_card_bit_set`, `fbm_icon`, `fld_digits`, `lYgFont_OpBufFlash`, `tut_event_hook`, `fld_bg_draw_sky`; `YgSys_swprintf` já
 batia). Nenhuma
 era ordem de declaração. Mecanismos novos:
 
@@ -3753,7 +3753,7 @@ era ordem de declaração. Mecanismos novos:
   qualquer posição a partir da 5ª bate, ficou a última (como em `fld_digits`). Os outros chamadores continuam
   batendo.
 - **Callee `static` do mesmo arquivo mantém `v0` vivo através da chamada** (`tut_event_hook`, 15 -> 0;
-  `font_layout_end`, 2 -> 0). O mwcc trata `v0` como vivo na saída de toda função (inclusive `void`): num trecho de
+  `lYgFont_OpBufFlash`, 2 -> 0). O mwcc trata `v0` como vivo na saída de toda função (inclusive `void`): num trecho de
   onde se chega ao fim sem passar por uma chamada que estrague `v0`, ele não usa `v0` para temporários. Uma chamada
   a função `static` já compilada no arquivo, que não toca em `v0`, NÃO conta como definição. Sintoma: o original usa
   `v1/a0` (ou `a0/a1`) onde o nosso usa `v0/v1` em temporários ANTES de uma chamada a uma função do próprio módulo
@@ -3761,11 +3761,11 @@ era ordem de declaração. Mecanismos novos:
   (`tut_ev_clear`; em `symbols/`, `type:func static, matched ...`). É o mesmo conhecimento de registradores que
   mantém `$t`/`$a` vivos (rodadas 8/32), agora visto pelo lado de `v0`.
 - **Quatro arquivos do BOOT eram uma unidade de tradução** (`font.c` + `font_text.c` + `font_flags.c` +
-  `font_tags.c`, agora só `src/BOOT/font.c`, 0x08845AC0-0x0884A9B4). `font_layout_end` (ex-`font_tags.c`) só bate
-  com `font_glyph_vertices` (ex-`font.c`) `static` e definida antes no mesmo arquivo; como as faixas de `.text` e
+  `font_tags.c`, agora só `src/BOOT/font.c`, 0x08845AC0-0x0884A9B4). `lYgFont_OpBufFlash` (ex-`font_tags.c`) só bate
+  com `lYgFont_SetOneCharaArray` (ex-`font.c`) `static` e definida antes no mesmo arquivo; como as faixas de `.text` e
   de `.data` dos quatro são contíguas, a fusão não mexe em mais nada (72/72 funções, `make check` MATCH). Os
-  protótipos locais divergentes entre os arquivos tiveram de ser unificados (`wc_is_lower(int)`; o slot passado a
-  `font_glyph_vertices` com cast `(unsigned int)c->c`, que reproduz o load de `c->c` antes dos outros argumentos).
+  protótipos locais divergentes entre os arquivos tiveram de ser unificados (`YgSys_islower(int)`; o slot passado a
+  `lYgFont_SetOneCharaArray` com cast `(unsigned int)c->c`, que reproduz o load de `c->c` antes dos outros argumentos).
   Quando um callee "de outro arquivo" precisa ser `static` para o chamador bater, os arquivos entre os dois são
   uma unidade só: testar concatenando-os numa cópia (`cat a.c b.c > build/tmp/x.c` + `mwcc_check.py`).
 - **`fld_bg_draw_sky` (18 -> 0, segunda perna, com o achado de `const` do `lB`)**: `field_bg_sky` declarada
@@ -3775,14 +3775,14 @@ era ordem de declaração. Mecanismos novos:
   ficam junto do uso (antes eram puxados para cima e mudavam a coloração). A "ordem dos stores achada por busca
   gulosa" (rodada 27) era o sintoma, não a causa. Ao tirar o `@asm`, as funções de `f_bgdraw.c` tiveram de voltar
   à ordem de endereço (`fld_bg_draw_models/objs/shadow` estavam antes de `fld_bg_doors_update`).
-- Sem forma (testado nesta rodada): `msgbox_open` (o 2 do teste só deixa de ser compartilhado se o 4º argumento
+- Sem forma (testado nesta rodada): `YgSys_SysMsg_Init` (o 2 do teste só deixa de ser compartilhado se o 4º argumento
   não for o literal 2; `flag != 1 ? type : 3` chega a 5 palavras com o tamanho certo, mas carrega `type`),
   `tut_script_preload_faces` (480 formas de laço x tipo x incremento: o `sltu` de `done` é criado antes do
-  incremento de `tut_pc`), `snd_group_release_all` (144 formas de identidade; callee `static` não muda),
-  `menu_layout` (o original colore as constantes do desenrolamento antes de `j`; 20 formas de `j`/contadores),
-  `font_glyph_cache` (a fusão dos arquivos e `font_glyph_find` `static` não mudam a troca f/font), `gim_walk`
+  incremento de `tut_pc`), `Snd_UnLoadPackDataAll` (144 formas de identidade; callee `static` não muda),
+  `ygBasicWindow_Draw` (o original colore as constantes do desenrolamento antes de `j`; 20 formas de `j`/contadores),
+  `lYgFont_GetAndSetCharCodeInChache` (a fusão dos arquivos e `lYgFont_SearchCharCode` `static` não mudam a troca f/font), `lEhGim_PrintChunk`
   (blocos inalcançáveis antes do `case 0xFF`, helpers inline do corpo e do `switch`), `st_chr_step_value`,
-  `efs_run`.
+  `lEfScrSys_RecursiveDispatcher`.
 - Scripts em `build/tmp/lC/`: `var.py` (variantes em paralelo), `t.py` (substituições -> palavras), `sbs.py`
   (desmonte lado a lado original | compilado, com substituições), `probe.py` + `cc.sh` (função solta num arquivo de
   teste, lista de instruções), `promote.py`.
@@ -3811,7 +3811,7 @@ Nenhuma era ordem de declaração. Mecanismos novos:
   antes, depois de dois testes `slti` encadeados. (O `pat.py` lista as ocorrências de `move a0,sN; jal; nop` de um
   módulo com a função e o estado dela: serve para achar exemplos já batendo.)
 - **Duas conversões de formas diferentes para o mesmo valor em argumentos** (`tcfg_draw`/`opt_draw`, 5 -> 0;
-  extensão do achado do `hB`): `draw_set_offsets(list, (short)(long)rw, (short)(long)rh, (short)(rw << 16 >> 16),
+  extensão do achado do `hB`): `EhPckt_GuSpriteMode(list, (short)(long)rw, (short)(long)rh, (short)(rw << 16 >> 16),
   (short)(rh << 16 >> 16))` com `rw`/`rh` `short`. As quatro saem como expressões (na ordem dos argumentos, antes
   do `move a0`), e só depois o mwcc percebe que a 3ª e a 4ª repetem a 1ª e a 2ª (`seh a1; seh a2; move a3,a1; move
   t0,a2`). Com `rw, rh, rw, rh` o CSE cria os temporários antes e os `move` saem como argumentos simples (depois de
@@ -3917,18 +3917,18 @@ alinhadas. Em nenhuma a causa era ordem de declaração. Mecanismos novos:
   (`duel_088C6BC8`), `fc*.py` (`duel_field_controller`), `m*.py` (`duel_req_mill`), `s1.py` (`duel_req_swap_zones`).
 ## Rodada 35 (`mB`): gatilho sem código do modo sem limpeza, bloco que segura o escalonador, y do laço num `int` de outro laço
 
-Quarta passada nas 12 entradas fora de libduel_eng: 4 batendo (`gim_walk`, `efs_run`, `tut_script_preload_faces`,
+Quarta passada nas 12 entradas fora de libduel_eng: 4 batendo (`lEhGim_PrintChunk`, `lEfScrSys_RecursiveDispatcher`, `tut_script_preload_faces`,
 `tpanel_draw_split`). Mecanismos novos:
 
-- **Gatilho SEM CÓDIGO do modo sem limpeza em função que devolve valor** (`efs_run`, 17 palavras mortas -> 0;
-  `gim_walk`, 1 -> 0; procurado desde a rodada 30). A chamada, sem uso do resultado, de um `static inline` cujo
+- **Gatilho SEM CÓDIGO do modo sem limpeza em função que devolve valor** (`lEfScrSys_RecursiveDispatcher`, 17 palavras mortas -> 0;
+  `lEhGim_PrintChunk`, 1 -> 0; procurado desde a rodada 30). A chamada, sem uso do resultado, de um `static inline` cujo
   corpo tem um `if (...) return ...;` (`static inline int ok(T *p) { if (p == 0) return 0; return 1; }`; a versão
   `void` com `if (p == 0) return;` também serve; `return p != 0;` e o ternário NÃO) não gera instrução nenhuma,
   mas liga o modo quando é o ÚNICO conteúdo do bloco alvo de um desvio condicional que já existe:
-  - o corpo de um `case` vazio (`case 6: gim_block_ok(b); break;` em `gim_walk`: o "tratamento por tipo" que saiu
+  - o corpo de um `case` vazio (`case 6: gim_block_ok(b); break;` em `lEhGim_PrintChunk`: o "tratamento por tipo" que saiu
     na compilação);
   - um `else` acrescentado a um `if (...) { return x; }` no fim do corpo de um laço (`cmd = cmd->next; if (cmd ==
-    0) { return size; } else { efs_cmd_ok(cmd); }` em `efs_run`: vale para a função inteira, as 9 cópias mortas
+    0) { return size; } else { efs_cmd_ok(cmd); }` em `lEfScrSys_RecursiveDispatcher`: vale para a função inteira, as 9 cópias mortas
     dos outros `case` aparecem).
   Não liga: a chamada solta no meio de um bloco com código, no início de um `case` com corpo, num `if` novo de um
   braço só (some inteiro), num `default`. Um `if/else` novo com a chamada nos dois braços liga, mas deixa o
@@ -3936,11 +3936,11 @@ Quarta passada nas 12 entradas fora de libduel_eng: 4 batendo (`gim_walk`, `efs_
   (`build/tmp/mB/gen_ef5.py`: um `else` em cada `if` sem `else`).
   `build/tmp/mB/dead.py MODULE [lo hi]` lista as funções do ELF ORIGINAL com instruções inalcançáveis (as que
   estão no modo) e `dead2.py` diz quais têm desvio condicional para o epílogo (o gatilho conhecido). No BOOT só
-  `efs_run`, `gim_walk` e `stat_event_record` não tinham; a última (main.c, 22 blocos mortos) é candidata ao
+  `lEfScrSys_RecursiveDispatcher`, `lEhGim_PrintChunk` e `YgSys_SetMovieFlag` não tinham; a última (main.c, 22 blocos mortos) é candidata ao
   mesmo gatilho.
 - **Sem `@asm` no arquivo, a ordem das funções volta a ser a do fonte**: com `@asm` o `fix_ld` coloca cada função
-  pelo endereço de `symbols/`; ao tirar o último `@asm` de `efs.c` o `make check` quebrou porque `efs_cmd_cmp` e
-  `efs_cmd_none` estavam antes de `efs_cmd_lookup` (o `check_file` dá 26/26). Conferir a ordem ao promover a
+  pelo endereço de `symbols/`; ao tirar o último `@asm` de `efs.c` o `make check` quebrou porque `lEfScrSys_CompareFuncID` e
+  `lEfs_NullNode` estavam antes de `lEfScrSys_SearchFunction` (o `check_file` dá 26/26). Conferir a ordem ao promover a
   última função em asm de um arquivo.
 - **Um `else return;` fecha o bloco e o escalonador não cruza** (`tut_script_preload_faces`, 6 -> 0): o original
   não sobe o `sltu` do teste do laço para o atraso da carga de `tut_pc++` porque o incremento está no fim do
@@ -3953,13 +3953,13 @@ Quarta passada nas 12 entradas fora de libduel_eng: 4 batendo (`gim_walk`, `efs_
   Mesmo código, `i`/y trocam de `$s`. Achado por busca conjunta (identidade de cada papel entre os locais
   existentes x ordem das declarações x ordem das atribuições, `build/tmp/mB/gen_tpl.py`, 4 de 760 amostras).
 - Sem forma: `st_chr_step_value` (10; a ordem `k, level, t` acerta a posição do `lbu` e desloca os registradores,
-  `level, k, t` o contrário; `-`/struct/inline/cast redundante sem efeito), `snd_group_release_all` (12; o
+  `level, k, t` o contrário; `-`/struct/inline/cast redundante sem efeito), `Snd_UnLoadPackDataAll` (12; o
   parâmetro é sempre o último da fila: cópia com cast, `*(int *)&free`, inline, laço com indução própria),
-  `msgbox_open` (1 instrução: com `flag != 1 ? (type & 2) : 3` tudo bate menos o `andi a3,s2,2` no lugar do `li
+  `YgSys_SysMsg_Init` (1 instrução: com `flag != 1 ? (type & 2) : 3` tudo bate menos o `andi a3,s2,2` no lugar do `li
   a3,2`; toda forma que dobra para 2 volta a compartilhar o 2 do teste), `dd_chr_attach_mtx` (redefinir `id`,
   enum, `*(int *)&id` aumenta o quadro), `dd_info_stats` (struct `DuelStats` no lugar do vetor: 7),
-  `font_glyph_cache` (500 amostras com cast redundante/cópia de `img`/contador reaproveitado: 52),
-  `menu_layout` (700 amostras de identidade x ordem x forma dos laços: 67), `dd_fx_shatter_update` (só a bateria
+  `lYgFont_GetAndSetCharCodeInChache` (500 amostras com cast redundante/cópia de `img`/contador reaproveitado: 52),
+  `ygBasicWindow_Draw` (700 amostras de identidade x ordem x forma dos laços: 67), `dd_fx_shatter_update` (só a bateria
   de estado da unidade: sem efeito). A bateria de funções anteriores (`tu.py`) não muda nenhuma das 6 dos gmodules.
 
 ### Rodada 35 (`mA`), segunda perna (depois do merge do `mB`)
@@ -3983,13 +3983,13 @@ Quarta passada nas 12 entradas fora de libduel_eng: 4 batendo (`gim_walk`, `efs_
 - `duel_0883449C`: `#pragma schedule off` dá `lw, lw, addu, andi, li, mult`; o original (`lw, andi, lw, addu | li,
   mult`) é o que sairia com um fim de bloco entre a soma/`p & 1` e o produto. A chamada do inline sem código solta
   entre as duas instruções não segura o bloco (12 formas); não há desvio ali para pendurar um `else`.
-- Segunda perna: `stat_event_record` (main.c, 616 B com 22 blocos mortos) bate na primeira com o mesmo gatilho no
-  `case 0x18c8` vazio (`case 0x18c8: stat_save_ok(s); break;`); `day_calc` (save.c, 14 -> 0) já estava no modo e
+- Segunda perna: `YgSys_SetMovieFlag` (main.c, 616 B com 22 blocos mortos) bate na primeira com o mesmo gatilho no
+  `case 0x18c8` vazio (`case 0x18c8: stat_save_ok(s); break;`); `YgSys_GetExp` (save.c, 14 -> 0) já estava no modo e
   só faltava `t -= s->day_progress; return t;` na própria variável (o `subu` vai para o atraso do `b`). A varredura
   do `dead.py` nos outros módulos (menos libduel_eng) não acha mais nenhuma função em `@asm` no modo. `menu.c` e
   `msgbox.c` não são uma unidade com os vizinhos para efeito destas duas: `wfmt.c + menu.c` e `net_ctl.c +
   msgbox.c` concatenados, a bateria de funções anteriores e os callees `static` (todos definidos DEPOIS dos
-  chamadores) deixam `menu_layout` em 67 e `msgbox_open` em 36 por posição.
+  chamadores) deixam `ygBasicWindow_Draw` em 67 e `YgSys_SysMsg_Init` em 36 por posição.
 
 ## Rodada 36 (`oD`): CSE que o original não fez (derrame e endereço refeito)
 
@@ -4020,9 +4020,9 @@ derramado e desloca todo o mapa de `$s`.
   (0x08907F54-0x08907F70, dentro de um blob `data`): o `make check` acusa a `.text` inteira a partir de +0x184.
 - Sem forma (testado nesta rodada): `dd_info_stats` (ponteiro de struct, cópias em locais), `duel_0883449C`
   (corpo num inline com p/z de parâmetro: a soma sai antes do `mult` só quando z é avaliado antes de p; pragmas
-  `schedule`/`opt_*`; base `((DuelPlayer *)&duel)`), `msgbox_open` (o 2 do teste continua em `a3` com variável
+  `schedule`/`opt_*`; base `((DuelPlayer *)&duel)`), `YgSys_SysMsg_Init` (o 2 do teste continua em `a3` com variável
   de bloco, if/else, `switch` em todas as ordens, casts), `st_chr_step_value` (192 ordens x tipos x atribuição, sem
-  `level`/sem `t`, ponteiro do save, pares em struct), `snd_group_release_all` (cópia de `free` com cast em 3
+  `level`/sem `t`, ponteiro do save, pares em struct), `Snd_UnLoadPackDataAll` (cópia de `free` com cast em 3
   posições, contador = `which`, dummies de unidade), `duel_req_mill` (785 cópias com/sem cast de cada local em cada
   posição e cada `case`: o mwcc propaga cópias de locais, só as de parâmetros ficam), `duel_field_controller` (cópia
   de p/z com cast: p vai de s5 para s3/s4, nunca s2), `dd_fx_shatter_update` (cx antes dos stores piora: 41 -> 64),
@@ -4087,18 +4087,18 @@ Resultados nas 14 entradas mwcc do skip (25 min cada, mais 25 a partir da melhor
   as declarações `uv, dx, dy, du` juntas (5 -> 2) e `dx = 0; dy = -0xB; du = 0;` nessa ordem (`perm_stmts`, 2 -> 0).
 - `dd_chr_attach_mtx` 90 -> 20: `((DdChrBone *)e)->id == id` no laço (cast redundante no ponteiro de laço) dá o
   tamanho certo e acerta quase todo o corpo; sobra o `move a3,a2` antes do `jal`.
-- Melhoras pequenas não aplicadas (só posicionais): `font_glyph_cache` 55 -> 52 (laço `for` como `while`),
-  `duel_field_controller` 101 -> 100, `msgbox_open` 36 -> 35 (if/else invertido).
+- Melhoras pequenas não aplicadas (só posicionais): `lYgFont_GetAndSetCharCodeInChache` 55 -> 52 (laço `for` como `while`),
+  `duel_field_controller` 101 -> 100, `YgSys_SysMsg_Init` 36 -> 35 (if/else invertido).
 - Sem efeito (~90-130 mil candidatos cada): `dd_info_stats` (4), `duel_0883449C` (5), `duel_req_mill` (9),
-  `st_chr_step_value` (10), `snd_group_release_all` (12), `dd_fx_shatter_update` (41), `duel_088C6BC8` (54),
-  `menu_layout` (67), `duel_08846584` (253; só ~28 mil candidatos, arquivo maior).
+  `st_chr_step_value` (10), `Snd_UnLoadPackDataAll` (12), `dd_fx_shatter_update` (41), `duel_088C6BC8` (54),
+  `ygBasicWindow_Draw` (67), `duel_08846584` (253; só ~28 mil candidatos, arquivo maior).
 - Lição: o cast redundante para o próprio tipo num USO (não só na cópia de parâmetro da rodada 35) é o que mais
   mexeu; nas duas funções que andaram foi a primeira mudança encontrada (dezenas de candidatos).
 
 ## Rodada 41 (`tB`): `tools/permute.py` no GCC do SDK
 
 `permute.py` passa a pontuar funções da trilha GCC: dado o `_gcc.c` (`permute.py src/BOOT/vfpu_mem_gcc.c
-vfpu_memset`), a função é a ÚLTIMA definição dela no `.c` incluído (o ramo `#else` do GCC; um `_gcc.c` sem
+sceVfpuMemset`), a função é a ÚLTIMA definição dela no `.c` incluído (o ramo `#else` do GCC; um `_gcc.c` sem
 `#include` é editado ele mesmo), compilada por `tools/psp_gcc.sh`; a pontuação aplica as relocações cujo alvo tem
 endereço conhecido (`symbols/BOOT.txt`, `D_XXXXXXXX`, a própria seção) e mascara as outras. Mutações novas
 (também valem no mwcc): troca de dois comandos vizinhos independentes (locais/memória/chamadas checados), `if/else`
@@ -4107,27 +4107,27 @@ de atribuição <-> ternário, ordem de dois grupos `case` que terminam em `brea
 (viraria lvalue de cast). Cada candidato custa 0,2-0,6 s (cc1 + peephole), ~3-20 mil candidatos em 25 min com `-j 3`.
 
 Resultados (25 min, `-j 3`):
-- `vfpu_memset` **bate** (3 -> 0 em 38 candidatos): cópias tardias `unsigned int len = n;` e `void *p = dst;`
+- `sceVfpuMemset` **bate** (3 -> 0 em 38 candidatos): cópias tardias `unsigned int len = n;` e `void *p = dst;`
   (depois do `__builtin_allegrex_ins`) como operandos do asm: a cópia de `dst` para `v0` volta para antes do `ins`.
   Mesma família da cópia tardia de parâmetro da rodada 35.
 - `libc_quorem`: não tinha ramo GCC. Com o `quorem` do newlib (Storeinc com dois `unsigned short`, que pela regra de
   aliasing deixa `*bxe` num registrador, e `carry` também no segundo laço) vai de 123 para 103 palavras, 78 pelo
   permutador; sobra só alocação de registradores (`t4/t5` contra `t5/t6`). O rascunho do port não tinha o `carry`
   do segundo laço: erro de lógica corrigido em `libc_stdlib.c`.
-- Sem efeito: `wrap_angle` (6: o original calcula em `$f3` e faz `mov.s $f0,$f3` no slot do `jr`), `sinf` (9, só
-  `$f0`/`$f2`), `vfpu_reset` (18; só 68 candidatos, quase tudo asm), `vfpu_memcpy` (36, nomes do regrename),
-  `quat_to_euler_xyz` (33), `wave_thread` (46: falta a cópia `move s2,s0` de `off`, o resto é deslocamento),
+- Sem efeito: `sceFpuNormalizePhase` (6: o original calcula em `$f3` e faz `mov.s $f0,$f3` no slot do `jr`), `sinf` (9, só
+  `$f0`/`$f2`), `sceVfpuInit` (18; só 68 candidatos, quase tudo asm), `sceVfpuMemcpy` (36, nomes do regrename),
+  `sceVfpuQuaternionToRotXYZ` (33), `wave_thread` (46: falta a cópia `move s2,s0` de `off`, o resto é deslocamento),
   `vag_decode_block` 37 -> 32 (não aplicado: só posicional). Parecem diferenças da revisão do compilador
   (alocação), não de forma do fonte.
 
 ## Rodada 42 (`uE`): ordem das atribuições dentro dos `case` e cópia do valor do argumento
 
-- **`$s` de contador e parâmetro trocados por ORDEM DE ATRIBUIÇÃO nos `case`** (`snd_group_release_all`, 12 -> 0;
+- **`$s` de contador e parâmetro trocados por ORDEM DE ATRIBUIÇÃO nos `case`** (`Snd_UnLoadPackDataAll`, 12 -> 0;
   achado pelo `permute.py`): `free` e `i` trocavam `s0/s1` com qualquer ordem de declaração ou cópia de `free`. O que
   bate é declarar `i` antes de `n` **e** atribuir `i = 0;` antes de `n = ...;` em cada `case` (como no `case`
   que carrega os dois). Só uma das duas mudanças dá 15 palavras. Em funções onde as variáveis recebem valor em vários
   ramos, testar a ordem das atribuições em cada ramo junto com a ordem das declarações.
-- **Constante do teste compartilhada com o argumento** (`msgbox_open`, 36 -> 2): com `msgbox_open_buttons(..., flag
+- **Constante do teste compartilhada com o argumento** (`YgSys_SysMsg_Init`, 36 -> 2): com `lYgSys_SysMsg_CreateSelWindow(..., flag
   != 1 ? 2 : 3)` no argumento, ou `init = 2; if (flag == 1) init = 3;`, o mwcc carrega o 2 do `type != 2` direto em
   `a3` e não repete o `li a3,2`. `init = flag != 1 ? 2 : 3;` num comando à parte com o teste escrito `type - 2 != 0`
   reproduz o resto (sobra o `li v0,2; beql` do teste, que vira `addiu; beqzl`).
@@ -4164,14 +4164,14 @@ Oito entradas mwcc do skip (`dd_info_stats`, `duel_0883449C`, `duel_req_mill`, `
 
 ## Rodada 43 (`vE`): as cinco menores sobras do mwcc
 
-Nenhuma das cinco bateu (`msgbox_open` 2, `dd_info_stats` 4, `duel_0883449C` 5, `duel_req_mill` 9,
+Nenhuma das cinco bateu (`YgSys_SysMsg_Init` 2, `dd_info_stats` 4, `duel_0883449C` 5, `duel_req_mill` 9,
 `st_chr_step_value` 10). O que fica registrado para não repetir:
 
-- **`msgbox_open`: o 2 do teste é reaproveitado por QUALQUER definição de `init` dominada pelo teste.** Com
+- **`YgSys_SysMsg_Init`: o 2 do teste é reaproveitado por QUALQUER definição de `init` dominada pelo teste.** Com
   `type != 2` o 219 põe o 2 num registrador e o usa no ramo `flag != 1` do `init`: em `a3` com `init` int, em `v1`
   (seguido de `andi a3,v1,0xff`) com `init` char/short. Vale para `if/else`, ternário, `init = 2; if (...) init = 3`,
   `goto` para um rótulo, `switch` em todas as ordens (o `case` também gera o `li` antes da coloração) e blocos
-  antes do teste ligados por `goto`. Não muda: tipo do 4º parâmetro de `msgbox_open_buttons` (int/char/short/
+  antes do teste ligados por `goto`. Não muda: tipo do 4º parâmetro de `lYgSys_SysMsg_CreateSelWindow` (int/char/short/
   unsigned, protótipo e definição), tipo de `init`, `type ^ 2` (= 2 palavras, igual a `type - 2 != 0`). A forma
   `init = flag != 1 ? type : 3;` com `type != 2` acerta o teste (5 palavras), mas o φ vai para `s2` (o `type`
   morto) e sai `move a3,s2` em vez de `li a3,2`; o permutador partindo dela (78739 candidatos) não sai de 5.

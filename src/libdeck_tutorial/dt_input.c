@@ -11,12 +11,12 @@ extern unsigned short dt_popup_arg;            /* 0x08823DDC */
 extern unsigned short dt_popup_text[0x400];    /* 0x08823DE0 */
 extern MenuWidget dt_popup;                    /* 0x088245E0 */
 
-int card_get_limit(int id);
-int sysflag_test(unsigned int bit);
-unsigned short *wcscpy(unsigned short *d, const unsigned short *s);
-int wsprintf(unsigned short *out, unsigned short *fmt, ...);
-unsigned short *table_get_entry(void *t, unsigned int i);
-unsigned short *card_get_name(int id);
+int CARD_GetLimitation(int id);
+int YgSys_IsExtra(unsigned int bit);
+unsigned short *YgSys_wcscpy(unsigned short *d, const unsigned short *s);
+int YgSys_swprintf(unsigned short *out, unsigned short *fmt, ...);
+unsigned short *YgSys_GetStrFromResource(void *t, unsigned int i);
+unsigned short *CARD_GetCardName(int id);
 void *dt_eres_get(unsigned short id);
 int dt_list_count_id(DtList *l, unsigned short id, int same_name);
 void dt_check_rewards(void);
@@ -46,7 +46,7 @@ void dt_popup_open(unsigned short id, unsigned short arg);
 void dt_set_mode(unsigned short mode);
 void dt_sort_menu_open(void);
 void dt_fmenu_open(void);
-void inv_set_flag7(unsigned short id, int on);
+void YgSys_SetVisible(unsigned short id, int on);
 
 void dt_input_lists(PadBits *pad);
 void dt_input_shoulder_l(PadBits *pad);
@@ -124,36 +124,36 @@ void dt_input_lists(PadBits *pad)
     } else {
         dts.state = 0;
         trig = pad->trig;
-        if (trig & region_pick_value(1)) {
+        if (trig & YgSys_GetAssignButton(1)) {
             switch (r = dt_deck_check(&arg)) {
             case 0:
                 dt_popup_open(3, 0);
-                se_play(0x621A);
+                YgSys_SndPlaySE(0x621A);
                 break;
             case 5:
                 dt_popup_open(5, arg);
-                se_play(0x621A);
+                YgSys_SndPlaySE(0x621A);
                 break;
             default:
                 dt_popup_open(4, r);
-                se_play(0x621A);
+                YgSys_SndPlaySE(0x621A);
                 break;
             }
-        } else if (trig & region_pick_value(0)) {
+        } else if (trig & YgSys_GetAssignButton(0)) {
             e = dt_flight_open();
             if (e > 0) {
                 dt_popup_open(2, e);
-                se_play(0x621A);
+                YgSys_SndPlaySE(0x621A);
             } else {
-                se_play(0x6213);
+                YgSys_SndPlaySE(0x6213);
             }
         } else if (trig & 0x1000) {
             dt_action_open(dt_cur_entry(dtv.side));
-            se_play(0x6216);
+            YgSys_SndPlaySE(0x6216);
         } else if (trig & 0x8000) {
             side = dtv.side;
             dt_select_tab(side, dtv.pane[side].list->tab, 1);
-            se_play(0x621B);
+            YgSys_SndPlaySE(0x621B);
         } else if (trig & 1) {
             mode = dtv.mode;
             panes = mode > 1 ? 2 : 1;
@@ -166,7 +166,7 @@ void dt_input_lists(PadBits *pad)
             m = dt_mode_for(panes, mode < 4, a, b);
             if (m >= 0) {
                 dt_set_mode(m);
-                se_play(0x6213);
+                YgSys_SndPlaySE(0x6213);
             }
         }
     }
@@ -180,22 +180,22 @@ void dt_input_shoulder_l(PadBits *pad)
 
     if (rep & 0x8000) {
         dt_page(1);
-        se_play(0x6212);
+        YgSys_SndPlaySE(0x6212);
     } else if (rep & 0x2000) {
         dt_page(0);
-        se_play(0x6212);
+        YgSys_SndPlaySE(0x6212);
     } else if (rep & 0x1000) {
         dt_jump(1);
-        se_play(0x6212);
+        YgSys_SndPlaySE(0x6212);
     } else if (rep & 0x4000) {
         dt_jump(0);
-        se_play(0x6212);
+        YgSys_SndPlaySE(0x6212);
     } else if (pad->trig & 1) {
         l = dtv.pane[dtv.side].list;
         if (l->filter != 0) {
             dt_list_filter_reset(l);
             dt_list_sort(l, l->sort, l->dir);
-            se_play(0x6213);
+            YgSys_SndPlaySE(0x6213);
         }
     }
 }
@@ -208,28 +208,28 @@ void dt_input_shoulder_r(PadBits *pad)
     DtEnt *e;
     unsigned short id;
 
-    if (trig & region_pick_value(0)) {
+    if (trig & YgSys_GetAssignButton(0)) {
         dt_flight_quick();
-        se_play(0x6213);
-    } else if (trig & region_pick_value(1)) {
+        YgSys_SndPlaySE(0x6213);
+    } else if (trig & YgSys_GetAssignButton(1)) {
         e = dt_cur_entry(dtv.side);
         if (e != 0) {
             id = e->id;
-            if (inv_get_flag7(id) != 0)
-                inv_set_flag7(id, 0);
+            if (YgSys_IsVisible(id) != 0)
+                YgSys_SetVisible(id, 0);
             else
-                inv_set_flag7(id, 1);
-            se_play(0x6213);
+                YgSys_SetVisible(id, 1);
+            YgSys_SndPlaySE(0x6213);
         }
     } else if (trig & 0x8000) {
         dt_sort_menu_open();
-        se_play(0x6216);
+        YgSys_SndPlaySE(0x6216);
     } else if (trig & 0x1000) {
         dt_fmenu_open();
-        se_play(0x6216);
+        YgSys_SndPlaySE(0x6216);
     } else if ((trig & 1) && dt_undo_count > 0) {
         dt_flight_undo();
-        se_play(0x6213);
+        YgSys_SndPlaySE(0x6213);
     }
 }
 
@@ -271,10 +271,10 @@ void dt_cursor_grid(int side, PadBits *pad)
     nx = cx + dx;
     if (nx < 0) {
         dt_cursor_switch(side, (unsigned short)rows, 1, (unsigned short)cy);
-        se_play(0x6212);
+        YgSys_SndPlaySE(0x6212);
     } else if (nx >= cols) {
         dt_cursor_switch(side, (unsigned short)rows, 0, (unsigned short)cy);
-        se_play(0x6212);
+        YgSys_SndPlaySE(0x6212);
     } else {
         if (top + cy == 0 && (pad->trig & 0x10)) {
             if (total >= rows)
@@ -313,7 +313,7 @@ void dt_cursor_grid(int side, PadBits *pad)
             changed = 1;
         }
         if (changed)
-            se_play(0x6212);
+            YgSys_SndPlaySE(0x6212);
     }
 }
 
@@ -332,10 +332,10 @@ void dt_cursor_list(int side, PadBits *pad)
 
     if (rep & 0x80) {
         dt_cursor_switch(side, (unsigned short)rows, 1, (unsigned short)cy);
-        se_play(0x6212);
+        YgSys_SndPlaySE(0x6212);
     } else if (rep & 0x20) {
         dt_cursor_switch(side, (unsigned short)rows, 0, (unsigned short)cy);
-        se_play(0x6212);
+        YgSys_SndPlaySE(0x6212);
     } else {
         dy = 0;
         if (rep & 0x40)
@@ -375,7 +375,7 @@ void dt_cursor_list(int side, PadBits *pad)
             changed = 1;
         }
         if (changed)
-            se_play(0x6212);
+            YgSys_SndPlaySE(0x6212);
     }
 }
 
@@ -556,7 +556,7 @@ int dt_find_group(int up)
 /* analog scrolling of the card info text (one pane) or of the wide view */
 void dt_scroll_update(void)
 {
-    PadState *pad = pad_get();
+    PadState *pad = EhPad_Get();
     int moved;
     int max;
     int lim;
@@ -652,12 +652,12 @@ int dt_deck_check(unsigned short *id)
         return 4;
     if (dt_scene_arg == 2)
         return 0;
-    std = sysflag_test(0) != 0;
+    std = YgSys_IsExtra(0) != 0;
     for (k = 0, t = tabs; k < 3; k++, t++) {
         l = &dts.list[*t];
         for (i = 0; i < l->n; i++) {
             e = &l->ents[i];
-            lim = card_get_limit(e->id);
+            lim = CARD_GetLimitation(e->id);
             if (lim < 3) {
                 if (lim == 0) {
                     n++;
@@ -703,51 +703,51 @@ void dt_popup_open(unsigned short id, unsigned short arg)
     case 1:
         break;
     case 2:
-        wcscpy(dt_popup_text, table_get_entry(dt_eres_get(0x8033), dt_popup_msgs2[arg]));
+        YgSys_wcscpy(dt_popup_text, YgSys_GetStrFromResource(dt_eres_get(0x8033), dt_popup_msgs2[arg]));
         m->cancel_blocked = 1;
         break;
     case 3:
-        wcscpy(dt_popup_text, table_get_entry(dt_eres_get(0x8033), 0x57));
+        YgSys_wcscpy(dt_popup_text, YgSys_GetStrFromResource(dt_eres_get(0x8033), 0x57));
         m->initial = 4;
         buttons = 2;
         m->cancel_resets = 1;
         break;
     case 4:
-        wcscpy(dt_popup_text, table_get_entry(dt_eres_get(0x8033), dt_popup_msgs4[arg]));
+        YgSys_wcscpy(dt_popup_text, YgSys_GetStrFromResource(dt_eres_get(0x8033), dt_popup_msgs4[arg]));
         m->cancel_blocked = 1;
         break;
     case 5:
-        lim = card_get_limit(arg);
-        alt = sysflag_test(0) != 0;
-        name = card_get_name(arg);
+        lim = CARD_GetLimitation(arg);
+        alt = YgSys_IsExtra(0) != 0;
+        name = CARD_GetCardName(arg);
         switch (lim) {
         case 0:
             if (alt > 0)
-                wsprintf(dt_popup_text, table_get_entry(dt_eres_get(0x8033), 0x88), alt);
+                YgSys_swprintf(dt_popup_text, YgSys_GetStrFromResource(dt_eres_get(0x8033), 0x88), alt);
             else
-                wsprintf(dt_popup_text, table_get_entry(dt_eres_get(0x8033), 0x85), name);
+                YgSys_swprintf(dt_popup_text, YgSys_GetStrFromResource(dt_eres_get(0x8033), 0x85), name);
             break;
         case 1:
-            wsprintf(dt_popup_text, table_get_entry(dt_eres_get(0x8033), 0x86), name);
+            YgSys_swprintf(dt_popup_text, YgSys_GetStrFromResource(dt_eres_get(0x8033), 0x86), name);
             break;
         case 2:
-            wsprintf(dt_popup_text, table_get_entry(dt_eres_get(0x8033), 0x87), name);
+            YgSys_swprintf(dt_popup_text, YgSys_GetStrFromResource(dt_eres_get(0x8033), 0x87), name);
             break;
         }
         m->cancel_blocked = 1;
         break;
     case 6:
         if (arg <= 0)
-            wcscpy(dt_popup_text, table_get_entry(dt_eres_get(0x8033), 0x89));
+            YgSys_wcscpy(dt_popup_text, YgSys_GetStrFromResource(dt_eres_get(0x8033), 0x89));
         else
-            wsprintf(dt_popup_text, table_get_entry(dt_eres_get(0x8033), 0x81), arg);
+            YgSys_swprintf(dt_popup_text, YgSys_GetStrFromResource(dt_eres_get(0x8033), 0x81), arg);
         d->auto_size = 1;
         m->initial = 1;
         m->cancel_resets = 1;
         break;
     case 7:
-        wsprintf(dt_popup_text, table_get_entry(dt_eres_get(0x8033), 0x8A), arg + 1,
-                 table_get_entry(dt_eres_get(0x8033), arg + 0xA3));
+        YgSys_swprintf(dt_popup_text, YgSys_GetStrFromResource(dt_eres_get(0x8033), 0x8A), arg + 1,
+                 YgSys_GetStrFromResource(dt_eres_get(0x8033), arg + 0xA3));
         m->initial = 3;
         buttons = 3;
         m->cancel_resets = 1;
@@ -772,7 +772,7 @@ void dt_popup_open(unsigned short id, unsigned short arg)
     m->pad = (PadState *)&dt.pad;
     d->style = 0;
     d->pad_b = 0;
-    menu_open(m);
+    YgSelWnd_Init(m);
     d->x = (0x1E0 - d->w) / 2;
     d->y = (0x110 - d->h) / 2;
     dtv.popup = id;
@@ -782,12 +782,12 @@ void dt_popup_open(unsigned short id, unsigned short arg)
 int dt_popup_update(void)
 {
     int done = 0;
-    int r = menu_update(&dt_popup);
+    int r = YgSelWnd_Cont(&dt_popup);
     unsigned short id;
 
     if (r != -1) {
         id = dtv.popup;
-        menu_reset(&dt_popup);
+        YgSelWnd_Term(&dt_popup);
         dtv.popup = 0;
         switch (id) {
         case 3:

@@ -42,8 +42,8 @@ typedef union DuelEvSrc {               /* duel_chain.srcs[0] */
 void duel_wcscpy(unsigned short *dst, int id);
 void duel_wcscat(unsigned short *dst, unsigned short *src);
 void duel_wfmt_s(unsigned short *dst, int fmt, unsigned short *arg);
-unsigned short *card_get_name(int id);
-int card_is_monster(int id);
+unsigned short *CARD_GetCardName(int id);
+int CARD_IsMonster(int id);
 int duel_0884D1E0(void);
 int duel_088B0570(unsigned int p, int b);
 int duel_088B06F0(DuelAct *a, unsigned int p, int b);
@@ -298,7 +298,7 @@ int duel_088B0C88(void)
     case 0x1E: /* activate the card picked */
         switch (duel_w_08919650) {
         case 0xB:
-            if (card_is_monster(duel_w_08919628)) {
+            if (CARD_IsMonster(duel_w_08919628)) {
                 duel_08834614(0);
             } else {
                 duel_08834734(1, 0, 0);
@@ -371,11 +371,11 @@ int duel_088B1134(void)
                 duel_wcscat(buf, duel_wstr_nl2);
                 duel_wcscat(buf, (unsigned short *)0xCE);
                 n = 0;
-            } else if (card_is_monster(a->id)) {
-                duel_wfmt_s(buf, 7, card_get_name(a->id));
+            } else if (CARD_IsMonster(a->id)) {
+                duel_wfmt_s(buf, 7, CARD_GetCardName(a->id));
                 n = duel_088B06F0(a, p, 1) + 1;
             } else {
-                duel_wfmt_s(buf, 8, card_get_name(a->id));
+                duel_wfmt_s(buf, 8, CARD_GetCardName(a->id));
                 n = duel_088B06F0(a, p, 1) + 1;
             }
         } else {

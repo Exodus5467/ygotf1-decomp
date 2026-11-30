@@ -30,9 +30,9 @@ int dd_fx_spin_start(float s, int side, float *pos, float *rot, int dur, DdTaskT
         fx->id = id;
         fx->side = side;
         fx->dur = dur;
-        vec3_copy(fx->pos, pos);
-        vec3_copy(fx->rot, rot);
-        vec3_set(fx->scale, s, s, s);
+        sceVfpuVector3Copy(fx->pos, pos);
+        sceVfpuVector3Copy(fx->rot, rot);
+        sceVfpuVector3Set(fx->scale, s, s, s);
     }
     return id;
 }
@@ -43,9 +43,9 @@ int dd_fx_spin_move(int id, float *pos, float *rot, float s)
 
     if (fx == 0)
         return 0;
-    vec3_copy(fx->pos, pos);
-    vec3_copy(fx->rot, rot);
-    vec3_set(fx->scale, s, s, s);
+    sceVfpuVector3Copy(fx->pos, pos);
+    sceVfpuVector3Copy(fx->rot, rot);
+    sceVfpuVector3Set(fx->scale, s, s, s);
     return 1;
 }
 
@@ -105,7 +105,7 @@ int dd_fx_spin_update(int state, DdFxSpin *fx)
             fx->quad[3].z = h;
         }
     }
-    list = dl_select_layer(4, 0);
+    list = EhPckt_Open(4, 0);
     list = dd_tex_enable(list, 1, 1, 1, 0, 1, 1, 1);
     list = dd_depth_enable(list, 1, 1);
     list = dd_blend_enable(list, 1, 0, 2, 3, 0, 0);
@@ -113,18 +113,18 @@ int dd_fx_spin_update(int state, DdFxSpin *fx)
         list = dd_tex_pack(list, 26);
     else
         list = dd_tex_pack(list, 28);
-    list = dl_color(list, 0xFFFFFFFF);
-    mtx_set_mode(2);
-    mtx_push();
-    mtx_identity();
-    mtx_translate(fx->pos);
-    mtx_rotate_zyx(fx->rot);
-    mtx_scale3(fx->scale);
-    mtx_rotate_y((float)fx->count * -0.017453292f);
-    list = dl_ambient_light(list, ((unsigned int)(fo * dd_spin_mul((cosf((float)(fx->pulse % 32) * 6.2831855f / 32.0f) * 0.3f + 0.7f) * 255.0f, in)) << 24) | 0xFFFFFF);
-    list = draw_array(list, 4, 0x183, 4, 0, fx->quad);
-    mtx_pop();
-    dl_set_list(list);
+    list = EhPckt_GuColor(list, 0xFFFFFFFF);
+    EhGum_MatrixMode(2);
+    EhGum_PushMatrix();
+    EhGum_LoadIdentity();
+    EhGum_Translate(fx->pos);
+    EhGum_RotateZYX(fx->rot);
+    EhGum_Scale(fx->scale);
+    EhGum_RotateY((float)fx->count * -0.017453292f);
+    list = EhPckt_GuAmbient(list, ((unsigned int)(fo * dd_spin_mul((cosf((float)(fx->pulse % 32) * 6.2831855f / 32.0f) * 0.3f + 0.7f) * 255.0f, in)) << 24) | 0xFFFFFF);
+    list = EhGumPckt_DrawArray(list, 4, 0x183, 4, 0, fx->quad);
+    EhGum_PopMatrix();
+    EhPckt_Close(list);
     fx->count++;
     if (fx->out == 0) {
         if (fx->in < 4)

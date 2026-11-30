@@ -9,7 +9,7 @@
 // @gcc 0x0880BF40-0x0880C040 nl_exit
 /* newlib (GCC) of the Sony SDK libc: atexit, bsearch, _calloc_r, _close_r, the quorem and _dtoa_r
    of dtoa.c, __errno and exit (_dtoa_r: newlib's dtoa.c through nl_dtoa.c). The reentrancy struct of the calling thread comes from
-   libc_get_thread_module (newlib's _REENT). Functions that reach globals through %hi/%lo stay in
+   _getmodreent (newlib's _REENT). Functions that reach globals through %hi/%lo stay in
    the split asm (C under NON_MATCHING); the rest are the original instructions as `asm`
    functions with the portable C under `#else`. */
 #include "libc.h"
@@ -31,7 +31,7 @@ typedef struct LibcBigint {            /* newlib _Bigint */
     unsigned int x[1];                 /* +0x14 */
 } LibcBigint;
 
-void *libc_get_thread_module(void);    /* the calling thread's struct _reent */
+void *_getmodreent(void);    /* the calling thread's struct _reent */
 void *heap_get_current(void);          /* newlib __getreent */
 void *_malloc_r(void *r, size_t n);
 int _close(int fd);
@@ -425,7 +425,7 @@ void exit(int status);
 #ifndef __MWERKS__ /* PSP: nl_exit.c */
 void exit(int status)
 {
-    char *r = libc_get_thread_module();
+    char *r = _getmodreent();
     LibcAtexit *p;
 
     for (p = *(LibcAtexit **)(r + 0x148); p != 0; p = p->next) {

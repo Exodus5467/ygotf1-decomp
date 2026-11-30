@@ -58,12 +58,12 @@ void duel_effects_free_src(unsigned int e, unsigned short src, int all);
 void duel_effects_free_kind(unsigned int e, unsigned short id, unsigned int kind, int all);
 void duel_088DF554(unsigned int, int, unsigned int, int);
 int field_get_card(unsigned int, int);
-int card_get_group_value_1983(int id);
+int CARD_GetMagicCounterCapacity(int id);
 int duel_slot_counter_kind(unsigned int p, int z, int id, int kind);
 void duel_0884DB38(int a, int b);
-int card_is_attribute9(int);
-int card_is_monster(int id);
-int card_get_level(int);
+int CARD_IsThisToken(int);
+int CARD_IsMonster(int id);
+int CARD_GetLevel(int);
 void duel_add_counters(unsigned int p, int id, int n);
 void duel_set_flag4(unsigned int p, int id);
 void duel_player_flag_set(unsigned int p, unsigned int bit, int on);
@@ -128,12 +128,12 @@ void duel_req_move(void)
         c->b17 = 0;
         c->b20 = 0;
         ((DuelCardB15 *)c)->b15 = lvl;
-        if (tz == 0xE && card_is_attribute9(c->id) == 0) {
-            if ((int)sz <= 4 && !(w & 8) && card_is_monster(c->id)) {
+        if (tz == 0xE && CARD_IsThisToken(c->id) == 0) {
+            if ((int)sz <= 4 && !(w & 8) && CARD_IsMonster(c->id)) {
                 if (sp == tp) {
                     duel.players[sp & 1].flags |= 0x2000000;
                 }
-                if (card_get_level(c->id) >= 8) {
+                if (CARD_GetLevel(c->id) >= 8) {
                     duel_slot_effect_add(sp, 11, 1, 0x165A, 0);
                 }
                 duel_add_counters(0, 0x14BF, 1 << (c->owner << 3));
@@ -141,7 +141,7 @@ void duel_req_move(void)
             }
             duel_add_counters(0, 0x1361, 1 << (c->owner << 3));
             duel_add_counters(1, 0x1361, 1 << (c->owner << 3));
-            if (card_is_monster(c->id)) {
+            if (CARD_IsMonster(c->id)) {
                 duel_set_flag4(1 - c->owner, 0x1574);
             }
         }
@@ -156,9 +156,9 @@ void duel_req_move(void)
         }
         duel_card_copy(&duel_card_tmp, c);
         if (sp == (duel_view_player ^ 1) && show) {
-            if (tz == 0xF && card_is_attribute9(c->id) == 0) {
+            if (tz == 0xF && CARD_IsThisToken(c->id) == 0) {
                 duel_0884DB38(0x26, 1);
-                if (card_is_monster(duel_card_tmp.id)) {
+                if (CARD_IsMonster(duel_card_tmp.id)) {
                     duel_0884DB38(0x27, 1);
                 }
             }
@@ -740,7 +740,7 @@ void duel_req_counters(void)
     case 0:
         if (card != 0) {
             if (id == 0) {
-                max = card_get_group_value_1983(card);
+                max = CARD_GetMagicCounterCapacity(card);
                 old = duel.players[p & 1].field[z].link;
                 v = MIN(old + n, max);
                 v = MAX(v, 0);
@@ -806,9 +806,9 @@ unsigned int duel_d_find_uid(unsigned int p, int uid);
 int duel_zone_card_id(unsigned int, int, int);
 int duel_card_e5b88(int id, int kind);
 int duel_slot_e8170(unsigned int p, int z, int id);
-int card_is_in_group_19bf(int id);
-int card_is_in_group_1a6f(int id);
-int card_get_attribute_icon(int id);
+int CARD_IsNamedBES(int id);
+int CARD_IsNamedEHero(int id);
+int CARD_GetFrame(int id);
 
 /* A card c of player p arriving in the graveyard from zone z: duel statistics, and when cond holds for
    a monster leaving the field, the effects it triggers (level 8+, the 0x1762 group, 0x1972 in the
@@ -816,11 +816,11 @@ int card_get_attribute_icon(int id);
 #define CARD_TO_GRAVE(c, p, z, cond)                                                         \
     do {                                                                                     \
         if ((z) < 5) {                                                                       \
-            if ((cond) && card_is_monster((c)->id)) {                                        \
+            if ((cond) && CARD_IsMonster((c)->id)) {                                        \
                 if ((p) == (c)->owner) {                                                     \
                     duel.players[(p) & 1].flags |= 0x2000000;                                \
                 }                                                                            \
-                if (card_get_level((c)->id) >= 8) {                                          \
+                if (CARD_GetLevel((c)->id) >= 8) {                                          \
                     duel_slot_effect_add(p, 0xB, 1, 0x165A, 0);                              \
                 }                                                                            \
                 duel_add_counters(0, 0x14BF, 1 << ((c)->owner << 3));                        \
@@ -828,7 +828,7 @@ int card_get_attribute_icon(int id);
                 if (duel_card_e5b88((c)->id, 4)) {                                           \
                     duel_set_flag4(p, 0x1762);                                               \
                 }                                                                            \
-                if (card_is_in_group_19bf((c)->id)) {                                        \
+                if (CARD_IsNamedBES((c)->id)) {                                        \
                     for (k = 5; k < 10; k++) {                                               \
                         if (duel_slot_e8170(p, k, 0x1972)) {                                 \
                             duel_slot_effect_add(p, k, 1, 0x1972, 0);                        \
@@ -839,7 +839,7 @@ int card_get_attribute_icon(int id);
         }                                                                                    \
         duel_add_counters(0, 0x1361, 1 << ((c)->owner << 3));                                \
         duel_add_counters(1, 0x1361, 1 << ((c)->owner << 3));                                \
-        if (card_is_monster((c)->id)) {                                                      \
+        if (CARD_IsMonster((c)->id)) {                                                      \
             duel_set_flag4(1 - (c)->owner, 0x1574);                                          \
         }                                                                                    \
     } while (0)
@@ -1021,10 +1021,10 @@ void duel_req_088D9504(void)
             if (hi4 != 0) {
                 c->b14 = 0;
             }
-            if (tz == 0xE && card_is_attribute9(c->id) == 0) {
+            if (tz == 0xE && CARD_IsThisToken(c->id) == 0) {
                 CARD_TO_GRAVE(c, p, fz, hi4 == 0);
             }
-            if (to_f && card_is_attribute9(c->id) == 0) {
+            if (to_f && CARD_IsThisToken(c->id) == 0) {
                 duel_add_counters(0, 0x16DA, 1);
                 duel_add_counters(1, 0x16DA, 1);
             }
@@ -1035,9 +1035,9 @@ void duel_req_088D9504(void)
             if (fz < 5) {
                 duel_0884DB38(0xE, 1);
             }
-            if (to_f && card_is_attribute9(duel_zone_card_id(p, fz, i)) == 0) {
+            if (to_f && CARD_IsThisToken(duel_zone_card_id(p, fz, i)) == 0) {
                 duel_0884DB38(0x26, 1);
-                if (card_is_monster(duel_card_tmp.id)) {
+                if (CARD_IsMonster(duel_card_tmp.id)) {
                     duel_0884DB38(0x27, 1);
                 }
             }
@@ -1104,17 +1104,17 @@ void duel_req_088D9DBC(void)
         s->card.b19 = 1;
         s->card.b17 = 1;
         s->card.b20 = 0;
-        if (tz == 0xE && card_is_attribute9(s->card.id) == 0) {
+        if (tz == 0xE && CARD_IsThisToken(s->card.id) == 0) {
             CARD_TO_GRAVE(&s->card, p, fz, tz == 0xE);
         }
-        if (tz == 0xF && card_is_attribute9(s->card.id) == 0) {
+        if (tz == 0xF && CARD_IsThisToken(s->card.id) == 0) {
             duel_add_counters(0, 0x16DA, 1);
             duel_add_counters(1, 0x16DA, 1);
         }
-        if (card_is_monster(id) && card_get_level(id) < 3 && card_get_attribute_icon(id) == 0) {
+        if (CARD_IsMonster(id) && CARD_GetLevel(id) < 3 && CARD_GetFrame(id) == 0) {
             duel_slot_effect_add(p, 0xB, 1, 0x17B2, 0);
         }
-        if (card_is_in_group_1a6f(id)) {
+        if (CARD_IsNamedEHero(id)) {
             duel_slot_effect_add(p, 0xB, 2, 0x19B8, 0);
         }
         duel_card_copy(&duel_card_tmp, &s->card);
@@ -1123,13 +1123,13 @@ void duel_req_088D9DBC(void)
             if (duel_turn_player == p) {
                 duel_0884DB38(0x10, 1);
             }
-            if (tz == 0xF && card_is_attribute9(id) == 0) {
+            if (tz == 0xF && CARD_IsThisToken(id) == 0) {
                 duel_0884DB38(0x26, 1);
-                if (card_is_monster(duel_card_tmp.id)) {
+                if (CARD_IsMonster(duel_card_tmp.id)) {
                     duel_0884DB38(0x27, 1);
                 }
             }
-            if (tz == 0xD && card_is_attribute9(id) == 0) {
+            if (tz == 0xD && CARD_IsThisToken(id) == 0) {
                 duel_0884DB38(0x2C, 1);
                 duel_0884DB38(0x2A, 1);
             }

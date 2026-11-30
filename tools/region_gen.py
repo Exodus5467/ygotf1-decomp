@@ -344,7 +344,7 @@ def text_map(rows):
 
 def call_mismatch(rows, anchors, U, J, stubs, lo, hi, holes, dmap=()):
     """First identical C function of [lo,hi) whose jal/lui+addiu operands name a different target in JP
-    (the masked comparison ignores operands, so `jal font_draw_text` vs `jal font_draw_wtext` looks identical)."""
+    (the masked comparison ignores operands, so `jal YgFont_PrintLine64` vs `jal YgFont_PrintLineFit64` looks identical)."""
     fm = {a: j for a, nm, n, j, cls in rows if j is not None}
     for a, nm, n, j, cls in rows:
         if not (lo <= a < hi) or j is None or cls != "identical" or any(x <= a < y for x, y in holes):

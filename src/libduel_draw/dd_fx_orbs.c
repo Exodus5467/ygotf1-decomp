@@ -4,7 +4,7 @@
    the last one joins when the others have faded in (task of 0x219C bytes). */
 #include "dd_fx.h"
 #undef DD_RAND
-#define DD_RAND(r) ((r) = &rand3_seeds[rand3_slot], (r)->lcg *= 0x41C64E6D, (int)(((r)->lcg += 0x3039) >> 16 & 0x7FFF))
+#define DD_RAND(r) ((r) = &rand3_seeds[gEhMath_nRandIndex], (r)->lcg *= 0x41C64E6D, (int)(((r)->lcg += 0x3039) >> 16 & 0x7FFF))
 
 int dd_orbs_update(int phase, DdOrbFx *d);
 
@@ -29,7 +29,7 @@ int dd_orbs_start(int count, int flag, int a, int b)
 void dd_orb_draw(DdOrb *o, int flag, int x, int y, float alpha, int step)
 {
     void *l2;
-    void *list = dl_select_layer(6, 0);
+    void *list = EhPckt_Open(6, 0);
     int t = o->t;
     int full = t >= 16;
     int anim = o->anim;
@@ -45,9 +45,9 @@ void dd_orb_draw(DdOrb *o, int flag, int x, int y, float alpha, int step)
     int sh = (float)h;
     int hu;
 
-    list = dl_color(list, (unsigned int)(alpha * (255.0f * dd_ease_lin(t, 16))) << 24 | 0xFFFFFF);
-    list = draw_set_offsets(list, w, h, sw, sh);
-    l2 = draw_sprite(list, x + -sw / 2, y + -sh / 2, 0, u, v, 0, 0);
+    list = EhPckt_GuColor(list, (unsigned int)(alpha * (255.0f * dd_ease_lin(t, 16))) << 24 | 0xFFFFFF);
+    list = EhPckt_GuSpriteMode(list, w, h, sw, sh);
+    l2 = EhPckt_GuDrawSprite(list, x + -sw / 2, y + -sh / 2, 0, u, v, 0, 0);
     o->tick += step;
     if (o->tick >= 3) {
         o->tick = 0;
@@ -69,12 +69,12 @@ void dd_orb_draw(DdOrb *o, int flag, int x, int y, float alpha, int step)
         if (flag == 0)
             u += 32;
         anim = sh + 5.0f * sinf(0.08726647f * o->t2 + o->phase2);
-        l2 = dl_color(l2, sw << 24 | 0xFFFFFF);
-        l2 = draw_set_offsets(l2, 31, 31, v, v);
-        l2 = draw_sprite(l2, x + h, y + anim, 0, hu, u, 0, 0);
+        l2 = EhPckt_GuColor(l2, sw << 24 | 0xFFFFFF);
+        l2 = EhPckt_GuSpriteMode(l2, 31, 31, v, v);
+        l2 = EhPckt_GuDrawSprite(l2, x + h, y + anim, 0, hu, u, 0, 0);
         o->t2 += step;
     }
-    dl_set_list(l2);
+    EhPckt_Close(l2);
 }
 
 
@@ -123,14 +123,14 @@ int dd_orbs_update(int phase, DdOrbFx *d)
     out = dd_ease_lin_inv(d->t - (d->end - 16), 16);
 
     /* dim the field */
-    list = dl_select_layer(2, 0);
+    list = EhPckt_Open(2, 0);
     list = dd_tex_enable(list, 0, 1, 1, 0, 0, 1, 1);
     list = dd_depth_enable(list, 0, 1);
     list = dd_blend_enable(list, 1, 0, 2, 3, 0, -1);
-    list = dl_color(list, (unsigned int)(128.0f * fade * out) << 24);
-    list = draw_set_offsets(list, 0, 0, 480, 272);
-    list = draw_sprite(list, 0, 0, 0, 0, 0, 0, 0);
-    dl_set_list(list);
+    list = EhPckt_GuColor(list, (unsigned int)(128.0f * fade * out) << 24);
+    list = EhPckt_GuSpriteMode(list, 0, 0, 480, 272);
+    list = EhPckt_GuDrawSprite(list, 0, 0, 0, 0, 0, 0, 0);
+    EhPckt_Close(list);
 
     /* first frame: show all orbs but the last */
     if (d->fade == 0) {
@@ -159,12 +159,12 @@ int dd_orbs_update(int phase, DdOrbFx *d)
     }
 
     /* the orbs */
-    list = dl_select_layer(6, 0);
+    list = EhPckt_Open(6, 0);
     list = dd_depth_enable(list, 0, 0);
     list = dd_tex_enable(list, 1, 1, 1, 0, 1, 1, 1);
     list = dd_blend_enable(list, 1, 0, 2, 3, 0, 0);
     list = dd_tex_pack(list, 30);
-    dl_set_list(list);
+    EhPckt_Close(list);
     if (d->count == 5) {
         k = dd_ease_cos_inv(d->t - 32, 32, 1);
         k = 1.0f + k * 3.0f;
@@ -226,12 +226,12 @@ int dd_orbs_update(int phase, DdOrbFx *d)
     {
     DdSpark *q;                        /* own variable: p gives other $s */
 
-    list = dl_select_layer(6, 0);
+    list = EhPckt_Open(6, 0);
     list = dd_depth_enable(list, 0, 0);
     list = dd_tex_enable(list, 1, 1, 1, 0, 1, 1, 1);
     list = dd_blend_enable(list, 1, 0, 2, 3, 0, 0);
     list = dd_tex_pack(list, 5);
-    list = draw_set_offsets(list, 32, 32, 25, 25);
+    list = EhPckt_GuSpriteMode(list, 32, 32, 25, 25);
     for (i3 = 0; i3 < 5; i3++) {
         set = &d->set[i3];
         if (!(set->flags & 1) != 1) {
@@ -239,10 +239,10 @@ int dd_orbs_update(int phase, DdOrbFx *d)
                 q = &set->p[n];
                 if (!(q->flags & 1) != 1) {
                     s = sinf(3.1415927f * q->t / 32.0f);
-                    list = dl_color(list, (unsigned int)(out * (fade * (q->alpha * (s * 200.0f)))) << 24 | 0xFFFF80);
+                    list = EhPckt_GuColor(list, (unsigned int)(out * (fade * (q->alpha * (s * 200.0f)))) << 24 | 0xFFFF80);
                     for (j = 0; j < 2; j++) {
                         sp = &q->spr[j];
-                        list = draw_sprite(list, sp->x - 12.0f, sp->y - 12.0f + sp->vy * q->t, 0, sp->u, sp->v, 0, 0);
+                        list = EhPckt_GuDrawSprite(list, sp->x - 12.0f, sp->y - 12.0f + sp->vy * q->t, 0, sp->u, sp->v, 0, 0);
                     }
                     q->t += step;
                     if (q->t >= 32)
@@ -251,7 +251,7 @@ int dd_orbs_update(int phase, DdOrbFx *d)
             }
         }
     }
-    dl_set_list(list);
+    EhPckt_Close(list);
     }
 
     if (d->fade < 16) {

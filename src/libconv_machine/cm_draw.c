@@ -11,40 +11,40 @@ typedef struct CmVtx {          /* GE vertex: uv, color, xyz (0x80019F) */
     float x, y, z;
 } CmVtx;
 
-unsigned int *dl_clear_color(unsigned int *list, unsigned int color);
-unsigned int *dl_clear_depth(unsigned int *list, unsigned int z);
-unsigned int *dl_clear_stencil(unsigned int *list, unsigned int s);
-unsigned int *dl_clear(unsigned int *list, unsigned int flags);
-unsigned int *dl_enable(unsigned int *list, int state);
-unsigned int *dl_disable(unsigned int *list, int state);
-unsigned int *dl_tex_func(unsigned int *list, int func, int comp);
-unsigned int *dl_set_tex_filter(unsigned int *list, int min, int mag);
-unsigned int *dl_blend_func(unsigned int *list, int op, int src, int dst, unsigned int srcfix, unsigned int dstfix);
-unsigned int *dl_ambient_color(unsigned int *list, unsigned int color);
-unsigned int *dl_tex_flush(unsigned int *list);
-unsigned int *dl_tex_mode(unsigned int *list, int psm, int maxmips, int a2, int swizzle);
-unsigned int *dl_tex_image(unsigned int *list, int mip, int w, int h, int tbw, void *addr);
-unsigned int *dl_draw_array(unsigned int *list, int prim, unsigned int vtype, int count, void *indices, void *vertices);
-void *dl_alloc_inline(unsigned int **list, int bytes);
-unsigned int *gfx_set_draw_target(unsigned int *list, int base, unsigned int fbp, int w, int h, int psm);
-unsigned int *gfx_set_default_target(unsigned int *list);
-unsigned int *gfx_begin_2d(unsigned int *list);
-unsigned int *gfx_end_2d(unsigned int *list);
-unsigned int *card_draw(unsigned int *list, int x, int y, unsigned int id);
-unsigned int *gim_set_texture(unsigned int *list, void *gim);
-unsigned int *draw_set_offsets(unsigned int *list, int tw, int th, int w, int h);
-unsigned int *draw_sprite(unsigned int *list, int x, int y, int z, int u, int v, int flip_uv, int flip_xy);
-unsigned int *ehf_draw(unsigned int *list, void *ehf, void *opts);
-int ehf_get_frame_count(void *e);
-int ehf_get_data_ptr(void *e);
-int ehf_set_frame_alias(void *e, unsigned int frame);
-GfxState *gfx_get_state(void);
+unsigned int *EhPckt_GuClearColor(unsigned int *list, unsigned int color);
+unsigned int *EhPckt_GuClearStencil(unsigned int *list, unsigned int z);
+unsigned int *EhPckt_GuClearDepth(unsigned int *list, unsigned int s);
+unsigned int *EhPckt_GuClear(unsigned int *list, unsigned int flags);
+unsigned int *EhPckt_GuEnable(unsigned int *list, int state);
+unsigned int *EhPckt_GuDisable(unsigned int *list, int state);
+unsigned int *EhPckt_GuTexFunc(unsigned int *list, int func, int comp);
+unsigned int *EhPckt_GuTexFilter(unsigned int *list, int min, int mag);
+unsigned int *EhPckt_GuBlendFunc(unsigned int *list, int op, int src, int dst, unsigned int srcfix, unsigned int dstfix);
+unsigned int *EhPckt_GuAmbientColor(unsigned int *list, unsigned int color);
+unsigned int *EhPckt_GuTexFlush(unsigned int *list);
+unsigned int *EhPckt_GuTexMode(unsigned int *list, int psm, int maxmips, int a2, int swizzle);
+unsigned int *EhPckt_GuTexImage(unsigned int *list, int mip, int w, int h, int tbw, void *addr);
+unsigned int *EhPckt_GuDrawArray(unsigned int *list, int prim, unsigned int vtype, int count, void *indices, void *vertices);
+void *EhPckt_GuGetMemory(unsigned int **list, int bytes);
+unsigned int *EhGe_StartRenderBuffer(unsigned int *list, int base, unsigned int fbp, int w, int h, int psm);
+unsigned int *EhGe_FinishRenderBuffer(unsigned int *list);
+unsigned int *EhfDraw_SetupViewPre(unsigned int *list);
+unsigned int *EhfDraw_SetupViewPost(unsigned int *list);
+unsigned int *YgSys_CardDetail_DrawSimpleFace(unsigned int *list, int x, int y, unsigned int id);
+unsigned int *EhGimPckt_SetTextureSimple(unsigned int *list, void *gim);
+unsigned int *EhPckt_GuSpriteMode(unsigned int *list, int tw, int th, int w, int h);
+unsigned int *EhPckt_GuDrawSprite(unsigned int *list, int x, int y, int z, int u, int v, int flip_uv, int flip_xy);
+unsigned int *EhfDraw_DrawParam(unsigned int *list, void *ehf, void *opts);
+int EhfDraw_GetCurrentFrame(void *e);
+int EhfDraw_GetLastFrame(void *e);
+int EhfDraw_SetCurrentFrame(void *e, unsigned int frame);
+GfxState *EhGe_GetInfo(void);
 char *sceGeEdramGetAddr(void);
-void mtx_set_mode(int mode);
-void cardinfo_draw(void);
+void EhGum_MatrixMode(int mode);
+void YgSys_PerfectDetail_Draw(void);
 void libselect_card_08807630(void);
-int font_draw_wtext_ex(int x, int y, int w, int h, unsigned short *text, int max_glyphs);
-unsigned short *card_get_name(int id);
+int YgFont_PrintBox64(int x, int y, int w, int h, unsigned short *text, int max_glyphs);
+unsigned short *CARD_GetCardName(int id);
 
 unsigned int *cm_draw_bg(unsigned int *list);
 unsigned int *cm_draw_machine(unsigned int *list);
@@ -73,27 +73,27 @@ void conv_draw(void)
         libselect_card_08807630();
         return;
     }
-    list = dl_select_layer(0, 0);
-    list = dl_clear_color(list, 0xFF000000);
-    list = dl_clear_depth(list, 0);
-    list = dl_clear_stencil(list, 0);
-    list = dl_clear(list, 0x17);
-    dl_set_list(list);
+    list = EhPckt_Open(0, 0);
+    list = EhPckt_GuClearColor(list, 0xFF000000);
+    list = EhPckt_GuClearStencil(list, 0);
+    list = EhPckt_GuClearDepth(list, 0);
+    list = EhPckt_GuClear(list, 0x17);
+    EhPckt_Close(list);
     switch (cm.state) {
     case 0:
         return;
     }
     if (cm.detail) {
-        cardinfo_draw();
+        YgSys_PerfectDetail_Draw();
         return;
     }
-    list = dl_select_layer(1, 0);
-    list = dl_enable(list, 9);
-    list = dl_enable(list, 4);
-    list = dl_tex_func(list, 0, 1);
-    list = dl_set_tex_filter(list, 0, 0);
-    list = dl_blend_func(list, 0, 2, 3, 0, 0);
-    list = dl_disable(list, 1);
+    list = EhPckt_Open(1, 0);
+    list = EhPckt_GuEnable(list, 9);
+    list = EhPckt_GuEnable(list, 4);
+    list = EhPckt_GuTexFunc(list, 0, 1);
+    list = EhPckt_GuTexFilter(list, 0, 0);
+    list = EhPckt_GuBlendFunc(list, 0, 2, 3, 0, 0);
+    list = EhPckt_GuDisable(list, 1);
     list = cm_draw_cards(list);
     list = cm_draw_bg(list);
     list = cm_draw_anim(list, 0);
@@ -103,9 +103,9 @@ void conv_draw(void)
     list = cm_draw_anim(list, 5);
     list = cm_draw_machine(list);
     list = cm_draw_message(list);
-    dl_set_list(list);
+    EhPckt_Close(list);
     cm_gfx_begin3d();
-    mtx_set_mode(2);
+    EhGum_MatrixMode(2);
     cm_draw_lid();
     switch (cm.state) {
     case 3:
@@ -115,20 +115,20 @@ void conv_draw(void)
     case 4:
     case 5:
         if (cm.dim) {
-            list = dl_select_layer(2, 0);
+            list = EhPckt_Open(2, 0);
             list = cm_draw_dim(list, cm.dim);
-            dl_set_list(list);
+            EhPckt_Close(list);
         }
         cm_draw_result3d();
         break;
     }
-    list = dl_select_layer(4, 0);
-    list = dl_enable(list, 9);
-    list = dl_enable(list, 4);
-    list = dl_tex_func(list, 0, 1);
-    list = dl_set_tex_filter(list, 0, 0);
-    list = dl_blend_func(list, 0, 2, 3, 0, 0);
-    list = dl_disable(list, 1);
+    list = EhPckt_Open(4, 0);
+    list = EhPckt_GuEnable(list, 9);
+    list = EhPckt_GuEnable(list, 4);
+    list = EhPckt_GuTexFunc(list, 0, 1);
+    list = EhPckt_GuTexFilter(list, 0, 0);
+    list = EhPckt_GuBlendFunc(list, 0, 2, 3, 0, 0);
+    list = EhPckt_GuDisable(list, 1);
     if (cm.state == 5) {
         list = cm_draw_name(list, cm.name_x, 0xDD);
         if (cm.name_shown)
@@ -137,11 +137,11 @@ void conv_draw(void)
     list = cm_draw_anim(list, 6);
     list = cm_draw_anim(list, 7);
     list = cm_draw_anim(list, 8);
-    dl_set_list(list);
-    list = dl_select_layer(5, 0);
-    list = dl_disable(list, 1);
-    fade_apply((void **)&list);
-    dl_set_list(list);
+    EhPckt_Close(list);
+    list = EhPckt_Open(5, 0);
+    list = EhPckt_GuDisable(list, 1);
+    YgFade_Draw((void **)&list);
+    EhPckt_Close(list);
 }
 
 /* 480x272 background in 64-pixel strips; the bottom 16 lines come from the right edge, rotated */
@@ -155,18 +155,18 @@ unsigned int *cm_draw_bg(unsigned int *list)
 
     if (gim == 0)
         return list;
-    list = gim_set_texture(list, gim);
-    list = dl_ambient_color(list, 0xFFFFFFFF);
-    list = dl_set_tex_filter(list, 0, 0);
-    list = draw_set_offsets(list, 64, 256, 64, 256);
+    list = EhGimPckt_SetTextureSimple(list, gim);
+    list = EhPckt_GuAmbientColor(list, 0xFFFFFFFF);
+    list = EhPckt_GuTexFilter(list, 0, 0);
+    list = EhPckt_GuSpriteMode(list, 64, 256, 64, 256);
     for (i = 0, x = 0; i < 7; i++, x += 64)
-        list = draw_sprite(list, x, 0, 0, x, 0, 0, 0);
-    list = draw_set_offsets(list, 32, 256, 32, 256);
-    list = draw_sprite(list, i * 64, 0, 0, i * 64, 0, 0, 0);
-    list = draw_set_offsets(list, 16, 64, 64, 16);
+        list = EhPckt_GuDrawSprite(list, x, 0, 0, x, 0, 0, 0);
+    list = EhPckt_GuSpriteMode(list, 32, 256, 32, 256);
+    list = EhPckt_GuDrawSprite(list, i * 64, 0, 0, i * 64, 0, 0, 0);
+    list = EhPckt_GuSpriteMode(list, 16, 64, 64, 16);
     for (j = 0, v = 0; j < 4; j++, v += 64) {
-        list = draw_sprite(list, 256 - (j + 1) * 64, 256, 0, 480, v, 0, 3);
-        list = draw_sprite(list, 512 - (j + 1) * 64, 256, 0, 496, v, 0, 3);
+        list = EhPckt_GuDrawSprite(list, 256 - (j + 1) * 64, 256, 0, 480, v, 0, 3);
+        list = EhPckt_GuDrawSprite(list, 512 - (j + 1) * 64, 256, 0, 496, v, 0, 3);
     }
     return list;
 }
@@ -181,12 +181,12 @@ unsigned int *cm_draw_machine(unsigned int *list)
 
     if (gim == 0)
         return list;
-    list = gim_set_texture(list, gim);
-    list = dl_ambient_color(list, 0xFFFFFFFF);
-    list = dl_set_tex_filter(list, 0, 0);
-    list = draw_set_offsets(list, 64, 160, 64, 160);
+    list = EhGimPckt_SetTextureSimple(list, gim);
+    list = EhPckt_GuAmbientColor(list, 0xFFFFFFFF);
+    list = EhPckt_GuTexFilter(list, 0, 0);
+    list = EhPckt_GuSpriteMode(list, 64, 160, 64, 160);
     for (i = 0, u = 0, x = 0x83; i < 3; i++, u += 64, x += 64)
-        list = draw_sprite(list, x, 0x5A, 0, u, 0, 0, 0);
+        list = EhPckt_GuDrawSprite(list, x, 0x5A, 0, u, 0, 0, 0);
     return list;
 }
 
@@ -206,21 +206,21 @@ unsigned int *cm_draw_anim(unsigned int *list, int which)
     if (e == 0)
         return list;
     memset(opts, 0, 0x60);
-    opts[0] = gfx_get_state()->frame;
-    list = gfx_begin_2d(list);
+    opts[0] = EhGe_GetInfo()->frame;
+    list = EhfDraw_SetupViewPre(list);
     if (speed == 1) {
-        list = ehf_draw(list, e, opts);
+        list = EhfDraw_DrawParam(list, e, opts);
     } else {
-        f = ehf_get_frame_count(e);
+        f = EhfDraw_GetCurrentFrame(e);
         f += speed;
-        if (f >= ehf_get_data_ptr(e) - 1)
-            f %= ehf_get_data_ptr(e) - 1;
-        ehf_set_frame_alias(e, f);
-        list = ehf_draw(list, e, opts);
+        if (f >= EhfDraw_GetLastFrame(e) - 1)
+            f %= EhfDraw_GetLastFrame(e) - 1;
+        EhfDraw_SetCurrentFrame(e, f);
+        list = EhfDraw_DrawParam(list, e, opts);
     }
-    list = gfx_end_2d(list);
-    list = dl_enable(list, 4);
-    return dl_blend_func(list, 0, 2, 3, 0, 0);
+    list = EhfDraw_SetupViewPost(list);
+    list = EhPckt_GuEnable(list, 4);
+    return EhPckt_GuBlendFunc(list, 0, 2, 3, 0, 0);
 }
 
 /* message window text, typed out, with the blinking block cursor after it */
@@ -234,35 +234,35 @@ unsigned int *cm_draw_message(unsigned int *list)
     unsigned short w;
     unsigned short h;
 
-    font_text_set(list);
-    font_set_color(0xFFFFFFFF);
-    font_set_size(14, 14);
-    font_draw_wtext_ex(0x940, 0x740, 0x4700, 0x780, cm.text, cm.text_pos);
-    list = font_text_clear();
+    YgFont_SetEhPckt(list);
+    YgFont_SetDefaultColor(0xFFFFFFFF);
+    YgFont_SetSize(14, 14);
+    YgFont_PrintBox64(0x940, 0x740, 0x4700, 0x780, cm.text, cm.text_pos);
+    list = YgFont_GetEhPckt();
     if (cm.state == 5)
         return list;
-    font_set_size(14, 14);
-    if (cm.typing || (gfx_get_state()->frame >> 3 & 1)) {
-        cx = font_get_cursor_x();
-        cy = font_get_cursor_y();
-        y = (cy - font_line_height()) >> 6;
+    YgFont_SetSize(14, 14);
+    if (cm.typing || (EhGe_GetInfo()->frame >> 3 & 1)) {
+        cx = YgFont_GetNextDrawXPos();
+        cy = YgFont_GetNextDrawYPos();
+        y = (cy - YgFont_GetStrHeight()) >> 6;
         x = cx >> 6;
-        memcpy(ch, table_get_entry(cm_res_get(CM_STRINGS), 1), 2);
+        memcpy(ch, YgSys_GetStrFromResource(cm_res_get(CM_STRINGS), 1), 2);
         ch[1] = 0;
-        w = font_measure_text(ch) >> 6;
-        h = font_line_height() >> 6;
+        w = YgFont_GetStrWidth(ch) >> 6;
+        h = YgFont_GetStrHeight() >> 6;
         if (x + w > 0x141) {
             x = 0x25;
-            y += font_line_height() >> 6;
+            y += YgFont_GetStrHeight() >> 6;
         }
-        list = dl_disable(list, 9);
-        list = dl_tex_func(list, 4, 0);
-        list = dl_ambient_color(list, font_get_color());
-        list = draw_set_offsets(list, 0, 0, w - 2, h);
-        list = draw_sprite(list, x + 1, y, 0, 0, 0, 0, 0);
-        list = dl_enable(list, 9);
-        list = dl_tex_func(list, 0, 1);
-        list = dl_ambient_color(list, 0xFFFFFFFF);
+        list = EhPckt_GuDisable(list, 9);
+        list = EhPckt_GuTexFunc(list, 4, 0);
+        list = EhPckt_GuAmbientColor(list, YgFont_GetDefaultColor());
+        list = EhPckt_GuSpriteMode(list, 0, 0, w - 2, h);
+        list = EhPckt_GuDrawSprite(list, x + 1, y, 0, 0, 0, 0, 0);
+        list = EhPckt_GuEnable(list, 9);
+        list = EhPckt_GuTexFunc(list, 0, 1);
+        list = EhPckt_GuAmbientColor(list, 0xFFFFFFFF);
     }
     return list;
 }
@@ -300,7 +300,7 @@ unsigned int *cm_draw_cards(unsigned int *list)
     case 4:
         if (cm.result == 0)
             break;
-        v = dl_alloc_inline(&list, 0x90);
+        v = EhPckt_GuGetMemory(&list, 0x90);
         z = cm.zoom;
         if (z > 0x80)
             z = 0x80;
@@ -308,14 +308,14 @@ unsigned int *cm_draw_cards(unsigned int *list)
         h = z * 0x70 / 128;
         x = (0xB9 - w) / 2 + 0x83;
         y = (0x8D - h) / 2 + 0x5A;
-        list = gfx_set_draw_target(list, 0x160000, 0xFFFFFFFF, 0x80, 0x100, 3);
-        list = card_draw(list, 0, 0, cm.result);
-        list = gfx_set_default_target(list);
-        list = dl_tex_flush(list);
-        list = dl_tex_func(list, 0, 0);
-        list = dl_tex_mode(list, 3, 0, 0, 0);
-        list = dl_tex_image(list, 0, 0x80, 0x100, 0x80, sceGeEdramGetAddr() + 0x160000);
-        list = dl_ambient_color(list, 0xFFFFFF);
+        list = EhGe_StartRenderBuffer(list, 0x160000, 0xFFFFFFFF, 0x80, 0x100, 3);
+        list = YgSys_CardDetail_DrawSimpleFace(list, 0, 0, cm.result);
+        list = EhGe_FinishRenderBuffer(list);
+        list = EhPckt_GuTexFlush(list);
+        list = EhPckt_GuTexFunc(list, 0, 0);
+        list = EhPckt_GuTexMode(list, 3, 0, 0, 0);
+        list = EhPckt_GuTexImage(list, 0, 0x80, 0x100, 0x80, sceGeEdramGetAddr() + 0x160000);
+        list = EhPckt_GuAmbientColor(list, 0xFFFFFF);
         memset(v, 0, 0x90);
         for (i = 0; i < 6; i++) {
             v[i].x = x + w * cm_card_vtx[i][0] / 108.0f;
@@ -335,9 +335,9 @@ unsigned int *cm_draw_cards(unsigned int *list)
             v[4].y -= d;
             v[5].y -= d;
         }
-        list = dl_draw_array(list, 4, 0x80019F, 6, 0, v);
+        list = EhPckt_GuDrawArray(list, 4, 0x80019F, 6, 0, v);
     }
-    list = dl_tex_func(list, 0, 1);
+    list = EhPckt_GuTexFunc(list, 0, 1);
     switch (cm.flash_fade) {
     case 1:
         if (cm.flash >= 0xFB) {
@@ -367,21 +367,21 @@ unsigned int *cm_draw_cards(unsigned int *list)
                 ch = t * t * 0x70 / 0x1B9;
                 cx = c->x + 220.0f - cw / 2;
                 cy = c->y + 160.0f - ch / 2;
-                list = dl_tex_flush(list);
-                list = gfx_set_draw_target(list, 0x160000, 0xFFFFFFFF, 0x80, 0x100, 3);
-                list = card_draw(list, 0, 0, cm.cards[i]);
-                list = gfx_set_default_target(list);
-                list = dl_tex_flush(list);
-                list = dl_tex_func(list, 0, 0);
-                list = dl_tex_mode(list, 3, 0, 0, 0);
-                list = dl_tex_image(list, 0, 0x80, 0x100, 0x80, sceGeEdramGetAddr() + 0x160000);
-                list = dl_ambient_color(list, (unsigned char)(t * 0xFF / 0x15) << 24 | 0xFFFFFF);
-                list = draw_set_offsets(list, 0x6C, 0x9A, cw, ch);
-                list = draw_sprite(list, cx, cy, 0, 0, 0, 0, 0);
+                list = EhPckt_GuTexFlush(list);
+                list = EhGe_StartRenderBuffer(list, 0x160000, 0xFFFFFFFF, 0x80, 0x100, 3);
+                list = YgSys_CardDetail_DrawSimpleFace(list, 0, 0, cm.cards[i]);
+                list = EhGe_FinishRenderBuffer(list);
+                list = EhPckt_GuTexFlush(list);
+                list = EhPckt_GuTexFunc(list, 0, 0);
+                list = EhPckt_GuTexMode(list, 3, 0, 0, 0);
+                list = EhPckt_GuTexImage(list, 0, 0x80, 0x100, 0x80, sceGeEdramGetAddr() + 0x160000);
+                list = EhPckt_GuAmbientColor(list, (unsigned char)(t * 0xFF / 0x15) << 24 | 0xFFFFFF);
+                list = EhPckt_GuSpriteMode(list, 0x6C, 0x9A, cw, ch);
+                list = EhPckt_GuDrawSprite(list, cx, cy, 0, 0, 0, 0, 0);
             }
         }
     }
-    list = dl_tex_func(list, 0, 1);
+    list = EhPckt_GuTexFunc(list, 0, 1);
     return list;
 }
 
@@ -394,79 +394,79 @@ unsigned int *cm_draw_flash(unsigned int *list, unsigned char alpha)
         return list;
     if (alpha == 0xFF)
         return cm_draw_anim(list, 4);
-    list = dl_tex_flush(list);
-    list = gfx_set_draw_target(list, 0x174000, 0xFFFFFFFF, 0x200, 0x200, 3);
-    list = dl_disable(list, 9);
-    list = dl_tex_func(list, 4, 0);
-    list = dl_ambient_color(list, 0xFF000000);
-    list = draw_set_offsets(list, 0, 0, 480, 272);
-    list = draw_sprite(list, 0, 0, 0, 0, 0, 0, 0);
-    list = dl_enable(list, 9);
-    list = dl_tex_func(list, 0, 1);
-    list = dl_ambient_color(list, 0xFFFFFFFF);
+    list = EhPckt_GuTexFlush(list);
+    list = EhGe_StartRenderBuffer(list, 0x174000, 0xFFFFFFFF, 0x200, 0x200, 3);
+    list = EhPckt_GuDisable(list, 9);
+    list = EhPckt_GuTexFunc(list, 4, 0);
+    list = EhPckt_GuAmbientColor(list, 0xFF000000);
+    list = EhPckt_GuSpriteMode(list, 0, 0, 480, 272);
+    list = EhPckt_GuDrawSprite(list, 0, 0, 0, 0, 0, 0, 0);
+    list = EhPckt_GuEnable(list, 9);
+    list = EhPckt_GuTexFunc(list, 0, 1);
+    list = EhPckt_GuAmbientColor(list, 0xFFFFFFFF);
     list = cm_draw_anim(list, 4);
-    list = gfx_set_default_target(list);
-    list = dl_tex_flush(list);
-    list = dl_tex_func(list, 0, 0);
-    l = dl_tex_mode(list, 3, 0, 0, 0);
-    list = dl_tex_image(l, 0, 0x200, 0x200, 0x200, sceGeEdramGetAddr() + 0x174000);
-    list = dl_ambient_color(list, alpha << 24 | 0xFFFFFF);
-    list = draw_set_offsets(list, 480, 272, 480, 272);
-    list = draw_sprite(list, 0, 0, 0, 0, 0, 0, 0);
-    return dl_tex_func(list, 0, 1);
+    list = EhGe_FinishRenderBuffer(list);
+    list = EhPckt_GuTexFlush(list);
+    list = EhPckt_GuTexFunc(list, 0, 0);
+    l = EhPckt_GuTexMode(list, 3, 0, 0, 0);
+    list = EhPckt_GuTexImage(l, 0, 0x200, 0x200, 0x200, sceGeEdramGetAddr() + 0x174000);
+    list = EhPckt_GuAmbientColor(list, alpha << 24 | 0xFFFFFF);
+    list = EhPckt_GuSpriteMode(list, 480, 272, 480, 272);
+    list = EhPckt_GuDrawSprite(list, 0, 0, 0, 0, 0, 0, 0);
+    return EhPckt_GuTexFunc(list, 0, 1);
 }
 
 /* full screen black at `alpha` */
 unsigned int *cm_draw_dim(unsigned int *list, unsigned char alpha)
 {
-    list = dl_disable(list, 1);
-    list = dl_disable(list, 9);
-    list = dl_tex_func(list, 4, 0);
-    list = dl_ambient_color(list, alpha << 24);
-    list = draw_set_offsets(list, 0, 0, 480, 272);
-    list = draw_sprite(list, 0, 0, 0, 0, 0, 0, 0);
-    list = dl_enable(list, 9);
-    list = dl_tex_func(list, 0, 1);
-    list = dl_ambient_color(list, 0xFFFFFFFF);
-    return dl_enable(list, 1);
+    list = EhPckt_GuDisable(list, 1);
+    list = EhPckt_GuDisable(list, 9);
+    list = EhPckt_GuTexFunc(list, 4, 0);
+    list = EhPckt_GuAmbientColor(list, alpha << 24);
+    list = EhPckt_GuSpriteMode(list, 0, 0, 480, 272);
+    list = EhPckt_GuDrawSprite(list, 0, 0, 0, 0, 0, 0, 0);
+    list = EhPckt_GuEnable(list, 9);
+    list = EhPckt_GuTexFunc(list, 0, 1);
+    list = EhPckt_GuAmbientColor(list, 0xFFFFFFFF);
+    return EhPckt_GuEnable(list, 1);
 }
 
 /* name of the new card, red outlined */
 unsigned int *cm_draw_name(unsigned int *list, int x, int y)
 {
-    unsigned short *name = card_get_name(cm.result);
+    unsigned short *name = CARD_GetCardName(cm.result);
     int py;
     int px;
 
-    font_set_flag4(0);
-    font_text_set(list);
+    YgFont_SetShadowFlg(0);
+    YgFont_SetEhPckt(list);
     if (name) {
-        font_set_size(cm.name_size, 18);
-        font_set_color(0xFF0000FF);
+        YgFont_SetSize(cm.name_size, 18);
+        YgFont_SetDefaultColor(0xFF0000FF);
         py = (y + 1) * 64;
-        font_draw_text(x * 64, py, 0x7800, name);
-        font_draw_text((x + 2) * 64, py, 0x7800, name);
+        YgFont_PrintLine64(x * 64, py, 0x7800, name);
+        YgFont_PrintLine64((x + 2) * 64, py, 0x7800, name);
         px = (x + 1) * 64;
-        font_draw_text(px, y * 64, 0x7800, name);
-        font_draw_text(px, (y + 2) * 64, 0x7800, name);
-        font_set_color(0xFFFFFFFF);
-        font_draw_text(px, py, 0x7800, name);
+        YgFont_PrintLine64(px, y * 64, 0x7800, name);
+        YgFont_PrintLine64(px, (y + 2) * 64, 0x7800, name);
+        YgFont_SetDefaultColor(0xFFFFFFFF);
+        YgFont_PrintLine64(px, py, 0x7800, name);
     }
-    font_set_flag4(1);
-    return font_text_clear();
+    YgFont_SetShadowFlg(1);
+    return YgFont_GetEhPckt();
 }
 
 /* "press a button" hint in the corner */
 unsigned int *cm_draw_hint(unsigned int *list)
 {
-    unsigned short *text = table_get_entry(cm_res_get(CM_STRINGS), 7);
+    unsigned short *text = YgSys_GetStrFromResource(cm_res_get(CM_STRINGS), 7);
     int w;
     int h;
 
-    font_set_size(14, 14);
-    w = font_measure_text(text) + 0x40;
-    h = font_line_height() + 0x40;
-    font_text_set(list);
-    font_draw_text(0x7700 - w, 0x4300 - h, w, text);
-    return font_text_clear();
+    YgFont_SetSize(14, 14);
+    w = YgFont_GetStrWidth(text) + 0x40;
+    h = YgFont_GetStrHeight() + 0x40;
+    YgFont_SetEhPckt(list);
+    YgFont_PrintLine64(0x7700 - w, 0x4300 - h, w, text);
+    return YgFont_GetEhPckt();
 }

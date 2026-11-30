@@ -21,7 +21,7 @@ int duel_0884E9E8(DuelAct *a, int b);
 int duel_088D14B8(DuelAct *a, unsigned int p, int z);
 void duel_088C5424(unsigned int p, int n);
 int duel_088D16C4(DuelAct *a, unsigned int p, int z, int f);
-int card_is_attribute9(int);
+int CARD_IsThisToken(int);
 unsigned int duel_field_controller(unsigned int p, int z, int arg);
 void duel_088C87A8(unsigned int p, int z, unsigned short id, unsigned short a, unsigned short b);
 int duel_pick_monster_zone(unsigned int p);
@@ -65,7 +65,7 @@ void duel_088C4508(unsigned int p, int id);
 unsigned int duel_zone_faceup(unsigned int, int, int);
 void duel_088C7880(unsigned int p);
 void duel_088CB980(unsigned int p);
-int card_is_monster(int id);
+int CARD_IsMonster(int id);
 void duel_088CB554(unsigned int p, DuelCard *c);
 void duel_0884ACD8(unsigned int p, void *msg);
 void duel_088328FC(unsigned int p);
@@ -207,7 +207,7 @@ int duel_08898E70(DuelAct *a)
                 duel_088C7880(p);
             }
             duel_088CB980(p);
-            if (card_is_monster(id) == 0) {
+            if (CARD_IsMonster(id) == 0) {
                 duel_088CB554(p, c);
                 return 0x7C;
             }
@@ -392,7 +392,7 @@ int duel_088997E8(DuelAct *a, int b)
     loc = duel_card_locate(a->idx);
     p = loc & 0xFF;
     i = loc >> 16 & 0xFFFF;
-    if (((unsigned short)loc >> 8 & 0xFF) == 0xE && card_is_monster(duel.list[a->idx].id) &&
+    if (((unsigned short)loc >> 8 & 0xFF) == 0xE && CARD_IsMonster(duel.list[a->idx].id) &&
         duel_grave_card_usable(a->player, p, i)) {
         duel_088263A8(a->player, &duel.players[p & 1].grave[i], 1, a->id << 16);
     }
@@ -527,7 +527,7 @@ int duel_08899D34(DuelAct *a)
                 p = t & 0xFF;
                 z = (unsigned short)t >> 8 & 0xFF;
                 if (duel_0884E440(a, p, z) != 0 && duel_088D16C4(a, p, z, 0x2000) != 0) {
-                    if (!card_is_attribute9(duel.players[p & 1].field[z].card.id)) {
+                    if (!CARD_IsThisToken(duel.players[p & 1].field[z].card.id)) {
                         f = duel.players[p & 1].field[z].faceup;
                         t = duel.players[p & 1].field[z].pos;
                         ctrl = duel_field_controller(p, z, 1);
@@ -570,7 +570,7 @@ int duel_08899D34(DuelAct *a)
             q = a->player ^ i;
             w = *(unsigned int *)&a->idx >> ((1 - q) << 4);
             b2 = w >> 2 & 1;
-            if (card_is_monster(duel.list[w >> 3].id) == 0) {
+            if (CARD_IsMonster(duel.list[w >> 3].id) == 0) {
                 duel_088D1438(q, a->w[q], 0, a->id);
             } else if (q != b2) {
                 duel_088C7E68(q, a->w[q], 0, !(duel.players[q & 1].field[a->w[q]].flags & 1));

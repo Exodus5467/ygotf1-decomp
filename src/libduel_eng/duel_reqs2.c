@@ -37,11 +37,11 @@ void duel_088C936C(unsigned int p, int z, int n, int id, int opp)
     int k;
     struct DuelActX ev;
 
-    if (card_get_type(id) == 0x17) {
+    if (CARD_GetType(id) == 0x17) {
         if (duel_slot_ref_immune(p, z, opp) != 0) {
             return;
         }
-    } else if (card_get_type(id) == 0x16) {
+    } else if (CARD_GetType(id) == 0x16) {
         if (duel_slot_immune(p, z, opp) != 0) {
             return;
         }
@@ -58,7 +58,7 @@ void duel_088C936C(unsigned int p, int z, int n, int id, int opp)
     ev.s_b16 = opp;
     ev.s_b17 = 0;
     if (n) {
-        n = card_get_special_group(cid) >= n;
+        n = CARD_IsThisReverseMonster(cid) >= n;
     }
     k = noid && z < 5 && down;
     duel_cmd((p ? 0x8000 : 0) | 0x35, z, !duel.players[p & 1].field[z].faceup, k);
@@ -133,7 +133,7 @@ int duel_088C9878(unsigned int p, int z, int x, int y, int id, int opp)
         ev.s_b16 = opp;
         ev.s_b17 = 0;
         if (y) {
-            y = card_get_special_group(cid) >= y;
+            y = CARD_IsThisReverseMonster(cid) >= y;
         }
         duel_cmd((p ? 0x8000 : 0) | 0x34, z, x, !id);
         if (id == 0) {
@@ -159,7 +159,7 @@ int duel_088C9878(unsigned int p, int z, int x, int y, int id, int opp)
                 }
             }
         }
-        if (y && x && up == 0 && card_get_special_group(cid) != 0) {
+        if (y && x && up == 0 && CARD_IsThisReverseMonster(cid) != 0) {
             switch (cid) {
             case 0x1174:
             case 0x133B:
@@ -199,7 +199,7 @@ int duel_088C9878(unsigned int p, int z, int x, int y, int id, int opp)
 void duel_088C9D24(DuelAct *a, unsigned int p, int z)
 {
     unsigned int q = p & 1;
-    int x = !card_is_attribute9(duel.players[q].field[z].card.id);
+    int x = !CARD_IsThisToken(duel.players[q].field[z].card.id);
 
     if (duel_count_active(0x135D) == 0 && duel_act_immune(a, p, z) == 0) {
         if (x && duel.players[q].field[z].faceup != 0) {
@@ -325,7 +325,7 @@ int duel_088CA428(unsigned int p, unsigned int uid, int f)
     int k;
 
     if (duel_grave_find_uid(p, uid) >= 0) {
-        k = card_attribute_icon_is3(duel.list[uid].id) ? 0xC : 0xD;
+        k = CARD_IsThisFusionMonster(duel.list[uid].id) ? 0xC : 0xD;
         duel_cmd(0x3F, (uid & 0x3FF) << 6 | ((p & 1) | 0x1C), !f << 6 | ((p & 1) | (k & 0x1F) << 1), 0);
         duel_088AFD5C(0x24, 0);
         return 1;

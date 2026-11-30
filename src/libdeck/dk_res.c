@@ -18,8 +18,8 @@ typedef struct DkLoad {                /* dk_load 0x095D2710 */
     unsigned char step : 7;
 } DkLoad;
 
-int cfg_get_language(void);
-int region_get(void);
+int YgSys_GetLang(void);
+int YgSys_GetSaleZone(void);
 int sprintf(char *buf, const char *fmt, ...);
 void qsort(void *base, unsigned int n, unsigned int es, int (*cmp)(const void *, const void *));
 
@@ -97,11 +97,11 @@ int dk_res_load(void)
             if (dk_pack_get() != 0)
                 dk_load.step++;
             if (dk_cip_mem == 0)
-                dk_cip_mem = heap_alloc(dk_heap, 0xA2E000);
-            dk_cip = cip_open_h(dk_cip_mem, 4, 1);
+                dk_cip_mem = EhHeap_Alloc(dk_heap, 0xA2E000);
+            dk_cip = YgSysCIP_CreateHandle(dk_cip_mem, 4, 1);
             break;
         case 1:
-            if (cip_is_loaded(dk_cip))
+            if (YgSysCIP_IsCreated(dk_cip))
                 dk_load.step++;
             break;
         default:
@@ -122,11 +122,11 @@ void dk_res_free_alias(void)
 void dk_res_free(void)
 {
     if (dk_pack != 0) {
-        heap_set_level(dk_heap, dk_pack);
+        EhHeap_Free(dk_heap, dk_pack);
         dk_pack = 0;
     }
     if (dk_cip_mem != 0) {
-        heap_set_level(dk_heap, dk_cip_mem);
+        EhHeap_Free(dk_heap, dk_cip_mem);
         dk_cip_mem = 0;
     }
 }
@@ -140,11 +140,11 @@ void *dk_pack_get(void)
     if (dk_pack != 0)
         return dk_pack;
     if (dk_load.ready) {
-        sprintf(name, "deck/all_%c.ehp", dk_lang[cfg_get_language()]);
+        sprintf(name, "deck/all_%c.ehp", dk_lang[YgSys_GetLang()]);
         dk_load.ready = 0;
-        size = ehfile_get_size(3, name);
-        dk_pack = heap_alloc(dk_heap, size);
-        ehfile_read_async_alias(3, name, dk_pack, size, dk_pack_loaded, dk_pack);
+        size = EhFile_GetFileSize(3, name);
+        dk_pack = EhHeap_Alloc(dk_heap, size);
+        EhFile_NbRead(3, name, dk_pack, size, dk_pack_loaded, dk_pack);
     }
     return 0;
 }
@@ -169,11 +169,11 @@ void *dk_res_get(unsigned short id)
     if (id - 0x8036 < 2u) {
         char lang[7] = "jagfisb";
 
-        sprintf(name, r->name, lang[region_get()]);
+        sprintf(name, r->name, lang[YgSys_GetSaleZone()]);
     } else {
-        sprintf(name, r->name, dk_lang[cfg_get_language()]);
+        sprintf(name, r->name, dk_lang[YgSys_GetLang()]);
     }
-    r->data = ehp_find(pack, name, 0);
+    r->data = EhFolder_SearchFile(pack, name, 0);
     return r->data;
 }
 
@@ -183,7 +183,7 @@ int dk_pack_loaded(void *pack, int size)
 
     if (ok) {
         if (pack != 0)
-            ehp_mount(0, pack);
+            EhFolder_CreateFromMemory(0, pack);
         dk_load.step++;
     }
     dk_load.ready = 1;

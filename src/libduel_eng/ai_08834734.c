@@ -37,18 +37,18 @@ void duel_0884AD18(int msg);
 void duel_088367A8(unsigned int p, int b, int id, int uid);
 int duel_card_protected(int id, int uid);
 int duel_can_pay(unsigned int p, int id);
-unsigned int card_get_type(int);
-int card_is_monster(int id);
+unsigned int CARD_GetType(int);
+int CARD_IsMonster(int id);
 int duel_can_place_st(unsigned int p, int id);
 int duel_0886AFF8(unsigned int p, int i, int id);
 int duel_df664(unsigned int p);
 int duel_card_e59b0(int id);
-int card_attribute_icon_in_2_3(int id);
+int CARD_IsThisSpecialSummonMonster(int id);
 int duel_08828740(unsigned int, int);
 int duel_08827D98(unsigned int, int);
-int card_is_1a9f(int id);
-int card_is_in_group_1a60(int id);
-int card_get_prop5_hi(int);
+int CARD_IsThisMagicSetMonster(int id);
+int CARD_IsEffectiveMonsterInHand(int id);
+int CARD_GetIcon(int);
 int duel_slot_has_effect(unsigned int p, int z, int id);
 int duel_field_protected(unsigned int p, int z);
 int duel_monster_can_act(unsigned int p, int z);
@@ -56,7 +56,7 @@ int duel_facedown_can_act(unsigned int p, int z);
 int duel_attack_forbidden(unsigned int p, int z);
 int duel_can_attack_any(unsigned int p, int z, int arg);
 int duel_0884E340(int);
-int card_is_in_group_1517(int id);
+int CARD_IsAbleToUseEffectInRivalField(int id);
 int duel_0886981C(DuelAct *a, DuelAct *b);
 int duel_0886AF00(unsigned int p, int z, int id);
 int duel_0886AE08(unsigned int p, int z, int id);
@@ -167,7 +167,7 @@ unsigned int duel_08834A84(int id, unsigned int p, int i)
     switch (duel_phase) {
     case 2:
     case 4:
-        switch (card_get_type(id)) {
+        switch (CARD_GetType(id)) {
         case 0x16:
         case 0x17:
             if (duel_can_place_st(p, id)) {
@@ -182,7 +182,7 @@ unsigned int duel_08834A84(int id, unsigned int p, int i)
             }
             break;
         default:
-            if (card_attribute_icon_in_2_3(id)) {
+            if (CARD_IsThisSpecialSummonMonster(id)) {
                 duel_err = 0xD;
                 r |= duel_08828740(p, uid);
             } else if (!(duel.players[p & 1].flags >> 17 & 1)) {
@@ -192,19 +192,19 @@ unsigned int duel_08834A84(int id, unsigned int p, int i)
                 duel_err = 2;
                 r |= duel_08828740(p, uid);
             }
-            if (card_is_1a9f(id) && duel_can_place_st(p, id) && duel_df664(p)) {
+            if (CARD_IsThisMagicSetMonster(id) && duel_can_place_st(p, id) && duel_df664(p)) {
                 r |= 0x80;
             }
-            if (card_is_in_group_1a60(id) && duel_0886AFF8(p, i, id)) {
+            if (CARD_IsEffectiveMonsterInHand(id) && duel_0886AFF8(p, i, id)) {
                 r |= 8;
             }
             break;
         }
         break;
     case 3:
-        switch (card_get_type(id)) {
+        switch (CARD_GetType(id)) {
         case 0x16:
-            if (card_get_prop5_hi(id) != 5) {
+            if (CARD_GetIcon(id) != 5) {
                 duel_err = 5;
                 break;
             }
@@ -228,7 +228,7 @@ unsigned int duel_08834A84(int id, unsigned int p, int i)
         }
         break;
     }
-    if (!card_is_monster(id) && duel_slot_has_effect(0, 0xB, 0x1407)) {
+    if (!CARD_IsMonster(id) && duel_slot_has_effect(0, 0xB, 0x1407)) {
         r &= ~0x88;
     }
     return r;
@@ -243,7 +243,7 @@ unsigned int duel_08834E44(int id, unsigned int p, int z)
         return 0;
     }
     if (p == (duel_view_player ^ 1)) {
-        if (card_is_monster(id) && s->faceup && card_is_in_group_1517(id)) {
+        if (CARD_IsMonster(id) && s->faceup && CARD_IsAbleToUseEffectInRivalField(id)) {
             DuelAct t = {0};
 
             t.player = p;
@@ -295,7 +295,7 @@ unsigned int duel_08834E44(int id, unsigned int p, int z)
         }
         break;
     }
-    if (*(unsigned short *)((char *)&duel.players[0].field[0].faceup + (p & 1) * 0xFAC + z * 20) && card_is_monster(id) && duel_0884E340(id)) {
+    if (*(unsigned short *)((char *)&duel.players[0].field[0].faceup + (p & 1) * 0xFAC + z * 20) && CARD_IsMonster(id) && duel_0884E340(id)) {
         DuelAct t = {0};
 
         t.player = p;
@@ -325,7 +325,7 @@ unsigned int duel_08835274(int id, unsigned int p, int z)
         return 0;
     }
     if (p == (duel_view_player ^ 1)) {
-        if (!card_is_monster(id) && s->faceup && card_is_in_group_1517(id)) {
+        if (!CARD_IsMonster(id) && s->faceup && CARD_IsAbleToUseEffectInRivalField(id)) {
             DuelAct t = {0};
 
             t.player = p;
@@ -343,11 +343,11 @@ unsigned int duel_08835274(int id, unsigned int p, int z)
         return r;
     }
     if (s->faceup == 0) {
-        switch (card_get_type(id)) {
+        switch (CARD_GetType(id)) {
         case 0x16:
             duel_err = 4;
             ok = 0;
-            if (card_get_prop5_hi(id) == 5) {
+            if (CARD_GetIcon(id) == 5) {
                 ok = 1;
             }
             if (duel_phase == 2 || duel_phase == 4) {
@@ -359,7 +359,7 @@ unsigned int duel_08835274(int id, unsigned int p, int z)
                 ok = 1;
             }
             if (ok) {
-                if (card_get_prop5_hi(id) == 3) {
+                if (CARD_GetIcon(id) == 3) {
                     duel_err = 10;
                 }
                 if (duel_0886AF00(p, z, id)) {
@@ -382,7 +382,7 @@ unsigned int duel_08835274(int id, unsigned int p, int z)
             r |= 8;
         }
     }
-    if (!card_is_monster(id) && duel_slot_has_effect(0, 0xB, 0x1407)) {
+    if (!CARD_IsMonster(id) && duel_slot_has_effect(0, 0xB, 0x1407)) {
         r &= ~8;
     }
     return r;

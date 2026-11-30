@@ -2,7 +2,7 @@
 // @rodata 0x0882AFD8-0x0882B118
 /* Free duel: drawing dispatch, the vs CPU screens, the cursor and regulation sub-screens. */
 #include "libtitle.h"
-int inv_get_bit7_default1(unsigned short id);
+int YgSys_IsDelivery(unsigned short id);
 
 void *tfd_icon_setup(void *list, MenuWidget *w, int x, int y, int cw, int ch);
 void *tfd_entry_draw(void *list);
@@ -20,7 +20,7 @@ int tfd_regulation_select();
 int tfd_regulation_select(int i, int unused1, int unused2, int lim);
 #endif
 void text_ext_reset(void);
-int net_get_state(void);
+int YgAdh_GetState(void);
 void *tfd_rule_init(void *list);
 void *tfd_rule_draw(void *list, int x, int y, int w, int h, int lit);
 void *tfd_icon_draw(void *list, int id, int x, int y);
@@ -29,9 +29,9 @@ void tpt_set_name(short i, int kind, int type2, int src, int deck, void *name);
 void tpt_set_mode(int mode);
 void *tbox_draw(void *list, TBox *b);
 void *tfd_rule_item(void *list, int i, int x, int y, int w, int h);
-void net_get_host_info(TFdImp *out);
+void YgAdh_Child_GetParentInfo(TFdImp *out);
 void *tfd_cursor_item(void *dl, int index, int x, int y);
-unsigned short *sysstate_get_name(void);
+unsigned short *YgSys_GetUserName(void);
 void *tfd_cursor_draw(void *list);
 void *tfd_regulation_draw(void *list);
 void *tfd_duelist_draw2(void *list);
@@ -259,7 +259,7 @@ void tfd_vscpu_update(void)
                 case 1:
                     c = title.duel.list.seat[b->pos].card;
                     d->card = c;
-                    if (inv_get_bit7_default1(c)) {
+                    if (YgSys_IsDelivery(c)) {
                         d->card_ok = 0;
                         c = 0;
                     } else {
@@ -289,7 +289,7 @@ void tfd_vscpu_update(void)
             tframe_cursor_mode(0);
             t->step = 0x15;
             d->anim = 0;
-            se_play(0x621A);
+            YgSys_SndPlaySE(0x621A);
             if (t->next_sub == 0x13)
                 m = 0x77;
             tfd_show_msgbox(win, m);
@@ -301,7 +301,7 @@ void tfd_vscpu_update(void)
     case 0x15:
         d->anim = 0;
         tframe_cursor_mode(0);
-        if (menu_update(win) != -1) {
+        if (YgSelWnd_Cont(win) != -1) {
             short cur;
             short scroll;
 
@@ -427,7 +427,7 @@ void tfd_cursor_init(void)
     w->item_y = 0;
     twin_open(w);
     d->u001 = 0;
-    o->name = sysstate_get_name();
+    o->name = YgSys_GetUserName();
     o->side = 2;
     title_ehf_load(8, 2, 0, 0x1E0);
     title_ehf_load(14, 2, 0, 0x11);
@@ -519,7 +519,7 @@ void tfd_cursor_handler(void)
     TDuelOpts *o = &title.duel.opts;
     int r;
 
-    r = menu_update(w);
+    r = YgSelWnd_Cont(w);
     switch (r) {
     case -1:
         break;
@@ -817,7 +817,7 @@ void tfd_regulation_init(void)
     if (title.sub == 6) {
         d->u001 = 0;
     } else {
-        net_get_host_info(&d->host);
+        YgAdh_Child_GetParentInfo(&d->host);
         d->opts.name = d->host.name;
         d->u001 = 1;
     }
@@ -858,7 +858,7 @@ void tfd_regulation_update(void)
         break;
     case 0x14:
         tframe_cursor_mode(0);
-        if (menu_update(win) != -1)
+        if (YgSelWnd_Cont(win) != -1)
             t->step = 0x16;
         break;
     case 0x1B:
@@ -962,12 +962,12 @@ int tfd_regulation_select(int i, int unused1, int unused2, int lim)
         }
     } else if (i == 9) {
         if (one <= n) {
-            se_play(0x6213);
+            YgSys_SndPlaySE(0x6213);
             tfd_evt_handler(7, 0);
             title.duel.list.n = n;
             return 1;
         }
-        se_play(0x6215);
+        YgSys_SndPlaySE(0x6215);
     }
     return 0;
 }
@@ -986,7 +986,7 @@ int tfd_regulation_input(void)
 
     cols = b->cols;
     last = 0;
-    pad = pad_get();
+    pad = EhPad_Get();
     rep = pad->b.rep;
     trig = pad->b.trig;
     if (title.sub == 6) {
@@ -1000,7 +1000,7 @@ int tfd_regulation_input(void)
                 if (trig & 0x20) {
                     t->u86c = 0;
                     b->pos = b->pos % rows;
-                    se_play(0x6212);
+                    YgSys_SndPlaySE(0x6212);
                 }
             } else {
                 if (b->pos < rows) {
@@ -1010,7 +1010,7 @@ int tfd_regulation_input(void)
                 } else {
                     t->u86c++;
                 }
-                se_play(0x6212);
+                YgSys_SndPlaySE(0x6212);
             }
         } else if ((trig & 0x80) || (rep & 0x80)) {
             if (t->u86c) {
@@ -1018,58 +1018,58 @@ int tfd_regulation_input(void)
                 t->u86c = 0;
                 if (b->pos > last)
                     b->pos = last;
-                se_play(0x6212);
+                YgSys_SndPlaySE(0x6212);
             } else if (rows <= b->pos) {
                 b->pos -= rows;
-                se_play(0x6212);
+                YgSys_SndPlaySE(0x6212);
             } else if (trig & 0x80) {
                 t->u86c++;
-                se_play(0x6212);
+                YgSys_SndPlaySE(0x6212);
             }
         }
         if (t->u86c == 0) {
             if ((trig & 0x40) || (rep & 0x40)) {
                 if (b->pos < last) {
                     b->pos++;
-                    se_play(0x6212);
+                    YgSys_SndPlaySE(0x6212);
                 } else if (trig & 0x40) {
                     b->pos = 0;
-                    se_play(0x6212);
+                    YgSys_SndPlaySE(0x6212);
                 }
             } else if ((trig & 0x10) || (rep & 0x10)) {
                 if (b->pos != 0) {
                     b->pos--;
-                    se_play(0x6212);
+                    YgSys_SndPlaySE(0x6212);
                 } else if (trig & 0x10) {
                     b->pos = last;
-                    se_play(0x6212);
+                    YgSys_SndPlaySE(0x6212);
                 }
             }
         }
         b->cursor = b->pos;
         if (b->cursor > b->n - 1)
             b->cursor = b->n - 1;
-        if (rep & region_pick_value(0)) {
+        if (rep & YgSys_GetAssignButton(0)) {
             if (t->u86c)
                 return 9;
             if (title.duel.list.deck[b->pos].kind != 0) {
-                se_play(0x6214);
+                YgSys_SndPlaySE(0x6214);
                 tfd_evt_handler(6, b->pos);
             } else if (title.duel.list.deck[b->pos].on == 0) {
-                se_play(0x6215);
+                YgSys_SndPlaySE(0x6215);
             } else {
-                se_play(0x6213);
+                YgSys_SndPlaySE(0x6213);
                 return b->pos;
             }
         } else {
-            if (rep & region_pick_value(1)) {
-                se_play(0x6214);
+            if (rep & YgSys_GetAssignButton(1)) {
+                YgSys_SndPlaySE(0x6214);
                 return -2;
             }
             return -1;
         }
-    } else if (net_get_state() == 0x15 && (rep & region_pick_value(1))) {
-        se_play(0x6214);
+    } else if (YgAdh_GetState() == 0x15 && (rep & YgSys_GetAssignButton(1))) {
+        YgSys_SndPlaySE(0x6214);
         tfd_evt_handler(2, 0);
         return -2;
     }
@@ -1144,9 +1144,9 @@ void *tfd_rule_item(void *list, int i, int x, int y, int w, int h)
     list = tfd_rule_draw(list, x, y, w, h, lit);
     list = title_msg_font(list, x + 6, y + 5, 0x100, 12, id, 0, 15, 15, 0xFFFFFFFF);
     if (name) {
-        font_set_size(13, 13);
-        font_set_color(0xFF004040);
-        font_set_flag4(1);
+        YgFont_SetSize(13, 13);
+        YgFont_SetDefaultColor(0xFF004040);
+        YgFont_SetShadowFlg(1);
         list = title_text_frame(list, tx, ty, 0x61, name, 2);
     }
     if (f->kind)
@@ -1167,12 +1167,12 @@ void *tfd_rule_draw(void *list, int x, int y, int w, int h, int lit)
 
     list = tmenu_gfx_setup(list, 0);
     if (lit)
-        list = dl_color(list, 0xFFFFFFFF);
+        list = EhPckt_GuColor(list, 0xFFFFFFFF);
     else
-        list = dl_color(list, 0xA0FFFFFF);
-    list = gim_set_texture(list, ehp_find(title_pack(), title_sprite_gim(title_sprites2, 0x4A), 0));
-    list = draw_set_offsets(list, tw, th, tw, th);
-    return draw_sprite(list, sx, sy, 0, u, v, a, b);
+        list = EhPckt_GuColor(list, 0xA0FFFFFF);
+    list = EhGimPckt_SetTextureSimple(list, EhFolder_SearchFile(title_pack(), title_sprite_gim(title_sprites2, 0x4A), 0));
+    list = EhPckt_GuSpriteMode(list, tw, th, tw, th);
+    return EhPckt_GuDrawSprite(list, sx, sy, 0, u, v, a, b);
 }
 
 void tfd_rule_icon(int net)

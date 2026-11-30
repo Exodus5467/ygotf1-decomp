@@ -15,7 +15,7 @@ int duel_slot_ef098(unsigned int p, int z);
 #endif
 int duel_slot_effect_kind(unsigned int p, int z, int id, int kind);
 unsigned int duel_field_type(unsigned int p, int z);
-int card_is_attribute8(int);
+int CARD_IsThisUnionMonster(int);
 int duel_field_locate(int uid);
 int duel_tributable(unsigned int p, unsigned int q, int z);
 int duel_count_free_monster_zones(int p);
@@ -24,10 +24,10 @@ int duel_field_same_name(unsigned int p, int z, int id);
 int duel_field_attr_is(unsigned int p, int z, int attr);
 int duel_field_level(unsigned int p, int z);
 int duel_088BFFD8(unsigned int p, int id, int i);
-int card_get_kind(int id);
+int CARD_GetAttr(int id);
 int field_get_card(unsigned int, int);
-int card_is_in_group_1a6x(int id);
-int card_is_attribute9(int);
+int CARD_IsNamedDHero(int id);
+int CARD_IsThisToken(int);
 int duel_field_e5ae0(unsigned int p, int z);
 
 int duel_08858A30(DuelAct *a, unsigned int p, int z)
@@ -78,7 +78,7 @@ int duel_08858AE4(DuelAct *a, unsigned int p, int z)
     case 0x14CE:
         return t == 1;
     case 0x15D8:
-        return card_is_attribute8(duel.players[p & 1].field[z].card.id);
+        return CARD_IsThisUnionMonster(duel.players[p & 1].field[z].card.id);
     }
     return 1;
 }
@@ -187,7 +187,7 @@ int duel_08858E2C(DuelAct *a, unsigned int p, int z)
         if (a->uid == CARD_UID(duel.players[p & 1].field[z].card)) {
             return 0;
         }
-        return duel_field_attr_is(p, z, card_get_kind(a->id));
+        return duel_field_attr_is(p, z, CARD_GetAttr(a->id));
     }
     return 1;
 }
@@ -233,9 +233,9 @@ int duel_08859120(DuelAct *a, unsigned int p, int z)
         }
         break;
     case 0x17AB:
-        return duel_field_e5ae0(p, z) != 0 && !card_is_attribute9(s->card.id) && duel_field_level(p, z) == 2;
+        return duel_field_e5ae0(p, z) != 0 && !CARD_IsThisToken(s->card.id) && duel_field_level(p, z) == 2;
     case 0x17AC:
-        return duel_field_e5ae0(p, z) != 0 && !card_is_attribute9(s->card.id) && duel_field_level(p, z) == 1;
+        return duel_field_e5ae0(p, z) != 0 && !CARD_IsThisToken(s->card.id) && duel_field_level(p, z) == 1;
     case 0x17F9:
         return duel_field_attr_is(p, z, 3);
     case 0x1882:
@@ -251,7 +251,7 @@ int duel_08859120(DuelAct *a, unsigned int p, int z)
     case 0x18D6:
         return field_get_card(p, z) == 0x18B7;
     case 0x1A60:
-        return card_is_in_group_1a6x(field_get_card(p, z));
+        return CARD_IsNamedDHero(field_get_card(p, z));
     }
     return 0;
 }

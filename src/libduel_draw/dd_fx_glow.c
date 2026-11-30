@@ -5,23 +5,23 @@
    bones, pulsing with a random phase each, faded in and out. */
 #include "libduel_draw.h"
 
-void *dl_select_layer(int layer, unsigned int *size);
-int dl_set_list(void *list);
-void *dl_color(void *list, unsigned int color);
-void *dl_ambient_light(void *list, unsigned int color);
-void *draw_set_offsets(void *list, int tw, int th, int w, int h);
-void *draw_sprite(void *list, int x, int y, int z, int u, int v, int flip_uv, int flip_xy);
-void mtx_set_mode(int mode);
-void mtx_push(void);
-void mtx_pop(void);
-void mtx_identity(void);
-void mtx_translate(FxVec3 *v);
-void mtx_mult(FxMat4 *m);
-void mtx_get34(FxMat4 *m);
-void mat4_mul(FxMat4 *r, FxMat4 *a, FxMat4 *b);
-FxMat4 *mat4_copy(FxMat4 *out, FxMat4 *m);
-FxVec4 *mat4_transform_vec4(FxVec4 *out, FxMat4 *m, FxVec4 *v);
-FxVec4 *vec4_set(FxVec4 *out, float x, float y, float z, float w);
+void *EhPckt_Open(int layer, unsigned int *size);
+int EhPckt_Close(void *list);
+void *EhPckt_GuColor(void *list, unsigned int color);
+void *EhPckt_GuAmbient(void *list, unsigned int color);
+void *EhPckt_GuSpriteMode(void *list, int tw, int th, int w, int h);
+void *EhPckt_GuDrawSprite(void *list, int x, int y, int z, int u, int v, int flip_uv, int flip_xy);
+void EhGum_MatrixMode(int mode);
+void EhGum_PushMatrix(void);
+void EhGum_PopMatrix(void);
+void EhGum_LoadIdentity(void);
+void EhGum_Translate(FxVec3 *v);
+void EhGum_MultMatrix(FxMat4 *m);
+void EhGum_StoreMatrix(FxMat4 *m);
+void sceVfpuMatrix4Mul(FxMat4 *r, FxMat4 *a, FxMat4 *b);
+FxMat4 *sceVfpuMatrix4Copy(FxMat4 *out, FxMat4 *m);
+FxVec4 *sceVfpuMatrix4Transform(FxVec4 *out, FxMat4 *m, FxVec4 *v);
+FxVec4 *sceVfpuVector4Set(FxVec4 *out, float x, float y, float z, float w);
 FxVec3 *vec3_lerp(FxVec3 *out, FxVec3 *a, FxVec3 *b, float t);
 float sinf(float x);
 
@@ -46,11 +46,11 @@ typedef struct RandSeed {              /* BOOT rand3_seeds entry, 12 bytes */
     unsigned int lcg;
     unsigned int b, c;
 } RandSeed;
-extern int rand3_slot;                 /* BOOT variable imports, 0 in the relocated ELF */
+extern int gEhMath_nRandIndex;                 /* BOOT variable imports, 0 in the relocated ELF */
 extern RandSeed rand3_seeds[];
 
-#define RAND15() (rand3_seeds[rand3_slot].lcg *= 0x41C64E6D, rand3_seeds[rand3_slot].lcg += 0x3039, \
-                  (int)(rand3_seeds[rand3_slot].lcg >> 16 & 0x7FFF))
+#define RAND15() (rand3_seeds[gEhMath_nRandIndex].lcg *= 0x41C64E6D, rand3_seeds[gEhMath_nRandIndex].lcg += 0x3039, \
+                  (int)(rand3_seeds[gEhMath_nRandIndex].lcg >> 16 & 0x7FFF))
 #define RAND_ANGLE() (RAND15() / 32767.0f * 6.2831855f)
 
 typedef struct DdFxHitSe {             /* 0x24 */
@@ -178,15 +178,15 @@ void *dd_fx_glow_sprite(void *list, FxVec3 *pos, int alpha, FxVec4 *rect, FxMat4
     void *r;
     int i;
 
-    r = dl_color(list, alpha << 24 | 0x9BC8FF);
-    mtx_push();
-    mtx_translate(pos);
-    mtx_mult(cam);
-    mtx_get34(&m);
-    mat4_mul(&m, vp, &m);
-    mtx_pop();
+    r = EhPckt_GuColor(list, alpha << 24 | 0x9BC8FF);
+    EhGum_PushMatrix();
+    EhGum_Translate(pos);
+    EhGum_MultMatrix(cam);
+    EhGum_StoreMatrix(&m);
+    sceVfpuMatrix4Mul(&m, vp, &m);
+    EhGum_PopMatrix();
     for (i = 0; i < 2; i++) {
-        mat4_transform_vec4(&c[i], &m, &rect[i]);
+        sceVfpuMatrix4Transform(&c[i], &m, &rect[i]);
         x[i] = c[i].x * 240.0f / c[i].w + 2048.0f;
         y[i] = c[i].y * -136.0f / c[i].w + 2048.0f;
         if (x[i] < 0 || x[i] > 4096 || y[i] < 0 || y[i] > 4096)
@@ -196,8 +196,8 @@ void *dd_fx_glow_sprite(void *list, FxVec3 *pos, int alpha, FxVec4 *rect, FxMat4
     }
     if (x[0] >= x[1] || y[0] >= y[1])
         return r;
-    r = draw_set_offsets(r, 16, 16, x[1] - x[0], y[1] - y[0]);
-    return draw_sprite(r, x[0], y[0], 0, 40, 8, 0, 0);
+    r = EhPckt_GuSpriteMode(r, 16, 16, x[1] - x[0], y[1] - y[0]);
+    return EhPckt_GuDrawSprite(r, x[0], y[0], 0, 40, 8, 0, 0);
 }
 
 int dd_fx_glow_update(int phase, DdFxGlow *w)
@@ -240,28 +240,28 @@ int dd_fx_glow_update(int phase, DdFxGlow *w)
     else
         out = 1.0f;
     dd_mtx_billboard_cam(&cam);
-    mat4_copy(&proj, dd_chara_proj());
-    mat4_copy(&view, dd_chara_view());
-    mat4_mul(&vp, &view, &proj);
+    sceVfpuMatrix4Copy(&proj, dd_chara_proj());
+    sceVfpuMatrix4Copy(&view, dd_chara_view());
+    sceVfpuMatrix4Mul(&vp, &view, &proj);
     if (phase == 1) {
         {
             float r;
 
             r = 5.0f;
-            vec4_set(&w->rect[0][0], -r, r, 0.0f, 1.0f);
-            vec4_set(&w->rect[0][1], r, -r, 0.0f, 1.0f);
+            sceVfpuVector4Set(&w->rect[0][0], -r, r, 0.0f, 1.0f);
+            sceVfpuVector4Set(&w->rect[0][1], r, -r, 0.0f, 1.0f);
             r = 10.0f;
-            vec4_set(&w->rect[1][0], -r, r, 0.0f, 1.0f);
-            vec4_set(&w->rect[1][1], r, -r, 0.0f, 1.0f);
+            sceVfpuVector4Set(&w->rect[1][0], -r, r, 0.0f, 1.0f);
+            sceVfpuVector4Set(&w->rect[1][1], r, -r, 0.0f, 1.0f);
             r = 15.0f;
-            vec4_set(&w->rect[2][0], -r, r, 0.0f, 1.0f);
-            vec4_set(&w->rect[2][1], r, -r, 0.0f, 1.0f);
+            sceVfpuVector4Set(&w->rect[2][0], -r, r, 0.0f, 1.0f);
+            sceVfpuVector4Set(&w->rect[2][1], r, -r, 0.0f, 1.0f);
             r = 20.0f;
-            vec4_set(&w->rect[3][0], -r, r, 0.0f, 1.0f);
-            vec4_set(&w->rect[3][1], r, -r, 0.0f, 1.0f);
+            sceVfpuVector4Set(&w->rect[3][0], -r, r, 0.0f, 1.0f);
+            sceVfpuVector4Set(&w->rect[3][1], r, -r, 0.0f, 1.0f);
             r = 25.0f;
-            vec4_set(&w->rect[4][0], -r, r, 0.0f, 1.0f);
-            vec4_set(&w->rect[4][1], r, -r, 0.0f, 1.0f);
+            sceVfpuVector4Set(&w->rect[4][0], -r, r, 0.0f, 1.0f);
+            sceVfpuVector4Set(&w->rect[4][1], r, -r, 0.0f, 1.0f);
         }
         for (i = 0; i < 4; i++)
             for (n0 = 0; n0 < 2; n0++)
@@ -277,7 +277,7 @@ int dd_fx_glow_update(int phase, DdFxGlow *w)
         w->ph_core = RAND_ANGLE();
     }
     if (w->wait == w->delay) {
-        list = dl_select_layer(7, 0);
+        list = EhPckt_Open(7, 0);
         a150 = in * 150.0f * out;
         a255 = in * 255.0f * out;
         rot = (float)w->frame * 0.08726647f;
@@ -285,10 +285,10 @@ int dd_fx_glow_update(int phase, DdFxGlow *w)
         list = dd_depth_enable(list, 1, 1);
         list = dd_blend_enable(list, 1, 0, 2, 10, 0, 0xFFFFFFFF);
         list = dd_tex_pack(list, 15);
-        list = dl_ambient_light(list, 0xFFFFFFFF);
-        mtx_set_mode(2);
-        mtx_push();
-        mtx_identity();
+        list = EhPckt_GuAmbient(list, 0xFFFFFFFF);
+        EhGum_MatrixMode(2);
+        EhGum_PushMatrix();
+        EhGum_LoadIdentity();
         {
             int limb_bones[4][3] = { { 14, 15, 16 }, { 17, 18, 19 }, { 20, 21, 22 }, { 23, 24, 25 } };
             FxVec3 limb[4][3];
@@ -381,8 +381,8 @@ int dd_fx_glow_update(int phase, DdFxGlow *w)
                 list = dd_fx_glow_sprite(list, pos++, (unsigned int)(in * (0.8f + 0.2f * sinf(w->ph_core + rot))), w->rect[3], &cam, &vp);
             }
         }
-        mtx_pop();
-        dl_set_list(list);
+        EhGum_PopMatrix();
+        EhPckt_Close(list);
     }
     dd_mtx_pop_all();
     w->frame++;

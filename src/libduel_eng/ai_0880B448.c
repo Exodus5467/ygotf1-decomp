@@ -248,7 +248,7 @@ int duel_0880B448(unsigned int p, int id)
     case 0x1358:
         z = duel_0880A2B8(p, 1 - p, -1, 1, 0);
         if (z >= 0) {
-            r = card_get_type(duel.players[(1 - p) & 1].field[z].card.id);
+            r = CARD_GetType(duel.players[(1 - p) & 1].field[z].card.id);
         }
         break;
     case 0x161C:
@@ -363,7 +363,7 @@ unsigned int duel_0880BD00(unsigned int p, int id, unsigned short x)
     for (j = 0; j < 2; j++) {
         z = duel_0880A2B8(p, 1 - p, z, 1, 0);
         if (z >= 0) {
-            a = card_get_kind(duel.players[(1 - p) & 1].field[z].card.id);
+            a = CARD_GetAttr(duel.players[(1 - p) & 1].field[z].card.id);
             if (a > 0 && a < 7) {
                 bit = 1 << a;
                 if ((mask & bit) && n != 0) {
@@ -947,7 +947,7 @@ void duel_0880E414(unsigned int p)
         if (duel.players[p & 1].field[z].faceup == 0 && duel_phase_ok(p) == 0) {
             continue;
         }
-        if (duel.players[p & 1].field[z].faceup == 0 && card_get_special_group(id) != 0) {
+        if (duel.players[p & 1].field[z].faceup == 0 && CARD_IsThisReverseMonster(id) != 0) {
             continue;
         }
         if (duel.players[p & 1].field[z].pos != 0 && duel_monster_can_act(p, z) != 0) {
@@ -1191,11 +1191,11 @@ void duel_0880EFAC(unsigned int p, int id, int n, unsigned short *list, DuelStat
         st->def = duel_field_def(p, z);
     } else {
         st->id = id;
-        st->unk8 = card_get_kind(id);
-        st->level = card_get_level(id);
-        st->attr = card_get_type(id);
-        st->atk = card_get_atk(id);
-        st->def = card_get_def(id);
+        st->unk8 = CARD_GetAttr(id);
+        st->level = CARD_GetLevel(id);
+        st->attr = CARD_GetType(id);
+        st->atk = CARD_GetAtk(id);
+        st->def = CARD_GetDef(id);
     }
     duel_0880E3CC(buf, p);
 }
@@ -1272,7 +1272,7 @@ int duel_0880F3B4(unsigned int p, int *pos)
     mmax = MAX(matk, mdef);
     for (i = 0; i < duel.players[p & 1].n_hand; i++) {
         id = duel.players[p & 1].hand[i].id;
-        if (card_is_monster(id) == 0 || duel_08806730(p, 2, id) != 0) {
+        if (CARD_IsMonster(id) == 0 || duel_08806730(p, 2, id) != 0) {
             continue;
         }
         f = duel_08827D98(p, CARD_UID(duel.players[p & 1].hand[i]));
@@ -1340,7 +1340,7 @@ int duel_0880F3B4(unsigned int p, int *pos)
         v = duel_088154D8(p) != 0 ? 1 : 2;
         for (i = 0; i < duel.players[p & 1].n_hand; i++) {
             id = duel.players[p & 1].hand[i].id;
-            if (card_is_monster(id) != 0 && duel_list_card_level(p, CARD_UID(duel.players[p & 1].hand[i])) < 5 &&
+            if (CARD_IsMonster(id) != 0 && duel_list_card_level(p, CARD_UID(duel.players[p & 1].hand[i])) < 5 &&
                 duel_08806730(p, v, id) == 0) {
                 f = duel_08827D98(p, CARD_UID(duel.players[p & 1].hand[i]));
                 if (f != 0) {
@@ -1434,7 +1434,7 @@ int duel_0880FB28(DuelAct *a)
             loc = duel_card_locate(x->s_uid);
             if (loc != 0x1000) {
                 c = duel_field_card_deb2c(loc & 0xFF, (unsigned short)loc >> 8 & 0xFF, loc >> 16 & 0xFFFF);
-                if (x->s_player == a->player && (int)card_get_level(c->id) > 4) {
+                if (x->s_player == a->player && (int)CARD_GetLevel(c->id) > 4) {
                     return 1;
                 }
                 switch (c->id) {
@@ -1468,13 +1468,13 @@ int duel_0880FC78(DuelAct *a)
     for (i = 0; i < duel_chain.n_kinds; i++) {
         if (duel_chain.kinds[i] == 0x16) {
             id = duel.list[duel_chain.srcs[i].s_uid].id;
-            if ((int)card_get_level(id) > 4) {
+            if ((int)CARD_GetLevel(id) > 4) {
                 return 1;
             }
-            if (card_attribute_icon_in_2_3(id) != 0) {
+            if (CARD_IsThisSpecialSummonMonster(id) != 0) {
                 return 1;
             }
-            if (card_get_atk(id) > 1400 && !(card_get_atk(id) + 800 < atk)) {
+            if (CARD_GetAtk(id) > 1400 && !(CARD_GetAtk(id) + 800 < atk)) {
                 return 1;
             }
         }

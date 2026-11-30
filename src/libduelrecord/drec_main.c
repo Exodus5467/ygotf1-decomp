@@ -6,7 +6,7 @@
 #include "libc.h"
 #include "font.h"
 #include "libduelrecord.h"
-int cfg_get_language(void);
+int YgSys_GetLang(void);
 
 void drec_build(void);
 void drec_input(void);
@@ -30,20 +30,20 @@ void duelrecord_init(void *heap)
     if (heap == 0) {
         drec.fpl = sceKernelCreateFpl("", 2, 0, 0x200000, 1, 0);
         sceKernelAllocateFpl(drec.fpl, &drec.fpl_mem, 0);
-        drec.heap = heap_create(drec.fpl_mem, 0x200000);
+        drec.heap = EhHeap_Create(drec.fpl_mem, 0x200000);
     } else {
         drec.heap = heap;
     }
     sceKernelChangeCurrentThreadAttr(0, 0x4000);
     drec_files_init();
-    font_set_flag4(1);
-    font_set_flag2(1);
-    if (cfg_get_language() == 0) {
-        font_set_flag1(1);
-        font_set_flag8(0);
+    YgFont_SetShadowFlg(1);
+    YgFont_SetChColorFlg(1);
+    if (YgSys_GetLang() == 0) {
+        YgFont_SetJpnTabooFlg(1);
+        YgFont_SetWordSeparateFlg(0);
     } else {
-        font_set_flag1(0);
-        font_set_flag8(1);
+        YgFont_SetJpnTabooFlg(0);
+        YgFont_SetWordSeparateFlg(1);
     }
 }
 
@@ -60,19 +60,19 @@ int duelrecord_update(void)
         if (drec_load_poll()) {
             drec_build();
             drec.state = 1;
-            fade_start(1, 0xFF000000, 16);
-            gfx_overlay_enable(0);
+            YgFade_FadeIn(1, 0xFF000000, 16);
+            YgSys_SetLoading(0);
         }
         break;
     case 1:
-        if (fade_is_done())
+        if (YgFade_IsFadeFinish())
             drec.state = 2;
         break;
     case 2:
         drec_input();
         break;
     case 3:
-        if (fade_is_done())
+        if (YgFade_IsFadeFinish())
             drec.state = 4;
         break;
     case 4:
@@ -90,7 +90,7 @@ int drec_term(void)
     drec_pack_free();
     for (i = 0; i < 3; i++) {
         if (drec.entries[i] != 0)
-            heap_set_level(drec.heap, drec.entries[i]);
+            EhHeap_Free(drec.heap, drec.entries[i]);
     }
     if (drec.fpl > 0) {
         sceKernelFreeFpl(drec.fpl, drec.fpl_mem);
@@ -132,7 +132,7 @@ void drec_pack_free(void)
 static void drec_pack_release(void)
 {
     if (drec_pack != 0) {
-        heap_set_level(drec.heap, drec_pack);
+        EhHeap_Free(drec.heap, drec_pack);
         drec_pack = 0;
     }
 }
@@ -145,9 +145,9 @@ void *drec_pack_load(void)
         return drec_pack;
     if (drec_pack_flags.ready) {
         drec_pack_flags.ready = 0;
-        size = ehfile_get_size(3, "database/duelrecord.ehp");
-        drec_pack = heap_alloc(drec.heap, size);
-        ehfile_read_async_alias(3, "database/duelrecord.ehp", drec_pack, size, drec_pack_loaded, drec_pack);
+        size = EhFile_GetFileSize(3, "database/duelrecord.ehp");
+        drec_pack = EhHeap_Alloc(drec.heap, size);
+        EhFile_NbRead(3, "database/duelrecord.ehp", drec_pack, size, drec_pack_loaded, drec_pack);
     }
     return 0;
 }
@@ -171,8 +171,8 @@ void *drec_get_file(unsigned short id)
 
         if (pack == 0)
             return 0;
-        sprintf(name, f->name, lang[cfg_get_language()]);
-        return f->data = ehp_find(pack, name, 0);
+        sprintf(name, f->name, lang[YgSys_GetLang()]);
+        return f->data = EhFolder_SearchFile(pack, name, 0);
     }
 }
 
@@ -182,7 +182,7 @@ int drec_pack_loaded(void *pack, int size)
 
     if (ok) {
         if (pack != 0)
-            ehp_mount(0, pack);
+            EhFolder_CreateFromMemory(0, pack);
         drec_pack_flags.loads++;
     }
     drec_pack_flags.ready = 1;

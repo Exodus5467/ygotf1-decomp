@@ -20,7 +20,7 @@ int duel_088B167C(unsigned int p, unsigned int id);
 int duel_088B1774(unsigned int p);
 int duel_pick_monster_zone(unsigned int p);
 int duel_zone_usable(unsigned int p, unsigned int z);
-int card_is_monster(int id);
+int CARD_IsMonster(int id);
 int duel_phase_ok2(unsigned int p);
 int duel_count_active(int id);
 extern int duel_step;
@@ -37,7 +37,7 @@ int duel_0884B078(int a, int b);
 int duel_host_call(int, int, unsigned int, int);
 int duel_list_card_level(unsigned int p, int i);
 int duel_field_level(unsigned int p, int z);
-int card_is_attribute9(int);
+int CARD_IsThisToken(int);
 unsigned int duel_card_locate(unsigned int);
 void duel_088CABF4(unsigned int p, int i, int a);
 unsigned int duel_088D1BBC(DuelAct *a, unsigned int mask);
@@ -136,7 +136,7 @@ int duel_088B20A0(DuelAct *a, int i)
         for (k = 0; k < duel.players[a->player & 1].n_hand; k++) {
             unsigned int c = duel.players[a->player & 1].hand[k].id;
 
-            if (card_is_monster(c)) {
+            if (CARD_IsMonster(c)) {
                 if (c == m) {
                     m = -1;
                 } else if (duel_088B1854(a, a->player, 0xB, k) != 0) {
@@ -268,7 +268,7 @@ int duel_088B2460(DuelAct *a)
                 duel_host_call(0x28, fq, fz, CARD_UID(duel.players[fq & 1].field[fz].card));
                 duel_chain.uids[(duel_chain.uids_head + a->w[1]) & 0x7F] = CARD_UID(duel.players[fq & 1].field[fz].card);
                 a->w[1]++;
-                if (!card_is_attribute9(duel.players[fq & 1].field[fz].card.id)) {
+                if (!CARD_IsThisToken(duel.players[fq & 1].field[fz].card.id)) {
                     a->w[2] |= 1 << duel.players[fq & 1].field[fz].card.owner;
                 }
             }

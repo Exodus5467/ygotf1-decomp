@@ -48,15 +48,15 @@ static ScePspFMatrix3 *mat3_rot_apply(ScePspFMatrix3 *out, const ScePspFMatrix3 
         *out = *r;
         return out;
     }
-    return mat3_mul(out, r, m);
+    return sceVfpuMatrix3Mul(out, r, m);
 }
 #endif
 
 /* sceVfpuMatrix2Unit */
 #ifdef __MWERKS__
-ScePspFMatrix2 *mat2_identity(ScePspFMatrix2 *out);
+ScePspFMatrix2 *sceVfpuMatrix2Unit(ScePspFMatrix2 *out);
 #elif !defined(__mips__)
-ScePspFMatrix2 *mat2_identity(ScePspFMatrix2 *out)
+ScePspFMatrix2 *sceVfpuMatrix2Unit(ScePspFMatrix2 *out)
 {
     out->x.x = 1.0f;
     out->x.y = 0.0f;
@@ -65,7 +65,7 @@ ScePspFMatrix2 *mat2_identity(ScePspFMatrix2 *out)
     return out;
 }
 #else
-ScePspFMatrix2 *mat2_identity(ScePspFMatrix2 *out)
+ScePspFMatrix2 *sceVfpuMatrix2Unit(ScePspFMatrix2 *out)
 {
     __asm__ (
         ".set push\n"
@@ -85,32 +85,32 @@ ScePspFMatrix2 *mat2_identity(ScePspFMatrix2 *out)
 
 /* sceVfpuMatrix2Zero */
 #ifndef __MWERKS__ /* PSP: vfpu_mat_gcc.c */
-ScePspFMatrix2 *mat2_zero(ScePspFMatrix2 *out)
+ScePspFMatrix2 *sceVfpuMatrix2Zero(ScePspFMatrix2 *out)
 {
-    vec2_zero(&out->x);
-    vec2_zero(&out->y);
+    sceVfpuVector2PositiveZero(&out->x);
+    sceVfpuVector2PositiveZero(&out->y);
     return out;
 }
 #else
-ScePspFMatrix2 *mat2_zero(ScePspFMatrix2 *out);
+ScePspFMatrix2 *sceVfpuMatrix2Zero(ScePspFMatrix2 *out);
 #endif
 
 /* sceVfpuMatrix2Copy */
 #ifndef __MWERKS__ /* PSP: vfpu_mat_gcc.c */
-ScePspFMatrix2 *mat2_copy(ScePspFMatrix2 *out, const ScePspFMatrix2 *m)
+ScePspFMatrix2 *sceVfpuMatrix2Copy(ScePspFMatrix2 *out, const ScePspFMatrix2 *m)
 {
     *out = *m;
     return out;
 }
 #else
-ScePspFMatrix2 *mat2_copy(ScePspFMatrix2 *out, const ScePspFMatrix2 *m);
+ScePspFMatrix2 *sceVfpuMatrix2Copy(ScePspFMatrix2 *out, const ScePspFMatrix2 *m);
 #endif
 
 /* sceVfpuMatrix2Transform: m v */
 #ifdef __MWERKS__
-ScePspFVector2 *mat2_transform(ScePspFVector2 *out, const ScePspFMatrix2 *m, const ScePspFVector2 *v);
+ScePspFVector2 *sceVfpuMatrix2Transform(ScePspFVector2 *out, const ScePspFMatrix2 *m, const ScePspFVector2 *v);
 #elif !defined(__mips__)
-ScePspFVector2 *mat2_transform(ScePspFVector2 *out, const ScePspFMatrix2 *m, const ScePspFVector2 *v)
+ScePspFVector2 *sceVfpuMatrix2Transform(ScePspFVector2 *out, const ScePspFMatrix2 *m, const ScePspFVector2 *v)
 {
     float x = m->x.x * v->x + m->y.x * v->y;
     float y = m->x.y * v->x + m->y.y * v->y;
@@ -120,7 +120,7 @@ ScePspFVector2 *mat2_transform(ScePspFVector2 *out, const ScePspFMatrix2 *m, con
     return out;
 }
 #else
-ScePspFVector2 *mat2_transform(ScePspFVector2 *out, const ScePspFMatrix2 *m, const ScePspFVector2 *v)
+ScePspFVector2 *sceVfpuMatrix2Transform(ScePspFVector2 *out, const ScePspFMatrix2 *m, const ScePspFVector2 *v)
 {
     __asm__ (
         ".set push\n"
@@ -144,19 +144,19 @@ ScePspFVector2 *mat2_transform(ScePspFVector2 *out, const ScePspFMatrix2 *m, con
 
 /* sceVfpuMatrix2Mul: a b */
 #ifdef __MWERKS__
-ScePspFMatrix2 *mat2_mul(ScePspFMatrix2 *out, const ScePspFMatrix2 *a, const ScePspFMatrix2 *b);
+ScePspFMatrix2 *sceVfpuMatrix2Mul(ScePspFMatrix2 *out, const ScePspFMatrix2 *a, const ScePspFMatrix2 *b);
 #elif !defined(__mips__)
-ScePspFMatrix2 *mat2_mul(ScePspFMatrix2 *out, const ScePspFMatrix2 *a, const ScePspFMatrix2 *b)
+ScePspFMatrix2 *sceVfpuMatrix2Mul(ScePspFMatrix2 *out, const ScePspFMatrix2 *a, const ScePspFMatrix2 *b)
 {
     ScePspFMatrix2 r;
 
-    mat2_transform(&r.x, a, &b->x);
-    mat2_transform(&r.y, a, &b->y);
+    sceVfpuMatrix2Transform(&r.x, a, &b->x);
+    sceVfpuMatrix2Transform(&r.y, a, &b->y);
     *out = r;
     return out;
 }
 #else
-ScePspFMatrix2 *mat2_mul(ScePspFMatrix2 *out, const ScePspFMatrix2 *a, const ScePspFMatrix2 *b)
+ScePspFMatrix2 *sceVfpuMatrix2Mul(ScePspFMatrix2 *out, const ScePspFMatrix2 *a, const ScePspFMatrix2 *b)
 {
     __asm__ (
         ".set push\n"
@@ -184,19 +184,19 @@ ScePspFMatrix2 *mat2_mul(ScePspFMatrix2 *out, const ScePspFMatrix2 *a, const Sce
 
 /* sceVfpuMatrix2Scale */
 #ifndef __MWERKS__ /* PSP: vfpu_mat_gcc.c */
-ScePspFMatrix2 *mat2_scale(ScePspFMatrix2 *out, const ScePspFMatrix2 *m, float s)
+ScePspFMatrix2 *sceVfpuMatrix2Scale(ScePspFMatrix2 *out, const ScePspFMatrix2 *m, float s)
 {
-    vec2_scale(&out->x, &m->x, s);
-    vec2_scale(&out->y, &m->y, s);
+    sceVfpuVector2Scale(&out->x, &m->x, s);
+    sceVfpuVector2Scale(&out->y, &m->y, s);
     return out;
 }
 #else
-ScePspFMatrix2 *mat2_scale(ScePspFMatrix2 *out, const ScePspFMatrix2 *m, float s);
+ScePspFMatrix2 *sceVfpuMatrix2Scale(ScePspFMatrix2 *out, const ScePspFMatrix2 *m, float s);
 #endif
 
 /* sceVfpuMatrix2Transpose */
 #ifndef __MWERKS__ /* PSP: vfpu_mat_gcc.c */
-ScePspFMatrix2 *mat2_transpose(ScePspFMatrix2 *out, const ScePspFMatrix2 *m)
+ScePspFMatrix2 *sceVfpuMatrix2Transpose(ScePspFMatrix2 *out, const ScePspFMatrix2 *m)
 {
     float xy = m->x.y;
     float yx = m->y.x;
@@ -208,14 +208,14 @@ ScePspFMatrix2 *mat2_transpose(ScePspFMatrix2 *out, const ScePspFMatrix2 *m)
     return out;
 }
 #else
-ScePspFMatrix2 *mat2_transpose(ScePspFMatrix2 *out, const ScePspFMatrix2 *m);
+ScePspFMatrix2 *sceVfpuMatrix2Transpose(ScePspFMatrix2 *out, const ScePspFMatrix2 *m);
 #endif
 
 /* sceVfpuMatrix2RotZ */
 #ifdef __MWERKS__
-ScePspFMatrix2 *mat2_rot_z(ScePspFMatrix2 *out, const ScePspFMatrix2 *m, float angle);
+ScePspFMatrix2 *sceVfpuMatrix2RotZ(ScePspFMatrix2 *out, const ScePspFMatrix2 *m, float angle);
 #elif !defined(__mips__)
-ScePspFMatrix2 *mat2_rot_z(ScePspFMatrix2 *out, const ScePspFMatrix2 *m, float angle)
+ScePspFMatrix2 *sceVfpuMatrix2RotZ(ScePspFMatrix2 *out, const ScePspFMatrix2 *m, float angle)
 {
     ScePspFMatrix2 r;
     float c = cosf(angle);
@@ -229,10 +229,10 @@ ScePspFMatrix2 *mat2_rot_z(ScePspFMatrix2 *out, const ScePspFMatrix2 *m, float a
         *out = r;
         return out;
     }
-    return mat2_mul(out, &r, m);
+    return sceVfpuMatrix2Mul(out, &r, m);
 }
 #else
-ScePspFMatrix2 *mat2_rot_z(ScePspFMatrix2 *out, const ScePspFMatrix2 *m, float angle)
+ScePspFMatrix2 *sceVfpuMatrix2RotZ(ScePspFMatrix2 *out, const ScePspFMatrix2 *m, float angle)
 {
     __asm__ (
         ".set push\n"
@@ -264,9 +264,9 @@ ScePspFMatrix2 *mat2_rot_z(ScePspFMatrix2 *out, const ScePspFMatrix2 *m, float a
 
 /* sceVfpuMatrix2IsUnit: compares the bits (so -0 is not zero) */
 #ifdef __MWERKS__
-int mat2_is_identity(const ScePspFMatrix2 *m);
+int sceVfpuMatrix2IsUnit(const ScePspFMatrix2 *m);
 #elif !defined(__mips__)
-int mat2_is_identity(const ScePspFMatrix2 *m)
+int sceVfpuMatrix2IsUnit(const ScePspFMatrix2 *m)
 {
     int d = float_bits(m->x.x);
 
@@ -276,7 +276,7 @@ int mat2_is_identity(const ScePspFMatrix2 *m)
     return (float_bits(m->x.y) | float_bits(m->y.x)) == 0;
 }
 #else
-int mat2_is_identity(const ScePspFMatrix2 *m)
+int sceVfpuMatrix2IsUnit(const ScePspFMatrix2 *m)
 {
     const unsigned int *p = (const unsigned int *)m;
     int r = 0;
@@ -290,24 +290,24 @@ int mat2_is_identity(const ScePspFMatrix2 *m)
 
 /* sceVfpuMatrix2Trace */
 #ifndef __MWERKS__ /* PSP: vfpu_mat_gcc.c */
-float mat2_trace(const ScePspFMatrix2 *m)
+float sceVfpuMatrix2Trace(const ScePspFMatrix2 *m)
 {
     return m->x.x + m->y.y;
 }
 #else
-float mat2_trace(const ScePspFMatrix2 *m);
+float sceVfpuMatrix2Trace(const ScePspFMatrix2 *m);
 #endif
 
 /* sceVfpuMatrix2Determinant */
 #ifdef __MWERKS__
-float mat2_determinant(const ScePspFMatrix2 *m);
+float sceVfpuMatrix2Determinant(const ScePspFMatrix2 *m);
 #elif !defined(__mips__)
-float mat2_determinant(const ScePspFMatrix2 *m)
+float sceVfpuMatrix2Determinant(const ScePspFMatrix2 *m)
 {
     return m->x.x * m->y.y - m->x.y * m->y.x;
 }
 #else
-float mat2_determinant(const ScePspFMatrix2 *m)
+float sceVfpuMatrix2Determinant(const ScePspFMatrix2 *m)
 {
     float r;
 
@@ -330,9 +330,9 @@ float mat2_determinant(const ScePspFMatrix2 *m)
 
 /* sceVfpuMatrix2Adjoint */
 #ifdef __MWERKS__
-ScePspFMatrix2 *mat2_adjoint(ScePspFMatrix2 *out, const ScePspFMatrix2 *m);
+ScePspFMatrix2 *sceVfpuMatrix2Adjoint(ScePspFMatrix2 *out, const ScePspFMatrix2 *m);
 #elif !defined(__mips__)
-ScePspFMatrix2 *mat2_adjoint(ScePspFMatrix2 *out, const ScePspFMatrix2 *m)
+ScePspFMatrix2 *sceVfpuMatrix2Adjoint(ScePspFMatrix2 *out, const ScePspFMatrix2 *m)
 {
     float xx = m->x.x;
     float xy = m->x.y;
@@ -345,7 +345,7 @@ ScePspFMatrix2 *mat2_adjoint(ScePspFMatrix2 *out, const ScePspFMatrix2 *m)
     return out;
 }
 #else
-ScePspFMatrix2 *mat2_adjoint(ScePspFMatrix2 *out, const ScePspFMatrix2 *m)
+ScePspFMatrix2 *sceVfpuMatrix2Adjoint(ScePspFMatrix2 *out, const ScePspFMatrix2 *m)
 {
     float xx = m->x.x;
     float xy = m->x.y;
@@ -361,18 +361,18 @@ ScePspFMatrix2 *mat2_adjoint(ScePspFMatrix2 *out, const ScePspFMatrix2 *m)
 
 /* sceVfpuMatrix3Unit */
 #ifdef __MWERKS__
-ScePspFMatrix3 *mat3_identity(ScePspFMatrix3 *out);
+ScePspFMatrix3 *sceVfpuMatrix3Unit(ScePspFMatrix3 *out);
 #elif !defined(__mips__)
-ScePspFMatrix3 *mat3_identity(ScePspFMatrix3 *out)
+ScePspFMatrix3 *sceVfpuMatrix3Unit(ScePspFMatrix3 *out)
 {
-    mat3_zero(out);
+    sceVfpuMatrix3Zero(out);
     out->x.x = 1.0f;
     out->y.y = 1.0f;
     out->z.z = 1.0f;
     return out;
 }
 #else
-ScePspFMatrix3 *mat3_identity(ScePspFMatrix3 *out)
+ScePspFMatrix3 *sceVfpuMatrix3Unit(ScePspFMatrix3 *out)
 {
     __asm__ (
         ".set push\n"
@@ -397,17 +397,17 @@ ScePspFMatrix3 *mat3_identity(ScePspFMatrix3 *out)
 
 /* sceVfpuMatrix3Zero */
 #ifdef __MWERKS__
-ScePspFMatrix3 *mat3_zero(ScePspFMatrix3 *out);
+ScePspFMatrix3 *sceVfpuMatrix3Zero(ScePspFMatrix3 *out);
 #elif !defined(__mips__)
-ScePspFMatrix3 *mat3_zero(ScePspFMatrix3 *out)
+ScePspFMatrix3 *sceVfpuMatrix3Zero(ScePspFMatrix3 *out)
 {
-    vec3_zero(&out->x);
-    vec3_zero(&out->y);
-    vec3_zero(&out->z);
+    sceVfpuVector3PositiveZero(&out->x);
+    sceVfpuVector3PositiveZero(&out->y);
+    sceVfpuVector3PositiveZero(&out->z);
     return out;
 }
 #else
-ScePspFMatrix3 *mat3_zero(ScePspFMatrix3 *out)
+ScePspFMatrix3 *sceVfpuMatrix3Zero(ScePspFMatrix3 *out)
 {
     __asm__ (
         ".set push\n"
@@ -432,26 +432,26 @@ ScePspFMatrix3 *mat3_zero(ScePspFMatrix3 *out)
 
 /* sceVfpuMatrix3Copy */
 #ifndef __MWERKS__ /* PSP: vfpu_mat_gcc.c */
-ScePspFMatrix3 *mat3_copy(ScePspFMatrix3 *out, const ScePspFMatrix3 *m)
+ScePspFMatrix3 *sceVfpuMatrix3Copy(ScePspFMatrix3 *out, const ScePspFMatrix3 *m)
 {
     *out = *m;
     return out;
 }
 #else
-ScePspFMatrix3 *mat3_copy(ScePspFMatrix3 *out, const ScePspFMatrix3 *m);
+ScePspFMatrix3 *sceVfpuMatrix3Copy(ScePspFMatrix3 *out, const ScePspFMatrix3 *m);
 #endif
 
 /* sceVfpuMatrix3Transform: m v */
 #ifdef __MWERKS__
-ScePspFVector3 *mat3_transform_vec3(ScePspFVector3 *out, const ScePspFMatrix3 *m, const ScePspFVector3 *v);
+ScePspFVector3 *sceVfpuMatrix3Transform(ScePspFVector3 *out, const ScePspFMatrix3 *m, const ScePspFVector3 *v);
 #elif !defined(__mips__)
-ScePspFVector3 *mat3_transform_vec3(ScePspFVector3 *out, const ScePspFMatrix3 *m, const ScePspFVector3 *v)
+ScePspFVector3 *sceVfpuMatrix3Transform(ScePspFVector3 *out, const ScePspFMatrix3 *m, const ScePspFVector3 *v)
 {
     *out = mat3_apply(m, v);
     return out;
 }
 #else
-ScePspFVector3 *mat3_transform_vec3(ScePspFVector3 *out, const ScePspFMatrix3 *m, const ScePspFVector3 *v)
+ScePspFVector3 *sceVfpuMatrix3Transform(ScePspFVector3 *out, const ScePspFMatrix3 *m, const ScePspFVector3 *v)
 {
     __asm__ (
         ".set push\n"
@@ -482,9 +482,9 @@ ScePspFVector3 *mat3_transform_vec3(ScePspFVector3 *out, const ScePspFMatrix3 *m
 
 /* sceVfpuMatrix3Mul: a b */
 #ifdef __MWERKS__
-ScePspFMatrix3 *mat3_mul(ScePspFMatrix3 *out, const ScePspFMatrix3 *a, const ScePspFMatrix3 *b);
+ScePspFMatrix3 *sceVfpuMatrix3Mul(ScePspFMatrix3 *out, const ScePspFMatrix3 *a, const ScePspFMatrix3 *b);
 #elif !defined(__mips__)
-ScePspFMatrix3 *mat3_mul(ScePspFMatrix3 *out, const ScePspFMatrix3 *a, const ScePspFMatrix3 *b)
+ScePspFMatrix3 *sceVfpuMatrix3Mul(ScePspFMatrix3 *out, const ScePspFMatrix3 *a, const ScePspFMatrix3 *b)
 {
     ScePspFMatrix3 r;
 
@@ -495,7 +495,7 @@ ScePspFMatrix3 *mat3_mul(ScePspFMatrix3 *out, const ScePspFMatrix3 *a, const Sce
     return out;
 }
 #else
-ScePspFMatrix3 *mat3_mul(ScePspFMatrix3 *out, const ScePspFMatrix3 *a, const ScePspFMatrix3 *b)
+ScePspFMatrix3 *sceVfpuMatrix3Mul(ScePspFMatrix3 *out, const ScePspFMatrix3 *a, const ScePspFMatrix3 *b)
 {
     __asm__ (
         ".set push\n"
@@ -538,9 +538,9 @@ ScePspFMatrix3 *mat3_mul(ScePspFMatrix3 *out, const ScePspFMatrix3 *a, const Sce
 
 /* sceVfpuMatrix3Scale */
 #ifdef __MWERKS__
-ScePspFMatrix3 *mat3_scale(ScePspFMatrix3 *out, const ScePspFMatrix3 *m, float s);
+ScePspFMatrix3 *sceVfpuMatrix3Scale(ScePspFMatrix3 *out, const ScePspFMatrix3 *m, float s);
 #elif !defined(__mips__)
-ScePspFMatrix3 *mat3_scale(ScePspFMatrix3 *out, const ScePspFMatrix3 *m, float s)
+ScePspFMatrix3 *sceVfpuMatrix3Scale(ScePspFMatrix3 *out, const ScePspFMatrix3 *m, float s)
 {
     vec3_scale(&out->x, &m->x, s);
     vec3_scale(&out->y, &m->y, s);
@@ -548,7 +548,7 @@ ScePspFMatrix3 *mat3_scale(ScePspFMatrix3 *out, const ScePspFMatrix3 *m, float s
     return out;
 }
 #else
-ScePspFMatrix3 *mat3_scale(ScePspFMatrix3 *out, const ScePspFMatrix3 *m, float s)
+ScePspFMatrix3 *sceVfpuMatrix3Scale(ScePspFMatrix3 *out, const ScePspFMatrix3 *m, float s)
 {
     __asm__ (
         ".set push\n"
@@ -584,9 +584,9 @@ ScePspFMatrix3 *mat3_scale(ScePspFMatrix3 *out, const ScePspFMatrix3 *m, float s
 
 /* sceVfpuMatrix3Transpose */
 #ifdef __MWERKS__
-ScePspFMatrix3 *mat3_transpose(ScePspFMatrix3 *out, const ScePspFMatrix3 *m);
+ScePspFMatrix3 *sceVfpuMatrix3Transpose(ScePspFMatrix3 *out, const ScePspFMatrix3 *m);
 #elif !defined(__mips__)
-ScePspFMatrix3 *mat3_transpose(ScePspFMatrix3 *out, const ScePspFMatrix3 *m)
+ScePspFMatrix3 *sceVfpuMatrix3Transpose(ScePspFMatrix3 *out, const ScePspFMatrix3 *m)
 {
     ScePspFMatrix3 r;
 
@@ -603,7 +603,7 @@ ScePspFMatrix3 *mat3_transpose(ScePspFMatrix3 *out, const ScePspFMatrix3 *m)
     return out;
 }
 #else
-ScePspFMatrix3 *mat3_transpose(ScePspFMatrix3 *out, const ScePspFMatrix3 *m)
+ScePspFMatrix3 *sceVfpuMatrix3Transpose(ScePspFMatrix3 *out, const ScePspFMatrix3 *m)
 {
     __asm__ (
         ".set push\n"
@@ -636,15 +636,15 @@ ScePspFMatrix3 *mat3_transpose(ScePspFMatrix3 *out, const ScePspFMatrix3 *m)
 
 /* sceVfpuMatrix3RotZ */
 #ifdef __MWERKS__
-ScePspFMatrix3 *mat3_rot_z(ScePspFMatrix3 *out, const ScePspFMatrix3 *m, float angle);
+ScePspFMatrix3 *sceVfpuMatrix3RotZ(ScePspFMatrix3 *out, const ScePspFMatrix3 *m, float angle);
 #elif !defined(__mips__)
-ScePspFMatrix3 *mat3_rot_z(ScePspFMatrix3 *out, const ScePspFMatrix3 *m, float angle)
+ScePspFMatrix3 *sceVfpuMatrix3RotZ(ScePspFMatrix3 *out, const ScePspFMatrix3 *m, float angle)
 {
     ScePspFMatrix3 r;
     float c = cosf(angle);
     float s = sinf(angle);
 
-    mat3_identity(&r);
+    sceVfpuMatrix3Unit(&r);
     r.x.x = c;
     r.x.y = s;
     r.y.x = -s;
@@ -652,7 +652,7 @@ ScePspFMatrix3 *mat3_rot_z(ScePspFMatrix3 *out, const ScePspFMatrix3 *m, float a
     return mat3_rot_apply(out, m, &r);
 }
 #else
-ScePspFMatrix3 *mat3_rot_z(ScePspFMatrix3 *out, const ScePspFMatrix3 *m, float angle)
+ScePspFMatrix3 *sceVfpuMatrix3RotZ(ScePspFMatrix3 *out, const ScePspFMatrix3 *m, float angle)
 {
     __asm__ (
         ".set push\n"
@@ -695,15 +695,15 @@ ScePspFMatrix3 *mat3_rot_z(ScePspFMatrix3 *out, const ScePspFMatrix3 *m, float a
 
 /* sceVfpuMatrix3RotY */
 #ifdef __MWERKS__
-ScePspFMatrix3 *mat3_rot_y(ScePspFMatrix3 *out, const ScePspFMatrix3 *m, float angle);
+ScePspFMatrix3 *sceVfpuMatrix3RotY(ScePspFMatrix3 *out, const ScePspFMatrix3 *m, float angle);
 #elif !defined(__mips__)
-ScePspFMatrix3 *mat3_rot_y(ScePspFMatrix3 *out, const ScePspFMatrix3 *m, float angle)
+ScePspFMatrix3 *sceVfpuMatrix3RotY(ScePspFMatrix3 *out, const ScePspFMatrix3 *m, float angle)
 {
     ScePspFMatrix3 r;
     float c = cosf(angle);
     float s = sinf(angle);
 
-    mat3_identity(&r);
+    sceVfpuMatrix3Unit(&r);
     r.x.x = c;
     r.x.z = -s;
     r.z.x = s;
@@ -711,7 +711,7 @@ ScePspFMatrix3 *mat3_rot_y(ScePspFMatrix3 *out, const ScePspFMatrix3 *m, float a
     return mat3_rot_apply(out, m, &r);
 }
 #else
-ScePspFMatrix3 *mat3_rot_y(ScePspFMatrix3 *out, const ScePspFMatrix3 *m, float angle)
+ScePspFMatrix3 *sceVfpuMatrix3RotY(ScePspFMatrix3 *out, const ScePspFMatrix3 *m, float angle)
 {
     __asm__ (
         ".set push\n"
@@ -754,15 +754,15 @@ ScePspFMatrix3 *mat3_rot_y(ScePspFMatrix3 *out, const ScePspFMatrix3 *m, float a
 
 /* sceVfpuMatrix3RotX */
 #ifdef __MWERKS__
-ScePspFMatrix3 *mat3_rot_x(ScePspFMatrix3 *out, const ScePspFMatrix3 *m, float angle);
+ScePspFMatrix3 *sceVfpuMatrix3RotX(ScePspFMatrix3 *out, const ScePspFMatrix3 *m, float angle);
 #elif !defined(__mips__)
-ScePspFMatrix3 *mat3_rot_x(ScePspFMatrix3 *out, const ScePspFMatrix3 *m, float angle)
+ScePspFMatrix3 *sceVfpuMatrix3RotX(ScePspFMatrix3 *out, const ScePspFMatrix3 *m, float angle)
 {
     ScePspFMatrix3 r;
     float c = cosf(angle);
     float s = sinf(angle);
 
-    mat3_identity(&r);
+    sceVfpuMatrix3Unit(&r);
     r.y.y = c;
     r.y.z = s;
     r.z.y = -s;
@@ -770,7 +770,7 @@ ScePspFMatrix3 *mat3_rot_x(ScePspFMatrix3 *out, const ScePspFMatrix3 *m, float a
     return mat3_rot_apply(out, m, &r);
 }
 #else
-ScePspFMatrix3 *mat3_rot_x(ScePspFMatrix3 *out, const ScePspFMatrix3 *m, float angle)
+ScePspFMatrix3 *sceVfpuMatrix3RotX(ScePspFMatrix3 *out, const ScePspFMatrix3 *m, float angle)
 {
     __asm__ (
         ".set push\n"
@@ -813,22 +813,22 @@ ScePspFMatrix3 *mat3_rot_x(ScePspFMatrix3 *out, const ScePspFMatrix3 *m, float a
 
 /* sceVfpuMatrix3Rot: Rx(angles->x) Ry(angles->y) Rz(angles->z) m (m may be NULL) */
 #ifdef __MWERKS__
-ScePspFMatrix3 *mat3_from_euler(ScePspFMatrix3 *out, const ScePspFMatrix3 *m, const ScePspFVector3 *angles);
+ScePspFMatrix3 *sceVfpuMatrix3Rot(ScePspFMatrix3 *out, const ScePspFMatrix3 *m, const ScePspFVector3 *angles);
 #else
-ScePspFMatrix3 *mat3_from_euler(ScePspFMatrix3 *out, const ScePspFMatrix3 *m, const ScePspFVector3 *angles)
+ScePspFMatrix3 *sceVfpuMatrix3Rot(ScePspFMatrix3 *out, const ScePspFMatrix3 *m, const ScePspFVector3 *angles)
 {
-    mat3_rot_z(out, m, angles->z);
-    mat3_rot_y(out, out, angles->y);
-    mat3_rot_x(out, out, angles->x);
+    sceVfpuMatrix3RotZ(out, m, angles->z);
+    sceVfpuMatrix3RotY(out, out, angles->y);
+    sceVfpuMatrix3RotX(out, out, angles->x);
     return out;
 }
 #endif
 
 /* sceVfpuMatrix3IsUnit: compares the bits (so -0 is not zero) */
 #ifdef __MWERKS__
-int mat3_is_identity(const ScePspFMatrix3 *m);
+int sceVfpuMatrix3IsUnit(const ScePspFMatrix3 *m);
 #elif !defined(__mips__)
-int mat3_is_identity(const ScePspFMatrix3 *m)
+int sceVfpuMatrix3IsUnit(const ScePspFMatrix3 *m)
 {
     int d = float_bits(m->x.x);
 
@@ -839,7 +839,7 @@ int mat3_is_identity(const ScePspFMatrix3 *m)
             float_bits(m->z.x) | float_bits(m->z.y)) == 0;
 }
 #else
-int mat3_is_identity(const ScePspFMatrix3 *m)
+int sceVfpuMatrix3IsUnit(const ScePspFMatrix3 *m)
 {
     const unsigned int *p = (const unsigned int *)m;
     int r = 0;
@@ -853,19 +853,19 @@ int mat3_is_identity(const ScePspFMatrix3 *m)
 
 /* sceVfpuMatrix3Trace */
 #ifndef __MWERKS__ /* PSP: vfpu_mat_gcc.c */
-float mat3_trace(const ScePspFMatrix3 *m)
+float sceVfpuMatrix3Trace(const ScePspFMatrix3 *m)
 {
     return m->x.x + m->y.y + m->z.z;
 }
 #else
-float mat3_trace(const ScePspFMatrix3 *m);
+float sceVfpuMatrix3Trace(const ScePspFMatrix3 *m);
 #endif
 
 /* sceVfpuMatrix3Determinant: x . (y x z) */
 #ifdef __MWERKS__
-float mat3_determinant(const ScePspFMatrix3 *m);
+float sceVfpuMatrix3Determinant(const ScePspFMatrix3 *m);
 #elif !defined(__mips__)
-float mat3_determinant(const ScePspFMatrix3 *m)
+float sceVfpuMatrix3Determinant(const ScePspFMatrix3 *m)
 {
     ScePspFVector3 c;
 
@@ -873,7 +873,7 @@ float mat3_determinant(const ScePspFMatrix3 *m)
     return m->x.x * c.x + m->x.y * c.y + m->x.z * c.z;
 }
 #else
-float mat3_determinant(const ScePspFMatrix3 *m)
+float sceVfpuMatrix3Determinant(const ScePspFMatrix3 *m)
 {
     float r;
 
@@ -909,9 +909,9 @@ float mat3_determinant(const ScePspFMatrix3 *m)
 
 /* sceVfpuMatrix3Adjoint: the adjugate, whose rows are y x z, z x x and x x y */
 #ifdef __MWERKS__
-ScePspFMatrix3 *mat3_adjoint(ScePspFMatrix3 *out, const ScePspFMatrix3 *m);
+ScePspFMatrix3 *sceVfpuMatrix3Adjoint(ScePspFMatrix3 *out, const ScePspFMatrix3 *m);
 #elif !defined(__mips__)
-ScePspFMatrix3 *mat3_adjoint(ScePspFMatrix3 *out, const ScePspFMatrix3 *m)
+ScePspFMatrix3 *sceVfpuMatrix3Adjoint(ScePspFMatrix3 *out, const ScePspFMatrix3 *m)
 {
     ScePspFVector3 a;
     ScePspFVector3 b;
@@ -932,7 +932,7 @@ ScePspFMatrix3 *mat3_adjoint(ScePspFMatrix3 *out, const ScePspFMatrix3 *m)
     return out;
 }
 #else
-ScePspFMatrix3 *mat3_adjoint(ScePspFMatrix3 *out, const ScePspFMatrix3 *m)
+ScePspFMatrix3 *sceVfpuMatrix3Adjoint(ScePspFMatrix3 *out, const ScePspFMatrix3 *m)
 {
     __asm__ (
         ".set push\n"
@@ -984,18 +984,18 @@ ScePspFMatrix3 *mat3_adjoint(ScePspFMatrix3 *out, const ScePspFMatrix3 *m)
 /* adjoint / det; returns NULL (out untouched) for a singular m. The determinant goes to *det if det
    is not NULL. */
 #ifdef __MWERKS__
-ScePspFMatrix3 *mat3_inverse(ScePspFMatrix3 *out, float *det, const ScePspFMatrix3 *m);
+ScePspFMatrix3 *sceVfpuMatrix3Inverse(ScePspFMatrix3 *out, float *det, const ScePspFMatrix3 *m);
 #elif !defined(__mips__)
-ScePspFMatrix3 *mat3_inverse(ScePspFMatrix3 *out, float *det, const ScePspFMatrix3 *m)
+ScePspFMatrix3 *sceVfpuMatrix3Inverse(ScePspFMatrix3 *out, float *det, const ScePspFMatrix3 *m)
 {
-    float d = mat3_determinant(m);
+    float d = sceVfpuMatrix3Determinant(m);
     ScePspFMatrix3 *r = 0;
 
     if (d != 0.0f) {
         ScePspFMatrix3 a;
 
-        mat3_adjoint(&a, m);
-        r = mat3_scale(out, &a, 1.0f / d);
+        sceVfpuMatrix3Adjoint(&a, m);
+        r = sceVfpuMatrix3Scale(out, &a, 1.0f / d);
     }
     if (det != 0) {
         *det = d;
@@ -1003,7 +1003,7 @@ ScePspFMatrix3 *mat3_inverse(ScePspFMatrix3 *out, float *det, const ScePspFMatri
     return r;
 }
 #else
-ScePspFMatrix3 *mat3_inverse(ScePspFMatrix3 *out, float *det, const ScePspFMatrix3 *m)
+ScePspFMatrix3 *sceVfpuMatrix3Inverse(ScePspFMatrix3 *out, float *det, const ScePspFMatrix3 *m)
 {
     ScePspFMatrix3 *r;
     float d;
@@ -1078,9 +1078,9 @@ ScePspFMatrix3 *mat3_inverse(ScePspFMatrix3 *out, float *det, const ScePspFMatri
    original never loads its y' register (it stores whatever C010 holds, normalized); normalize(y) is
    the evident intent. */
 #ifdef __MWERKS__
-ScePspFMatrix3 *mat3_normalize(ScePspFMatrix3 *out, const ScePspFMatrix3 *m);
+ScePspFMatrix3 *sceVfpuMatrix3Normalize(ScePspFMatrix3 *out, const ScePspFMatrix3 *m);
 #elif !defined(__mips__)
-ScePspFMatrix3 *mat3_normalize(ScePspFMatrix3 *out, const ScePspFMatrix3 *m)
+ScePspFMatrix3 *sceVfpuMatrix3Normalize(ScePspFMatrix3 *out, const ScePspFMatrix3 *m)
 {
     ScePspFVector3 x;
     ScePspFVector3 y = m->y;
@@ -1088,13 +1088,13 @@ ScePspFMatrix3 *mat3_normalize(ScePspFMatrix3 *out, const ScePspFMatrix3 *m)
 
     cross3(&z, &m->x, &m->y);
     cross3(&x, &m->y, &z);
-    vec3_scale(&out->x, &x, 1.0f / sqrtf(vec3_dot(&x, &x)));
-    vec3_scale(&out->y, &y, 1.0f / sqrtf(vec3_dot(&y, &y)));
-    vec3_scale(&out->z, &z, 1.0f / sqrtf(vec3_dot(&z, &z)));
+    vec3_scale(&out->x, &x, 1.0f / sqrtf(sceVfpuVector3InnerProduct(&x, &x)));
+    vec3_scale(&out->y, &y, 1.0f / sqrtf(sceVfpuVector3InnerProduct(&y, &y)));
+    vec3_scale(&out->z, &z, 1.0f / sqrtf(sceVfpuVector3InnerProduct(&z, &z)));
     return out;
 }
 #else
-ScePspFMatrix3 *mat3_normalize(ScePspFMatrix3 *out, const ScePspFMatrix3 *m)
+ScePspFMatrix3 *sceVfpuMatrix3Normalize(ScePspFMatrix3 *out, const ScePspFMatrix3 *m)
 {
     __asm__ (
         ".set push\n"
@@ -1136,11 +1136,11 @@ ScePspFMatrix3 *mat3_normalize(ScePspFMatrix3 *out, const ScePspFMatrix3 *m)
 
 /* sceVfpuMatrix4Unit */
 #ifdef __MWERKS__
-ScePspFMatrix4 *mat4_identity(ScePspFMatrix4 *out);
+ScePspFMatrix4 *sceVfpuMatrix4Unit(ScePspFMatrix4 *out);
 #elif !defined(__mips__)
-ScePspFMatrix4 *mat4_identity(ScePspFMatrix4 *out)
+ScePspFMatrix4 *sceVfpuMatrix4Unit(ScePspFMatrix4 *out)
 {
-    mat4_zero(out);
+    sceVfpuMatrix4Zero(out);
     out->x.x = 1.0f;
     out->y.y = 1.0f;
     out->z.z = 1.0f;
@@ -1148,7 +1148,7 @@ ScePspFMatrix4 *mat4_identity(ScePspFMatrix4 *out)
     return out;
 }
 #else
-ScePspFMatrix4 *mat4_identity(ScePspFMatrix4 *out)
+ScePspFMatrix4 *sceVfpuMatrix4Unit(ScePspFMatrix4 *out)
 {
     __asm__ (
         ".set push\n"
@@ -1168,18 +1168,18 @@ ScePspFMatrix4 *mat4_identity(ScePspFMatrix4 *out)
 
 /* sceVfpuMatrix4Zero */
 #ifdef __MWERKS__
-ScePspFMatrix4 *mat4_zero(ScePspFMatrix4 *out);
+ScePspFMatrix4 *sceVfpuMatrix4Zero(ScePspFMatrix4 *out);
 #elif !defined(__mips__)
-ScePspFMatrix4 *mat4_zero(ScePspFMatrix4 *out)
+ScePspFMatrix4 *sceVfpuMatrix4Zero(ScePspFMatrix4 *out)
 {
-    vec4_zero(&out->x);
-    vec4_zero(&out->y);
-    vec4_zero(&out->z);
-    vec4_zero(&out->w);
+    sceVfpuVector4PositiveZero(&out->x);
+    sceVfpuVector4PositiveZero(&out->y);
+    sceVfpuVector4PositiveZero(&out->z);
+    sceVfpuVector4PositiveZero(&out->w);
     return out;
 }
 #else
-ScePspFMatrix4 *mat4_zero(ScePspFMatrix4 *out)
+ScePspFMatrix4 *sceVfpuMatrix4Zero(ScePspFMatrix4 *out)
 {
     __asm__ (
         ".set push\n"
@@ -1199,26 +1199,26 @@ ScePspFMatrix4 *mat4_zero(ScePspFMatrix4 *out)
 
 /* sceVfpuMatrix4Copy */
 #ifndef __MWERKS__ /* PSP: vfpu_mat_gcc.c */
-ScePspFMatrix4 *mat4_copy(ScePspFMatrix4 *out, const ScePspFMatrix4 *m)
+ScePspFMatrix4 *sceVfpuMatrix4Copy(ScePspFMatrix4 *out, const ScePspFMatrix4 *m)
 {
     *out = *m;
     return out;
 }
 #else
-ScePspFMatrix4 *mat4_copy(ScePspFMatrix4 *out, const ScePspFMatrix4 *m);
+ScePspFMatrix4 *sceVfpuMatrix4Copy(ScePspFMatrix4 *out, const ScePspFMatrix4 *m);
 #endif
 
 /* sceVfpuMatrix4SetTransfer: the w column (translation) = v */
 #ifdef __MWERKS__
-ScePspFMatrix4 *mat4_set_transfer(ScePspFMatrix4 *m, const ScePspFVector4 *v);
+ScePspFMatrix4 *sceVfpuMatrix4SetTransfer(ScePspFMatrix4 *m, const ScePspFVector4 *v);
 #elif !defined(__mips__)
-ScePspFMatrix4 *mat4_set_transfer(ScePspFMatrix4 *m, const ScePspFVector4 *v)
+ScePspFMatrix4 *sceVfpuMatrix4SetTransfer(ScePspFMatrix4 *m, const ScePspFVector4 *v)
 {
     m->w = *v;
     return m;
 }
 #else
-ScePspFMatrix4 *mat4_set_transfer(ScePspFMatrix4 *m, const ScePspFVector4 *v)
+ScePspFMatrix4 *sceVfpuMatrix4SetTransfer(ScePspFMatrix4 *m, const ScePspFVector4 *v)
 {
     m->w.x = v->x;
     m->w.y = v->y;
@@ -1230,15 +1230,15 @@ ScePspFMatrix4 *mat4_set_transfer(ScePspFMatrix4 *m, const ScePspFVector4 *v)
 
 /* sceVfpuMatrix4GetTransfer */
 #ifdef __MWERKS__
-ScePspFVector4 *mat4_get_transfer(ScePspFVector4 *out, const ScePspFMatrix4 *m);
+ScePspFVector4 *sceVfpuMatrix4GetTransfer(ScePspFVector4 *out, const ScePspFMatrix4 *m);
 #elif !defined(__mips__)
-ScePspFVector4 *mat4_get_transfer(ScePspFVector4 *out, const ScePspFMatrix4 *m)
+ScePspFVector4 *sceVfpuMatrix4GetTransfer(ScePspFVector4 *out, const ScePspFMatrix4 *m)
 {
     *out = m->w;
     return out;
 }
 #else
-ScePspFVector4 *mat4_get_transfer(ScePspFVector4 *out, const ScePspFMatrix4 *m)
+ScePspFVector4 *sceVfpuMatrix4GetTransfer(ScePspFVector4 *out, const ScePspFMatrix4 *m)
 {
     out->x = m->w.x;
     out->y = m->w.y;
@@ -1250,9 +1250,9 @@ ScePspFVector4 *mat4_get_transfer(ScePspFVector4 *out, const ScePspFMatrix4 *m)
 
 /* sceVfpuMatrix4Transform: m v */
 #ifdef __MWERKS__
-ScePspFVector4 *mat4_transform_vec4(ScePspFVector4 *out, const ScePspFMatrix4 *m, const ScePspFVector4 *v);
+ScePspFVector4 *sceVfpuMatrix4Transform(ScePspFVector4 *out, const ScePspFMatrix4 *m, const ScePspFVector4 *v);
 #elif !defined(__mips__)
-ScePspFVector4 *mat4_transform_vec4(ScePspFVector4 *out, const ScePspFMatrix4 *m, const ScePspFVector4 *v)
+ScePspFVector4 *sceVfpuMatrix4Transform(ScePspFVector4 *out, const ScePspFMatrix4 *m, const ScePspFVector4 *v)
 {
     ScePspFVector4 r;
 
@@ -1264,7 +1264,7 @@ ScePspFVector4 *mat4_transform_vec4(ScePspFVector4 *out, const ScePspFMatrix4 *m
     return out;
 }
 #else
-ScePspFVector4 *mat4_transform_vec4(ScePspFVector4 *out, const ScePspFMatrix4 *m, const ScePspFVector4 *v)
+ScePspFVector4 *sceVfpuMatrix4Transform(ScePspFVector4 *out, const ScePspFMatrix4 *m, const ScePspFVector4 *v)
 {
     __asm__ (
         ".set push\n"
@@ -1286,9 +1286,9 @@ ScePspFVector4 *mat4_transform_vec4(ScePspFVector4 *out, const ScePspFMatrix4 *m
 
 /* sceVfpuMatrix4TransformXYZ: the 3x3 part of m times v.xyz; w = v->w */
 #ifdef __MWERKS__
-ScePspFVector4 *mat4_transform_xyz(ScePspFVector4 *out, const ScePspFMatrix4 *m, const ScePspFVector4 *v);
+ScePspFVector4 *sceVfpuMatrix4TransformXYZ(ScePspFVector4 *out, const ScePspFMatrix4 *m, const ScePspFVector4 *v);
 #elif !defined(__mips__)
-ScePspFVector4 *mat4_transform_xyz(ScePspFVector4 *out, const ScePspFMatrix4 *m, const ScePspFVector4 *v)
+ScePspFVector4 *sceVfpuMatrix4TransformXYZ(ScePspFVector4 *out, const ScePspFMatrix4 *m, const ScePspFVector4 *v)
 {
     ScePspFVector4 r;
 
@@ -1300,7 +1300,7 @@ ScePspFVector4 *mat4_transform_xyz(ScePspFVector4 *out, const ScePspFMatrix4 *m,
     return out;
 }
 #else
-ScePspFVector4 *mat4_transform_xyz(ScePspFVector4 *out, const ScePspFMatrix4 *m, const ScePspFVector4 *v)
+ScePspFVector4 *sceVfpuMatrix4TransformXYZ(ScePspFVector4 *out, const ScePspFMatrix4 *m, const ScePspFVector4 *v)
 {
     __asm__ (
         ".set push\n"

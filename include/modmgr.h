@@ -5,7 +5,7 @@
 
 typedef struct ModTableEntry {   /* static description, 0x10 */
     int id;
-    int arg;                     /* ehfile dir index; -1/-2 are replaced by modmgr_init's arguments */
+    int arg;                     /* ehfile dir index; -1/-2 are replaced by EhModule_Init's arguments */
     const char *name;
     unsigned char type;          /* 0 PRX (ehfile), 1 net, 2 av, 3 usb (sceUtility) */
     unsigned char handle;        /* sceUtility module id */
@@ -33,18 +33,18 @@ typedef struct ModMgr {
 } ModMgr;
 
 extern ModMgr modmgr;
-extern int modmgr_status_by_id;   /* status slot used by modmgr_load_by_id */
+extern int modmgr_status_by_id;   /* status slot used by EhModule_Load */
 extern int modmgr_status_default; /* status slot when the caller passes none */
-extern ModTableEntry static_module_table[];
+extern ModTableEntry SYSTEM_MODULES[];
 
-void modmgr_init(int arg_m1, int arg_m2);
-int modmgr_register_table(const ModTableEntry *t);
-ModEntry *modmgr_find(int id);
-int modmgr_load_by_id(int id);
-int modmgr_load_ex(int id, int argsize, void *argp, int *status, void *opt);
-int modmgr_update(int id);
-int modmgr_none_loading(void);
-int modmgr_load_sync(int dir, const char *name);
-int modmgr_load_and_start(int dir, const char *name);
+void EhModule_Init(int arg_m1, int arg_m2);
+int EhModule_RegistUserPrx(const ModTableEntry *t);
+ModEntry *lEhModule_SearchItem(int id);
+int EhModule_Load(int id);
+int EhModule_LoadEx(int id, int argsize, void *argp, int *status, void *opt);
+int EhModule_Unload(int id);
+int EhModule_IsAllLoaded(void);
+int blkLoadModule(int dir, const char *name);
+int blkLoadAndStartModule(int dir, const char *name);
 
 #endif

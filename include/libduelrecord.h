@@ -25,7 +25,7 @@ typedef struct DuelRecordState {       /* drec 0x0880A7D0, 0x34 bytes zeroed by 
     unsigned short scroll[3];          /* +0x06 first visible entry per tab */
     unsigned short count[3];           /* +0x0C entries per tab */
     DrecEntry *entries[3];             /* +0x14 */
-    unsigned char *save;               /* +0x20 sysstate2_get_ptr_51c() */
+    unsigned char *save;               /* +0x20 YgSys_GetDuelRecordPtr() */
     void *heap;                        /* +0x24 */
     int fpl;                           /* +0x28 own 2 MB pool when the caller passes no heap */
     void *fpl_mem;                     /* +0x2C */
@@ -60,40 +60,40 @@ int drec_tab_rows(); /* K&R definition: callers pass an int, the callee truncate
 unsigned short drec_text_index(unsigned short tab, unsigned short i);
 
 /* BOOT */
-void *heap_create(void *mem, int size);
-void *heap_alloc(void *heap, int size);
-void heap_set_level(void *heap, void *p);
+void *EhHeap_Create(void *mem, int size);
+void *EhHeap_Alloc(void *heap, int size);
+void EhHeap_Free(void *heap, void *p);
 int sceKernelFreeFpl(int fpl, void *data);
 int sceKernelDeleteFpl(int fpl);
-int ehfile_get_size(int dir, const char *name);
-int ehfile_read_async_alias(int dir, const char *name, void *buf, int size, int (*cb)(void *, int), void *arg);
-void ehp_mount(int slot, void *pack);
-void *ehp_find(void *pack, const char *name, int flags);
-void fade_start(unsigned char type, unsigned int color, unsigned short frames);
-void fade_start_in(unsigned char type, unsigned int color, unsigned short frames);
-int fade_is_done(void);
-int fade_apply(void **list);
-void gfx_overlay_enable(int on);
-unsigned int *gfx_get_state(void);
-void se_play(int id);
-int sysflag_test(unsigned int bit);
-int deck_slot_get_level(int i);
-int day_next(void);
+int EhFile_GetFileSize(int dir, const char *name);
+int EhFile_NbRead(int dir, const char *name, void *buf, int size, int (*cb)(void *, int), void *arg);
+void EhFolder_CreateFromMemory(int slot, void *pack);
+void *EhFolder_SearchFile(void *pack, const char *name, int flags);
+void YgFade_FadeIn(unsigned char type, unsigned int color, unsigned short frames);
+void YgFade_FadeOut(unsigned char type, unsigned int color, unsigned short frames);
+int YgFade_IsFadeFinish(void);
+int YgFade_Draw(void **list);
+void YgSys_SetLoading(int on);
+unsigned int *EhGe_GetInfo(void);
+void YgSys_SndPlaySE(int id);
+int YgSys_IsExtra(unsigned int bit);
+int YgSys_GetNpcPairStatus(int i);
+int YgSys_GetLevel(void);
 int font_get_height(void);
-unsigned short *table_get_entry(void *table, int i);
-void *draw_sprite(void *list, int x, int y, int z, int u, int v, int a, int b);
-void *draw_set_offsets(void *list, int tw, int th, int w, int h);
-void *dl_ambient_color(void *list, unsigned int color);
-void *dl_set_tex_filter(void *list, int min, int mag);
-void *gim_set_texture(void *list, void *gim);
-void *dl_scissor(void *list, int x, int y, int w, int h);
-void *dl_clear_color(void *list, unsigned int rgba);
-void *dl_clear_depth(void *list, int z);
-void *dl_clear_stencil(void *list, int s);
-void *dl_clear(void *list, int flags);
-void *dl_tex_func(void *list, int func, int rgba);
-void *dl_blend_func(void *list, int op, int src, int dst, unsigned int fixa, unsigned int fixb);
-void *dl_enable(void *list, int state);
-void *dl_disable(void *list, int state);
+unsigned short *YgSys_GetStrFromResource(void *table, int i);
+void *EhPckt_GuDrawSprite(void *list, int x, int y, int z, int u, int v, int a, int b);
+void *EhPckt_GuSpriteMode(void *list, int tw, int th, int w, int h);
+void *EhPckt_GuAmbientColor(void *list, unsigned int color);
+void *EhPckt_GuTexFilter(void *list, int min, int mag);
+void *EhGimPckt_SetTextureSimple(void *list, void *gim);
+void *EhPckt_GuScissor(void *list, int x, int y, int w, int h);
+void *EhPckt_GuClearColor(void *list, unsigned int rgba);
+void *EhPckt_GuClearStencil(void *list, int z);
+void *EhPckt_GuClearDepth(void *list, int s);
+void *EhPckt_GuClear(void *list, int flags);
+void *EhPckt_GuTexFunc(void *list, int func, int rgba);
+void *EhPckt_GuBlendFunc(void *list, int op, int src, int dst, unsigned int fixa, unsigned int fixb);
+void *EhPckt_GuEnable(void *list, int state);
+void *EhPckt_GuDisable(void *list, int state);
 
 #endif

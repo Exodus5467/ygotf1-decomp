@@ -14,7 +14,7 @@ typedef struct SndRandHist {           /* last pick of a sound with variants, mo
     unsigned char pad7;
 } SndRandHist;
 
-typedef struct SndDesc {               /* sound descriptor (snd_desc) */
+typedef struct SndDesc {               /* sound descriptor (Snd_DataGetHedDatAddressFromID) */
     unsigned char pad00[8];
     int data;                          /* +0x08 offset of the stream in the group data */
     unsigned char e4, e5;              /* +0x0C */
@@ -24,7 +24,7 @@ typedef struct SndDesc {               /* sound descriptor (snd_desc) */
     signed char fine_lo, fine_hi;      /* +0x16 random fine pitch spread */
 } SndDesc;
 
-typedef struct SndTone {               /* per-voice parameters (snd_data_ptr_18) */
+typedef struct SndTone {               /* per-voice parameters (Snd_DataGetToneDatAddressFromWaveBank) */
     signed char vol;
     unsigned char angle;
     unsigned char ar;                  /* +0x02 attack */
@@ -41,21 +41,21 @@ typedef struct SndTone {               /* per-voice parameters (snd_data_ptr_18)
     unsigned char fine;                /* +0x0D */
 } SndTone;
 
-typedef struct SndSample {             /* snd_data_ptr_10 */
+typedef struct SndSample {             /* Snd_DataGetVagDatAddressFromWaveBank */
     int size;
     unsigned short pitch;              /* +0x04 */
     unsigned short pad6;
     unsigned char vag[1];              /* +0x08 */
 } SndSample;
 
-extern SndRandHist snd_rand_hist_tab[32]; /* 0x08C1D77C */
-extern unsigned char snd_obj_pool[];   /* 0x08C1B1D8, 0x118 per object */
-extern unsigned char snd_out_mode[4];  /* 0x08C1D890 [2] BGM slots, [3] stream slots */
+extern SndRandHist snd_UsrIDBuf[32]; /* 0x08C1D77C */
+extern unsigned char snd_PlayerCB[];   /* 0x08C1B1D8, 0x118 per object */
+extern unsigned char snd_Atrac3PlusChannelNumReq[4];  /* 0x08C1D890 [2] BGM slots, [3] stream slots */
 extern SndVoiceSlot snd_voice_slots[32]; /* 0x08C1B058 */
 extern unsigned short *snd_bank;       /* 0x08C1D88C SHDS header */
 
 /* Pitch factors in 4.12: semitones -60..+23, then a fine step of 1/256 semitone (-128..+127). */
-unsigned short snd_pitch_semi[84] = {
+unsigned short Sndi_TonePitchTbl[84] = {
     0x0001, 0x000F, 0x001F, 0x0030, 0x0043, 0x0056, 0x006A, 0x0080, 0x0096, 0x00AF, 0x00C8, 0x00E3,
     0x0100, 0x010F, 0x011F, 0x0130, 0x0143, 0x0156, 0x016A, 0x0180, 0x0196, 0x01AF, 0x01C8, 0x01E3,
     0x0200, 0x021E, 0x023F, 0x0261, 0x0285, 0x02AB, 0x02D4, 0x02FF, 0x032D, 0x035D, 0x0390, 0x03C7,
@@ -64,7 +64,7 @@ unsigned short snd_pitch_semi[84] = {
     0x1000, 0x10F4, 0x11F6, 0x1307, 0x1429, 0x155C, 0x16A1, 0x17F9, 0x1966, 0x1AE9, 0x1C82, 0x1E34,
     0x2000, 0x21E7, 0x23EB, 0x260E, 0x2851, 0x2AB7, 0x2D41, 0x2FF2, 0x32CC, 0x35D1, 0x3904, 0x3C68,
 };
-unsigned short snd_pitch_fine[256] = {
+unsigned short Sndi_DetuneTbl[256] = {
     0x0800, 0x080B, 0x0816, 0x0822, 0x082D, 0x0839, 0x0844, 0x0850, 0x085B, 0x0867, 0x0873, 0x087F,
     0x088B, 0x0897, 0x08A3, 0x08AF, 0x08BB, 0x08C7, 0x08D3, 0x08E0, 0x08EC, 0x08F9, 0x0905, 0x0912,
     0x091F, 0x092B, 0x0938, 0x0945, 0x0952, 0x095F, 0x096C, 0x097A, 0x0987, 0x0994, 0x09A2, 0x09AF,
@@ -89,34 +89,34 @@ unsigned short snd_pitch_fine[256] = {
     0x1F7B, 0x1FA7, 0x1FD3, 0x2000,
 };
 
-int snd_entry_b3(unsigned int id);
-SndDesc *snd_desc(unsigned int id);
-unsigned char *snd_group_data_of(unsigned int id);
-unsigned short snd_desc_type(unsigned int id);
-int snd_entry_flags4(unsigned int id, int mask);
-unsigned char *snd_data_ptr_c(unsigned char *grp, SndDesc *d, int i);
-SndSample *snd_data_ptr_10(unsigned char *grp, unsigned char *p);
-unsigned char *snd_data_ptr_18(unsigned char *grp, unsigned char *p);
-void snd_voice_clear(SndObj *o);
-int snd_rand_range(int n);
-void snd_duck_update(void);
-int snd_voice_key_off(int v);
-int snd_voice_set_vag(int v, void *vag, int size, int loop);
-int snd_voice_set_pitch(int v, int pitch);
-int snd_voice_set_volume(int v, int l, int r, int el, int er);
-int snd_voice_set_simple_adsr(int v, int adsr1, int adsr2);
+int Snd_DataGetPriFromID(unsigned int id);
+SndDesc *Snd_DataGetHedDatAddressFromID(unsigned int id);
+unsigned char *Snd_DataGetLoadPacAddressFromID(unsigned int id);
+unsigned short Snd_DataGetVolumeBase(unsigned int id);
+int Snd_DataChkDataFlag(unsigned int id, int mask);
+unsigned char *Snd_DataGetWaveBankDatAddress(unsigned char *grp, SndDesc *d, int i);
+SndSample *Snd_DataGetVagDatAddressFromWaveBank(unsigned char *grp, unsigned char *p);
+unsigned char *Snd_DataGetToneDatAddressFromWaveBank(unsigned char *grp, unsigned char *p);
+void Sndi_InitAtracWork(SndObj *o);
+int Sndi_GetLimRand(int n);
+void Sndi_BgmAtt(void);
+int sceSasSetKeyOff(int v);
+int sceSasSetVoice(int v, void *vag, int size, int loop);
+int sceSasSetPitch(int v, int pitch);
+int sceSasSetVolume(int v, int l, int r, int el, int er);
+int sceSasSetSimpleADSR(int v, int adsr1, int adsr2);
 int sceAtracSetDataAndGetID(void *buf, int size);
 int sceAtracGetMaxSample(int id, int *n);
 int sceAtracGetSoundSample(int id, int *end, int *loop_start, int *loop_end);
 int sceAtracSetLoopNum(int id, int n);
 
 /* Moves the history entry of (id, pan) to the front, or a fresh one (oldest dropped) when absent. */
-SndRandHist *snd_rand_hist(unsigned int id, int pan)
+SndRandHist *Sndi_SetGetFreeUsrIDBuf(unsigned int id, int pan)
 {
     SndRandHist e;
     unsigned int key = pan << 16 | (id & 0xFFFF);
     int j = -1;
-    SndRandHist *h = snd_rand_hist_tab;
+    SndRandHist *h = snd_UsrIDBuf;
     int i;
 
     for (i = 0; i < 32; i++, h++) {
@@ -132,9 +132,9 @@ SndRandHist *snd_rand_hist(unsigned int id, int pan)
         j = 31;
         e.key = key + 1;
     } else {
-        e = snd_rand_hist_tab[j];
+        e = snd_UsrIDBuf[j];
     }
-    h = snd_rand_hist_tab;
+    h = snd_UsrIDBuf;
     for (i = 0; i < j; i++) {
         h[i + 1] = h[i];
     }
@@ -144,7 +144,7 @@ SndRandHist *snd_rand_hist(unsigned int id, int pan)
         h[0].key = key;
         h[0].last = 0xFFFF;
     }
-    return snd_rand_hist_tab;
+    return snd_UsrIDBuf;
 }
 
 /* `same`, or `low` when no instance of the same sound was found. Inlined by the original: its returns give the
@@ -158,9 +158,9 @@ static inline int snd_pick(int same, int low)
 }
 
 /* Object slot for a new sound, <0 none. Voices (kinds 1-2) use slots 0-3 for one-shot sounds and
-   4-27 for SE; BGM (4) and streams (3) use 28-33, limited by snd_out_mode. An SE takes the oldest
+   4-27 for SE; BGM (4) and streams (3) use 28-33, limited by snd_Atrac3PlusChannelNumReq. An SE takes the oldest
    instance of itself when `max` are already playing, or the oldest SE of no higher priority. */
-int snd_obj_alloc(unsigned int id, int pan, int max, unsigned short flags)
+int Sndi_GetPlayerIndex(unsigned int id, int pan, int max, unsigned short flags)
 {
     int end;
     int free;
@@ -198,20 +198,20 @@ int snd_obj_alloc(unsigned int id, int pan, int max, unsigned short flags)
     case 3:
         cls = 3;
         end = 0x22;
-        avail = snd_out_mode[3];
+        avail = snd_Atrac3PlusChannelNumReq[3];
         i = 0x1C;
         break;
     case 4:
         cls = 4;
         end = 0x22;
-        avail = snd_out_mode[2];
+        avail = snd_Atrac3PlusChannelNumReq[2];
         i = 0x1C;
         break;
     default:
         return susp;
     }
-    prio = snd_entry_b3(id);
-    o = (SndObj *)(snd_obj_pool + i * 0x118);
+    prio = Snd_DataGetPriFromID(id);
+    o = (SndObj *)(snd_PlayerCB + i * 0x118);
     same = -1;
     same_order = 0xFF;
     low = -1;
@@ -232,7 +232,7 @@ int snd_obj_alloc(unsigned int id, int pan, int max, unsigned short flags)
             susp = i;
             continue;
         }
-        if (prio < snd_entry_b3(o->id)) {
+        if (prio < Snd_DataGetPriFromID(o->id)) {
             continue;
         }
         if (o->id == id) {
@@ -275,7 +275,7 @@ int snd_obj_alloc(unsigned int id, int pan, int max, unsigned short flags)
 
 /* Starts the SAS voices of `o` (kinds 1-2, one per bit of the voice mask) or its Atrac stream
    (kinds 3-4). Returns 1, -1 on bad data, 0 when no Atrac id is free. */
-int snd_obj_begin(SndObj *o)
+int Sndi_PlayGo(SndObj *o)
 {
     unsigned int id;
     SndDesc *d;
@@ -298,14 +298,14 @@ int snd_obj_begin(SndObj *o)
     int max;
 
     id = o->id;
-    d = snd_desc(id);
-    grp = snd_group_data_of(id);
+    d = Snd_DataGetHedDatAddressFromID(id);
+    grp = Snd_DataGetLoadPacAddressFromID(id);
     if (grp == 0 || d == 0) {
         return -1;
     }
-    o->volA0 = snd_desc_type(id);
+    o->volA0 = Snd_DataGetVolumeBase(id);
     loop = 0;
-    if (snd_entry_flags4(id, 0x80)) {
+    if (Snd_DataChkDataFlag(id, 0x80)) {
         loop = 1;
     }
     switch ((id >> 16) & 0xF) {
@@ -314,38 +314,38 @@ int snd_obj_begin(SndObj *o)
         mask = o->s.pos;
         slot = snd_voice_slots;
         n = 0;
-        p = snd_data_ptr_c(grp, d, 0);
+        p = Snd_DataGetWaveBankDatAddress(grp, d, 0);
         for (v = 0; mask != 0; mask >>= 1, v++, slot++) {
             int pitch;
 
             if (!(mask & 1)) {
                 continue;
             }
-            snd_voice_key_off(v);
-            smp = snd_data_ptr_10(grp, p);
-            e = snd_data_ptr_18(grp, p);
+            sceSasSetKeyOff(v);
+            smp = Snd_DataGetVagDatAddressFromWaveBank(grp, p);
+            e = Snd_DataGetToneDatAddressFromWaveBank(grp, p);
             t = (SndTone *)e;
-            snd_voice_set_vag(v, smp->vag, smp->size, loop);
+            sceSasSetVoice(v, smp->vag, smp->size, loop);
             pitch = smp->pitch;
             if (t->semi != 0) {
-                pitch = pitch * snd_pitch_semi[t->semi + 60] >> 12;
+                pitch = pitch * Sndi_TonePitchTbl[t->semi + 60] >> 12;
             }
             x = d->semi_hi - d->semi_lo;
             if (x != 0) {
-                x = d->semi_lo + snd_rand_range(x + 1) + 60;
+                x = d->semi_lo + Sndi_GetLimRand(x + 1) + 60;
                 if (x < 0) {
                     x = 0;
                 }
                 if (x >= 0x54) {
                     x = 0x53;
                 }
-                pitch = pitch * snd_pitch_semi[x] >> 12;
+                pitch = pitch * Sndi_TonePitchTbl[x] >> 12;
             }
             x = d->fine_hi - d->fine_lo;
             if (x != 0) {
-                x = d->fine_lo + snd_rand_range(x) + 0x80;
-                a1 = snd_pitch_semi[t->fine + 1] - snd_pitch_semi[t->fine];
-                pitch += a1 * snd_pitch_fine[x] >> 12;
+                x = d->fine_lo + Sndi_GetLimRand(x) + 0x80;
+                a1 = Sndi_TonePitchTbl[t->fine + 1] - Sndi_TonePitchTbl[t->fine];
+                pitch += a1 * Sndi_DetuneTbl[x] >> 12;
             }
             if (pitch <= 0) {
                 pitch = 1;
@@ -354,7 +354,7 @@ int snd_obj_begin(SndObj *o)
                 pitch = 0x4000;
             }
             o->volA4 = pitch;
-            snd_voice_set_pitch(v, o->volA4);
+            sceSasSetPitch(v, o->volA4);
             x = t->send * 0x1021 >> 7;
             o->s.u.v.send = x;
             if (x != 0x1000) {
@@ -362,7 +362,7 @@ int snd_obj_begin(SndObj *o)
             }
             o->s.u.v.b8 = x;
             o->s.u.v.send_pan = 0x40;
-            snd_voice_set_volume(v, 0, 0, 0, 0);
+            sceSasSetVolume(v, 0, 0, 0, 0);
             if (snd_bank[4] <= 0x20) {
                 a1 = t->ar << 8 | (t->dr >> 3) << 4 | t->sl >> 3;
                 if (t->sr_dir != 0) {
@@ -383,9 +383,9 @@ int snd_obj_begin(SndObj *o)
                     a2 |= 0xC000;
                     break;
                 }
-                snd_voice_set_simple_adsr(v, a1, a2);
+                sceSasSetSimpleADSR(v, a1, a2);
             } else {
-                snd_voice_set_simple_adsr(v, *(unsigned short *)&t->sr, *(unsigned short *)&t->sr_dir);
+                sceSasSetSimpleADSR(v, *(unsigned short *)&t->sr, *(unsigned short *)&t->sr_dir);
             }
             slot->obj = o;
             slot->b8 = n;
@@ -394,7 +394,7 @@ int snd_obj_begin(SndObj *o)
             slot->pad7 = t->vol;
             x = d->vol_hi - d->vol_lo;
             if (x != 0) {
-                x = t->vol + (d->vol_lo + snd_rand_range(x));
+                x = t->vol + (d->vol_lo + Sndi_GetLimRand(x));
                 if (x < 0) {
                     x = 0;
                 }
@@ -440,13 +440,13 @@ int snd_obj_begin(SndObj *o)
         s->e5 = e[1];
         s->atrac = at;
         *(int **)(o->pad00 + 0x10) = hdr + 1;
-        snd_voice_clear(o);
+        Sndi_InitAtracWork(o);
         break;
     default:
         return -1;
     }
     o->fade[5].cur = 0;
     o->fade[5].count = o->fade_in;
-    snd_duck_update();
+    Sndi_BgmAtt();
     return 1;
 }

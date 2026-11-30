@@ -11,14 +11,14 @@ typedef struct DdCardVert {            /* float texture + float position */
 
 extern DdCardVert dd_card_quad[4];
 
-void mtx_set_mode(int mode);
-void mtx_push(void);
-void mtx_pop(void);
-void mtx_identity(void);
-void mtx_translate(float *v);
-void mtx_rotate_zyx(float *v);
-void mtx_scale3(float *v);
-unsigned int *draw_array(unsigned int *list, int prim, int vtype, int count, void *indices, void *verts);
+void EhGum_MatrixMode(int mode);
+void EhGum_PushMatrix(void);
+void EhGum_PopMatrix(void);
+void EhGum_LoadIdentity(void);
+void EhGum_Translate(float *v);
+void EhGum_RotateZYX(float *v);
+void EhGum_Scale(float *v);
+unsigned int *EhGumPckt_DrawArray(unsigned int *list, int prim, int vtype, int count, void *indices, void *verts);
 unsigned int *dd_tex_card(unsigned int *list, int id, int mode);
 unsigned int *dd_depth_enable(unsigned int *list, int on, int mask);
 unsigned int *dd_blend_enable(unsigned int *list, int on, int op, int src, int dst, unsigned int fixa, unsigned int fixb);
@@ -63,23 +63,23 @@ void dd_card_quad_draw1(int id, float *pos, float *rot, int alpha, float t)
 
 void dd_card_quad_draw(int id, float *pos, float *rot, float *scale, int alpha, float t)
 {
-    unsigned int *list = dl_select_layer(4, 0);
+    unsigned int *list = EhPckt_Open(4, 0);
     float s;
 
     list = dd_depth_enable(list, 1, 1);
-    mtx_set_mode(2);
-    mtx_push();
-    mtx_identity();
-    mtx_translate(pos);
-    mtx_rotate_zyx(rot);
-    mtx_scale3(scale);
-    list = dl_ambient_light(list, (alpha << 24) | 0xFFFFFF);
+    EhGum_MatrixMode(2);
+    EhGum_PushMatrix();
+    EhGum_LoadIdentity();
+    EhGum_Translate(pos);
+    EhGum_RotateZYX(rot);
+    EhGum_Scale(scale);
+    list = EhPckt_GuAmbient(list, (alpha << 24) | 0xFFFFFF);
     list = dd_tex_card(list, id, 1);
     s = 1.0f + t / 64.0f;
     list = dd_tex_enable_uv(list, 1, 1, 1, 0, 0, 1, 1, 0.5f, 0.5f, s, s);
     list = dd_blend_enable(list, 1, 0, 2, 3, 0, 0);
-    list = dl_color(list, 0xFFFFFFFF);
-    list = draw_array(list, 4, 0x183, 4, 0, dd_card_quad);
-    mtx_pop();
-    dl_set_list(list);
+    list = EhPckt_GuColor(list, 0xFFFFFFFF);
+    list = EhGumPckt_DrawArray(list, 4, 0x183, 4, 0, dd_card_quad);
+    EhGum_PopMatrix();
+    EhPckt_Close(list);
 }

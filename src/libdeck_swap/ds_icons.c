@@ -11,11 +11,11 @@ typedef struct DsButton {              /* ds_draw_button */
 } DsButton;
 
 
-void font_set_flag4000(int on);
-unsigned short *card_get_desc(int id);
-unsigned short *card_info_fill(int id);
-void *cardlist_build(void *list, DsScroll *s);
-unsigned int font_sample_glyph_size(void);
+void YgFont_SetMatrixFontFlg(int on);
+unsigned short *CARD_GetCardDesc(int id);
+unsigned short *YgSys_CardDetail_Raw_GetCardTypeText_Simple(int id);
+void *YgSys_CardDetail_DrawSimple(void *list, DsScroll *s);
+unsigned int YgFont_GetRepresentFontSize(void);
 unsigned short ds_cur_index(unsigned short side);
 int ds_sort_value(DsEnt *e, unsigned short sort);
 unsigned int ds_tab_pos(unsigned short i);
@@ -61,7 +61,7 @@ void *ds_draw_button(void *list, DsButton *b, int x, int y, unsigned int color)
     t.u = b->u;
     t.v = b->v;
     t.gim = res_get(b->res);
-    t.text = table_get_entry(res_get(0x8033), b->text);
+    t.text = YgSys_GetStrFromResource(res_get(0x8033), b->text);
     t.color = color;
     return ds_draw_icon_text(list, &t, x, y);
 }
@@ -72,16 +72,16 @@ void *ds_draw_shade(void *list, unsigned short side, unsigned short tab)
     DsLayout *lay = &dsv.pane[side].lay;
     unsigned int pos = ds_tab_pos(tab);
 
-    list = dl_disable(list, 9);
-    list = dl_tex_func(list, 4, 0);
-    list = dl_ambient_color(list, 0x80000000);
-    list = draw_set_offsets(list, 0, 0, lay->w, lay->h);
-    list = draw_sprite(list, lay->x, lay->y, 0, 0, 0, 0, 0);
-    list = draw_set_offsets(list, 0, 0, (pos >> 16) & 0xFFFF, 0xF);
-    list = draw_sprite(list, lay->x + (pos & 0xFFFF), 0x17, 0, 0, 0, 0, 0);
-    list = dl_enable(list, 9);
-    list = dl_tex_func(list, 0, 1);
-    return dl_ambient_color(list, 0xFFFFFFFF);
+    list = EhPckt_GuDisable(list, 9);
+    list = EhPckt_GuTexFunc(list, 4, 0);
+    list = EhPckt_GuAmbientColor(list, 0x80000000);
+    list = EhPckt_GuSpriteMode(list, 0, 0, lay->w, lay->h);
+    list = EhPckt_GuDrawSprite(list, lay->x, lay->y, 0, 0, 0, 0, 0);
+    list = EhPckt_GuSpriteMode(list, 0, 0, (pos >> 16) & 0xFFFF, 0xF);
+    list = EhPckt_GuDrawSprite(list, lay->x + (pos & 0xFFFF), 0x17, 0, 0, 0, 0, 0);
+    list = EhPckt_GuEnable(list, 9);
+    list = EhPckt_GuTexFunc(list, 0, 1);
+    return EhPckt_GuAmbientColor(list, 0xFFFFFFFF);
 }
 
 /* the value of the sort key of the cursor's card, in a bubble beside the scroll bar */
@@ -118,8 +118,8 @@ void *ds_draw_detail(void *list)
         h = 0x13;
         break;
     case 1:
-        font_set_size(14, 14);
-        sz = font_sample_glyph_size();
+        YgFont_SetSize(14, 14);
+        sz = YgFont_GetRepresentFontSize();
         sz = (sz >> 16 & 0xFFFF) >> 6;
         w = sz + 13;
         h = sz + 11;
@@ -152,9 +152,9 @@ void *ds_draw_detail(void *list)
     case 1: {
         unsigned short ch[2];
 
-        font_text_set(list);
-        font_set_size(14, 14);
-        font_set_color(0xFFFFFFFF);
+        YgFont_SetEhPckt(list);
+        YgFont_SetSize(14, 14);
+        YgFont_SetDefaultColor(0xFFFFFFFF);
         {
             unsigned char *d = (unsigned char *)ch;
             int n = 4;
@@ -164,10 +164,10 @@ void *ds_draw_detail(void *list)
                     *d++ = 0;
                 } while (--n);
         }
-        ch[0] = card_top_get_letter(v);
-        lw = font_measure_text(ch);
-        font_draw_text((x + 4 + (w - 9) / 2) * 64 - lw / 2, (y + 4) * 64, w << 6, ch);
-        list = font_text_clear();
+        ch[0] = CARD_GetTopCharCode(v);
+        lw = YgFont_GetStrWidth(ch);
+        YgFont_PrintLine64((x + 4 + (w - 9) / 2) * 64 - lw / 2, (y + 4) * 64, w << 6, ch);
+        list = YgFont_GetEhPckt();
         break;
     }
     case 2:

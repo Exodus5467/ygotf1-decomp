@@ -11,8 +11,8 @@ extern int duel_phase;
 
 int duel_0886C99C(unsigned int p, int n, int uid, int mode);
 int duel_count_free_monster_zones(unsigned int p);
-int card_is_monster(int id);
-unsigned int card_get_type(int);
+int CARD_IsMonster(int id);
+unsigned int CARD_GetType(int);
 int duel_slot_effect_with(unsigned int, int, int, int);
 int duel_088DFCC8(unsigned int uid);
 int duel_hand_find_uid(unsigned int, int);
@@ -43,16 +43,16 @@ unsigned int duel_card_locate(unsigned int);
 int duel_pick_monster_zone(unsigned int p);
 DuelCard *duel_field_card_deb2c(unsigned int p, int z, int i);
 int duel_grave_card_usable(unsigned int p, unsigned int q, int i);
-int card_is_attribute6(int id);
-int card_attribute_icon_in_2_3(int id);
+int CARD_IsThisToonMonster(int id);
+int CARD_IsThisSpecialSummonMonster(int id);
 int duel_has_st_12be(unsigned int p);
 int duel_0884E948(DuelAct *a, unsigned int p);
 int duel_count_active(int id);
 int duel_088DFE24(int, unsigned int);
 int duel_08827D98(unsigned int, int);
-int card_is_in_group_147e(int id);
-int card_is_in_group_132b(int id);
-int card_get_prop5_hi(int);
+int CARD_IsThisCantDisableCard(int id);
+int CARD_IsOnePlayerTargetCard(int id);
+int CARD_GetIcon(int);
 unsigned int duel_field_type(unsigned int p, int z);
 int duel_card_check_9148(unsigned int p, int id);
 int duel_sum_e68a0(unsigned int p);
@@ -88,10 +88,10 @@ int duel_hand_can_discard(unsigned int p, int n, int uid, int monster, int type1
         if (uid == CARD_UID(duel.players[p & 1].hand[i])) {
             ok = 0;
         }
-        if (monster && card_is_monster(id) == 0) {
+        if (monster && CARD_IsMonster(id) == 0) {
             ok = 0;
         }
-        if (type16 && card_get_type(id) != 0x16) {
+        if (type16 && CARD_GetType(id) != 0x16) {
             ok = 0;
         }
         if (duel_slot_effect_with(p, 11, 0x12A1, CARD_UID(duel.players[p & 1].hand[i]))) {
@@ -428,7 +428,7 @@ int duel_0886D828(DuelAct *a, DuelAct *b)
         if (tp == a->player && tz == a->zone) {
             return 0;
         }
-        if (card_get_type((unsigned short)id) == 0x17) {
+        if (CARD_GetType((unsigned short)id) == 0x17) {
             return 1;
         }
         return 0;
@@ -443,7 +443,7 @@ int duel_0886D828(DuelAct *a, DuelAct *b)
         if (tp == a->player && tz == a->zone) {
             return 0;
         }
-        if (card_get_type((unsigned short)id) == 0x17) {
+        if (CARD_GetType((unsigned short)id) == 0x17) {
             return 1;
         }
         duel_0886AF00(tp, tz, (unsigned short)id);
@@ -454,7 +454,7 @@ int duel_0886D828(DuelAct *a, DuelAct *b)
             tp = t & 0xFF;
             tz = (unsigned char)((t & 0xFFFF) >> 8);
             id = duel.players[tp & 1].field[tz].card.id;
-            if (id != 0 && (tp != a->player || tz != a->zone) && card_get_type((unsigned short)id) == 0x17) {
+            if (id != 0 && (tp != a->player || tz != a->zone) && CARD_GetType((unsigned short)id) == 0x17) {
                 return 1;
             }
         }
@@ -465,7 +465,7 @@ int duel_0886D828(DuelAct *a, DuelAct *b)
     case 0x1321:
         for (i = 5; i < 10; i++) {
             id = duel.players[a->player & 1].field[i].card.id;
-            if (id != 0 && i != a->zone && card_get_type((unsigned short)id) == 0x17) {
+            if (id != 0 && i != a->zone && CARD_GetType((unsigned short)id) == 0x17) {
                 return 1;
             }
         }
@@ -579,8 +579,8 @@ int duel_0886DE70(DuelAct *a)
             }
             if (z == 0xE) {
                 c = duel_field_card_deb2c(p, z, k);
-                if (card_is_monster(c->id) && duel_grave_card_usable(a->player, p, k)) {
-                    if (card_is_attribute6(c->id) == 0 || card_attribute_icon_in_2_3(c->id) == 0 || duel_has_st_12be(a->player)) {
+                if (CARD_IsMonster(c->id) && duel_grave_card_usable(a->player, p, k)) {
+                    if (CARD_IsThisToonMonster(c->id) == 0 || CARD_IsThisSpecialSummonMonster(c->id) == 0 || duel_has_st_12be(a->player)) {
                         return 1;
                     }
                 }
@@ -795,7 +795,7 @@ int duel_0886E784(DuelAct *a, DuelAct *b)
     if (b->b3_4) {
         return 0;
     }
-    if (card_is_in_group_147e(b->id)) {
+    if (CARD_IsThisCantDisableCard(b->id)) {
         return 0;
     }
     switch (a->id) {
@@ -810,9 +810,9 @@ int duel_0886E784(DuelAct *a, DuelAct *b)
     case 0x12FE:
     case 0x15FC:
     case 0x16A6:
-        return card_get_type(b->id) != 0x16 ? 0 : duel_0886CDC4(a, (int)b);
+        return CARD_GetType(b->id) != 0x16 ? 0 : duel_0886CDC4(a, (int)b);
     case 0x12FF:
-        return card_get_type(b->id) == 0x17;
+        return CARD_GetType(b->id) == 0x17;
     case 0x1721:
         if (b->player == a->player) {
             return 0;
@@ -820,27 +820,27 @@ int duel_0886E784(DuelAct *a, DuelAct *b)
         if (duel_phase != 3) {
             return 0;
         }
-        return card_get_type(b->id) == 0x17 ? 1 : 0;
+        return CARD_GetType(b->id) == 0x17 ? 1 : 0;
     case 0x140D:
         if (b->player == a->player) {
             return 0;
         }
-        return card_get_type(b->id) == 0x16 ? 1 : 0;
+        return CARD_GetType(b->id) == 0x16 ? 1 : 0;
     case 0x1470:
         if (b->player == a->player) {
             return 0;
         }
-        if (card_get_type(b->id) != 0x16) {
+        if (CARD_GetType(b->id) != 0x16) {
             return 0;
         }
         return duel_act_e3920(b) ? duel_0886CDC4(a, (int)b) : 0;
     case 0x148F:
-        if (card_get_type(b->id) != 0x16) {
+        if (CARD_GetType(b->id) != 0x16) {
             return 0;
         }
         return duel_act_target_is_monster(b) != 0 ? 1 : 0;
     case 0x153E: /* a spell targeting a face-up monster, with field type 2 */
-        if (b->n_targets == 1 && !card_is_monster(b->id)) {
+        if (b->n_targets == 1 && !CARD_IsMonster(b->id)) {
             t = duel_act_target(b, 0);
             q = t & 0xFF;
             z = (unsigned char)((t & 0xFFFF) >> 8);
@@ -850,7 +850,7 @@ int duel_0886E784(DuelAct *a, DuelAct *b)
         }
         return 0;
     case 0x1541:
-        z = !card_is_monster(b->id);
+        z = !CARD_IsMonster(b->id);
         if (z) {
             z = duel_act_e3920(b) != 0;
         }
@@ -859,7 +859,7 @@ int duel_0886E784(DuelAct *a, DuelAct *b)
         }
         return z;
     case 0x15F1:
-        if (card_get_type(b->id) != 0x16) {
+        if (CARD_GetType(b->id) != 0x16) {
             return 0;
         }
         if (duel_act_target_is_monster(b)) {
@@ -869,64 +869,64 @@ int duel_0886E784(DuelAct *a, DuelAct *b)
     case 0x162A:
         return b->id == 0x12EC;
     case 0x1634:
-        if (card_get_type(b->id) != 0x16) {
+        if (CARD_GetType(b->id) != 0x16) {
             z = 0;
         } else {
             z = duel_sum_e68a0(a->player) >= duel_088613D8(a);
         }
         return z;
     case 0x16DD:
-        if (card_get_type(b->id) != 0x16) {
+        if (CARD_GetType(b->id) != 0x16) {
             return 0;
         }
         return duel_0886CB44(a->player, 1, a->uid, 0, 1) != 0 ? 1 : 0;
     case 0x176B:
-        if (card_get_type(b->id) != 0x16) {
+        if (CARD_GetType(b->id) != 0x16) {
             return 0;
         }
-        return card_get_prop5_hi(b->id) == 3 ? 1 : 0;
+        return CARD_GetIcon(b->id) == 3 ? 1 : 0;
     case 0x18DD:
         if (b->player == a->player) {
             return 0;
         }
-        if (card_get_type(b->id) != 0x16) {
+        if (CARD_GetType(b->id) != 0x16) {
             return 0;
         }
-        return card_get_prop5_hi(b->id) == 4 ? 1 : 0;
+        return CARD_GetIcon(b->id) == 4 ? 1 : 0;
     case 0x18DE:
         if (b->player == a->player) {
             return 0;
         }
-        if (card_get_type(b->id) != 0x17) {
+        if (CARD_GetType(b->id) != 0x17) {
             return 0;
         }
-        return card_get_prop5_hi(b->id) == 4 ? 1 : 0;
+        return CARD_GetIcon(b->id) == 4 ? 1 : 0;
     case 0x1960:
         return duel_card_check_9148(a->player, 0x18A6) > 0;
     case 0x148C: /* a spell of the opponent during his turn */
         if (duel_turn_player == 1 - (a->player ^ a->opp) && (b->player ^ b->opp) != (a->player ^ a->opp) &&
-            card_get_type(b->id) == 0x16) {
+            CARD_GetType(b->id) == 0x16) {
             return duel_tributable(a->player ^ a->opp, a->player, a->zone);
         }
         return 0;
     case 0x14B6:
-        if (card_get_type(b->id) == 0x16 && card_get_prop5_hi(b->id) == 0) {
+        if (CARD_GetType(b->id) == 0x16 && CARD_GetIcon(b->id) == 0) {
             return 1;
         }
         return 0;
     case 0x14C7:
-        if (card_get_type(b->id) == 0x17 && card_get_prop5_hi(b->id) == 0) {
+        if (CARD_GetType(b->id) == 0x17 && CARD_GetIcon(b->id) == 0) {
             return 1;
         }
         return 0;
     case 0x17C6:
     case 0x19E2:
-        return card_get_type(b->id) == 0x17;
+        return CARD_GetType(b->id) == 0x17;
     case 0x17D4:
     case 0x19E1:
-        return card_get_type(b->id) == 0x16;
+        return CARD_GetType(b->id) == 0x16;
     case 0x183A:
-        if ((b->player ^ b->opp) != (a->player ^ a->opp) && card_get_type(b->id) == 0x17) {
+        if ((b->player ^ b->opp) != (a->player ^ a->opp) && CARD_GetType(b->id) == 0x17) {
             return duel_tributable(a->player ^ a->opp, a->player, a->zone);
         }
         return 0;
@@ -934,14 +934,14 @@ int duel_0886E784(DuelAct *a, DuelAct *b)
         if (b->player == a->player) {
             return 0;
         }
-        return card_get_type(b->id) != 0x17 ? 0 : duel_088770C0(a, b);
+        return CARD_GetType(b->id) != 0x17 ? 0 : duel_088770C0(a, b);
     case 0x1A25:
         if (b->player == a->player) {
             return 0;
         }
-        return card_get_type(b->id) != 0x16 ? 0 : duel_088770C0(a, b);
+        return CARD_GetType(b->id) != 0x16 ? 0 : duel_088770C0(a, b);
     case 0x12DA:
-        if (!card_is_in_group_132b(b->id)) {
+        if (!CARD_IsOnePlayerTargetCard(b->id)) {
             return 0;
         }
         switch (b->id) {

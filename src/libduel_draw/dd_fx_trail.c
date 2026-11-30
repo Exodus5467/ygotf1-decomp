@@ -83,7 +83,7 @@ int dd_fx13_start_b(DdFxSlot *s, int a, int b)
     return task;
 }
 
-/* o laço de spline_eval anda com o ponteiro pc (contador s0, ponteiro s1) e as fitas usam n5 (o contador do histórico) como contador
+/* o laço de EhMath_Spline_Interp anda com o ponteiro pc (contador s0, ponteiro s1) e as fitas usam n5 (o contador do histórico) como contador
    externo: com i o mwcc trocava as posições de derrame de list e do contador (0x60/0x64) */
 int dd_trail_update(int phase, DdTrailFx *d)
 {
@@ -206,9 +206,9 @@ int dd_trail_update(int phase, DdTrailFx *d)
         }
         for (i = 0; i < 3; i++) {
             ang = 3.1415927f * i / 3.0f;
-            vec4_set(&d->blade[i][0], sinf(ang) * 10.0f, cosf(ang) * 10.0f, 0.0f, 1.0f);
+            sceVfpuVector4Set(&d->blade[i][0], sinf(ang) * 10.0f, cosf(ang) * 10.0f, 0.0f, 1.0f);
             ang += 3.1415927f;
-            vec4_set(&d->blade[i][1], sinf(ang) * 10.0f, cosf(ang) * 10.0f, 0.0f, 1.0f);
+            sceVfpuVector4Set(&d->blade[i][1], sinf(ang) * 10.0f, cosf(ang) * 10.0f, 0.0f, 1.0f);
         }
         for (i = 0; i < 48; i++) {
             d->idx[i * 2] = i * 3;
@@ -216,13 +216,13 @@ int dd_trail_update(int phase, DdTrailFx *d)
         }
     }
     if (d->grow == d->grow_end) {
-        list = dl_select_layer(7, 0);
+        list = EhPckt_Open(7, 0);
         list = dd_tex_enable(list, 0, 1, 1, 0, 0, 0, 0);
         list = dd_depth_enable(list, 1, 1);
         list = dd_blend_enable(list, 1, 0, 2, 10, 0, -1);
-        mtx_set_mode(2);
-        mtx_push();
-        mtx_identity();
+        EhGum_MatrixMode(2);
+        EhGum_PushMatrix();
+        EhGum_LoadIdentity();
         /* push the head into the history */
         if (d->npts < 32)
             d->npts++;
@@ -231,14 +231,14 @@ int dd_trail_update(int phase, DdTrailFx *d)
             for (j = 0; j < 8; j++)
                 d->curve[n5][j] = d->curve[n5 - 1][j];
         }
-        vec4_set(&d->pts[0], head.x, head.y, head.z, 1.0f);
-        spline_init(d->coef, d->pts, d->npts);
+        sceVfpuVector4Set(&d->pts[0], head.x, head.y, head.z, 1.0f);
+        EhMath_Spline_Prepare(d->coef, d->pts, d->npts);
         for (n9 = 0, pc = (char *)d; n9 < 8; n9++, pc += sizeof(ScePspFVector4))
-            spline_eval(n9 / 8.0f, ((DdTrailFx *)pc)->curve[0], d->pts, d->coef, d->npts);
+            EhMath_Spline_Interp(n9 / 8.0f, ((DdTrailFx *)pc)->curve[0], d->pts, d->coef, d->npts);
         rgb = d->r | (d->b << 16 | d->g << 8);
         for (i = 0; i < 3; i++)
             for (j = 0; j < 2; j++)
-                mat4_transform_vec4(&bl[i][j], &bill, &d->blade[i][j]);
+                sceVfpuMatrix4Transform(&bl[i][j], &bill, &d->blade[i][j]);
         /* build the ribbons, thinner and fainter toward the tail */
         d->nsteps = 0;
         for (n5 = 0; n5 < d->npts; n5++) {
@@ -252,8 +252,8 @@ int dd_trail_update(int phase, DdTrailFx *d)
                     v1 = &d->strip[n19][d->nsteps][1];
                     v2 = &d->strip[n19][d->nsteps][2];
                     for (m = 0; m < 2; m++) {
-                        vec4_scale(&edge[m], &bl[n19][m], k);
-                        vec4_add(&edge[m], &edge[m], cv);
+                        sceVfpuVector4Scale(&edge[m], &bl[n19][m], k);
+                        sceVfpuVector4Add(&edge[m], &edge[m], cv);
                     }
                     v0->color = rgb;
                     v0->x = edge[0].x;
@@ -275,13 +275,13 @@ int dd_trail_update(int phase, DdTrailFx *d)
     built:
         memcpy(d->strip_buf[buf], d->strip, sizeof(d->strip));
         if (d->nsteps > 1) {
-            list = dl_ambient_light(list, (unsigned int)(in * 255.0f * out) << 24 | 0xFFFFFF);
+            list = EhPckt_GuAmbient(list, (unsigned int)(in * 255.0f * out) << 24 | 0xFFFFFF);
             for (n = 0; n < 3; n++)
                 for (n26 = 0; n26 < 2; n26++)
-                    list = draw_array(list, 4, 0x99C, d->nsteps * 2, d->idx, &d->strip_buf[buf][n][0][n26]);
+                    list = EhGumPckt_DrawArray(list, 4, 0x99C, d->nsteps * 2, d->idx, &d->strip_buf[buf][n][0][n26]);
         }
-        mtx_pop();
-        dl_set_list(list);
+        EhGum_PopMatrix();
+        EhPckt_Close(list);
     }
 
     /* the glow at the head */
@@ -333,20 +333,20 @@ int dd_trail_update(int phase, DdTrailFx *d)
         d->glow[5] = d->glow[1];
     }
     if (d->grow == d->grow_end) {
-        list = dl_select_layer(7, 0);
+        list = EhPckt_Open(7, 0);
         list = dd_tex_enable(list, 1, 1, 1, 0, 1, 1, 1);
         list = dd_depth_enable(list, 1, 1);
         list = dd_blend_enable(list, 1, 0, 6, 10, 0, -1);
         list = dd_tex_pack(list, 3);
-        mtx_set_mode(2);
-        mtx_push();
-        mtx_identity();
-        mtx_translate(&head);
-        mtx_mult(&bill);
-        list = dl_ambient_light(list, (unsigned int)(in * 255.0f * out) << 24 | 0xFFFFFF);
-        list = draw_array(list, 5, 0x19F, 6, 0, d->glow);
-        mtx_pop();
-        dl_set_list(list);
+        EhGum_MatrixMode(2);
+        EhGum_PushMatrix();
+        EhGum_LoadIdentity();
+        EhGum_Translate(&head);
+        EhGum_MultMatrix(&bill);
+        list = EhPckt_GuAmbient(list, (unsigned int)(in * 255.0f * out) << 24 | 0xFFFFFF);
+        list = EhGumPckt_DrawArray(list, 5, 0x19F, 6, 0, d->glow);
+        EhGum_PopMatrix();
+        EhPckt_Close(list);
     }
 
     if (d->variant != 0) {
@@ -371,7 +371,7 @@ int dd_trail_update(int phase, DdTrailFx *d)
             for (n29 = 0; n29 < 8; n29++) {
                 pp = (DdTrailPart *)&sp->p[n29];
                 pp->frame = DD_RAND(r) % 4;
-                vec3_set(&pp->pos, d->curve[0][n29].x, d->curve[0][n29].y, d->curve[0][n29].z);
+                sceVfpuVector3Set(&pp->pos, d->curve[0][n29].x, d->curve[0][n29].y, d->curve[0][n29].z);
                 dd_rand_dir(5.0f, &pp->vel);
             }
             if (d->spark_next < 15)
@@ -380,32 +380,32 @@ int dd_trail_update(int phase, DdTrailFx *d)
                 d->spark_next = 0;
         }
         if (d->grow == d->grow_end) {
-            list = dl_select_layer(7, 0);
+            list = EhPckt_Open(7, 0);
             list = dd_tex_enable(list, 1, 1, 1, 0, 0, 1, 1);
             list = dd_depth_enable(list, 1, 1);
             list = dd_blend_enable(list, 1, 0, 2, 10, 0, -1);
             list = dd_tex_pack(list, 14);
-            list = dl_color(list, 0xFFE6FF64);
-            mtx_set_mode(2);
-            mtx_push();
-            mtx_identity();
+            list = EhPckt_GuColor(list, 0xFFE6FF64);
+            EhGum_MatrixMode(2);
+            EhGum_PushMatrix();
+            EhGum_LoadIdentity();
             for (i = 0; i < 16; i++) {
                 DdTrailSpark *sp2 = &d->spark[i];
 
                 if (!DD_BIT(d->spark[i].flags, 1) != 1) {
                 int jb;
                 e = dd_ease_sin(sp2->t, 16, 1) * 0.3f + 0.7f;
-                list = dl_ambient_light(list, (unsigned int)(out * (in * (dd_ease_cos(sp2->t, 16, 1) * 255.0f))) << 24
+                list = EhPckt_GuAmbient(list, (unsigned int)(out * (in * (dd_ease_cos(sp2->t, 16, 1) * 255.0f))) << 24
                                                   | 0xFFFFFF);
                 for (n33 = 0; n33 < 8; n33++) {
                     pp = (DdTrailPart *)&sp2->p[n33];
                     vec3_scale(&pos, &pp->vel, e);
-                    vec3_add(&pos, &pos, &pp->pos);
-                    mtx_push();
-                    mtx_translate(&pos);
-                    mtx_mult(&bill);
-                    list = draw_array(list, 6, 0x183, 2, 0, d->sq[pp->frame]);
-                    mtx_pop();
+                    sceVfpuVector3Add(&pos, &pos, &pp->pos);
+                    EhGum_PushMatrix();
+                    EhGum_Translate(&pos);
+                    EhGum_MultMatrix(&bill);
+                    list = EhGumPckt_DrawArray(list, 6, 0x183, 2, 0, d->sq[pp->frame]);
+                    EhGum_PopMatrix();
                 }
                 if (sp2->t < 15)
                     sp2->t++;
@@ -413,8 +413,8 @@ int dd_trail_update(int phase, DdTrailFx *d)
                     sp2->flags &= ~1;
             }
             }
-            mtx_pop();
-            dl_set_list(list);
+            EhGum_PopMatrix();
+            EhPckt_Close(list);
         }
 
         /* the ring: a fan textured with the screen behind it, in three growing copies */
@@ -435,23 +435,23 @@ int dd_trail_update(int phase, DdTrailFx *d)
                 d->fan[q + 1].z = 0.0f;
             }
         }
-        list = dl_select_layer(7, 0);
+        list = EhPckt_Open(7, 0);
         list = dd_tex_enable(list, 1, 1, 1, 0, 0, 1, 1);
         list = dd_depth_enable(list, 0, 1);
         list = dd_blend_enable(list, 1, 0, 2, 10, 0, -1);
         list = dd_tex_fb_copy(list);
-        mtx_set_mode(2);
-        mtx_push();
-        mtx_identity();
-        mtx_translate(&ring);
-        mtx_mult(&bill);
+        EhGum_MatrixMode(2);
+        EhGum_PushMatrix();
+        EhGum_LoadIdentity();
+        EhGum_Translate(&ring);
+        EhGum_MultMatrix(&bill);
         dd_mtx_mvp_cam(&vp);
         for (q2 = 0; q2 < 34; q2++) {
             w = dd_trail_w;
             w.x = d->fan[q2].x;
             w.y = d->fan[q2].y;
             w.z = d->fan[q2].z;
-            mat4_transform_vec4(&w, &vp, &w);
+            sceVfpuMatrix4Transform(&w, &vp, &w);
             fv = (w.y * -136.0f / w.w + 2048.0f - 1912.0f) / 512.0f;
             d->fan[q2].u = (w.x * 240.0f / w.w + 2048.0f - 1808.0f) / 512.0f;
             d->fan[q2].v = fv;
@@ -460,15 +460,15 @@ int dd_trail_update(int phase, DdTrailFx *d)
         for (n39 = 0; n39 < 3; n39++) {
             k = n39 / 3.0f;
             sc = k * 0.3f + 1.0f;
-            list = dl_ambient_light(list, (unsigned int)(out * ((1.0f - k) * 255.0f *
+            list = EhPckt_GuAmbient(list, (unsigned int)(out * ((1.0f - k) * 255.0f *
                                                          dd_ease_sin(d->grow, d->grow_end, 1))) << 24 | 0xFFFFFF);
-            mtx_push();
+            EhGum_PushMatrix();
             dd_scale3(sc, sc, 0.0f);
-            list = draw_array(list, 5, 0x19F, 34, 0, d->fan_buf[buf]);
-            mtx_pop();
+            list = EhGumPckt_DrawArray(list, 5, 0x19F, 34, 0, d->fan_buf[buf]);
+            EhGum_PopMatrix();
         }
-        mtx_pop();
-        dl_set_list(list);
+        EhGum_PopMatrix();
+        EhPckt_Close(list);
     }
     dd_mtx_pop_all();
     d->frame++;

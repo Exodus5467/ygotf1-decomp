@@ -20,7 +20,7 @@ typedef struct CaModel {
     const char *tgma;
 } CaModel;
 
-typedef struct CardListCfg {   /* BOOT cardlist_init configuration, 0x24 */
+typedef struct CardListCfg {   /* BOOT YgSys_CardDetail_Init configuration, 0x24 */
     void *gim;
     void *digits_gim;
     void *frame_ehf;
@@ -79,14 +79,14 @@ int ca_load_poll(void)
     if (ca_res.ready) {
         switch (ca_res.step) {
         case 0:
-            ca_cip_h_mem = heap_alloc(ca.heap, 0x6A000);
-            ca.cip_h = cip_open_h(ca_cip_h_mem, 0x6A000, 0);
-            ca_cip_m_mem = heap_alloc(ca.heap, 0x5E2000);
-            ca.cip_m = cip_open_m(ca_cip_m_mem, 0x5E2000, 1);
+            ca_cip_h_mem = EhHeap_Alloc(ca.heap, 0x6A000);
+            ca.cip_h = YgSysCIP_CreateHandle(ca_cip_h_mem, 0x6A000, 0);
+            ca_cip_m_mem = EhHeap_Alloc(ca.heap, 0x5E2000);
+            ca.cip_m = YgSysCIP_CreateMiddleHandle(ca_cip_m_mem, 0x5E2000, 1);
             ca_pack_load();
             break;
         case 1:
-            if (cip_is_loaded(ca.cip_h) && cip_is_loaded(ca.cip_m))
+            if (YgSysCIP_IsCreated(ca.cip_h) && YgSysCIP_IsCreated(ca.cip_m))
                 ca_res.step++;
             break;
         case 2: {
@@ -98,7 +98,7 @@ int ca_load_poll(void)
             cfg.attr_gim = ca_res_get(0x1007);
             cfg.kind_gim = ca_res_get(0x1008);
             cfg.cip = ca.cip_h;
-            cardlist_init(&cfg);
+            YgSys_CardDetail_Init(&cfg);
             ca.panel.id = -1;
             ca.panel.scroll = 0;
             ca_res.step++;
@@ -123,21 +123,21 @@ void ca_res_free_all(void)
     CaModel *m;
 
     if (ca_cip_h_mem) {
-        heap_set_level(ca.heap, ca_cip_h_mem);
+        EhHeap_Free(ca.heap, ca_cip_h_mem);
         ca_cip_h_mem = 0;
     }
     if (ca_cip_m_mem) {
-        heap_set_level(ca.heap, ca_cip_m_mem);
+        EhHeap_Free(ca.heap, ca_cip_m_mem);
         ca_cip_m_mem = 0;
     }
     for (i = 0, m = ca_models; i < 5; i++, m++) {
         if (m->model) {
-            model_free(m->model);
+            tgModel_Free(m->model);
             m->model = 0;
         }
     }
     if (ca_pack) {
-        heap_set_level(ca.heap, ca_pack);
+        EhHeap_Free(ca.heap, ca_pack);
         ca_pack = 0;
     }
 }
@@ -151,9 +151,9 @@ void *ca_pack_load(void)
         return ca_pack;
     if (ca_res.ready) {
         ca_res.ready = 0;
-        size = ehfile_get_size(3, "database/cardalbum.ehp");
-        ca_pack = heap_alloc(ca.heap, size);
-        ehfile_read_async_alias(3, "database/cardalbum.ehp", ca_pack, size, ca_pack_loaded, ca_pack);
+        size = EhFile_GetFileSize(3, "database/cardalbum.ehp");
+        ca_pack = EhHeap_Alloc(ca.heap, size);
+        EhFile_NbRead(3, "database/cardalbum.ehp", ca_pack, size, ca_pack_loaded, ca_pack);
     }
     return 0;
 }
@@ -172,15 +172,15 @@ void *ca_res_get(unsigned short id)
     pack = ca_pack_load();
     {
         char name[256];
-        char lang[6] = "jegfis";   /* by cfg_get_language() */
-        char reg[7] = "jagfisb";   /* by region_get(): the OCG pack lists */
+        char lang[6] = "jegfis";   /* by YgSys_GetLang() */
+        char reg[7] = "jagfisb";   /* by YgSys_GetSaleZone(): the OCG pack lists */
         if (pack == 0)
             return 0;
         if (id == 0x1031 || id == 0x1032)
-            sprintf(name, f->name, reg[region_get()]);
+            sprintf(name, f->name, reg[YgSys_GetSaleZone()]);
         else
-            sprintf(name, f->name, lang[cfg_get_language()]);
-        return f->data = ehp_find(pack, name, 0);
+            sprintf(name, f->name, lang[YgSys_GetLang()]);
+        return f->data = EhFolder_SearchFile(pack, name, 0);
     }
 }
 
@@ -203,21 +203,21 @@ Model *ca_model_get(unsigned short id)
     tgma = 0;
     if (pack == 0)
         return 0;
-    tms = ehp_find(pack, m->tms, 0);
+    tms = EhFolder_SearchFile(pack, m->tms, 0);
     if (m->tmt)
-        tmt = ehp_find(pack, m->tmt, 0);
+        tmt = EhFolder_SearchFile(pack, m->tmt, 0);
     if (m->tgma)
-        tgma = ehp_find(pack, m->tgma, 0);
+        tgma = EhFolder_SearchFile(pack, m->tgma, 0);
     if (tmt == 0) {
-        m->model = model_load(tms, 0);
+        m->model = tgModel_Create(tms, 0);
     } else if (*(int *)tmt != 0x544D4754) {    /* not "TGMT": skeletal animations */
-        m->model = model_load(tms, tmt);
+        m->model = tgModel_Create(tms, tmt);
     } else {
-        m->model = model_load(tms, 0);
-        model_anim_set(m->model, tmt);
+        m->model = tgModel_Create(tms, 0);
+        tgModel_SetUniqueMotion(m->model, tmt);
     }
     if (tgma)
-        model_set_tgma(m->model, tgma);
+        tgModel_SetCurrentMaterialAnimation(m->model, tgma);
     return m->model;
 }
 
@@ -227,7 +227,7 @@ int ca_pack_loaded(void *pack, int size)
 
     if (ok) {
         if (pack)
-            ehp_mount(0, pack);
+            EhFolder_CreateFromMemory(0, pack);
         ca_res.step++;
     }
     ca_res.ready = 1;
@@ -298,10 +298,10 @@ void ca_queue_prefetch(void)
         id = p[1];
         if (id == 0)
             break;
-        if (cip_query(ca.cip_m, id, inv_get_hi(id)) == 1) {
-            list = dl_select_layer(0, 0);
-            cip_get_image(list, ca.cip_m, id, inv_get_hi(id), &loaded);
-            dl_set_list(list);
+        if (YgSysCIP_GetCardStatus(ca.cip_m, id, YgSys_GetCardOffset(id)) == 1) {
+            list = EhPckt_Open(0, 0);
+            YgSysCIP_SetCardTexture(list, ca.cip_m, id, YgSys_GetCardOffset(id), &loaded);
+            EhPckt_Close(list);
             break;
         }
         i++;

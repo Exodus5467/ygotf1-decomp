@@ -2,7 +2,7 @@
 /* Functions of libc_malloc.c (newlib of the Sony SDK libc) that come out of C byte for byte with the SDK's GCC
    (tools/psp_gcc.sh; docs/build.md, "Trilha GCC"); their ranges are the `@gcc` lines of libc_malloc.c. */
 
-extern int libc_charset;               /* 0x088EB5A4 */
+extern int charset;               /* 0x088EB5A4 */
 extern char libc_lconv[];              /* 0x08873B7C */
 int _lseek(int fd, int offset, int whence);
 extern int libc_errno;                 /* 0x08E35A34 */
@@ -10,7 +10,7 @@ extern int libc_errno;                 /* 0x08E35A34 */
 extern void *libc_global_reent;        /* 0x088EB598 _global_impure_ptr */
 
 /* newlib __getreent as the Sony SDK has it: the thread's reent struct is the word at k0 + 4 (the thread-local
-   area of the PSP kernel; crt0's user_main stores it there), the global one when there is none */
+   area of the PSP kernel; crt0's _main stores it there), the global one when there is none */
 void *heap_get_current(void)
 {
     register void **k0 __asm__("$26");
@@ -40,9 +40,9 @@ char *_setlocale_r(char *p, int category, const char *locale)
 }
 #endif
 
-int libc_locale_charset(void)
+int __locale_charset(void)
 {
-    return libc_charset;
+    return charset;
 }
 
 void *_localeconv_r(void *r)

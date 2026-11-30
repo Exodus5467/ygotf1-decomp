@@ -19,7 +19,7 @@ void duel_088C4508(unsigned int p, int id);
 void duel_088C7B90(int n);
 void duel_088C09C8(unsigned int, int);
 void duel_088C77D4(unsigned int p, unsigned short id, unsigned short a, unsigned short b);
-unsigned int card_get_type(int);
+unsigned int CARD_GetType(int);
 void duel_088C96EC(unsigned int p, int z, int a);
 void duel_088D147C(DuelAct *a, unsigned int p, int z);
 void duel_088C87A8(unsigned int p, int z, unsigned short id, unsigned short a, unsigned short b);
@@ -149,7 +149,7 @@ int duel_08883324(DuelAct *a, DuelAct *b)
             return 0;
         }
         id = c;
-        if (card_get_type(id) == 0x17) {
+        if (CARD_GetType(id) == 0x17) {
             if (duel.players[q & 1].field[z].faceup == 0) {
                 duel_088C96EC(q, z, 1);
                 duel_088C4508(a->player, id);
@@ -169,7 +169,7 @@ int duel_08883324(DuelAct *a, DuelAct *b)
             if (c != 0) {
                 id = c;
                 /* o original testa faceup duas vezes (bnez repetido) */
-                if (card_get_type(id) == 0x17 && duel.players[q & 1].field[z].faceup == 0 &&
+                if (CARD_GetType(id) == 0x17 && duel.players[q & 1].field[z].faceup == 0 &&
                     duel.players[q & 1].field[z].faceup == 0) {
                     duel_088C96EC(q, z, 1);
                     duel_088C4508(a->player, id);
@@ -188,7 +188,7 @@ int duel_08883324(DuelAct *a, DuelAct *b)
             c = duel.players[a->player & 1].field[i].card.id;
             if (c != 0) {
                 id = c;
-                if (card_get_type(id) == 0x17 && duel.players[a->player & 1].field[i].faceup == 0) {
+                if (CARD_GetType(id) == 0x17 && duel.players[a->player & 1].field[i].faceup == 0) {
                     duel_088C96EC(a->player, i, 1);
                     duel_088C4508(a->player, id);
                     duel_088C7B90(0x1E);

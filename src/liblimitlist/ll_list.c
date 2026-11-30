@@ -11,12 +11,12 @@ typedef struct LlCount {       /* card of the deck check and its copies */
     unsigned short n;
 } LlCount;
 
-int sysflag_test(unsigned int bit);
-unsigned short region_pick_value(int flag);
-int ehf_set_anim(void *e, int target, int limit);
-int cardinfo_open(unsigned short card_id, void *window_gim, void *bg_gim);
-void cardinfo_set_lists(void *list_gim, void *text_pack, void *index);
-int cardinfo_update(void);
+int YgSys_IsExtra(unsigned int bit);
+unsigned short YgSys_GetAssignButton(int flag);
+int EhfDraw_SetLoopRange(void *e, int target, int limit);
+int YgSys_PerfectDetail_Init(unsigned short card_id, void *window_gim, void *bg_gim);
+void YgSys_PerfectDetail_SetViewOCGPackList(void *list_gim, void *text_pack, void *index);
+int YgSys_PerfectDetail_Main(void);
 unsigned short ll_file_index(unsigned short id, void *tab);
 void ll_scroll_pad(LlScroll *s);
 void ll_menu_open_help(void);
@@ -58,12 +58,12 @@ void ll_build(void)
 
     ll_free_lists();
     for (i = 0; i < 3; i++) {
-        ids[i] = heap_alloc(ll.heap, 0x1326);
+        ids[i] = EhHeap_Alloc(ll.heap, 0x1326);
         ll.count[i] = 0;
     }
     for (id = 4007; id < 6958; id++) {
-        if (card_get_flag31(id)) {
-            int lim = card_get_limit(id);
+        if (CARD_GetCardExistFlag(id)) {
+            int lim = CARD_GetLimitation(id);
             if (lim < 3) {
                 j = ll.count[lim]++;
                 ids[lim][j] = id;
@@ -74,7 +74,7 @@ void ll_build(void)
         qsort(ids[i], ll.count[i], 2, ll_card_cmp);
     for (i = 0; i < 3; i++) {
         n = ll.count[i];
-        ll.list[i] = heap_alloc(ll.heap, n * sizeof(LlEntry));
+        ll.list[i] = EhHeap_Alloc(ll.heap, n * sizeof(LlEntry));
         e = ll.list[i];
         memset(e, 0, n * sizeof(LlEntry));
         for (k = 0; k < n; k++, e++) {
@@ -86,7 +86,7 @@ void ll_build(void)
         }
     }
     for (i = 0; i < 3; i++)
-        heap_set_level(ll.heap, ids[i]);
+        EhHeap_Free(ll.heap, ids[i]);
     ll.top[0] = 0;
     ll.cursor[0] = 0;
     ll.top[1] = 0;
@@ -104,7 +104,7 @@ void ll_free_lists(void)
 
     for (i = 0; i < 3; i++) {
         if (ll.list[i]) {
-            heap_set_level(ll.heap, ll.list[i]);
+            EhHeap_Free(ll.heap, ll.list[i]);
             ll.list[i] = 0;
         }
     }
@@ -113,39 +113,39 @@ void ll_free_lists(void)
 /* input of the list state */
 void ll_input(void)
 {
-    PadState *pad = pad_get();
+    PadState *pad = EhPad_Get();
     unsigned int trig = pad->b.trig;
     int changed = 0;
 
-    if (trig & region_pick_value(1)) {
+    if (trig & YgSys_GetAssignButton(1)) {
         unsigned short id = ll_find_illegal();
         if (id == 0) {
-            fade_start_in(1, 0xFF000000, 16);
-            bgm_cmd(600);
+            YgFade_FadeOut(1, 0xFF000000, 16);
+            YgSys_SndStopBGMAll_FadeOut(600);
             ll.state = 6;
-            se_play(0x6214);
+            YgSys_SndPlaySE(0x6214);
         } else {
             ll_menu_open_illegal(id);
-            se_play(0x621A);
+            YgSys_SndPlaySE(0x621A);
         }
-    } else if (trig & region_pick_value(0)) {
+    } else if (trig & YgSys_GetAssignButton(0)) {
         if (ll_entry(ll.tab)) {
             ll.state = 4;
             ll.step = 0;
-            se_play(0x6213);
+            YgSys_SndPlaySE(0x6213);
         }
     } else if (trig & 0x1000) {
         ll_menu_open_help();
-        se_play(0x6216);
+        YgSys_SndPlaySE(0x6216);
     } else if (trig & 0x100) {
         ll.tab = (ll.tab + 2) % 3;
         ll_set_tab_anim(ll.tab);
-        se_play(0x621B);
+        YgSys_SndPlaySE(0x621B);
         changed = 1;
     } else if (trig & 0x8200) {
         ll.tab = (ll.tab + 1) % 3;
         ll_set_tab_anim(ll.tab);
-        se_play(0x621B);
+        YgSys_SndPlaySE(0x621B);
         changed = 1;
     } else if (trig & 1) {
         unsigned short top = ll.top[ll.tab];
@@ -153,7 +153,7 @@ void ll_input(void)
         unsigned short row;
 
         ll.grid = (ll.grid + 1) & 1;
-        se_play(0x6213);
+        YgSys_SndPlaySE(0x6213);
         if (!ll.grid) {
             col = 1;
             row = ll.cursor[ll.tab];
@@ -207,31 +207,31 @@ void ll_info_update(void)
 
     switch (ll.step) {
     case 0:
-        fade_start_in(1, 0xFF000000, 16);
+        YgFade_FadeOut(1, 0xFF000000, 16);
         ll.step++;
     case 1:
-        if (!fade_is_done())
+        if (!YgFade_IsFadeFinish())
             break;
         e = ll_entry(ll.tab);
         if (e == 0) {
             ll.info = 0;
-            fade_start(1, 0xFF000000, 16);
+            YgFade_FadeIn(1, 0xFF000000, 16);
             ll.step = 3;
         } else {
-            cardinfo_open(e->id, llres_get(0x800C), llres_get(0x8012));
-            cardinfo_set_lists(llres_get(0x8015), llres_get(0x8036), llres_get(0x8037));
+            YgSys_PerfectDetail_Init(e->id, llres_get(0x800C), llres_get(0x8012));
+            YgSys_PerfectDetail_SetViewOCGPackList(llres_get(0x8015), llres_get(0x8036), llres_get(0x8037));
             ll.info = 1;
             ll.step++;
         }
         break;
     case 2:
-        if (!cardinfo_update())
+        if (!YgSys_PerfectDetail_Main())
             break;
         ll.info = 0;
-        fade_start(1, 0xFF000000, 16);
+        YgFade_FadeIn(1, 0xFF000000, 16);
         ll.step++;
     case 3:
-        if (fade_is_done()) {
+        if (YgFade_IsFadeFinish()) {
             ll.step = 0;
             ll.state = 2;
         }
@@ -245,7 +245,7 @@ void ll_set_tab_anim(int tab)
     void *e = llres_get(0x1010);
 
     if (e)
-        ehf_set_anim(e, tab, tab + 1);
+        EhfDraw_SetLoopRange(e, tab, tab + 1);
 }
 
 /* cursor of the name list (7 rows), wrapping at both ends */
@@ -299,7 +299,7 @@ void ll_move_list(PadBits *pad)
         changed = 1;
     }
     if (changed)
-        se_play(0x6212);
+        YgSys_SndPlaySE(0x6212);
 }
 
 /* cursor of the picture grid (11 x 6), wrapping at both ends */
@@ -368,7 +368,7 @@ void ll_move_grid(PadBits *pad)
         changed = 1;
     }
     if (changed)
-        se_play(0x6212);
+        YgSys_SndPlaySE(0x6212);
 }
 
 void ll_update_cursor(void)
@@ -411,15 +411,15 @@ int ll_select_card(void)
 /* by attribute icon, then by the database sort key */
 int ll_card_cmp(const void *a, const void *b)
 {
-    unsigned short x = card_get_attribute_icon(*(const unsigned short *)a);
-    unsigned short y = card_get_attribute_icon(*(const unsigned short *)b);
+    unsigned short x = CARD_GetFrame(*(const unsigned short *)a);
+    unsigned short y = CARD_GetFrame(*(const unsigned short *)b);
 
     if (x < y)
         return -1;
     if (x > y)
         return 1;
-    x = card_get_sort(*(const unsigned short *)a);
-    y = card_get_sort(*(const unsigned short *)b);
+    x = CARD_GetNameSort(*(const unsigned short *)a);
+    y = CARD_GetNameSort(*(const unsigned short *)b);
     return x - y;
 }
 
@@ -434,19 +434,19 @@ unsigned short ll_find_illegal(void)
 
     LlCount cards[126];
     unsigned short decks[3] = { 1, 3, 2 };
-    int extra = sysflag_test(0) != 0;
+    int extra = YgSys_IsExtra(0) != 0;
 
     forbidden = 0;
     memset(cards, 0, sizeof(cards));
     n = 0;
     for (i = 0; i < 3; i++) {
-        k = deck_count(decks[i]);
+        k = YgSys_GetDeckCount(decks[i]);
         for (j = 0; j < k; j++)
-            n = ll_count_add(cards, (int)deck_get_card(decks[i], j), n);
+            n = ll_count_add(cards, (int)YgSys_GetCardInDeck(decks[i], j), n);
     }
     for (k = 0; k < n; k++) {
         unsigned short id = cards[k].id;
-        int lim = card_get_limit(id);
+        int lim = CARD_GetLimitation(id);
         int copies = cards[k].n;
         if (lim < 3) {
             if (lim == 0) {

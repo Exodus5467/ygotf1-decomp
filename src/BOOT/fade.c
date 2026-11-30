@@ -18,131 +18,131 @@ typedef struct FadeState {             /* 0x08BEA43C */
     unsigned char pad3[3];
 } FadeState;
 
-extern FadeState fade_state;
-extern int rand3_slot;
+extern FadeState yfl;
+extern int gEhMath_nRandIndex;
 extern unsigned int rand3_seeds[][3];
 
-void *dl_enable(void *list, int state);
-void *dl_disable(void *list, int state);
-void *dl_blend_func(void *list, int op, int src, int dst, unsigned int fixa, unsigned int fixb);
-void *dl_tex_func(void *list, int func, int rgba);
-void *dl_ambient_color(void *list, unsigned int color);
-void *draw_set_offsets(void *list, int tw, int th, int w, int h);
-void *draw_sprite(void *list, int x, int y, int z, int u, int v, int a, int b);
+void *EhPckt_GuEnable(void *list, int state);
+void *EhPckt_GuDisable(void *list, int state);
+void *EhPckt_GuBlendFunc(void *list, int op, int src, int dst, unsigned int fixa, unsigned int fixb);
+void *EhPckt_GuTexFunc(void *list, int func, int rgba);
+void *EhPckt_GuAmbientColor(void *list, unsigned int color);
+void *EhPckt_GuSpriteMode(void *list, int tw, int th, int w, int h);
+void *EhPckt_GuDrawSprite(void *list, int x, int y, int z, int u, int v, int a, int b);
 
-void *fade_begin(void *list, unsigned int color);
-void *fade_end(void *list);
-void *fade_fill(void *list, unsigned int color);
-void *fade_wipe_line(void *list, int x0, int y, int x1);
+void *lYgFade_SetUp(void *list, unsigned int color);
+void *lYgFade_ReturnSet(void *list);
+void *lYgFade_FadeAllScreen(void *list, unsigned int color);
+void *lYgFade_DrawHorizontalLine(void *list, int x0, int y, int x1);
 
-void fade_start(unsigned char type, unsigned int color, unsigned short frames)
+void YgFade_FadeIn(unsigned char type, unsigned int color, unsigned short frames)
 {
-    memset(&fade_state, 0, sizeof(FadeState));
-    fade_state.type = type;
-    fade_state.color = color;
+    memset(&yfl, 0, sizeof(FadeState));
+    yfl.type = type;
+    yfl.color = color;
     if (frames == 0)
-        fade_state.duration = 16;
+        yfl.duration = 16;
     else
-        fade_state.duration = frames;
-    fade_state.in = 0;
+        yfl.duration = frames;
+    yfl.in = 0;
 }
 
-void fade_start_in(unsigned char type, unsigned int color, unsigned short frames)
+void YgFade_FadeOut(unsigned char type, unsigned int color, unsigned short frames)
 {
-    memset(&fade_state, 0, sizeof(FadeState));
-    fade_state.type = type;
-    fade_state.color = color;
+    memset(&yfl, 0, sizeof(FadeState));
+    yfl.type = type;
+    yfl.color = color;
     if (frames == 0)
-        fade_state.duration = 16;
+        yfl.duration = 16;
     else
-        fade_state.duration = frames;
-    fade_state.in = 1;
+        yfl.duration = frames;
+    yfl.in = 1;
 }
 
 /* Nonzero once the counter has passed the duration. */
-int fade_is_done(void)
+int YgFade_IsFadeFinish(void)
 {
-    return fade_state.counter > fade_state.duration;
+    return yfl.counter > yfl.duration;
 }
 
-void fade_finish(void)
+void YgFade_DoFadeFinish(void)
 {
-    if (fade_state.counter < fade_state.duration)
-        fade_state.counter = fade_state.duration + 1;
+    if (yfl.counter < yfl.duration)
+        yfl.counter = yfl.duration + 1;
 }
 
 /* Draws the current fade step into *list and advances the counter; returns 1 when the fade is over. */
-int fade_apply(void **list)
+int YgFade_Draw(void **list)
 {
-    int t = ALLEGREX_MIN(fade_state.counter, fade_state.duration);
+    int t = ALLEGREX_MIN(yfl.counter, yfl.duration);
     int a, w, i, y, x, j;
     unsigned int rgb, alpha;
 
-    switch (fade_state.type) {
+    switch (yfl.type) {
     case 1:
-        a = (fade_state.color >> 24) & 0xFF;
-        rgb = fade_state.color & 0xFFFFFF;
-        if (fade_state.in == 0)
-            t = fade_state.duration - t;
-        alpha = (unsigned char)(a * t / fade_state.duration);
-        *list = fade_fill(*list, (alpha << 24) | rgb);
+        a = (yfl.color >> 24) & 0xFF;
+        rgb = yfl.color & 0xFFFFFF;
+        if (yfl.in == 0)
+            t = yfl.duration - t;
+        alpha = (unsigned char)(a * t / yfl.duration);
+        *list = lYgFade_FadeAllScreen(*list, (alpha << 24) | rgb);
         break;
     case 2:
-        a = (fade_state.color >> 24) & 0xFF;
-        rgb = fade_state.color & 0xFFFFFF;
-        if (fade_state.in == 0)
-            t = fade_state.duration - t;
-        alpha = (unsigned char)(a * (t * t) / (fade_state.duration * fade_state.duration));
-        *list = fade_fill(*list, (alpha << 24) | rgb);
+        a = (yfl.color >> 24) & 0xFF;
+        rgb = yfl.color & 0xFFFFFF;
+        if (yfl.in == 0)
+            t = yfl.duration - t;
+        alpha = (unsigned char)(a * (t * t) / (yfl.duration * yfl.duration));
+        *list = lYgFade_FadeAllScreen(*list, (alpha << 24) | rgb);
         break;
     case 3:
-        *list = fade_begin(*list, fade_state.color);
-        if (fade_state.in == 0)
-            t = fade_state.duration - t;
-        w = t * 480 / fade_state.duration;
-        rand3_seeds[rand3_slot][0] = 0;
+        *list = lYgFade_SetUp(*list, yfl.color);
+        if (yfl.in == 0)
+            t = yfl.duration - t;
+        w = t * 480 / yfl.duration;
+        rand3_seeds[gEhMath_nRandIndex][0] = 0;
         for (i = 0, y = 0; i < 136; i++, y += 2)
-            *list = fade_wipe_line(*list, 480 - w, y, 480);
+            *list = lYgFade_DrawHorizontalLine(*list, 480 - w, y, 480);
         for (j = 0, x = 0; j < 136; j++, x += 2)   /* separate variables: the register pair swaps (s0/s1) */
-            *list = fade_wipe_line(*list, 0, 271 - x, w);
-        *list = fade_end(*list);
+            *list = lYgFade_DrawHorizontalLine(*list, 0, 271 - x, w);
+        *list = lYgFade_ReturnSet(*list);
         break;
     }
-    if (fade_state.counter > fade_state.duration)
+    if (yfl.counter > yfl.duration)
         return 1;
-    fade_state.counter++;
+    yfl.counter++;
     return 0;
 }
 
-void *fade_begin(void *list, unsigned int color)
+void *lYgFade_SetUp(void *list, unsigned int color)
 {
-    list = dl_disable(list, 9);
-    list = dl_enable(list, 4);
-    list = dl_blend_func(list, 0, 2, 3, 0, 0);
-    list = dl_tex_func(list, 4, 0);
-    return dl_ambient_color(list, color);
+    list = EhPckt_GuDisable(list, 9);
+    list = EhPckt_GuEnable(list, 4);
+    list = EhPckt_GuBlendFunc(list, 0, 2, 3, 0, 0);
+    list = EhPckt_GuTexFunc(list, 4, 0);
+    return EhPckt_GuAmbientColor(list, color);
 }
 
-void *fade_end(void *list)
+void *lYgFade_ReturnSet(void *list)
 {
-    list = dl_enable(list, 9);
-    list = dl_tex_func(list, 0, 1);
-    return dl_ambient_color(list, 0xFFFFFFFF);
+    list = EhPckt_GuEnable(list, 9);
+    list = EhPckt_GuTexFunc(list, 0, 1);
+    return EhPckt_GuAmbientColor(list, 0xFFFFFFFF);
 }
 
 /* Full-screen quad in `color` (skipped when the alpha is 0). */
-void *fade_fill(void *list, unsigned int color)
+void *lYgFade_FadeAllScreen(void *list, unsigned int color)
 {
     if (((color >> 24) & 0xFF) == 0)
         return list;
-    list = fade_begin(list, color);
-    list = draw_set_offsets(list, 0, 0, 480, 272);
-    list = draw_sprite(list, 0, 0, 0, 0, 0, 0, 0);
-    return fade_end(list);
+    list = lYgFade_SetUp(list, color);
+    list = EhPckt_GuSpriteMode(list, 0, 0, 480, 272);
+    list = EhPckt_GuDrawSprite(list, 0, 0, 0, 0, 0, 0, 0);
+    return lYgFade_ReturnSet(list);
 }
 
 /* One-pixel-high line from x0 to x1 (clipped to the screen) at row y. */
-void *fade_wipe_line(void *list, int x0, int y, int x1)
+void *lYgFade_DrawHorizontalLine(void *list, int x0, int y, int x1)
 {
     if (x1 <= x0)
         return list;
@@ -153,6 +153,6 @@ void *fade_wipe_line(void *list, int x0, int y, int x1)
     if (480 < x1)
         x1 = 480;
     x1 -= x0;
-    list = draw_set_offsets(list, 0, 0, x1, 1);
-    return draw_sprite(list, x0, y, 0, 0, 0, 0, 0);
+    list = EhPckt_GuSpriteMode(list, 0, 0, x1, 1);
+    return EhPckt_GuDrawSprite(list, x0, y, 0, 0, 0, 0, 0);
 }

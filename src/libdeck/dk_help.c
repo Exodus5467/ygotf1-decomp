@@ -45,9 +45,9 @@ typedef struct DkHelp {                /* dk_help 0x095D2CD8, 0x128 */
 extern DkHelp dk_help;
 
 int sprintf(char *buf, const char *fmt, ...);
-void *syspack_get(void);
-int fade_is_done(void);
-void *dl_color(void *list, unsigned int color);
+void *YgSys_GetResourceHandle(void);
+int YgFade_IsFadeFinish(void);
+void *EhPckt_GuColor(void *list, unsigned int color);
 
 /* dk_help_ui.c */
 void dk_help_bar_init(void *heap, void *gim, void *strtbl);
@@ -142,7 +142,7 @@ void dk_help_init(int topic, void *heap, void *gim, void *strtbl, void *strtbl_u
     h->topic = topic;
     h->heap = heap;
     h->gim = gim;
-    h->window = ehp_find(syspack_get(), dk_help_window_gim, 0);
+    h->window = EhFolder_SearchFile(YgSys_GetResourceHandle(), dk_help_window_gim, 0);
     h->strtbl = strtbl;
     h->strtbl_ui = strtbl_ui;
     h->state = 0;
@@ -180,7 +180,7 @@ void dk_help_init(int topic, void *heap, void *gim, void *strtbl, void *strtbl_u
         break;
     }
     d = &h->def;
-    menu_init(&h->menu, heap);
+    ygBasicWindow_Init(&h->menu, heap);
     memset(d, 0, sizeof(*d));
     d->visible = 1;
     d->w = 480;
@@ -189,14 +189,14 @@ void dk_help_init(int topic, void *heap, void *gim, void *strtbl, void *strtbl_u
     d->style = 0;
     d->x = 0;
     d->y = 0;
-    menu_add_item(&h->menu, d);
+    ygBasicWindow_Create(&h->menu, d);
     dk_help_topics_init(h->heap, h->gim, h->window, h->strtbl, h->strtbl_ui, h->topics_first + 1, h->topics_last - 1, dk_help_topic_row(h->topic));
     dk_help_load_pages(h->topic, 0);
     dk_help_load_text(h->topic, 0);
     dk_help_bar_init(h->heap, h->gim, h->strtbl_ui);
     dk_help_topics_set_active(0);
     dk_help_pages_set_active(0);
-    fade_start(1, 0xFF000000, 16);
+    YgFade_FadeIn(1, 0xFF000000, 16);
 }
 
 /* opens the help on the page of help id `id` */
@@ -224,7 +224,7 @@ int dk_help_update(void)
     dk_help_text_update();
     switch (h->state) {
     default:
-        if (fade_is_done())
+        if (YgFade_IsFadeFinish())
             h->state = 1;
         break;
     case 1:
@@ -242,7 +242,7 @@ int dk_help_update(void)
             h->on_pages = 1;
             break;
         case 3:
-            fade_start_in(1, 0xFF000000, 16);
+            YgFade_FadeOut(1, 0xFF000000, 16);
             h->state = 2;
             break;
         }
@@ -278,7 +278,7 @@ int dk_help_update(void)
         }
         break;
     case 2:
-        if (fade_is_done())
+        if (YgFade_IsFadeFinish())
             h->state = 3;
         break;
     case 3:
@@ -294,7 +294,7 @@ int dk_help_update(void)
         dk_help_image_index();
         if (h->image_want != h->image && h->on_pages == 1) {
             if (h->image_mem) {
-                heap_set_level(h->heap, h->image_mem);
+                EhHeap_Free(h->heap, h->image_mem);
                 h->image_mem = 0;
             }
             dk_help_text_set_image(0);
@@ -302,10 +302,10 @@ int dk_help_update(void)
                 int size;
 
                 sprintf(path, "%s/%s", "help", h->images[h->image_want]);
-                size = ehfile_get_size(3, path);
-                h->image_mem = heap_alloc(h->heap, size);
+                size = EhFile_GetFileSize(3, path);
+                h->image_mem = EhHeap_Alloc(h->heap, size);
                 h->image_read = h->image_want;
-                ehfile_read_async_alias(3, path, h->image_mem, size, (int (*)(void *, int))dk_help_image_cb, &h->image_read);
+                EhFile_NbRead(3, path, h->image_mem, size, (int (*)(void *, int))dk_help_image_cb, &h->image_read);
                 h->image = -1;
             } else {
                 h->image = -2;
@@ -326,7 +326,7 @@ void *dk_help_draw(void *list)
         list = dk_help_draw_rect(list, 3, 30, 473, 238, 0x80000000);
     list = dk_help_bar_draw(list, h->on_pages == 0);
     list = dk_help_topics_draw_title(list);
-    fade_apply(&list);
+    YgFade_Draw(&list);
     return list;
 }
 
@@ -341,10 +341,10 @@ int dk_help_close(void)
     dk_help_pages_free();
     dk_help_text_free();
     dk_help_bar_free();
-    menu_free_items(&h->menu);
+    ygBasicWindow_Term(&h->menu);
     dk_help_font_reset();
     if (h->image_mem) {
-        heap_set_level(h->heap, h->image_mem);
+        EhHeap_Free(h->heap, h->image_mem);
         h->image_mem = 0;
     }
     memset(&dk_help, 0, sizeof(dk_help));
@@ -356,7 +356,7 @@ int dk_help_input(void)
 {
     DkHelp *h = &dk_help;
     int r = 0;
-    unsigned int trig = pad_get()->b.trig;
+    unsigned int trig = EhPad_Get()->b.trig;
 
     if (trig & 8)
         r = 3;
@@ -364,7 +364,7 @@ int dk_help_input(void)
     case 0:
         break;
     case 1:
-        if (trig & region_pick_value(1))
+        if (trig & YgSys_GetAssignButton(1))
             r = 3;
         else if (trig & 0x1000)
             r = 1;
@@ -395,9 +395,9 @@ void dk_help_load_text(int topic, int keep)
 
 
     if (keep)
-        dk_help_text_set(table_get_entry(h->strtbl, i));
+        dk_help_text_set(YgSys_GetStrFromResource(h->strtbl, i));
     else
-        dk_help_text_init(h->heap, h->gim, h->window, table_get_entry(h->strtbl, i));
+        dk_help_text_init(h->heap, h->gim, h->window, YgSys_GetStrFromResource(h->strtbl, i));
     dk_help_image_index();
 }
 
@@ -412,35 +412,35 @@ void dk_help_image_index(void)
 /* title bar */
 void *dk_help_draw_header(void *list)
 {
-    menu_layout(&list, &dk_help.menu);
+    ygBasicWindow_Draw(&list, &dk_help.menu);
     list = dk_help_draw_rect(list, 3, 3, 473, 26, 0xFFA0CEDF);
     list = dk_help_draw_rect(list, 3, 29, 473, 1, 0xFF48A3BE);
-    list = dl_ambient_color(list, 0xFFFFFFFF);
-    list = dl_enable(list, 9);
-    list = gim_set_texture(list, dk_help.gim);
+    list = EhPckt_GuAmbientColor(list, 0xFFFFFFFF);
+    list = EhPckt_GuEnable(list, 9);
+    list = EhGimPckt_SetTextureSimple(list, dk_help.gim);
     list = dk_help_sprite(list, 10, 10, 32, 0, 9, 14);
     dk_help_header_font();
-    font_text_set(list);
-    font_draw_wtext(0x580, 0x280, 0xD40, table_get_entry(dk_help.strtbl_ui, 1));
-    list = font_text_clear();
+    YgFont_SetEhPckt(list);
+    YgFont_PrintLineFit64(0x580, 0x280, 0xD40, YgSys_GetStrFromResource(dk_help.strtbl_ui, 1));
+    list = YgFont_GetEhPckt();
     return list;
 }
 
 void dk_help_header_font(void)
 {
-    if (region_get() == 0)
-        font_set_flag1(1);
+    if (YgSys_GetSaleZone() == 0)
+        YgFont_SetJpnTabooFlg(1);
     else
-        font_set_flag8(1);
-    font_set_flag8000(0);
-    font_set_flag4(1);
-    font_set_size(15, 15);
-    font_set_color(0xFF000000);
+        YgFont_SetWordSeparateFlg(1);
+    YgFont_SetRubyCharFlg(0);
+    YgFont_SetShadowFlg(1);
+    YgFont_SetSize(15, 15);
+    YgFont_SetDefaultColor(0xFF000000);
 }
 
 void dk_help_font_reset(void)
 {
-    font_set_flag8000(0);
+    YgFont_SetRubyCharFlg(0);
 }
 
 /* the picture of `*page` was read: show it if the page is still current, else drop it */
@@ -454,7 +454,7 @@ int dk_help_image_cb(int *page, int size)
             h->image = *page;
         } else {
             if (h->image_mem) {
-                heap_set_level(h->heap, h->image_mem);
+                EhHeap_Free(h->heap, h->image_mem);
                 h->image_mem = 0;
             }
             dk_help_text_set_image(0);

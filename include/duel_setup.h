@@ -16,7 +16,7 @@ typedef struct DuelSetup {             /* 0x089139F0: how the duel was started *
 
 extern DuelSetup duel_setup;
 
-typedef struct DuelResults {           /* game_state2_get(), 0x2A0 */
+typedef struct DuelResults {           /* YgSys_GetDuelResultLatestPtr(), 0x2A0 */
     unsigned char pad0[0x10];
     unsigned int frames;               /* +0x10 duel time in frames */
     int unk14;                         /* +0x14 */
@@ -33,9 +33,9 @@ typedef struct DuelResults {           /* game_state2_get(), 0x2A0 */
 
 typedef struct DeckStats {             /* 0x68 */
     unsigned short n_monster;
-    unsigned short attr[16];           /* +0x02 by card_get_attribute */
-    unsigned short type[21];           /* +0x22 monsters by card_get_type */
-    unsigned short kind[8];            /* +0x4C monsters by card_get_kind */
+    unsigned short attr[16];           /* +0x02 by CARD_GetKind */
+    unsigned short type[21];           /* +0x22 monsters by CARD_GetType */
+    unsigned short kind[8];            /* +0x4C monsters by CARD_GetAttr */
     unsigned short levels;             /* +0x5C bit per level */
     unsigned short flags;              /* +0x5E */
     unsigned short atk_max;            /* +0x60 */

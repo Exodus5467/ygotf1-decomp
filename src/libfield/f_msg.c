@@ -5,12 +5,12 @@
    "next" cursor and the input that skips or advances the text. */
 #include "libfield.h"
 
-int sysflag_test(unsigned int bit);
-unsigned short region_pick_value(int flag);
-int cfg_get_byte0_bits4_5(void);
-void *dl_scissor(void *list, int x, int y, int w, int h);
-void *dl_ambient_color(void *list, unsigned int color);
-void *gim_set_texture(void *list, void *gim);
+int YgSys_IsExtra(unsigned int bit);
+unsigned short YgSys_GetAssignButton(int flag);
+int YgSys_GetMessageSpeed(void);
+void *EhPckt_GuScissor(void *list, int x, int y, int w, int h);
+void *EhPckt_GuAmbientColor(void *list, unsigned int color);
+void *EhGimPckt_SetTextureSimple(void *list, void *gim);
 
 void fmsg_create(void);
 void fmsg_blink_tick(void);
@@ -47,7 +47,7 @@ void fmsg_reset(int x, int w, int size, int input, int style)
 
     field_msg.nlines = 0;
     field_msg.text = 0;
-    field_msg.speed = cfg_get_byte0_bits4_5();
+    field_msg.speed = YgSys_GetMessageSpeed();
     field_msg.input = input;
     field_msg.style = style;
     memset(field_msg.line, 0, sizeof(field_msg.line));
@@ -66,7 +66,7 @@ void fmsg_reset(int x, int w, int size, int input, int style)
     field_msg.pos2.x = f;
     field_msg.pos2.y = 300.0f;
     field_msg.def.x = x;
-    if (region_get() == 0) {
+    if (YgSys_GetSaleZone() == 0) {
         m->nlines = 2;
         m->wide = 1;
     } else {
@@ -82,18 +82,18 @@ void fmsg_reset(int x, int w, int size, int input, int style)
 void fmsg_free(void)
 {
     field_msg.cursor = 0;
-    menu_free_items(&field_msg.menu);
+    ygBasicWindow_Term(&field_msg.menu);
     memset(&field_msg, 0, sizeof(field_msg));
 }
 
 int fmsg_update(void)
 {
     FieldMsg *const m = &field_msg;
-    unsigned int trig = pad_get()->b.trig;
+    unsigned int trig = EhPad_Get()->b.trig;
     int skip;
     int i;
 
-    switch (field_msg.speed = cfg_get_byte0_bits4_5(), field_msg.state) {
+    switch (field_msg.speed = YgSys_GetMessageSpeed(), field_msg.state) {
     case 0:
         break;
     case 1:
@@ -115,16 +115,16 @@ int fmsg_update(void)
         }
         fmsg_blink_tick();
         if (m->input != 0) {
-            if (sysflag_test(7) && (pad_get()->b.down & 0x200) && (pad_get()->b.down & region_pick_value(0)) &&
-                *gfx_get_state() % 3 == 0)
+            if (YgSys_IsExtra(7) && (EhPad_Get()->b.down & 0x200) && (EhPad_Get()->b.down & YgSys_GetAssignButton(0)) &&
+                *EhGe_GetInfo() % 3 == 0)
                 skip = 1;
             else
                 skip = 0;
-            if (m->lock == 0 && ((trig & region_pick_value(0)) || skip)) {
+            if (m->lock == 0 && ((trig & YgSys_GetAssignButton(0)) || skip)) {
                 if (m->all) {
                     if (m->done == 0) {
                         m->done = 1;
-                        se_play(0x6219);
+                        YgSys_SndPlaySE(0x6219);
                     }
                 } else if (m->more) {
                     fmsg_layout();
@@ -132,7 +132,7 @@ int fmsg_update(void)
                     fmsg_paginate();
                     m->more = 0;
                     m->page++;
-                    se_play(0x6219);
+                    YgSys_SndPlaySE(0x6219);
                 } else {
                     for (i = 0; i < m->nlines; i++) {
                         m->line[m->cur].shown += fmsg_speeds[2];
@@ -178,13 +178,13 @@ void fmsg_draw(void **list)
 
     if (field_msg.state == 0)
         return;
-    font_set_flag8000(0);
-    menu_layout(list, &m->menu);
+    YgFont_SetRubyCharFlg(0);
+    ygBasicWindow_Draw(list, &m->menu);
     if (m->text != 0) {
         flags = fmsg_font_begin();
         for (i = 0; i <= m->cur; i++) {
             l = &m->line[i];
-            switch (region_get()) {
+            switch (YgSys_GetSaleZone()) {
             default:
                 gap = 3;
                 y = l->y - 2;
@@ -200,18 +200,18 @@ void fmsg_draw(void **list)
             if (l->shown > 0) {
                 if (y < 0x110) {
                     h = y + h < 0x110 ? h : 0x110 - y;
-                    *list = dl_scissor(*list, l->x, y, l->shown + 1, h);
-                    *list = dl_enable(*list, 2);
+                    *list = EhPckt_GuScissor(*list, l->x, y, l->shown + 1, h);
+                    *list = EhPckt_GuEnable(*list, 2);
                 }
                 if (y < 0x110) {
-                    fh = font_line_height() / 64.0f;
+                    fh = YgFont_GetStrHeight() / 64.0f;
                     off = -(int)(m->page * (m->nlines * (fh + gap)));
-                    menu_item_rect(&m->menu, &m->def, &x, &yy, &w, &hh);
-                    font_text_set(*list);
-                    font_draw_wtext_ex(x << 6, (yy + off) << 6, w << 6, 0x4400, m->text, -1);
-                    *list = font_text_clear();
+                    ygBasicWindow_GetWndStringRect(&m->menu, &m->def, &x, &yy, &w, &hh);
+                    YgFont_SetEhPckt(*list);
+                    YgFont_PrintBox64(x << 6, (yy + off) << 6, w << 6, 0x4400, m->text, -1);
+                    *list = YgFont_GetEhPckt();
                 }
-                *list = dl_disable(*list, 2);
+                *list = EhPckt_GuDisable(*list, 2);
             }
         }
         fmsg_font_end(flags);
@@ -219,8 +219,8 @@ void fmsg_draw(void **list)
     if (m->input != 0 && fmsg_waiting() == 0 && fmsg_moving() == 0 && m->cursor != 0) {
         y = d->x + d->w;
         h = d->y + d->h;
-        *list = dl_ambient_color(*list, 0xFFFFFFFF);
-        *list = gim_set_texture(*list, m->cursor);
+        *list = EhPckt_GuAmbientColor(*list, 0xFFFFFFFF);
+        *list = EhGimPckt_SetTextureSimple(*list, m->cursor);
         fmsg_sprite(list, y + fmsg_cursor_spr.dx, h + fmsg_cursor_spr.dy, 0, fmsg_cursor_spr.u, fmsg_cursor_spr.v,
                     fmsg_cursor_spr.w, fmsg_cursor_spr.h, (m->blink / 10) & 1);
     }
@@ -325,7 +325,7 @@ void fmsg_create(void)
 {
     MenuItemDef *d = &field_msg.def;
 
-    menu_init(&field_msg.menu, field_msg.heap);
+    ygBasicWindow_Init(&field_msg.menu, field_msg.heap);
     memset(d, 0, 0x78);
     d->visible = 1;
     d->auto_title = 1;
@@ -347,7 +347,7 @@ void fmsg_create(void)
     d->pad_l = 4;
     d->title_font_size = field_msg.size;
     d->pad_r = 20;
-    menu_add_item(&field_msg.menu, d);
+    ygBasicWindow_Create(&field_msg.menu, d);
     fmsg_reset(field_msg.x, field_msg.w0, field_msg.size, field_msg.input, field_msg.style);
 }
 
@@ -370,9 +370,9 @@ void fmsg_type(void)
         m->all = 1;
     } else if (m->all == 0 && m->more == 0) {
         l = &m->line[m->cur];
-        font_get_flag8000();
+        YgFont_GetRubyCharFlg();
         flags = fmsg_font_begin();
-        w = (font_measure_text(m->text + l->start) >> 6) + 1;
+        w = (YgFont_GetStrWidth(m->text + l->start) >> 6) + 1;
         w = w < m->w ? w : m->w;
         fmsg_font_end(flags);
         l->shown += fmsg_speeds[m->speed];
@@ -380,7 +380,7 @@ void fmsg_type(void)
             l->shown = w;
             if (m->state == 2) {
                 m->typed += m->line[m->cur].count;
-                if (m->typed - 1 == wcslen(m->text)) {
+                if (m->typed - 1 == YgSys_wcslen(m->text)) {
                     m->blink = 0;
                     m->all = 1;
                 } else if (m->cur == m->nlines - 1) {
@@ -404,7 +404,7 @@ void fmsg_layout(void)
     int i;
     int x, y, w, h;
 
-    switch (region_get()) {
+    switch (YgSys_GetSaleZone()) {
     case 0:
     case 1:
         gap = 1;
@@ -415,16 +415,16 @@ void fmsg_layout(void)
     }
     m->cur = 0;
     m->pos = 0;
-    menu_item_rect(&m->menu, d, &x, &y, &w, &h);
+    ygBasicWindow_GetWndStringRect(&m->menu, d, &x, &y, &w, &h);
     m->w = w;
-    lh = font_line_height() >> 6;
+    lh = YgFont_GetStrHeight() >> 6;
     for (i = 0; i < m->nlines; i++) {
         m->line[i].x = x;
         m->line[i].y = y + i * lh;
         m->line[i].shown = 0;
         m->line[i].h = lh;
         m->line[i].start = 0;
-        if (region_get())
+        if (YgSys_GetSaleZone())
             m->line[i].y += i * gap;
     }
     fmsg_font_end(flags);
@@ -440,7 +440,7 @@ void fmsg_place(void)
     int i;
     int gap;
 
-    switch (region_get()) {
+    switch (YgSys_GetSaleZone()) {
     case 0:
     case 1:
         gap = 1;
@@ -451,12 +451,12 @@ void fmsg_place(void)
     }
     m->def.x = m->pos2.x;
     m->def.y = m->pos2.y;
-    menu_item_rect(&m->menu, d, &x, &y, &w, &h);
-    lh = (font_line_height() >> 6) + 1;
+    ygBasicWindow_GetWndStringRect(&m->menu, d, &x, &y, &w, &h);
+    lh = (YgFont_GetStrHeight() >> 6) + 1;
     for (i = 0; i < m->nlines; i++) {
         m->line[i].x = x;
         m->line[i].y = y + i * lh;
-        if (region_get())
+        if (YgSys_GetSaleZone())
             m->line[i].y += i * gap;
     }
     fmsg_font_end(flags);
@@ -464,8 +464,8 @@ void fmsg_place(void)
 
 void fmsg_sprite(void **list, int x, int y, int z, int u, int v, int w, int h, int frame)
 {
-    *list = draw_set_offsets(*list, w, h, w, h);
-    *list = draw_sprite(*list, x, y, z, u + w * frame, v, 0, 0);
+    *list = EhPckt_GuSpriteMode(*list, w, h, w, h);
+    *list = EhPckt_GuDrawSprite(*list, x, y, z, u + w * frame, v, 0, 0);
 }
 
 /* sets the font state of the window; returns the previous flags */
@@ -473,10 +473,10 @@ unsigned short fmsg_font_begin(void)
 {
     FieldMsg *const m = &field_msg;
     MenuItemDef *const d = &field_msg.def;
-    unsigned short flags = font_get_flags();
+    unsigned short flags = YgFont_GetDrawOption();
     int gap;
 
-    switch (region_get()) {
+    switch (YgSys_GetSaleZone()) {
     case 0:
     case 1:
         gap = 1;
@@ -485,25 +485,25 @@ unsigned short fmsg_font_begin(void)
         gap = 3;
         break;
     }
-    if (region_get() == 0) {
-        font_set_flag1(1);
-        font_set_flag8000(m->wide);
+    if (YgSys_GetSaleZone() == 0) {
+        YgFont_SetJpnTabooFlg(1);
+        YgFont_SetRubyCharFlg(m->wide);
     } else {
-        font_set_flag8(1);
-        font_set_flag8000(0);
+        YgFont_SetWordSeparateFlg(1);
+        YgFont_SetRubyCharFlg(0);
     }
-    font_set_flag2(1);
-    font_set_size(d->font_size, d->font_size);
-    font_set_flag4(d->font_flag4);
-    font_set_color(d->text_color);
-    font_set_line_extra(gap << 6);
+    YgFont_SetChColorFlg(1);
+    YgFont_SetSize(d->font_size, d->font_size);
+    YgFont_SetShadowFlg(d->font_flag4);
+    YgFont_SetDefaultColor(d->text_color);
+    YgFont_SetLinePitch(gap << 6);
     return flags;
 }
 
 void fmsg_font_end(unsigned short flags)
 {
-    font_set_flags(flags);
-    font_set_line_extra(0);
+    YgFont_SetDrawOption(flags);
+    YgFont_SetLinePitch(0);
 }
 
 /* how many characters of the text fit on each line from the current position */
@@ -519,14 +519,14 @@ void fmsg_paginate(void)
     if (field_msg.text == 0)
         return;
     flags = fmsg_font_begin();
-    font_set_color(0);
+    YgFont_SetDefaultColor(0);
     for (i = 0, pos = m->pos; i < m->nlines; i++) {
         m->line[i].start = pos;
         l = &m->line[i];
-        l->count = font_draw_wtext_ex(m->line[i].x << 6, m->line[i].y << 6, m->w << 6,
+        l->count = YgFont_PrintBox64(m->line[i].x << 6, m->line[i].y << 6, m->w << 6,
                                       (m->line[i].h + 2) << 6, m->text + pos, -1);
         end = pos + l->count;
-        if (end < wcslen(m->text) && m->text[end] == ' ')
+        if (end < YgSys_wcslen(m->text) && m->text[end] == ' ')
             l->count++;
         pos += l->count;
     }

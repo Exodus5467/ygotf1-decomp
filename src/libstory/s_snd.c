@@ -15,20 +15,20 @@ typedef struct StBgm {                 /* *st_bgm, 0xC */
 extern StBgm *st_bgm;                  /* 0x08ACBB20 */
 extern int st_snd_x;                   /* 0x08ACBB24 */
 
-void bgm_fade(int x);
-void se_play(int id);
-void snd_load_data(unsigned int g);
-unsigned int bgm_get_status(int id);
-void bgm_play(int id);
-void snd_cmd_fefb_arg(int arg);
-int snd_count_bgm(void);
-int snd_count_se(void);
-void snd_cmd_fefb(void);
-void bgm_cmd(int arg);
-void bgm_stop(int x);
-void bgm_cmd3(int x);
-void bgm_set_pan(int x, int t);
-void *game_state2_get(void);
+void YgSys_SndLoadPack(int x);
+void YgSys_SndPlaySE(int id);
+void YgSys_SndSeekPack(unsigned int g);
+unsigned int YgSys_SndGetPlayingInfo(int id);
+void YgSys_SndPlayBGM(int id);
+void YgSys_SndStopAll_FadeOut(int arg);
+int YgSys_SndGetPlayingNumBGM(void);
+int YgSys_SndGetPlayingNumSE(void);
+void YgSys_SndUnLoadPackAll(void);
+void YgSys_SndStopBGMAll_FadeOut(int arg);
+void YgSys_SndStop(int x);
+void YgSys_SndUnLoadPack(int x);
+void YgSys_SndSetMuteBGM(int x, int t);
+void *YgSys_GetDuelResultLatestPtr(void);
 int st_req_is_night(void);
 int st_req_exit(void);
 int st_sv_alt(void);
@@ -72,18 +72,18 @@ void st_bgm_clear(void)
 
 void st_bgm_fade(void)
 {
-    bgm_fade(330);
-    bgm_fade(331);
-    bgm_fade(333);
-    bgm_fade(334);
-    bgm_fade(335);
-    bgm_fade(328);
-    bgm_fade(329);
+    YgSys_SndLoadPack(330);
+    YgSys_SndLoadPack(331);
+    YgSys_SndLoadPack(333);
+    YgSys_SndLoadPack(334);
+    YgSys_SndLoadPack(335);
+    YgSys_SndLoadPack(328);
+    YgSys_SndLoadPack(329);
 }
 
 void st_se_play(int id)
 {
-    se_play(id);
+    YgSys_SndPlaySE(id);
 }
 
 /* sound of a point change: three pitches down, three up */
@@ -108,7 +108,7 @@ void se_play_delta(int d)
 
 void st_snd_load(int id)
 {
-    snd_load_data(id);
+    YgSys_SndSeekPack(id);
 }
 
 void st_bgm_play(int id)
@@ -119,23 +119,23 @@ void st_bgm_play(int id)
         st_snd_load(id);
         st_bgm_stop();
     }
-    bgm_fade(id);
-    while (bgm_get_status(id))
-        sys_frame_wait();
+    YgSys_SndLoadPack(id);
+    while (YgSys_SndGetPlayingInfo(id))
+        blkVSync();
     b->want = id;
     b->cur = id;
-    bgm_play(id);
+    YgSys_SndPlayBGM(id);
 }
 
 void st_snd_stop_all(void)
 {
     StBgm *b = st_bgm;
 
-    snd_cmd_fefb_arg(1500);
-    while (snd_count_bgm() + snd_count_se() != 0)
-        sys_frame_wait();
+    YgSys_SndStopAll_FadeOut(1500);
+    while (YgSys_SndGetPlayingNumBGM() + YgSys_SndGetPlayingNumSE() != 0)
+        blkVSync();
     b->cur = -1;
-    snd_cmd_fefb();
+    YgSys_SndUnLoadPackAll();
 }
 
 void st_bgm_stop(void)
@@ -144,21 +144,21 @@ void st_bgm_stop(void)
 
     if (b->cur == -1)
         return;
-    bgm_cmd(1500);
-    while (snd_count_bgm())
-        sys_frame_wait();
-    bgm_stop(b->cur);
-    while (snd_count_bgm())
-        sys_frame_wait();
-    bgm_cmd3(b->cur);
-    while (bgm_get_status(b->cur))
-        sys_frame_wait();
+    YgSys_SndStopBGMAll_FadeOut(1500);
+    while (YgSys_SndGetPlayingNumBGM())
+        blkVSync();
+    YgSys_SndStop(b->cur);
+    while (YgSys_SndGetPlayingNumBGM())
+        blkVSync();
+    YgSys_SndUnLoadPack(b->cur);
+    while (YgSys_SndGetPlayingInfo(b->cur))
+        blkVSync();
     b->cur = -1;
 }
 
 void st_bgm_nop(void)
 {
-    snd_cmd_fefb_arg(1500);
+    YgSys_SndStopAll_FadeOut(1500);
 }
 
 void st_bgm_play_24(void)
@@ -175,7 +175,7 @@ void st_bgm_play_room(void)
     if (st_req_is_night()) {
         switch (st_req_exit()) {
         case 4:
-            switch (((DuelResults *)game_state2_get())->result) {
+            switch (((DuelResults *)YgSys_GetDuelResultLatestPtr())->result) {
             case 1:
             default:
                 id = st_duel_param5();
@@ -246,5 +246,5 @@ void st_bgm_room(void)
 void st_bgm_volume(int v)
 {
     st_bgm->vol = v;
-    bgm_set_pan(v - 1, 1500);
+    YgSys_SndSetMuteBGM(v - 1, 1500);
 }

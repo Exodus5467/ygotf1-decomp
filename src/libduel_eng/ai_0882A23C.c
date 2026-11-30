@@ -17,13 +17,13 @@ int duel_tributable(unsigned int p, unsigned int q, int z);
 int duel_can_tribute(unsigned int p, unsigned int q, int z);
 int duel_field_attr_is(unsigned int p, int z, int attr);
 unsigned int duel_field_type(unsigned int p, int z);
-unsigned int card_get_type(int);
-int card_get_kind(int id);
+unsigned int CARD_GetType(int);
+int CARD_GetAttr(int id);
 int duel_field_level(unsigned int p, int z);
 int duel_count_active(int id);
 int duel_slot_e8170(unsigned int p, int z, int id);
 int duel_list_card_level(unsigned int p, int i);
-int card_is_in_group_1a6x(int id);
+int CARD_IsNamedDHero(int id);
 
 /* monsters asked one after the other by 0x1288 (duel_0882A23C) */
 int duel_ritual_ids[3] = { 0x1288, 0x129B, 0x12B8 };
@@ -104,7 +104,7 @@ int duel_0882A550(unsigned int p, int z, int i)
     case 0x1466:
     case 0x18B4:
     case 0x19CA:
-        r = (unsigned short)duel_field_type(p, zz) == card_get_type(id);
+        r = (unsigned short)duel_field_type(p, zz) == CARD_GetType(id);
         break;
     case 0x16C9:
     case 0x16CB:
@@ -112,7 +112,7 @@ int duel_0882A550(unsigned int p, int z, int i)
         r = duel_field_attr_is(p, zz, duel_summon.step2 ? 2 : 1);
         break;
     default:
-        r = duel_field_attr_is(p, zz, card_get_kind(id));
+        r = duel_field_attr_is(p, zz, CARD_GetAttr(id));
         break;
     }
     if (r != 0) {
@@ -283,7 +283,7 @@ int duel_0882ABB4(unsigned int p, int z, int i)
         if (p != duel_summon.player && duel.players[p & 1].field[zz].faceup == 0) {
             return 0;
         }
-        if (card_is_in_group_1a6x(field_get_card(p, zz)) == 0) {
+        if (CARD_IsNamedDHero(field_get_card(p, zz)) == 0) {
             return 0;
         }
         return 0x800;

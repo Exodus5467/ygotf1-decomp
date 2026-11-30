@@ -91,13 +91,13 @@ int duel_count_owned_name(unsigned int p, int id)
 
     for (q = 0; q < 2; q++) {
         for (i = 0; i <= 10; i++) {
-            if (p == duel.players[q & 1].field[i].card.owner && card_same_name(duel.players[q & 1].field[i].card.id, id)) {
+            if (p == duel.players[q & 1].field[i].card.owner && CARD_IsThisSameCard(duel.players[q & 1].field[i].card.id, id)) {
                 n++;
             }
         }
     }
     for (i = 0; i < duel.players[p & 1].n_grave; i++) {
-        if (card_same_name(duel.players[p & 1].grave[i].id, id)) {
+        if (CARD_IsThisSameCard(duel.players[p & 1].grave[i].id, id)) {
             n++;
         }
     }
@@ -182,7 +182,7 @@ int duel_count_attr9(unsigned int p)
     int n = 0;
 
     for (i = 0; i <= 10; i++) {
-        if (card_is_attribute9(duel.players[p & 1].field[i].card.id)) {
+        if (CARD_IsThisToken(duel.players[p & 1].field[i].card.id)) {
             n++;
         }
     }

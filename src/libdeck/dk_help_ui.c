@@ -95,7 +95,7 @@ typedef struct DkHelpText {            /* dk_help_text 0x095D2BEC, 0xEC: text of
 
 extern DkHelpText dk_help_text;
 
-typedef struct DkGimImage {            /* gim_find_block(gim, 4) */
+typedef struct DkGimImage {            /* EhGim_GetTextureInfo(gim, 4) */
     unsigned short pad[4];
     unsigned short w;                  /* +0x08 */
     unsigned short h;                  /* +0x0A */
@@ -115,7 +115,7 @@ void dk_pager_free_(DkPager *p);
 int dk_pager_get_cur_(DkPager *p);
 void dk_help_font_white(void);
 void dk_help_font_black(void);
-float ceilf_vfpu(float x);
+float sceVfpuScalarCeil(float x);
 void *dk_help_topics_draw_bg(void *list);
 void *dk_help_topics_draw_row(void *list, int i, int x, int y, int w, int h);
 void *dk_help_topics_draw_row_bg(void *list, int i, int x, int y, int w, int h);
@@ -130,16 +130,16 @@ void *dk_help_pages_draw_frame(void *list, int x, int y, int h, int scroll, int 
 int dk_help_pages_row_height(int i, int w);
 void dk_help_pages_font(void);
 int dk_help_pages_is_heading(unsigned short *text);
-int wcscpy(unsigned short *dst, const unsigned short *src);
+int YgSys_wcscpy(unsigned short *dst, const unsigned short *src);
 void dk_pager_set_active_(DkPager *p, int on);
 void dk_pager_set_cur_(DkPager *p, int i);
-void *dl_color(void *list, unsigned int color);
+void *EhPckt_GuColor(void *list, unsigned int color);
 void *dk_help_sprite_ex(void *list, int x, int y, int u, int v, int tw, int th, int w, int h);
-void *gim_find_block(void *g, int id);
+void *EhGim_GetTextureInfo(void *g, int id);
 void dk_help_text_set(unsigned short *text);
 void dk_help_text_measure(void);
 void dk_help_text_font(void);
-float fabsf_vfpu(float x);
+float sceVfpuScalarAbs(float x);
 void *dk_help_scroll_track(void *list, int x, int y, int h);
 void *dk_help_scroll_thumb(void *list, int x, int y, int h, int lit);
 void *dk_help_scroll_arrows(void *list, int x1, int y1, int x2, int y2);
@@ -156,7 +156,7 @@ void dk_help_bar_init(void *heap, void *gim, void *strtbl)
     dk_help_bar.gim = gim;
     dk_help_bar.strtbl = strtbl;
     d = &dk_help_bar.def;
-    menu_init(&dk_help_bar.menu, heap);
+    ygBasicWindow_Init(&dk_help_bar.menu, heap);
     memset(d, 0, sizeof(*d));
     d->visible = 1;
     d->x = 5;
@@ -165,7 +165,7 @@ void dk_help_bar_init(void *heap, void *gim, void *strtbl)
     d->h = 0x1E;
     d->color = 0xFFFFFFFF;
     d->style = 0;
-    menu_add_item(&dk_help_bar.menu, d);
+    ygBasicWindow_Create(&dk_help_bar.menu, d);
 }
 
 void dk_help_bar_font(void);
@@ -178,7 +178,7 @@ void *dk_help_bar_draw(void *list, int no_select)
     int w0, w1, w2, w3;
     unsigned short *t;
 
-    switch (cfg_get_language()) {
+    switch (YgSys_GetLang()) {
     case 0:
     default:
         w0 = 480;
@@ -235,51 +235,51 @@ void *dk_help_bar_draw(void *list, int no_select)
         w3 = 101;
         break;
     }
-    menu_layout(&list, &b->menu);
-    list = dl_ambient_color(list, 0xFFFFFFFF);
-    list = dl_enable(list, 9);
-    list = gim_set_texture(list, b->gim);
+    ygBasicWindow_Draw(&list, &b->menu);
+    list = EhPckt_GuAmbientColor(list, 0xFFFFFFFF);
+    list = EhPckt_GuEnable(list, 9);
+    list = EhGimPckt_SetTextureSimple(list, b->gim);
     list = dk_help_sprite(list, 13, 244, 0, 16, 9, 19);
     list = dk_help_sprite(list, dx1 + 109, 244, 13, 16, 15, 19);
     if (!no_select)
         list = dk_help_sprite(list, dx2 + 215, 244, 46, 35, 18, 18);
     list = dk_help_sprite(list, dx3 + 315, 250, 0, 35, 26, 11);
     dk_help_bar_font();
-    font_text_set(list);
-    t = table_get_entry(b->strtbl, 5);
-    font_draw_wtext(0x600, ((region_get() ? 5 : 0) + 242) << 6, w0 << 6, t);
-    t = table_get_entry(b->strtbl, 6);
-    font_draw_wtext((dx1 + 125) << 6, ((region_get() ? 5 : 0) + 242) << 6, w1 << 6, t);
+    YgFont_SetEhPckt(list);
+    t = YgSys_GetStrFromResource(b->strtbl, 5);
+    YgFont_PrintLineFit64(0x600, ((YgSys_GetSaleZone() ? 5 : 0) + 242) << 6, w0 << 6, t);
+    t = YgSys_GetStrFromResource(b->strtbl, 6);
+    YgFont_PrintLineFit64((dx1 + 125) << 6, ((YgSys_GetSaleZone() ? 5 : 0) + 242) << 6, w1 << 6, t);
     if (!no_select) {
-        t = table_get_entry(b->strtbl, 7);
-        font_draw_wtext((dx2 + 235) << 6, ((region_get() ? 5 : 0) + 242) << 6, w2 << 6, t);
+        t = YgSys_GetStrFromResource(b->strtbl, 7);
+        YgFont_PrintLineFit64((dx2 + 235) << 6, ((YgSys_GetSaleZone() ? 5 : 0) + 242) << 6, w2 << 6, t);
     }
-    t = table_get_entry(b->strtbl, 8);
-    font_draw_wtext((dx3 + 345) << 6, ((region_get() ? 5 : 0) + 242) << 6, w3 << 6, t);
-    list = font_text_clear();
+    t = YgSys_GetStrFromResource(b->strtbl, 8);
+    YgFont_PrintLineFit64((dx3 + 345) << 6, ((YgSys_GetSaleZone() ? 5 : 0) + 242) << 6, w3 << 6, t);
+    list = YgFont_GetEhPckt();
     return list;
 }
 
 void dk_help_bar_free(void)
 {
-    menu_free_items(&dk_help_bar.menu);
+    ygBasicWindow_Term(&dk_help_bar.menu);
     memset(&dk_help_bar, 0, sizeof(dk_help_bar));
 }
 
 /* 14-pixel black text */
 void dk_help_bar_font(void)
 {
-    if (region_get() == 0) {
-        font_set_flag1(1);
-        font_set_flag8000(1);
+    if (YgSys_GetSaleZone() == 0) {
+        YgFont_SetJpnTabooFlg(1);
+        YgFont_SetRubyCharFlg(1);
     } else {
-        font_set_flag8(1);
-        font_set_flag8000(0);
+        YgFont_SetWordSeparateFlg(1);
+        YgFont_SetRubyCharFlg(0);
     }
-    font_set_flag4(1);
-    font_set_flag2(1);
-    font_set_size(14, 14);
-    font_set_color(0xFF000000);
+    YgFont_SetShadowFlg(1);
+    YgFont_SetChColorFlg(1);
+    YgFont_SetSize(14, 14);
+    YgFont_SetDefaultColor(0xFF000000);
 }
 
 void dk_pager_clear_result(DkPager *p)
@@ -293,16 +293,16 @@ void dk_pager_input(DkPager *p)
     PadState *pad;
 
     if (p->result != 2 && p->result != 1 && p->active) {
-        pad = pad_get();
-        if (pad->b.trig & region_pick_value(0)) {
+        pad = EhPad_Get();
+        if (pad->b.trig & YgSys_GetAssignButton(0)) {
             if (!p->no_ok) {
                 p->result = 1;
-                se_play(0x6213);
+                YgSys_SndPlaySE(0x6213);
             }
-        } else if (pad->b.trig & region_pick_value(1)) {
+        } else if (pad->b.trig & YgSys_GetAssignButton(1)) {
             if (!p->no_cancel) {
                 p->result = 2;
-                se_play(0x6214);
+                YgSys_SndPlaySE(0x6214);
             }
         } else if (!p->no_move) {
             if (pad->b.rep & 0x40) {
@@ -310,14 +310,14 @@ void dk_pager_input(DkPager *p)
                     p->cur++;
                 else
                     p->cur = 0;
-                se_play(0x6212);
+                YgSys_SndPlaySE(0x6212);
             }
             if (pad->b.rep & 0x10) {
                 if (p->cur > 0)
                     p->cur--;
                 else
                     p->cur = p->n - 1;
-                se_play(0x6212);
+                YgSys_SndPlaySE(0x6212);
             }
         }
     }
@@ -394,8 +394,8 @@ void dk_help_topics_set(int first, int last, int sel)
     p->cur = sel;
     p->result = 0;
     d = &dk_help_topics.def;
-    menu_free_items(&dk_help_topics.menu);
-    menu_init(&dk_help_topics.menu, dk_help_topics.heap);
+    ygBasicWindow_Term(&dk_help_topics.menu);
+    ygBasicWindow_Init(&dk_help_topics.menu, dk_help_topics.heap);
     memset(d, 0, sizeof(*d));
     d->visible = 1;
     d->open_anim = 1;
@@ -406,7 +406,7 @@ void dk_help_topics_set(int first, int last, int sel)
     d->h = 208;
     d->color = 0xFFFFFFFF;
     d->style = 0;
-    menu_add_item(&dk_help_topics.menu, d);
+    ygBasicWindow_Create(&dk_help_topics.menu, d);
 }
 
 /* window open/close animation and the pick */
@@ -422,12 +422,12 @@ void dk_help_topics_update(void)
     case 7:
         break;
     case 1:
-        menu_item_open(&t->menu, d);
+        ygBasicWindow_ReqestOpenAnim(&t->menu, d);
         t->state = 2;
-        se_play(0x6216);
+        YgSys_SndPlaySE(0x6216);
         break;
     case 2:
-        if (menu_item_is_open(&t->menu, d)) {
+        if (ygBasicWindow_IsFinishAnim(&t->menu, d)) {
             pager_set_active(p, 0);
             t->state = 3;
         }
@@ -453,11 +453,11 @@ void dk_help_topics_update(void)
             t->state = 5;
         break;
     case 5:
-        menu_item_close(&t->menu, d);
+        ygBasicWindow_ReqestCloseAnim(&t->menu, d);
         t->state = 6;
         break;
     case 6:
-        if (menu_item_is_open(&t->menu, d))
+        if (ygBasicWindow_IsFinishAnim(&t->menu, d))
             t->state = 7;
         break;
     }
@@ -470,21 +470,21 @@ void *dk_help_topics_draw_title(void *list)
     unsigned short *t;
 
     list = dk_pager_draw(list, p);
-    list = dl_ambient_color(list, 0xFFFFFFFF);
-    list = dl_enable(list, 9);
-    list = gim_set_texture(list, dk_help_topics.gim);
+    list = EhPckt_GuAmbientColor(list, 0xFFFFFFFF);
+    list = EhPckt_GuEnable(list, 9);
+    list = EhGimPckt_SetTextureSimple(list, dk_help_topics.gim);
     list = dk_help_frame(list, 75, 4, 22, 10, 5, 5, 401, 24, 2, 2);
     dk_help_font_white();
-    font_text_set(list);
-    t = table_get_entry(dk_help_topics.strtbl, p->cur + dk_help_topics.first);
-    font_draw_text(0x1400, (region_get() == 0 ? 6 : 10) << 6, 0x6400, t);
-    return font_text_clear();
+    YgFont_SetEhPckt(list);
+    t = YgSys_GetStrFromResource(dk_help_topics.strtbl, p->cur + dk_help_topics.first);
+    YgFont_PrintLine64(0x1400, (YgSys_GetSaleZone() == 0 ? 6 : 10) << 6, 0x6400, t);
+    return YgFont_GetEhPckt();
 }
 
 void dk_help_topics_free(void)
 {
     dk_pager_free_(&dk_help_topics.pager);
-    menu_free_items(&dk_help_topics.menu);
+    ygBasicWindow_Term(&dk_help_topics.menu);
     memset(&dk_help_topics, 0, sizeof(dk_help_topics));
 }
 
@@ -528,7 +528,7 @@ void *dk_help_topics_draw_bg(void *list)
 {
     DkPager *p = &dk_help_topics.pager;
 
-    menu_layout(&list, &dk_help_topics.menu);
+    ygBasicWindow_Draw(&list, &dk_help_topics.menu);
     list = dk_help_topics_draw_scroll(list, 465, 30, 208, p->scroll, p->total);
     return list;
 }
@@ -546,14 +546,14 @@ void *dk_help_topics_draw_row(void *list, int i, int x, int y, int w, int h)
     case 7:
         return list;
     }
-    list = dl_ambient_color(list, 0xFFFFFFFF);
-    list = dl_enable(list, 9);
-    list = gim_set_texture(list, t->gim);
-    list = dk_help_sprite(list, x + 3, y + (region_get() == 0 ? 6 : 0), 42, 0, 16, 16);
+    list = EhPckt_GuAmbientColor(list, 0xFFFFFFFF);
+    list = EhPckt_GuEnable(list, 9);
+    list = EhGimPckt_SetTextureSimple(list, t->gim);
+    list = dk_help_sprite(list, x + 3, y + (YgSys_GetSaleZone() == 0 ? 6 : 0), 42, 0, 16, 16);
     dk_help_font_black();
-    font_text_set(list);
-    font_draw_wtext_ex((x + 21) << 6, y << 6, (w - 19) << 6, h << 6, table_get_entry(t->strtbl, i + t->first), -1);
-    return font_text_clear();
+    YgFont_SetEhPckt(list);
+    YgFont_PrintBox64((x + 21) << 6, y << 6, (w - 19) << 6, h << 6, YgSys_GetStrFromResource(t->strtbl, i + t->first), -1);
+    return YgFont_GetEhPckt();
 }
 
 void *dk_help_topics_draw_row_bg(void *list, int i, int x, int y, int w, int h)
@@ -586,9 +586,9 @@ void *dk_help_topics_draw_cursor(void *list, int x, int y, int w, int h)
         return list;
     }
     if (t->state == 4)
-        list = dk_help_box_flash(list, t->gim_box, x, y, w, h, 0, *gfx_get_state());
+        list = dk_help_box_flash(list, t->gim_box, x, y, w, h, 0, *EhGe_GetInfo());
     else if (p->active)
-        list = dk_help_box_blink(list, t->gim_box, x, y, w, h, 0, *gfx_get_state());
+        list = dk_help_box_blink(list, t->gim_box, x, y, w, h, 0, *EhGe_GetInfo());
     else
         list = dk_help_box(list, t->gim_box, x, y, w, h, 0);
     return list;
@@ -614,38 +614,38 @@ void *dk_help_topics_draw_scroll(void *list, int x, int y, int h, int scroll, in
 /* lines of row i's text at width w */
 int dk_help_topics_row_height(int i, int w)
 {
-    unsigned short *text = table_get_entry(dk_help_topics.strtbl, i + dk_help_topics.first);
+    unsigned short *text = YgSys_GetStrFromResource(dk_help_topics.strtbl, i + dk_help_topics.first);
 
-    table_get_entry(dk_help_topics.strtbl_ui, 2);
+    YgSys_GetStrFromResource(dk_help_topics.strtbl_ui, 2);
     dk_help_font_black();
-    return ceilf_vfpu(font_wtext_lines((w - 19) << 6, text) / 64.0f);
+    return sceVfpuScalarCeil(YgFont_GetStrBoxHeight((w - 19) << 6, text) / 64.0f);
 }
 
 void dk_help_font_flags(void)
 {
-    if (region_get() == 0) {
-        font_set_flag1(1);
-        font_set_flag8000(1);
+    if (YgSys_GetSaleZone() == 0) {
+        YgFont_SetJpnTabooFlg(1);
+        YgFont_SetRubyCharFlg(1);
     } else {
-        font_set_flag8(1);
-        font_set_flag8000(0);
+        YgFont_SetWordSeparateFlg(1);
+        YgFont_SetRubyCharFlg(0);
     }
-    font_set_flag4(1);
-    font_set_flag2(1);
+    YgFont_SetShadowFlg(1);
+    YgFont_SetChColorFlg(1);
 }
 
 void dk_help_font_white(void)
 {
     dk_help_font_flags();
-    font_set_size(14, 14);
-    font_set_color(0xFFFFFFFF);
+    YgFont_SetSize(14, 14);
+    YgFont_SetDefaultColor(0xFFFFFFFF);
 }
 
 void dk_help_font_black(void)
 {
     dk_help_font_flags();
-    font_set_size(14, 14);
-    font_set_color(0xFF000000);
+    YgFont_SetSize(14, 14);
+    YgFont_SetDefaultColor(0xFF000000);
 }
 
 void dk_pager_init(DkPager *p)
@@ -711,8 +711,8 @@ void *dk_pager_draw(void *list, DkPager *p)
                 cw = 480 - p->x;
             if (cy + ch > 272)
                 ch = 272 - p->y;
-            list = dl_scissor(list, cx, cy, cw, ch);
-            list = dl_enable(list, 2);
+            list = EhPckt_GuScissor(list, cx, cy, cw, ch);
+            list = EhPckt_GuEnable(list, 2);
         }
         for (i = 0; i < p->n; i++) {
             y = p->scroll + (sum + (p->y + p->pad_t));
@@ -725,7 +725,7 @@ void *dk_pager_draw(void *list, DkPager *p)
                 list = p->draw_row(l, i, p->x + p->pad_l, y, w, h);
             }
         }
-        list = dl_disable(list, 2);
+        list = EhPckt_GuDisable(list, 2);
     }
     return list;
 }
@@ -764,12 +764,12 @@ void dk_help_pages_init(void *heap, void *gim, void *gim_box, void *strtbl, void
     dk_help_pages.heap = heap;
     dk_help_pages.gim = gim;
     dk_help_pages.gim_box = gim_box;
-    menu_init(&dk_help_pages.menu, heap);
+    ygBasicWindow_Init(&dk_help_pages.menu, heap);
     memset(d, 0, sizeof(*d));
     d->visible = 1;
     d->color = 0xFFFFFFFF;
     d->style = 0;
-    menu_add_item(&dk_help_pages.menu, d);
+    ygBasicWindow_Create(&dk_help_pages.menu, d);
     memset(p, 0, sizeof(*p));
     p->pad_t = 1;
     p->no_ok = 1;
@@ -814,7 +814,7 @@ void *dk_help_pages_draw(void *list)
 void dk_help_pages_free(void)
 {
     dk_pager_free_(&dk_help_pages.pager);
-    menu_free_items(&dk_help_pages.menu);
+    ygBasicWindow_Term(&dk_help_pages.menu);
     memset(&dk_help_pages, 0, sizeof(dk_help_pages));
 }
 
@@ -845,26 +845,26 @@ void *dk_help_pages_draw_row(void *list, int i, int x, int y, int w, int h)
 {
     unsigned short buf[256];
     DkHelpPages *pg = &dk_help_pages;
-    unsigned short *text = table_get_entry(dk_help_pages.strtbl, i + dk_help_pages.first);
+    unsigned short *text = YgSys_GetStrFromResource(dk_help_pages.strtbl, i + dk_help_pages.first);
     int heading = dk_help_pages_is_heading(text);
     unsigned short *mark;
     int indent;
 
     dk_help_pages_font();
-    font_text_set(list);
+    YgFont_SetEhPckt(list);
     if (heading) {
-        mark = table_get_entry(pg->strtbl_ui, 3);
-        indent = ceilf_vfpu(font_measure_text(mark) / 64.0f);
-        wcscpy(buf, text + 1);
-        font_draw_text(x << 6, (y + 1) << 6, (480 - x) << 6, mark);
-        font_draw_wtext_ex((x + indent) << 6, (y + 1) << 6, (w - indent + 1) << 6, (h + 1) << 6, buf, -1);
+        mark = YgSys_GetStrFromResource(pg->strtbl_ui, 3);
+        indent = sceVfpuScalarCeil(YgFont_GetStrWidth(mark) / 64.0f);
+        YgSys_wcscpy(buf, text + 1);
+        YgFont_PrintLine64(x << 6, (y + 1) << 6, (480 - x) << 6, mark);
+        YgFont_PrintBox64((x + indent) << 6, (y + 1) << 6, (w - indent + 1) << 6, (h + 1) << 6, buf, -1);
     } else {
-        mark = table_get_entry(pg->strtbl_ui, 4);
-        indent = ceilf_vfpu(font_measure_text(mark) / 64.0f);
-        font_draw_text(x << 6, (y + 1) << 6, (480 - x) << 6, mark);
-        font_draw_wtext_ex((x + indent) << 6, (y + 1) << 6, (w - indent + 1) << 6, (h + 1) << 6, text, -1);
+        mark = YgSys_GetStrFromResource(pg->strtbl_ui, 4);
+        indent = sceVfpuScalarCeil(YgFont_GetStrWidth(mark) / 64.0f);
+        YgFont_PrintLine64(x << 6, (y + 1) << 6, (480 - x) << 6, mark);
+        YgFont_PrintBox64((x + indent) << 6, (y + 1) << 6, (w - indent + 1) << 6, (h + 1) << 6, text, -1);
     }
-    return font_text_clear();
+    return YgFont_GetEhPckt();
 }
 
 /* headings get a filled box; every row a separator line under it */
@@ -872,13 +872,13 @@ void *dk_help_pages_draw_row_bg(void *list, int i, int x, int y, int w, int h)
 {
     DkHelpPages *pg = &dk_help_pages;
 
-    if (dk_help_pages_is_heading(table_get_entry(dk_help_pages.strtbl, i + dk_help_pages.first))) {
-        list = dl_ambient_color(list, 0xFF8DB6C5);
-        list = dl_blend_func(list, 0, 2, 3, 0, 0);
-        list = dl_enable(list, 4);
-        list = dl_set_tex_filter(list, 0, 0);
-        list = dl_enable(list, 9);
-        list = gim_set_texture(list, pg->gim_box);
+    if (dk_help_pages_is_heading(YgSys_GetStrFromResource(dk_help_pages.strtbl, i + dk_help_pages.first))) {
+        list = EhPckt_GuAmbientColor(list, 0xFF8DB6C5);
+        list = EhPckt_GuBlendFunc(list, 0, 2, 3, 0, 0);
+        list = EhPckt_GuEnable(list, 4);
+        list = EhPckt_GuTexFilter(list, 0, 0);
+        list = EhPckt_GuEnable(list, 9);
+        list = EhGimPckt_SetTextureSimple(list, pg->gim_box);
         list = dk_help_frame(list, x, y + 1, 0, 0x70, 11, 11, w, h - 1, 1, 1);
     }
     return dk_help_draw_rect(list, x, y + h - 1, w, 1, 0xFF879FA5);
@@ -889,7 +889,7 @@ void *dk_help_pages_draw_cursor(void *list, int x, int y, int w, int h)
     DkHelpPages *pg = &dk_help_pages;
 
     if (dk_help_pages.pager.active)
-        return dk_help_box_blink(list, pg->gim_box, x, y + 1, w, h - 1, 0, *gfx_get_state());
+        return dk_help_box_blink(list, pg->gim_box, x, y + 1, w, h - 1, 0, *EhGe_GetInfo());
     return dk_help_box(list, pg->gim_box, x, y, w, h - 1, 0);
 }
 
@@ -902,50 +902,50 @@ void *dk_help_pages_draw_frame(void *list, int x, int y, int h, int scroll, int 
     d->x = x;
     d->y = y;
     d->h = h - 1;
-    menu_layout(&list, &dk_help_pages.menu);
+    ygBasicWindow_Draw(&list, &dk_help_pages.menu);
     list = dk_help_scrollbar(list, dk_help_pages.gim, x + 2, y + 6, h - 11, scroll, total, h - 3, dk_help_pages.pager.active);
     return list;
 }
 
 int dk_help_pages_row_height(int i, int w)
 {
-    unsigned short *text = table_get_entry(dk_help_pages.strtbl, i + dk_help_pages.first);
-    unsigned short *mark = table_get_entry(dk_help_pages.strtbl_ui, 3);
+    unsigned short *text = YgSys_GetStrFromResource(dk_help_pages.strtbl, i + dk_help_pages.first);
+    unsigned short *mark = YgSys_GetStrFromResource(dk_help_pages.strtbl_ui, 3);
     int indent;
 
     dk_help_pages_font();
-    indent = ceilf_vfpu(font_measure_text(mark) / 64.0f);
-    return ceilf_vfpu(font_wtext_lines((w - indent + 1) << 6, text) / 64.0f);
+    indent = sceVfpuScalarCeil(YgFont_GetStrWidth(mark) / 64.0f);
+    return sceVfpuScalarCeil(YgFont_GetStrBoxHeight((w - indent + 1) << 6, text) / 64.0f);
 }
 
 void dk_help_pages_font(void)
 {
-    if (region_get() == 0) {
-        font_set_flag1(1);
-        font_set_flag8000(1);
+    if (YgSys_GetSaleZone() == 0) {
+        YgFont_SetJpnTabooFlg(1);
+        YgFont_SetRubyCharFlg(1);
     } else {
-        font_set_flag8(1);
-        font_set_flag8000(0);
+        YgFont_SetWordSeparateFlg(1);
+        YgFont_SetRubyCharFlg(0);
     }
-    font_set_flag4(1);
-    font_set_flag2(1);
-    font_set_size(14, 14);
-    font_set_color(0xFF000000);
+    YgFont_SetShadowFlg(1);
+    YgFont_SetChColorFlg(1);
+    YgFont_SetSize(14, 14);
+    YgFont_SetDefaultColor(0xFF000000);
 }
 
 /* heading rows start with the mark character of strtbl_ui entry 3 */
 int dk_help_pages_is_heading(unsigned short *text)
 {
-    return *text == *table_get_entry(dk_help_pages.strtbl_ui, 3);
+    return *text == *YgSys_GetStrFromResource(dk_help_pages.strtbl_ui, 3);
 }
 
 /* flat rectangle */
 void *dk_help_draw_rect(void *list, int x, int y, int w, int h, unsigned int color)
 {
-    list = dl_disable(list, 9);
-    list = dl_color(list, color);
-    list = draw_set_offsets(list, 1, 1, w, h);
-    return draw_sprite(list, x, y, 0, 0, 0, 0, 0);
+    list = EhPckt_GuDisable(list, 9);
+    list = EhPckt_GuColor(list, color);
+    list = EhPckt_GuSpriteMode(list, 1, 1, w, h);
+    return EhPckt_GuDrawSprite(list, x, y, 0, 0, 0, 0, 0);
 }
 
 /* w x h texels at (u, v) drawn unscaled at (x, y) */
@@ -957,8 +957,8 @@ void *dk_help_sprite(void *list, int x, int y, int u, int v, int w, int h)
 /* tw x th texels at (u, v) stretched to w x h at (x, y) */
 void *dk_help_sprite_ex(void *list, int x, int y, int u, int v, int tw, int th, int w, int h)
 {
-    list = draw_set_offsets(list, tw, th, w, h);
-    return draw_sprite(list, x, y, 0, u, v, 0, 0);
+    list = EhPckt_GuSpriteMode(list, tw, th, w, h);
+    return EhPckt_GuDrawSprite(list, x, y, 0, u, v, 0, 0);
 }
 
 /* nine-slice box: the cw x ch texel frame at (u, v) with bw x bh corners, drawn as w x h at (x, y) */
@@ -1000,7 +1000,7 @@ void dk_help_text_init(void *heap, void *gim, void *gim_box, unsigned short *tex
     dk_help_text.heap = heap;
     dk_help_text.gim = gim;
     dk_help_text.gim_box = gim_box;
-    menu_init(&dk_help_text.menu, heap);
+    ygBasicWindow_Init(&dk_help_text.menu, heap);
     memset(d, 0, sizeof(*d));
     d->visible = 1;
     d->x = 200;
@@ -1009,7 +1009,7 @@ void dk_help_text_init(void *heap, void *gim, void *gim_box, unsigned short *tex
     d->h = 205;
     d->color = 0xFFFFFFFF;
     d->style = 0;
-    menu_add_item(&dk_help_text.menu, d);
+    ygBasicWindow_Create(&dk_help_text.menu, d);
     dk_help_text_set(text);
 }
 
@@ -1022,7 +1022,7 @@ void dk_help_text_set(unsigned short *text)
     dk_help_text.image_h = 0;
     dk_help_text.total = 0;
     dk_help_text_font();
-    dk_help_text.text_h = font_wtext_lines(0x4080, dk_help_text.text) / 64.0f;
+    dk_help_text.text_h = YgFont_GetStrBoxHeight(0x4080, dk_help_text.text) / 64.0f;
     dk_help_text_measure();
 }
 
@@ -1038,31 +1038,31 @@ void *dk_help_text_draw(void *list)
     int scroll;
     int h;
 
-    menu_layout(&list, &dk_help_text.menu);
+    ygBasicWindow_Draw(&list, &dk_help_text.menu);
     list = dk_help_scrollbar(list, dk_help_text.gim, 463, 38, 194, dk_help_text.scroll, dk_help_text.total, 195, 1);
     list = dk_help_draw_rect(list, 462, 34, 1, 200, 0xFF479FC1);
-    list = dl_scissor(list, 205, 37, 258, 195);
-    list = dl_enable(list, 2);
+    list = EhPckt_GuScissor(list, 205, 37, 258, 195);
+    list = EhPckt_GuEnable(list, 2);
     dk_help_text_font();
-    font_text_set(list);
+    YgFont_SetEhPckt(list);
     text = dk_help_text.text;
     scroll = dk_help_text.scroll;
-    h = 195 - scroll + font_line_height();
-    font_draw_wtext_ex(0x3340, (scroll + 37) << 6, 0x4080, h << 6, text, -1);
-    list = font_text_clear();
+    h = 195 - scroll + YgFont_GetStrHeight();
+    YgFont_PrintBox64(0x3340, (scroll + 37) << 6, 0x4080, h << 6, text, -1);
+    list = YgFont_GetEhPckt();
     if (dk_help_text.image) {
-        list = dl_ambient_color(list, 0xFFFFFFFF);
-        list = dl_enable(list, 9);
-        list = gim_set_texture(list, t->image);
+        list = EhPckt_GuAmbientColor(list, 0xFFFFFFFF);
+        list = EhPckt_GuEnable(list, 9);
+        list = EhGimPckt_SetTextureSimple(list, t->image);
         list = dk_help_sprite(list, 205, t->scroll + 47 + t->text_h, 0, 0, t->image_w, t->image_h);
     }
-    list = dl_disable(list, 2);
+    list = EhPckt_GuDisable(list, 2);
     return list;
 }
 
 void dk_help_text_free(void)
 {
-    menu_free_items(&dk_help_text.menu);
+    ygBasicWindow_Term(&dk_help_text.menu);
     memset(&dk_help_text, 0, sizeof(dk_help_text));
 }
 
@@ -1070,7 +1070,7 @@ void dk_help_text_free(void)
 void dk_help_text_scroll(void)
 {
     DkHelpText *t = &dk_help_text;
-    PadState *pad = pad_get();
+    PadState *pad = EhPad_Get();
 
     if (pad->b.analog_y > 158)
         t->scroll -= ((pad->b.analog_y - 158) * 4) / 64.0f;
@@ -1092,7 +1092,7 @@ void dk_help_text_set_image(void *gim)
 
     dk_help_text.image = gim;
     if (gim) {
-        DkGimImage *img = gim_find_block(gim, 4);
+        DkGimImage *img = EhGim_GetTextureInfo(gim, 4);
         t->image_w = img->w;
         t->image_h = img->h;
     } else {
@@ -1109,17 +1109,17 @@ void dk_help_text_measure(void)
 
 void dk_help_text_font(void)
 {
-    if (region_get() == 0) {
-        font_set_flag1(1);
-        font_set_flag8000(1);
+    if (YgSys_GetSaleZone() == 0) {
+        YgFont_SetJpnTabooFlg(1);
+        YgFont_SetRubyCharFlg(1);
     } else {
-        font_set_flag8(1);
-        font_set_flag8000(0);
+        YgFont_SetWordSeparateFlg(1);
+        YgFont_SetRubyCharFlg(0);
     }
-    font_set_flag4(1);
-    font_set_flag2(1);
-    font_set_size(14, 14);
-    font_set_color(0xFF000000);
+    YgFont_SetShadowFlg(1);
+    YgFont_SetChColorFlg(1);
+    YgFont_SetSize(14, 14);
+    YgFont_SetDefaultColor(0xFF000000);
 }
 
 /* window01-style box (texels (0, 112), 11x11 with 1-pixel borders) tinted `color` (0: light blue) */
@@ -1127,12 +1127,12 @@ void *dk_help_box(void *list, void *gim, int x, int y, int w, int h, unsigned in
 {
     if (color == 0)
         color = 0xFF389DFF;
-    list = dl_ambient_color(list, color);
-    list = dl_blend_func(list, 0, 2, 3, 0, 0);
-    list = dl_enable(list, 4);
-    list = dl_set_tex_filter(list, 0, 0);
-    list = dl_enable(list, 9);
-    list = gim_set_texture(list, gim);
+    list = EhPckt_GuAmbientColor(list, color);
+    list = EhPckt_GuBlendFunc(list, 0, 2, 3, 0, 0);
+    list = EhPckt_GuEnable(list, 4);
+    list = EhPckt_GuTexFilter(list, 0, 0);
+    list = EhPckt_GuEnable(list, 9);
+    list = EhGimPckt_SetTextureSimple(list, gim);
     return dk_help_frame(list, x, y, 0, 112, 11, 11, w, h, 1, 1);
 }
 
@@ -1180,21 +1180,21 @@ void *dk_help_scrollbar(void *list, void *gim, int x, int y, int h, int scroll, 
     /* top is a variable only for the thumb; the track takes y + 6 and the arrows (y + h) - 6 written out:
        that is what gives top the highest register and leaves the other eight in the order of the original */
     top = y + 6;
-    list = dl_ambient_color(list, 0xFFFFFFFF);
-    list = dl_blend_func(list, 0, 2, 3, 0, 0);
-    list = dl_enable(list, 4);
-    list = dl_set_tex_filter(list, 0, 0);
-    list = dl_enable(list, 9);
-    list = gim_set_texture(list, gim);
+    list = EhPckt_GuAmbientColor(list, 0xFFFFFFFF);
+    list = EhPckt_GuBlendFunc(list, 0, 2, 3, 0, 0);
+    list = EhPckt_GuEnable(list, 4);
+    list = EhPckt_GuTexFilter(list, 0, 0);
+    list = EhPckt_GuEnable(list, 9);
+    list = EhGimPckt_SetTextureSimple(list, gim);
     list = dk_help_scroll_track(list, x, y + 6, h - 12);
     list = dk_help_scroll_arrows(list, x + 1, y, x + 1, (y + h) - 6);
     list = dk_help_scroll_thumb(list, x + 2, (float)top + pos * ((float)((y + h) - thumb - 6) - (float)top), thumb, arrows);
     if (arrows) {
         int up = 0;
         int down = 0;
-        unsigned int alpha = fabsf_vfpu((float)(int)(*gfx_get_state() % 30 - 15) / 15.0f * 255.0f);
+        unsigned int alpha = sceVfpuScalarAbs((float)(int)(*EhGe_GetInfo() % 30 - 15) / 15.0f * 255.0f);
 
-        list = dl_ambient_color(list, alpha << 24 | 0xFFFFFF);
+        list = EhPckt_GuAmbientColor(list, alpha << 24 | 0xFFFFFF);
         if (max == view) {
             up = 0;
             down = 0;
@@ -1215,12 +1215,12 @@ void *dk_help_scrollbar(void *list, void *gim, int x, int y, int h, int scroll, 
 /* three-piece vertical strip: (u0, v0) w0 x h0 cap, (u1, v1) w1 x th1 stretched to h1, (u2, v2) w2 x h2 cap */
 void *dk_help_slice3(void *list, int x, int y, int u0, int v0, int w0, int h0, int u1, int v1, int w1, int th1, int h1, int u2, int v2, int w2, int h2)
 {
-    list = draw_set_offsets(list, w0, h0, w0, h0);
-    list = draw_sprite(list, x, y, 0, u0, v0, 0, 0);
-    list = draw_set_offsets(list, w1, th1, w1, h1);
-    list = draw_sprite(list, x, y + h0, 0, u1, v1, 0, 0);
-    list = draw_set_offsets(list, w2, h2, w2, h2);
-    return draw_sprite(list, x, h1 + (y + h0), 0, u2, v2, 0, 0);
+    list = EhPckt_GuSpriteMode(list, w0, h0, w0, h0);
+    list = EhPckt_GuDrawSprite(list, x, y, 0, u0, v0, 0, 0);
+    list = EhPckt_GuSpriteMode(list, w1, th1, w1, h1);
+    list = EhPckt_GuDrawSprite(list, x, y + h0, 0, u1, v1, 0, 0);
+    list = EhPckt_GuSpriteMode(list, w2, h2, w2, h2);
+    return EhPckt_GuDrawSprite(list, x, h1 + (y + h0), 0, u2, v2, 0, 0);
 }
 
 void *dk_help_scroll_track(void *list, int x, int y, int h)

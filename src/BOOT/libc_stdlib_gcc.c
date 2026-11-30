@@ -10,7 +10,7 @@ typedef struct LibcAtexit {            /* newlib struct _atexit */
     unsigned int fntypes;              /* +0x108 bit i: fns[i] takes (status, arg) */
 } LibcAtexit;
 
-void *libc_get_thread_module(void);    /* the calling thread's struct _reent */
+void *_getmodreent(void);    /* the calling thread's struct _reent */
 void *_malloc_r(void *r, unsigned int n);
 int _close(int fd);
 int sceKernelCpuSuspendIntr(void);
@@ -20,7 +20,7 @@ extern int libc_errno;                 /* 0x08E35A34 */
 int atexit(void (*fn)(void))
 {
     int flags = sceKernelCpuSuspendIntr();
-    char *r = libc_get_thread_module();
+    char *r = _getmodreent();
     LibcAtexit *p = *(LibcAtexit **)(r + 0x148);
 
     if (p == 0) {

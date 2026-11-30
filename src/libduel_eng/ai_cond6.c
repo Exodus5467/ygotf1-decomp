@@ -12,8 +12,8 @@ extern DuelAiCard duel_ai_chain_cards[0x56];   /* 0x08906338 cards answering a c
 extern unsigned int duel_w_08913CF4;
 extern unsigned int duel_ai_player;            /* 0x08919648 */
 
-unsigned int card_get_type(int);
-int card_is_monster(int id);
+unsigned int CARD_GetType(int);
+int CARD_IsMonster(int id);
 int duel_0886C2E0(unsigned int p, unsigned int id);
 int duel_count_active(int id);
 int field_get_card(unsigned int, int);
@@ -29,8 +29,8 @@ int duel_0880A8AC(unsigned int p, unsigned int q);
 int duel_rand(int n);
 void duel_0880546C(unsigned int p, int z, DuelStats *st);
 unsigned int duel_0884E4A0(DuelAct*);
-int card_get_atk(int);
-int card_get_def(int id);
+int CARD_GetAtk(int);
+int CARD_GetDef(int id);
 int duel_08815548(unsigned int p, unsigned int mask, int atk, int def);
 
 int duel_08814EC8(unsigned int p, DuelAiCard *e, DuelAct *b)
@@ -40,20 +40,20 @@ int duel_08814EC8(unsigned int p, DuelAiCard *e, DuelAct *b)
     unsigned int id = e->id;
     int r;
 
-    if (card_get_type(id) == 0x17) {
+    if (CARD_GetType(id) == 0x17) {
         for (i = 0; i < duel_chain.unk480; i++) {
             if (duel_chain.acts[i].player == p && duel_chain.acts[i].id == id) {
                 return 0;
             }
         }
     }
-    if (card_is_monster(id) == 0 && duel_0886C2E0(p, id) != 0) {
+    if (CARD_IsMonster(id) == 0 && duel_0886C2E0(p, id) != 0) {
         return 0;
     }
-    if (card_get_type(id) == 0x17 && duel_count_active(0x184F) != 0) {
+    if (CARD_GetType(id) == 0x17 && duel_count_active(0x184F) != 0) {
         return 0;
     }
-    if (card_get_type(id) == 0x16 && duel_count_active(0x171D) != 0) {
+    if (CARD_GetType(id) == 0x16 && duel_count_active(0x171D) != 0) {
         return 0;
     }
     for (z = 0; z <= 10; z++) {
@@ -120,7 +120,7 @@ int duel_0881530C(unsigned int p, DuelAct *b)
             return 1;
         }
     }
-    if (!(p != (b->player ^ b->opp) || card_is_monster(b->id) != 0 || b->id == 0x13F9)) {
+    if (!(p != (b->player ^ b->opp) || CARD_IsMonster(b->id) != 0 || b->id == 0x13F9)) {
         return 0;
     }
     for (i = 0; i < 0x101; i++) {
@@ -343,11 +343,11 @@ int duel_08815BD0(unsigned int p, int (*f)(unsigned int p, int zone, int i), int
             id = duel.players[p & 1].hand[i].id;
             v = 0;
             if (atk != 0 && def != 0) {
-                v = MAX(card_get_atk(id), card_get_def(id));
+                v = MAX(CARD_GetAtk(id), CARD_GetDef(id));
             } else if (atk != 0) {
-                v = card_get_atk(id);
+                v = CARD_GetAtk(id);
             } else if (def != 0) {
-                v = card_get_def(id);
+                v = CARD_GetDef(id);
             }
             if (m < 0) {
                 m = v;

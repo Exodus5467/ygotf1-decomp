@@ -110,10 +110,10 @@ void st_field_open_empty(void)
     st_fld_links();
     st_bgm_play_24();
     st_fld_fade_in(0);
-    gfx_overlay_enable(0);
+    YgSys_SetLoading(0);
     st_fade(1, 1, 0);
     while (!st_fld_fade_in_done())
-        sys_frame_wait();
+        blkVSync();
     st_req_set_night(0);
     c->prev = 12;
     c->state = 2;
@@ -129,7 +129,7 @@ void st_field_room_map(void)
 
     fld_cmd_start(0x1E, &arg);
     while (!fld_cmd_poll(0x1E, res))
-        sys_frame_wait();
+        blkVSync();
     room = st_bg_to_room(res[1]);
     if (res[0] != 1) {
         st_pl_room_set(room);
@@ -145,7 +145,7 @@ void st_field_fade_out(void)
 {
     st_fld_fade_out_wait();
     story_ctx.state = 4;
-    gfx_overlay_enable(1);
+    YgSys_SetLoading(1);
 }
 
 /* opens the field of the current room with its characters, partner, events and pickups */
@@ -168,10 +168,10 @@ void st_field_open(void)
     st_fld_night();
     st_bgm_play_room();
     st_fld_fade_in(1);
-    gfx_overlay_enable(0);
+    YgSys_SetLoading(0);
     st_fade(1, 1, 0);
     while (!st_fld_fade_in_done())
-        sys_frame_wait();
+        blkVSync();
     st_req_set_night(0);
     c->prev = 12;
     if (st_ev2_get_4()) {
@@ -239,28 +239,28 @@ void st_field_walk_poll(void)
         case 0:
         default:
             st_fade(0, 1, 0);
-            gfx_overlay_enable(1);
+            YgSys_SetLoading(1);
             c->state = 7;
             break;
         case 1:
             st_ev_run(0x102);
             st_ev_clear();
             st_fade(0, 1, 0);
-            gfx_overlay_enable(1);
+            YgSys_SetLoading(1);
             st_fld_fade_out_wait();
             st_fld_setup(7, 0);
             c->state = 4;
             break;
         case 2:
             st_fade(0, 1, 0);
-            gfx_overlay_enable(1);
+            YgSys_SetLoading(1);
             st_fld_fade_out_wait();
             st_pl_room_set(6);
             c->state = 4;
             break;
         case 3:
             st_fade(0, 1, 0);
-            gfx_overlay_enable(1);
+            YgSys_SetLoading(1);
             st_fld_fade_out_wait();
             st_pl_room_set(0x1A);
             c->state = 4;
@@ -268,13 +268,13 @@ void st_field_walk_poll(void)
         case 4:
             st_ev_clear();
             st_fade(0, 1, 0);
-            gfx_overlay_enable(1);
+            YgSys_SetLoading(1);
             st_fld_fade_out_wait();
             st_fld_setup(2, 0);
             st_pl_room_set(2);
             st_flag666c_set(1);
             st_field_open();
-            sys_frame_wait();
+            blkVSync();
             st_event_start(0xC, -1, -1);
             c->state = 11;
             break;
@@ -336,12 +336,12 @@ void st_field_walk_poll(void)
         break;
     case 9:
         st_fade(0, 1, 0);
-        gfx_overlay_enable(1);
+        YgSys_SetLoading(1);
         c->state = 0x10;
         break;
     case 10:
         st_fade(0, 1, 0);
-        gfx_overlay_enable(1);
+        YgSys_SetLoading(1);
         st_fld_fade_out_wait();
         i = r.minute;
         id = r.hour;
@@ -353,26 +353,26 @@ void st_field_walk_poll(void)
         break;
     case 11:
         st_fade(0, 1, 0);
-        gfx_overlay_enable(1);
+        YgSys_SetLoading(1);
         st_fld_fade_out_wait();
         st_fld_setup(7, 0);
         c->state = 4;
         break;
     case 12:
         st_fade(0, 1, 0);
-        gfx_overlay_enable(1);
+        YgSys_SetLoading(1);
         st_fld_fade_out_wait();
         st_fld_setup(0xB, 0);
         c->state = 4;
         break;
     case 13:
         st_fade(0, 1, 0);
-        gfx_overlay_enable(1);
+        YgSys_SetLoading(1);
         c->state = 0x13;
         break;
     case 14:
         st_fade(0, 1, 0);
-        gfx_overlay_enable(1);
+        YgSys_SetLoading(1);
         c->state = 0x19;
         break;
     case 20:
@@ -381,7 +381,7 @@ void st_field_walk_poll(void)
         break;
     case 21:
         st_fade(0, 1, 0);
-        gfx_overlay_enable(1);
+        YgSys_SetLoading(1);
         st_fld_fade_out_wait();
         st_pl_room_set(st_bg_to_room(r.bg));
         c->state = 4;
@@ -409,7 +409,7 @@ void st_field_walk_poll(void)
         break;
     case 22:
         st_fade(0, 1, 0);
-        gfx_overlay_enable(1);
+        YgSys_SetLoading(1);
         st_fld_fade_out_wait();
         st_pl_room_set(0x1B);
         c->state = 4;
@@ -447,19 +447,19 @@ void st_vm_menu(void)
     case 102:
         st_ev_clear();
         st_fade(0, 1, 0);
-        gfx_overlay_enable(1);
+        YgSys_SetLoading(1);
         c->state = 0xD;
         break;
     case 103:
         st_ev_clear();
         st_fade(0, 1, 0);
-        gfx_overlay_enable(1);
+        YgSys_SetLoading(1);
         c->state = 0x16;
         break;
     case 104:
         st_ev_clear();
         st_fade(0, 1, 0);
-        gfx_overlay_enable(1);
+        YgSys_SetLoading(1);
         st_lesson_duel_start();
         c->state = 12;
         st_req_set_exit(6);
@@ -468,7 +468,7 @@ void st_vm_menu(void)
     case 105:
         st_ev_clear();
         st_fade(0, 1, 0);
-        gfx_overlay_enable(1);
+        YgSys_SetLoading(1);
         st_lesson_duel_start2();
         c->state = 12;
         st_req_set_exit(8);
@@ -476,12 +476,12 @@ void st_vm_menu(void)
     case 106:
         st_ev_clear();
         st_fade(0, 1, 0);
-        gfx_overlay_enable(1);
+        YgSys_SetLoading(1);
         st_fld_fade_out_wait();
         st_pl_room_set(2);
         st_flag666c_set(1);
         st_field_open();
-        sys_frame_wait();
+        blkVSync();
         st_event_start(0xD, -1, -1);
         c->state = 11;
         st_pl_x18_set(-1);
@@ -490,7 +490,7 @@ void st_vm_menu(void)
         if (st_mod_loaded(0)) {
             if (st_check_ending() == 0) {
                 st_ev_clear();
-                gfx_overlay_enable(0);
+                YgSys_SetLoading(0);
                 st_fade(1, 1, 0);
                 if (st_duel_pending()) {
                     st_duel_prepare();
@@ -509,13 +509,13 @@ void st_vm_menu(void)
     case 108:
         st_ev_clear();
         st_fade(0, 1, 0);
-        gfx_overlay_enable(1);
+        YgSys_SetLoading(1);
         st_pl_x18_set(-1);
         break;
     case 109:
         st_fld_fade_out_wait();
         st_field_open();
-        sys_frame_wait();
+        blkVSync();
         st_event_start(0xB, -1, -1);
         c->state = 11;
         st_pl_x18_set(-1);
@@ -524,7 +524,7 @@ void st_vm_menu(void)
         if (st_check_ending() == 0) {
             st_ev_clear();
             st_fade(0, 1, 0);
-            gfx_overlay_enable(1);
+            YgSys_SetLoading(1);
             st_fld_fade_out_wait();
             c->state = 4;
             st_pl_x18_set(-1);
@@ -533,7 +533,7 @@ void st_vm_menu(void)
     case 111:
         st_ev_clear();
         st_fade(0, 1, 0);
-        gfx_overlay_enable(1);
+        YgSys_SetLoading(1);
         st_fld_fade_out_wait();
         st_fld_setup(7, 0);
         c->state = 4;
@@ -551,7 +551,7 @@ int st_check_ending(void)
         if (scal_get_cal_month() == 8) {
             st_pl_x18_set(-1);
             st_fade(0, 1, 0);
-            gfx_overlay_enable(1);
+            YgSys_SetLoading(1);
             c->state = 0x32;
             return 1;
         }
@@ -562,14 +562,14 @@ int st_check_ending(void)
         case 2:
             st_pl_x18_set(-1);
             st_fade(0, 1, 0);
-            gfx_overlay_enable(1);
+            YgSys_SetLoading(1);
             c->state = 0x32;
             return 1;
         case 3:
             st_pl_x18_set(-1);
             st_req_set_c(1);
             st_fade(0, 1, 0);
-            gfx_overlay_enable(1);
+            YgSys_SetLoading(1);
             c->state = 0x2E;
             return 1;
         }

@@ -12,11 +12,11 @@ int duel_card_check_9148(unsigned int p, int id);
 int duel_has_st_12be(unsigned int p);
 int duel_req_flag(int i);
 int duel_msg_busy(void);
-int card_is_in_group_1a58(int id);
-int card_attribute_icon_in_2_3(int id);
-int card_id_remap_164a(int id);
-int card_is_attribute6(int id);
-int card_is_monster(int id);
+int CARD_IsAbleToSpecialSummon(int id);
+int CARD_IsThisSpecialSummonMonster(int id);
+int CARD_GetThisMonstersWeapon(int id);
+int CARD_IsThisToonMonster(int id);
+int CARD_IsMonster(int id);
 int duel_can_special_summon(unsigned int p);
 int duel_card_protected(int id, int uid);
 unsigned int duel_hand_locked(unsigned int p);
@@ -317,11 +317,11 @@ int duel_card_dfac8(unsigned int p, int id, int field)
 {
     int r;
 
-    if (card_is_in_group_1a58(id) == 0) {
+    if (CARD_IsAbleToSpecialSummon(id) == 0) {
         return 0;
     }
-    if (card_attribute_icon_in_2_3(id) != 0) {
-        if (field != 0 && card_is_attribute6(id) != 0 && duel_has_st_12be(p) != 0) {
+    if (CARD_IsThisSpecialSummonMonster(id) != 0) {
+        if (field != 0 && CARD_IsThisToonMonster(id) != 0 && duel_has_st_12be(p) != 0) {
             return 1;
         }
         return 0;
@@ -339,7 +339,7 @@ int duel_card_dfac8(unsigned int p, int id, int field)
     case 0x164D:
     case 0x164E:
     case 0x164F:
-        if (duel_card_check_9148(p, card_id_remap_164a(id)) == 0) {
+        if (duel_card_check_9148(p, CARD_GetThisMonstersWeapon(id)) == 0) {
             return 0;
         }
         break;
@@ -381,7 +381,7 @@ int duel_088DFCC8(unsigned int uid)
 
     if (f & 1) {
         r = 0;
-    } else if ((f & 2) && card_is_monster(duel.list[uid].id)) {
+    } else if ((f & 2) && CARD_IsMonster(duel.list[uid].id)) {
         r = 0;
     } else if ((f & 4) && (uid & 1) == 0) {
         r = 0;

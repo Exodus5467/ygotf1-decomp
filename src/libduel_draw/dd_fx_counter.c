@@ -32,8 +32,8 @@ typedef struct DdFxCounter {           /* 0x100 */
     DdWVert hand_copy[2][4];           /* +0xB0 */
 } DdFxCounter;
 
-float *mat3_rot_z(float *out, float *m, float a);
-float *mat4_transform_vec4(FxVec4 *out, float *m, FxVec4 *v);
+float *sceVfpuMatrix3RotZ(float *out, float *m, float a);
+float *sceVfpuMatrix4Transform(FxVec4 *out, float *m, FxVec4 *v);
 void *memcpy(void *, const void *, size_t);
 void dd_mtx_mvp_cur(float *out);
 void dd_roll_number(int x, int y, int from, int to, float t);
@@ -49,7 +49,7 @@ int dd_fx_counter_start(float *pos, int from, int to, DdTaskTermFn term, void *a
         fx = dd_task_mem(id);
         fx->from = from;
         fx->to = to;
-        vec3_copy(fx->pos, pos);
+        sceVfpuVector3Copy(fx->pos, pos);
         fx->kind = 0;
     }
     return id;
@@ -94,23 +94,23 @@ int dd_fx_counter_update(int state, DdFxCounter *fx)
         v.x = fx->pos[0];
         v.y = fx->pos[1];
         v.z = fx->pos[2];
-        mtx_set_mode(2);
-        mtx_push();
-        mtx_identity();
+        EhGum_MatrixMode(2);
+        EhGum_PushMatrix();
+        EhGum_LoadIdentity();
         dd_mtx_mvp_cur(mvp);
-        mtx_pop();
-        mat4_transform_vec4(&v, mvp, &v);
+        EhGum_PopMatrix();
+        sceVfpuMatrix4Transform(&v, mvp, &v);
         x = v.x * 480.0f / v.w + 2048.0f + 74.0f - 1808.0f;
         y = v.y * -272.0f / v.w + 2048.0f + -4.0f - 1912.0f + -8.0f;
 
         /* the window */
-        list = dl_select_layer(4, 0);
+        list = EhPckt_Open(4, 0);
         list = dd_depth_enable(list, 0, 0);
         list = dd_tex_enable(list, 1, 1, 1, 0, 1, 1, 1);
         list = dd_blend_enable(list, 1, 0, 2, 3, 0, 0);
         list = dd_tex_pack(list, 24);
-        list = dl_color(list, ((unsigned int)(in * 255.0f * out) << 24) | 0xFFFFFF);
-        dl_set_list(list);
+        list = EhPckt_GuColor(list, ((unsigned int)(in * 255.0f * out) << 24) | 0xFFFFFF);
+        EhPckt_Close(list);
         if (state == 1) {
             int x0 = x - 22;
             int y0 = y - 29;
@@ -136,16 +136,16 @@ int dd_fx_counter_update(int state, DdFxCounter *fx)
             fx->num_x = (u1 - u0) / 2;
             fx->num_y = 7;
         }
-        list = dl_select_layer(4, 0);
-        list = draw_array(list, 6, 0x800102, 2, 0, fx->bg);
-        dl_set_list(list);
+        list = EhPckt_Open(4, 0);
+        list = EhGumPckt_DrawArray(list, 6, 0x800102, 2, 0, fx->bg);
+        EhPckt_Close(list);
 
         /* the hand */
         if (state == 1) {
-            vec3_set(fx->hand[0], -1.5f, -15.0f, 0.0f);
-            vec3_set(fx->hand[1], -1.5f, 2.0f, 0.0f);
-            vec3_set(fx->hand[2], 1.5f, -15.0f, 0.0f);
-            vec3_set(fx->hand[3], 1.5f, 2.0f, 0.0f);
+            sceVfpuVector3Set(fx->hand[0], -1.5f, -15.0f, 0.0f);
+            sceVfpuVector3Set(fx->hand[1], -1.5f, 2.0f, 0.0f);
+            sceVfpuVector3Set(fx->hand[2], 1.5f, -15.0f, 0.0f);
+            sceVfpuVector3Set(fx->hand[3], 1.5f, 2.0f, 0.0f);
             fx->hand_v[0].u = 0;
             fx->hand_v[0].v = 53;
             fx->hand_v[0].x = 0;
@@ -171,17 +171,17 @@ int dd_fx_counter_update(int state, DdFxCounter *fx)
             t = (float)fx->spin * 6.2831855f / 16.0f;
         else
             t = (float)(16 - fx->spin) * 6.2831855f / 16.0f;
-        mat3_identity(m3);
-        mat3_rot_z(m3, m3, t);
+        sceVfpuMatrix3Unit(m3);
+        sceVfpuMatrix3RotZ(m3, m3, t);
         for (k = 0; k < 4; k++) {
-            mat3_transform_vec3(p, m3, fx->hand[k]);
+            sceVfpuMatrix3Transform(p, m3, fx->hand[k]);
             fx->hand_v[k].x = p[0] + (float)x + 1.0f;
             fx->hand_v[k].y = p[1] + (float)y + 11.0f;
         }
         memcpy(fx->hand_copy[buf], fx->hand_v, sizeof(fx->hand_v));
-        list = dl_select_layer(4, 0);
-        list = draw_array(list, 4, 0x800102, 4, 0, fx->hand_copy[buf]);
-        dl_set_list(list);
+        list = EhPckt_Open(4, 0);
+        list = EhGumPckt_DrawArray(list, 4, 0x800102, 4, 0, fx->hand_copy[buf]);
+        EhPckt_Close(list);
         fx->tick++;
 
         /* the number */

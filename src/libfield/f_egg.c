@@ -12,35 +12,35 @@ typedef struct FeggFrame {
     short u, v, w, h;
 } FeggFrame;
 
-void *gim_set_texture(void *list, void *gim);
-void *dl_ambient_color(void *list, unsigned int color);
+void *EhGimPckt_SetTextureSimple(void *list, void *gim);
+void *EhPckt_GuAmbientColor(void *list, unsigned int color);
 void *fld_draw_cell1(void *list, int x, int y, int u, int v, int w, int h);
 int *fld_item_info(int i);
 void fld_player_fx(int kind, void *icon);
 unsigned int fld_color_lerp(float t, unsigned int a, unsigned int b);
-unsigned short region_pick_value(int flag);
-unsigned short *wcscpy(unsigned short *d, const unsigned short *s);
-unsigned short *wcscat(unsigned short *d, const unsigned short *s);
-int wsprintf(unsigned short *out, unsigned short *fmt, ...);
-FieldCamera *camera_get(void);
+unsigned short YgSys_GetAssignButton(int flag);
+unsigned short *YgSys_wcscpy(unsigned short *d, const unsigned short *s);
+unsigned short *YgSys_wcscat(unsigned short *d, const unsigned short *s);
+int YgSys_swprintf(unsigned short *out, unsigned short *fmt, ...);
+FieldCamera *tgCamera_GetCamera(void);
 #ifdef __MWERKS__
 void mat4_mul_rot_x(float a, Mat4 *out, Mat4 *m);
 #else
 void mat4_mul_rot_x(Mat4 *out, Mat4 *m, float a);
 #define mat4_mul_rot_x(a, out, m) mat4_mul_rot_x(out, m, a) /* port: argument order of the definition */
 #endif
-void *efs_start(const char *name, const char *path, int flag);
-void efs_send(void *e, int a, int b, void *arg);
-void efs_inst_free(void *e);
-void efs_update(void);
+void *EfScrSys_Create(const char *name, const char *path, int flag);
+void EfScrSys_SendEvent(void *e, int a, int b, void *arg);
+void EfScrSys_Destroy(void *e);
+void EfScrSys_Draw(void);
 void *fld_dl_clear(void *list, int z, unsigned int color);
-void *light_set(void *list, int i, void *light);
-void *light_enable(void *list, int i);
-void *light_set_ambient(void *list, unsigned int color);
-void mtx_scale3(Vec3 *s);
+void *tgLight_Set(void *list, int i, void *light);
+void *tgLight_Enable(void *list, int i);
+void *tgLight_Ambient(void *list, unsigned int color);
+void EhGum_Scale(Vec3 *s);
 void *fcam_apply(void *list);
-void *model_load(void *data, void **anims);
-void model_anim_set(void *m, void *data);
+void *tgModel_Create(void *data, void **anims);
+void tgModel_SetUniqueMotion(void *m, void *data);
 
 void fegg_start(void);
 void fegg_fade_in(void);
@@ -130,7 +130,7 @@ void fegg_start(void)
     int se;
 
     fmsg_set_input(0);
-    fmsg_set_text(table_get_entry(fld_gim_get(5), 0x62), 0);
+    fmsg_set_text(YgSys_GetStrFromResource(fld_gim_get(5), 0x62), 0);
     fegg_make_list();
     field_egg.cur = (int)(rand() & 0xFFFF) % field_egg.n_items;
     field_egg.item = field_egg.items[field_egg.cur];
@@ -192,8 +192,8 @@ void fegg_roll(void)
         fld_story_flag(0x626D, 0);
     }
     e->frame++;
-    pad = pad_get();
-    if (pad->b.trig & region_pick_value(0)) {
+    pad = EhPad_Get();
+    if (pad->b.trig & YgSys_GetAssignButton(0)) {
         fld_story_flag(0x6213, 0);
         if (e->item == 0x32) {
             e->hit = 1;
@@ -210,12 +210,12 @@ void fegg_result(void)
     int input = !field_egg.hit;
     unsigned short *fmt;
 
-    if (region_get() == 0) {
-        wcscpy(e->text, table_get_entry(fld_gim_get(6), e->item + 0x32));
-        wcscat(e->text, table_get_entry(fld_gim_get(5), 99));
+    if (YgSys_GetSaleZone() == 0) {
+        YgSys_wcscpy(e->text, YgSys_GetStrFromResource(fld_gim_get(6), e->item + 0x32));
+        YgSys_wcscat(e->text, YgSys_GetStrFromResource(fld_gim_get(5), 99));
     } else {
-        fmt = table_get_entry(fld_gim_get(5), 99);
-        wsprintf(e->text, fmt, table_get_entry(fld_gim_get(6), e->item + 0x32));
+        fmt = YgSys_GetStrFromResource(fld_gim_get(5), 99);
+        YgSys_swprintf(e->text, fmt, YgSys_GetStrFromResource(fld_gim_get(6), e->item + 0x32));
     }
     m->pad_l = 0x28;
     m->pad_t = 5;
@@ -254,23 +254,23 @@ void fegg_anim(void)
 
     switch (field_egg.step) {
     case 0:
-        cam = camera_get();
+        cam = tgCamera_GetCamera();
         m = *(Mat4 *)cam->rot;
         ((Vec4 *)&m)[3].x = cam->target.x;
         ((Vec4 *)&m)[3].y = cam->target.y;
         ((Vec4 *)&m)[3].z = cam->target.z;
-        mat4_identity(&r);
+        sceVfpuMatrix4Unit(&r);
         mat4_mul_rot_x(0.52359879f, &r, &r);
         ((Vec4 *)&m)[3].y = cam->target.y;
-        mat4_mul(&e->mtx_efs, &m, &r);
+        sceVfpuMatrix4Mul(&e->mtx_efs, &m, &r);
         ((Vec4 *)&m)[3].y = -0.1f + cam->target.y;
-        mat4_mul(&e->mtx_model, &m, &r);
-        model_update(e->model, 0);
+        sceVfpuMatrix4Mul(&e->mtx_model, &m, &r);
+        tgModel_Animate(e->model, 0);
         reset = 1;
         e->step++;
         break;
     case 1:
-        model_update(e->model, 0);
+        tgModel_Animate(e->model, 0);
         if (e->count >= 0x35) {
             e->step++;
             switch (e->kind) {
@@ -286,19 +286,19 @@ void fegg_anim(void)
         }
         break;
     case 2:
-        e->efs = efs_start("Effect_04", "", 0);
+        e->efs = EfScrSys_Create("Effect_04", "", 0);
         if (e->efs != 0)
-            efs_send(e->efs, 0x101, 0x10003, &e->mtx_efs);
+            EfScrSys_SendEvent(e->efs, 0x101, 0x10003, &e->mtx_efs);
         e->step++;
         break;
     case 3:
-        model_update(e->model, 0);
+        tgModel_Animate(e->model, 0);
         if (e->count >= 0x5A) {
             fmsg_set_input(1);
-            pad = pad_get();
-            if (pad->b.trig & region_pick_value(0)) {
+            pad = EhPad_Get();
+            if (pad->b.trig & YgSys_GetAssignButton(0)) {
                 if (e->efs != 0)
-                    efs_inst_free(e->efs);
+                    EfScrSys_Destroy(e->efs);
                 e->step++;
             }
         }
@@ -331,9 +331,9 @@ void fegg_draw_model(void)
             memset(&opts, 0, sizeof(opts));
             opts.a = 3;
             opts.b = 4;
-            list = dl_select_layer(3, 0);
+            list = EhPckt_Open(3, 0);
             list = fld_dl_clear(list, 0xFFFF, 0x80000000);
-            list = dl_enable(list, 1);
+            list = EhPckt_GuEnable(list, 1);
             memset(&light, 0, sizeof(light));
             light.diffuse = 0xFF000000;
             light.specular = 0xFFFFFFFF;
@@ -344,20 +344,20 @@ void fegg_draw_model(void)
                 light.kind = 0;
                 light.dir = *(Vec3 *)&dir; /* through memory, as in the original */
             }
-            list = light_set(list, 0, &light);
-            list = light_enable(list, 0);
-            list = light_set_ambient(list, 0xFF404040);
-            dl_set_list(list);
-            mtx_set_mode(2);
-            mtx_push();
-            mtx_load(&e->mtx_model);
-            mtx_scale3(&scale);
-            model_draw(e->model, &opts);
-            mtx_pop();
-            dl_set_list(fcam_apply(dl_select_layer(3, 0)));
+            list = tgLight_Set(list, 0, &light);
+            list = tgLight_Enable(list, 0);
+            list = tgLight_Ambient(list, 0xFF404040);
+            EhPckt_Close(list);
+            EhGum_MatrixMode(2);
+            EhGum_PushMatrix();
+            EhGum_LoadMatrix(&e->mtx_model);
+            EhGum_Scale(&scale);
+            tgModel_Draw(e->model, &opts);
+            EhGum_PopMatrix();
+            EhPckt_Close(fcam_apply(EhPckt_Open(3, 0)));
         }
-        mtx_set_mode(2);
-        efs_update();
+        EhGum_MatrixMode(2);
+        EfScrSys_Draw();
         break;
     case 4:
         break;
@@ -374,7 +374,7 @@ void fegg_free(void)
         e->items = 0;
     }
     if (e->model != 0) {
-        model_free(e->model);
+        tgModel_Free(e->model);
         e->model = 0;
     }
 }
@@ -394,17 +394,17 @@ void fegg_draw_icon(void)
     m = fmsg_def();
     info = fld_item_info(field_egg.item);
     gim = fld_gim_get(0);
-    switch (cfg_get_language()) { case 0: dy = 0; break; default: dy = -7; break; }
-    list = dl_select_layer(4, 0);
-    list = dl_ambient_color(list, 0xFFFFFFFF);
-    list = gim_set_texture(list, gim);
+    switch (YgSys_GetLang()) { case 0: dy = 0; break; default: dy = -7; break; }
+    list = EhPckt_Open(4, 0);
+    list = EhPckt_GuAmbientColor(list, 0xFFFFFFFF);
+    list = EhGimPckt_SetTextureSimple(list, gim);
     y = fegg_frame.y;
     x = fegg_frame.x;
     list = fld_draw_cell1(list, m->x + x, dy + (m->y + y), fegg_frame.u, fegg_frame.v, fegg_frame.w,
                           fegg_frame.h);
-    list = gim_set_texture(list, e->icon.gim);
+    list = EhGimPckt_SetTextureSimple(list, e->icon.gim);
     list = fld_draw_cell1(list, m->x + x, dy + (m->y + y), info[0], info[1], 0x18, 0x18);
-    dl_set_list(list);
+    EhPckt_Close(list);
 }
 
 void fegg_make_list(void)
@@ -454,10 +454,10 @@ void fegg_loaded(int *file)
     void *tmt;
 
     if ((field_egg.pack = (void *)*file) != 0) {
-        tms = ehp_find(field_egg.pack, "goldegg_pan.tms", 0);
-        tmt = ehp_find(e->pack, "goldegg_pan.tmt", 0);
-        e->model = model_load(tms, 0);
-        model_anim_set(e->model, tmt);
+        tms = EhFolder_SearchFile(field_egg.pack, "goldegg_pan.tms", 0);
+        tmt = EhFolder_SearchFile(e->pack, "goldegg_pan.tmt", 0);
+        e->model = tgModel_Create(tms, 0);
+        tgModel_SetUniqueMotion(e->model, tmt);
         e->loaded = 1;
     }
 }

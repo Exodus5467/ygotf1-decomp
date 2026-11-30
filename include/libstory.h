@@ -14,8 +14,8 @@
 #include "psp.h"
 
 /* BOOT calls not declared by the shared headers */
-void gfx_overlay_enable(int on);
-void rand_seed_from_rtc(void);
+void YgSys_SetLoading(int on);
+void YgSys_srandRTC(void);
 
 /* imports of libfield */
 void fld_sys_init(void);

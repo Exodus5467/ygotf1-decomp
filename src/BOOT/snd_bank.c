@@ -30,7 +30,7 @@ typedef struct SndBank {               /* "SHDS" */
     unsigned short n_entries_extra;
     unsigned short n_groups_b;
     unsigned short pad12;
-    SndEntry *entries;                 /* +0x14 filled by snd_bank_init */
+    SndEntry *entries;                 /* +0x14 filled by Sndi_AssignHeadData */
     SndGroup *groups;                  /* +0x18 */
     unsigned int *offsets;             /* +0x1C */
     unsigned short *base_ids;          /* +0x20 first sound id of each group */
@@ -68,21 +68,21 @@ typedef struct SndCallbacks {
     void *unk10;
 } SndCallbacks;
 
-extern short snd_filter_hist[][16][2];     /* 0x08BF64E8 per voice */
-extern unsigned char snd_voice_pcm[][0x6000]; /* 0x08BF6EC0 per voice */
+extern short AtracFilterBuf[][16][2];     /* 0x08BF64E8 per voice */
+extern unsigned char AtracOutBuf[][0x6000]; /* 0x08BF6EC0 per voice */
 extern SndBank *snd_bank;                  /* 0x08C1D88C */
-extern int snd_n_entries;                  /* 0x08C1D8A8 */
-extern int snd_n_groups;                   /* 0x08C1D8AC */
-extern SndHandle snd_handles[16];          /* 0x08C1AEC0 */
+extern int snd_EntryNumAll;                  /* 0x08C1D8A8 */
+extern int snd_PackNoLim;                   /* 0x08C1D8AC */
+extern SndHandle snd_FileEnv[16];          /* 0x08C1AEC0 */
 
-SndGroup *snd_group_get(unsigned int g);
-void *snd_list_next(SndList *l, void *node);
+SndGroup *Snd_DataGetPacInfo(unsigned int g);
+void *Snd_FndGetNextListObject(SndList *l, void *node);
 
 /* Clears the filter history and the PCM ring of the object's voice. */
-void snd_voice_clear(unsigned char *obj)
+void Sndi_InitAtracWork(unsigned char *obj)
 {
     int v = (signed char)obj[0x30] - 0x1C;
-    short (*h)[2] = snd_filter_hist[v];
+    short (*h)[2] = AtracFilterBuf[v];
     int i = 0;
 
     do {                                   /* `while (++i < n)` keeps -O4,p from unrolling the loop x8 */
@@ -90,33 +90,33 @@ void snd_voice_clear(unsigned char *obj)
         (*h)[0] = 0;
         h++;
     } while (++i < 16);
-    memset(snd_voice_pcm[v], 0, 0x4000);
+    memset(AtracOutBuf[v], 0, 0x4000);
 }
 
-int snd_entry_kind(unsigned int id)
+int Snd_DataGetDatTypFromID(unsigned int id)
 {
     return snd_bank->entries[id & 0xFFFF].kind & 0xF;
 }
 
-int snd_entry_prio(unsigned int id)
+int Snd_DataGetChannelFromID(unsigned int id)
 {
     return snd_bank->entries[id & 0xFFFF].prio & 0x1F;
 }
 
-int snd_entry_b2(unsigned int id)
+int Snd_DataGetPlayNumFromID(unsigned int id)
 {
     return snd_bank->entries[id & 0xFFFF].b2;
 }
 
-int snd_entry_b3(unsigned int id)
+int Snd_DataGetPriFromID(unsigned int id)
 {
     return snd_bank->entries[id & 0xFFFF].b3;
 }
 
 /* Group containing sound id `id` (base_ids is sorted), -1 when none. */
-int snd_group_of(unsigned int id)
+int Snd_DataGetPacNoFromID(unsigned int id)
 {
-    int n = snd_n_groups;
+    int n = snd_PackNoLim;
     SndBank *b = snd_bank;
     unsigned int key;
     int i;
@@ -133,118 +133,118 @@ int snd_group_of(unsigned int id)
     return -1;
 }
 
-int snd_group_data_of(unsigned int id)
+int Snd_DataGetLoadPacAddressFromID(unsigned int id)
 {
-    int g = snd_group_of(id);
+    int g = Snd_DataGetPacNoFromID(id);
     if (g < 0)
         return 0;
     return snd_bank->groups[g].data;
 }
 
-int snd_group_data(unsigned int g)
+int Snd_DataGetLoadPacAddress(unsigned int g)
 {
     return snd_bank->groups[g & 0xFFFF].data;
 }
 
-SndGroup *snd_group_get(unsigned int g)
+SndGroup *Snd_DataGetPacInfo(unsigned int g)
 {
     if (snd_bank == 0)
         return 0;
-    if ((g & 0xFFFF) >= snd_n_groups)
+    if ((g & 0xFFFF) >= snd_PackNoLim)
         return 0;
     return &snd_bank->groups[g & 0xFFFF];
 }
 
-unsigned int snd_bank_offset(unsigned int g)
+unsigned int Snd_DataAllInFileOffsetFromPackNo(unsigned int g)
 {
     if (snd_bank == 0)
         return 0;
-    if ((g & 0xFFFF) >= snd_n_groups)
+    if ((g & 0xFFFF) >= snd_PackNoLim)
         return 0;
     return snd_bank->offsets[g & 0xFFFF];
 }
 
-int snd_group_unk8(unsigned int g)
+int Snd_DataGetPacSize(unsigned int g)
 {
     return ((SndGroup *)((g & 0xFFFF) * 0x10 + (unsigned char *)snd_bank->groups))->unk8;
 }
 
-int snd_group_base_id(unsigned int id)
+int Snd_DataGetTopIDFromID(unsigned int id)
 {
-    int g = snd_group_of(id);
+    int g = Snd_DataGetPacNoFromID(id);
     if (g < 0)
         return -1;
     return snd_bank->base_ids[g];
 }
 
 /* 0x20-byte descriptor of sound `id` inside its loaded group data. */
-unsigned char *snd_desc(unsigned int id)
+unsigned char *Snd_DataGetHedDatAddressFromID(unsigned int id)
 {
-    int base = snd_group_base_id(id);
-    int data = snd_group_data_of(id);
+    int base = Snd_DataGetTopIDFromID(id);
+    int data = Snd_DataGetLoadPacAddressFromID(id);
 
     if (base < 0 || data == 0)
         return 0;
     return (unsigned char *)data + *(int *)(data + 8) + ((id & 0xFFFF) - base) * 0x20;
 }
 
-unsigned char *snd_data_ptr_c(unsigned char *data, unsigned char *desc, int i)
+unsigned char *Snd_DataGetWaveBankDatAddress(unsigned char *data, unsigned char *desc, int i)
 {
     return data + *(int *)(data + 0xC) + *(int *)(desc + 8) + i * 8;
 }
 
-unsigned char *snd_data_ptr_18(unsigned char *data, unsigned char *desc)
+unsigned char *Snd_DataGetToneDatAddressFromWaveBank(unsigned char *data, unsigned char *desc)
 {
     return data + *(int *)(data + 0x18) + *(int *)(desc + 4);
 }
 
-unsigned char *snd_data_ptr_10(unsigned char *data, int *desc)
+unsigned char *Snd_DataGetVagDatAddressFromWaveBank(unsigned char *data, int *desc)
 {
     return data + *(int *)(data + 0x10) + *desc;
 }
 
-int snd_entry_flags4(unsigned int id, int mask)
+int Snd_DataChkDataFlag(unsigned int id, int mask)
 {
     return mask & snd_bank->entries[id & 0xFFFF].flags4;
 }
 
-int snd_desc_type(unsigned int id)
+int Snd_DataGetVolumeBase(unsigned int id)
 {
-    signed char *d = (signed char *)snd_desc(id);
+    signed char *d = (signed char *)Snd_DataGetHedDatAddressFromID(id);
     if (d == 0)
         return 0;
     return *d;
 }
 
-int snd_desc_b2(unsigned int id)
+int Snd_DataGetAtt(unsigned int id)
 {
-    unsigned char *d = snd_desc(id);
+    unsigned char *d = Snd_DataGetHedDatAddressFromID(id);
     if (d == 0)
         return -1;
     return d[2];
 }
 
-int snd_entry_flags5(unsigned int id, int mask)
+int Snd_DataChkSysBit(unsigned int id, int mask)
 {
     return mask & snd_bank->entries[id & 0xFFFF].flags5;
 }
 
-int snd_entry_b5(unsigned int id)
+int Snd_DataGetSysBit(unsigned int id)
 {
     return snd_bank->entries[id & 0xFFFF].flags5;
 }
 
-int snd_desc_b7(unsigned int id)
+int Snd_DataGetGrp3D(unsigned int id)
 {
-    unsigned char *d = snd_desc(id);
+    unsigned char *d = Snd_DataGetHedDatAddressFromID(id);
     if (d == 0)
         return -1;
     return d[7];
 }
 
-void snd_handles_reset(void)
+void Snd_FileInit(void)
 {
-    SndHandle *h = snd_handles;
+    SndHandle *h = snd_FileEnv;
     int i = 0;
 
     do {
@@ -254,9 +254,9 @@ void snd_handles_reset(void)
     } while (++i < 16);
 }
 
-SndHandle *snd_handle_find(int data)
+SndHandle *Snd_FileGetReadWatch(int data)
 {
-    SndHandle *h = snd_handles;
+    SndHandle *h = snd_FileEnv;
     int i = 0;
 
     do {
@@ -268,10 +268,10 @@ SndHandle *snd_handle_find(int data)
 }
 
 /* Finds the handle for (id, key) or takes the lowest free one. */
-SndHandle *snd_handle_get(int id, int key, int data)
+SndHandle *Snd_FileReadWatchEntry(int id, int key, int data)
 {
     SndHandle *free = 0;
-    SndHandle *h = &snd_handles[15];
+    SndHandle *h = &snd_FileEnv[15];
     int i = 15;
 
     do {
@@ -291,12 +291,12 @@ SndHandle *snd_handle_get(int id, int key, int data)
     return free;
 }
 
-void snd_handle_release(SndHandle *h)
+void Snd_FileReadWatchFreeDirect(SndHandle *h)
 {
     h->flags = 0;
 }
 
-void snd_list_init(SndList *l, unsigned short link_off)
+void Snd_FndInitList(SndList *l, unsigned short link_off)
 {
     l->head = 0;
     l->tail = 0;
@@ -304,19 +304,19 @@ void snd_list_init(SndList *l, unsigned short link_off)
     l->link_off = link_off;
 }
 
-int snd_list_contains(SndList *l, void *node)
+int Snd_FndIsEntryListObject(SndList *l, void *node)
 {
     void *p = 0;
 
     do {
-        p = snd_list_next(l, p);
+        p = Snd_FndGetNextListObject(l, p);
         if (p == 0)
             return 0;
     } while (p != node);
     return 1;
 }
 
-void snd_list_append(SndList *l, void *node)
+void Snd_FndAppendListObject(SndList *l, void *node)
 {
     SndLink *k = (SndLink *)((unsigned char *)node + l->link_off);
 
@@ -334,7 +334,7 @@ void snd_list_append(SndList *l, void *node)
     l->count++;
 }
 
-void snd_list_remove(SndList *l, void *node)
+void Snd_FndRemoveListObject(SndList *l, void *node)
 {
     SndLink *k = (SndLink *)((unsigned char *)node + l->link_off);
     SndLink *o;
@@ -356,14 +356,14 @@ void snd_list_remove(SndList *l, void *node)
     l->count--;
 }
 
-void *snd_list_next(SndList *l, void *node)
+void *Snd_FndGetNextListObject(SndList *l, void *node)
 {
     if (node == 0)
         return l->head;
     return ((SndLink *)((unsigned char *)node + l->link_off))->next;
 }
 
-void snd_callbacks_default(SndCallbacks *cb)
+void Snd_InitHookParam(SndCallbacks *cb)
 {
     cb->read = 0;
     cb->alloc = 0;
@@ -373,7 +373,7 @@ void snd_callbacks_default(SndCallbacks *cb)
 }
 
 /* Validates the "SHDS" header (version 0x2x), resolves its tables and clears the groups. */
-int snd_bank_init(SndBank *b)
+int Sndi_AssignHeadData(SndBank *b)
 {
     SndGroup *g;
     unsigned char *p;
@@ -383,16 +383,16 @@ int snd_bank_init(SndBank *b)
         return 0;
     if ((b->version & ~0xF) != 0x20)
         return 0;
-    snd_n_groups = b->n_groups_a + b->n_groups_b;
-    snd_n_entries = snd_n_groups + b->n_entries_extra;
+    snd_PackNoLim = b->n_groups_a + b->n_groups_b;
+    snd_EntryNumAll = snd_PackNoLim + b->n_entries_extra;
     b->entries = (SndEntry *)(p = b->data);
-    b->groups = (SndGroup *)(p = p + snd_n_entries * 8);
-    b->offsets = (unsigned int *)(p = p + snd_n_groups * 0x10);
-    b->base_ids = (unsigned short *)(p + snd_n_groups * 4);
+    b->groups = (SndGroup *)(p = p + snd_EntryNumAll * 8);
+    b->offsets = (unsigned int *)(p = p + snd_PackNoLim * 0x10);
+    b->base_ids = (unsigned short *)(p + snd_PackNoLim * 4);
     snd_bank = b;
     i = -1;
-    while (++i < snd_n_groups) {
-        g = snd_group_get(i);
+    while (++i < snd_PackNoLim) {
+        g = Snd_DataGetPacInfo(i);
         if (g != 0) {
             g->unk4 = 0;
             g->data = 0;

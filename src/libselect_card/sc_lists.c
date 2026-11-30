@@ -4,14 +4,14 @@
    one copy at a time, totals, and the result written back (caller's list, sysstate, flags). */
 #include "libselect_card.h"
 
-int deck_card_free_count_a(unsigned short id);
-int deck_card_free_count_b(unsigned short id);
-void sysstate_blob_set(const void *src);
-void cfg_set_bits_1_0_2(int v);
-void inv_set_state2(unsigned short id);
-void partner_count_set(unsigned short v);
-void partner_id_set(int i, unsigned short v);
-void partner_state_set(int i, unsigned short v);
+int YgSys_HowManyTheCardInTrunk(unsigned short id);
+int YgSys_HowManyUseTrade(unsigned short id);
+void YgSys_SetWordList(const void *src);
+void YgSys_SetDeckMenuType(int v);
+void YgSys_SetMarkNormal(unsigned short id);
+void YgSys_SetRentalCount(unsigned short v);
+void YgSys_SetRentalCard(int i, unsigned short v);
+void YgSys_SetRentalTo(int i, unsigned short v);
 void sc_list_total(ScList *l);
 void sc_list_sort(ScList *l, int reset, int keep);
 void sc_list_filter_reset(ScList *l);
@@ -26,8 +26,8 @@ void sc_layout_scroll(int grid, unsigned short count, unsigned short view, unsig
 
 void sc_list_alloc(ScList *l, unsigned short n)
 {
-    l->ents = heap_alloc(sc.heap, n * 6);
-    l->order = heap_alloc(sc.heap, n * 2);
+    l->ents = EhHeap_Alloc(sc.heap, n * 6);
+    l->order = EhHeap_Alloc(sc.heap, n * 2);
 }
 
 /* both lists for the kind; the caller's ids go to the second one */
@@ -132,8 +132,8 @@ unsigned short sc_list_build_trade(ScList *l)
 
     id = 0xFA7;
     do {
-        c = deck_card_free_count_b(id);
-        if (card_get_flag31(id) && c > 0) {
+        c = YgSys_HowManyUseTrade(id);
+        if (CARD_GetCardExistFlag(id) && c > 0) {
             key = sc_sort_key(id, res_get(0x8031));
             e = &l->ents[n];
             if (key != 0) {
@@ -162,8 +162,8 @@ unsigned short sc_list_build_conv(ScList *l)
 
     id = 0xFA7;
     do {
-        c = deck_card_free_count_a(id);
-        if (card_get_flag31(id) && c > 0) {
+        c = YgSys_HowManyTheCardInTrunk(id);
+        if (CARD_GetCardExistFlag(id) && c > 0) {
             key = sc_sort_key(id, res_get(0x8031));
             e = &l->ents[n];
             if (key != 0) {
@@ -191,7 +191,7 @@ unsigned short sc_list_build_rental(ScList *l)
 
     id = 0xFA7;
     do {
-        if (card_get_flag31(id) && inv_get_bit0(id) > 0) {
+        if (CARD_GetCardExistFlag(id) && YgSys_IsRental(id) > 0) {
             key = sc_sort_key(id, res_get(0x8031));
             e = &l->ents[n];
             if (key != 0) {
@@ -213,7 +213,7 @@ unsigned short sc_list_build_rental(ScList *l)
 /* the partner's rental cards (sysstate), fixed, with their rank */
 unsigned short sc_list_build_partner(ScList *l)
 {
-    int total = partner_count_get();
+    int total = YgSys_GetRentalCount();
     int n = 0;
     int i = 0;
     int st;
@@ -222,8 +222,8 @@ unsigned short sc_list_build_partner(ScList *l)
     ScEnt *e;
 
     for (; i < total; i++, n++) {
-        st = partner_state_get(i);
-        id = partner_id_get(i);
+        st = YgSys_GetRentalTo(i);
+        id = YgSys_GetRentalCard(i);
         key = sc_sort_key(id, res_get(0x8031));
         e = &l->ents[i];
         e->id = id;
@@ -245,11 +245,11 @@ void sc_lists_free(void)
     for (i = 0; i < 2; i++) {
         l = &sc.list[i];
         if (l->order != 0) {
-            heap_set_level(sc.heap, l->order);
+            EhHeap_Free(sc.heap, l->order);
             l->order = 0;
         }
         if (l->ents != 0) {
-            heap_set_level(sc.heap, l->ents);
+            EhHeap_Free(sc.heap, l->ents);
             l->ents = 0;
         }
     }
@@ -279,7 +279,7 @@ unsigned short sc_list_count_id(ScList *l, unsigned short id, int same_name)
         e = &l->ents[i];
         if (e->id == id)
             c += e->count;
-        else if (same_name && card_same_name(id, e->id))
+        else if (same_name && CARD_IsThisSameCard(id, e->id))
             c += e->count;
     }
     return c;
@@ -501,11 +501,11 @@ void sc_lists_save(void)
     switch (sc.kind) {
     case 0:
         l = &sc.list[1];
-        partner_count_set(l->n);
+        YgSys_SetRentalCount(l->n);
         for (i = 0; i < l->n; i++) {
             e = &l->ents[i];
-            partner_id_set(i, e->id);
-            partner_state_set(i, e->rank);
+            YgSys_SetRentalCard(i, e->id);
+            YgSys_SetRentalTo(i, e->rank);
         }
         break;
     case 1:
@@ -517,19 +517,19 @@ void sc_lists_save(void)
                 e = &l->ents[i];
                 for (k = 0; k < e->count; k++)
                     sc.out_ids[n++] = e->id;
-                if (inv_get_state(e->id) == 1 && e->marked)
-                    inv_set_state2(e->id);
+                if (YgSys_GetMark(e->id) == 1 && e->marked)
+                    YgSys_SetMarkNormal(e->id);
             }
             *sc.out_count = n;
             l = &sc.list[1];
             for (i = 0; i < l->n; i++) {
                 e = &l->ents[i];
-                if (inv_get_state(e->id) == 1 && e->marked)
-                    inv_set_state2(e->id);
+                if (YgSys_GetMark(e->id) == 1 && e->marked)
+                    YgSys_SetMarkNormal(e->id);
             }
         }
         break;
     }
-    sysstate_blob_set(sc.words);
-    cfg_set_bits_1_0_2(sc_mode_for(scv.mode > 1 ? 2 : 1, scv.mode < 4, scv.pane[0].list_mode, scv.pane[1].list_mode));
+    YgSys_SetWordList(sc.words);
+    YgSys_SetDeckMenuType(sc_mode_for(scv.mode > 1 ? 2 : 1, scv.mode < 4, scv.pane[0].list_mode, scv.pane[1].list_mode));
 }

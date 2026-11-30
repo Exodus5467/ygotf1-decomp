@@ -10,12 +10,12 @@ int duel_field_level(unsigned int p, int z);
 int duel_field_same_name(unsigned int p, int z, int id);
 int duel_tributable(unsigned int p, unsigned int q, int z);
 int field_get_card(unsigned int, int);
-int card_is_attribute9(int);
+int CARD_IsThisToken(int);
 int duel_act_can_affect(DuelAct *a, unsigned int p, int z, int arg);
 int duel_field_atk(unsigned int p, int z);
 int duel_slot_efb84(unsigned int p, int z);
-int card_is_in_group_198c(int id);
-int card_id_remap_1a6c(int id, int *out);
+int CARD_IsNamedLevel(int id);
+int CARD_IsTextedMonster(int id, int *out);
 int duel_count_free_monster_zones(unsigned int p);
 int duel_zone_usable(unsigned int p, unsigned int z);
 int duel_0885DD6C(DuelAct *a, unsigned int p, int z);
@@ -39,7 +39,7 @@ int duel_0885D4E4(DuelAct *a, unsigned int p, int z)
     if (a->player == p) {
         return 0;
     }
-    if (card_is_attribute9(id) != 0) {
+    if (CARD_IsThisToken(id) != 0) {
         return 0;
     }
     if (duel_act_can_target(a, p, z) == 0) {
@@ -101,7 +101,7 @@ int duel_0885D758(DuelAct *a, unsigned int p, int z)
 
 int duel_0885D830(DuelAct *a, unsigned int p, int z)
 {
-    if (card_is_attribute9(duel.players[p & 1].field[z].card.id) != 0) {
+    if (CARD_IsThisToken(duel.players[p & 1].field[z].card.id) != 0) {
         return 0;
     }
     if (duel_field_e5ae0(p, z) == 0) {
@@ -163,7 +163,7 @@ int duel_0885DA60(DuelAct *a, unsigned int p, int z)
     if (duel_field_e5ae0(p, z) == 0) {
         return 0;
     }
-    if (card_is_attribute9(id) != 0) {
+    if (CARD_IsThisToken(id) != 0) {
         return 0;
     }
     n = 0;
@@ -273,10 +273,10 @@ int duel_0885DF30(DuelAct *a, unsigned int p, int z)
     if (duel.players[p & 1].field[z].faceup == 0) {
         return 0;
     }
-    if (card_is_in_group_198c(card) == 0) {
+    if (CARD_IsNamedLevel(card) == 0) {
         return 0;
     }
-    if (card_id_remap_1a6c(card, 0) == 0) {
+    if (CARD_IsTextedMonster(card, 0) == 0) {
         return 0;
     }
     if (duel_slot_efb84(p, z) == 0) {

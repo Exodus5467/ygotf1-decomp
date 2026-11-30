@@ -6,52 +6,52 @@
 #include "libduel_mgr.h"
 
 /* BOOT */
-void font_set_flag1(int on);
-void font_set_flag2(int on);
-void font_set_flag4(int on);
-void font_set_flag8(int on);
-int cfg_get_language(void);
-int ehp_mount(void *cb, void *pack);
-void *ehp_find(void *pack, const char *name, int *size);
-int ehf_set_anim(void *e, int target, int limit);
-void ehf_get_size(void *e, int *target, int *limit);
-int ehf_get_frame_count(void *e);
-int fade_is_done(void);
-unsigned short *table_get_entry(void *t, unsigned int i);
-int peers_all_match(int a, int b, int c);
-int netsync_transfer(void);
-void netsync_transfer_setup(unsigned char *dst, void *src, int size);
-int netsync_side_player(int which);
-int rand_next_alias(void);
-void local_record_set1(unsigned char v);
-unsigned char *peer_get(int i);
-void bgm_play(int id);
-void se_play(int id);
+void YgFont_SetJpnTabooFlg(int on);
+void YgFont_SetChColorFlg(int on);
+void YgFont_SetShadowFlg(int on);
+void YgFont_SetWordSeparateFlg(int on);
+int YgSys_GetLang(void);
+int EhFolder_CreateFromMemory(void *cb, void *pack);
+void *EhFolder_SearchFile(void *pack, const char *name, int *size);
+int EhfDraw_SetLoopRange(void *e, int target, int limit);
+void EhfDraw_GetLoopRange(void *e, int *target, int *limit);
+int EhfDraw_GetCurrentFrame(void *e);
+int YgFade_IsFadeFinish(void);
+unsigned short *YgSys_GetStrFromResource(void *t, unsigned int i);
+int YgAdh_Game_IsSync(int a, int b, int c);
+int YgAdh_Game_ActTrans128(void);
+void YgAdh_Game_ReqTrans128(unsigned char *dst, void *src, int size);
+int YgAdh_Game_GetSelectHandID(int which);
+int YgSys_rand(void);
+void YgAdh_Game_SendState(unsigned char v);
+unsigned char *YgAdh_Game_GetRcvPtr(int i);
+void YgSys_SndPlayBGM(int id);
+void YgSys_SndPlaySE(int id);
 int sprintf(char *buf, const char *fmt, ...);
-unsigned short region_pick_value(int flag);
-int region_get(void);
-void *gfx_get_state(void);
-unsigned int *gfx_begin_2d(unsigned int *list);
-unsigned int *gfx_end_2d(unsigned int *list);
-unsigned int *ehf_draw(unsigned int *list, void *e, void *opts);
-unsigned int *dl_enable(unsigned int *list, int state);
-unsigned int *dl_tex_func(unsigned int *list, int func, int comp);
-unsigned int *dl_blend_func(unsigned int *list, int op, int src, int dst, unsigned int srcfix, unsigned int dstfix);
-unsigned int *dl_clear_color(unsigned int *list, unsigned int color);
-unsigned int *dl_clear_depth(unsigned int *list, unsigned int z);
-unsigned int *dl_clear_stencil(unsigned int *list, unsigned int s);
-unsigned int *dl_clear(unsigned int *list, unsigned int flags);
-unsigned int *gim_set_texture(unsigned int *list, void *g);
-unsigned int *dl_ambient_color(unsigned int *list, unsigned int color);
-unsigned int *dl_set_tex_filter(unsigned int *list, int min, int mag);
-unsigned int *draw_set_offsets();
-unsigned int *draw_sprite(unsigned int *list, int x, int y, int z, int u, int v, int flip_uv, int flip_xy);
-void font_set_size(int w, int h);
-void font_text_set(void *list);
-unsigned int *font_text_clear(void);
-int font_draw_wtext(int x, int y, int w, void *text);
+unsigned short YgSys_GetAssignButton(int flag);
+int YgSys_GetSaleZone(void);
+void *EhGe_GetInfo(void);
+unsigned int *EhfDraw_SetupViewPre(unsigned int *list);
+unsigned int *EhfDraw_SetupViewPost(unsigned int *list);
+unsigned int *EhfDraw_DrawParam(unsigned int *list, void *e, void *opts);
+unsigned int *EhPckt_GuEnable(unsigned int *list, int state);
+unsigned int *EhPckt_GuTexFunc(unsigned int *list, int func, int comp);
+unsigned int *EhPckt_GuBlendFunc(unsigned int *list, int op, int src, int dst, unsigned int srcfix, unsigned int dstfix);
+unsigned int *EhPckt_GuClearColor(unsigned int *list, unsigned int color);
+unsigned int *EhPckt_GuClearStencil(unsigned int *list, unsigned int z);
+unsigned int *EhPckt_GuClearDepth(unsigned int *list, unsigned int s);
+unsigned int *EhPckt_GuClear(unsigned int *list, unsigned int flags);
+unsigned int *EhGimPckt_SetTextureSimple(unsigned int *list, void *g);
+unsigned int *EhPckt_GuAmbientColor(unsigned int *list, unsigned int color);
+unsigned int *EhPckt_GuTexFilter(unsigned int *list, int min, int mag);
+unsigned int *EhPckt_GuSpriteMode();
+unsigned int *EhPckt_GuDrawSprite(unsigned int *list, int x, int y, int z, int u, int v, int flip_uv, int flip_xy);
+void YgFont_SetSize(int w, int h);
+void YgFont_SetEhPckt(void *list);
+unsigned int *YgFont_GetEhPckt(void);
+int YgFont_PrintLineFit64(int x, int y, int w, void *text);
 float libm_cosf(float x);
-void local_record_set(unsigned char *rec);
+void YgAdh_Game_Send(unsigned char *rec);
 
 /* this module */
 void dmgr_partner_init(void *heap, void *pack, int mode);
@@ -92,16 +92,16 @@ void dmgr_menu_init(void *pack, void *heap)
     int peer;
     int k;
 
-    dmgr_jk = heap_alloc(heap, sizeof *dmgr_jk);
+    dmgr_jk = EhHeap_Alloc(heap, sizeof *dmgr_jk);
     memset(dmgr_jk, 0, sizeof *dmgr_jk);
     dmgr_jk->heap = heap;
-    ehp_mount(0, pack);
+    EhFolder_CreateFromMemory(0, pack);
     dmgr_jk->pack = pack;
     dmgr_jk->first = 0;
-    if (((DmgrGameHdr *)game_state_get())->kind2 == 2) {
-        k = ((DuelResults *)game_state2_get())->n_duels;
+    if (((DmgrGameHdr *)YgSys_GetDuelSettingPtr())->kind2 == 2) {
+        k = ((DuelResults *)YgSys_GetDuelResultLatestPtr())->n_duels;
         if (k > 0) {
-            switch (((DuelResults *)game_state2_get())->duels[k - 1]) {
+            switch (((DuelResults *)YgSys_GetDuelResultLatestPtr())->duels[k - 1]) {
             case 1:
                 dmgr_jk->won = 0;
                 dmgr_jk->first = 1;
@@ -116,40 +116,40 @@ void dmgr_menu_init(void *pack, void *heap)
             }
         }
     }
-    if (sysvar_get_a98() != 0) {
-        dmgr_jk->net.peer = peer_self_get();
-        dmgr_jk->net.side = netsync_local_side();
+    if (YgSys_IsNetActive() != 0) {
+        dmgr_jk->net.peer = YgAdh_Game_GetMyID();
+        dmgr_jk->net.side = YgAdh_Game_GetMyTeam();
         n = &dmgr_jk->net;
         peer = n->peer;
-        if (peer == netsync_side_player(n->side)) {
+        if (peer == YgAdh_Game_GetSelectHandID(n->side)) {
             n->host = 1;
         } else {
             n->host = 0;
         }
     }
-    if (((DmgrGameHdr *)game_state_get())->kind == 5) {
+    if (((DmgrGameHdr *)YgSys_GetDuelSettingPtr())->kind == 5) {
         dmgr_jk->first = 2;
     }
-    font_set_flag4(1);
-    font_set_flag2(1);
-    if (cfg_get_language() == 0) {
-        font_set_flag1(1);
-        font_set_flag8(0);
+    YgFont_SetShadowFlg(1);
+    YgFont_SetChColorFlg(1);
+    if (YgSys_GetLang() == 0) {
+        YgFont_SetJpnTabooFlg(1);
+        YgFont_SetWordSeparateFlg(0);
     } else {
-        font_set_flag1(0);
-        font_set_flag8(1);
+        YgFont_SetJpnTabooFlg(0);
+        YgFont_SetWordSeparateFlg(1);
     }
     dmgr_jk->state = 1;
-    fade_start(1, 0xFF000000, 0x10);
-    gfx_overlay_enable(0);
-    if (((DmgrGameHdr *)game_state_get())->kind2 != 2 || ((DuelResults *)game_state2_get())->n_duels == 0) {
-        switch (((DmgrGameHdr *)game_state_get())->bgm_set) {
+    YgFade_FadeIn(1, 0xFF000000, 0x10);
+    YgSys_SetLoading(0);
+    if (((DmgrGameHdr *)YgSys_GetDuelSettingPtr())->kind2 != 2 || ((DuelResults *)YgSys_GetDuelResultLatestPtr())->n_duels == 0) {
+        switch (((DmgrGameHdr *)YgSys_GetDuelSettingPtr())->bgm_set) {
         case 4:
         case 5:
-            bgm_play(13);
+            YgSys_SndPlayBGM(13);
             break;
         default:
-            bgm_play(12);
+            YgSys_SndPlayBGM(12);
             break;
         }
     }
@@ -168,17 +168,17 @@ int dmgr_menu_update(void)
     case 0:
         break;
     case 1:
-        if (fade_is_done() != 0) {
+        if (YgFade_IsFadeFinish() != 0) {
             if (dmgr_jk->first == 2) {
                 mode = 8;
-                if (((DmgrGameHdr *)game_state_get())->partner_mode == 2) {
+                if (((DmgrGameHdr *)YgSys_GetDuelSettingPtr())->partner_mode == 2) {
                     mode = 9;
                 }
                 dmgr_partner_init(dmgr_jk->heap, dmgr_jk->pack, mode);
                 dmgr_jk->state = 11;
             } else {
                 dmgr_jk_bg_anim(0);
-                se_play(0x6287);
+                YgSys_SndPlaySE(0x6287);
                 dmgr_jk->state = 2;
             }
             dmgr_jk->sub = 0;
@@ -188,10 +188,10 @@ int dmgr_menu_update(void)
         if (dmgr_jk_anim_done(2) != 0) {
             dmgr_partner_init(dmgr_jk->heap, dmgr_jk->pack, 10);
             dmgr_jk_bg_anim(1);
-            if (sysvar_get_a98() != 0) {
-                dmgr_jk->text = table_get_entry(dmgr_jk_file(5), 4);
-                if (((DmgrGameHdr *)game_state_get())->kind2 == 2 &&
-                    ((DuelResults *)game_state2_get())->n_duels > 0) {
+            if (YgSys_IsNetActive() != 0) {
+                dmgr_jk->text = YgSys_GetStrFromResource(dmgr_jk_file(5), 4);
+                if (((DmgrGameHdr *)YgSys_GetDuelSettingPtr())->kind2 == 2 &&
+                    ((DuelResults *)YgSys_GetDuelResultLatestPtr())->n_duels > 0) {
                     dmgr_jk->state = 4;
                     dmgr_jk->net.synced = 0;
                 } else {
@@ -209,21 +209,21 @@ int dmgr_menu_update(void)
         }
         break;
     case 3:
-        if (peers_all_match(3, 1, 0xFF) != 0) {
+        if (YgAdh_Game_IsSync(3, 1, 0xFF) != 0) {
             dmgr_jk_start_choice();
         }
         break;
     case 4:
         switch (dmgr_jk->sub) {
         case 0:
-            dmgr_jk->netbuf = heap_alloc(dmgr_jk->heap, 0x600);
-            netsync_transfer_setup(dmgr_jk->netbuf, game_state_get(), 0x180);
+            dmgr_jk->netbuf = EhHeap_Alloc(dmgr_jk->heap, 0x600);
+            YgAdh_Game_ReqTrans128(dmgr_jk->netbuf, YgSys_GetDuelSettingPtr(), 0x180);
             dmgr_jk->sub++;
             break;
         case 1:
-            if (netsync_transfer() != 0) {
+            if (YgAdh_Game_ActTrans128() != 0) {
                 for (i = 0, off = 0; i < 4; i++, off += 0x188) {
-                    s = (PlayerSlot *)((char *)game_state_get() + off + 0x120);
+                    s = (PlayerSlot *)((char *)YgSys_GetDuelSettingPtr() + off + 0x120);
                     {
                         unsigned char *src = dmgr_jk->netbuf + s->net_id * 0x180;
                         if (s->type < 2) {
@@ -232,7 +232,7 @@ int dmgr_menu_update(void)
                     }
                 }
                 if (dmgr_jk->netbuf != 0) {
-                    heap_set_level(dmgr_jk->heap, dmgr_jk->netbuf);
+                    EhHeap_Free(dmgr_jk->heap, dmgr_jk->netbuf);
                 }
                 dmgr_jk_start_choice();
                 dmgr_jk->net.synced = 1;
@@ -244,13 +244,13 @@ int dmgr_menu_update(void)
         a = dmgr_jk_cards_move(0x18, 0);
         b = dmgr_jk_cards_move(0x18, 1);
         if (a != 0 && b != 0) {
-            if (sysvar_get_a98() == 0 || dmgr_jk->net.host) {
+            if (YgSys_IsNetActive() == 0 || dmgr_jk->net.host) {
                 dmgr_jk->cursor_on = 1;
             } else {
                 dmgr_jk->cursor_on = 0;
             }
             dmgr_jk->state = 6;
-            dmgr_jk->text = table_get_entry(dmgr_jk_file(5), 1);
+            dmgr_jk->text = YgSys_GetStrFromResource(dmgr_jk_file(5), 1);
             dmgr_jk->anim[1] = 0;
             dmgr_jk->anim[0] = 0;
             dmgr_jk->t[1] = 0;
@@ -265,24 +265,24 @@ int dmgr_menu_update(void)
         break;
     case 8:
         dmgr_jk_title_anim(dmgr_jk->choice);
-        if (sysvar_get_a98() != 0) {
+        if (YgSys_IsNetActive() != 0) {
             if (dmgr_jk->won) {
                 if (dmgr_jk->net.host) {
-                    dmgr_jk->text = table_get_entry(dmgr_jk_file(5), 2);
+                    dmgr_jk->text = YgSys_GetStrFromResource(dmgr_jk_file(5), 2);
                     goto next;
                 }
             }
-            if (netsync_side_player((dmgr_jk->net.side + 1) & 1) == 4 && dmgr_jk->net.peer == 0) {
-                dmgr_jk->target = rand_next_alias() & 1;
-                dmgr_jk->text = table_get_entry(dmgr_jk_file(5), 3);
+            if (YgAdh_Game_GetSelectHandID((dmgr_jk->net.side + 1) & 1) == 4 && dmgr_jk->net.peer == 0) {
+                dmgr_jk->target = YgSys_rand() & 1;
+                dmgr_jk->text = YgSys_GetStrFromResource(dmgr_jk_file(5), 3);
             } else {
-                dmgr_jk->text = table_get_entry(dmgr_jk_file(5), 3);
+                dmgr_jk->text = YgSys_GetStrFromResource(dmgr_jk_file(5), 3);
             }
         } else if (dmgr_jk->won) {
-            dmgr_jk->text = table_get_entry(dmgr_jk_file(5), 2);
+            dmgr_jk->text = YgSys_GetStrFromResource(dmgr_jk_file(5), 2);
         } else {
-            dmgr_jk->target = rand_next_alias() & 1;
-            dmgr_jk->text = table_get_entry(dmgr_jk_file(5), 3);
+            dmgr_jk->target = YgSys_rand() & 1;
+            dmgr_jk->text = YgSys_GetStrFromResource(dmgr_jk_file(5), 3);
         }
     next:
         dmgr_jk->state = dmgr_jk->state + 1;
@@ -294,15 +294,15 @@ int dmgr_menu_update(void)
         return dmgr_jk_done();
     case 11:
         a = dmgr_jk->closed;
-        if (sysvar_get_a98() != 0 && a != 0) {
-            local_record_set1(1);
-            if (peers_all_match(4, 1, 1) == 0) {
+        if (YgSys_IsNetActive() != 0 && a != 0) {
+            YgAdh_Game_SendState(1);
+            if (YgAdh_Game_IsSync(4, 1, 1) == 0) {
                 a = 0;
             }
         }
         if (dmgr_partner_update(a) != 0) {
-            fade_start_in(1, 0xFFFFFFFF, 0x10);
-            bgm_cmd(600);
+            YgFade_FadeOut(1, 0xFFFFFFFF, 0x10);
+            YgSys_SndStopBGMAll_FadeOut(600);
             dmgr_jk->state = 12;
         }
         if (dmgr_jk->choice == 0) {
@@ -310,7 +310,7 @@ int dmgr_menu_update(void)
         }
         return 2;
     case 12:
-        if (fade_is_done() != 0) {
+        if (YgFade_IsFadeFinish() != 0) {
             dmgr_jk->state = 13;
         }
         if (dmgr_jk->choice == 0) {
@@ -329,13 +329,13 @@ void dmgr_menu_draw(void)
 {
     unsigned int *list;
 
-    list = dl_select_layer(0, 0);
-    list = dl_clear_color(list, 0xFF000000);
-    list = dl_clear_depth(list, 0);
-    list = dl_clear_stencil(list, 0);
-    list = dl_clear(list, 0x17);
-    dl_set_list(list);
-    list = dl_select_layer(4, 0);
+    list = EhPckt_Open(0, 0);
+    list = EhPckt_GuClearColor(list, 0xFF000000);
+    list = EhPckt_GuClearStencil(list, 0);
+    list = EhPckt_GuClearDepth(list, 0);
+    list = EhPckt_GuClear(list, 0x17);
+    EhPckt_Close(list);
+    list = EhPckt_Open(4, 0);
     list = dmgr_jk_draw_ehf(list, 1);
     list = dmgr_jk_draw_ehf(list, 0);
     switch (dmgr_jk->state) {
@@ -399,19 +399,19 @@ void dmgr_menu_draw(void)
         break;
     }
     if (dmgr_jk->text != 0) {
-        font_set_size(0xE, 0xE);
-        font_set_color(0xFFFFFFFF);
-        font_text_set(list);
-        font_draw_wtext(0x3680, 0x3EC0, 0x3F40, dmgr_jk->text);
-        list = font_text_clear();
+        YgFont_SetSize(0xE, 0xE);
+        YgFont_SetDefaultColor(0xFFFFFFFF);
+        YgFont_SetEhPckt(list);
+        YgFont_PrintLineFit64(0x3680, 0x3EC0, 0x3F40, dmgr_jk->text);
+        list = YgFont_GetEhPckt();
     }
-    fade_apply(&list);
-    dl_set_list(list);
+    YgFade_Draw(&list);
+    EhPckt_Close(list);
 }
 
 void dmgr_jk_free(void)
 {
-    heap_set_level(dmgr_jk->heap, dmgr_jk);
+    EhHeap_Free(dmgr_jk->heap, dmgr_jk);
     dmgr_jk = 0;
 }
 
@@ -422,10 +422,10 @@ void dmgr_menu_close(void)
 
 int dmgr_partner_sync(void)
 {
-    if (sysvar_get_a98() == 0) {
+    if (YgSys_IsNetActive() == 0) {
         return 1;
     }
-    if (((DmgrGameHdr *)game_state_get())->kind2 == 2 && ((DuelResults *)game_state2_get())->n_duels > 0) {
+    if (((DmgrGameHdr *)YgSys_GetDuelSettingPtr())->kind2 == 2 && ((DuelResults *)YgSys_GetDuelResultLatestPtr())->n_duels > 0) {
         return dmgr_jk->net.synced;
     }
     return 1;
@@ -473,7 +473,7 @@ void dmgr_jk_bg_anim(unsigned short mode)
         from = to;
         break;
     }
-    ehf_set_anim(e, from, to + 1);
+    EhfDraw_SetLoopRange(e, from, to + 1);
 }
 
 void dmgr_jk_title_anim(unsigned short mode)
@@ -521,7 +521,7 @@ void dmgr_jk_title_anim(unsigned short mode)
         dmgr_jk->title_on = 0;
         break;
     }
-    ehf_set_anim(e, from, to + 1);
+    EhfDraw_SetLoopRange(e, from, to + 1);
 }
 
 int dmgr_jk_anim_done(unsigned short i)
@@ -533,8 +533,8 @@ int dmgr_jk_anim_done(unsigned short i)
 
     e = dmgr_jk_file(i);
     if (e != 0) {
-        ehf_get_size(e, &target, &limit);
-        n = ehf_get_frame_count(e);
+        EhfDraw_GetLoopRange(e, &target, &limit);
+        n = EhfDraw_GetCurrentFrame(e);
         if (limit > 0 && n >= limit - 1) {
             return 1;
         }
@@ -549,8 +549,8 @@ void *dmgr_jk_file(unsigned short i)
     char name[0x100];
 
     if (dmgr_jk->files[i] == 0) {
-        sprintf(name, dmgr_jk_names[i], dmgr_lang_chars[cfg_get_language()]);
-        dmgr_jk->files[i] = ehp_find(dmgr_jk->pack, name, 0);
+        sprintf(name, dmgr_jk_names[i], dmgr_lang_chars[YgSys_GetLang()]);
+        dmgr_jk->files[i] = EhFolder_SearchFile(dmgr_jk->pack, name, 0);
     }
     return dmgr_jk->files[i];
 }
@@ -643,7 +643,7 @@ static void dmgr_jk_cards_hover(void)
 
 void dmgr_jk_pick(void)
 {
-    PadState *pad = pad_get();
+    PadState *pad = EhPad_Get();
     unsigned char hand;
     unsigned char msg[2];
     DmgrJkCard tmp;
@@ -659,19 +659,19 @@ void dmgr_jk_pick(void)
 
     switch (dmgr_jk->sub) {
     case 0:
-        if (sysvar_get_a98() != 0 && !dmgr_jk->net.host) {
+        if (YgSys_IsNetActive() != 0 && !dmgr_jk->net.host) {
             dmgr_jk_send(3, 2, 1, 0, 0);
-            dmgr_jk->text = table_get_entry(dmgr_jk_file(5), 3);
+            dmgr_jk->text = YgSys_GetStrFromResource(dmgr_jk_file(5), 3);
             dmgr_jk->sub = 2;
             break;
         }
         dmgr_jk->sub++;
     case 1:
-        if ((pad->b.trig & region_pick_value(0)) != 0) {
-            if (sysvar_get_a98() != 0) {
+        if ((pad->b.trig & YgSys_GetAssignButton(0)) != 0) {
+            if (YgSys_IsNetActive() != 0) {
                 msg[0] = dmgr_jk->pick[0];
                 msg[1] = 0;
-                if (netsync_side_player((dmgr_jk->net.side + 1) & 1) == 4 && dmgr_jk->net.peer == 0) {
+                if (YgAdh_Game_GetSelectHandID((dmgr_jk->net.side + 1) & 1) == 4 && dmgr_jk->net.peer == 0) {
                     dmgr_jk_cpu_pick();
                     msg[1] = dmgr_jk->pick[1];
                 }
@@ -685,22 +685,22 @@ void dmgr_jk_pick(void)
                 dmgr_jk->anim[1] = 1;
             }
             dmgr_jk->anim[0] = 1;
-            se_play(0x6213);
+            YgSys_SndPlaySE(0x6213);
         } else {
             if (pad->b.rep & 0x80) {
                 dmgr_jk->pick[0] = (dmgr_jk->pick[0] + 2) % 3;
-                se_play(0x6212);
+                YgSys_SndPlaySE(0x6212);
             } else if (pad->b.rep & 0x20) {
                 dmgr_jk->pick[0] = (dmgr_jk->pick[0] + 1) % 3;
-                se_play(0x6212);
+                YgSys_SndPlaySE(0x6212);
             }
             dmgr_jk_cards_hover();
-            if (sysvar_get_a98() != 0) {
-                k = netsync_side_player((dmgr_jk->net.side + 1) & 1);
+            if (YgSys_IsNetActive() != 0) {
+                k = YgAdh_Game_GetSelectHandID((dmgr_jk->net.side + 1) & 1);
                 if (k == 4) {
-                    peer = (signed char *)peer_get(0);
+                    peer = (signed char *)YgAdh_Game_GetRcvPtr(0);
                 } else {
-                    peer = (signed char *)peer_get(k);
+                    peer = (signed char *)YgAdh_Game_GetRcvPtr(k);
                 }
                 if (peer[2] == 1 && dmgr_jk->anim[1] == 0) {
                     dmgr_jk->anim[1] = 1;
@@ -713,13 +713,13 @@ void dmgr_jk_pick(void)
         break;
     case 2:
         for (i = 0; i < 2; i++) {
-            k = netsync_side_player(i);
+            k = YgAdh_Game_GetSelectHandID(i);
             j = i != dmgr_jk->net.side;
             if (k == 4) {
-                peer = (signed char *)peer_get(0);
+                peer = (signed char *)YgAdh_Game_GetRcvPtr(0);
                 dmgr_jk->pick[j] = peer[5];
             } else {
-                peer = (signed char *)peer_get(k);
+                peer = (signed char *)YgAdh_Game_GetRcvPtr(k);
                 dmgr_jk->pick[j] = peer[4];
             }
             if (peer[2] == 1) {
@@ -736,15 +736,15 @@ void dmgr_jk_pick(void)
         dmgr_jk_cards_hover();
         break;
     case 3:
-        if (peers_all_match(3, 2, 1) != 0) {
+        if (YgAdh_Game_IsSync(3, 2, 1) != 0) {
             for (i = 0; i < 2; i++) {
-                k = netsync_side_player(i);
+                k = YgAdh_Game_GetSelectHandID(i);
                 j = i != dmgr_jk->net.side;
                 if (k == 4) {
-                    peer = (signed char *)peer_get(0);
+                    peer = (signed char *)YgAdh_Game_GetRcvPtr(0);
                     dmgr_jk->pick[j] = peer[5];
                 } else {
-                    peer = (signed char *)peer_get(k);
+                    peer = (signed char *)YgAdh_Game_GetRcvPtr(k);
                     dmgr_jk->pick[j] = peer[4];
                 }
                 if (dmgr_jk->anim[i] < 1) {
@@ -806,7 +806,7 @@ void dmgr_jk_pick(void)
             }
             dmgr_jk->sub++;
             dmgr_jk->timer = 0;
-            se_play(0x621A);
+            YgSys_SndPlaySE(0x621A);
         }
         break;
     case 6:
@@ -969,7 +969,7 @@ void dmgr_jk_reveal(void)
                 a->to = a->cur;
                 a->to.x = -0x50;
             }
-            se_play(0x628B);
+            YgSys_SndPlaySE(0x628B);
             dmgr_jk->sub++;
             dmgr_jk->t[1] = 0;
             dmgr_jk->t[0] = 0;
@@ -981,7 +981,7 @@ void dmgr_jk_reveal(void)
         if (i != 0 && k != 0) {
             if (dmgr_jk->result == 3) {
                 dmgr_jk_cards_reset();
-                if (sysvar_get_a98() != 0) {
+                if (YgSys_IsNetActive() != 0) {
                     dmgr_jk_send(3, 1, 0, 0, 0);
                     dmgr_jk->state = 3;
                 } else {
@@ -1004,7 +1004,7 @@ void dmgr_jk_reveal(void)
             } else {
                 dmgr_jk->won = 0;
             }
-            if (sysvar_get_a98() != 0) {
+            if (YgSys_IsNetActive() != 0) {
                 dmgr_jk_send(4, 1, 0, 0, 0);
             }
             dmgr_jk->state = 8;
@@ -1030,25 +1030,25 @@ void dmgr_jk_choose(void)
     int input = 0;
     int k;
 
-    if (sysvar_get_a98() != 0) {
+    if (YgSys_IsNetActive() != 0) {
         if (dmgr_jk->won && dmgr_jk->net.host) {
             input = 1;
             goto input;
         }
-        if (netsync_side_player((dmgr_jk->net.side + 1) & 1) == 4 && dmgr_jk->net.peer == 0) {
+        if (YgAdh_Game_GetSelectHandID((dmgr_jk->net.side + 1) & 1) == 4 && dmgr_jk->net.peer == 0) {
             if (++dmgr_jk->timer > 0x2D && dmgr_jk->choice == dmgr_jk->target) {
-                r2 = rand_next_alias();
+                r2 = YgSys_rand();
                 dmgr_jk->choice = dmgr_jk->target;
                 msg[0] = dmgr_jk->choice;
                 memcpy(&msg[1], &r2, 4);
                 dmgr_jk_send(4, 2, 1, msg, 5);
                 dmgr_jk_title_anim(dmgr_jk->choice + 2);
-                ((DmgrGameHdr *)game_state_get())->mode = r2;
+                ((DmgrGameHdr *)YgSys_GetDuelSettingPtr())->mode = r2;
                 dmgr_jk->state = 10;
                 dmgr_jk->sub = 0;
                 dmgr_jk->timer = 0;
                 dmgr_jk->text = 0;
-                se_play(0x6213);
+                YgSys_SndPlaySE(0x6213);
             } else {
                 dmgr_jk->choice = dmgr_jk->timer >> 1 & 1;
                 dmgr_jk_title_anim(dmgr_jk->choice);
@@ -1057,30 +1057,30 @@ void dmgr_jk_choose(void)
             }
         } else {
             if (dmgr_jk->won) {
-                k = netsync_side_player(dmgr_jk->net.side);
+                k = YgAdh_Game_GetSelectHandID(dmgr_jk->net.side);
                 if (k == 4) {
                     k = 0;
                 }
-                peer = (signed char *)peer_get(k);
+                peer = (signed char *)YgAdh_Game_GetRcvPtr(k);
             } else {
-                k = netsync_side_player((dmgr_jk->net.side + 1) & 1);
+                k = YgAdh_Game_GetSelectHandID((dmgr_jk->net.side + 1) & 1);
                 if (k == 4) {
                     k = 0;
                 }
-                peer = (signed char *)peer_get(k);
+                peer = (signed char *)YgAdh_Game_GetRcvPtr(k);
             }
             if (peer[0] == 4 && peer[1] == 2) {
                 dmgr_jk->choice = peer[4];
                 if (peer[2] == 1) {
                     memcpy(&r3, peer + 5, 4);
-                    ((DmgrGameHdr *)game_state_get())->mode = r3;
+                    ((DmgrGameHdr *)YgSys_GetDuelSettingPtr())->mode = r3;
                     dmgr_jk_send(4, 2, 1, 0, 0);
                     dmgr_jk_title_anim(dmgr_jk->choice + 2);
                     dmgr_jk->state = 10;
                     dmgr_jk->sub = 0;
                     dmgr_jk->timer = 0;
                     dmgr_jk->text = 0;
-                    se_play(0x6213);
+                    YgSys_SndPlaySE(0x6213);
                 } else {
                     dmgr_jk_title_anim(dmgr_jk->choice);
                 }
@@ -1091,15 +1091,15 @@ void dmgr_jk_choose(void)
             input = 1;
         } else {
             if (++dmgr_jk->timer > 0x2D && dmgr_jk->choice == dmgr_jk->target) {
-                rl = rand_next_alias();
+                rl = YgSys_rand();
                 dmgr_jk->choice = dmgr_jk->target;
                 dmgr_jk_title_anim(dmgr_jk->choice + 2);
                 dmgr_jk->state = 10;
                 dmgr_jk->sub = 0;
                 dmgr_jk->timer = 0;
                 dmgr_jk->text = 0;
-                ((DmgrGameHdr *)game_state_get())->mode = rl;
-                se_play(0x6213);
+                ((DmgrGameHdr *)YgSys_GetDuelSettingPtr())->mode = rl;
+                YgSys_SndPlaySE(0x6213);
             } else {
                 dmgr_jk->choice = dmgr_jk->timer >> 1 & 1;
                 dmgr_jk_title_anim(dmgr_jk->choice);
@@ -1108,27 +1108,27 @@ void dmgr_jk_choose(void)
     }
 input:
     if (input) {
-        pad = pad_get();
-        if ((pad->b.trig & region_pick_value(0)) != 0) {
-            r = rand_next_alias();
+        pad = EhPad_Get();
+        if ((pad->b.trig & YgSys_GetAssignButton(0)) != 0) {
+            r = YgSys_rand();
             dmgr_jk_title_anim(dmgr_jk->choice + 2);
-            if (sysvar_get_a98() != 0) {
+            if (YgSys_IsNetActive() != 0) {
                 msg5[0] = dmgr_jk->choice;
                 memcpy(&msg5[1], &r, 4);
                 dmgr_jk_send(4, 2, 1, msg5, 5);
             }
-            ((DmgrGameHdr *)game_state_get())->mode = r;
+            ((DmgrGameHdr *)YgSys_GetDuelSettingPtr())->mode = r;
             dmgr_jk->state = 10;
             dmgr_jk->sub = 0;
-            se_play(0x6213);
+            YgSys_SndPlaySE(0x6213);
             dmgr_jk->text = 0;
         } else {
             if (pad->b.rep & 0x50) {
                 dmgr_jk->choice = (dmgr_jk->choice + 1) & 1;
                 dmgr_jk_title_anim(dmgr_jk->choice);
-                se_play(0x6212);
+                YgSys_SndPlaySE(0x6212);
             }
-            if (sysvar_get_a98() != 0) {
+            if (YgSys_IsNetActive() != 0) {
                 c1 = dmgr_jk->choice;
                 dmgr_jk_send(4, 2, 0, &c1, 1);
             }
@@ -1159,7 +1159,7 @@ int dmgr_jk_done(void)
             dmgr_jk->sub++;
         }
         if (dmgr_jk->timer++ == 0x1E) {
-            se_play(0x6288);
+            YgSys_SndPlaySE(0x6288);
         }
         break;
     case 2:
@@ -1172,7 +1172,7 @@ int dmgr_jk_done(void)
     case 3:
         if (++dmgr_jk->timer > 0x10) {
             mode = 8;
-            if (((DmgrGameHdr *)game_state_get())->partner_mode == 2) {
+            if (((DmgrGameHdr *)YgSys_GetDuelSettingPtr())->partner_mode == 2) {
                 mode = 9;
             }
             dmgr_partner_free();
@@ -1191,7 +1191,7 @@ int dmgr_jk_done(void)
 
 void dmgr_jk_cpu_pick(void)
 {
-    int r = rand_next_alias() % 100;
+    int r = YgSys_rand() % 100;
     unsigned char h = dmgr_jk->pick[0];
 
     if (r < 20) {
@@ -1215,7 +1215,7 @@ void dmgr_jk_send(int a, int b, int c, unsigned char *data, int n)
     if (n > 0) {
         memcpy(p + 4, data, n);
     }
-    local_record_set(p);
+    YgAdh_Game_Send(p);
 }
 
 void dmgr_jk_start_choice(void)
@@ -1227,9 +1227,9 @@ void dmgr_jk_start_choice(void)
         dmgr_jk_cards_reset();
         dmgr_jk->state = 5;
         if (dmgr_jk->net.host) {
-            dmgr_jk->text = table_get_entry(dmgr_jk_file(5), 1);
+            dmgr_jk->text = YgSys_GetStrFromResource(dmgr_jk_file(5), 1);
         } else {
-            dmgr_jk->text = table_get_entry(dmgr_jk_file(5), 3);
+            dmgr_jk->text = YgSys_GetStrFromResource(dmgr_jk_file(5), 3);
         }
         dmgr_jk->t[1] = 0;
         dmgr_jk->t[0] = 0;
@@ -1250,18 +1250,18 @@ unsigned int *dmgr_jk_draw_ehf(unsigned int *list, unsigned short i)
         return list;
     }
     memset(opts, 0, sizeof opts);
-    opts[0] = *(int *)gfx_get_state();
+    opts[0] = *(int *)EhGe_GetInfo();
     if (i == 3 && !dmgr_jk->won) {
         opts[3] |= 8;
         opts[12] = -0x81;
         opts[13] = -1;
     }
-    list = gfx_begin_2d(list);
-    list = ehf_draw(list, e, opts);
-    list = gfx_end_2d(list);
-    list = dl_enable(list, 4);
-    list = dl_tex_func(list, 0, 1);
-    return dl_blend_func(list, 0, 2, 3, 0, 0);
+    list = EhfDraw_SetupViewPre(list);
+    list = EhfDraw_DrawParam(list, e, opts);
+    list = EhfDraw_SetupViewPost(list);
+    list = EhPckt_GuEnable(list, 4);
+    list = EhPckt_GuTexFunc(list, 0, 1);
+    return EhPckt_GuBlendFunc(list, 0, 2, 3, 0, 0);
 }
 
 unsigned int *dmgr_jk_draw_cards(unsigned int *list)
@@ -1274,9 +1274,9 @@ unsigned int *dmgr_jk_draw_cards(unsigned int *list)
     if (g == 0) {
         return list;
     }
-    list = gim_set_texture(list, g);
-    list = dl_ambient_color(list, 0xFFFFFFFF);
-    list = dl_set_tex_filter(list, 0, 0);
+    list = EhGimPckt_SetTextureSimple(list, g);
+    list = EhPckt_GuAmbientColor(list, 0xFFFFFFFF);
+    list = EhPckt_GuTexFilter(list, 0, 0);
     for (side = 0; side < 2; side++) {
         for (i = 0; i < 3; i++) {
             list = dmgr_jk_draw_card(list, side, &dmgr_jk->card[side][i]);
@@ -1300,7 +1300,7 @@ unsigned int *dmgr_jk_draw_card(unsigned int *list, unsigned short side, DmgrJkC
         return list;
     }
     if (c->cur.h > 0x5A && c->cur.h <= 0x10E) {
-        if (region_get() == 0) {
+        if (YgSys_GetSaleZone() == 0) {
             u = 0xF0;
             v = 0;
         } else {
@@ -1323,8 +1323,8 @@ unsigned int *dmgr_jk_draw_card(unsigned int *list, unsigned short side, DmgrJkC
     h = c->cur.w * 0x74 / 100;
     x = c->cur.x - w / 2;
     y = c->cur.y - h / 2;
-    list = draw_set_offsets(list, 0x50, 0x74, w, h);
-    return draw_sprite(list, x, y, 0, u, v, 0, 0);
+    list = EhPckt_GuSpriteMode(list, 0x50, 0x74, w, h);
+    return EhPckt_GuDrawSprite(list, x, y, 0, u, v, 0, 0);
 }
 
 unsigned int *dmgr_jk_draw_results(unsigned int *list)
@@ -1335,15 +1335,15 @@ unsigned int *dmgr_jk_draw_results(unsigned int *list)
     if (g == 0) {
         return list;
     }
-    list = gim_set_texture(list, g);
-    list = dl_ambient_color(list, 0xFFFFFFFF);
-    list = dl_set_tex_filter(list, 0, 0);
-    list = draw_set_offsets(list, 0x50, 0x18, 0x50, 0x18);
+    list = EhGimPckt_SetTextureSimple(list, g);
+    list = EhPckt_GuAmbientColor(list, 0xFFFFFFFF);
+    list = EhPckt_GuTexFilter(list, 0, 0);
+    list = EhPckt_GuSpriteMode(list, 0x50, 0x18, 0x50, 0x18);
     if (dmgr_jk->res_anim[0] != 0) {
-        list = draw_sprite(list, 0x96, 0xC2, 0, (dmgr_jk->res_anim[0] - 1) * 0x50, 0xE8, 0, 0);
+        list = EhPckt_GuDrawSprite(list, 0x96, 0xC2, 0, (dmgr_jk->res_anim[0] - 1) * 0x50, 0xE8, 0, 0);
     }
     if (dmgr_jk->res_anim[1] != 0) {
-        list = draw_sprite(list, 0xFA, 0xC2, 0, (dmgr_jk->res_anim[1] - 1) * 0x50, 0xE8, 0, 0);
+        list = EhPckt_GuDrawSprite(list, 0xFA, 0xC2, 0, (dmgr_jk->res_anim[1] - 1) * 0x50, 0xE8, 0, 0);
     }
     return list;
 }
@@ -1361,24 +1361,24 @@ unsigned int *dmgr_jk_draw_cursor(unsigned int *list)
     if (g == 0) {
         return list;
     }
-    list = gim_set_texture(list, g);
-    list = dl_ambient_color(list, 0xFFFFFFFF);
-    list = dl_set_tex_filter(list, 0, 0);
+    list = EhGimPckt_SetTextureSimple(list, g);
+    list = EhPckt_GuAmbientColor(list, 0xFFFFFFFF);
+    list = EhPckt_GuTexFilter(list, 0, 0);
     x = c->cur.x;
     y = c->cur.y;
     l = x - 0x2C;
     t = y - 0x3E;
-    list = draw_set_offsets(list, 6, 6, 6, 6);
-    list = draw_sprite(list, l, t, 0, 0x120, 0xE8, 0, 0);
-    list = draw_sprite(list, l + 0x53, t, 0, 0x132, 0xE8, 0, 0);
-    list = draw_sprite(list, l, t + 0x77, 0, 0x120, 0xFA, 0, 0);
-    list = draw_sprite(list, l + 0x53, t + 0x77, 0, 0x132, 0xFA, 0, 0);
-    list = draw_set_offsets(list, 1, 6, 0x4D, 6);
-    list = draw_sprite(list, l + 6, t, 0, 0x126, 0xE8, 0, 0);
-    list = draw_sprite(list, l + 6, t + 0x77, 0, 0x126, 0xFA, 0, 0);
-    list = draw_set_offsets(list, 6, 1, 6, 0x71);
-    list = draw_sprite(list, l, t + 6, 0, 0x120, 0xEE, 0, 0);
-    return draw_sprite(list, l + 0x53, t + 6, 0, 0x132, 0xEE, 0, 0);
+    list = EhPckt_GuSpriteMode(list, 6, 6, 6, 6);
+    list = EhPckt_GuDrawSprite(list, l, t, 0, 0x120, 0xE8, 0, 0);
+    list = EhPckt_GuDrawSprite(list, l + 0x53, t, 0, 0x132, 0xE8, 0, 0);
+    list = EhPckt_GuDrawSprite(list, l, t + 0x77, 0, 0x120, 0xFA, 0, 0);
+    list = EhPckt_GuDrawSprite(list, l + 0x53, t + 0x77, 0, 0x132, 0xFA, 0, 0);
+    list = EhPckt_GuSpriteMode(list, 1, 6, 0x4D, 6);
+    list = EhPckt_GuDrawSprite(list, l + 6, t, 0, 0x126, 0xE8, 0, 0);
+    list = EhPckt_GuDrawSprite(list, l + 6, t + 0x77, 0, 0x126, 0xFA, 0, 0);
+    list = EhPckt_GuSpriteMode(list, 6, 1, 6, 0x71);
+    list = EhPckt_GuDrawSprite(list, l, t + 6, 0, 0x120, 0xEE, 0, 0);
+    return EhPckt_GuDrawSprite(list, l + 0x53, t + 6, 0, 0x132, 0xEE, 0, 0);
 }
 
 unsigned int *dmgr_jk_draw_wait(unsigned int *list, unsigned short side)
@@ -1406,11 +1406,11 @@ unsigned int *dmgr_jk_draw_wait(unsigned int *list, unsigned short side)
     if (g == 0) {
         return list;
     }
-    list = gim_set_texture(list, g);
-    list = dl_ambient_color(list, 0xFFFFFFFF);
-    list = dl_set_tex_filter(list, 0, 0);
-    list = draw_set_offsets(list, 0x24, 0x24, 0x24, 0x24);
-    return draw_sprite(list, x, y, 0, 0x140, v, 0, 0);
+    list = EhGimPckt_SetTextureSimple(list, g);
+    list = EhPckt_GuAmbientColor(list, 0xFFFFFFFF);
+    list = EhPckt_GuTexFilter(list, 0, 0);
+    list = EhPckt_GuSpriteMode(list, 0x24, 0x24, 0x24, 0x24);
+    return EhPckt_GuDrawSprite(list, x, y, 0, 0x140, v, 0, 0);
 }
 
 char *dmgr_jk_names[6] = {

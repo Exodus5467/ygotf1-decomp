@@ -37,8 +37,8 @@ int	_EXFUN(iswspace, (wint_t));
 int	_EXFUN(iswupper, (wint_t));
 int	_EXFUN(iswxdigit, (wint_t));
 wint_t	_EXFUN(towctrans, (wint_t, wctrans_t));
-wint_t	_EXFUN(towupper, (wint_t));
-wint_t	_EXFUN(towlower, (wint_t));
+wint_t	_EXFUN(YgSys_toupper, (wint_t));
+wint_t	_EXFUN(YgSys_tolower, (wint_t));
 wctrans_t _EXFUN(wctrans, (const char *));
 wctype_t _EXFUN(wctype, (const char *));
 

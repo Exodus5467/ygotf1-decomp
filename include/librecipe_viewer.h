@@ -116,7 +116,7 @@ typedef struct RvResFlags {    /* rvres_flags 0x0880E900 */
     unsigned char step : 7;    /* load progress */
 } RvResFlags;
 
-typedef struct CardListCfg {   /* BOOT cardlist_init argument, 0x24 */
+typedef struct CardListCfg {   /* BOOT YgSys_CardDetail_Init argument, 0x24 */
     void *gim;
     void *digits_gim;
     void *frame_ehf;
@@ -128,7 +128,7 @@ typedef struct CardListCfg {   /* BOOT cardlist_init argument, 0x24 */
     int frame_view;
 } CardListCfg;
 
-typedef struct GfxState {      /* gfx_get_state() */
+typedef struct GfxState {      /* EhGe_GetInfo() */
     unsigned int frame;        /* +0x00 frame counter */
     int fps;                   /* +0x04 30 or 60 */
 } GfxState;
@@ -146,37 +146,37 @@ int sceKernelCreateFpl(const char *name, int part, int attr, unsigned int size, 
 int sceKernelAllocateFpl(int fpl, void **data, unsigned int *timeout);
 int sceKernelFreeFpl(int fpl, void *data);
 int sceKernelDeleteFpl(int fpl);
-void *heap_create(void *mem, unsigned int size);
-void *heap_alloc(void *h, int n);
-int heap_set_level(void *h, void *p);
-int ehfile_get_size(int dir, const char *name);
-int ehfile_read_async_alias(int dir, const char *name, void *buf, int size, int (*cb)(void *, int), void *arg);
-void ehp_mount(int slot, void *pack);
-void *ehp_find(void *pack, const char *name, int flags);
-int cfg_get_language(void);
-int region_get(void);
-void *cip_open_h(void *handle, int bufsize, int prefetch);
-int cip_is_loaded(void *c);
-int cip_is_idle(void *c);
-void cip_close(void *c);
-void cardlist_init(CardListCfg *cfg);
-void cardlist_clear(void);
-void snd_cmd_fefb(void);
-void bgm_fade(int x);
-void bgm_play(int id);
-void bgm_cmd(int arg);
-void se_play(int id);
-void fade_start(unsigned char type, unsigned int color, unsigned short frames);
-void fade_start_in(unsigned char type, unsigned int color, unsigned short frames);
-int fade_is_done(void);
-int fade_apply(void **list);
-GfxState *gfx_get_state(void);
-PadState *pad_get(void);
-void *draw_sprite(void *list, int x, int y, int z, int u, int v, int a, int b);
-void *draw_set_offsets(void *list, int tw, int th, int w, int h);
-void *dl_ambient_color(void *list, unsigned int color);
-void *dl_set_tex_filter(void *list, int min, int mag);
-void *gim_set_texture(void *list, void *gim);
+void *EhHeap_Create(void *mem, unsigned int size);
+void *EhHeap_Alloc(void *h, int n);
+int EhHeap_Free(void *h, void *p);
+int EhFile_GetFileSize(int dir, const char *name);
+int EhFile_NbRead(int dir, const char *name, void *buf, int size, int (*cb)(void *, int), void *arg);
+void EhFolder_CreateFromMemory(int slot, void *pack);
+void *EhFolder_SearchFile(void *pack, const char *name, int flags);
+int YgSys_GetLang(void);
+int YgSys_GetSaleZone(void);
+void *YgSysCIP_CreateHandle(void *handle, int bufsize, int prefetch);
+int YgSysCIP_IsCreated(void *c);
+int YgSysCIP_IsDestroyed(void *c);
+void YgSysCIP_DestroyHandle(void *c);
+void YgSys_CardDetail_Init(CardListCfg *cfg);
+void YgSys_CardDetail_Term(void);
+void YgSys_SndUnLoadPackAll(void);
+void YgSys_SndLoadPack(int x);
+void YgSys_SndPlayBGM(int id);
+void YgSys_SndStopBGMAll_FadeOut(int arg);
+void YgSys_SndPlaySE(int id);
+void YgFade_FadeIn(unsigned char type, unsigned int color, unsigned short frames);
+void YgFade_FadeOut(unsigned char type, unsigned int color, unsigned short frames);
+int YgFade_IsFadeFinish(void);
+int YgFade_Draw(void **list);
+GfxState *EhGe_GetInfo(void);
+PadState *EhPad_Get(void);
+void *EhPckt_GuDrawSprite(void *list, int x, int y, int z, int u, int v, int a, int b);
+void *EhPckt_GuSpriteMode(void *list, int tw, int th, int w, int h);
+void *EhPckt_GuAmbientColor(void *list, unsigned int color);
+void *EhPckt_GuTexFilter(void *list, int min, int mag);
+void *EhGimPckt_SetTextureSimple(void *list, void *gim);
 
 /* this module */
 void rvres_init(void);

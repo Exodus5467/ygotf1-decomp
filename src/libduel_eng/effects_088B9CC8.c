@@ -5,33 +5,33 @@
 int duel_list_card_level(unsigned int p, int i);
 int duel_card_dfac8(unsigned int p, int id, int field);
 void duel_088BFC64(unsigned int, int, unsigned int);
-int card_is_monster(int id);
-int card_get_level(int);
-unsigned int card_get_type(int);
-int card_get_prop5_hi(int);
-int card_get_attribute_icon(int id);
+int CARD_IsMonster(int id);
+int CARD_GetLevel(int);
+unsigned int CARD_GetType(int);
+int CARD_GetIcon(int);
+int CARD_GetFrame(int id);
 int duel_grave_card_usable(unsigned int p, unsigned int q, int i);
-int card_get_special_group(int);
-int card_get_atk_q(int id);
+int CARD_IsThisReverseMonster(int);
+int CARD_GetAtk2(int id);
 int duel_slot_effect_with(unsigned int, int, int, int);
-int card_get_kind(int id);
-int card_is_in_group_198c(int id);
+int CARD_GetAttr(int id);
+int CARD_IsNamedLevel(int id);
 void duel_088B5588(unsigned int p, int b, int c);
 void duel_088B2F34(unsigned int p, int b, int c);
-int card_get_atk_q(int id);
+int CARD_GetAtk2(int id);
 int duel_card_e5b88(int id, int a);
-int card_same_name(int id, int id2);
+int CARD_IsThisSameCard(int id, int id2);
 int duel_tributable(unsigned int p, unsigned int q, int z);
-int card_is_in_group_1a58(int id);
-int card_not_in_group_1a6f(int id);
+int CARD_IsAbleToSpecialSummon(int id);
+int CARD_IsAbleToSpecialSummonFromFusion(int id);
 int duel_088A6300(int id);
 int duel_088A6360(int id, int i);
 int duel_088A62AC(int id, unsigned int p, unsigned int z);
-int card_attribute_icon_is2(int id);
-int card_attribute_icon_is3(int);
-int card_is_in_group_18a4(int id);
+int CARD_IsThisRitualMonster(int id);
+int CARD_IsThisFusionMonster(int);
+int CARD_IsNamedMachiners(int id);
 int duel_0884E948(DuelAct *a, unsigned int p);
-int card_is_in_group_1a2f(int);
+int CARD_IsNamedBattery(int);
 int duel_088DFCC8(unsigned int uid);
 extern DuelAct *duel_w_089147DC;
 
@@ -40,7 +40,7 @@ void duel_088B9CC8(unsigned int p)
     unsigned int i;
 
     for (i = 0; i < duel.players[p & 1].n_grave; i++) {
-        if (card_get_type(duel.players[p & 1].grave[i].id) == 0x16 && card_get_prop5_hi(duel.players[p & 1].grave[i].id) == 4) {
+        if (CARD_GetType(duel.players[p & 1].grave[i].id) == 0x16 && CARD_GetIcon(duel.players[p & 1].grave[i].id) == 4) {
             duel_088BFC64(p, 0xE, i);
         }
     }
@@ -53,7 +53,7 @@ void duel_088B9D8C(unsigned int p)
 
     for (i = 0; i < duel.players[p & 1].n_grave; i++) {
         id = duel.players[p & 1].grave[i].id;
-        if (card_is_monster(id) && card_get_attribute_icon(id) == 0 && card_get_level(id) < 4 && duel_grave_card_usable(p, p, i)) {
+        if (CARD_IsMonster(id) && CARD_GetFrame(id) == 0 && CARD_GetLevel(id) < 4 && duel_grave_card_usable(p, p, i)) {
             duel_088BFC64(p, 0xE, i);
         }
     }
@@ -66,7 +66,7 @@ void duel_088B9E7C(unsigned int p)
 
     for (i = 0; i < duel.players[p & 1].n_d; i++) {
         id = duel.players[p & 1].zone_d[i].id;
-        if (card_is_monster(id) && card_get_attribute_icon(id) == 0 && card_get_level(id) < 4) {
+        if (CARD_IsMonster(id) && CARD_GetFrame(id) == 0 && CARD_GetLevel(id) < 4) {
             duel_088BFC64(p, 0xD, i);
         }
     }
@@ -77,7 +77,7 @@ void duel_088B9F54(unsigned int p, int b, int uid)
     unsigned int i;
 
     for (i = 0; i < duel.players[p & 1].n_grave; i++) {
-        if (card_get_special_group(duel.players[p & 1].grave[i].id) == 1 && uid != CARD_UID(duel.players[p & 1].grave[i])) {
+        if (CARD_IsThisReverseMonster(duel.players[p & 1].grave[i].id) == 1 && uid != CARD_UID(duel.players[p & 1].grave[i])) {
             duel_088BFC64(p, 0xE, i);
         }
     }
@@ -88,7 +88,7 @@ void duel_088BA034(unsigned int p)
     unsigned int i;
 
     for (i = 0; i < duel.players[p & 1].n_grave; i++) {
-        if (card_get_special_group(duel.players[p & 1].grave[i].id) == 1) {
+        if (CARD_IsThisReverseMonster(duel.players[p & 1].grave[i].id) == 1) {
             duel_088BFC64(p, 0xE, i);
         }
     }
@@ -101,7 +101,7 @@ void duel_088BA0E0(unsigned int p)
 
     for (i = 0; i < duel.players[p & 1].n_d; i++) {
         id = duel.players[p & 1].zone_d[i].id;
-        if (card_is_monster(id) && card_get_level(id) < 3 && card_get_attribute_icon(id) == 0 && duel_card_dfac8(p, id, 0)) {
+        if (CARD_IsMonster(id) && CARD_GetLevel(id) < 3 && CARD_GetFrame(id) == 0 && duel_card_dfac8(p, id, 0)) {
             duel_088BFC64(p, 0xD, i);
         }
     }
@@ -123,7 +123,7 @@ void duel_088BA200(unsigned int p, int b)
 
     for (i = 0; i < duel.players[p & 1].n_d; i++) {
         id = duel.players[p & 1].zone_d[i].id;
-        if (card_is_monster(id) && card_get_atk_q(id) < 0x5DD && card_get_type(id) == card_get_type(b) && duel_card_dfac8(p, id, 1) &&
+        if (CARD_IsMonster(id) && CARD_GetAtk2(id) < 0x5DD && CARD_GetType(id) == CARD_GetType(b) && duel_card_dfac8(p, id, 1) &&
             !duel_slot_effect_with(p, 0xB, 0x12A1, CARD_UID(duel.players[p & 1].zone_d[i]))) {
             duel_088BFC64(p, 0xD, i);
         }
@@ -135,7 +135,7 @@ void duel_088BA348(unsigned int p)
     unsigned int i;
 
     for (i = 0; i < duel.players[p & 1].n_grave; i++) {
-        if (card_get_attribute_icon(duel.players[p & 1].grave[i].id) == 0) {
+        if (CARD_GetFrame(duel.players[p & 1].grave[i].id) == 0) {
             duel_088BFC64(p, 0xE, i);
         }
     }
@@ -149,13 +149,13 @@ void duel_088BA3F0(unsigned int p, int b, unsigned int c)
 
     for (i = 0; i < duel.players[p & 1].n_hand; i++) {
         id = duel.players[p & 1].hand[i].id;
-        if (((unsigned short)c >> 8 & 0xFF) == card_get_type(id) && (c & 0xFF) == card_get_kind(id)) {
+        if (((unsigned short)c >> 8 & 0xFF) == CARD_GetType(id) && (c & 0xFF) == CARD_GetAttr(id)) {
             duel_088BFC64(p, 0xB, i);
         }
     }
     for (i = 0; i < duel.players[p & 1].n_d; i++) {
         id2 = duel.players[p & 1].zone_d[i].id;
-        if (((unsigned short)c >> 8 & 0xFF) == card_get_type(id2) && (c & 0xFF) == card_get_kind(id2)) {
+        if (((unsigned short)c >> 8 & 0xFF) == CARD_GetType(id2) && (c & 0xFF) == CARD_GetAttr(id2)) {
             duel_088BFC64(p, 0xD, i);
         }
     }
@@ -166,7 +166,7 @@ void duel_088BA564(unsigned int p)
     unsigned int i;
 
     for (i = 0; i < duel.players[p & 1].n_grave; i++) {
-        if (card_is_in_group_198c(duel.players[p & 1].grave[i].id)) {
+        if (CARD_IsNamedLevel(duel.players[p & 1].grave[i].id)) {
             duel_088BFC64(p, 0xE, i);
         }
     }
@@ -176,7 +176,7 @@ void duel_088BA60C(unsigned int p, int b, int i)
 {
     int id = duel.players[p & 1].hand[i].id;
 
-    if (card_is_monster(id) && card_get_attribute_icon(id) == 0 && duel_list_card_level(p, CARD_UID(duel.players[p & 1].hand[i])) == 4 &&
+    if (CARD_IsMonster(id) && CARD_GetFrame(id) == 0 && duel_list_card_level(p, CARD_UID(duel.players[p & 1].hand[i])) == 4 &&
         duel_card_dfac8(p, id, 0)) {
         duel_088BFC64(p, 0xB, i);
     }
@@ -189,7 +189,7 @@ void duel_088BA6F0(unsigned int p)
 
     for (i = 0; i < duel.players[p & 1].n_hand; i++) {
         id = duel.players[p & 1].hand[i].id;
-        if (card_is_monster(id) && duel_card_e5b88(id, 3) && duel_card_dfac8(p, id, 0)) {
+        if (CARD_IsMonster(id) && duel_card_e5b88(id, 3) && duel_card_dfac8(p, id, 0)) {
             duel_088BFC64(p, 0xB, i);
         }
     }
@@ -202,7 +202,7 @@ void duel_088BA7D0(unsigned int p)
 
     for (i = 0; i < duel.players[p & 1].n_d; i++) {
         id = duel.players[p & 1].zone_d[i].id;
-        if (card_is_monster(id) && card_get_atk_q(id) < 0x7D1 && card_get_type(id) == 0x12 && duel_card_dfac8(p, id, 0)) {
+        if (CARD_IsMonster(id) && CARD_GetAtk2(id) < 0x7D1 && CARD_GetType(id) == 0x12 && duel_card_dfac8(p, id, 0)) {
             duel_088BFC64(p, 0xD, i);
         }
     }
@@ -222,7 +222,7 @@ void duel_088BA8C4(unsigned int p, int id)
         break;
     }
     for (i = 0; i < duel.players[p & 1].n_grave; i++) {
-        if (card_same_name(duel.players[p & 1].grave[i].id, k) && duel_grave_card_usable(p, p, i)) {
+        if (CARD_IsThisSameCard(duel.players[p & 1].grave[i].id, k) && duel_grave_card_usable(p, p, i)) {
             duel_088BFC64(p, 0xE, i);
         }
     }
@@ -233,7 +233,7 @@ void duel_088BA9B0(unsigned int p)
     unsigned int i;
 
     for (i = 0; i < duel.players[p & 1].n_grave; i++) {
-        if (card_is_monster(duel.players[p & 1].grave[i].id)) {
+        if (CARD_IsMonster(duel.players[p & 1].grave[i].id)) {
             duel_088BFC64(p, 0xE, i);
         }
     }
@@ -251,7 +251,7 @@ void duel_088BAAE8(unsigned int p)
     unsigned int i;
 
     for (i = 0; i < duel.players[p & 1].n_grave; i++) {
-        if (card_get_type(duel.players[p & 1].grave[i].id) == 0xB) {
+        if (CARD_GetType(duel.players[p & 1].grave[i].id) == 0xB) {
             duel_088BFC64(p, 0xE, i);
         }
     }
@@ -283,7 +283,7 @@ void duel_088BAB94(unsigned int p, int b)
     }
     for (i = 0; i < duel.players[p & 1].n_18; i++) {
         id = duel.players[p & 1].zone_c[i].id;
-        if (card_is_in_group_1a58(id) && card_not_in_group_1a6f(id) && duel_card_e5b88(id, card_get_kind(b))) {
+        if (CARD_IsAbleToSpecialSummon(id) && CARD_IsAbleToSpecialSummonFromFusion(id) && duel_card_e5b88(id, CARD_GetAttr(b))) {
             n = duel_088A6300(id);
             n_ok = 0;
             for (j = 0; j < n; j++) {
@@ -312,7 +312,7 @@ void duel_088BAE0C(unsigned int p)
 
     for (i = 0; i < duel.players[p & 1].n_d; i++) {
         id = duel.players[p & 1].zone_d[i].id;
-        if (card_is_monster(id) && card_get_type(id) == 0xB && card_get_level(id) < 4 && duel_card_dfac8(p, id, 0)) {
+        if (CARD_IsMonster(id) && CARD_GetType(id) == 0xB && CARD_GetLevel(id) < 4 && duel_card_dfac8(p, id, 0)) {
             duel_088BFC64(p, 0xD, i);
         }
     }
@@ -338,7 +338,7 @@ void duel_088BAF7C(unsigned int p, int b, unsigned int c)
         int id = duel.players[p & 1].grave[i].id;
 
         for (j = 0; j < n; j++) {
-            if (card_same_name(duel_088A6360(c, j), id) && duel_grave_card_usable(p, p, i)) {
+            if (CARD_IsThisSameCard(duel_088A6360(c, j), id) && duel_grave_card_usable(p, p, i)) {
                 duel_088BFC64(p, 0xE, i);
                 break;
             }
@@ -351,7 +351,7 @@ void duel_088BB0A0(unsigned int p)
     unsigned int i;
 
     for (i = 0; i < duel.players[p & 1].n_grave; i++) {
-        if (card_attribute_icon_is2(duel.players[p & 1].grave[i].id) && duel_grave_card_usable(p, p, i)) {
+        if (CARD_IsThisRitualMonster(duel.players[p & 1].grave[i].id) && duel_grave_card_usable(p, p, i)) {
             duel_088BFC64(p, 0xE, i);
         }
     }
@@ -362,7 +362,7 @@ void duel_088BB160(unsigned int p)
     unsigned int i;
 
     for (i = 0; i < duel.players[p & 1].n_grave; i++) {
-        if (card_attribute_icon_is3(duel.players[p & 1].grave[i].id) && duel_grave_card_usable(p, p, i)) {
+        if (CARD_IsThisFusionMonster(duel.players[p & 1].grave[i].id) && duel_grave_card_usable(p, p, i)) {
             duel_088BFC64(p, 0xE, i);
         }
     }
@@ -372,7 +372,7 @@ void duel_088BB220(unsigned int p, int b, int i)
 {
     int id = duel.players[p & 1].hand[i].id;
 
-    if (card_is_monster(id) && card_get_type(id) == 0xB &&
+    if (CARD_IsMonster(id) && CARD_GetType(id) == 0xB &&
         duel_w_089147DC->w[2] == duel_list_card_level(p, CARD_UID(duel.players[p & 1].hand[i])) && duel_card_dfac8(p, id, 0)) {
         duel_088BFC64(p, 0xB, i);
     }
@@ -388,12 +388,12 @@ void duel_088BB310(unsigned int p, int b, int i)
 
     if (lv == 0) {
         id = duel.players[p & 1].hand[i].id;
-        if (card_is_monster(id) && card_get_type(id) == 2 && card_get_level(id) > 1 &&
+        if (CARD_IsMonster(id) && CARD_GetType(id) == 2 && CARD_GetLevel(id) > 1 &&
             duel_088DFCC8(CARD_UID(duel.players[p & 1].hand[i]))) {
-            id = card_get_level(id);
+            id = CARD_GetLevel(id);
             for (j = 0; j < duel.players[p & 1].n_grave; j++) {
                 lv = duel.players[p & 1].grave[j].id;
-                if (card_get_type(lv) == 2 && card_get_level(lv) < id && duel_grave_card_usable(p, p, j)) {
+                if (CARD_GetType(lv) == 2 && CARD_GetLevel(lv) < id && duel_grave_card_usable(p, p, j)) {
                     duel_088BFC64(p, 0xB, i);
                     return;
                 }
@@ -402,7 +402,7 @@ void duel_088BB310(unsigned int p, int b, int i)
     } else {
         for (k = 0; k < duel.players[p & 1].n_grave; k++) {
             id2 = duel.players[p & 1].grave[k].id;
-            if (card_is_monster(id2) && card_get_type(id2) == 2 && card_get_level(id2) < lv && duel_grave_card_usable(p, p, k)) {
+            if (CARD_IsMonster(id2) && CARD_GetType(id2) == 2 && CARD_GetLevel(id2) < lv && duel_grave_card_usable(p, p, k)) {
                 duel_088BFC64(p, 0xE, k);
             }
         }
@@ -413,7 +413,7 @@ void duel_088BB56C(unsigned int p, unsigned int b, int i)
 {
     int id = duel.players[p & 1].hand[i].id;
 
-    if (card_is_in_group_18a4(id) && id != b && duel_card_dfac8(p, id, 0)) {
+    if (CARD_IsNamedMachiners(id) && id != b && duel_card_dfac8(p, id, 0)) {
         duel_088BFC64(p, 0xB, i);
     }
 }
@@ -438,7 +438,7 @@ void duel_088BB708(unsigned int p, int b, int i)
 {
     int uid = CARD_UID(duel.players[p & 1].hand[i]);
 
-    if (card_is_monster(duel.players[p & 1].hand[i].id) && duel_088DFCC8(uid)) {
+    if (CARD_IsMonster(duel.players[p & 1].hand[i].id) && duel_088DFCC8(uid)) {
         duel_w_089147DC->w[2] = duel_list_card_level(p, uid);
         if (duel_0884E948(duel_w_089147DC, p)) {
             duel_088BFC64(p, 0xB, i);
@@ -453,7 +453,7 @@ void duel_088BB7E4(unsigned int p)
 
     for (i = 0; i < duel.players[p & 1].n_grave; i++) {
         id = duel.players[p & 1].grave[i].id;
-        if (card_is_monster(id) && card_is_in_group_1a2f(id) && duel_grave_card_usable(p, p, i)) {
+        if (CARD_IsMonster(id) && CARD_IsNamedBattery(id) && duel_grave_card_usable(p, p, i)) {
             duel_088BFC64(p, 0xE, i);
         }
     }

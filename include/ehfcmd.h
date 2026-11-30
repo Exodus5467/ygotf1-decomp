@@ -57,39 +57,39 @@ typedef struct EhfMtxState {           /* instance state of command 0x10003 */
 } EhfMtxState;
 
 
-typedef struct EhfArgState {           /* what ehf_cmd_args consumed */
+typedef struct EhfArgState {           /* what EfsNode_GetGeneralParam consumed */
     int n;                             /* outputs converted (also the return value) */
     int ntypes;                        /* source type letters */
     int nwords;                        /* value words after the type string pointer */
 } EhfArgState;
 
-int ehf_cmd_args(EhfArgState *state, EhfCmd *cmd, int first, void **out, char *fmt);
-unsigned int *dl_select_layer(int layer, unsigned int *size);
-int dl_set_list(unsigned int *list);
-unsigned int *postfx_get_param(void);
-void postfx_set_param(unsigned int *p);
+int EfsNode_GetGeneralParam(EhfArgState *state, EhfCmd *cmd, int first, void **out, char *fmt);
+unsigned int *EhPckt_Open(int layer, unsigned int *size);
+int EhPckt_Close(unsigned int *list);
+unsigned int *EfsNode_GetPckt(void);
+void EfsNode_SetPckt(unsigned int *p);
 float msl_sinf(float x);
-void mtx_push(void);
-void mtx_pop(void);
-void mtx_identity(void);
-void mtx_translate(Vec4 *v);
-void mtx_rotate_xyz(Vec4 *v);
-void mtx_mult(Mat4 *m);
-void mtx_load(Mat4 *m);
-void mtx_get34(Mat4 *m);
-void mtx_set_mode(int mode);
-void mtx_get_proj(float *fovy, float *aspect, float *near, float *far);
-void mtx_get_view_dir(Vec4 *out);
-int draw_sphere_visible(DrawSphere *s);
-void mat4_identity(Mat4 *m);
-void mat4_rotate_xyz(Mat4 *out, Mat4 *m, Vec4 *v);
-void mat4_translate(Mat4 *out, Mat4 *m, Vec4 *v);
-void mat4_transform_vec4(Vec4 *out, Mat4 *m, Vec4 *v);
-void mat4_transpose(Mat4 *out, Mat4 *m);
-void quat_to_mat4(Mat4 *out, Vec4 *q);
-void vec3_normalize2(Vec4 *out, Vec4 *v);
-void vec3_cross(Vec4 *out, Vec4 *a, Vec4 *b);
-void model_get_bone(void *model, Mat4 *out, int bone);
+void EhGum_PushMatrix(void);
+void EhGum_PopMatrix(void);
+void EhGum_LoadIdentity(void);
+void EhGum_Translate(Vec4 *v);
+void EhGum_RotateXYZ(Vec4 *v);
+void EhGum_MultMatrix(Mat4 *m);
+void EhGum_LoadMatrix(Mat4 *m);
+void EhGum_StoreMatrix(Mat4 *m);
+void EhGum_MatrixMode(int mode);
+void EhGum_GetPerspectiveParams(float *fovy, float *aspect, float *near, float *far);
+void EhGum_GetViewDir(Vec4 *out);
+int EhGum_CheckInView(DrawSphere *s);
+void sceVfpuMatrix4Unit(Mat4 *m);
+void sceVfpuMatrix4Rot(Mat4 *out, Mat4 *m, Vec4 *v);
+void sceVfpuMatrix4Transfer(Mat4 *out, Mat4 *m, Vec4 *v);
+void sceVfpuMatrix4Transform(Vec4 *out, Mat4 *m, Vec4 *v);
+void sceVfpuMatrix4Transpose(Mat4 *out, Mat4 *m);
+void sceVfpuQuaternionToMatrix(Mat4 *out, Vec4 *q);
+void sceVfpuVector4NormalizeXYZ(Vec4 *out, Vec4 *v);
+void sceVfpuVector4OuterProductXYZ(Vec4 *out, Vec4 *a, Vec4 *b);
+void tgModel_GetCoordinateL2W(void *model, Mat4 *out, int bone);
 
 #define FRAME16(n) ((int)*(unsigned short *)&(n)->frame)
 

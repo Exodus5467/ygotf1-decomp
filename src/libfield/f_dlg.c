@@ -4,9 +4,9 @@
    which buttons are offered and which one was pressed. */
 #include "libfield.h"
 
-int font_measure_text(unsigned short *text);
-unsigned short region_pick_value(int flag);
-void *gim_set_texture(void *list, void *gim);
+int YgFont_GetStrWidth(unsigned short *text);
+unsigned short YgSys_GetAssignButton(int flag);
+void *EhGimPckt_SetTextureSimple(void *list, void *gim);
 void *fld_draw_cell(void *list, int x, int y, int u, int v, int sw, int sh, int dw, int dh);
 void *fld_draw_cell1(void *list, int x, int y, int u, int v, int w, int h);
 void *fld_draw_frame(void *list, int x, int y, int u, int v, int cw, int ch, int w, int h, int l, int t,
@@ -59,7 +59,7 @@ void fld_dlg_open(unsigned short *text, int buttons, int button)
     d->y = 0;
     d->pad_b = 0;
     d->text = text;
-    d->font_flag8000 = cfg_get_language() == 0;
+    d->font_flag8000 = YgSys_GetLang() == 0;
     d->font_size = 0xD;
     d->text_color = 0xFF000000;
     w->no_cancel = 1;
@@ -68,14 +68,14 @@ void fld_dlg_open(unsigned short *text, int buttons, int button)
     w->button = button;
     w->initial = init;
     w->heap = fld_heap_get();
-    menu_open(w);
+    YgSelWnd_Init(w);
     d->x = 240.0f - d->w * 0.5f;
     d->y = 136.0f - d->h * 0.5f;
-    font_set_flag8000(d->font_flag8000);
-    font_set_size(d->font_size, d->font_size);
-    font_set_flag4(d->font_flag4);
-    tw = (font_measure_text(text) >> 6) + 1;
-    menu_item_rect(&w->menu, d, &x, &y, &wd, &h);
+    YgFont_SetRubyCharFlg(d->font_flag8000);
+    YgFont_SetSize(d->font_size, d->font_size);
+    YgFont_SetShadowFlg(d->font_flag4);
+    tw = (YgFont_GetStrWidth(text) >> 6) + 1;
+    ygBasicWindow_GetWndStringRect(&w->menu, d, &x, &y, &wd, &h);
     if (tw < wd)
         d->pad_l += (short)(int)((wd - tw) * 0.5f);
     fld_story_flag(0x621A, 0);
@@ -85,10 +85,10 @@ void fld_dlg_open(unsigned short *text, int buttons, int button)
 int fld_dlg_update(void)
 {
     MenuWidget *w = &field_dlg.w;
-    int r = menu_update(w);
+    int r = YgSelWnd_Cont(w);
 
     if (r != -1) {
-        menu_reset(w);
+        YgSelWnd_Term(w);
         field_dlg.open = 0;
     }
     return r;
@@ -113,7 +113,7 @@ int fdlg_button(PadState *pad, unsigned int mask)
     int sq;
     int cancel;
 
-    switch (region_get()) {
+    switch (YgSys_GetSaleZone()) {
     case 1:
     default:
         ok = 0x4000;
@@ -141,36 +141,36 @@ int fdlg_button(PadState *pad, unsigned int mask)
 
 void *fdlg_draw_buttons(void *list, unsigned int mask)
 {
-    const FdlgPos *p = fdlg_pos[cfg_get_language()];
+    const FdlgPos *p = fdlg_pos[YgSys_GetLang()];
     unsigned short *text;
 
-    list = gim_set_texture(list, fld_gim_get(0));
+    list = EhGimPckt_SetTextureSimple(list, fld_gim_get(0));
     list = fld_draw_frame(list, 0xA0, 0x9F, 0x59, 0x3B, 10, 10, 0xA1, 0x50, 4, 5, 4, 5);
     list = fld_draw_cell1(list, 0xA0, 0x91, 0x59, 0x2B, 3, 0x10);
     list = fld_draw_cell1(list, 0xCA, 0x91, 0x5F, 0x2B, 8, 0x10);
     list = fld_draw_cell(list, 0xA3, 0x91, 0x5C, 0x2B, 3, 0x10, 0x27, 0x10);
     list = fld_draw_cell1(list, 0xD9, 0xB4, 0x2A, 0x20, 0x2F, 0x26);
     list = fld_draw_cell1(list, 0xA5, 0x94, 0x59, 0x20, 0x17, 0xB);
-    font_text_set(list);
-    font_set_size(0xD, 0xD);
-    font_set_flag4(1);
-    font_set_color(0xFFFFFFFF);
+    YgFont_SetEhPckt(list);
+    YgFont_SetSize(0xD, 0xD);
+    YgFont_SetShadowFlg(1);
+    YgFont_SetDefaultColor(0xFFFFFFFF);
     if (mask & 1) {
-        text = table_get_entry(fld_gim_get(5), 1);
-        font_draw_text((p[0].x + 0xA0) << 6, (p[0].y + 0x91) << 6, (0x1E0 - (p[0].x + 0xA0)) << 6, text);
+        text = YgSys_GetStrFromResource(fld_gim_get(5), 1);
+        YgFont_PrintLine64((p[0].x + 0xA0) << 6, (p[0].y + 0x91) << 6, (0x1E0 - (p[0].x + 0xA0)) << 6, text);
     }
     if (mask & 2) {
-        text = table_get_entry(fld_gim_get(5), 3);
-        font_draw_text((p[1].x + 0xA0) << 6, (p[1].y + 0x91) << 6, (0x1E0 - (p[1].x + 0xA0)) << 6, text);
+        text = YgSys_GetStrFromResource(fld_gim_get(5), 3);
+        YgFont_PrintLine64((p[1].x + 0xA0) << 6, (p[1].y + 0x91) << 6, (0x1E0 - (p[1].x + 0xA0)) << 6, text);
     }
     if (mask & 4) {
-        text = table_get_entry(fld_gim_get(5), 2);
-        font_draw_text((p[2].x + 0xA0) << 6, (p[2].y + 0x91) << 6, (0x1E0 - (p[2].x + 0xA0)) << 6, text);
+        text = YgSys_GetStrFromResource(fld_gim_get(5), 2);
+        YgFont_PrintLine64((p[2].x + 0xA0) << 6, (p[2].y + 0x91) << 6, (0x1E0 - (p[2].x + 0xA0)) << 6, text);
     }
     if (mask & 8) {
-        text = table_get_entry(fld_gim_get(5), 6);
-        font_draw_text((p[3].x + 0xA0) << 6, (p[3].y + 0x91) << 6, (0x1E0 - (p[3].x + 0xA0)) << 6, text);
+        text = YgSys_GetStrFromResource(fld_gim_get(5), 6);
+        YgFont_PrintLine64((p[3].x + 0xA0) << 6, (p[3].y + 0x91) << 6, (0x1E0 - (p[3].x + 0xA0)) << 6, text);
     }
-    font_draw_text(0xBD << 6, 0x93 << 6, (0x1E0 - 0xBD) << 6, table_get_entry(fld_gim_get(5), 0x69));
-    return font_text_clear();
+    YgFont_PrintLine64(0xBD << 6, 0x93 << 6, (0x1E0 - 0xBD) << 6, YgSys_GetStrFromResource(fld_gim_get(5), 0x69));
+    return YgFont_GetEhPckt();
 }

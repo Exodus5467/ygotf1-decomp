@@ -36,9 +36,9 @@ int duel_card_protected(int id, int uid);
 int duel_088A6464(int id, int f);
 int duel_pick_monster_zone(unsigned int p);
 int duel_zone_usable(unsigned int p, unsigned int z);
-int card_get_attribute_icon(int id);
-int card_not_in_group_1a6f(int id);
-int card_not_in_group_1a53(int id);
+int CARD_GetFrame(int id);
+int CARD_IsAbleToSpecialSummonFromFusion(int id);
+int CARD_IsAbleToUseSubstitute(int id);
 int duel_088A6300(int id);
 void duel_088A63F8(void);
 int duel_hand_find_uid(unsigned int, int);
@@ -46,7 +46,7 @@ unsigned int duel_card_locate(unsigned int);
 int duel_phase_ok2(unsigned int p);
 int duel_count_active(int id);
 int duel_088BFFD8();
-int card_get_atk(int);
+int CARD_GetAtk(int);
 void duel_088263A8(unsigned int p, DuelCard *c, int a, unsigned int b);
 void duel_08835978(void *fn);
 int duel_08835AC0(void);
@@ -185,19 +185,19 @@ int duel_088A6B5C(unsigned int p, int id)
     unsigned int loc;
     unsigned int i2;
 
-    if (card_get_attribute_icon(id) != 3) {
+    if (CARD_GetFrame(id) != 3) {
         return 0;
     }
     if (duel_card_protected(id, -1)) {
         return 0;
     }
-    if (card_not_in_group_1a6f(id) == 0) {
+    if (CARD_IsAbleToSpecialSummonFromFusion(id) == 0) {
         return 0;
     }
     duel_w_089149E8 = id;
     duel_w_089149F0 = duel_088A6300(id);
     duel_w_089149F8 = 0;
-    duel_w_089149FC = !card_not_in_group_1a53(id);
+    duel_w_089149FC = !CARD_IsAbleToUseSubstitute(id);
     duel_088A63F8();
     for (i = 0; i < duel_w_089149F0; i++) {
         c = duel_088A6A48(p);
@@ -222,12 +222,12 @@ int duel_088A6D2C(int id, int n, DuelCard *c)
 {
     int i;
 
-    if (card_not_in_group_1a6f(id) == 0) {
+    if (CARD_IsAbleToSpecialSummonFromFusion(id) == 0) {
         return 0;
     }
     duel_w_089149E8 = id;
     duel_w_089149F0 = n;
-    duel_w_089149FC = !card_not_in_group_1a53(id);
+    duel_w_089149FC = !CARD_IsAbleToUseSubstitute(id);
     duel_w_089149F4 = 0;
     duel_088A63F8();
     for (i = 0; i < duel_w_089149F0; i++, c++) {
@@ -293,7 +293,7 @@ int duel_088A6F00(DuelAct *a, int b)
             return 0;
         }
         duel_chain.unk6a0 = duel_088A6300(duel_chain.unk698);
-        duel_chain.unk6ac = !card_not_in_group_1a53(duel_chain.unk698);
+        duel_chain.unk6ac = !CARD_IsAbleToUseSubstitute(duel_chain.unk698);
         duel_chain.unk6a8 = 0;
         if (duel_player_type[p] == 1) {
             return 100;
@@ -377,14 +377,14 @@ int duel_088A6F00(DuelAct *a, int b)
                     break;
                 }
                 if (duel_chain.unk698 == 0x18FB) {
-                    duel_chain.ids[0] += card_get_atk(duel.players[p & 1].hand[x].id);
+                    duel_chain.ids[0] += CARD_GetAtk(duel.players[p & 1].hand[x].id);
                 }
             } else if (y == 0xE) {
                 id = loc >> 16 & 0xFFFF;
                 duel_cmd((p ? 0x8000 : 0) | 0x4C, 0xE, duel_chain.unk6a8, k);
                 duel_088CB44C(p, &duel.players[p & 1].grave[id], 0x10);
                 if (duel_chain.unk698 == 0x18FB) {
-                    duel_chain.ids[0] += card_get_atk(duel.players[p & 1].grave[id].id);
+                    duel_chain.ids[0] += CARD_GetAtk(duel.players[p & 1].grave[id].id);
                 }
             } else {
                 y += loc >> 16 & 0xFFFF;
@@ -490,19 +490,19 @@ int duel_088A79F0(unsigned int p, int id)
     int uid;
     unsigned int k;
 
-    if (card_get_attribute_icon(id) != 3) {
+    if (CARD_GetFrame(id) != 3) {
         return 0;
     }
     if (duel_card_protected(id, -1)) {
         return 0;
     }
-    if (card_not_in_group_1a6f(id) == 0) {
+    if (CARD_IsAbleToSpecialSummonFromFusion(id) == 0) {
         return 0;
     }
     duel_w_089149E8 = id;
     duel_w_089149F0 = duel_088A6300(id);
     duel_w_089149F8 = 0;
-    duel_w_089149FC = !card_not_in_group_1a53(id);
+    duel_w_089149FC = !CARD_IsAbleToUseSubstitute(id);
     duel_088A63F8();
     pl = &duel.players[p & 1];
     for (z = 0; z <= 4; z++) {
@@ -555,7 +555,7 @@ int duel_088A7C88(DuelAct *a, int b)
         duel_w_089149E8 = duel_0884C7CC()->id;
         duel_w_089149EC = CARD_UID(*duel_0884C7CC());
         duel_w_089149F0 = duel_088A6300(duel_w_089149E8);
-        duel_w_089149FC = !card_not_in_group_1a53(duel_w_089149E8);
+        duel_w_089149FC = !CARD_IsAbleToUseSubstitute(duel_w_089149E8);
         duel_w_089149F8 = 0;
         duel_088A63F8();
         if (duel_w_089149E8 == 0x1A4E) {
@@ -645,13 +645,13 @@ int duel_088A815C(unsigned int p, int id)
     int uid;
     unsigned int k;
 
-    if (card_get_attribute_icon(id) != 3) {
+    if (CARD_GetFrame(id) != 3) {
         return 0;
     }
     if (duel_card_protected(id, -1)) {
         return 0;
     }
-    if (card_not_in_group_1a6f(id) == 0) {
+    if (CARD_IsAbleToSpecialSummonFromFusion(id) == 0) {
         return 0;
     }
     duel_w_089149E8 = id;
@@ -811,7 +811,7 @@ int duel_088A83B4(DuelAct *a, int b)
             if ((ef->kind & 0xF) == 3 && ef->src == a->id) {
                 u = ef->arg;
                 if (duel_w_089149E8 == 0x18FB) {
-                    duel_w_08914A00 += card_get_atk(duel.list[u].id);
+                    duel_w_08914A00 += CARD_GetAtk(duel.list[u].id);
                 }
                 duel_chain.uids[(duel_w_089147E4 + duel_w_089149F0) & 0x7F] = u;
                 duel_cmd((p ? 0x8000 : 0) | 0x4C, 0x10, CHAIN_F0, u);

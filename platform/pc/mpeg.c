@@ -1,5 +1,5 @@
 /* sceMpeg (port step 7a, docs/port_survey.md): the PSMF player of BOOT/movie.c at the API level, decoded by the
-   system's 64-bit ffmpeg. The game builds a ring buffer whose callback (pmf_read_blocks) reads 2 KB packets of the
+   system's 64-bit ffmpeg. The game builds a ring buffer whose callback (ringbufferCallBack) reads 2 KB packets of the
    .pmf through a MovieFile whose first word is the sceIo fd, so the file behind the ring is known (io.c); nothing
    in the ring is demuxed here, the ring only keeps the game's reader thread and end-of-stream logic honest: a Put
    calls the callback and counts the packets, each GetAu drains the ring to one packet (the reader keeps feeding
@@ -433,7 +433,7 @@ int sceMpegAvcDecodeStop(void *mpeg, int frame_width, void **buffer, int *got)
     return 0;
 }
 
-int sceMpeg_4571CC64(void *mpeg) { return 0; }   /* sceMpegAvcDecodeFlush */
+int sceMpegAvcDecodeFlush(void *mpeg) { return 0; }   /* sceMpegAvcDecodeFlush */
 int sceMpegFlushAllStream(void *mpeg) { return 0; }
 
 int sceMpegGetAtracAu(void *mpeg, void *stream, void *au, int *attr)

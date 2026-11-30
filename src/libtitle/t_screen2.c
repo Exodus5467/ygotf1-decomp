@@ -5,7 +5,7 @@
 #include "libtitle.h"
 void title_newgame_win_init(void);
 
-void bgm_fade_out(int x, int ms);
+void YgSys_SndStop_FadeOut(int x, int ms);
 
 void title_start_menu_init(void);
 void title_start_menu_update(void);
@@ -39,7 +39,7 @@ void title_newgame_update(void)
         title_newgame_win_init();
         t->step = 3;
     case 3:
-        switch (menu_update(w)) {
+        switch (YgSelWnd_Cont(w)) {
         case -1:
             break;
         case -2:
@@ -63,8 +63,8 @@ void title_newgame_update(void)
 
 void *title_newgame_text(void *list, int x, int y)
 {
-    font_set_size(14, 14);
-    font_set_color(0xFFFFFFFF);
+    YgFont_SetSize(14, 14);
+    YgFont_SetDefaultColor(0xFFFFFFFF);
     return title_msg_text(list, x, y, 256, 0, 16);
 }
 
@@ -75,11 +75,11 @@ void title_continue_update(void)
 
     switch (title.step) {
     case 0:
-        if (msd_open(1, t->heap))
+        if (YgSys_Ms_UtilityInit(1, t->heap))
             t->step++;
         break;
     case 1:
-        switch (msd_update()) {
+        switch (YgSys_Ms_UtilityAct()) {
         case 0:
         case 1:
             break;
@@ -114,19 +114,19 @@ void title_load_save_update(void)
     case 0:
     case 1:
     case 2:
-        if (msd_open(4, t->heap) == 0)
+        if (YgSys_Ms_UtilityInit(4, t->heap) == 0)
             break;
         t->step = 3;
         break;
     case 3:
-        switch (msd_update()) {
+        switch (YgSys_Ms_UtilityAct()) {
         case 0:
         case 1:
             break;
         case 2:
             title_apply_volumes();
-            gfx_overlay_enable(1);
-            card_db_request_load();
+            YgSys_SetLoading(1);
+            DuelCard_Init();
             t->step = 4;
             break;
         case 3:
@@ -135,8 +135,8 @@ void title_load_save_update(void)
         }
         break;
     case 4:
-        if (card_db_load()) {
-            gfx_overlay_enable(0);
+        if (DuelCard_IsReady()) {
+            YgSys_SetLoading(0);
             title_set_state(9, 0);
         }
         break;
@@ -151,9 +151,9 @@ void title_load_save_update(void)
 
 void title_apply_volumes(void)
 {
-    snd_set_volume(2, cfg_get_byte3(2));
-    snd_set_volume(0, cfg_get_byte3(0));
-    snd_set_volume(1, cfg_get_byte3(1));
+    YgSys_SndSetVolume(2, YgSys_SndGetVolume(2));
+    YgSys_SndSetVolume(0, YgSys_SndGetVolume(0));
+    YgSys_SndSetVolume(1, YgSys_SndGetVolume(1));
 }
 
 /* state 13: options */
@@ -277,21 +277,21 @@ void *topt_tab_label(void *list, int i0, int x, int y, int w)
 
     if (p->cur == i) {
         ty = y + 4;
-        list = dl_scissor(list, tx, ty, 81, 14);
+        list = EhPckt_GuScissor(list, tx, ty, 81, 14);
     } else {
         ty = y + 5;
-        list = dl_scissor(list, tx, ty, 81, 10);
+        list = EhPckt_GuScissor(list, tx, ty, 81, 10);
     }
-    list = dl_enable(list, 2);
+    list = EhPckt_GuEnable(list, 2);
     list = title_sprite(list, 1, i + 66, tx, ty);
-    font_set_size(13, 13);
+    YgFont_SetSize(13, 13);
     if (p->cur == i)
-        font_set_color(tb->text_color);
+        YgFont_SetDefaultColor(tb->text_color);
     else
-        font_set_color(tb->text_color_off);
-    font_set_flag4(1);
+        YgFont_SetDefaultColor(tb->text_color_off);
+    YgFont_SetShadowFlg(1);
     list = title_msg_draw(list, tx + 14, ty, w, 0, i + 33, 0);
-    return dl_disable(list, 2);
+    return EhPckt_GuDisable(list, 2);
 }
 
 void *topt_item_label(void *list, int i0, int x, int y)
@@ -310,8 +310,8 @@ void *topt_item_label(void *list, int i0, int x, int y)
         break;
     }
     list = title_sprite(list, 1, 61, x + 1, y - 1);
-    font_set_size(13, 13);
-    font_set_color(0xFF000000);
-    font_set_flag4(1);
+    YgFont_SetSize(13, 13);
+    YgFont_SetDefaultColor(0xFF000000);
+    YgFont_SetShadowFlg(1);
     return title_msg_draw(list, x + 21, y + 1, 218, 0, id, 2);
 }

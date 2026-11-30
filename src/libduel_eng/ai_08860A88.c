@@ -2,7 +2,7 @@
 /* The computer player: the life point damage it expects from a card. */
 #include "duel.h"
 
-unsigned int card_get_type(int);
+unsigned int CARD_GetType(int);
 int duel_find_effect_card(unsigned int p, int id, int skip);
 int duel_list_counter(int uid, int id);
 
@@ -11,7 +11,7 @@ int duel_08860A88(DuelAct *a)
     unsigned int q = a->player ^ a->opp;
     int r = 0;
 
-    if (card_get_type(a->id) == 0x16 && a->b3_4 == 0 && duel_find_effect_card(q, 0x17A3, -1) != 0) {
+    if (CARD_GetType(a->id) == 0x16 && a->b3_4 == 0 && duel_find_effect_card(q, 0x17A3, -1) != 0) {
         return 0;
     }
     if (a->kind == 0x23) {

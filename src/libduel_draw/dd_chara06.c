@@ -10,12 +10,12 @@
 void *memset(void *, int, unsigned int);
 void qsort(void *base, unsigned int n, unsigned int es, int (*cmp)(const void *, const void *));
 void *bsearch(const void *key, const void *base, unsigned int n, unsigned int size, int (*cmp)(const void *, const void *));
-int region_get(void);
-int ehfile_read_async(int dir, const char *name, void *buf, int offset, int size, int (*cb)(void *, int), void *arg);
-int ehfile_make_path_alias(char *out, int dir, const char *name);
-void movie_set_memory(unsigned int base, unsigned int size);
-int sys_frame_end(void);
-int movie_play(const char *path, unsigned int flags, int arg);
+int YgSys_GetSaleZone(void);
+int EhFile_NbReadPartially(int dir, const char *name, void *buf, int offset, int size, int (*cb)(void *, int), void *arg);
+int EhFile_MakeFileName(char *out, int dir, const char *name);
+void movie_set_workarea(unsigned int base, unsigned int size);
+int EhSys_VSync(void);
+int YgSys_Movie_PlayFile(const char *path, unsigned int flags, int arg);
 void *sceGeEdramGetAddr(void);
 
 int dd_int_cmp(const void *a, const void *b);
@@ -240,7 +240,7 @@ void dd_movie_preload(int card, int kind)
     char *name = dd_movie_find(card, kind);
 
     if (name != 0)
-        ehfile_read_async(3, name, dd_movie_buf, 0, 0, dd_movie_loaded, 0);
+        EhFile_NbReadPartially(3, name, dd_movie_buf, 0, 0, dd_movie_loaded, 0);
 }
 
 /* Export (libduel_mgr): plays the movie of (card, kind) full screen; -1 when the card has none. */
@@ -254,13 +254,13 @@ int dd_movie_show(int card, int kind, unsigned int flags)
     name = dd_movie_find(card, kind);
     if (name == 0)
         return -1;
-    ehfile_make_path_alias(path, 3, name);
+    EhFile_MakeFileName(path, 3, name);
     mem = dd_alloc_sub(0x17CC00);
-    movie_set_memory((unsigned int)mem, 0x17CC00);
-    sys_frame_end();
-    r = movie_play(path, flags, 40);
+    movie_set_workarea((unsigned int)mem, 0x17CC00);
+    EhSys_VSync();
+    r = YgSys_Movie_PlayFile(path, flags, 40);
     memset(sceGeEdramGetAddr(), 0, 0x110000);
-    movie_set_memory(0, 0);
+    movie_set_workarea(0, 0);
     dd_free_sub(mem);
     return r != 0;
 }
@@ -272,7 +272,7 @@ char *dd_movie_find(int card, int kind)
     DdMovie *e;
     static int dd_movie_sorted;
 
-    if (region_get() != 0)
+    if (YgSys_GetSaleZone() != 0)
         card += 100000;
     if (dd_movie_sorted == 0) {
         qsort(t, 49, sizeof(DdMovie), dd_movie_cmp);

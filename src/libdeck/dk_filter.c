@@ -35,11 +35,11 @@ typedef struct DkWordsView {
 
 extern DkSearch dk_search;
 
-int cfg_get_byte0_hi2(void);
-int wcslen(const unsigned short *s);
-int wcscmp(const unsigned short *a, const unsigned short *b);
-unsigned short *wcscpy(unsigned short *d, const unsigned short *s);
-unsigned short towupper(unsigned short c);
+int YgSys_GetDeckViewMode(void);
+int YgSys_wcslen(const unsigned short *s);
+int YgSys_wcscmp(const unsigned short *a, const unsigned short *b);
+unsigned short *YgSys_wcscpy(unsigned short *d, const unsigned short *s);
+unsigned short YgSys_toupper(unsigned short c);
 void qsort(void *base, unsigned int n, unsigned int size, int (*cmp)(const void *, const void *));
 unsigned short dk_id_count(unsigned short id, DkIdList *l);
 int dk_kind_icon(unsigned short kind);
@@ -69,7 +69,7 @@ unsigned short dk_list_filter_reset(DkList *l)
     int n;
 
     if (l->tab == 3) {
-        m = cfg_get_byte0_hi2();
+        m = YgSys_GetDeckViewMode();
         if (m == 1)
             only = 1;
         if (m == 2) {
@@ -79,7 +79,7 @@ unsigned short dk_list_filter_reset(DkList *l)
     }
     n = 0;
     for (i = 0; i < l->n; i++) {
-        if (!only || want == inv_get_flag7(l->ents[i].id))
+        if (!only || want == YgSys_IsVisible(l->ents[i].id))
             l->order[n++] = i;
     }
     l->count = n;
@@ -95,7 +95,7 @@ void dk_search_start(DkList *l, unsigned short *word)
     dk_search.total = l->count;
     dk_search.word = word;
     if (dk_search.total > 0)
-        dk_search.out = heap_alloc(dk_heap, dk_search.total << 1);
+        dk_search.out = EhHeap_Alloc(dk_heap, dk_search.total << 1);
 }
 
 /* progress 0..1000 */
@@ -130,11 +130,11 @@ void dk_search_finish(DkList *l)
     if (dk_search.out != 0) {
         memcpy(l->order, dk_search.out, dk_search.n << 1);
         l->count = dk_search.n;
-        heap_set_level(dk_heap, dk_search.out);
+        EhHeap_Free(dk_heap, dk_search.out);
         dk_search.out = 0;
     }
     l->filter = 8;
-    n = wcslen(dk_search.word);
+    n = YgSys_wcslen(dk_search.word);
     len = n;
     k = 7;
     for (i = 0, v = (DkWordsView *)&dk_deck; i < 8; i++, v = (DkWordsView *)((char *)v + DK_NAMEBYTES)) {
@@ -142,14 +142,14 @@ void dk_search_finish(DkList *l)
             k = i;
             break;
         }
-        if (len == wcslen(v->words[0]) && wcscmp(v->words[0], dk_search.word) == 0) {
+        if (len == YgSys_wcslen(v->words[0]) && YgSys_wcscmp(v->words[0], dk_search.word) == 0) {
             k = i;
             break;
         }
     }
     for (; k > 0; k--)
-        wcscpy(DK_WORDS[k], DK_WORDS[k - 1]);
-    wcscpy(DK_WORDS[0], dk_search.word);
+        YgSys_wcscpy(DK_WORDS[k], DK_WORDS[k - 1]);
+    YgSys_wcscpy(DK_WORDS[0], dk_search.word);
 }
 
 DkFilterFn dk_filters[9] = {
@@ -161,7 +161,7 @@ DkFilterFn dk_filters[9] = {
 /* keeps the entries passing filter f (arg its parameter); returns the count */
 int dk_list_filter(DkList *l, unsigned short f, unsigned int *arg)
 {
-    unsigned short *tmp = heap_alloc(dk_heap, l->count << 1);
+    unsigned short *tmp = EhHeap_Alloc(dk_heap, l->count << 1);
     int n;
     int i;
     unsigned short k;
@@ -189,19 +189,19 @@ int dk_list_filter(DkList *l, unsigned short f, unsigned int *arg)
     l->count = n;
     l->filter = f;
     if (tmp != 0)
-        heap_set_level(dk_heap, tmp);
+        EhHeap_Free(dk_heap, tmp);
     return n;
 }
 
 int dk_filter_kind(unsigned short id, unsigned int mask)
 {
-    return (mask & 1 << dk_kind_icon(card_get_attribute_icon(id))) != 0;
+    return (mask & 1 << dk_kind_icon(CARD_GetFrame(id))) != 0;
 }
 
 int dk_filter_type(unsigned short id, unsigned int mask)
 {
-    if (card_is_monster(id)) {
-        if (mask & 1 << card_get_type(id))
+    if (CARD_IsMonster(id)) {
+        if (mask & 1 << CARD_GetType(id))
             return 1;
     }
     return 0;
@@ -209,8 +209,8 @@ int dk_filter_type(unsigned short id, unsigned int mask)
 
 int dk_filter_race(unsigned short id, unsigned int mask)
 {
-    if (card_is_monster(id)) {
-        if (mask & 1 << card_get_kind(id))
+    if (CARD_IsMonster(id)) {
+        if (mask & 1 << CARD_GetAttr(id))
             return 1;
     }
     return 0;
@@ -222,7 +222,7 @@ unsigned short dk_level_masks[3] = { 0x1E, 0x60, 0xFF80 };
 int dk_filter_level(unsigned short id, unsigned int mask)
 {
     unsigned short bits = 0;
-    unsigned short level = card_get_level(id);
+    unsigned short level = CARD_GetLevel(id);
 
     if (mask & 1)
         bits |= dk_level_masks[0];
@@ -230,7 +230,7 @@ int dk_filter_level(unsigned short id, unsigned int mask)
         bits |= dk_level_masks[1];
     if (mask & 4)
         bits |= dk_level_masks[2];
-    if (card_is_monster(id) && (bits & 1 << level))
+    if (CARD_IsMonster(id) && (bits & 1 << level))
         return 1;
     return 0;
 }
@@ -239,9 +239,9 @@ int dk_filter_level(unsigned short id, unsigned int mask)
 /* spell and trap kinds */
 int dk_filter_spelltrap(unsigned short id, unsigned int mask)
 {
-    switch (card_get_attribute_icon(id)) {
+    switch (CARD_GetFrame(id)) {
     case 7:
-        switch (card_get_prop5_hi(id)) {
+        switch (CARD_GetIcon(id)) {
         case 0:
             if (mask & 0x40)
                 return 1;
@@ -269,7 +269,7 @@ int dk_filter_spelltrap(unsigned short id, unsigned int mask)
         }
         break;
     case 8:
-        switch (card_get_prop5_hi(id)) {
+        switch (CARD_GetIcon(id)) {
         case 0:
             if (mask & 0x200)
                 return 1;
@@ -290,7 +290,7 @@ int dk_filter_spelltrap(unsigned short id, unsigned int mask)
 
 int dk_filter_limit(unsigned short id, unsigned int mask)
 {
-    return (mask & 1 << card_get_limit(id)) != 0;
+    return (mask & 1 << CARD_GetLimitation(id)) != 0;
 }
 
 /* genre bits, the "new" cards and the cards with an alternate picture */
@@ -298,11 +298,11 @@ int dk_filter_attr(DkEnt *e, unsigned int *arg)
 {
     unsigned short g[3];
 
-    if ((arg[0] & 1) && inv_get_state(e->id) == 1)
+    if ((arg[0] & 1) && YgSys_GetMark(e->id) == 1)
         return 1;
-    if ((arg[1] & 8) && inv_get_bit3(e->id) && dk_id_count(e->id, dk_res_get(0x8032)) > 0)
+    if ((arg[1] & 8) && YgSys_IsReplace(e->id) && dk_id_count(e->id, dk_res_get(0x8032)) > 0)
         return 1;
-    card_get_genre(e->id, g);
+    CARD_GetCardGenreFlg(e->id, g);
     if (g[0] & (arg[0] & 0xFFFF))
         return 1;
     if (g[1] & (unsigned short)(arg[0] >> 16))
@@ -316,25 +316,25 @@ int dk_text_match(unsigned short id, unsigned short *word)
     unsigned short txt[0x800];
     unsigned short raw[0x800];
     unsigned short w[0x40];
-    unsigned short n = wcslen(word);
+    unsigned short n = YgSys_wcslen(word);
     unsigned short *s;
 
     dk_fold_text(w, word);
-    s = card_get_name(id);
-    wtext_strip_tags(raw, s);
+    s = CARD_GetCardName(id);
+    YgFont_DelRubyFromText(raw, s);
     dk_fold_text(txt, raw);
     if (dk_find_text(txt, w, n))
         return 1;
-    wtext_strip_tags2(raw, s);
+    YgFont_GetRubyFromText(raw, s);
     dk_fold_text(txt, raw);
     if (dk_find_text(txt, w, n))
         return 1;
-    s = card_get_desc(id);
-    wtext_strip_tags(raw, s);
+    s = CARD_GetCardDesc(id);
+    YgFont_DelRubyFromText(raw, s);
     dk_fold_text(txt, raw);
     if (dk_find_text(txt, w, n))
         return 1;
-    wtext_strip_tags2(raw, s);
+    YgFont_GetRubyFromText(raw, s);
     dk_fold_text(txt, raw);
     return dk_find_text(txt, w, n) != 0;
 }
@@ -350,7 +350,7 @@ unsigned short *dk_find_text(unsigned short *text, unsigned short *word, int n)
     unsigned short *t;
     unsigned short *w;
 
-    unsigned char *skip = heap_alloc(dk_heap, 0x10000);
+    unsigned char *skip = EhHeap_Alloc(dk_heap, 0x10000);
 
     if (skip == 0)
         return 0;
@@ -373,7 +373,7 @@ unsigned short *dk_find_text(unsigned short *text, unsigned short *word, int n)
             do {
                 if (j == 0) {
                     if (skip != 0)
-                        heap_set_level(dk_heap, skip);
+                        EhHeap_Free(dk_heap, skip);
                     return &text[k];
                 }
                 t--;
@@ -388,7 +388,7 @@ unsigned short *dk_find_text(unsigned short *text, unsigned short *word, int n)
             k += n - j;
     }
     if (skip != 0)
-        heap_set_level(dk_heap, skip);
+        EhHeap_Free(dk_heap, skip);
     return 0;
 }
 
@@ -404,7 +404,7 @@ void dk_fold_text(unsigned short *dst, unsigned short *src)
         if (c >= 0x30A1 && c <= 0x30F4)
             c += 0xFFA0;
         else
-            c = towupper(c);
+            c = YgSys_toupper(c);
         *dst++ = c;
     }
     *dst = 0;
@@ -420,7 +420,7 @@ void dk_list_sort(DkList *l, int sort, unsigned short dir)
     unsigned short id;
 
     n = l->count;
-    k = heap_alloc(dk_heap, n << 3);
+    k = EhHeap_Alloc(dk_heap, n << 3);
     for (i = 0; i < n; i++) {
         id = l->order[i];
         k[i].idx = id;
@@ -434,7 +434,7 @@ void dk_list_sort(DkList *l, int sort, unsigned short dir)
     for (i = 0; i < n; i++)
         l->order[i] = k[i].idx;
     if (k != 0)
-        heap_set_level(dk_heap, k);
+        EhHeap_Free(dk_heap, k);
     l->sort = sort;
     l->dir = dir;
 }
@@ -499,41 +499,41 @@ int dk_sort_key_value(DkEnt *e, int key)
 
     switch (sort) {
     case 1:
-        return card_get_sort(e->id);
+        return CARD_GetNameSort(e->id);
     case 2:
-        v = card_get_attribute_icon(e->id);
+        v = CARD_GetFrame(e->id);
         break;
     case 9:
-        v = card_get_limit(e->id);
+        v = CARD_GetLimitation(e->id);
         break;
     default:
-        switch (card_get_attribute_icon(e->id)) {
+        switch (CARD_GetFrame(e->id)) {
         case 7:
             if (sort == 8)
-                return dk_spell_order[card_get_prop5_hi(e->id)];
+                return dk_spell_order[CARD_GetIcon(e->id)];
             break;
         case 8:
             if (sort != 8)
                 break;
-            return dk_trap_order[card_get_prop5_hi(e->id)];
+            return dk_trap_order[CARD_GetIcon(e->id)];
         default:
             switch (sort) {
             case 3:
-                return 0xFFFF - card_get_level(e->id);
+                return 0xFFFF - CARD_GetLevel(e->id);
             case 4:
-                v = card_get_atk_q(e->id);
+                v = CARD_GetAtk2(e->id);
                 if (v == 0xFFFF)
                     return 0x10000;
                 return 0xFFFF - v;
             case 5:
-                v = card_get_def_q(e->id);
+                v = CARD_GetDef2(e->id);
                 if (v == 0xFFFF)
                     return 0x10000;
                 return 0xFFFF - v;
             case 6:
-                return card_get_type(e->id);
+                return CARD_GetType(e->id);
             case 7:
-                return card_get_kind(e->id);
+                return CARD_GetAttr(e->id);
             }
             break;
         }
@@ -551,20 +551,20 @@ int dk_sort_value(DkEnt *e, unsigned short sort)
 
     switch (sort) {
     case 1:
-        return card_get_sort_position(e->id);
+        return CARD_WhereThisCardInTopCharKind(e->id);
     case 2:
-        v = card_get_attribute_icon(e->id);
+        v = CARD_GetFrame(e->id);
         break;
     case 9:
-        v = card_get_limit(e->id);
+        v = CARD_GetLimitation(e->id);
         break;
     default:
-        switch (card_get_attribute_icon(e->id)) {
+        switch (CARD_GetFrame(e->id)) {
         case 7:
         case 8:
             switch (sort) {
             case 8:
-                v = card_get_prop5_hi(e->id);
+                v = CARD_GetIcon(e->id);
                 v = v == 0 ? 7 : v;
                 break;
             default:
@@ -574,21 +574,21 @@ int dk_sort_value(DkEnt *e, unsigned short sort)
         default:
             switch (sort) {
             case 3:
-                v = card_get_level(e->id);
+                v = CARD_GetLevel(e->id);
                 break;
             case 4:
-                v = card_get_atk_q(e->id);
+                v = CARD_GetAtk2(e->id);
                 v = v == 0xFFFF ? -1 : v;
                 break;
             case 5:
-                v = card_get_def_q(e->id);
+                v = CARD_GetDef2(e->id);
                 v = v == 0xFFFF ? -1 : v;
                 break;
             case 6:
-                v = card_get_type(e->id);
+                v = CARD_GetType(e->id);
                 break;
             case 7:
-                v = card_get_kind(e->id);
+                v = CARD_GetAttr(e->id);
                 break;
             default:
             none:

@@ -15,12 +15,12 @@ typedef struct Mat4 {
     float m[16];
 } __attribute__((aligned(16))) Mat4;
 
-Mat4 *mat4_identity(Mat4 *m);
-Mat4 *mat4_mul(Mat4 *out, Mat4 *a, Mat4 *b);
-Mat4 *mat4_translate(Mat4 *out, Mat4 *m, Vec4 *v);
-Mat4 *mat4_inverse_ortho(Mat4 *out, Mat4 *m);
-Vec4 *vec3_cross(Vec4 *out, Vec4 *a, Vec4 *b);
-Vec4 *vec3_normalize2(Vec4 *out, Vec4 *v);
+Mat4 *sceVfpuMatrix4Unit(Mat4 *m);
+Mat4 *sceVfpuMatrix4Mul(Mat4 *out, Mat4 *a, Mat4 *b);
+Mat4 *sceVfpuMatrix4Transfer(Mat4 *out, Mat4 *m, Vec4 *v);
+Mat4 *sceVfpuMatrix4Inverse(Mat4 *out, Mat4 *m);
+Vec4 *sceVfpuVector4OuterProductXYZ(Vec4 *out, Vec4 *a, Vec4 *b);
+Vec4 *sceVfpuVector4NormalizeXYZ(Vec4 *out, Vec4 *v);
 
 #ifndef __MWERKS__
 #include <math.h>
@@ -57,7 +57,7 @@ static void cross3(float *r, const float *a, const float *b)
    variables they are local to one basic block each (local-alloc, low $f registers), and a, b get
    $f16/$f15 as in the original; one set of function-level variables made them global pseudos and
    pushed a to $f20 (docs/build.md, rodada 42). */
-Mat4 *mat4_shadow_plane(Mat4 *out, Vec4 *l, int point, float a, float b, float c)
+Mat4 *sceVfpuDropShadowMatrix(Mat4 *out, Vec4 *l, int point, float a, float b, float c)
 {
     float *m = out->m;
 
@@ -117,15 +117,15 @@ Mat4 *mat4_shadow_plane(Mat4 *out, Vec4 *l, int point, float a, float b, float c
     return out;
 }
 #else
-Mat4 *mat4_shadow_plane(Mat4 *out, Vec4 *l, int point, float a, float b, float c);
+Mat4 *sceVfpuDropShadowMatrix(Mat4 *out, Vec4 *l, int point, float a, float b, float c);
 #endif
 
 /* View matrix of a camera at `eye` looking at `target`: rows x = unit(up cross z), y = z cross x,
    z = unit(eye - target), translation -R * eye. */
 #ifdef __MWERKS__
-Mat4 *mat4_view(Mat4 *out, Vec4 *eye, Vec4 *target, Vec4 *up);
+Mat4 *sceVfpuLookAtMatrix(Mat4 *out, Vec4 *eye, Vec4 *target, Vec4 *up);
 #elif !defined(__mips__)
-Mat4 *mat4_view(Mat4 *out, Vec4 *eye, Vec4 *target, Vec4 *up)
+Mat4 *sceVfpuLookAtMatrix(Mat4 *out, Vec4 *eye, Vec4 *target, Vec4 *up)
 {
     float x[3];
     float y[3];
@@ -154,7 +154,7 @@ Mat4 *mat4_view(Mat4 *out, Vec4 *eye, Vec4 *target, Vec4 *up)
     return out;
 }
 #else
-Mat4 *mat4_view(Mat4 *out, Vec4 *eye, Vec4 *target, Vec4 *up)
+Mat4 *sceVfpuLookAtMatrix(Mat4 *out, Vec4 *eye, Vec4 *target, Vec4 *up)
 {
     __asm__ (
         ".set push\n"
@@ -201,9 +201,9 @@ Mat4 *mat4_view(Mat4 *out, Vec4 *eye, Vec4 *target, Vec4 *up)
 
 /* Perspective projection (fovy in radians), as gluPerspective. */
 #ifdef __MWERKS__
-Mat4 *mat4_perspective(Mat4 *out, float fovy, float aspect, float near, float far);
+Mat4 *sceVfpuPerspectiveMatrix(Mat4 *out, float fovy, float aspect, float near, float far);
 #elif !defined(__mips__)
-Mat4 *mat4_perspective(Mat4 *out, float fovy, float aspect, float near, float far)
+Mat4 *sceVfpuPerspectiveMatrix(Mat4 *out, float fovy, float aspect, float near, float far)
 {
     float ct = cosf(fovy * 0.5f) / sinf(fovy * 0.5f);
 
@@ -216,7 +216,7 @@ Mat4 *mat4_perspective(Mat4 *out, float fovy, float aspect, float near, float fa
     return out;
 }
 #else
-Mat4 *mat4_perspective(Mat4 *out, float fovy, float aspect, float near, float far)
+Mat4 *sceVfpuPerspectiveMatrix(Mat4 *out, float fovy, float aspect, float near, float far)
 {
     __asm__ volatile (
         ".set push\n"
@@ -256,9 +256,9 @@ Mat4 *mat4_perspective(Mat4 *out, float fovy, float aspect, float near, float fa
 
 /* Orthographic projection, as glOrtho. */
 #ifdef __MWERKS__
-Mat4 *mat4_ortho(Mat4 *out, float left, float right, float bottom, float top, float near, float far);
+Mat4 *sceVfpuOrthoMatrix(Mat4 *out, float left, float right, float bottom, float top, float near, float far);
 #elif !defined(__mips__)
-Mat4 *mat4_ortho(Mat4 *out, float left, float right, float bottom, float top, float near, float far)
+Mat4 *sceVfpuOrthoMatrix(Mat4 *out, float left, float right, float bottom, float top, float near, float far)
 {
     memset(out, 0, sizeof(*out));
     out->m[0] = 2.0f / (right - left);
@@ -271,7 +271,7 @@ Mat4 *mat4_ortho(Mat4 *out, float left, float right, float bottom, float top, fl
     return out;
 }
 #else
-Mat4 *mat4_ortho(Mat4 *out, float left, float right, float bottom, float top, float near, float far)
+Mat4 *sceVfpuOrthoMatrix(Mat4 *out, float left, float right, float bottom, float top, float near, float far)
 {
     __asm__ volatile (
         ".set push\n"
@@ -311,9 +311,9 @@ Mat4 *mat4_ortho(Mat4 *out, float left, float right, float bottom, float top, fl
 
 /* Perspective frustum, as glFrustum. */
 #ifdef __MWERKS__
-Mat4 *mat4_frustum(Mat4 *out, float left, float right, float bottom, float top, float near, float far);
+Mat4 *sceVfpuFrustumMatrix(Mat4 *out, float left, float right, float bottom, float top, float near, float far);
 #elif !defined(__mips__)
-Mat4 *mat4_frustum(Mat4 *out, float left, float right, float bottom, float top, float near, float far)
+Mat4 *sceVfpuFrustumMatrix(Mat4 *out, float left, float right, float bottom, float top, float near, float far)
 {
     memset(out, 0, sizeof(*out));
     out->m[0] = 2.0f * near / (right - left);
@@ -326,7 +326,7 @@ Mat4 *mat4_frustum(Mat4 *out, float left, float right, float bottom, float top, 
     return out;
 }
 #else
-Mat4 *mat4_frustum(Mat4 *out, float left, float right, float bottom, float top, float near, float far)
+Mat4 *sceVfpuFrustumMatrix(Mat4 *out, float left, float right, float bottom, float top, float near, float far)
 {
     __asm__ volatile (
         ".set push\n"
@@ -368,58 +368,58 @@ Mat4 *mat4_frustum(Mat4 *out, float left, float right, float bottom, float top, 
 /* View matrix from a position, a view direction and an up vector: the inverse of the camera matrix
    [unit(up cross dir), dir' cross x, dir' = unit(dir), pos]. */
 #ifndef __MWERKS__ /* PSP: vfpu_proj_gcc.c */
-Mat4 *mat4_look_at(Mat4 *out, Vec4 *pos, Vec4 *dir, Vec4 *up)
+Mat4 *sceVfpuCameraMatrix(Mat4 *out, Vec4 *pos, Vec4 *dir, Vec4 *up)
 {
     Mat4 cam;
     Vec4 x;
 
-    mat4_identity(&cam);
-    vec3_cross(&x, up, dir);
-    vec3_normalize2((Vec4 *)&cam.m[0], &x);
-    vec3_normalize2((Vec4 *)&cam.m[8], dir);
-    vec3_cross((Vec4 *)&cam.m[4], (Vec4 *)&cam.m[8], (Vec4 *)&cam.m[0]);
-    mat4_translate(&cam, &cam, pos);
-    mat4_inverse_ortho(out, &cam);
+    sceVfpuMatrix4Unit(&cam);
+    sceVfpuVector4OuterProductXYZ(&x, up, dir);
+    sceVfpuVector4NormalizeXYZ((Vec4 *)&cam.m[0], &x);
+    sceVfpuVector4NormalizeXYZ((Vec4 *)&cam.m[8], dir);
+    sceVfpuVector4OuterProductXYZ((Vec4 *)&cam.m[4], (Vec4 *)&cam.m[8], (Vec4 *)&cam.m[0]);
+    sceVfpuMatrix4Transfer(&cam, &cam, pos);
+    sceVfpuMatrix4Inverse(out, &cam);
     return out;
 }
 #else
-Mat4 *mat4_look_at(Mat4 *out, Vec4 *pos, Vec4 *dir, Vec4 *up);
+Mat4 *sceVfpuCameraMatrix(Mat4 *out, Vec4 *pos, Vec4 *dir, Vec4 *up);
 #endif
 
 #ifdef NON_MATCHING /* PSP: vfpu_proj_gcc.c */
 /* Perspective with explicit depth mapping: out = T * P with P (x, y, z, 1) = (s x, s y, 1, z) and
    T = scale (sx, sy, A) + translation (tx, ty, B), A = far * near * (zmax - zmin) / (far - near),
    B = (zmin * far - zmax * near) / (far - near). */
-Mat4 *mat4_perspective_ex(Mat4 *out, float s, float sx, float sy, float tx, float ty, float zmin, float zmax, float near, float far)
+Mat4 *sceVfpuViewScreenMatrix(Mat4 *out, float s, float sx, float sy, float tx, float ty, float zmin, float zmax, float near, float far)
 {
     Mat4 t;
     float b = (zmin * far - zmax * near) / (far - near);
     float a = far * near * (zmax - zmin) / (far - near);
 
-    mat4_identity(out);
+    sceVfpuMatrix4Unit(out);
     out->m[14] = 1.0f;
     out->m[11] = 1.0f;
     out->m[0] = s;
     out->m[5] = s;
     out->m[10] = 0.0f;
     out->m[15] = 0.0f;
-    mat4_identity(&t);
+    sceVfpuMatrix4Unit(&t);
     t.m[0] = sx;
     t.m[5] = sy;
     t.m[10] = a;
     t.m[12] = tx;
     t.m[13] = ty;
     t.m[14] = b;
-    mat4_mul(out, &t, out);
+    sceVfpuMatrix4Mul(out, &t, out);
     return out;
 }
 #endif
 
 /* out = (p.xyz / p.w, 1 / p.w) with p = m * v */
 #ifdef __MWERKS__
-Vec4 *mat4_project(Vec4 *out, Mat4 *m, Vec4 *v);
+Vec4 *sceVfpuRotTransPers(Vec4 *out, Mat4 *m, Vec4 *v);
 #elif !defined(__mips__)
-Vec4 *mat4_project(Vec4 *out, Mat4 *m, Vec4 *v)
+Vec4 *sceVfpuRotTransPers(Vec4 *out, Mat4 *m, Vec4 *v)
 {
     float p[4];
     int i;
@@ -435,7 +435,7 @@ Vec4 *mat4_project(Vec4 *out, Mat4 *m, Vec4 *v)
     return out;
 }
 #else
-Vec4 *mat4_project(Vec4 *out, Mat4 *m, Vec4 *v)
+Vec4 *sceVfpuRotTransPers(Vec4 *out, Mat4 *m, Vec4 *v)
 {
     __asm__ (
         ".set push\n"
@@ -460,9 +460,9 @@ Vec4 *mat4_project(Vec4 *out, Mat4 *m, Vec4 *v)
 /* Projects n points (n >= 1) and stores x, y, z / w as 12.4 fixed point (rounded to nearest) in
    three shorts, `stride` bytes apart. */
 #ifdef __MWERKS__
-int mat4_project_s16(short *out, int stride, Mat4 *m, Vec4 *v, int n);
+int sceVfpuRotTransPersN(short *out, int stride, Mat4 *m, Vec4 *v, int n);
 #elif !defined(__mips__)
-int mat4_project_s16(short *out, int stride, Mat4 *m, Vec4 *v, int n)
+int sceVfpuRotTransPersN(short *out, int stride, Mat4 *m, Vec4 *v, int n)
 {
     do {
         float p[4];
@@ -480,7 +480,7 @@ int mat4_project_s16(short *out, int stride, Mat4 *m, Vec4 *v, int n)
     return 0;
 }
 #else
-int mat4_project_s16(short *out, int stride, Mat4 *m, Vec4 *v, int n)
+int sceVfpuRotTransPersN(short *out, int stride, Mat4 *m, Vec4 *v, int n)
 {
     __asm__ volatile (
         ".set push\n"

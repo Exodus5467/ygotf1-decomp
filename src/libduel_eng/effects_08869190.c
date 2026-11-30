@@ -24,28 +24,28 @@ int duel_08869ACC(DuelAct *a, int b);
 int duel_08869F5C();
 int duel_0886AAB4(DuelAct *a, int b);
 int duel_0884E340(int);
-int card_is_in_group_1517(int id);
-int card_is_monster(int id);
-int card_is_attribute8(int);
+int CARD_IsAbleToUseEffectInRivalField(int id);
+int CARD_IsMonster(int id);
+int CARD_IsThisUnionMonster(int);
 unsigned short duel_slot_e1854(unsigned int, int);
 int duel_st_affects(unsigned int p, int z, unsigned int q, int sz);
-int card_is_in_group_1a60(int id);
-unsigned int card_get_type(int);
+int CARD_IsEffectiveMonsterInHand(int id);
+unsigned int CARD_GetType(int);
 int duel_can_place_st(unsigned int p, int id);
 int duel_count_active(int id);
 int duel_slot_has_effect(unsigned int p, int z, int id);
 int duel_slot_effect_with(unsigned int, int, int, int);
 int duel_slot_e8170(unsigned int p, int z, int id);
 int duel_find_effect_card(unsigned int p, int id, int z);
-int card_get_prop5_hi(int);
-int card_get_type_class(int id);
+int CARD_GetIcon(int);
+int CARD_GetSpellSpeed(int id);
 int duel_card_zone_ok(int id, int zone);
 int duel_card_e3070(int id);
 int duel_field_protected(unsigned int p, int z);
 int duel_card_protected(int id, int uid);
-int card_is_in_group_147e(int id);
+int CARD_IsThisCantDisableCard(int id);
 int duel_special_has_effect(int p, int z, int id);
-int card_get_special_group(int);
+int CARD_IsThisReverseMonster(int);
 int duel_count_monster_active_both(int id);
 int duel_08860FDC(DuelAct *a);
 int duel_card_e4de8(int id);
@@ -229,13 +229,13 @@ int duel_0886981C(DuelAct *a, int b)
         return 0;
     }
     if (a->opp) {
-        if (card_is_in_group_1517(a->id) == 0) {
+        if (CARD_IsAbleToUseEffectInRivalField(a->id) == 0) {
             return 0;
         }
     }
-    if (card_is_monster(a->id)) {
+    if (CARD_IsMonster(a->id)) {
         if (a->zone >= 5) {
-            if (card_is_attribute8(a->id) == 0) {
+            if (CARD_IsThisUnionMonster(a->id) == 0) {
                 return 0;
             }
             t = duel_slot_e1854(a->player, a->zone);
@@ -284,14 +284,14 @@ int duel_08869ACC(DuelAct *a, int b)
         return 0;
     }
     if (a->zone == 0xB) {
-        if (card_is_monster(a->id)) {
-            if (card_is_in_group_1a60(a->id) == 0) {
+        if (CARD_IsMonster(a->id)) {
+            if (CARD_IsEffectiveMonsterInHand(a->id) == 0) {
                 return 0;
             }
             if (a->id != 0xFEE) {
                 a->b3_4 = 2;
             }
-        } else if (card_get_type(a->id) == 0x16) {
+        } else if (CARD_GetType(a->id) == 0x16) {
             if (duel_can_place_st(a->player, a->id) == 0) {
                 return 0;
             }
@@ -328,7 +328,7 @@ int duel_08869ACC(DuelAct *a, int b)
             }
         }
     } else {
-        if (card_is_monster(a->id)) {
+        if (CARD_IsMonster(a->id)) {
             return 0;
         }
         z = a->zone;
@@ -339,13 +339,13 @@ int duel_08869ACC(DuelAct *a, int b)
             return 0;
         }
         if (duel.players[a->player & 1].field[z].flags >> 20 & 1) {
-            if (card_get_type(a->id) == 0x17 && duel_find_effect_card(a->player, 0x146F, -1) == 0) {
+            if (CARD_GetType(a->id) == 0x17 && duel_find_effect_card(a->player, 0x146F, -1) == 0) {
                 if (a->player == duel_view_player) {
                     duel_err = 1;
                 }
                 return 0;
             }
-            if (card_get_prop5_hi(a->id) == 5) {
+            if (CARD_GetIcon(a->id) == 5) {
                 if (a->player == duel_view_player) {
                     duel_err = 1;
                 }
@@ -377,17 +377,17 @@ int duel_08869F5C(DuelAct *a, DuelAct *b)
     unsigned char z;
 
     if (b != 0) {
-        if (card_get_type_class(a->id) < card_get_type_class(b->id)) {
+        if (CARD_GetSpellSpeed(a->id) < CARD_GetSpellSpeed(b->id)) {
             return 0;
         }
-        if (card_get_type_class(a->id) < 2) {
+        if (CARD_GetSpellSpeed(a->id) < 2) {
             return 0;
         }
         z = a->zone;
         if (z >= 5 && z < 11 && duel.players[a->player & 1].field[z].flags >> 1 & 1) {
             return 0;
         }
-    } else if (card_get_type_class(a->id) < 2 && a->id != 0x14D7 && a->id != 0x131E) {
+    } else if (CARD_GetSpellSpeed(a->id) < 2 && a->id != 0x14D7 && a->id != 0x131E) {
         if (a->kind > 5) {
             ok = 0;
             if (a->zone < 5) {
@@ -451,7 +451,7 @@ int duel_act_resolve_6a230(DuelAct *a)
     } else if (duel_card_protected(a->id, a->uid)) {
         goto blocked;
     }
-    if (!card_is_monster(a->id) || (a->zone >= 5 && a->zone < 11)) {
+    if (!CARD_IsMonster(a->id) || (a->zone >= 5 && a->zone < 11)) {
         if (duel_slot_has_effect(0, 0xB, 0x1407)) {
             goto blocked;
         }
@@ -459,7 +459,7 @@ int duel_act_resolve_6a230(DuelAct *a)
             goto blocked;
         }
     }
-    if (card_is_in_group_147e(a->id)) {
+    if (CARD_IsThisCantDisableCard(a->id)) {
         return 0;
     }
     if (a->zone < 5) {
@@ -475,7 +475,7 @@ int duel_act_resolve_6a230(DuelAct *a)
     if (duel_slot_effect_with(duel_turn_player, 0xB, 0x15FF, a->uid)) {
         goto blocked;
     }
-    if (card_get_special_group(a->id) == 1) {
+    if (CARD_IsThisReverseMonster(a->id) == 1) {
         if (duel_count_active(0x148E)) {
             goto blocked;
         }
@@ -485,7 +485,7 @@ int duel_act_resolve_6a230(DuelAct *a)
             goto blocked;
         }
     }
-    if (!card_is_monster(a->id) || (a->zone >= 5 && a->zone < 11)) {
+    if (!CARD_IsMonster(a->id) || (a->zone >= 5 && a->zone < 11)) {
         if (duel_slot_has_effect(0, 0xB, 0x1684)) {
             goto blocked;
         }
@@ -523,7 +523,7 @@ int duel_act_resolve_6a230(DuelAct *a)
         }
     }
     if (a->zone <= 10 || a->b3_4 == 0) {
-        if (card_get_type(a->id) == 0x17) {
+        if (CARD_GetType(a->id) == 0x17) {
             for (q = 0; q < 2; q++) {
                 for (z = 0; z <= 4; z++) {
                     if (duel_slot_e8170(q, z, 0x1296)) {
@@ -542,7 +542,7 @@ int duel_act_resolve_6a230(DuelAct *a)
             if (duel_slot_has_effect(1 - a->player, 0xB, 0x1840)) {
                 goto blocked;
             }
-        } else if (!card_is_monster(a->id)) {
+        } else if (!CARD_IsMonster(a->id)) {
             if (a->zone > 4 || a->b3_4 == 0) {
                 if (duel_count_active(0x15DA)) {
                     goto blocked;
@@ -554,7 +554,7 @@ int duel_act_resolve_6a230(DuelAct *a)
         }
     }
     if (a->b3_4 == 0) {
-        if (!card_is_monster(a->id)) {
+        if (!CARD_IsMonster(a->id)) {
             if (duel_slot_has_effect(a->player, 0xB, 0x18AB)) {
                 loc = duel_card_locate(duel_slot_effect_arg(a->player, 0xB, 0x18AB));
                 if ((unsigned char)((loc & 0xFFFF) >> 8) <= 10) {
@@ -570,7 +570,7 @@ int duel_act_resolve_6a230(DuelAct *a)
         }
     }
     if (a->b3_4 == 0) {
-        if (card_get_type(a->id) == 0x16) {
+        if (CARD_GetType(a->id) == 0x16) {
             if (duel_slot_has_effect(a->player, a->zone, 0x1390)) {
                 goto blocked;
             }
@@ -583,7 +583,7 @@ int duel_act_resolve_6a230(DuelAct *a)
                     goto blocked;
                 }
             }
-            if (card_get_prop5_hi(a->id) == 5) {
+            if (CARD_GetIcon(a->id) == 5) {
                 if (duel_find_effect_card(1 - a->player, 0x1722, -1)) {
                     goto blocked;
                 }
@@ -591,7 +591,7 @@ int duel_act_resolve_6a230(DuelAct *a)
         }
     }
     if (a->b3_4 == 0) {
-        if (card_get_type(a->id) == 0x17) {
+        if (CARD_GetType(a->id) == 0x17) {
             for (i = 0; i < duel_w_08914920; i++) {
                 if (duel_chain.kinds[i] == 6) {
                     switch (duel.list[((DuelSrc *)&duel_chain.srcs[i])->uid].id) {
@@ -628,7 +628,7 @@ int duel_act_resolve_6a230(DuelAct *a)
     }
     k = a->b3_4;
     if (k == 0 || k == 2) {
-        if (!card_is_monster(a->id)) {
+        if (!CARD_IsMonster(a->id)) {
             if (duel_slot_effect_with(p, 0xB, 0x1664, a->uid)) {
                 goto blocked;
             }

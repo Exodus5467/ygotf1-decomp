@@ -70,14 +70,14 @@ typedef struct GuCallbacks {           /* 0x088F0CE0 */
     int event_flag;                    /* +0x2C */
 } GuCallbacks;
 
-extern GuSettings gu;                  /* 0x088F0D10 */
-extern GuCallbacks gu_cb;              /* 0x088F0CE0 */
+extern GuSettings g_Libgu;                  /* 0x088F0D10 */
+extern GuCallbacks intrParam;              /* 0x088F0CE0 */
 
 /* context-level command builders (libgu_ctx.c), shared by the sceGu* wrappers */
-void gu_ctx_finish(GuList *l, int mode, unsigned int arg);
-void gu_ctx_state(GuList *l, int state, int on);
-void gu_ctx_matrix(GuList *l, int type, const float *m);
-int gu_update_stall(void);
+void sceGupSignal(GuList *l, int mode, unsigned int arg);
+void sceGupSetStatus(GuList *l, int state, int on);
+void sceGupSetMatrix(GuList *l, int type, const float *m);
+int _sceGuUpdateStallAddr(void);
 
 /* float -> GE float24 argument */
 #define GU_F24(f) (gu_float_bits(f) >> 8)
@@ -92,7 +92,7 @@ static unsigned int gu_float_bits(float f)
     return u.i;
 }
 
-#define GU_PUSH(w) (*gu.list->cur++ = (w))
-/* the same through a local `GuList *l = gu.list;` (the original often loads the list pointer once) */
+#define GU_PUSH(w) (*g_Libgu.list->cur++ = (w))
+/* the same through a local `GuList *l = g_Libgu.list;` (the original often loads the list pointer once) */
 #define LPUSH(w) (*l->cur++ = (w))
 #endif

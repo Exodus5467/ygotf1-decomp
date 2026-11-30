@@ -2,7 +2,7 @@
 // @data 0x088EDFC4-0x088EDFD4
 /* Matrix stacks, one per GE matrix (0 projection, 1 world, 2 view, 3 texture), in a pool given at
    init. The current matrix of the current stack lives in the VFPU (M300) between calls: the
-   transforms multiply it in place and mark the stack dirty, and mtx_flush writes the dirty ones
+   transforms multiply it in place and mark the stack dirty, and _EhGum_CheckUpdate writes the dirty ones
    into the display list. Outside the PSP build the VFPU state is the C global `vfpu_m300`. */
 #include "psp.h"
 #include "libc.h"
@@ -21,7 +21,7 @@ typedef struct MtxSlot {               /* 0x089050D0 + mode * 12 */
     float *cur;                        /* saved top while another stack is current */
 } MtxSlot;
 
-typedef struct MtxState {              /* mtx_state_save / mtx_state_load */
+typedef struct MtxState {              /* EhGum_StoreContext / EhGum_LoadContext */
     int mode;
     float *top;
     MtxSlot slots[4];                  /* +0x08 */
@@ -36,25 +36,25 @@ typedef struct MtxProj {
 } MtxProj;
 
 extern int mtx_dirty[4];               /* 0x089050C0 */
-extern MtxSlot mtx_slots[4];           /* 0x089050D0 */
-extern float *mtx_stack_top;           /* 0x08905100 */
-extern int mtx_cur_mode;               /* 0x08905104 */
-extern Vec4 mtx_view_dir;              /* 0x089050B0 */
+extern MtxSlot mat_stack[4];           /* 0x089050D0 */
+extern float *cur_stack;           /* 0x08905100 */
+extern int cur_matrix;               /* 0x08905104 */
+extern Vec4 lEhGum_vecViewDir;              /* 0x089050B0 */
 
 MtxProj mtx_proj = { 0.265115499f, 1.7647059f, 1.0f, 1000.0f };
 
-unsigned int *dl_set_matrix(unsigned int *list, int type, float *m);
-int dl_get_layer(void);
-void *dl_get_cur_list_base(void);
-void dl_set_list(void *p);
-void *dl_select_layer(int layer, unsigned int *size);
-void dl_set_cur_list_base(void *p);
+unsigned int *EhPckt_GuSetMatrix(unsigned int *list, int type, float *m);
+int EhPckt_GetCurType(void);
+void *EhPckt_GetPtr(void);
+void EhPckt_Close(void *p);
+void *EhPckt_Open(int layer, unsigned int *size);
+void EhPckt_SetPtr(void *p);
 void sceGuStart(int cid, void *list, int size);
 int sceGuFinish(void);
-float *vec3_sub(float *out, float *a, float *b);
+float *sceVfpuVector3Sub(float *out, float *a, float *b);
 
-void mtx_identity(void);
-void mtx_set_view_dir(Vec4 *v);
+void EhGum_LoadIdentity(void);
+void EhGum_SaveViewDir(Vec4 *v);
 
 #ifdef __MWERKS__
 #define MTX_SAVE(p) asm { sv.q C300, 0(p); sv.q C310, 0x10(p); sv.q C320, 0x20(p); sv.q C330, 0x30(p) }
@@ -69,7 +69,7 @@ Mat4 vfpu_m300;
 #define MTX_LOAD(p) (vfpu_m300 = *(Mat4 *)(p))
 
 /* r = a * b (column-major) */
-static void mat4_mul(Mat4 *r, Mat4 *a, Mat4 *b)
+static void sceVfpuMatrix4Mul(Mat4 *r, Mat4 *a, Mat4 *b)
 {
     Mat4 t;
     int i;
@@ -91,7 +91,7 @@ static void mat4_mul(Mat4 *r, Mat4 *a, Mat4 *b)
 
 static void mtx_mul_cur(Mat4 *m)
 {
-    mat4_mul(&vfpu_m300, &vfpu_m300, m);
+    sceVfpuMatrix4Mul(&vfpu_m300, &vfpu_m300, m);
 }
 
 static void mat4_set_identity(Mat4 *m)
@@ -122,26 +122,26 @@ static void mtx_rotate_axis(int axis, float a)
 #endif
 
 /* Saves the current matrix and writes the matrix of stack `mode` (if it exists) into the list. */
-unsigned int *mtx_emit(unsigned int *list, int mode)
+unsigned int *_EhGum_SetMatrix(unsigned int *list, int mode)
 {
-    register float *p = mtx_stack_top;
+    register float *p = cur_stack;
 
     MTX_SAVE(p);
-    mtx_slots[mtx_cur_mode].cur = mtx_stack_top;
-    if (mtx_slots[mode].cur != 0) {
-        list = dl_set_matrix(list, mode, mtx_slots[mode].cur);
+    mat_stack[cur_matrix].cur = cur_stack;
+    if (mat_stack[mode].cur != 0) {
+        list = EhPckt_GuSetMatrix(list, mode, mat_stack[mode].cur);
     }
     return list;
 }
 
-unsigned int *mtx_flush(unsigned int *list)
+unsigned int *_EhGum_CheckUpdate(unsigned int *list)
 {
     int i = 0;
     int *d = mtx_dirty;
 
     do {
         if (*d != 0) {
-            list = mtx_emit(list, i);
+            list = _EhGum_SetMatrix(list, i);
             *d = 0;
         }
         i++;
@@ -152,80 +152,80 @@ unsigned int *mtx_flush(unsigned int *list)
 
 /* Carves the stacks out of `pool` (n0..n3 matrices for projection, world, view and texture), each
    starting with an identity; the projection is always marked dirty. */
-void mtx_init(Mat4 *pool, int n0, int n1, int n2, int n3)
+void EhGum_SetMatrixStack(Mat4 *pool, int n0, int n1, int n2, int n3)
 {
     register float *p;
 
-    mtx_stack_top = 0;
+    cur_stack = 0;
     if (n3 != 0) {
-        mtx_slots[3].base = (float *)(pool + (n2 + (n0 + n1)));
-        mtx_slots[3].cur = (float *)(pool + (n2 + (n0 + n1)));
-        mtx_slots[3].end = (float *)(pool + (n3 + (n2 + (n0 + n1))));
-        mtx_stack_top = (float *)(pool + (n2 + (n0 + n1)));
-        mtx_cur_mode = 3;
-        mtx_identity();
-        p = mtx_stack_top;
+        mat_stack[3].base = (float *)(pool + (n2 + (n0 + n1)));
+        mat_stack[3].cur = (float *)(pool + (n2 + (n0 + n1)));
+        mat_stack[3].end = (float *)(pool + (n3 + (n2 + (n0 + n1))));
+        cur_stack = (float *)(pool + (n2 + (n0 + n1)));
+        cur_matrix = 3;
+        EhGum_LoadIdentity();
+        p = cur_stack;
         MTX_SAVE(p);
         mtx_dirty[3] = 1;
     } else {
-        mtx_slots[3].base = 0;
-        mtx_slots[3].cur = 0;
-        mtx_slots[3].end = 0;
+        mat_stack[3].base = 0;
+        mat_stack[3].cur = 0;
+        mat_stack[3].end = 0;
         mtx_dirty[3] = 0;
     }
     if (n2 != 0) {
-        mtx_slots[2].base = (float *)(pool + (n0 + n1));
-        mtx_slots[2].cur = (float *)(pool + (n0 + n1));
-        mtx_slots[2].end = (float *)(pool + (n2 + (n0 + n1)));
-        mtx_stack_top = (float *)(pool + (n0 + n1));
-        mtx_cur_mode = 2;
-        mtx_identity();
-        p = mtx_stack_top;
+        mat_stack[2].base = (float *)(pool + (n0 + n1));
+        mat_stack[2].cur = (float *)(pool + (n0 + n1));
+        mat_stack[2].end = (float *)(pool + (n2 + (n0 + n1)));
+        cur_stack = (float *)(pool + (n0 + n1));
+        cur_matrix = 2;
+        EhGum_LoadIdentity();
+        p = cur_stack;
         MTX_SAVE(p);
         mtx_dirty[2] = 1;
     } else {
-        mtx_slots[2].base = 0;
-        mtx_slots[2].cur = 0;
-        mtx_slots[2].end = 0;
+        mat_stack[2].base = 0;
+        mat_stack[2].cur = 0;
+        mat_stack[2].end = 0;
         mtx_dirty[2] = 0;
     }
     if (n1 != 0) {
-        mtx_slots[1].base = (float *)(pool + n0);
-        mtx_slots[1].cur = (float *)(pool + n0);
-        mtx_slots[1].end = (float *)(pool + (n0 + n1));
-        mtx_stack_top = (float *)(pool + n0);
-        mtx_cur_mode = 1;
-        mtx_identity();
-        p = mtx_stack_top;
+        mat_stack[1].base = (float *)(pool + n0);
+        mat_stack[1].cur = (float *)(pool + n0);
+        mat_stack[1].end = (float *)(pool + (n0 + n1));
+        cur_stack = (float *)(pool + n0);
+        cur_matrix = 1;
+        EhGum_LoadIdentity();
+        p = cur_stack;
         MTX_SAVE(p);
         mtx_dirty[1] = 1;
     } else {
-        mtx_slots[1].base = 0;
-        mtx_slots[1].cur = 0;
-        mtx_slots[1].end = 0;
+        mat_stack[1].base = 0;
+        mat_stack[1].cur = 0;
+        mat_stack[1].end = 0;
         mtx_dirty[1] = 0;
     }
     if (n0 != 0) {
-        mtx_slots[0].base = (float *)pool;
-        mtx_slots[0].cur = (float *)pool;
-        mtx_slots[0].end = (float *)(pool + n0);
-        mtx_stack_top = (float *)pool;
-        mtx_cur_mode = 0;
-        mtx_identity();
-        p = mtx_stack_top;
+        mat_stack[0].base = (float *)pool;
+        mat_stack[0].cur = (float *)pool;
+        mat_stack[0].end = (float *)(pool + n0);
+        cur_stack = (float *)pool;
+        cur_matrix = 0;
+        EhGum_LoadIdentity();
+        p = cur_stack;
         MTX_SAVE(p);
         mtx_dirty[0] = 1;
     } else {
-        mtx_slots[0].base = 0;
-        mtx_slots[0].cur = 0;
-        mtx_slots[0].end = 0;
+        mat_stack[0].base = 0;
+        mat_stack[0].cur = 0;
+        mat_stack[0].end = 0;
         mtx_dirty[0] = 1;
     }
-    mtx_cur_mode = 0;
+    cur_matrix = 0;
 }
 
 /* Writes the current matrix into the GE list right away (outside the drawing code). */
-void mtx_emit_now(void)
+void EhGum_SetCurMatrix(void)
 {
     int layer;
     void *base;
@@ -235,24 +235,24 @@ void mtx_emit_now(void)
     void *buf;
     unsigned int size;
 
-    layer = dl_get_layer();
-    base = dl_get_cur_list_base();
+    layer = EhPckt_GetCurType();
+    base = EhPckt_GetPtr();
     n = sceGuFinish();
-    dl_set_list((char *)base + n - 8);
-    list = mtx_emit(dl_select_layer(layer, 0), mtx_cur_mode);
-    layer2 = dl_get_layer();
-    dl_set_list(list);
-    dl_set_cur_list_base(buf = dl_select_layer(layer2, &size));
+    EhPckt_Close((char *)base + n - 8);
+    list = _EhGum_SetMatrix(EhPckt_Open(layer, 0), cur_matrix);
+    layer2 = EhPckt_GetCurType();
+    EhPckt_Close(list);
+    EhPckt_SetPtr(buf = EhPckt_Open(layer2, &size));
     sceGuStart(2, buf, size);
 }
 
-unsigned int *mtx_commit(unsigned int *list)
+unsigned int *EhGumPckt_SetCurMatrix(unsigned int *list)
 {
-    return mtx_emit(list, mtx_cur_mode);
+    return _EhGum_SetMatrix(list, cur_matrix);
 }
 
 /* Same with every dirty matrix. */
-void mtx_flush_now(void)
+void EhGum_UpdateMatrix(void)
 {
     int layer;
     void *base;
@@ -262,83 +262,83 @@ void mtx_flush_now(void)
     void *buf;
     unsigned int size;
 
-    layer = dl_get_layer();
-    base = dl_get_cur_list_base();
+    layer = EhPckt_GetCurType();
+    base = EhPckt_GetPtr();
     n = sceGuFinish();
-    dl_set_list((char *)base + n - 8);
-    list = mtx_flush(dl_select_layer(layer, 0));
-    layer2 = dl_get_layer();
-    dl_set_list(list);
-    dl_set_cur_list_base(buf = dl_select_layer(layer2, &size));
+    EhPckt_Close((char *)base + n - 8);
+    list = _EhGum_CheckUpdate(EhPckt_Open(layer, 0));
+    layer2 = EhPckt_GetCurType();
+    EhPckt_Close(list);
+    EhPckt_SetPtr(buf = EhPckt_Open(layer2, &size));
     sceGuStart(2, buf, size);
 }
 
-unsigned int *mtx_flush_alias(unsigned int *list)
+unsigned int *EhGumPckt_UpdateMatrix(unsigned int *list)
 {
-    return mtx_flush(list);
+    return _EhGum_CheckUpdate(list);
 }
 
-void mtx_state_save(MtxState *s)
+void EhGum_StoreContext(MtxState *s)
 {
-    register float *p = mtx_stack_top;
+    register float *p = cur_stack;
 
     MTX_SAVE(p);
-    s->mode = mtx_cur_mode;
-    s->top = mtx_stack_top;
-    s->slots[0].base = mtx_slots[0].base;
-    s->slots[0].end = mtx_slots[0].end;
-    s->slots[0].cur = mtx_slots[0].cur;
+    s->mode = cur_matrix;
+    s->top = cur_stack;
+    s->slots[0].base = mat_stack[0].base;
+    s->slots[0].end = mat_stack[0].end;
+    s->slots[0].cur = mat_stack[0].cur;
     s->dirty[0] = mtx_dirty[0];
-    s->slots[1].base = mtx_slots[1].base;
-    s->slots[1].end = mtx_slots[1].end;
-    s->slots[1].cur = mtx_slots[1].cur;
+    s->slots[1].base = mat_stack[1].base;
+    s->slots[1].end = mat_stack[1].end;
+    s->slots[1].cur = mat_stack[1].cur;
     s->dirty[1] = mtx_dirty[1];
-    s->slots[2].base = mtx_slots[2].base;
-    s->slots[2].end = mtx_slots[2].end;
-    s->slots[2].cur = mtx_slots[2].cur;
+    s->slots[2].base = mat_stack[2].base;
+    s->slots[2].end = mat_stack[2].end;
+    s->slots[2].cur = mat_stack[2].cur;
     s->dirty[2] = mtx_dirty[2];
-    s->slots[3].base = mtx_slots[3].base;
-    s->slots[3].end = mtx_slots[3].end;
-    s->slots[3].cur = mtx_slots[3].cur;
+    s->slots[3].base = mat_stack[3].base;
+    s->slots[3].end = mat_stack[3].end;
+    s->slots[3].cur = mat_stack[3].cur;
     s->dirty[3] = mtx_dirty[3];
 }
 
-void mtx_state_load(MtxState *s)
+void EhGum_LoadContext(MtxState *s)
 {
     register float *p;
 
-    mtx_cur_mode = s->mode;
-    mtx_stack_top = p = s->top;
-    mtx_slots[0].base = s->slots[0].base;
-    mtx_slots[0].end = s->slots[0].end;
-    mtx_slots[0].cur = s->slots[0].cur;
+    cur_matrix = s->mode;
+    cur_stack = p = s->top;
+    mat_stack[0].base = s->slots[0].base;
+    mat_stack[0].end = s->slots[0].end;
+    mat_stack[0].cur = s->slots[0].cur;
     mtx_dirty[0] = s->dirty[0];
-    mtx_slots[1].base = s->slots[1].base;
-    mtx_slots[1].end = s->slots[1].end;
-    mtx_slots[1].cur = s->slots[1].cur;
+    mat_stack[1].base = s->slots[1].base;
+    mat_stack[1].end = s->slots[1].end;
+    mat_stack[1].cur = s->slots[1].cur;
     mtx_dirty[1] = s->dirty[1];
-    mtx_slots[2].base = s->slots[2].base;
-    mtx_slots[2].end = s->slots[2].end;
-    mtx_slots[2].cur = s->slots[2].cur;
+    mat_stack[2].base = s->slots[2].base;
+    mat_stack[2].end = s->slots[2].end;
+    mat_stack[2].cur = s->slots[2].cur;
     mtx_dirty[2] = s->dirty[2];
-    mtx_slots[3].base = s->slots[3].base;
-    mtx_slots[3].end = s->slots[3].end;
-    mtx_slots[3].cur = s->slots[3].cur;
+    mat_stack[3].base = s->slots[3].base;
+    mat_stack[3].end = s->slots[3].end;
+    mat_stack[3].cur = s->slots[3].cur;
     mtx_dirty[3] = s->dirty[3];
     MTX_LOAD(p);
 }
 
-void mtx_identity(void)
+void EhGum_LoadIdentity(void)
 {
 #ifdef __MWERKS__
     asm { vmidt.q E300 }
 #else
     mat4_set_identity(&vfpu_m300);
 #endif
-    mtx_dirty[mtx_cur_mode] = 1;
+    mtx_dirty[cur_matrix] = 1;
 }
 
-void mtx_rotate_x(float a)
+void EhGum_RotateX(float a)
 {
 #ifdef __MWERKS__
     asm {
@@ -357,10 +357,10 @@ void mtx_rotate_x(float a)
 #else
     mtx_rotate_axis(0, a);
 #endif
-    mtx_dirty[mtx_cur_mode] = 1;
+    mtx_dirty[cur_matrix] = 1;
 }
 
-void mtx_rotate_y(float a)
+void EhGum_RotateY(float a)
 {
 #ifdef __MWERKS__
     asm {
@@ -379,10 +379,10 @@ void mtx_rotate_y(float a)
 #else
     mtx_rotate_axis(1, a);
 #endif
-    mtx_dirty[mtx_cur_mode] = 1;
+    mtx_dirty[cur_matrix] = 1;
 }
 
-void mtx_rotate_z(float a)
+void EhGum_RotateZ(float a)
 {
 #ifdef __MWERKS__
     asm {
@@ -401,11 +401,11 @@ void mtx_rotate_z(float a)
 #else
     mtx_rotate_axis(2, a);
 #endif
-    mtx_dirty[mtx_cur_mode] = 1;
+    mtx_dirty[cur_matrix] = 1;
 }
 
 /* Rotations about x, then y, then z by the angles in v. */
-void mtx_rotate_xyz(float *v)
+void EhGum_RotateXYZ(float *v)
 {
 #ifdef __MWERKS__
     asm {
@@ -439,11 +439,11 @@ void mtx_rotate_xyz(float *v)
     mtx_rotate_axis(1, v[1]);
     mtx_rotate_axis(2, v[2]);
 #endif
-    mtx_dirty[mtx_cur_mode] = 1;
+    mtx_dirty[cur_matrix] = 1;
 }
 
 /* Rotations about z, then y, then x. */
-void mtx_rotate_zyx(float *v)
+void EhGum_RotateZYX(float *v)
 {
 #ifdef __MWERKS__
     asm {
@@ -476,10 +476,10 @@ void mtx_rotate_zyx(float *v)
     mtx_rotate_axis(1, v[1]);
     mtx_rotate_axis(0, v[0]);
 #endif
-    mtx_dirty[mtx_cur_mode] = 1;
+    mtx_dirty[cur_matrix] = 1;
 }
 
-void mtx_translate(float *v)
+void EhGum_Translate(float *v)
 {
 #ifdef __MWERKS__
     asm {
@@ -496,10 +496,10 @@ void mtx_translate(float *v)
         vfpu_m300.m[12 + i] += vfpu_m300.m[i] * v[0] + vfpu_m300.m[4 + i] * v[1] + vfpu_m300.m[8 + i] * v[2];
     }
 #endif
-    mtx_dirty[mtx_cur_mode] = 1;
+    mtx_dirty[cur_matrix] = 1;
 }
 
-void mtx_scale3(float *v)
+void EhGum_Scale(float *v)
 {
 #ifdef __MWERKS__
     asm {
@@ -519,11 +519,11 @@ void mtx_scale3(float *v)
         vfpu_m300.m[8 + i] *= v[2];
     }
 #endif
-    mtx_dirty[mtx_cur_mode] = 1;
+    mtx_dirty[cur_matrix] = 1;
 }
 
 /* Multiplies the current matrix by m. */
-void mtx_mult(Mat4 *m)
+void EhGum_MultMatrix(Mat4 *m)
 {
 #ifdef __MWERKS__
     asm {
@@ -538,11 +538,11 @@ void mtx_mult(Mat4 *m)
 #else
     mtx_mul_cur(m);
 #endif
-    mtx_dirty[mtx_cur_mode] = 1;
+    mtx_dirty[cur_matrix] = 1;
 }
 
-/* Parameters of the last mtx_perspective. */
-void mtx_get_proj(float *fovy, float *aspect, float *near, float *far)
+/* Parameters of the last EhGum_Perspective. */
+void EhGum_GetPerspectiveParams(float *fovy, float *aspect, float *near, float *far)
 {
     if (fovy != 0) {
         *fovy = mtx_proj.fovy;
@@ -559,7 +559,7 @@ void mtx_get_proj(float *fovy, float *aspect, float *near, float *far)
 }
 
 /* Multiplies by a perspective projection (fovy in radians) and remembers the parameters. */
-void mtx_perspective(float fovy, float aspect, float near, float far)
+void EhGum_Perspective(float fovy, float aspect, float near, float far)
 {
 #ifdef __MWERKS__
     asm {
@@ -611,7 +611,7 @@ void mtx_perspective(float fovy, float aspect, float near, float far)
 }
 
 #ifdef __MWERKS__
-asm void mtx_ortho(float left, float right, float bottom, float top, float near, float far)
+asm void EhGum_Ortho(float left, float right, float bottom, float top, float near, float far)
 {
     vmidt.q E100
     mfc1 t0, $f12
@@ -646,7 +646,7 @@ asm void mtx_ortho(float left, float right, float bottom, float top, float near,
 }
 #else
 /* Note: no dirty mark, as in the original. */
-void mtx_ortho(float left, float right, float bottom, float top, float near, float far)
+void EhGum_Ortho(float left, float right, float bottom, float top, float near, float far)
 {
     Mat4 o;
 
@@ -661,18 +661,18 @@ void mtx_ortho(float left, float right, float bottom, float top, float near, flo
 }
 #endif
 
-void mtx_set_view_dir(Vec4 *v)
+void EhGum_SaveViewDir(Vec4 *v)
 {
-    mtx_view_dir = *v;
+    lEhGum_vecViewDir = *v;
 }
 
-void mtx_get_view_dir(Vec4 *out)
+void EhGum_GetViewDir(Vec4 *out)
 {
-    *out = mtx_view_dir;
+    *out = lEhGum_vecViewDir;
 }
 
 /* Multiplies by a look-at view matrix and records the viewing direction (target - eye). */
-void mtx_look_at(float *eye, float *target, float *up)
+void EhGum_LookAt(float *eye, float *target, float *up)
 {
     register float *t = target;
     Vec4 dir;
@@ -766,57 +766,57 @@ void mtx_look_at(float *eye, float *target, float *up)
         vfpu_m300.m[12 + i] += -(vfpu_m300.m[i] * eye[0] + vfpu_m300.m[4 + i] * eye[1] + vfpu_m300.m[8 + i] * eye[2]);
     }
 #endif
-    vec3_sub(&dir.x, eye, t);
+    sceVfpuVector3Sub(&dir.x, eye, t);
     dir.w = 0.0f;
-    mtx_set_view_dir(&dir);
+    EhGum_SaveViewDir(&dir);
 }
 
 /* Makes stack `mode` current (its top goes into the VFPU); the current one keeps its top. */
-void mtx_set_mode(int mode)
+void EhGum_MatrixMode(int mode)
 {
-    register float *p = mtx_stack_top;
+    register float *p = cur_stack;
 
     MTX_SAVE(p);
-    mtx_slots[mtx_cur_mode].cur = mtx_stack_top;
-    if (mtx_slots[mode].cur != 0) {
-        mtx_cur_mode = mode;
-        mtx_stack_top = p = mtx_slots[mode].cur;
+    mat_stack[cur_matrix].cur = cur_stack;
+    if (mat_stack[mode].cur != 0) {
+        cur_matrix = mode;
+        cur_stack = p = mat_stack[mode].cur;
         MTX_LOAD(p);
     }
 }
 
-void mtx_push(void)
+void EhGum_PushMatrix(void)
 {
-    register float *p = mtx_stack_top;
+    register float *p = cur_stack;
 
-    if (p + 16 < mtx_slots[mtx_cur_mode].end) {
+    if (p + 16 < mat_stack[cur_matrix].end) {
         MTX_SAVE(p);
-        mtx_stack_top += 16;
+        cur_stack += 16;
     }
 }
 
-void mtx_pop(void)
+void EhGum_PopMatrix(void)
 {
-    int mode = mtx_cur_mode;
-    register float *p = mtx_stack_top;
+    int mode = cur_matrix;
+    register float *p = cur_stack;
 
-    if (p != mtx_slots[mode].base) {
-        mtx_stack_top = p = p - 16;
+    if (p != mat_stack[mode].base) {
+        cur_stack = p = p - 16;
         MTX_LOAD(p);
         mtx_dirty[mode] = 1;
     }
 }
 
-void mtx_load(Mat4 *m)
+void EhGum_LoadMatrix(Mat4 *m)
 {
     register Mat4 *p = m;
 
     MTX_LOAD(p);
-    mtx_dirty[mtx_cur_mode] = 1;
+    mtx_dirty[cur_matrix] = 1;
 }
 
 #ifdef __MWERKS__
-asm void mtx_get34(Mat4 *m)
+asm void EhGum_StoreMatrix(Mat4 *m)
 {
     sv.q C300, 0(a0)
     sv.q C310, 0x10(a0)
@@ -825,13 +825,13 @@ asm void mtx_get34(Mat4 *m)
     sv.q C330, 0x30(a0)
 }
 #else
-void mtx_get34(Mat4 *m)
+void EhGum_StoreMatrix(Mat4 *m)
 {
     *m = vfpu_m300;
 }
 #endif
 
-int mtx_get_mode(void)
+int EhGum_GetCurMatrixMode(void)
 {
-    return mtx_cur_mode;
+    return cur_matrix;
 }

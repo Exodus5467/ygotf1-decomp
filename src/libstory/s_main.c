@@ -61,26 +61,26 @@ void st_res_term(void);
 int module_entry(int arg)
 {
     if (arg == 0)
-        ehscript_register((int (*)(void))story_main, (int (*)(void))story_exit, story_scene_data);
+        EhScript_RegisterScript((int (*)(void))story_main, (int (*)(void))story_exit, story_scene_data);
     return 0;
 }
 
 void story_main(void)
 {
     sceKernelChangeCurrentThreadAttr(0, 0x4000);
-    rand_seed_from_rtc();
+    YgSys_srandRTC();
     story_init_all();
-    sys_frame_wait();
-    sys_state_set_callbacks(2, story_draw_cb, (int (*)(void))story_exit_cb);
+    blkVSync();
+    EhSys_ChangeMode(2, story_draw_cb, (int (*)(void))story_exit_cb);
     if (story_start()) {
         do {
             story_update();
-            sys_frame_wait();
+            blkVSync();
         } while (!story_done());
     }
-    sys_state_set_callbacks(0, 0, 0);
-    gfx_overlay_enable(1);
-    sys_frame_wait();
+    EhSys_ChangeMode(0, 0, 0);
+    YgSys_SetLoading(1);
+    blkVSync();
     story_term_all();
     story_leave();
 }

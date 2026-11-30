@@ -7,7 +7,7 @@ int duel_act_can_target(DuelAct *a, unsigned int p, int z);
 int duel_act_can_affect(DuelAct *a, unsigned int p, int z, int arg);
 int duel_slot_efb84(unsigned int p, int z);
 unsigned int duel_field_flag9(unsigned int, int);
-unsigned int card_get_type(int);
+unsigned int CARD_GetType(int);
 int duel_field_atk(unsigned int p, int z);
 int duel_slot_effect_with(unsigned int, int, int, int);
 #ifdef __MWERKS__
@@ -27,7 +27,7 @@ int duel_08859120(DuelAct *a, unsigned int p, int z);
 int duel_088578B8(DuelAct *a, unsigned int p, int z);
 
 int field_get_card(unsigned int, int);
-int card_is_attribute8(int);
+int CARD_IsThisUnionMonster(int);
 int duel_st_affects(unsigned int q, int i, unsigned int p, int z);
 int duel_08854D4C(DuelAct *a, unsigned int p, int z);
 unsigned int duel_act_target(DuelAct *a, int i);
@@ -72,7 +72,7 @@ int duel_0885B598(DuelAct *a, unsigned int p, int z)
     if (z < 5 || z > 10) {
         return 0;
     }
-    if (!(duel.players[p & 1].field[z].flags >> 8 & 1) && card_get_type(id) == 0x17) {
+    if (!(duel.players[p & 1].field[z].flags >> 8 & 1) && CARD_GetType(id) == 0x17) {
         return 0;
     }
     if (duel.players[p & 1].field[z].faceup == 0) {
@@ -347,7 +347,7 @@ int duel_0885C18C(DuelAct *a, unsigned int p, int z)
         if (j == 0) {
             return 0;
         }
-        if (card_is_attribute8((unsigned short)j) == 0) {
+        if (CARD_IsThisUnionMonster((unsigned short)j) == 0) {
             return 0;
         }
         if (duel_act_can_target(a, p, z) == 0) {

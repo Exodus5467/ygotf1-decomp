@@ -1,8 +1,8 @@
 // @range 0x08810370-0x08811BDC
 /* Conditions of the computer player: LP against the strongest ATK, monsters on the field, the chain. */
 #include "duel.h"
-int card_attribute_to_group(unsigned short id);
-int card_get_special_group(int);
+int CARD_IsThisEffectiveMonster(unsigned short id);
+int CARD_IsThisReverseMonster(int);
 
 extern int duel_phase;
 extern unsigned int duel_turn_player;
@@ -38,14 +38,14 @@ int duel_0880ABE0(DuelAct *a, unsigned int p);
 #define duel_0880ABE0(a, p, c) duel_0880ABE0(a, p) /* port: the definition takes 2 arguments, the third is not read */
 #endif
 int duel_slot_has_effect(unsigned int p, int z, int id);
-int card_get_atk(int);
+int CARD_GetAtk(int);
 int duel_hand_count_monsters(unsigned int p);
 void duel_act_0887E140(DuelAct *a, int d[2]);
 int duel_0884E3E4(DuelAct *a, unsigned int p, int z);
 int duel_088BFFD8(unsigned int p, int id, int i);
 int duel_count_monsters_state(unsigned int p, int pos, int state);
 int duel_0884E440(DuelAct *a, unsigned int p, int z);
-int card_is_in_group_1a2f(int);
+int CARD_IsNamedBattery(int);
 
 int duel_08810370(DuelAct *a)
 {
@@ -133,7 +133,7 @@ int duel_088106D8(DuelAct *a)
     for (i = 0; i < 2; i++) {
         for (z = 0; z < 5; z++) {
             id = duel.players[i & 1].field[z].card.id;
-            if (id != 0 && card_attribute_to_group(id) != 0) {
+            if (id != 0 && CARD_IsThisEffectiveMonster(id) != 0) {
                 n++;
             }
         }
@@ -148,7 +148,7 @@ int duel_088106D8(DuelAct *a)
             n++;
         }
         id = duel.players[p & 1].field[z].card.id;
-        if (id != 0 && duel.players[p & 1].field[z].faceup == 0 && card_get_special_group((unsigned short)id) != 0) {
+        if (id != 0 && duel.players[p & 1].field[z].faceup == 0 && CARD_IsThisReverseMonster((unsigned short)id) != 0) {
             return 0;
         }
     }
@@ -274,7 +274,7 @@ int duel_08810D08(DuelAct *a, int b)
         break;
     case 0x17:
         for (i = 0; i < duel.players[a->player & 1].n_hand; i++) {
-            r = !card_get_special_group(duel.players[a->player & 1].hand[i].id);
+            r = !CARD_IsThisReverseMonster(duel.players[a->player & 1].hand[i].id);
             if (!r) {
                 return 1;
             }
@@ -370,7 +370,7 @@ int duel_08811264(DuelAct *a)
     int z;
 
     for (z = 0; z <= 4; z++) {
-        if (card_get_special_group(duel.players[a->player & 1].field[z].card.id) != 0
+        if (CARD_IsThisReverseMonster(duel.players[a->player & 1].field[z].card.id) != 0
             && duel.players[a->player & 1].field[z].faceup != 0) {
             unsigned int p = a->player;
 
@@ -429,7 +429,7 @@ int duel_088114D8(DuelAct *a)
 
 int duel_08811530(DuelAct *a)
 {
-    return card_get_atk(duel.list[a->src.uid].id) >= 1200;
+    return CARD_GetAtk(duel.list[a->src.uid].id) >= 1200;
 }
 
 int duel_08811570(DuelAct *a)
@@ -503,7 +503,7 @@ int duel_0881180C(DuelAct *a)
     for (z = 0; z < 5; z++) {
         int id = duel.players[a->player & 1].field[z].card.id;
 
-        if (duel.players[a->player & 1].field[z].faceup != 0 && card_get_special_group(id) != 0) {
+        if (duel.players[a->player & 1].field[z].faceup != 0 && CARD_IsThisReverseMonster(id) != 0) {
             return 1;
         }
     }
@@ -576,7 +576,7 @@ int duel_088119FC(DuelAct *a)
 int duel_08811B24(DuelAct *a)
 {
     if (a->kind == 0x16) {
-        return card_get_atk(duel.list[a->src.uid].id) >= 1500;
+        return CARD_GetAtk(duel.list[a->src.uid].id) >= 1500;
     }
     return 0;
 }
@@ -585,7 +585,7 @@ int duel_08811B7C(DuelAct *a)
 {
     unsigned int id = duel.list[a->src.uid].id;
 
-    if (card_is_in_group_1a2f(id) != 0) {
+    if (CARD_IsNamedBattery(id) != 0) {
         return 1;
     }
     switch (id) {

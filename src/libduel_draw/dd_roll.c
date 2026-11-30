@@ -3,8 +3,8 @@
    that rolls from one value to another digit by digit, preceded by a sign sprite. */
 #include "dd_d3.h"
 
-unsigned int *draw_set_offsets(unsigned int *list, int tw, int th, int w, int h);
-unsigned int *draw_sprite(unsigned int *list, int x, int y, int z, int u, int v, int flip_uv, int flip_xy);
+unsigned int *EhPckt_GuSpriteMode(unsigned int *list, int tw, int th, int w, int h);
+unsigned int *EhPckt_GuDrawSprite(unsigned int *list, int x, int y, int z, int u, int v, int flip_uv, int flip_xy);
 
 void dd_roll_digit(int layer, int x, int y, int digit, int down, float t)
 {
@@ -12,18 +12,18 @@ void dd_roll_digit(int layer, int x, int y, int digit, int down, float t)
 
     if (t == 0.0f)
         return;
-    list = dl_select_layer(layer, 0);
+    list = EhPckt_Open(layer, 0);
     if (t == 1.0f) {
-        list = draw_set_offsets(list, 19, 22, 19, 22);
-        list = draw_sprite(list, x, y, 0, digit * 19, 0, 0, 0);
+        list = EhPckt_GuSpriteMode(list, 19, 22, 19, 22);
+        list = EhPckt_GuDrawSprite(list, x, y, 0, digit * 19, 0, 0, 0);
     } else if (down == 1) {
-        list = draw_set_offsets(list, 19, 22, 19, 22.0f * t);
-        list = draw_sprite(list, x, y, 0, digit * 19, 0, 0, 0);
+        list = EhPckt_GuSpriteMode(list, 19, 22, 19, 22.0f * t);
+        list = EhPckt_GuDrawSprite(list, x, y, 0, digit * 19, 0, 0, 0);
     } else {
-        list = draw_set_offsets(list, 19, 22, 19, 22.0f * t);
-        list = draw_sprite(list, x, y + 22.0f * (1.0f - t), 0, digit * 19, 0, 0, 0);
+        list = EhPckt_GuSpriteMode(list, 19, 22, 19, 22.0f * t);
+        list = EhPckt_GuDrawSprite(list, x, y + 22.0f * (1.0f - t), 0, digit * 19, 0, 0, 0);
     }
-    dl_set_list(list);
+    EhPckt_Close(list);
 }
 
 /* rolls a number from `from` to `to` (t: 0..1), digit by digit from the right, after the sign sprite */

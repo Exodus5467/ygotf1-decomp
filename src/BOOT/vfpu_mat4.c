@@ -1,6 +1,6 @@
 // @range 0x0881C4E4-0x0881CD50
 // @gcc 0x0881C4E4-0x0881CD50
-/* VFPU matrix library, second half (the first half, from mat4_identity, lives before 0x0881C4E4):
+/* VFPU matrix library, second half (the first half, from sceVfpuMatrix4Unit, lives before 0x0881C4E4):
    products, transforms, rotations, determinant, inverse and the helpers built on them. Matrices are
    column-major as in the VFPU (m[4 * col + row]); each function is hand-written VFPU code (the SDK's
    libvfpu style: arguments spilled to the stack to reach the VFPU), kept as whole `asm` functions.
@@ -113,9 +113,9 @@ static void cross3(float *r, const float *a, const float *b)
 
 /* out = m * (v.xyz, 1) */
 #ifdef __MWERKS__
-Vec4 *mat4_transform_point(Vec4 *out, Mat4 *m, Vec4 *v);
+Vec4 *sceVfpuMatrix4HomogeneousTransform(Vec4 *out, Mat4 *m, Vec4 *v);
 #elif !defined(__mips__)
-Vec4 *mat4_transform_point(Vec4 *out, Mat4 *m, Vec4 *v)
+Vec4 *sceVfpuMatrix4HomogeneousTransform(Vec4 *out, Mat4 *m, Vec4 *v)
 {
     float x = v->x;
     float y = v->y;
@@ -133,7 +133,7 @@ Vec4 *mat4_transform_point(Vec4 *out, Mat4 *m, Vec4 *v)
     return out;
 }
 #else
-Vec4 *mat4_transform_point(Vec4 *out, Mat4 *m, Vec4 *v)
+Vec4 *sceVfpuMatrix4HomogeneousTransform(Vec4 *out, Mat4 *m, Vec4 *v)
 {
     __asm__ (
         ".set push\n"
@@ -155,15 +155,15 @@ Vec4 *mat4_transform_point(Vec4 *out, Mat4 *m, Vec4 *v)
 
 /* out = a * b */
 #ifdef __MWERKS__
-Mat4 *mat4_mul(Mat4 *out, Mat4 *a, Mat4 *b);
+Mat4 *sceVfpuMatrix4Mul(Mat4 *out, Mat4 *a, Mat4 *b);
 #elif !defined(__mips__)
-Mat4 *mat4_mul(Mat4 *out, Mat4 *a, Mat4 *b)
+Mat4 *sceVfpuMatrix4Mul(Mat4 *out, Mat4 *a, Mat4 *b)
 {
     mul4(out, a, b);
     return out;
 }
 #else
-Mat4 *mat4_mul(Mat4 *out, Mat4 *a, Mat4 *b)
+Mat4 *sceVfpuMatrix4Mul(Mat4 *out, Mat4 *a, Mat4 *b)
 {
     __asm__ (
         ".set push\n"
@@ -191,9 +191,9 @@ Mat4 *mat4_mul(Mat4 *out, Mat4 *a, Mat4 *b)
 
 /* out = m * s (every element) */
 #ifdef __MWERKS__
-Mat4 *mat4_scale(Mat4 *out, Mat4 *m, float s);
+Mat4 *sceVfpuMatrix4Scale(Mat4 *out, Mat4 *m, float s);
 #elif !defined(__mips__)
-Mat4 *mat4_scale(Mat4 *out, Mat4 *m, float s)
+Mat4 *sceVfpuMatrix4Scale(Mat4 *out, Mat4 *m, float s)
 {
     int i;
 
@@ -203,7 +203,7 @@ Mat4 *mat4_scale(Mat4 *out, Mat4 *m, float s)
     return out;
 }
 #else
-Mat4 *mat4_scale(Mat4 *out, Mat4 *m, float s)
+Mat4 *sceVfpuMatrix4Scale(Mat4 *out, Mat4 *m, float s)
 {
     __asm__ (
         ".set push\n"
@@ -228,9 +228,9 @@ Mat4 *mat4_scale(Mat4 *out, Mat4 *m, float s)
 #endif
 
 #ifdef __MWERKS__
-Mat4 *mat4_transpose(Mat4 *out, Mat4 *m);
+Mat4 *sceVfpuMatrix4Transpose(Mat4 *out, Mat4 *m);
 #elif !defined(__mips__)
-Mat4 *mat4_transpose(Mat4 *out, Mat4 *m)
+Mat4 *sceVfpuMatrix4Transpose(Mat4 *out, Mat4 *m)
 {
     Mat4 t;
     int i;
@@ -245,7 +245,7 @@ Mat4 *mat4_transpose(Mat4 *out, Mat4 *m)
     return out;
 }
 #else
-Mat4 *mat4_transpose(Mat4 *out, Mat4 *m)
+Mat4 *sceVfpuMatrix4Transpose(Mat4 *out, Mat4 *m)
 {
     __asm__ (
         ".set push\n"
@@ -269,9 +269,9 @@ Mat4 *mat4_transpose(Mat4 *out, Mat4 *m)
 /* Inverse of a rigid transform (orthonormal rotation R, translation t): R^T and -R^T * t; the
    rotation columns get w = 0 and the last column keeps m's w. */
 #ifdef __MWERKS__
-Mat4 *mat4_inverse_ortho(Mat4 *out, Mat4 *m);
+Mat4 *sceVfpuMatrix4Inverse(Mat4 *out, Mat4 *m);
 #elif !defined(__mips__)
-Mat4 *mat4_inverse_ortho(Mat4 *out, Mat4 *m)
+Mat4 *sceVfpuMatrix4Inverse(Mat4 *out, Mat4 *m)
 {
     Mat4 t;
     int i;
@@ -289,7 +289,7 @@ Mat4 *mat4_inverse_ortho(Mat4 *out, Mat4 *m)
     return out;
 }
 #else
-Mat4 *mat4_inverse_ortho(Mat4 *out, Mat4 *m)
+Mat4 *sceVfpuMatrix4Inverse(Mat4 *out, Mat4 *m)
 {
     __asm__ (
         ".set push\n"
@@ -315,9 +315,9 @@ Mat4 *mat4_inverse_ortho(Mat4 *out, Mat4 *m)
 
 /* out = m with v.xyz added to its translation (translate(v) * m for an affine m) */
 #ifdef __MWERKS__
-Mat4 *mat4_translate(Mat4 *out, Mat4 *m, Vec4 *v);
+Mat4 *sceVfpuMatrix4Transfer(Mat4 *out, Mat4 *m, Vec4 *v);
 #elif !defined(__mips__)
-Mat4 *mat4_translate(Mat4 *out, Mat4 *m, Vec4 *v)
+Mat4 *sceVfpuMatrix4Transfer(Mat4 *out, Mat4 *m, Vec4 *v)
 {
     *out = *m;
     out->m[12] += v->x;
@@ -326,7 +326,7 @@ Mat4 *mat4_translate(Mat4 *out, Mat4 *m, Vec4 *v)
     return out;
 }
 #else
-Mat4 *mat4_translate(Mat4 *out, Mat4 *m, Vec4 *v)
+Mat4 *sceVfpuMatrix4Transfer(Mat4 *out, Mat4 *m, Vec4 *v)
 {
     __asm__ (
         ".set push\n"
@@ -351,14 +351,14 @@ Mat4 *mat4_translate(Mat4 *out, Mat4 *m, Vec4 *v)
 
 /* out = rotation_z(a) * m; m == 0 gives the rotation alone */
 #ifdef __MWERKS__
-Mat4 *mat4_mul_rot_z(Mat4 *out, Mat4 *m, float a);
+Mat4 *sceVfpuMatrix4RotZ(Mat4 *out, Mat4 *m, float a);
 #elif !defined(__mips__)
-Mat4 *mat4_mul_rot_z(Mat4 *out, Mat4 *m, float a)
+Mat4 *sceVfpuMatrix4RotZ(Mat4 *out, Mat4 *m, float a)
 {
     return rotate_axis(out, m, a, 2);
 }
 #else
-Mat4 *mat4_mul_rot_z(Mat4 *out, Mat4 *m, float a)
+Mat4 *sceVfpuMatrix4RotZ(Mat4 *out, Mat4 *m, float a)
 {
     __asm__ (
         ".set push\n"
@@ -474,11 +474,11 @@ Mat4 *mat4_mul_rot_x(Mat4 *out, Mat4 *m, float a)
 
 /* out = rot_x(v.x) * rot_y(v.y) * rot_z(v.z) * m (z applied first); m == 0 starts from identity */
 #ifdef __MWERKS__
-Mat4 *mat4_rotate_xyz(Mat4 *out, Mat4 *m, Vec4 *v);
+Mat4 *sceVfpuMatrix4Rot(Mat4 *out, Mat4 *m, Vec4 *v);
 #else
-Mat4 *mat4_rotate_xyz(Mat4 *out, Mat4 *m, Vec4 *v)
+Mat4 *sceVfpuMatrix4Rot(Mat4 *out, Mat4 *m, Vec4 *v)
 {
-    mat4_mul_rot_z(out, m, v->z);
+    sceVfpuMatrix4RotZ(out, m, v->z);
     mat4_mul_rot_y(out, out, v->y);
     mat4_mul_rot_x(out, out, v->x);
     return out;
@@ -487,9 +487,9 @@ Mat4 *mat4_rotate_xyz(Mat4 *out, Mat4 *m, Vec4 *v)
 
 /* 1 when m is exactly the identity (bit compare: -0.0 is not 0) */
 #ifdef __MWERKS__
-int mat4_is_identity(Mat4 *m);
+int sceVfpuMatrix4IsUnit(Mat4 *m);
 #elif !defined(__mips__)
-int mat4_is_identity(Mat4 *m)
+int sceVfpuMatrix4IsUnit(Mat4 *m)
 {
     unsigned int *w = (unsigned int *)m->m;
     unsigned int other = 0;
@@ -506,7 +506,7 @@ int mat4_is_identity(Mat4 *m)
     return other == 0;
 }
 #else
-int mat4_is_identity(Mat4 *m)
+int sceVfpuMatrix4IsUnit(Mat4 *m)
 {
     const unsigned int *p = (const unsigned int *)m;
     int r = 0;
@@ -519,25 +519,25 @@ int mat4_is_identity(Mat4 *m)
 #endif
 
 #ifndef __MWERKS__ /* PSP: vfpu_mat4_gcc.c */
-float mat4_trace(Mat4 *m)
+float sceVfpuMatrix4Trace(Mat4 *m)
 {
     return m->m[0] + m->m[5] + m->m[10] + m->m[15];
 }
 #else
-float mat4_trace(Mat4 *m);
+float sceVfpuMatrix4Trace(Mat4 *m);
 #endif
 
 #ifdef __MWERKS__
-float mat4_determinant(Mat4 *m);
+float sceVfpuMatrix4Determinant(Mat4 *m);
 #elif !defined(__mips__)
-float mat4_determinant(Mat4 *m)
+float sceVfpuMatrix4Determinant(Mat4 *m)
 {
     float o[16];
 
     return adjugate(o, m->m);
 }
 #else
-float mat4_determinant(Mat4 *m)
+float sceVfpuMatrix4Determinant(Mat4 *m)
 {
     float r;
 
@@ -603,9 +603,9 @@ float mat4_determinant(Mat4 *m)
 
 /* out = adjugate of m (m * out = det(m) * I) */
 #ifdef __MWERKS__
-Mat4 *mat4_adjugate(Mat4 *out, Mat4 *m);
+Mat4 *sceVfpuMatrix4Adjoint(Mat4 *out, Mat4 *m);
 #elif !defined(__mips__)
-Mat4 *mat4_adjugate(Mat4 *out, Mat4 *m)
+Mat4 *sceVfpuMatrix4Adjoint(Mat4 *out, Mat4 *m)
 {
     float o[16];
 
@@ -614,7 +614,7 @@ Mat4 *mat4_adjugate(Mat4 *out, Mat4 *m)
     return out;
 }
 #else
-Mat4 *mat4_adjugate(Mat4 *out, Mat4 *m)
+Mat4 *sceVfpuMatrix4Adjoint(Mat4 *out, Mat4 *m)
 {
     __asm__ (
         ".set push\n"
@@ -689,9 +689,9 @@ Mat4 *mat4_adjugate(Mat4 *out, Mat4 *m)
 
 /* out = inverse of m; *det (if det != 0) receives the determinant. A singular m leaves out as is. */
 #ifdef __MWERKS__
-Mat4 *mat4_invert(Mat4 *out, float *det, Mat4 *m);
+Mat4 *sceVfpuMatrix4Inverse2(Mat4 *out, float *det, Mat4 *m);
 #elif !defined(__mips__)
-Mat4 *mat4_invert(Mat4 *out, float *det, Mat4 *m)
+Mat4 *sceVfpuMatrix4Inverse2(Mat4 *out, float *det, Mat4 *m)
 {
     float o[16];
     float d = adjugate(o, m->m);
@@ -708,7 +708,7 @@ Mat4 *mat4_invert(Mat4 *out, float *det, Mat4 *m)
     return out;
 }
 #else
-Mat4 *mat4_invert(Mat4 *out, float *det, Mat4 *m)
+Mat4 *sceVfpuMatrix4Inverse2(Mat4 *out, float *det, Mat4 *m)
 {
     __asm__ (
         ".set push\n"
@@ -839,9 +839,9 @@ Mat4 *mat4_invert(Mat4 *out, float *det, Mat4 *m)
 /* Planar shadow projection: with the plane normalized by the length of its xyz (n = plane / |plane.xyz|,
    clamped to [-1, 1]; a zero normal gives n = 0), out = dot(light, n) * I - light * n^T. */
 #ifdef __MWERKS__
-Mat4 *mat4_shadow(Mat4 *out, Vec4 *light, Vec4 *plane);
+Mat4 *sceVfpuMatrix4DropShadow(Mat4 *out, Vec4 *light, Vec4 *plane);
 #elif !defined(__mips__)
-Mat4 *mat4_shadow(Mat4 *out, Vec4 *light, Vec4 *plane)
+Mat4 *sceVfpuMatrix4DropShadow(Mat4 *out, Vec4 *light, Vec4 *plane)
 {
     float *l = &light->x;
     float n[4];
@@ -864,7 +864,7 @@ Mat4 *mat4_shadow(Mat4 *out, Vec4 *light, Vec4 *plane)
     return out;
 }
 #else
-Mat4 *mat4_shadow(Mat4 *out, Vec4 *light, Vec4 *plane)
+Mat4 *sceVfpuMatrix4DropShadow(Mat4 *out, Vec4 *light, Vec4 *plane)
 {
     __asm__ (
         ".set push\n"
@@ -903,9 +903,9 @@ Mat4 *mat4_shadow(Mat4 *out, Vec4 *light, Vec4 *plane)
 /* Re-orthonormalizes the rotation part of m around its y axis: z = normalize(x cross y),
    x = normalize(y cross z), y = normalize(y); w of the three columns = 0, translation kept. */
 #ifdef __MWERKS__
-Mat4 *mat4_orthonormalize(Mat4 *out, Mat4 *m);
+Mat4 *sceVfpuMatrix4NormalizeXYZ(Mat4 *out, Mat4 *m);
 #elif !defined(__mips__)
-Mat4 *mat4_orthonormalize(Mat4 *out, Mat4 *m)
+Mat4 *sceVfpuMatrix4NormalizeXYZ(Mat4 *out, Mat4 *m)
 {
     Mat4 t;
 
@@ -926,7 +926,7 @@ Mat4 *mat4_orthonormalize(Mat4 *out, Mat4 *m)
     return out;
 }
 #else
-Mat4 *mat4_orthonormalize(Mat4 *out, Mat4 *m)
+Mat4 *sceVfpuMatrix4NormalizeXYZ(Mat4 *out, Mat4 *m)
 {
     __asm__ (
         ".set push\n"

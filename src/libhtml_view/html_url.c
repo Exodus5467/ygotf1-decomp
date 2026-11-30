@@ -2,7 +2,7 @@
 // @data 0x08808788-0x08808830
 /* Start page of the HTML viewer: Konami's Tag Force download page for the game's region. */
 extern char *strcat(char *, const char *);
-extern int region_get(void);
+extern int YgSys_GetSaleZone(void);
 
 static const char html_url_jp[43];
 static const char html_url_us[45];
@@ -10,7 +10,7 @@ static const char html_url_eu[45];
 
 void html_url_build(char *out)
 {
-    switch (region_get()) {
+    switch (YgSys_GetSaleZone()) {
     case 0:
         strcat(out, html_url_jp);
         break;

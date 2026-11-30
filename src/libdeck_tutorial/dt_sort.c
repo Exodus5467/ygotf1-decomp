@@ -45,8 +45,8 @@ void dt_popup_open(int kind, unsigned short n);
 
 void dt_fmenu_free(void);
 void dt_fmenu_open_values(unsigned short f);
-int font_measure_text(unsigned short *text);
-int card_get_flag31(int id);
+int YgFont_GetStrWidth(unsigned short *text);
+int CARD_GetCardExistFlag(int id);
 
 /* opens the sort menu on the pane with the cursor */
 void dt_sort_menu_open(void)
@@ -57,11 +57,11 @@ void dt_sort_menu_open(void)
     int a;
     int b;
 
-    dt_sort_menu = heap_alloc(dts.heap, 0x18);
+    dt_sort_menu = EhHeap_Alloc(dts.heap, 0x18);
     if (dt_sort_menu == 0)
         return;
     memset(dt_sort_menu, 0, 0x18);
-    dt_sort_menu->keys = heap_alloc(dts.heap, 0x120);
+    dt_sort_menu->keys = EhHeap_Alloc(dts.heap, 0x120);
     m = dt_sort_menu->keys;
     if (m != 0) {
         d = &m->def;
@@ -81,7 +81,7 @@ void dt_sort_menu_open(void)
         d->auto_title = 1;
         d->font_flag4 = 1;
         d->style2 = 2;
-        d->title = table_get_entry(dt_eres_get(0x8033), 0x55);
+        d->title = YgSys_GetStrFromResource(dt_eres_get(0x8033), 0x55);
         d->title_font_size = 0xC;
         d->title_color = 0xFFFFFFFF;
         m->heap = dts.heap;
@@ -95,11 +95,11 @@ void dt_sort_menu_open(void)
         m->pad = (PadState *)&dt.pad;
         if (dt.step == 15)
             dt_menu_lock(m);
-        menu_open(m);
+        YgSelWnd_Init(m);
         d->x = (0x1E0 - d->w) / 2;
-        dt_sort_menu->base_y = menu_cursor_y(&m->menu, d) + 1;
+        dt_sort_menu->base_y = ygBasicWindow_GetWndStringBottom(&m->menu, d) + 1;
     }
-    dt_sort_menu->dirs = heap_alloc(dts.heap, 0x120);
+    dt_sort_menu->dirs = EhHeap_Alloc(dts.heap, 0x120);
     m = dt_sort_menu->dirs;
     if (m != 0) {
         d = &m->def;
@@ -119,16 +119,16 @@ void dt_sort_menu_open(void)
         m->keep_open = 1;
         m->style = 2;
         m->count = 2;
-        font_set_size(12, 12);
-        a = font_measure_text(table_get_entry(dt_eres_get(0x8033), 0x14));
-        b = font_measure_text(table_get_entry(dt_eres_get(0x8033), 0x15));
+        YgFont_SetSize(12, 12);
+        a = YgFont_GetStrWidth(YgSys_GetStrFromResource(dt_eres_get(0x8033), 0x14));
+        b = YgFont_GetStrWidth(YgSys_GetStrFromResource(dt_eres_get(0x8033), 0x15));
         a = a > b ? a : b;
         m->item_w = (a >> 6) + 0x19;
         m->item_h = 0x12;
         m->draw_item = (MenuDrawItemFn)dt_draw_dir_item;
-        menu_open(m);
+        YgSelWnd_Init(m);
     }
-    dt_sort_menu->order = heap_alloc(dts.heap, l->count << 1);
+    dt_sort_menu->order = EhHeap_Alloc(dts.heap, l->count << 1);
     if (dt_sort_menu->order != 0)
         memcpy(dt_sort_menu->order, l->order, l->count << 1);
     dt_sort_menu->sort = l->sort;
@@ -153,25 +153,25 @@ void dt_sort_menu_update(PadState *pad)
         dt_sort_menu_place();
         switch (dt_sort_menu->focus) {
         case 0:
-            r = menu_update(dt_sort_menu->keys);
+            r = YgSelWnd_Cont(dt_sort_menu->keys);
             if (pad->b.trig & 0x20) {
                 dt_sort_menu->keys->no_cancel = 0;
                 dt_sort_menu->dirs->no_cancel = 1;
                 dt_sort_menu->focus = 1;
-                se_play(0x6212);
+                YgSys_SndPlaySE(0x6212);
             }
             if (pad->b.trig & 0x300) {
                 dt_sort_menu->dirs->cursor = (dt_sort_menu->dirs->cursor + 1) & 1;
-                se_play(0x6212);
+                YgSys_SndPlaySE(0x6212);
             }
             break;
         case 1:
-            r = menu_update(dt_sort_menu->dirs);
+            r = YgSelWnd_Cont(dt_sort_menu->dirs);
             if (pad->b.trig & 0x80) {
                 dt_sort_menu->dirs->no_cancel = 0;
                 dt_sort_menu->keys->no_cancel = 1;
                 dt_sort_menu->focus = 0;
-                se_play(0x6212);
+                YgSys_SndPlaySE(0x6212);
             }
             break;
         }
@@ -180,8 +180,8 @@ void dt_sort_menu_update(PadState *pad)
             dt_list_sort(l, dt_sort_menu->keys->cursor + 1, dt_sort_menu->dirs->cursor);
         }
         if (r != -1) {
-            menu_finish(dt_sort_menu->keys);
-            menu_finish(dt_sort_menu->dirs);
+            YgSelWnd_ReqestCloseAnim(dt_sort_menu->keys);
+            YgSelWnd_ReqestCloseAnim(dt_sort_menu->dirs);
             dt_sort_menu->step = 1;
             if (r == -2) {
                 memcpy(l->order, dt_sort_menu->order, l->count << 1);
@@ -194,8 +194,8 @@ void dt_sort_menu_update(PadState *pad)
         }
         break;
     case 1:
-        menu_update(dt_sort_menu->keys);
-        menu_update(dt_sort_menu->dirs);
+        YgSelWnd_Cont(dt_sort_menu->keys);
+        YgSelWnd_Cont(dt_sort_menu->dirs);
         if (dt_sort_menu->keys->state == 6) {
             dt_sort_menu_free();
             dtv.lock = 0;
@@ -207,11 +207,11 @@ void dt_sort_menu_update(PadState *pad)
 
 void dt_sort_menu_free(void)
 {
-    menu_reset(dt_sort_menu->dirs);
-    menu_reset(dt_sort_menu->keys);
-    heap_set_level(dts.heap, dt_sort_menu->dirs);
-    heap_set_level(dts.heap, dt_sort_menu->keys);
-    heap_set_level(dts.heap, dt_sort_menu);
+    YgSelWnd_Term(dt_sort_menu->dirs);
+    YgSelWnd_Term(dt_sort_menu->keys);
+    EhHeap_Free(dts.heap, dt_sort_menu->dirs);
+    EhHeap_Free(dts.heap, dt_sort_menu->keys);
+    EhHeap_Free(dts.heap, dt_sort_menu);
     dt_sort_menu = 0;
 }
 
@@ -269,11 +269,11 @@ void *dt_draw_sort_icon(void *list, int sort, int x, int y)
         b = &dt_sort_icons[sort];
         gim = dt_eres_get(b->res);
         if (gim != 0) {
-            list = dl_ambient_color(list, 0xFFFFFFFF);
-            list = dl_set_tex_filter(list, 0, 0);
-            list = gim_set_texture(list, gim);
-            list = draw_set_offsets(list, 17, 17, 17, 17);
-            list = draw_sprite(list, x, y, 0, b->u, b->v, 0, 0);
+            list = EhPckt_GuAmbientColor(list, 0xFFFFFFFF);
+            list = EhPckt_GuTexFilter(list, 0, 0);
+            list = EhGimPckt_SetTextureSimple(list, gim);
+            list = EhPckt_GuSpriteMode(list, 17, 17, 17, 17);
+            list = EhPckt_GuDrawSprite(list, x, y, 0, b->u, b->v, 0, 0);
         }
     }
     return list;
@@ -285,11 +285,11 @@ void *dt_draw_dir_icon(void *list, int dir, int x, int y)
     void *gim = dt_eres_get(b->res);
 
     if (gim != 0) {
-        list = dl_ambient_color(list, 0xFFFFFFFF);
-        list = dl_set_tex_filter(list, 0, 0);
-        list = gim_set_texture(list, gim);
-        list = draw_set_offsets(list, 17, 17, 17, 17);
-        list = draw_sprite(list, x, y, 0, b->u, b->v, 0, 0);
+        list = EhPckt_GuAmbientColor(list, 0xFFFFFFFF);
+        list = EhPckt_GuTexFilter(list, 0, 0);
+        list = EhGimPckt_SetTextureSimple(list, gim);
+        list = EhPckt_GuSpriteMode(list, 17, 17, 17, 17);
+        list = EhPckt_GuDrawSprite(list, x, y, 0, b->u, b->v, 0, 0);
     }
     return list;
 }
@@ -324,7 +324,7 @@ void dt_list_sort(DtList *l, unsigned short sort, unsigned short dir)
     unsigned short id;
 
     n = l->count;
-    k = heap_alloc(dts.heap, n << 3);
+    k = EhHeap_Alloc(dts.heap, n << 3);
     for (i = 0; i < n; i++) {
         id = l->order[i];
         k[i].idx = id;
@@ -338,7 +338,7 @@ void dt_list_sort(DtList *l, unsigned short sort, unsigned short dir)
     for (i = 0; i < n; i++)
         l->order[i] = k[i].idx;
     if (k != 0)
-        heap_set_level(dts.heap, k);
+        EhHeap_Free(dts.heap, k);
     l->sort = sort;
     l->dir = dir;
 }
@@ -389,7 +389,7 @@ int dt_cmp_down(const void *pa, const void *pb)
     return 0;
 }
 
-/* order of the spell and trap icons (card_get_prop5_hi) under the "type" key */
+/* order of the spell and trap icons (CARD_GetIcon) under the "type" key */
 unsigned char dt_spell_order[8] = { 9, 9, 2, 1, 4, 0, 3, 0 };
 unsigned char dt_trap_order[8] = { 0x13, 0x0A, 0x13, 0x13, 0x0B, 0x13, 0x13, 0 };
 
@@ -400,41 +400,41 @@ int dt_sort_key_value(DtEnt *e, unsigned short sort)
 
     switch (sort) {
     case 1:
-        return card_get_sort(e->id);
+        return CARD_GetNameSort(e->id);
     case 2:
-        v = card_get_attribute_icon(e->id);
+        v = CARD_GetFrame(e->id);
         break;
     case 9:
-        v = card_get_limit(e->id);
+        v = CARD_GetLimitation(e->id);
         break;
     default:
-        switch (card_get_attribute_icon(e->id)) {
+        switch (CARD_GetFrame(e->id)) {
         case 7:
             if (sort == 8)
-                return dt_spell_order[card_get_prop5_hi(e->id)];
+                return dt_spell_order[CARD_GetIcon(e->id)];
             break;
         case 8:
             if (sort != 8)
                 break;
-            return dt_trap_order[card_get_prop5_hi(e->id)];
+            return dt_trap_order[CARD_GetIcon(e->id)];
         default:
             switch (sort) {
             case 3:
-                return 0xFFFF - card_get_level(e->id);
+                return 0xFFFF - CARD_GetLevel(e->id);
             case 4:
-                v = card_get_atk_q(e->id);
+                v = CARD_GetAtk2(e->id);
                 if (v == 0xFFFF)
                     return 0x10000;
                 return 0xFFFF - v;
             case 5:
-                v = card_get_def_q(e->id);
+                v = CARD_GetDef2(e->id);
                 if (v == 0xFFFF)
                     return 0x10000;
                 return 0xFFFF - v;
             case 6:
-                return card_get_type(e->id);
+                return CARD_GetType(e->id);
             case 7:
-                return card_get_kind(e->id);
+                return CARD_GetAttr(e->id);
             }
             break;
         }
@@ -452,20 +452,20 @@ int dt_sort_value(DtEnt *e, unsigned short sort)
 
     switch (sort) {
     case 1:
-        return card_get_sort_position(e->id);
+        return CARD_WhereThisCardInTopCharKind(e->id);
     case 2:
-        v = card_get_attribute_icon(e->id);
+        v = CARD_GetFrame(e->id);
         break;
     case 9:
-        v = card_get_limit(e->id);
+        v = CARD_GetLimitation(e->id);
         break;
     default:
-        switch (card_get_attribute_icon(e->id)) {
+        switch (CARD_GetFrame(e->id)) {
         case 7:
         case 8:
             switch (sort) {
             case 8:
-                v = card_get_prop5_hi(e->id);
+                v = CARD_GetIcon(e->id);
                 v = v == 0 ? 7 : v;
                 break;
             default:
@@ -475,21 +475,21 @@ int dt_sort_value(DtEnt *e, unsigned short sort)
         default:
             switch (sort) {
             case 3:
-                v = card_get_level(e->id);
+                v = CARD_GetLevel(e->id);
                 break;
             case 4:
-                v = card_get_atk_q(e->id);
+                v = CARD_GetAtk2(e->id);
                 v = v == 0xFFFF ? -1 : v;
                 break;
             case 5:
-                v = card_get_def_q(e->id);
+                v = CARD_GetDef2(e->id);
                 v = v == 0xFFFF ? -1 : v;
                 break;
             case 6:
-                v = card_get_type(e->id);
+                v = CARD_GetType(e->id);
                 break;
             case 7:
-                v = card_get_kind(e->id);
+                v = CARD_GetAttr(e->id);
                 break;
             default:
             none:

@@ -19,7 +19,7 @@ typedef struct Mat4 {
     float m[16];
 } Mat4;
 
-typedef struct GfxState {       /* gfx_get_state() */
+typedef struct GfxState {       /* EhGe_GetInfo() */
     unsigned int frame;
     int fps;
 } GfxState;
@@ -69,7 +69,7 @@ typedef struct Model {          /* BOOT model, 0x68 */
     int rest[10];
 } Model;
 
-typedef struct ModelDraw {      /* BOOT model_draw options, 0x34 */
+typedef struct ModelDraw {      /* BOOT tgModel_Draw options, 0x34 */
     int layer[2];
     int pad[10];
     void *user;                 /* +0x30 */
@@ -104,7 +104,7 @@ typedef struct ShopClerk {      /* shop_clerk 0x08F8EC10: the shop girl over the
     void *mouth;                /* +0x10 pc_*_m.ehf */
 } ShopClerk;
 
-typedef struct EhfOpts {        /* BOOT ehf_draw options */
+typedef struct EhfOpts {        /* BOOT EhfDraw_DrawParam options */
     int time;                   /* +0x00 */
     void *tex_cb;
     void *tex_arg;
@@ -356,71 +356,71 @@ char *strcpy(char *, const char *);
 int strcmp(const char *a, const char *b);
 char *strrchr_str(char *s, int c);
 int sceKernelChangeCurrentThreadAttr(unsigned int clear, unsigned int set);
-void *heap_create(void *mem, unsigned int size);
-void *heap_alloc(void *h, int n);
-int heap_set_level(void *h, void *p);
-void heap_free_block(void *h);
-int ehfile_get_size(int dir, const char *name);
-int ehfile_read_async_alias(int dir, const char *name, void *buf, int size, int (*cb)(void *, int), void *arg);
-int ehp_mount(void (*cb)(void *), void *pack);
-void *ehp_find(void *pack, const char *name, int *size);
-int cfg_get_language(void);
-int region_get(void);
-void *cip_open_h(void *handle, int bufsize, int prefetch);
-void cip_close(void *c);
-int cip_is_idle(void *c);
-void cardlist_clear(void);
-void rand_seed_from_rtc(void);
-void scene_pop_to(unsigned short from, unsigned short arg);
-void bgm_cmd3(int x);
-void bgm_play(int id);
-int snd_count_se();
-void fade_start(unsigned char type, unsigned int color, unsigned short frames);
-void gfx_overlay_enable(int on);
-void view_term(void);
-void model_set_allocator(void *(*alloc)(unsigned int size), void (*freefn)(void *p));
-Model *model_load(void *data, void **anims);
-void model_free(Model *m);
-void model_anim_set(Model *m, void *data);
-void model_set_tgma(Model *m, void *a);
-int model_anim_play(Model *m, int n, unsigned int flags);
-unsigned short *table_get_entry(void *t, unsigned int i);
-void inv_adjust_count(unsigned short id, int dir);
-unsigned int *dl_select_layer(int layer, unsigned int *size);
-int dl_set_list(unsigned int *list);
-unsigned int *dl_offset(unsigned int *list, int x, int y);
-unsigned int *dl_viewport(unsigned int *list, int cx, int cy, int w, int h);
-unsigned int *dl_depth_range(unsigned int *list, int near, int far);
-unsigned int *dl_blend_func(unsigned int *list, int op, int src, int dst, unsigned int srcfix, unsigned int dstfix);
-unsigned int *dl_disable(unsigned int *list, int state);
-unsigned int *dl_enable(unsigned int *list, int state);
-unsigned int *dl_scissor(unsigned int *list, int x, int y, int w, int h);
-unsigned int *dl_alpha_test(unsigned int *list, int func, int ref, int mask);
-unsigned int *dl_depth_func(unsigned int *list, int func);
-unsigned int *dl_front_face(unsigned int *list, int cw);
-unsigned int *dl_shade_model(unsigned int *list, int mode);
-unsigned int *dl_color(unsigned int *list, unsigned int color);
-unsigned int *dl_clear(unsigned int *list, unsigned int flags);
-unsigned int *dl_clear_stencil(unsigned int *list, unsigned int s);
-unsigned int *dl_fog(float near, float far, unsigned int *list, unsigned int color);
-unsigned int *dl_set_tex_filter(unsigned int *list, int min, int mag);
-unsigned int *dl_tex_func(unsigned int *list, int func, int comp);
-unsigned int *lighting_enable(unsigned int *list);
-unsigned int *lighting_disable(unsigned int *list);
-unsigned int *light_enable(unsigned int *list, int n);
-unsigned int *light_set_ambient(unsigned int *list, unsigned int color);
-void mtx_set_mode(int mode);
-void mtx_identity(void);
-void mtx_perspective(float fovy, float aspect, float near, float far);
-void camera_set(Vec4 *pos, Vec4 *target, Vec4 *up);
-void camera_load_view(void);
+void *EhHeap_Create(void *mem, unsigned int size);
+void *EhHeap_Alloc(void *h, int n);
+int EhHeap_Free(void *h, void *p);
+void EhHeap_Destroy(void *h);
+int EhFile_GetFileSize(int dir, const char *name);
+int EhFile_NbRead(int dir, const char *name, void *buf, int size, int (*cb)(void *, int), void *arg);
+int EhFolder_CreateFromMemory(void (*cb)(void *), void *pack);
+void *EhFolder_SearchFile(void *pack, const char *name, int *size);
+int YgSys_GetLang(void);
+int YgSys_GetSaleZone(void);
+void *YgSysCIP_CreateHandle(void *handle, int bufsize, int prefetch);
+void YgSysCIP_DestroyHandle(void *c);
+int YgSysCIP_IsDestroyed(void *c);
+void YgSys_CardDetail_Term(void);
+void YgSys_srandRTC(void);
+void YgSys_ModeShift_Return(unsigned short from, unsigned short arg);
+void YgSys_SndUnLoadPack(int x);
+void YgSys_SndPlayBGM(int id);
+int YgSys_SndGetPlayingNumSE();
+void YgFade_FadeIn(unsigned char type, unsigned int color, unsigned short frames);
+void YgSys_SetLoading(int on);
+void tgDraw_Term(void);
+void tgModel_SetAllocFunc(void *(*alloc)(unsigned int size), void (*freefn)(void *p));
+Model *tgModel_Create(void *data, void **anims);
+void tgModel_Free(Model *m);
+void tgModel_SetUniqueMotion(Model *m, void *data);
+void tgModel_SetCurrentMaterialAnimation(Model *m, void *a);
+int tgModel_SetCurrentMotion(Model *m, int n, unsigned int flags);
+unsigned short *YgSys_GetStrFromResource(void *t, unsigned int i);
+void YgSys_UpdateTrunk(unsigned short id, int dir);
+unsigned int *EhPckt_Open(int layer, unsigned int *size);
+int EhPckt_Close(unsigned int *list);
+unsigned int *EhPckt_GuOffset(unsigned int *list, int x, int y);
+unsigned int *EhPckt_GuViewport(unsigned int *list, int cx, int cy, int w, int h);
+unsigned int *EhPckt_GuDepthRange(unsigned int *list, int near, int far);
+unsigned int *EhPckt_GuBlendFunc(unsigned int *list, int op, int src, int dst, unsigned int srcfix, unsigned int dstfix);
+unsigned int *EhPckt_GuDisable(unsigned int *list, int state);
+unsigned int *EhPckt_GuEnable(unsigned int *list, int state);
+unsigned int *EhPckt_GuScissor(unsigned int *list, int x, int y, int w, int h);
+unsigned int *EhPckt_GuAlphaFunc(unsigned int *list, int func, int ref, int mask);
+unsigned int *EhPckt_GuDepthFunc(unsigned int *list, int func);
+unsigned int *EhPckt_GuFrontFace(unsigned int *list, int cw);
+unsigned int *EhPckt_GuShadeModel(unsigned int *list, int mode);
+unsigned int *EhPckt_GuColor(unsigned int *list, unsigned int color);
+unsigned int *EhPckt_GuClear(unsigned int *list, unsigned int flags);
+unsigned int *EhPckt_GuClearDepth(unsigned int *list, unsigned int s);
+unsigned int *EhPckt_GuFog(float near, float far, unsigned int *list, unsigned int color);
+unsigned int *EhPckt_GuTexFilter(unsigned int *list, int min, int mag);
+unsigned int *EhPckt_GuTexFunc(unsigned int *list, int func, int comp);
+unsigned int *tgLight_EnableLighting(unsigned int *list);
+unsigned int *tgLight_DisableLighting(unsigned int *list);
+unsigned int *tgLight_Enable(unsigned int *list, int n);
+unsigned int *tgLight_Ambient(unsigned int *list, unsigned int color);
+void EhGum_MatrixMode(int mode);
+void EhGum_LoadIdentity(void);
+void EhGum_Perspective(float fovy, float aspect, float near, float far);
+void tgCamera_SetParams(Vec4 *pos, Vec4 *target, Vec4 *up);
+void tgCamera_SetCurMatrix(void);
 
-void *gim_set_texture(void *list, void *gim);
-unsigned int *dl_ambient_color(unsigned int *list, unsigned int color);
-unsigned int *draw_set_offsets(unsigned int *list, int tw, int th, int w, int h);
-unsigned int *draw_sprite(unsigned int *list, int x, int y, int z, int u, int v, int flip_uv, int flip_xy);
-GfxState *gfx_get_state(void);
-void se_play(int id);
+void *EhGimPckt_SetTextureSimple(void *list, void *gim);
+unsigned int *EhPckt_GuAmbientColor(unsigned int *list, unsigned int color);
+unsigned int *EhPckt_GuSpriteMode(unsigned int *list, int tw, int th, int w, int h);
+unsigned int *EhPckt_GuDrawSprite(unsigned int *list, int x, int y, int z, int u, int v, int flip_uv, int flip_xy);
+GfxState *EhGe_GetInfo(void);
+void YgSys_SndPlaySE(int id);
 
 /* this module */
 unsigned int *shop_dl_2d(unsigned int *list);

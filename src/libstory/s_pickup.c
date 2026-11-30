@@ -18,8 +18,8 @@ extern unsigned int *st_pickup_taken;  /* 0x08ACB2D8 taken bits, one word per ro
 extern StPickup st_pickup;
 
 int story_route_index(void);
-void inv_adjust_count(unsigned short id, int dir);
-void sysflag_set(unsigned int bit);
+void YgSys_UpdateTrunk(unsigned short id, int dir);
+void YgSys_SetExtra(unsigned int bit);
 
 int st_pickup_is_taken(unsigned int id);
 void st_pickup_set_taken(unsigned int id, int on);
@@ -133,11 +133,11 @@ void st_pickup_take(unsigned int item, int dir, int b, int c)
     default:
         return;
     }
-    inv_adjust_count(item, add);
+    YgSys_UpdateTrunk(item, add);
     if (add) {
         st_pickup_set_taken(st_pickup_find(item, b, c), 1);
         if (st_pickup_all_taken())
-            sysflag_set(3);
+            YgSys_SetExtra(3);
     }
 }
 

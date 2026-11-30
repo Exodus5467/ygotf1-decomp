@@ -17,11 +17,11 @@ int dd_mark_is_at(int player, int zone);
 int dv_phase(void);
 int dv_turn_side(void);
 int dv_can_attack_any(int side, int z, int arg);
-float sinf_vfpu(float x);
-void *draw_array(void *list, int prim, int vtype, int count, void *indices, void *verts);
-int wsprintf(unsigned short *out, const unsigned short *fmt, ...);
-int wcslen(const unsigned short *s);
-unsigned short *wcscpy(unsigned short *d, const unsigned short *s);
+float sceVfpuScalarSin(float x);
+void *EhGumPckt_DrawArray(void *list, int prim, int vtype, int count, void *indices, void *verts);
+int YgSys_swprintf(unsigned short *out, const unsigned short *fmt, ...);
+int YgSys_wcslen(const unsigned short *s);
+unsigned short *YgSys_wcscpy(unsigned short *d, const unsigned short *s);
 int func_0882092C(void);
 unsigned short *func_08825088(int i);
 void func_088252B0(void);
@@ -49,7 +49,7 @@ void func_08825B9C(MenuWidget *w);
 /* text of entry i of the number choice */
 unsigned short *func_08825088(int i)
 {
-    wsprintf(dd_num_text, dlg_get_text(dd_num_prompt.fmt), dd_num_prompt.min + i * dd_num_prompt.step);
+    YgSys_swprintf(dd_num_text, DIALOG_GetDialogText(dd_num_prompt.fmt), dd_num_prompt.min + i * dd_num_prompt.step);
     return dd_num_text;
 }
 
@@ -63,21 +63,21 @@ void *func_088250E8(void *dl, int x, int y, int w_, int h_)
     unsigned short *text;
     int tw, th, ty;
 
-    font_set_size(12, 12);
-    font_set_color(0xFF000000);
+    YgFont_SetSize(12, 12);
+    YgFont_SetDefaultColor(0xFF000000);
     text = func_08825088(i);
-    tw = font_measure_text(text) >> 6;
-    th = font_line_height() >> 6;
+    tw = YgFont_GetStrWidth(text) >> 6;
+    th = YgFont_GetStrHeight() >> 6;
     ty = y + (20 - th / 2);
     tx = x + (cx - tw / 2);
-    dl = menu_draw_cursor(dl, w, tx - 10, ty - 5, tw + 20, th + 10);
-    font_text_set(dl);
-    font_draw_text(tx << 6, ty << 6, (480 - tx) << 6, text);
-    dl = gim_set_texture(font_text_clear(), w->icon_gim);
+    dl = YgSelWnd_DrawSelectCsr(dl, w, tx - 10, ty - 5, tw + 20, th + 10);
+    YgFont_SetEhPckt(dl);
+    YgFont_PrintLine64(tx << 6, ty << 6, (480 - tx) << 6, text);
+    dl = EhGimPckt_SetTextureSimple(YgFont_GetEhPckt(), w->icon_gim);
     if (i > 0)
-        dl = menu_draw_arrow(dl, x + cx - 4, y + 20 - th / 2, 1);
+        dl = YgSelWnd_DrawScrollTriangle(dl, x + cx - 4, y + 20 - th / 2, 1);
     if (i < w->count - 1)
-        dl = menu_draw_arrow(dl, x + cx - 4, th / 2 + (y + 20) + 1U, 0);
+        dl = YgSelWnd_DrawScrollTriangle(dl, x + cx - 4, th / 2 + (y + 20) + 1U, 0);
     return dl;
 }
 
@@ -125,25 +125,25 @@ void func_08825394(int player, int zone)
     at.f15 = 0;
     at.idx = 0;
     dd_slot_xform(&pos.x, &rot.x, at);
-    quat_to_mat4(m.m, &rot.x);
-    pos.y += 10.0f + 5.0f * sinf_vfpu((float)*(unsigned int *)gfx_get_state() / 10.0f);
-    mtx_push();
-    mtx_identity();
-    mtx_translate(&pos.x);
-    mtx_mult(m.m);
-    dl = dl_select_layer(4, 0);
-    dl = dl_ambient_color(dl, 0xFFFFFFFF);
+    sceVfpuQuaternionToMatrix(m.m, &rot.x);
+    pos.y += 10.0f + 5.0f * sceVfpuScalarSin((float)*(unsigned int *)EhGe_GetInfo() / 10.0f);
+    EhGum_PushMatrix();
+    EhGum_LoadIdentity();
+    EhGum_Translate(&pos.x);
+    EhGum_MultMatrix(m.m);
+    dl = EhPckt_Open(4, 0);
+    dl = EhPckt_GuAmbientColor(dl, 0xFFFFFFFF);
     dl = func_088254FC(dl);
-    dl_set_list(dl);
-    mtx_pop();
+    EhPckt_Close(dl);
+    EhGum_PopMatrix();
 }
 
 void *func_088254FC(void *dl)
 {
-    dl = gim_set_texture(dl, dd_gim_get(0x40006));
-    dl = dl_enable(dl, 4);
-    dl = dl_blend_func(dl, 0, 2, 3, 0, 0);
-    return draw_array(dl, 4, 0x183, 4, 0, D_08876228);
+    dl = EhGimPckt_SetTextureSimple(dl, dd_gim_get(0x40006));
+    dl = EhPckt_GuEnable(dl, 4);
+    dl = EhPckt_GuBlendFunc(dl, 0, 2, 3, 0, 0);
+    return EhGumPckt_DrawArray(dl, 4, 0x183, 4, 0, D_08876228);
 }
 
 void func_08825580(void)
@@ -155,7 +155,7 @@ void func_08825588(void)
 {
     DdMsgWin *m = &dd_msg_win;
 
-    menu_reset(&m->w);
+    YgSelWnd_Term(&m->w);
     if (dd_msg_win.title) {
         dd_free(m->title);
         m->title = 0;
@@ -170,16 +170,16 @@ void func_08825588(void)
 void *func_088255E8(void *dl)
 {
     DdMsgWin *m = &dd_msg_win;
-    int flags = font_get_flags();
+    int flags = YgFont_GetDrawOption();
 
-    if (cfg_get_language() == 0)
-        font_set_flag1(1);
+    if (YgSys_GetLang() == 0)
+        YgFont_SetJpnTabooFlg(1);
     else
-        font_set_flag8(1);
+        YgFont_SetWordSeparateFlg(1);
     if (m->draw_hook)
         dl = m->draw_hook(dl);
     menu_draw(&dl, &m->w);
-    font_set_flags(flags);
+    YgFont_SetDrawOption(flags);
     return dl;
 }
 
@@ -194,7 +194,7 @@ int func_08825674(void)
         return m->update();
     old = m->w.scroll + m->w.cursor;
     if (dd_input_on())
-        m->result = menu_update(&m->w);
+        m->result = YgSelWnd_Cont(&m->w);
     cur = m->w.scroll + m->w.cursor;
     if (old != cur && m->on_move)
         m->on_move(&m->w, old, cur);
@@ -231,7 +231,7 @@ void func_08825778(void)
 
 void func_088257B8(void)
 {
-    menu_finish(&dd_msg_win.w);
+    YgSelWnd_ReqestCloseAnim(&dd_msg_win.w);
 }
 
 int func_088257C4(void)
@@ -282,13 +282,13 @@ void func_08825824(unsigned short *title, unsigned short *text, int kind, void (
     m->w.def.max_w = 265;
     if (setup)
         setup(&m->w, 1);
-    flags = font_get_flags();
-    if (cfg_get_language() == 0)
-        font_set_flag1(1);
+    flags = YgFont_GetDrawOption();
+    if (YgSys_GetLang() == 0)
+        YgFont_SetJpnTabooFlg(1);
     else
-        font_set_flag8(1);
-    menu_open(&m->w);
-    font_set_flags(flags);
+        YgFont_SetWordSeparateFlg(1);
+    YgSelWnd_Init(&m->w);
+    YgFont_SetDrawOption(flags);
     m->w.def.x = 314 - m->w.def.w / 2;
     m->w.def.y = 132 - m->w.def.h / 2;
     if (setup)
@@ -297,7 +297,7 @@ void func_08825824(unsigned short *title, unsigned short *text, int kind, void (
 
 void func_088259D8(void)
 {
-    menu_reset(&dd_msg_win.w);
+    YgSelWnd_Term(&dd_msg_win.w);
 }
 
 void func_088259E4(void *(*fn)(void *dl))
@@ -355,9 +355,9 @@ void func_08825A7C(unsigned short *title)
         m->title = 0;
     }
     if (title) {
-        m->title = dd_alloc((wcslen(title) + 1) * 2);
+        m->title = dd_alloc((YgSys_wcslen(title) + 1) * 2);
         if (m->title)
-            wcscpy(m->title, title);
+            YgSys_wcscpy(m->title, title);
     }
     m->w.def.title = m->title;
 }
@@ -372,9 +372,9 @@ void func_08825AFC(unsigned short *text)
         m->text = 0;
     }
     if (text) {
-        m->text = dd_alloc((wcslen(text) + 1) * 2);
+        m->text = dd_alloc((YgSys_wcslen(text) + 1) * 2);
         if (m->text)
-            wcscpy(m->text, text);
+            YgSys_wcscpy(m->text, text);
     }
     m->w.def.text = m->text;
 }

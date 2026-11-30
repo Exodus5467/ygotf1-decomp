@@ -20,8 +20,8 @@ desde o passo 2, seção 1.1.) Os 11 que falhavam:
 
 | Arquivo | Causa |
 |---|---|
-| `BOOT/sys.c` | `asm { addi $v0, $ra, 0 }` do mwcc em `ehscript_set_static` (instrução solta do original); a mesma função lê o código de máquina de `fn` para recusar thunks, o que não faz sentido no PC |
-| `BOOT/font_tags.c` (`wc_no_line_start`), `libduel_eng/duel_finish.c` (`recipe_get_id`), `libdeck_tutorial/dt_edraw.c` (`dt_draw_count`) | declaração K&R `f();` seguida de definição com parâmetro `char`/`short`/`float`: o gcc recusa (promoção de argumentos) |
+| `BOOT/sys.c` | `asm { addi $v0, $ra, 0 }` do mwcc em `EhScript_SetNextScriptStatic` (instrução solta do original); a mesma função lê o código de máquina de `fn` para recusar thunks, o que não faz sentido no PC |
+| `BOOT/font_tags.c` (`lYgFont_IsThisRequireToBeTop`), `libduel_eng/duel_finish.c` (`YgSys_Recipe_GetLevel`), `libdeck_tutorial/dt_edraw.c` (`dt_draw_count`) | declaração K&R `f();` seguida de definição com parâmetro `char`/`short`/`float`: o gcc recusa (promoção de argumentos) |
 | `libdeck/dk_lists.c` (`dk_list_find`), `libduel_draw/dd_event_cmd.c` (`func_08822838`), `libduel_eng/duel_draws.c` (`duel_0884F30C`), `libduel_eng/duel_reqs2.c` (`duel_cmd`), `libduel_eng/effect_live.c` (`duel_act_target`), `libtitle/t_panel.c` (`tframe_tab`), `libduel_draw/dd_field_events.c` (`dd_slot_xform`) | protótipo local e definição no mesmo arquivo com tipos diferentes (`unsigned short` vs `int`, struct por valor) |
 
 `-fsyntax-only` só olha um arquivo por vez. O problema maior está **entre arquivos**: cada `.c` declara os
@@ -62,10 +62,10 @@ vez por variante de tipo, então corrigir uma variante pode revelar outra: repet
 | **total de avisos** | 518 | 381 |
 
 Os 4 graves que ficam são pontos de entrada, que o port substitui: `main` (o `crt0` chama `main(argc, argv)`,
-definido `void main(void)`), `module_start` de libcharalist/libshop e `module_entry` do libfield contra o de outro
+definido `void main(void)`), `_start` de libcharalist/libshop e `module_entry` do libfield contra o de outro
 gmodule. Junto com eles, 7 símbolos são definidos em mais de um módulo ou arquivo e precisam de nome próprio quando
-os gmodules forem ligados num executável só: `cl_entry`, `dmgr_slot`, `drec_entry`, `module_entry`, `module_start`,
-`res_get`, `voice_start` (os dois primeiros são globais sem `static` repetidos dentro do mesmo módulo).
+os gmodules forem ligados num executável só: `cl_entry`, `dmgr_slot`, `drec_entry`, `module_entry`, `_start`,
+`res_get`, `Snd_PlayVOICE` (os dois primeiros são globais sem `static` repetidos dentro do mesmo módulo).
 
 Como foi corrigido sem mudar o que o mwcc compila (objeto de cada arquivo tocado conferido idêntico antes e depois, e
 `make verify` → ALL MATCH):
@@ -77,7 +77,7 @@ Como foi corrigido sem mudar o que o mwcc compila (objeto de cada arquivo tocado
 - **Argumentos a menos** (o chamado lê o que estiver em a0-a3): lido no asm do original o que o registrador contém no
   `jal` e passado explicitamente no `#else` (ou direto, quando o objeto não muda). Casos: parâmetros do chamador ainda
   em a0/a1 (handlers `(DuelAct *, int)` da tabela de efeitos do `card_desc`, que ganharam o `int b` que não usam;
-  exports da `dd_api`, handlers de evento do `dd_event_dispatch`, wrappers `bgm_*`, `snd_load_data(g)`), `a2 = p` em
+  exports da `dd_api`, handlers de evento do `dd_event_dispatch`, wrappers `bgm_*`, `YgSys_SndSeekPack(g)`), `a2 = p` em
   `duel_088AE548`, `a2 = link / 10` em `duel_eff_fbcd4`, o owner recém-gravado em `duel_pick_monster_zone`, `cur`
   preservado pela folha `duel_0884F930`, `p`/`z` dos alvos `(a, p, z)` para `duel_tributable`, `i` repassado por
   `duel_field_act`.
@@ -111,8 +111,8 @@ indefinido ou errado no PC).
 | `-Wtype-limits` | 8 | 8 | fiel (abaixo) |
 | `-Wint-to-pointer-cast` | 6 | 6 | port, não corrigido: `HeapEnt.addr` (`BOOT/heap.c`) tem 31 bits, então a arena do heap precisa ficar abaixo de `0x80000000` no host (anotado no fonte) |
 | `-Wint-conversion` | 3 | 3 | fiel: `duel_0880F8C4`/`duel_088807F0` recebem um `DuelAct *` como `b`, que a definição ignora (passo 2) |
-| `-Waddress` | 3 | 3 | fiel: `&r != 0` em `ehf_cmd_srt` (bate); `&crt0_init_hook != 0` em `crt0_run_init` é o teste do símbolo fraco, igual ao asm (0x08804364: endereço, depois `lw` e `jalr`) |
-| `-Wreturn-type` | 2 | 2 | fiel: `state_noop_update`/`state_noop_exit` (`BOOT/deck.c`) são `jr ra` e `sys_state_update`/`sys_state_set_callbacks` ignoram o retorno |
+| `-Waddress` | 3 | 3 | fiel: `&r != 0` em `Efs_GeomStaticVar` (bate); `&sce_newlib_stop_func != 0` em `_stop` é o teste do símbolo fraco, igual ao asm (0x08804364: endereço, depois `lw` e `jalr`) |
+| `-Wreturn-type` | 2 | 2 | fiel: `lYgSys_LoadingProc`/`lYgSys_LoadingTerm` (`BOOT/deck.c`) são `jr ra` e `EhSys_MainProc`/`EhSys_ChangeMode` ignoram o retorno |
 | `-Woverflow` | 2 | 2 | fiel: `idx = 0xFFFF` num `unsigned char` (`duel_req_088D63FC`, `duel_req_088D9DBC`, ambas batem): o original grava `0xFF` |
 | `-Wmemset-elt-size` | 1 | 1 | fiel (bug do original): `duel_net_poll` (bate) zera 4 bytes de `int duel_net_done[4]`, só o jogador 0 |
 | `-Wbool-compare` | 1 | 1 | fiel (bug do original): `!duel_count_monsters(p) < 3` em `duel_ai_08820260` (bate; asm `sltu`/`xori`/`slti 3`): a função sempre devolve 0 |
@@ -122,20 +122,20 @@ indefinido ou errado no PC).
 Nenhum bug de rascunho apareceu: todos os avisos em código `NON_MATCHING` conferem com o asm. Detalhes:
 - **Protótipos que mudam o objeto do mwcc**: com argumento ou retorno `unsigned char`/`unsigned short`, o protótipo faz
   o mwcc estreitar o valor (`andi`, `lbu` no lugar de `lhu`) ou realocar registradores. Esses ficam sob
-  `#ifndef __MWERKS__` (`s_vmops` 14, `stt_branch_find` no `s_story`, `recipe_get_id` no `t_deckpick`,
+  `#ifndef __MWERKS__` (`s_vmops` 14, `stt_branch_find` no `s_story`, `YgSys_Recipe_GetLevel` no `t_deckpick`,
   `duel_088BFFD8` no `ai_08864044`). Os chamados conferidos gravam o byte (`sb`), então estreitar no PC dá o mesmo
   resultado. No `s_vmops` os getters que devolvem ponteiro e o `st_text_at` ficam declarados com `int`, o tipo dos
   campos que recebem o valor (benigno em 32 bits).
 - **RNG (`DD_RAND`)**: duas chamadas na mesma expressão não têm ordem definida em C. No asm, o mwcc sorteia o sinal
   (`DD_RAND(r) % 2 * 2 - 1`) antes da magnitude dos dois lados do `*` (`dd_fx32` ×4, `dd_burst_update` e o original de
-  `dd_burst2_update`, `dd_fx_shatter_update` em 0x0882DA98), avalia os argumentos de `vec3_set` da direita para a
-  esquerda (`dd_fx_shatter`) e sorteia o 6º argumento de `draw_sprite` antes do 5º (`dd_fx_noise_update`, 0x088307D8).
+  `dd_burst2_update`, `dd_fx_shatter_update` em 0x0882DA98), avalia os argumentos de `sceVfpuVector3Set` da direita para a
+  esquerda (`dd_fx_shatter`) e sorteia o 6º argumento de `EhPckt_GuDrawSprite` antes do 5º (`dd_fx_noise_update`, 0x088307D8).
   O ramo `#else` de `__MWERKS__` usa temporários nessa ordem (`dd_rand_sgn` no `dd_fx_shatter`). A busca cobriu toda
   expressão com dois sorteios, não só as que o gcc avisa (`dd_fx_burst` e `dd_fx32` não avisavam).
 - **`-Wtype-limits`**: `flight->idx < 0` com `idx` `unsigned short` (`dk_flight_undo`, `ds_input_move`,
   `dt_flight_undo`, `sc_input_move`, rascunhos): o original faz `lhu` + `bgez`, então o teste também nunca falha lá
-  (quando a carta não é achada, `idx` fica `0xFFFF` e o fluxo segue); `v >= 0` com `v` sem sinal (`inv_set_limit`,
-  `partner_count_set`), `play_counter < 0xFFFFFFFFF` (`frame_tick`) e `a->w[q2] < 0` (`duel_08899D34`) batem.
+  (quando a carta não é achada, `idx` fica `0xFFFF` e o fluxo segue); `v >= 0` com `v` sem sinal (`YgSys_SetLimitation`,
+  `YgSys_SetRentalCount`), `play_counter < 0xFFFFFFFFF` (`YgSys_SubProc`) e `a->w[q2] < 0` (`duel_08899D34`) batem.
 - **Tipos**: `struct EhfEmitter` declarada antes do `EhfPosFn` (`particle3.c`; antes ficava com escopo do protótipo);
   `DkRecipeCfg.save/load` com a assinatura de `RvParams.on_delete/on_select` no host; `dd_cobj_link_add/del` com o tipo
   do callback de `func_08820D40` no host; cast do callback de `duel_08865C10` (rascunho) para o tipo do parâmetro.
@@ -209,12 +209,12 @@ Nada em `src/`, `include/` ou `symbols/` mudou: o matching não é afetado. Eram
 |---|---|
 | objetos | `gcc -m32 -std=gnu89 -w -O0 -g -fno-common -fno-pie -DNON_MATCHING` por arquivo → `build/host/obj/<m>/` (cache por data); cópias editáveis em `build/host/work/` |
 | `inline` de header | `gnu89` emite uma definição externa de `inline` em cada objeto: `cl_entry` (libcharalist), `dmgr_slot` (libduel_mgr), `drec_entry` (libduelrecord) viram `weak` (cópias idênticas) |
-| `static` chamado de outro arquivo | `objcopy --globalize-symbol` quando há um só: `snd_stereo_widen`, `snd_box_filter` (`static` só sob `NON_MATCHING` em `BOOT/snd_mix.c`, chamados de `snd_out.c`) e `duel_088A8B94` (libduel_eng; o matching resolve pelo linker script) |
+| `static` chamado de outro arquivo | `objcopy --globalize-symbol` quando há um só: `Sndi_ThreadAtracSurroundFilter`, `Sndi_ThreadAtracLowPassFilter` (`static` só sob `NON_MATCHING` em `BOOT/snd_mix.c`, chamados de `snd_out.c`) e `duel_088A8B94` (libduel_eng; o matching resolve pelo linker script) |
 | dados | `tools/host_data.py` → `build/host/data/<m>.s` (x86, `as --32`): `.data` e `.bss` do `build/elf/<m>.elf` em ordem de endereço; cada `R_MIPS_32` (lido das seções de relocação do PRX que o `prx2elf` deixa no ELF) vira `.long alvo`; rótulos globais para os `type:data` de `symbols/<m>.txt` e os `D_XXXXXXXX` pedidos que o C não define; `--selftest MODULE` remonta e compara cada palavra não relocada com o ELF |
-| nomes sem `symbols/` | `extern ... nome; /* 0x08XXXXXX */` no C do módulo (`gu_debug_*`, `gu_one`, `crt0_init_hook`...), mais `__fdlib_version` (0x08873880, endereço no comentário de `libm.c`); `func_XXXXXXXX` vira `--defsym` para o nome do endereço em `symbols/` (`func_088047B8` = `_write` etc.) |
+| nomes sem `symbols/` | `extern ... nome; /* 0x08XXXXXX */` no C do módulo (`gu_debug_*`, `gu_one`, `sce_newlib_stop_func`...), mais `__fdlib_version` (0x08873880, endereço no comentário de `libm.c`); `func_XXXXXXXX` vira `--defsym` para o nome do endereço em `symbols/` (`func_088047B8` = `_write` etc.) |
 | apelidos dentro de tabelas do C | um `type:data` que cai dentro de um objeto que o C define (os `alias` de `symbols/`) vira `--defsym nome=objeto+off` no `ld -r` do módulo, para apontar para a tabela do C e não para a cópia (155 `--defsym` ao todo, contando os `func_`) |
 | módulo | `ld -r` de objetos + dados → `build/host/mod/<m>.o` |
-| repetidos entre módulos | ficam no BOOT; em cada gmodule viram `<m>_nome` (`objcopy --redefine-sym`; quem importa de um gmodule segue a linha `import:<lib>`): `module_entry` (13), `module_start` (8 + BOOT), `res_get` (libdeck_swap, libpassword, libselect_card), `voice_start` (libduel_draw contra BOOT). Tabela gerada em `platform/pc/modules.c` (`host_mod_syms`: módulo, nome original, endereço) para o carregador de gmodules do PC |
+| repetidos entre módulos | ficam no BOOT; em cada gmodule viram `<m>_nome` (`objcopy --redefine-sym`; quem importa de um gmodule segue a linha `import:<lib>`): `module_entry` (13), `_start` (8 + BOOT), `res_get` (libdeck_swap, libpassword, libselect_card), `Snd_PlayVOICE` (libduel_draw contra BOOT). Tabela gerada em `platform/pc/modules.c` (`host_mod_syms`: módulo, nome original, endereço) para o carregador de gmodules do PC |
 | firmware | `platform/pc/stubs.c` (`tools/host_stubs.py`, `--selftest` compila): 294 `sce*`/NIDs de todos os `symbols/*.txt` (não só do BOOT); 98 com o protótipo do `include/psp.h`, o resto `int nome()`; cada um loga o nome uma vez e retorna 0 |
 | resto do `platform/pc` | `libc.c`: `platform_malloc/free/realloc/memalign` (sobre `__libc_*` da glibc), `libc_init/fini` vazios, `libc_thread_reent` → 0; `missing.c` removido em 2026-11-15 (o menu de debug tem C) |
 
@@ -224,14 +224,14 @@ Log por módulo (weak, globalize, estatística dos dados) em `build/host/host_li
 ### 4.1 Achados
 
 - **Ponto de entrada: o jogo tem `main`** (`BOOT/main.c`), então o `_start` da glibc chama direto o `main` do
-  jogo; `module_start` (crt0) só cria a thread `user_main`, que chama `main`. Não foi preciso `platform/pc/main.c`.
-- **Até onde roda:** `main` → `sys_init` → `gfx_init` → `sceGuStart` → `sceGuSetDither` → `gu_push`:
+  jogo; `_start` (crt0) só cria a thread `_main`, que chama `main`. Não foi preciso `platform/pc/main.c`.
+- **Até onde roda:** `main` → `EhSys_Init` → `EhGe_Init` → `sceGuStart` → `sceGuSetDither` → `gu_push`:
   SIGSEGV em `BOOT/libgu.c:63`. `sceGuStart` faz `list & 0x1FFFFFFF | 0x40000000` (espelho sem cache da PSP) no
   ponteiro da display list, que no PC é um endereço de pilha (`0xffffc32c` → lixo). Antes disso passam pelos stubs:
   Fpl, UMD, `sceIoOpen/Lseek/Read/Close`, `sceGeEdramGetAddr`, `sceGeListEnQueue`, event flag.
 - **Endereços da PSP no C** (sem contar comentários): ~47 linhas com `0x08xxxxxx`/`0x09xxxxxx`, ~21 com VRAM
   `0x04xxxxxx`/`0x44xxxxxx`, 9 com `| 0x40000000` e 3 com `& 0x1FFFFFFF` (GU, `dl.c`, debug da GU, `font.c`,
-  `ehp.c`, `gfx.c`; `libduel_eng/effects_ze.c`, `libduel_mgr/dmgr_main.c`). Constantes de VRAM do `gfx_init`
+  `ehp.c`, `gfx.c`; `libduel_eng/effects_ze.c`, `libduel_mgr/dmgr_main.c`). Constantes de VRAM do `EhGe_Init`
   (`sceGuDispBuffer(..., (void *)0x88000, ...)`) são offsets da EDRAM: o `platform/pc` precisa de uma EDRAM falsa
   e de máscaras de endereço que não destruam ponteiros do host.
 - **O jogo intercepta a glibc:** o BOOT define 48 nomes da libc (`malloc`, `free`, `memcpy`, `sprintf`,
@@ -257,8 +257,8 @@ Gate: `make host-run` (liga e roda `build/host/tagforce` por `HOST_RUN_SECONDS`,
 `extracted/` é um link para o repositório principal: `cd extracted && ../build/host/tagforce` roda o binário **do
 repositório principal**; usar `make host-run` ou `TAGFORCE_ROOT`.
 
-**O que roda (180 s sem falha, ~1% de CPU):** `main` → `sys_init` → `efs_init` → `font_init` (carrega `libfont.prx`,
-no-op) → `snd_init` (threads de som) → `ehscript_start("libtitle")` → laço principal a 30 fps (`gfx_state.fps` 30).
+**O que roda (180 s sem falha, ~1% de CPU):** `main` → `EhSys_Init` → `EfScrSys_RegistToEhsys` → `YgFont_Init` (carrega `libfont.prx`,
+no-op) → `YgSys_SndInit` (threads de som) → `EhScript_Init("libtitle")` → laço principal a 30 fps (`lEhGe_gi.fps` 30).
 O `libtitle` abre `msd.ehp`, `cardinfo_eng.ehp`, `title_menu_e.ehp`, tenta o vídeo `opening_a.pmf` (sceMpeg em stub:
 falha e segue), fica na tela de título e, sem botões, entra no **duelo de demonstração**: descarrega o `libtitle`,
 carrega `libduel_mgr`, `libduel_draw`, `libduel_eng`, lê `duel/start/start_all.ehp`, `basic_ue.ehp`, `cutin_*.ehp`,
@@ -269,13 +269,13 @@ Nada é desenhado (as display lists são montadas e nunca executadas, passo 5) e
 |---|---|
 | `platform/pc/kernel.c` | ThreadManForUser em pthreads, tempo, `sceDisplayWaitVblank*` (60 Hz pelo relógio), `sceCtrl*` (sem botões, `Read` espera o vblank), saída de áudio que só dá o ritmo (44,1 kHz) à thread de som, EDRAM falsa de 2 MB (`sceGeEdramGetAddr`) |
 | `platform/pc/io.c` | `sceIo*` sobre POSIX; `disc0:`/`umd0:` → `TAGFORCE_ROOT` (padrão `.`), `ms0:` → `TAGFORCE_SAVE` (padrão `~/.local/share/tagforce/ms0`), caminho sem dispositivo → `PSP_GAME/SYSDIR`; `*Async` síncronos com o resultado guardado para `sceIoWaitAsync`; `sceUmd*` sempre pronto; `TAGFORCE_TRACE_IO` mostra cada tradução |
-| `platform/pc/module.c` | `sceKernelLoadModule` guarda o nome; `sceKernelStartModule` chama o `module_start`/`module_entry` do gmodule pela tabela `host_mod_syms` (passo 4a); módulos da Sony viram no-op |
+| `platform/pc/module.c` | `sceKernelLoadModule` guarda o nome; `sceKernelStartModule` chama o `_start`/`module_entry` do gmodule pela tabela `host_mod_syms` (passo 4a); módulos da Sony viram no-op |
 | `tools/host_stubs.py` | não gera stub para nome que outro `platform/pc/*.c` define |
 | `tools/host_link.py` | compila todo `platform/pc/*.c` (com `-iquote include`: o `include/stdarg.h` escondia o do sistema), `-mno-sse`, cache de objetos refeito quando as flags mudam |
 | `tools/host_data.py` | objetos que o C define não são mais copiados (abaixo) |
 
 **Escalonador (`kernel.c`).** A PSP tem um núcleo e escalonamento estrito por prioridade, e o jogo depende disso:
-`ehscript_yield_to` acorda a thread de cena, que roda um quadro e acorda a principal; a principal (prioridade maior)
+`EhScript_Process` acorda a thread de cena, que roda um quadro e acorda a principal; a principal (prioridade maior)
 toma a CPU e suspende a cena no meio da `sceKernelWakeupThread`. Modelo: **uma trava global é a CPU**; uma thread só
 roda com ela e só a solta numa chamada que bloqueia; volta de uma espera só quando é a thread pronta, não suspensa,
 de prioridade mais alta (número menor). Qualquer chamada que deixa pronta uma thread de prioridade maior (signal, set,
@@ -288,14 +288,14 @@ o fim de um delay não preempta a thread que está rodando (é visto no próximo
 - `include/libgu.h`: `PSP_PHYS(p)` (`& 0x1FFFFFFF`) e `PSP_UNCACHED(p)` (`| 0x40000000`), identidade fora do mwcc;
   usados em `sceGuStart` (`libgu.c`) e no `sceGuDebugFlush` (`libgu_ctx.c`). Eram o segfault do passo 4a.
 - `include/allegrex.h`: `ALLEGREX_UNCACHED(a)` = `__builtin_allegrex_ins(a, 4, 28, 4)` no mwcc, identidade no host;
-  usado em `dl_init` (heap das display lists) e na cópia sem cache de `gfx_ge_defaults` (`gfx.c`).
+  usado em `EhPckt_Init` (heap das display lists) e na cópia sem cache de `lEhGe_RecoverParam` (`gfx.c`).
 - **Funções `void` cujo chamador usa o `$v0` da chamada final** (para bater, o C delas é `void`; no MIPS o valor da
-  última chamada fica em `$v0`): sob `#ifndef __MWERKS__` passam a devolvê-lo: `dl_alloc_inline` (resultado de
-  `dl_push`: os bytes reservados), `gfx_draw_target` (resultado de `dl_select_layer`), `gfx_set_draw_target`,
-  `gfx_set_default_target`, `card_draw` (`card_draw_card`/`cardlist_draw_quad`). O `make host-lto` classifica essa
+  última chamada fica em `$v0`): sob `#ifndef __MWERKS__` passam a devolvê-lo: `EhPckt_GuGetMemory` (resultado de
+  `EhGe_SetRegs`: os bytes reservados), `lEhGe_ChangeDrawDepthBuffer` (resultado de `EhPckt_Open`), `EhGe_StartRenderBuffer`,
+  `EhGe_FinishRenderBuffer`, `YgSys_CardDetail_DrawSimpleFace` (`YgSys_CardDetail_Raw_DrawCardFace`/`YgSys_CardDetail_Raw_DrawCardBack`). O `make host-lto` classifica essa
   classe como "benigno: retorno void" (24 casos) e não vê estes cinco (as declarações divergentes estão no mesmo
   arquivo ou não se cruzam); cada um derruba o port no primeiro uso. Das 24 do `host-lto`, só duas têm a
-  definição `void` e uma declaração com valor: `se_play_pan` (`snd_play.c`, declarada `int` em `sndapi.c`) e
+  definição `void` e uma declaração com valor: `Snd_PlaySE` (`snd_play.c`, declarada `int` em `sndapi.c`) e
   `dd_fx2_set_param` (`dd_fx_slot.c`, `int` em `include/dd_duelui.h`); conferir se o chamador usa o valor quando
   o caminho chegar nelas. As outras 22 definem um valor que o chamador ignora (benignas de fato).
 
@@ -321,10 +321,10 @@ arquivos de `src/BOOT` mexidos: todas as funções batendo.
   `mallopt(M_MMAP_MAX, 0)` no início deixa tudo no heap do `brk`, abaixo de `0x80000000`.
 - **`-mno-sse`:** as `Mat4`/`Vec4` são `aligned(16)` em `vfpu_mat4.c` mas não em todos os chamadores; o gcc copiava
   com `movaps` e caía em matriz de pilha desalinhada. Os floats já eram x87 (`-mfpmath=387`), nada muda nos cálculos.
-- **`umd1:`** (disco cru em setores): `ehfile_build_lbn_table` lê o descritor de volume e o diretório raiz para trocar
+- **`umd1:`** (disco cru em setores): `EhFileUMD_CreatePathTable` lê o descritor de volume e o diretório raiz para trocar
   nomes por `disc0:/sce_lbn0x..._size0x...`. O host entrega um volume vazio (PVD, tabela de caminhos, raiz sem
   entradas): toda busca falha e o jogo abre os arquivos pelo nome, como faz quando a tabela não tem o arquivo.
-- **Bugs do original que a PSP tolera:** `movie_run` restaura a prioridade com `prio` não inicializado quando o vídeo
+- **Bugs do original que a PSP tolera:** `movie_play_simple2` restaura a prioridade com `prio` não inicializado quando o vídeo
   não abre (`sceKernelChangeThreadPriority` agora recusa prioridade fora de 1-126, como o firmware);
   `dmgr_load_draw` passa `&status`/`&argp` locais a um `sceKernelStartModule` que a thread do ehfile faz depois do
   retorno: na PSP escreve em pilha morta, aqui escrevia no quadro vivo da thread de cena (o `module.c` não escreve
@@ -380,12 +380,12 @@ threads ainda varia), `TAGFORCE_GE_TRACE=<quadro>` (uma linha por draw daquele q
 
 - **Não há SDL de 32 bits na máquina** (`lib32-sdl2` não existe nos repositórios, `lib32-sdl3` não está instalado; sem
   sudo). A janela é X11/GLX direto, isolada em `window.c` (cinco funções), para trocar por SDL quando houver um.
-- **O jogo define `mtx_init`** (uma função de matriz) e mais ~50 nomes da libc/libm (`malloc`, `exit`, `strtod`,
+- **O jogo define `EhGum_SetMatrixStack`** (uma função de matriz) e mais ~50 nomes da libc/libm (`malloc`, `exit`, `strtod`,
   `sinf`...). Num executável dinâmico eles interpunham os da glibc também para as bibliotecas: o Mesa chamava o
-  `mtx_init` do jogo em vez do C11 e caía no primeiro draw. O version script `{ local: *; }` resolve: o jogo usa os
+  `EhGum_SetMatrixStack` do jogo em vez do C11 e caía no primeiro draw. O version script `{ local: *; }` resolve: o jogo usa os
   dele, as bibliotecas os da glibc (o código do `platform/pc` continua chamando os do jogo, ligados estaticamente).
 - **Endereços:** as listas da GE guardam 24 bits + 4 (BASE) ou 8 (TBW, CBW, ZBW do `dl.c`) bits altos. Os ponteiros do
-  host cabem em 28 bits fora da pilha (`0x08...`-`0x0D...`); para listas na pilha (`gfx_init` monta uma em
+  host cabem em 28 bits fora da pilha (`0x08...`-`0x0D...`); para listas na pilha (`EhGe_Init` monta uma em
   `0xFFxxxxxx`) o nibble alto vem do ponteiro da lista atual quando os bits 24-27 coincidem. Nenhum caso errado visto.
 - **Culling:** com a linha 0 do GL = linha 0 da PSP (imagem de cabeça para baixo para o GL), `CULL 0` → `GL_FRONT`;
   ao contrário os olhos e a boca dos personagens saem pretos. Tiras: os triângulos ímpares são invertidos antes.
@@ -422,7 +422,7 @@ Office", "1st May Monday", relógio, "7:30 AM", "0 DP", "92 Days Until Tournamen
 (`libstory`, `st01_t01_e.ehp`) com o busto do diretor e a janela "You must be [nome]. Welcome to Duel Academy.";
 "Save Data" no menu principal grava `DATA0` (64 KB) e, na rodada seguinte, a checagem do título (GETSIZE) o
 encontra (resultado 0). O caminho "Continue" não foi conferido: o Down roteirizado no menu do título não registra
-com 1, 2 ou 4 quadros e move duas vezes com 6 (o `pad_update` do BOOT roda no laço principal, não por quadro
+com 1, 2 ou 4 quadros e move duas vezes com 6 (o `EhPad_VSync` do BOOT roda no laço principal, não por quadro
 apresentado; a escala quadro-apresentado → leitura do pad fica para o próximo passo). Quadros em
 `build/host/frames_5b/*.png` (gitignored).
 
@@ -446,7 +446,7 @@ apresentado; a escala quadro-apresentado → leitura do pad fica para o próximo
   com a linha de base em `ascender + 1`: 18 px de Liberation Sans (ascender 17, descender 4, linha 21) cabe; o
   tamanho real dos `.pgf` da PSP não foi conferido (não estão no disco).
 - **`utilityData` do modo SIZES:** o jogo reserva 0x1C bytes e copia 8 bytes de `+0x14` como o *texto* que imprime
-  nas mensagens "precisa de %s" (`msd_code`); o SDK público põe um `usedKB32` inteiro em `+0x14` e `usedString32`
+  nas mensagens "precisa de %s" (`s_size32Str`); o SDK público põe um `usedKB32` inteiro em `+0x14` e `usedString32`
   em `+0x18` (0x20 bytes). O `utility.c` segue o jogo e escreve a string "N KB" em `+0x14`.
 - **Resultado 2 do `sceUtilitySavedata`:** `msd.c` trata `result == 2` como "repetir" (`abort_status` no lugar);
   nunca é devolvido aqui.
@@ -465,30 +465,30 @@ Três peças do firmware, só em `platform/pc/` (**nada em `src/` ou `include/` 
 loop em 245626..1722583 amostras), a música do duelo (loop desde o começo, ~58 s), as falas dos personagens nas
 apresentações e cut-ins (clipes Atrac3+ de 1 a 4 s) e os efeitos (vozes SAS, VAG do `psp_snddat.bin`: carta, cursor,
 ataque). O trecho do título no WAV tem correlação 1,0000 com o PCM que o ffmpeg decodifica do mesmo arquivo AT3
-(`build/host/snd6/`, scripts em `/tmp`): o caminho decodificador → `snd_streams_decode` → `wave_audio_write` →
+(`build/host/snd6/`, scripts em `/tmp`): o caminho decodificador → `Sndi_MainThreadProgAtrac` → `sceWaveAudioWriteBlocking` →
 `sceAudioOutputPannedBlocking` → WAV é só uma escala de volume. Com a janela e a ALSA real (PipeWire): canal aberto em
 `default`, 25 s sem erro de escrita nem travamento.
 
 | Arquivo | O quê |
 |---|---|
 | `platform/pc/audio.c` | `sceAudio*`: cada canal reservado é um fluxo PCM próprio na ALSA de 32 bits (`default`; o PipeWire ou o dmix misturam os fluxos, como o hardware da PSP mistura os 8 canais). `OutputBlocking`/`OutputPannedBlocking` escalam o bloco pelo volume (`× vol >> 15`), somam no WAV e escrevem no dispositivo **fora da CPU** (`host_cpu_leave`/`host_cpu_enter` do `kernel.c`: a thread sai do escalonador como numa espera e volta só quando é a pronta de maior prioridade; a de som é, então preempta no próximo ponto de escalonamento, como o fim de um delay). Sem dispositivo (`TAGFORCE_HEADLESS=1`, `TAGFORCE_AUDIO=0`, ou a abertura falhando) o relógio do host dá o ritmo, como antes. `TAGFORCE_AUDIO=<nome>` escolhe o dispositivo ALSA (também sem janela). `TAGFORCE_WAV=caminho` grava a mistura de todos os canais (cada um somado no próprio cursor, com saturação; cabeçalho reescrito a cada bloco, então o arquivo vale mesmo com `_Exit`). Na prática o jogo escreve um canal só (`wave_hw_ch[2]`, a thread de som; a `SceWaveMain` da libwave só escreve quando um canal de onda toca, e o jogo não usa nenhum) |
-| `platform/pc/sas.c` | `__sceSas*`: o mixer de 32 vozes da PSP, seguindo o `Core/HW/SasAudio.cpp` do PPSSPP: VAG ADPCM (blocos de 16 bytes: filtro/shift, flag — 7 termina, 6 marca o começo do loop, 3 volta quando o loop está ligado —, 28 nibbles; os 5 filtros da PS1), reamostragem linear a `pitch/0x1000`, envelope ADSR de 0..0x40000000 andado uma vez por amostra de saída (os modos linear/curvo/exponencial, a decodificação das palavras ADSR1/ADSR2 "simples" que o jogo usa — `snd_voice_set_simple_adsr` em `snd_alloc.c` —, mais `SetADSR`/`SetADSRmode`/`SetSL`), volumes em 1/0x1000, `GetEndFlag` com o bit de cada voz parada, `GetEnvelopeHeight`, pausa por máscara. `__sceSasCore` escreve um grão (256 quadros) em `snd_mix_buf`; `CoreWithMix` soma ao que já está lá. Sem atraso de 32 amostras no key-on, sem vozes de ruído ou PCM, sem reverb (o jogo só usa o dry); `TAGFORCE_TRACE_SAS` registra os key-ons e os primeiros grãos com sinal |
-| `platform/pc/atrac.c` | `sceAtrac*` com decodificação real: o jogo entrega a `sceAtracSetDataAndGetID` um arquivo RIFF/AT3 inteiro do banco de som; ele é hasheado (FNV-1a 64), decodificado uma vez pelo `ffmpeg` do sistema (64 bits, subprocesso por `posix_spawnp`: `-i <hash>.at3 -f s16le -ac 2 -ar 44100`) em `$XDG_CACHE_HOME/tagforce/at3/<hash>.pcm` (padrão `~/.cache/tagforce/at3`) e o PCM é `mmap`ado. A amostra 0 do jogo é a amostra `368 + fact[1]` do decodificador (o `FirstSampleOffsetFull` do PPSSPP para Atrac3+: o atraso do codificador, que o ffmpeg também entrega; conferido: `decoded − fact` = exatamente `368 + fact[1]` na música do título); os pontos de loop do `smpl` são amostras do decodificador e `sceAtracGetSoundSample` os devolve a partir da amostra 0, como o firmware — pode dar negativo (a música do duelo começa o loop em `fact[1]`: −368), e o `snd_obj_begin` do jogo trata isso (`if (loop < 0) loop = 0`). `DecodeData` dá 2048 quadros por chamada, enrolando no loop enquanto houver voltas (−1: sempre), o último quadro curto nos sem loop. Sem ffmpeg (ou decodificação falhando) o fluxo é silêncio com a duração do cabeçalho, como no passo 5a. `TAGFORCE_TRACE_ATRAC` registra cada fluxo (tamanho, `fact`, quadros decodificados, salto, loop) e deixa o `.at3` no cache para comparar à mão |
+| `platform/pc/sas.c` | `__sceSas*`: o mixer de 32 vozes da PSP, seguindo o `Core/HW/SasAudio.cpp` do PPSSPP: VAG ADPCM (blocos de 16 bytes: filtro/shift, flag — 7 termina, 6 marca o começo do loop, 3 volta quando o loop está ligado —, 28 nibbles; os 5 filtros da PS1), reamostragem linear a `pitch/0x1000`, envelope ADSR de 0..0x40000000 andado uma vez por amostra de saída (os modos linear/curvo/exponencial, a decodificação das palavras ADSR1/ADSR2 "simples" que o jogo usa — `sceSasSetSimpleADSR` em `snd_alloc.c` —, mais `SetADSR`/`SetADSRmode`/`SetSL`), volumes em 1/0x1000, `GetEndFlag` com o bit de cada voz parada, `GetEnvelopeHeight`, pausa por máscara. `__sceSasCore` escreve um grão (256 quadros) em `WaveOutBuf`; `CoreWithMix` soma ao que já está lá. Sem atraso de 32 amostras no key-on, sem vozes de ruído ou PCM, sem reverb (o jogo só usa o dry); `TAGFORCE_TRACE_SAS` registra os key-ons e os primeiros grãos com sinal |
+| `platform/pc/atrac.c` | `sceAtrac*` com decodificação real: o jogo entrega a `sceAtracSetDataAndGetID` um arquivo RIFF/AT3 inteiro do banco de som; ele é hasheado (FNV-1a 64), decodificado uma vez pelo `ffmpeg` do sistema (64 bits, subprocesso por `posix_spawnp`: `-i <hash>.at3 -f s16le -ac 2 -ar 44100`) em `$XDG_CACHE_HOME/tagforce/at3/<hash>.pcm` (padrão `~/.cache/tagforce/at3`) e o PCM é `mmap`ado. A amostra 0 do jogo é a amostra `368 + fact[1]` do decodificador (o `FirstSampleOffsetFull` do PPSSPP para Atrac3+: o atraso do codificador, que o ffmpeg também entrega; conferido: `decoded − fact` = exatamente `368 + fact[1]` na música do título); os pontos de loop do `smpl` são amostras do decodificador e `sceAtracGetSoundSample` os devolve a partir da amostra 0, como o firmware — pode dar negativo (a música do duelo começa o loop em `fact[1]`: −368), e o `Sndi_PlayGo` do jogo trata isso (`if (loop < 0) loop = 0`). `DecodeData` dá 2048 quadros por chamada, enrolando no loop enquanto houver voltas (−1: sempre), o último quadro curto nos sem loop. Sem ffmpeg (ou decodificação falhando) o fluxo é silêncio com a duração do cabeçalho, como no passo 5a. `TAGFORCE_TRACE_ATRAC` registra cada fluxo (tamanho, `fact`, quadros decodificados, salto, loop) e deixa o `.at3` no cache para comparar à mão |
 | `platform/pc/kernel.c` | a saída de áudio saiu (foi para o `audio.c`); `host_sleep_until`, `host_cpu_leave`/`host_cpu_enter`; `host_pad_polls` conta as leituras do pad (`sceCtrlPeek/ReadBufferPositive`); `TAGFORCE_TRACE_PAD` imprime a contagem contra o tempo e os quadros a cada 100 leituras |
-| `platform/pc/window.c` | `TAGFORCE_PAD="leitura:máscara[:leituras],..."`: **a unidade passou a ser a leitura do pad, não o quadro apresentado**, e a duração padrão é 1 leitura. O `pad_update` do BOOT roda uma vez por volta do laço principal (`p.trig` = borda), então um Down de uma leitura move exatamente uma vez — conferido no menu do título (New Game → Continue → "There is no data from this game"). A sintaxe é a mesma; os números do passo 5b valem (no título há uma leitura por quadro apresentado, 30/s) |
+| `platform/pc/window.c` | `TAGFORCE_PAD="leitura:máscara[:leituras],..."`: **a unidade passou a ser a leitura do pad, não o quadro apresentado**, e a duração padrão é 1 leitura. O `EhPad_VSync` do BOOT roda uma vez por volta do laço principal (`p.trig` = borda), então um Down de uma leitura move exatamente uma vez — conferido no menu do título (New Game → Continue → "There is no data from this game"). A sintaxe é a mesma; os números do passo 5b valem (no título há uma leitura por quadro apresentado, 30/s) |
 | `platform/pc/utility.c` | OSK sem `TAGFORCE_OSK` e com o campo vazio "digita" `Player` |
 | `platform/pc/font.c` | registra (uma vez por código, até 16) cada glifo que a TTF não tem e o substituto usado |
-| `tools/host_data.py` | cada bloco `.data`/`.bss` copiado do ELF começa em `.balign 4096` + `.skip (endereço & 0xFFF)` e os objetos que o C define viram preenchimento em vez de buraco: **o endereço de cada objeto da cópia mantém a fase da PSP (mod 4096)**. Era o motivo de o SAS não tocar: `snd_sas_core` recusa um buffer de mistura que não esteja alinhado a 64 bytes (`0x80420005`); `snd_mix_buf` está em `0x08BF6680` na PSP e caía em `...824` no host. `--selftest` acompanha o deslocamento |
+| `tools/host_data.py` | cada bloco `.data`/`.bss` copiado do ELF começa em `.balign 4096` + `.skip (endereço & 0xFFF)` e os objetos que o C define viram preenchimento em vez de buraco: **o endereço de cada objeto da cópia mantém a fase da PSP (mod 4096)**. Era o motivo de o SAS não tocar: `sceSasCore` recusa um buffer de mistura que não esteja alinhado a 64 bytes (`0x80420005`); `WaveOutBuf` está em `0x08BF6680` na PSP e caía em `...824` no host. `--selftest` acompanha o deslocamento |
 | `tools/host_link.py` | `-lasound` |
 
 ### 8.1 Achados
 
-- **Como o jogo produz som (`BOOT/snd_out.c`, `libsas.c`, `libwave.c`):** a thread de som (`snd_thread_main`, prioridade
-  0x10) a cada bloco de 256 quadros: `__sceSasCore` para `snd_mix_buf` (modo 0x10), efeito global, `snd_streams_decode`
+- **Como o jogo produz som (`BOOT/snd_out.c`, `libsas.c`, `libwave.c`):** a thread de som (`Snd_ThreadMain`, prioridade
+  0x10) a cada bloco de 256 quadros: `__sceSasCore` para `WaveOutBuf` (modo 0x10), efeito global, `Sndi_MainThreadProgAtrac`
   (decodifica os fluxos Atrac para os anéis de PCM e soma 256 quadros de cada no bloco, com pan), depois
-  `wave_audio_write(2, vol, vol, buf)` → `sceAudioOutputPannedBlocking(wave_hw_ch[2], ...)` com o volume mestre
-  (`m->cur << 1`). As vozes SAS: `snd_obj_begin` (`snd_alloc.c`) faz `SetVoice` (VAG cru do banco, sem cabeçalho
-  `VAGp`), `SetPitch` (afinação com espalhamento aleatório), `SetVolume(0)` e `SetSimpleADSR`; `snd_voices_update`
+  `sceWaveAudioWriteBlocking(2, vol, vol, buf)` → `sceAudioOutputPannedBlocking(wave_hw_ch[2], ...)` com o volume mestre
+  (`m->cur << 1`). As vozes SAS: `Sndi_PlayGo` (`snd_alloc.c`) faz `SetVoice` (VAG cru do banco, sem cabeçalho
+  `VAGp`), `SetPitch` (afinação com espalhamento aleatório), `SetVolume(0)` e `SetSimpleADSR`; `Sndi_MainThreadProgVag`
   aplica o volume/pan e dá o `KeyOn` no bloco seguinte, e libera a voz quando `GetEndFlag` acende o bit. Nenhum
   `sceAudioOutputPanned` não bloqueante, `ChangeChannelConfig` ou `GetChannelRestLength` é chamado no caminho.
 - **A música do duelo é masterizada no limite:** o PCM do ffmpeg bate em ±32768 a cada 5 s; no WAV o pico constante
@@ -504,7 +504,7 @@ ataque). O trecho do título no WAV tem correlação 1,0000 com o PCM que o ffmp
   OSK agora dá `Player`. Nenhum "font: no glyph" em todo o caminho título → história.
 - **ffmpeg avisa "non monotonically increasing dts"** a cada pacote do demuxer WAV com Atrac3+; a saída está certa
   (correlação 1,0 com o que o jogo mistura); `-loglevel fatal` esconde.
-- **Falta:** reverb do SAS (`RevType/RevParam/RevVON` aceitos e ignorados: só o dry sai; `snd_fx_setup` liga o wet
+- **Falta:** reverb do SAS (`RevType/RevParam/RevVON` aceitos e ignorados: só o dry sai; `Snd_SetEffectTyp` liga o wet
   quando uma cena pede um tipo de efeito), vozes de ruído e PCM (não usadas), o atraso de 32 amostras no key-on, `sceAudioOutputPanned` não
   bloqueante (tratado como bloqueante), vídeo PMF (feito no passo 7a), o
   `.at3` decodificado de forma síncrona na primeira vez (centenas de ms por clipe novo; o cache resolve nas seguintes).
@@ -524,19 +524,19 @@ fluxo Atrac3+ extraído à mão (ganho 0,80 = volume de BGM 12/15; o WAV começa
 do `init` que o jogo descarta). **Clipe de duelo:** `movie/dm_attack.pmf` (ataque do Dark Magician, 6 s, 133
 quadros de áudio) toca inteiro pelo mesmo tocador com `TAGFORCE_PMF=<arquivo>` (gancho de teste do `mpeg.c`: troca
 o arquivo de qualquer filme que o jogo abra; aqui o do título), com o som no WAV e a volta ao título. Dentro de um
-duelo o clipe sai pelo mesmo `movie_run` (`dd_movie_show`, `libduel_draw/dd_chara06.c`: bloco de `0x17CC00`, anel
+duelo o clipe sai pelo mesmo `movie_play_simple2` (`dd_movie_show`, `libduel_draw/dd_chara06.c`: bloco de `0x17CC00`, anel
 de 160 pacotes, que cabe: 160 × 2152 + 2 quadros + som < 0x17CC00), mas não foi visto numa partida: ele só toca
 quando o par (personagem, carta) do invocador está em `dmgr_cutin_attack`/`dmgr_cutin_effect`
 (`libduel_mgr/dmgr_event.c`: Jaden + Flame Wingman 6344, Zane + Cyber Dragon 6485...) ou no zoom de carta dos
-eventos de tutorial (cartas 4027 e 5224, `cfg_get_flag(0)`); nove demos de modo atrativo (`TAGFORCE_RTC=1..9`,
+eventos de tutorial (cartas 4027 e 5224, `YgSys_IsDuelOption(0)`); nove demos de modo atrativo (`TAGFORCE_RTC=1..9`,
 250-330 s) não invocaram nenhum, e o caminho Database → Tutorial mostra a lista `libtutoriallist` vazia (ver
 achados). Quadros em `build/host/frames_7a/*.png` (gitignored).
 
 | Arquivo | O quê |
 |---|---|
-| `platform/pc/mpeg.c` | `sceMpeg*` (todas as 25 que o `movie.c`/`pmf_umd.c` chamam). O anel (`SceMpegRingbuffer` de 0x80 bytes do jogo) guarda só capacidade, pacotes com dados, callback e argumento: `RingbufferPut` chama o callback do jogo (`pmf_read_blocks`, lê N blocos de 2 KB do arquivo) e soma o que ele devolveu; `AvailableSize` = capacidade − pacotes; cada `GetAvcAu`/`GetAtracAu` esvazia o anel até 1 pacote (a thread leitora do jogo segue alimentando até o fim do fluxo) e, quando os dois fluxos acabaram, até 0 (o laço principal termina em "leitor pausado e anel livre"). Nada do anel é demultiplexado: o arquivo por trás é achado pelo fd (`cbArg` é o `MovieFile` do jogo, fd na primeira palavra; `host_io_fd_path` do `io.c`). Vídeo: um `ffmpeg -i x.pmf -an -f rawvideo -pix_fmt rgba -fps_mode passthrough pipe:1` por filme, lido um quadro adiante em `GetAvcAu` (fim do pipe = `0x80618001`, sem dados) e copiado em `AvcDecode` para o buffer 8888 de 512 de largura do jogo (`got` = 1). Áudio: o fluxo privado 1 do MPEG-PS é demultiplexado aqui (andando pelos pacotes a partir do offset do cabeçalho PSMF: pack `BA` de 14 + stuffing, PES com tamanho de 16 bits, sub-cabeçalho privado de 4 bytes), os quadros Atrac3+ (`0F D0 ss ss 00 00 00 00`, tamanho = `(ss & 0x3FF) * 8 + 16`) perdem o cabeçalho de 8 bytes e vão num RIFF/AT3 com o `fmt` dos clipes do próprio jogo (`WAVE_FORMAT_EXTENSIBLE`, GUID do Atrac3+, block align 744 na abertura) para o `host_at3_decode` do `atrac.c` (cache `~/.cache/tagforce/at3/<hash>.pcm`, mmap); `AtracDecode` entrega 2048 quadros estéreo por chamada, zeros no fim. Timestamps como o PPSSPP: primeiro pts do cabeçalho (0x56, 90000 em todos os PMF), +3003 por AU de vídeo, +4180 por AU de áudio; `vid_sync_state` do jogo fica em "sincronizado". `QueryStreamOffset/Size` leem o cabeçalho PSMF (offset em 8, tamanho em 0xC, largura/altura em 0x8E/0x8F × 16); `QueryMemSize` 0x10000, `RingbufferQueryMemSize` pacotes × 2152, `QueryAtracEsSize` 2112/8192, `InitAu` pts/dts −1; `Delete` mata o ffmpeg e desmapeia o PCM. Sem ffmpeg: vídeo vazio e áudio em silêncio com a duração do fluxo (o jogo mostra nada e termina), sem travar |
-| `platform/pc/kernel.c` | `sceKernelRegisterSubIntrHandler/Release/Enable/DisableSubIntr` para a interrupção 30 (vblank): uma thread do kernel de prioridade 0 (`vblank_intr`, criada no primeiro registro) chama os handlers a cada vblank; o `movie.c` registra `ctrl_vblank_handler`, que acende o event flag que a thread de display e o laço principal esperam (sem isso o vídeo nunca avançava). `thread_end` e `host_cpu_leave` soltam o contexto GL (`host_gfx_release`): a thread de display do filme desenha (`sceDisplaySetFrameBuf`) e depois morre; morrendo dona do contexto, o próximo `glXMakeCurrent` de outra thread dava `BadAccess` e matava o processo no fim do vídeo. **Correção do travamento** (abaixo) e `SIGUSR1` imprime o estado de cada thread do jogo (nome, prioridade, em que espera, objeto, deadline) |
-| `platform/pc/ge.c` | `sceDmacMemcpy` real (memcpy) que anota o último endereço da EDRAM escrito pela CPU; `sceDisplaySetFrameBuf` desse endereço sobe os pixels (8888, 272 linhas, `bufw` de passo) para o FBO do offset antes de apresentar: é o caminho dos quadros do filme (`disp_present`: DMA para 0x88000/0x110000 e `SetFrameBuf`) |
+| `platform/pc/mpeg.c` | `sceMpeg*` (todas as 25 que o `movie.c`/`pmf_umd.c` chamam). O anel (`SceMpegRingbuffer` de 0x80 bytes do jogo) guarda só capacidade, pacotes com dados, callback e argumento: `RingbufferPut` chama o callback do jogo (`ringbufferCallBack`, lê N blocos de 2 KB do arquivo) e soma o que ele devolveu; `AvailableSize` = capacidade − pacotes; cada `GetAvcAu`/`GetAtracAu` esvazia o anel até 1 pacote (a thread leitora do jogo segue alimentando até o fim do fluxo) e, quando os dois fluxos acabaram, até 0 (o laço principal termina em "leitor pausado e anel livre"). Nada do anel é demultiplexado: o arquivo por trás é achado pelo fd (`cbArg` é o `MovieFile` do jogo, fd na primeira palavra; `host_io_fd_path` do `io.c`). Vídeo: um `ffmpeg -i x.pmf -an -f rawvideo -pix_fmt rgba -fps_mode passthrough pipe:1` por filme, lido um quadro adiante em `GetAvcAu` (fim do pipe = `0x80618001`, sem dados) e copiado em `AvcDecode` para o buffer 8888 de 512 de largura do jogo (`got` = 1). Áudio: o fluxo privado 1 do MPEG-PS é demultiplexado aqui (andando pelos pacotes a partir do offset do cabeçalho PSMF: pack `BA` de 14 + stuffing, PES com tamanho de 16 bits, sub-cabeçalho privado de 4 bytes), os quadros Atrac3+ (`0F D0 ss ss 00 00 00 00`, tamanho = `(ss & 0x3FF) * 8 + 16`) perdem o cabeçalho de 8 bytes e vão num RIFF/AT3 com o `fmt` dos clipes do próprio jogo (`WAVE_FORMAT_EXTENSIBLE`, GUID do Atrac3+, block align 744 na abertura) para o `host_at3_decode` do `atrac.c` (cache `~/.cache/tagforce/at3/<hash>.pcm`, mmap); `AtracDecode` entrega 2048 quadros estéreo por chamada, zeros no fim. Timestamps como o PPSSPP: primeiro pts do cabeçalho (0x56, 90000 em todos os PMF), +3003 por AU de vídeo, +4180 por AU de áudio; `avsync_Compare` do jogo fica em "sincronizado". `QueryStreamOffset/Size` leem o cabeçalho PSMF (offset em 8, tamanho em 0xC, largura/altura em 0x8E/0x8F × 16); `QueryMemSize` 0x10000, `RingbufferQueryMemSize` pacotes × 2152, `QueryAtracEsSize` 2112/8192, `InitAu` pts/dts −1; `Delete` mata o ffmpeg e desmapeia o PCM. Sem ffmpeg: vídeo vazio e áudio em silêncio com a duração do fluxo (o jogo mostra nada e termina), sem travar |
+| `platform/pc/kernel.c` | `sceKernelRegisterSubIntrHandler/Release/Enable/DisableSubIntr` para a interrupção 30 (vblank): uma thread do kernel de prioridade 0 (`vblank_intr`, criada no primeiro registro) chama os handlers a cada vblank; o `movie.c` registra `vblankHandler`, que acende o event flag que a thread de display e o laço principal esperam (sem isso o vídeo nunca avançava). `thread_end` e `host_cpu_leave` soltam o contexto GL (`host_gfx_release`): a thread de display do filme desenha (`sceDisplaySetFrameBuf`) e depois morre; morrendo dona do contexto, o próximo `glXMakeCurrent` de outra thread dava `BadAccess` e matava o processo no fim do vídeo. **Correção do travamento** (abaixo) e `SIGUSR1` imprime o estado de cada thread do jogo (nome, prioridade, em que espera, objeto, deadline) |
+| `platform/pc/ge.c` | `sceDmacMemcpy` real (memcpy) que anota o último endereço da EDRAM escrito pela CPU; `sceDisplaySetFrameBuf` desse endereço sobe os pixels (8888, 272 linhas, `bufw` de passo) para o FBO do offset antes de apresentar: é o caminho dos quadros do filme (`swap_buffer`: DMA para 0x88000/0x110000 e `SetFrameBuf`) |
 | `platform/pc/io.c` | guarda o caminho do host de cada fd; `host_io_fd_path` |
 | `platform/pc/atrac.c` | `decode` virou `host_at3_decode` (exportada) |
 
@@ -544,7 +544,7 @@ achados). Quadros em `build/host/frames_7a/*.png` (gitignored).
 
 - **O travamento "os quadros param" (passo 5a, 3 em ~15 rodadas) era uma condição de corrida no `block()` do
   escalonador.** Reproduzido em 3 de 3 demos de 330 s (`TAGFORCE_RTC=1,2,3`, parando aos 97, 153 e 193 s, em telas
-  diferentes: título, duelo, apresentação). O despejo por `SIGUSR1` mostrou `user_main`, `snd_thread_main` e
+  diferentes: título, duelo, apresentação). O despejo por `SIGUSR1` mostrou `_main`, `Snd_ThreadMain` e
   `vblank_intr` todas em "delay" com o deadline 14 s no passado, e o gdb (o jogo precisa rodar *debaixo* do gdb:
   `ptrace_scope` impede o attach) as mostrou em `pthread_cond_wait` **sem timeout**. O `block()` lia o relógio
   duas vezes: `ready(me)` (deadline passou?) e depois `now < deadline` (dorme com timeout?). Quando o deadline
@@ -553,19 +553,19 @@ achados). Quadros em `build/host/frames_7a/*.png` (gitignored).
   também esperavam por ela. Com a thread do vblank (um deadline a cada 16 ms) a janela era atingida em minutos.
   Correção: uma leitura do relógio por volta, usada nos dois testes (`ready_at`). Depois: 3 de 3 demos de 330 s
   inteiras (título → abertura → demo → título → abertura de novo), nenhuma parada.
-- **Como o jogo toca um PMF (`BOOT/movie.c`, código de exemplo PSMF da Sony):** `movie_run` recebe o bloco de memória
+- **Como o jogo toca um PMF (`BOOT/movie.c`, código de exemplo PSMF da Sony):** `movie_play_simple2` recebe o bloco de memória
   (5 MB no título, `0x17CC00` nos clipes de duelo), anel de `packets << 2` pacotes (256 e 160), `sceMpegCreate` com
   largura 512, modo 0; lê 2 KB do cabeçalho para `QueryStreamOffset/Size`; registra os fluxos AVC e Atrac; dois
   buffers de quadro de 0x88000 (512×272×4, `sceDisplaySetFrameBuf(buf, 0x200, 3, 1)` = 8888) e dois de som de
-  `out_size` (8192: 2048 quadros estéreo, `wave_set_sample(0, 0x800)`); três threads (display 0x3E, leitora 0x40,
+  `out_size` (8192: 2048 quadros estéreo, `sceWaveAudioSetSample(0, 0x800)`); três threads (display 0x3E, leitora 0x40,
   som 0x3D; a principal passa a 0x3F) e um handler de vblank. Laço principal, por vblank: `GetAtracAu` →
   `AtracDecode` (o primeiro, `init` = 1, não é comprometido), `GetAvcAu` → `AvcDecode` (`got` = 1 compromete o
   quadro com o pts do AU, `((int *)au)[1]`); `0x80618001` dos `GetAu` é "sem dados" e é tolerado. O display começa
-  quando os dois anéis estão cheios e o leitor parado (`movie_check_end`); a thread de display mostra um quadro a
-  cada dois vblanks, segurando ou descartando pelo `pts` do som (`vid_sync_state`, ±2 quadros); fim = leitor
+  quando os dois anéis estão cheios e o leitor parado (`startCheck`); a thread de display mostra um quadro a
+  cada dois vblanks, segurando ou descartando pelo `pts` do som (`avsync_Compare`, ±2 quadros); fim = leitor
   pausado (todo o fluxo alimentado) e anel livre; depois `AvcDecodeStop` (`got` = 0 aqui) e as threads terminam
-  com os flags 8/0xFF. `movie_play` (`sndapi.c`) sempre passa `flags | 1`: "mudo" só pula o `sceWaveInit`/`wave_exit`,
-  o som sai por `wave_audio_write(0, vol, vol)` com o volume de BGM. Pular: qualquer botão com `flags & 2`
+  com os flags 8/0xFF. `YgSys_Movie_PlayFile` (`sndapi.c`) sempre passa `flags | 1`: "mudo" só pula o `sceWaveInit`/`sceWaveExit`,
+  o som sai por `sceWaveAudioWriteBlocking(0, vol, vol)` com o volume de BGM. Pular: qualquer botão com `flags & 2`
   (abertura), × ou Start.
 - **PMF = cabeçalho PSMF de 2048 bytes + MPEG-PS:** todos os 47 `movie/*.pmf` são 480×272, estéreo 44,1 kHz,
   primeiro pts 90000, `offset + tamanho == tamanho do arquivo`. O ffmpeg demultiplexa o H.264 direto do `.pmf`
@@ -587,7 +587,7 @@ achados). Quadros em `build/host/frames_7a/*.png` (gitignored).
   `TAGFORCE_TRACE_ATRAC=1` deixa o `.at3` demultiplexado do filme no cache para comparar à mão.
 - **Falta:** o clipe dentro de um duelo real (caminho e condições acima); `sceMpegAvcDecodeMode` (o jogo não chama:
   sempre 8888); `got` = 0 no `AvcDecodeStop` (o firmware pode devolver o último quadro atrasado do decodificador;
-  o jogo só faria um `disp_commit` a mais); o cabeçalho de 2 KB e o offset são lidos do PSMF, mas o tamanho e a
+  o jogo só faria um `dispbuf_dataSet` a mais); o cabeçalho de 2 KB e o offset são lidos do PSMF, mas o tamanho e a
   taxa de amostragem do áudio são fixos em 2 canais / 44,1 kHz (os 47 PMF são assim).
 
 ## 10. Passo 7b: primeiro teste com teclado de verdade (2026-11-14)

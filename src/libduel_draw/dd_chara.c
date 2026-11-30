@@ -7,20 +7,20 @@
 #include "libduel_draw.h"
 
 void *memset(void *, int, unsigned int);
-void *dl_select_layer(int layer, unsigned int *size);
-int dl_set_list(void *list);
-void mtx_set_mode(int mode);
-void mtx_push(void);
-void mtx_pop(void);
-void mtx_identity(void);
-void mtx_get_proj(float *fovy, float *aspect, float *near, float *far);
-void mtx_perspective(float fovy, float aspect, float near, float far);
-void *mtx_flush_alias(void *list);
-void snd_channel_update(int slot);
-void *ehp_find(void *pack, const char *name, int *size);
-int sysvar_get_a98(void);
-int charmap_lookup(int ch, int *kind_out);
-int charmap_lookup2(int code, DdCharInfo *out);
+void *EhPckt_Open(int layer, unsigned int *size);
+int EhPckt_Close(void *list);
+void EhGum_MatrixMode(int mode);
+void EhGum_PushMatrix(void);
+void EhGum_PopMatrix(void);
+void EhGum_LoadIdentity(void);
+void EhGum_GetPerspectiveParams(float *fovy, float *aspect, float *near, float *far);
+void EhGum_Perspective(float fovy, float aspect, float near, float far);
+void *EhGumPckt_UpdateMatrix(void *list);
+void YgSys_SndCancelDuelVoice(int slot);
+void *EhFolder_SearchFile(void *pack, const char *name, int *size);
+int YgSys_IsNetActive(void);
+int YgSys_GetChrPatternID(int ch, int *kind_out);
+int YgSys_GetChrComponent(int code, DdCharInfo *out);
 
 void caption_init(void);
 void voice_tables_init(void);
@@ -37,7 +37,7 @@ void dd_chr_load(DdCharSlot *s);
 void dd_lp_close(void);
 void dd_chr_anim_set(DdCharSlot *s, int arg);
 void voice_reset(DdCharSlot *s);
-void voice_start(DdCharSlot *s, int a, int b);
+void Snd_PlayVOICE(DdCharSlot *s, int a, int b);
 int dd_chr_anim_done(DdCharSlot *s);
 void dd_chr_bone_mtx(DdCharSlot *s, void *out, int bone);
 void dd_chr_attach_mtx(DdCharSlot *s, void *out, int bone);
@@ -130,30 +130,30 @@ void dd_chara_draw(void)
     float near;
     float far;
 
-    list = dl_select_layer(7, 0);
+    list = EhPckt_Open(7, 0);
     list = dd_ryusen_draw(list);
-    mtx_set_mode(0);
-    mtx_push();
-    mtx_set_mode(1);
-    mtx_push();
-    mtx_set_mode(2);
-    mtx_push();
+    EhGum_MatrixMode(0);
+    EhGum_PushMatrix();
+    EhGum_MatrixMode(1);
+    EhGum_PushMatrix();
+    EhGum_MatrixMode(2);
+    EhGum_PushMatrix();
     list = dd_chr_draw(list, dd_chara_mgr.cur);
-    mtx_get_proj(&fovy, &aspect, &near, &far);
+    EhGum_GetPerspectiveParams(&fovy, &aspect, &near, &far);
     far = 10000.0f;
-    mtx_set_mode(0);
-    mtx_identity();
-    mtx_perspective(fovy, aspect, near, far);
-    list = mtx_flush_alias(list);
+    EhGum_MatrixMode(0);
+    EhGum_LoadIdentity();
+    EhGum_Perspective(fovy, aspect, near, far);
+    list = EhGumPckt_UpdateMatrix(list);
     dd_mtx_save();
-    dl_set_list(list);
-    mtx_set_mode(0);
-    mtx_pop();
-    mtx_set_mode(1);
-    mtx_pop();
-    mtx_set_mode(2);
-    mtx_pop();
-    dl_set_list(mtx_flush_alias(dl_select_layer(8, 0)));
+    EhPckt_Close(list);
+    EhGum_MatrixMode(0);
+    EhGum_PopMatrix();
+    EhGum_MatrixMode(1);
+    EhGum_PopMatrix();
+    EhGum_MatrixMode(2);
+    EhGum_PopMatrix();
+    EhPckt_Close(EhGumPckt_UpdateMatrix(EhPckt_Open(8, 0)));
 }
 
 void dd_chara_update(void)
@@ -227,7 +227,7 @@ int dd_chara_redraw(int arg)
 
 void dd_chara_anim(int a, int b)
 {
-    voice_start(dd_chara_mgr.cur, a, b);
+    Snd_PlayVOICE(dd_chara_mgr.cur, a, b);
 }
 
 int dd_chara_ready(void)
@@ -251,7 +251,7 @@ void dd_chara_reset(void)
     if (m->cur != 0) {
         dd_chara_redraw(-1);
         dd_lp_close();
-        snd_channel_update(m->cur->index);
+        YgSys_SndCancelDuelVoice(m->cur->index);
     }
 }
 
@@ -313,10 +313,10 @@ int dd_chara_kao(int i)
     pack = dd_cutin_get(chr, variant);
     if (pack == 0)
         return 0;
-    t = ehp_find(pack, dd_kao_ptrs_name, 0);
+    t = EhFolder_SearchFile(pack, dd_kao_ptrs_name, 0);
     if (t == 0)
         return 0;
-    if (sysvar_get_a98() != 0 && chr < 2)
+    if (YgSys_IsNetActive() != 0 && chr < 2)
         return t[variant + 1];
     return t[0];
 }
@@ -391,8 +391,8 @@ DdCharSetup dd_chara_setup_fn(int chr, int variant)
     if (fn == 0) {
         DdCharInfo info = { 0 };
 
-        code = charmap_lookup(chr, 0);
-        charmap_lookup2(code, &info);
+        code = YgSys_GetChrPatternID(chr, 0);
+        YgSys_GetChrComponent(code, &info);
         if (code == 1000)
             fn = chr1000_setup;
         else if (info.kind < 3)

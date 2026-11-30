@@ -5,8 +5,8 @@
    rows (picture, name, kind/attribute icons, level, ATK/DEF and the rental counters). */
 #include "libselect_card.h"
 
-int cfg_get_byte0_hi2(void);
-void font_set_flag4000(int on);
+int YgSys_GetDeckViewMode(void);
+void YgFont_SetMatrixFontFlg(int on);
 void *sc_draw_sort_icon(void *list, int sort, int x, int y);
 void *sc_draw_dir_icon(void *list, int dir, int x, int y);
 void *sc_draw_filter_icon(void *list, int filter, int x, int y);
@@ -49,7 +49,7 @@ void *sc_draw_headers(void *list)
     list = sc_draw_dir_icon(list, l->dir, x + 18, y);
     if (l->filter != 0) {
         show = 1;
-        if (scv.popup == 4 && scv.side == 0 && (gfx_get_state()[0] >> 2 & 1))
+        if (scv.popup == 4 && scv.side == 0 && (EhGe_GetInfo()[0] >> 2 & 1))
             show = 0;
         if (show) {
             list = sc_draw_filter_icon(list, l->filter, x + 37, y);
@@ -76,7 +76,7 @@ void *sc_draw_headers(void *list)
         break;
     }
     if (show) {
-        mark = cfg_get_byte0_hi2();
+        mark = YgSys_GetDeckViewMode();
         if (mark != 0)
             list = sc_draw_flag_icon(list, PT(x, y + 3), mark, res_get(0x800A));
     }
@@ -109,7 +109,7 @@ void *sc_draw_headers(void *list)
         list = sc_draw_dir_icon(list, l->dir, x + 18, y);
         if (l->filter != 0) {
             show = 1;
-            if (scv.popup == 4 && scv.side == 1 && (gfx_get_state()[0] >> 2 & 1))
+            if (scv.popup == 4 && scv.side == 1 && (EhGe_GetInfo()[0] >> 2 & 1))
                 show = 0;
             if (show) {
                 list = sc_draw_filter_icon(list, l->filter, x + 37, y);
@@ -136,7 +136,7 @@ void *sc_draw_headers(void *list)
             break;
         }
         if (show) {
-            mark = cfg_get_byte0_hi2();
+            mark = YgSys_GetDeckViewMode();
             if (mark != 0)
                 list = sc_draw_flag_icon(list, PT(x, y + 3), mark, res_get(0x800A));
         }
@@ -219,12 +219,12 @@ void *sc_draw_count(void *list, unsigned short x, ScRect *r, unsigned short ndig
 {
     if (r->w <= 0 || r->h <= 0)
         return list;
-    list = dl_scissor(list, r->x, r->y, r->w, r->h);
-    list = dl_enable(list, 2);
-    font_set_size(11, 12);
-    font_set_color(0xFF000000);
+    list = EhPckt_GuScissor(list, r->x, r->y, r->w, r->h);
+    list = EhPckt_GuEnable(list, 2);
+    YgFont_SetSize(11, 12);
+    YgFont_SetDefaultColor(0xFF000000);
     list = sc_draw_num_text(list, (short)x, (short)(r->y + 1), value, 8, ndig, 0);
-    return dl_disable(list, 2);
+    return EhPckt_GuDisable(list, 2);
 }
 
 void *sc_draw_panes(void *list)
@@ -302,7 +302,7 @@ void *sc_draw_grid(void *list, ScPane *p)
                 rank = e->rank;
             }
             list = sc_draw_card_pict(list, x, y, 1, color, e, res_get(0x8001), res_get(0x8002), res_get(0x8032));
-            list = sc_draw_card_marks(list, x, y, e, 1, inv_get_state(e->id == 1), 0, rank, res_get(0x8009), res_get(0x800A));
+            list = sc_draw_card_marks(list, x, y, e, 1, YgSys_GetMark(e->id == 1), 0, rank, res_get(0x8009), res_get(0x800A));
             x += (unsigned short)lay->cell_w;
             idx++;
             if (idx >= l->count)
@@ -337,7 +337,7 @@ void *sc_draw_row(void *list, unsigned short x, unsigned short y, unsigned short
     unsigned short id;
     unsigned short *name;
 
-    attr = card_get_attribute_icon(e->id);
+    attr = CARD_GetFrame(e->id);
     full = 0;
     rank = 0;
     list = sc_draw_row_frame(list, PT(x + 23, y), w, attr, res_get(0x8006));
@@ -348,32 +348,32 @@ void *sc_draw_row(void *list, unsigned short x, unsigned short y, unsigned short
     }
     list = sc_draw_card_pict(list, x, y, 1, color, e, res_get(0x8001), res_get(0x8002), res_get(0x8032));
     tx = x + 29;
-    font_text_set(list);
-    font_set_size(12, 12);
-    font_set_color(0xFF000000);
-    if (cfg_get_language() != 0) {
-        font_set_flag4000(1);
-        font_set_flag8(0);
+    YgFont_SetEhPckt(list);
+    YgFont_SetSize(12, 12);
+    YgFont_SetDefaultColor(0xFF000000);
+    if (YgSys_GetLang() != 0) {
+        YgFont_SetMatrixFontFlg(1);
+        YgFont_SetWordSeparateFlg(0);
     }
-    name = card_get_name(e->id);
-    font_draw_text((unsigned int)tx << 6, (y + 2) << 6, (w - 54) << 6, name); /* cast: no CSE of tx with the branches */
-    if (cfg_get_language() != 0) {
-        font_set_flag4000(0);
-        font_set_flag8(1);
+    name = CARD_GetCardName(e->id);
+    YgFont_PrintLine64((unsigned int)tx << 6, (y + 2) << 6, (w - 54) << 6, name); /* cast: no CSE of tx with the branches */
+    if (YgSys_GetLang() != 0) {
+        YgFont_SetMatrixFontFlg(0);
+        YgFont_SetWordSeparateFlg(1);
     }
-    list = font_text_clear();
+    list = YgFont_GetEhPckt();
     if (attr - 7 < 2u) {
-        type = card_get_prop5_hi(e->id);
-        kind = card_get_kind(e->id);
+        type = CARD_GetIcon(e->id);
+        kind = CARD_GetAttr(e->id);
         list = sc_draw_kind_icon(list, tx, y + 14, kind);
         list = sc_draw_attr_icon(list, tx + 18, y + 14, type);
         tx += 193;
     } else {
-        type = card_get_type(e->id);
-        kind = card_get_kind(e->id);
-        atk = card_get_atk_q(e->id);
-        def = card_get_def_q(e->id);
-        level = card_get_level(e->id);
+        type = CARD_GetType(e->id);
+        kind = CARD_GetAttr(e->id);
+        atk = CARD_GetAtk2(e->id);
+        def = CARD_GetDef2(e->id);
+        level = CARD_GetLevel(e->id);
         list = sc_draw_kind_icon(list, tx, y + 14, kind);
         list = sc_draw_type_icon(list, tx + 18, y + 14, type);
         list = sc_draw_level(list, PT(tx + 37, y + 16), level, 0xFF000000, res_get(0x8009));
@@ -392,34 +392,34 @@ void *sc_draw_row(void *list, unsigned short x, unsigned short y, unsigned short
             c.c[1].icon = 5;
             c.c[1].value = sc_list_count_id(&sc.list[1], e->id, 0);
             c.c[2].icon = 6;
-            c.c[2].value = inv_get_count(e->id);
+            c.c[2].value = YgSys_GetTrunk(e->id);
             break;
         default:
-            if (card_attribute_icon_is3(e->id)) {
+            if (CARD_IsThisFusionMonster(e->id)) {
                 c.c[1].icon = 3;
                 c.c[0].icon = 0;
-                for (i = 0; i < deck_count(3); i++) {
-                    if (e->id == deck_get_card(3, i))
+                for (i = 0; i < YgSys_GetDeckCount(3); i++) {
+                    if (e->id == YgSys_GetCardInDeck(3, i))
                         c.c[1].value++;
                 }
-                for (i = 0; i < partner_count_get(); i++) {
-                    if (e->id == partner_id_get(i) && partner_state_get(i) == 3)
+                for (i = 0; i < YgSys_GetRentalCount(); i++) {
+                    if (e->id == YgSys_GetRentalCard(i) && YgSys_GetRentalTo(i) == 3)
                         c.c[1].color = 0xFF0080FF;
                 }
             } else {
-                for (i = 0; i < deck_count(1); i++) {
-                    if (e->id == deck_get_card(1, i))
+                for (i = 0; i < YgSys_GetDeckCount(1); i++) {
+                    if (e->id == YgSys_GetCardInDeck(1, i))
                         c.c[0].value++;
                 }
-                for (i = 0; i < deck_count(2); i++) {
-                    if (e->id == deck_get_card(2, i))
+                for (i = 0; i < YgSys_GetDeckCount(2); i++) {
+                    if (e->id == YgSys_GetCardInDeck(2, i))
                         c.c[1].value++;
                 }
-                for (i = 0; i < partner_count_get(); i++) {
-                    if (e->id == partner_id_get(i)) {
-                        if (partner_state_get(i) == 1)
+                for (i = 0; i < YgSys_GetRentalCount(); i++) {
+                    if (e->id == YgSys_GetRentalCard(i)) {
+                        if (YgSys_GetRentalTo(i) == 1)
                             c.c[0].color = 0xFF0080FF;
-                        if (partner_state_get(i) == 2)
+                        if (YgSys_GetRentalTo(i) == 2)
                             c.c[1].color = 0xFF0080FF;
                     }
                 }
@@ -431,9 +431,9 @@ void *sc_draw_row(void *list, unsigned short x, unsigned short y, unsigned short
         }
         list = sc_draw_counters(list, PT(tx + 7, y + 14), c.c, res_get(0x8006), res_get(0x800A));
     }
-    if (inv_get_flag7(e->id))
+    if (YgSys_IsVisible(e->id))
         list = sc_draw_flag_icon(list, PT(x + w - 24, y + 3), 2, res_get(0x800A));
-    return sc_draw_card_marks(list, x, y, e, full, inv_get_state(e->id == 1), 0, rank, res_get(0x8009), res_get(0x800A));
+    return sc_draw_card_marks(list, x, y, e, full, YgSys_GetMark(e->id == 1), 0, rank, res_get(0x8009), res_get(0x800A));
 }
 
 /* small rows of the second pane (modes 2 and 3) */
@@ -469,7 +469,7 @@ void *sc_draw_row_small(void *list, unsigned short x, unsigned short y, unsigned
     unsigned short level;
     unsigned short tx;
 
-    attr = card_get_attribute_icon(e->id);
+    attr = CARD_GetFrame(e->id);
     list = sc_draw_row_frame(list, PT(x + 26, y), w, attr, res_get(0x8006));
     color = 0xFFFFFFFF;
     rank = 0;
@@ -478,34 +478,34 @@ void *sc_draw_row_small(void *list, unsigned short x, unsigned short y, unsigned
         rank = e->rank;
     }
     list = sc_draw_card_pict(list, x, y + 1, 1, color, e, res_get(0x8001), res_get(0x8002), res_get(0x8032));
-    list = sc_draw_card_marks(list, x, y + 1, e, 1, inv_get_state(e->id == 1), 0, rank, res_get(0x8009), res_get(0x800A));
-    if (cfg_get_language() != 0)
-        font_set_flag8(0);
-    font_text_set(list);
-    font_set_size(12, 12);
-    font_set_color(0xFF000000);
-    if (cfg_get_language() != 0) {
-        font_set_flag4000(1);
-        font_set_flag8(0);
+    list = sc_draw_card_marks(list, x, y + 1, e, 1, YgSys_GetMark(e->id == 1), 0, rank, res_get(0x8009), res_get(0x800A));
+    if (YgSys_GetLang() != 0)
+        YgFont_SetWordSeparateFlg(0);
+    YgFont_SetEhPckt(list);
+    YgFont_SetSize(12, 12);
+    YgFont_SetDefaultColor(0xFF000000);
+    if (YgSys_GetLang() != 0) {
+        YgFont_SetMatrixFontFlg(1);
+        YgFont_SetWordSeparateFlg(0);
     }
-    font_draw_text((x + 27) << 6, y << 6, (w - 27) << 6, card_get_name(e->id));
-    if (cfg_get_language() != 0) {
-        font_set_flag4000(0);
-        font_set_flag8(1);
+    YgFont_PrintLine64((x + 27) << 6, y << 6, (w - 27) << 6, CARD_GetCardName(e->id));
+    if (YgSys_GetLang() != 0) {
+        YgFont_SetMatrixFontFlg(0);
+        YgFont_SetWordSeparateFlg(1);
     }
-    list = font_text_clear();
-    if (cfg_get_language() != 0)
-        font_set_flag8(1);
-    if (card_is_monster(e->id)) {
-        atk = card_get_atk_q(e->id);
-        def = card_get_def_q(e->id);
-        level = card_get_level(e->id);
+    list = YgFont_GetEhPckt();
+    if (YgSys_GetLang() != 0)
+        YgFont_SetWordSeparateFlg(1);
+    if (CARD_IsMonster(e->id)) {
+        atk = CARD_GetAtk2(e->id);
+        def = CARD_GetDef2(e->id);
+        level = CARD_GetLevel(e->id);
         tx = x + 25;
         list = sc_draw_stat(list, atk << 16 | 2, PT(tx, y + 13), 0xA09, 0xFF000000, res_get(0x8009));
         list = sc_draw_stat(list, def << 16 | 3, PT(tx, y + 23), 0xA09, 0xFF000000, res_get(0x8009));
         list = sc_draw_level(list, PT(x + 69, y + 20), level, 0xFF000000, res_get(0x8009));
     }
-    if (inv_get_flag7(e->id))
+    if (YgSys_IsVisible(e->id))
         list = sc_draw_flag_icon(list, PT(x + 78, y + 13), 2, res_get(0x800A));
     return list;
 }

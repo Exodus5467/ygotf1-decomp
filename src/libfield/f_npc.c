@@ -105,9 +105,9 @@ void fld_npc_update(void)
                             if (n >= 10)
                                 break;
                             n++;
-                            if (fabsf_vfpu(npc->m.x9c - npc->xb4) > npc->xa4)
+                            if (sceVfpuScalarAbs(npc->m.x9c - npc->xb4) > npc->xa4)
                                 continue;
-                            if (fabsf_vfpu(npc->xa0 - npc->xb8) > npc->xa4)
+                            if (sceVfpuScalarAbs(npc->xa0 - npc->xb8) > npc->xa4)
                                 continue;
                             if (fld_cell_free(npc->xb4, npc->xb8) == 0)
                                 continue;
@@ -200,7 +200,7 @@ void fld_npc_near(FieldNpc **out, int *n, FieldNpc *p, float r)
     for (i = 0; i < 32; i++) {
         c = &b->npc[i];
         if (b->npc[i].m.active && c->m.c.visible) {
-            vec3_sub(&d, &c->m.c.pos, &p->m.c.pos);
+            sceVfpuVector3Sub(&d, &c->m.c.pos, &p->m.c.pos);
             if (!(fld_vec3_len(&d) > r)) {
                 out[*n] = c;
                 *n = *n + 1;
@@ -427,7 +427,7 @@ void fld_npc_turn_to(int id, FieldNpc *p)
     Vec3 d;
     int dir;
 
-    vec3_sub(&d, &p->m.c.pos, &n->m.c.pos);
+    sceVfpuVector3Sub(&d, &p->m.c.pos, &n->m.c.pos);
     dir = fld_dir_from_vec(&d, 1);
     field_npcs.talking = 1;
     field_npcs.talk_id = id;
@@ -509,14 +509,14 @@ int fld_npc_facing(float *best, Vec3 *pos, FieldNpc *p, FieldNpc *n)
 
     if (n->m.c.id == 0x3A)
         r = 1.5f;
-    vec3_sub(&d, pos, &p->m.c.pos);
+    sceVfpuVector3Sub(&d, pos, &p->m.c.pos);
     l = fld_vec3_len(&d);
-    if (fabsf_vfpu(d.y) >= 1.0f)
+    if (sceVfpuScalarAbs(d.y) >= 1.0f)
         return 0;
     if (l <= r) {
         fld_dir_vec(&t, p->m.c.dir);
         f = *(Vec3 *)&t;
-        dot = vec3_dot(&f, &d);
+        dot = sceVfpuVector3InnerProduct(&f, &d);
         if (dot > *best) {
             *best = dot;
             return 1;

@@ -62,25 +62,25 @@ void dd_lp_rect(void *v, float x, float y, float z, float w, float h, int tx, in
                    int texh, unsigned int color);
 int dd_task_remove_cur(void);
 int dd_free(void *p);
-void *dl_alloc_inline(void **list, int bytes);
-void *dl_select_layer(int layer, unsigned int *size);
-int dl_set_list(void *list);
-void mtx_push(void);
-void mtx_pop(void);
-void mtx_identity(void);
-void mtx_load(DdMat4 *m);
-void mat4_identity(DdMat4 *m);
+void *EhPckt_GuGetMemory(void **list, int bytes);
+void *EhPckt_Open(int layer, unsigned int *size);
+int EhPckt_Close(void *list);
+void EhGum_PushMatrix(void);
+void EhGum_PopMatrix(void);
+void EhGum_LoadIdentity(void);
+void EhGum_LoadMatrix(DdMat4 *m);
+void sceVfpuMatrix4Unit(DdMat4 *m);
 DdMat4 *mat4_mul_rot_x(DdMat4 *out, DdMat4 *m, float a);
-void mat4_inverse_ortho(DdMat4 *out, DdMat4 *m);
-void mat4_translate(DdMat4 *out, DdMat4 *m, ChrVec4 *v);
-void *draw_array(void *list, int prim, int vtype, int count, void *indices, void *verts);
-void ehf_seek(void *e, int frame);
-void *gfx_begin_2d(void *list);
-void *ehf_draw(void *list, void *ehf, void *opts);
-void *gfx_end_2d(void *list);
-float powf_vfpu(float x, float y);
+void sceVfpuMatrix4Inverse(DdMat4 *out, DdMat4 *m);
+void sceVfpuMatrix4Transfer(DdMat4 *out, DdMat4 *m, ChrVec4 *v);
+void *EhGumPckt_DrawArray(void *list, int prim, int vtype, int count, void *indices, void *verts);
+void EhfDraw_SetPauseStateFrame(void *e, int frame);
+void *EhfDraw_SetupViewPre(void *list);
+void *EhfDraw_DrawParam(void *list, void *ehf, void *opts);
+void *EhfDraw_SetupViewPost(void *list);
+float sceVfpuScalarPow(float x, float y);
 unsigned int rand(void);
-void bgm_stop(int x);
+void YgSys_SndStop(int x);
 
 void *lpc_back(void *dl, DdLpCount *c);
 void *lpc_drum(void *dl, LpDigit *d, int i);
@@ -95,31 +95,31 @@ void lpc_pulse(DdLpCount *c);
 void lpc_draw(void *o, DdLpCount *c)
 {
     DdLpMgr *m = &dd_lp;
-    void *dl = dl_select_layer(8, 0);
+    void *dl = EhPckt_Open(8, 0);
     int i;
 
-    if (region_get() == 0) {
+    if (YgSys_GetSaleZone() == 0) {
         dl = dd_lp_begin_2d(dl, c->sx, c->sy);
         dl = dd_lp_frame(dl, c->sx, c->sy);
         dl = lpc_back(dl, c);
-        dl = dl_blend_func(dl, 0, 2, 3, 0, 0);
-        dl = dl_enable(dl, 4);
-        dl = dl_set_tex_filter(dl, 1, 1);
-        dl = gim_set_texture(dl, m->nmb01);
+        dl = EhPckt_GuBlendFunc(dl, 0, 2, 3, 0, 0);
+        dl = EhPckt_GuEnable(dl, 4);
+        dl = EhPckt_GuTexFilter(dl, 1, 1);
+        dl = EhGimPckt_SetTextureSimple(dl, m->nmb01);
         for (i = 0; i < 5; i++)
             dl = lpc_drum(dl, &c->digits[i], i);
         dl = dd_lp_end_2d(dl);
     } else {
         dl = dd_lp_begin_2d(dl, c->sx, c->sy);
         dl = lpc_panel_2d(dl, c);
-        dl = dl_blend_func(dl, 0, 2, 3, 0, 0);
-        dl = dl_set_tex_filter(dl, 1, 1);
-        dl = gim_set_texture(dl, m->nmb01_a);
+        dl = EhPckt_GuBlendFunc(dl, 0, 2, 3, 0, 0);
+        dl = EhPckt_GuTexFilter(dl, 1, 1);
+        dl = EhGimPckt_SetTextureSimple(dl, m->nmb01_a);
         for (i = 0; i < 5; i++)
             dl = lpc_digit_2d(dl, c, i);
         dl = dd_lp_end_2d(dl);
     }
-    dl_set_list(dl);
+    EhPckt_Close(dl);
 }
 #ifdef NON_MATCHING
 #else
@@ -128,11 +128,11 @@ void lpc_draw(void *o, DdLpCount *c);
 
 void *lpc_back(void *dl, DdLpCount *c)
 {
-    dl = dl_blend_func(dl, 0, 2, 3, 0, 0);
-    dl = dl_set_tex_filter(dl, 0, 0);
-    dl = gim_set_texture(dl, dd_lp.nmb01);
-    dl = draw_set_offsets(dl, 48, 34, 48, 34);
-    return draw_sprite(dl, c->sx + 15, c->sy + 10, 0, 0, 68, 0, 0);
+    dl = EhPckt_GuBlendFunc(dl, 0, 2, 3, 0, 0);
+    dl = EhPckt_GuTexFilter(dl, 0, 0);
+    dl = EhGimPckt_SetTextureSimple(dl, dd_lp.nmb01);
+    dl = EhPckt_GuSpriteMode(dl, 48, 34, 48, 34);
+    return EhPckt_GuDrawSprite(dl, c->sx + 15, c->sy + 10, 0, 0, 68, 0, 0);
 }
 
 /* drum of digit i: the current face, and the next one turned by t half a turn */
@@ -146,45 +146,45 @@ void *lpc_drum(void *dl, LpDigit *d, int i)
 
     if (d->cur != -1) {
         uv = lp_digit3d_uv[d->cur];
-        cur = dl_alloc_inline(&dl, 0x60);
+        cur = EhPckt_GuGetMemory(&dl, 0x60);
         dd_lp_rect(cur, 0.0f, 0.0f, 0.0f, 0.3f, 0.5f, uv[0], uv[1], 24, 34, 128, 128, 0xFFFFFFFF);
     }
     if (d->next != -1) {
         uv = lp_digit3d_uv[d->next];
-        next = dl_alloc_inline(&dl, 0x60);
+        next = EhPckt_GuGetMemory(&dl, 0x60);
         dd_lp_rect(next, 0.0f, 0.0f, 0.0f, 0.3f, 0.5f, uv[0], uv[1], 24, 34, 128, 128, 0xFFFFFFFF);
     }
-    mtx_set_mode(2);
-    mtx_push();
-    mtx_identity();
+    EhGum_MatrixMode(2);
+    EhGum_PushMatrix();
+    EhGum_LoadIdentity();
     pos = *(DdVec4A *)lp_drum_pos;
     pos.x = (float)(5 - i) * 0.3f + -3.4f;
-    mat4_identity(&rot);
+    sceVfpuMatrix4Unit(&rot);
     mat4_mul_rot_x(&rot, &rot, d->t * 3.1415927f);
-    mtx_set_mode(1);
-    mtx_get34(&view);
-    mat4_inverse_ortho(&view, &view);
+    EhGum_MatrixMode(1);
+    EhGum_StoreMatrix(&view);
+    sceVfpuMatrix4Inverse(&view, &view);
     view.m[12] = 0.0f;
     view.m[13] = 0.0f;
     view.m[14] = 0.0f;
-    mat4_identity(&mv);
-    mat4_translate(&mv, &mv, (ChrVec4 *)&pos);
-    mat4_identity(&m);
-    mat4_mul(&m, &m, &mv);
-    mat4_mul(&m, &m, &view);
-    mat4_mul(&m, &m, &rot);
-    mtx_set_mode(2);
-    mtx_load(&m);
+    sceVfpuMatrix4Unit(&mv);
+    sceVfpuMatrix4Transfer(&mv, &mv, (ChrVec4 *)&pos);
+    sceVfpuMatrix4Unit(&m);
+    sceVfpuMatrix4Mul(&m, &m, &mv);
+    sceVfpuMatrix4Mul(&m, &m, &view);
+    sceVfpuMatrix4Mul(&m, &m, &rot);
+    EhGum_MatrixMode(2);
+    EhGum_LoadMatrix(&m);
     if (cur != 0)
-        dl = draw_array(dl, 4, 0x19F, 4, 0, cur);
+        dl = EhGumPckt_DrawArray(dl, 4, 0x19F, 4, 0, cur);
     if (next != 0) {
-        mat4_identity(&rot2);
+        sceVfpuMatrix4Unit(&rot2);
         mat4_mul_rot_x(&rot2, &rot2, 3.1415927f);
-        mat4_mul(&m, &m, &rot2);
-        mtx_load(&m);
-        dl = draw_array(dl, 4, 0x19F, 4, 0, next);
+        sceVfpuMatrix4Mul(&m, &m, &rot2);
+        EhGum_LoadMatrix(&m);
+        dl = EhGumPckt_DrawArray(dl, 4, 0x19F, 4, 0, next);
     }
-    mtx_pop();
+    EhGum_PopMatrix();
     return dl;
 }
 
@@ -203,33 +203,33 @@ void *lpc_panel_2d(void *dl, DdLpCount *c)
         int v = ALLEGREX_MIN(ALLEGREX_MAX(c->cur, 0), c->speed);
         k = 1.0f - (float)v / (float)c->speed;
     }
-    dl = dl_blend_func(dl, 0, 2, 3, 0, 0);
-    dl = dl_set_tex_filter(dl, 0, 0);
-    dl = gim_set_texture(dl, dd_lp.pnl_a01);
-    dl = draw_set_offsets(dl, 184, 122, 184, 122);
-    dl = draw_sprite(dl, c->sx, c->sy, 0, 0, 0, 0, 0);
+    dl = EhPckt_GuBlendFunc(dl, 0, 2, 3, 0, 0);
+    dl = EhPckt_GuTexFilter(dl, 0, 0);
+    dl = EhGimPckt_SetTextureSimple(dl, dd_lp.pnl_a01);
+    dl = EhPckt_GuSpriteMode(dl, 184, 122, 184, 122);
+    dl = EhPckt_GuDrawSprite(dl, c->sx, c->sy, 0, 0, 0, 0, 0);
     memset(opts, 0, sizeof(opts));
     frame = k * 99.0f;
-    ehf_seek(dd_lp.ehf, frame);
-    dl = gfx_begin_2d(dl);
-    dl = ehf_draw(dl, dd_lp.ehf, opts);
-    dl = gfx_end_2d(dl);
-    dl = dl_enable(dl, 9);
-    dl = dl_color(dl, 0xFFFFFFFF);
-    dl = dl_set_tex_filter(dl, 0, 0);
-    dl = gim_set_texture(dl, dd_lp.pnl_a01);
+    EhfDraw_SetPauseStateFrame(dd_lp.ehf, frame);
+    dl = EhfDraw_SetupViewPre(dl);
+    dl = EhfDraw_DrawParam(dl, dd_lp.ehf, opts);
+    dl = EhfDraw_SetupViewPost(dl);
+    dl = EhPckt_GuEnable(dl, 9);
+    dl = EhPckt_GuColor(dl, 0xFFFFFFFF);
+    dl = EhPckt_GuTexFilter(dl, 0, 0);
+    dl = EhGimPckt_SetTextureSimple(dl, dd_lp.pnl_a01);
     w = c->bar_a * 56.0f;
-    dl = draw_set_offsets(dl, 56, 8, w, 8);
-    dl = draw_sprite(dl, c->sx + (int)(100.0f - (float)w * 0.5f), c->sy + 12, 0, 184, 187, 0, 0);
+    dl = EhPckt_GuSpriteMode(dl, 56, 8, w, 8);
+    dl = EhPckt_GuDrawSprite(dl, c->sx + (int)(100.0f - (float)w * 0.5f), c->sy + 12, 0, 184, 187, 0, 0);
     w = c->bar_b * 56.0f;
-    dl = draw_set_offsets(dl, 56, 8, w, 8);
-    dl = draw_sprite(dl, c->sx + (int)(100.0f - (float)w * 0.5f), c->sy + 22, 0, 184, 219, 0, 0);
-    frame = (*gfx_get_state() >> 1) % 3;
+    dl = EhPckt_GuSpriteMode(dl, 56, 8, w, 8);
+    dl = EhPckt_GuDrawSprite(dl, c->sx + (int)(100.0f - (float)w * 0.5f), c->sy + 22, 0, 184, 219, 0, 0);
+    frame = (*EhGe_GetInfo() >> 1) % 3;
     {
         int *f = uv.v[frame];
 
-        dl = draw_set_offsets(dl, 65, 16, 65, 16);
-        return draw_sprite(dl, c->sx + 63, c->sy + 87, 0, f[0], f[1], 0, 0);
+        dl = EhPckt_GuSpriteMode(dl, 65, 16, 65, 16);
+        return EhPckt_GuDrawSprite(dl, c->sx + 63, c->sy + 87, 0, f[0], f[1], 0, 0);
     }
 }
 
@@ -249,8 +249,8 @@ void *lpc_digit_2d(void *dl, DdLpCount *c, int i)
     if (d == -1)
         return dl;
     uv = lp_digit2d_uv[d];
-    dl = draw_set_offsets(dl, 18, 37, w, 37);
-    return draw_sprite(dl, c->sx + 62 + w * (n - 1 - i), c->sy + 38, 0, uv[0], uv[1], 0, 0);
+    dl = EhPckt_GuSpriteMode(dl, 18, 37, w, 37);
+    return EhPckt_GuDrawSprite(dl, c->sx + 62 + w * (n - 1 - i), c->sy + 38, 0, uv[0], uv[1], 0, 0);
 }
 
 void lpc_update(DD_OBJ_DT void *o, DdLpCount *c)
@@ -265,7 +265,7 @@ void lpc_update(DD_OBJ_DT void *o, DdLpCount *c)
         if (++c->wait >= 10) {
             c->wait = 0;
             c->active = 2;
-            se_play(0x622D);
+            YgSys_SndPlaySE(0x622D);
         }
         break;
     case 2:
@@ -279,11 +279,11 @@ void lpc_update(DD_OBJ_DT void *o, DdLpCount *c)
                 goto roll;
             lpc_digits_set(c->digits, c->to);
             c->active = 3;
-            bgm_stop(0x622D);
+            YgSys_SndStop(0x622D);
             if (c->to == 0)
-                se_play(0x622B);
+                YgSys_SndPlaySE(0x622B);
             else
-                se_play(0x622E);
+                YgSys_SndPlaySE(0x622E);
         }
     roll:
         for (i = 0; i < 5; i++)
@@ -294,7 +294,7 @@ void lpc_update(DD_OBJ_DT void *o, DdLpCount *c)
             c->active = 0;
         break;
     }
-    if (region_get() != 0) {
+    if (YgSys_GetSaleZone() != 0) {
         switch (c->active) {
         case 1:
         case 2:
@@ -335,9 +335,9 @@ int lpc_digit_of(int value, int i, int blank)
 {
     int p, d;
 
-    p = ceilf_vfpu(powf_vfpu(10.0f, (float)i));
+    p = sceVfpuScalarCeil(sceVfpuScalarPow(10.0f, (float)i));
     d = value % (p * 10) / p;
-    if ((region_get() == 0 || i >= 4) && blank && value / p < 1)
+    if ((YgSys_GetSaleZone() == 0 || i >= 4) && blank && value / p < 1)
         d = -1;
     return d;
 }
@@ -370,7 +370,7 @@ void lpc_digit_update(DdLpCount *c, int i)
         }
     }
     if (d->rolling != 0) {
-        if (region_get() == 0)
+        if (YgSys_GetSaleZone() == 0)
             d->t += lp_digit_speed[i];
         else
             d->t = 1.0f;
@@ -416,7 +416,7 @@ void lpc_pulse(DdLpCount *c)
 
 void lpc_free(void *o, DdLpCount *c)
 {
-    bgm_stop(0x622D);
+    YgSys_SndStop(0x622D);
     dd_free(c);
     dd_lp.obj = 0;
 }

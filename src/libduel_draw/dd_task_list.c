@@ -47,14 +47,14 @@ void dd_mark_term(void);
 void func_08822B0C(void);
 void func_08822B90(void);
 void func_08822C2C(void);
-int region_get(void);
+int YgSys_GetSaleZone(void);
 void dd_lp_load(int *a);
 void dd_lp_unload(void);
 void dd_task_init(void);
 void dd_task_term_all(void);
 void dd_task_update(void);
-void efs_update(void);
-void mtx_clear_dirty(void);
+void EfScrSys_Draw(void);
+void EhGum_UntouchAllMatrix(void);
 int dd_fx_flipup_risen(int h);
 int dd_08806C84(int id);
 int func_08825728(void);
@@ -84,7 +84,7 @@ void func_08820CC0(void *a, void *b, DdLoc l);
 int dd_fx_summon_start_t(int card, float ry, float t, void *pos, void *cb, void *arg);
 int dd_fx_summon_start_dark_t(int card, float ry, float t, void *pos, void *cb, void *arg);
 void dd_info_select_uid(int uid);
-unsigned int *dl_set_tex_filter(unsigned int *list, int min, int mag);
+unsigned int *EhPckt_GuTexFilter(unsigned int *list, int min, int mag);
 int dd_task_remove(DdTask *t);
 DdTask *dd_task_add(DdTask *t);
 
@@ -93,7 +93,7 @@ void dd_menu3_update(void)
     MenuWidget *w = &dd_menu3;
 
     if (dd_input_on() != 0)
-        *(int *)((char *)w + 0x524) = menu_update(w);
+        *(int *)((char *)w + 0x524) = YgSelWnd_Cont(w);
 }
 
 int dd_menu3_busy(void)
@@ -123,7 +123,7 @@ void dd_tasks_init(void)
     dd_mark_init();
     func_08822B0C();
     memset(&key, 0, sizeof(key));
-    key = region_get();
+    key = YgSys_GetSaleZone();
     dd_lp_load(&key);
     dd_task_init();
 }
@@ -155,8 +155,8 @@ void dd_tasks_draw(void)
 
     func_088252C0();
     func_08822C2C();
-    mtx_set_mode(2);
-    efs_update();
+    EhGum_MatrixMode(2);
+    EfScrSys_Draw();
     t = dd_tasks.head.prev;
     head = &s->head;
     while (t != head) {
@@ -172,9 +172,9 @@ void dd_tasks_draw(void)
             dd_task_remove(cur);
         }
     }
-    mtx_clear_dirty();
-    mtx_set_mode(2);
-    mtx_identity();
+    EhGum_UntouchAllMatrix();
+    EhGum_MatrixMode(2);
+    EhGum_LoadIdentity();
     dd_task_update();
 }
 
@@ -297,8 +297,8 @@ void dd_banner_update(float dt, DdTask *t, void *arg)
         }
         break;
     }
-    req_flag_set(0x33);
-    req_flag_set(0);
+    YgSys_xDuel_SetBusy(0x33);
+    YgSys_xDuel_SetBusy(0);
 }
 
 void dd_banner_open(DdBanner *b)
@@ -346,8 +346,8 @@ void dd_banner_summon(DdCard *c)
     b->handle = dd_fx_summon_start_t(b->id, out[1], dd_count_scale(c->loc.player, c->loc.zone), a,
                               dd_banner_open, b);
     dd_info_select_uid(c->uid);
-    req_flag_set(0x33);
-    req_flag_set(0);
+    YgSys_xDuel_SetBusy(0x33);
+    YgSys_xDuel_SetBusy(0);
 }
 
 /* name banner of a set card (face down: no name) */
@@ -391,23 +391,23 @@ void dd_banner_set(DdCard *c)
     b->handle = dd_fx_summon_start_dark_t(id, out[1], dd_count_scale(c->loc.player, c->loc.zone), a,
                               dd_banner_open, b);
     dd_info_select_uid(c->uid);
-    req_flag_set(0);
+    YgSys_xDuel_SetBusy(0);
 }
 
 /* the card picture over the field (task draw) */
 void dd_bigcard_draw(DdTask *t, int *arg)
 {
-    unsigned int *list = dl_select_layer(6, 0);
+    unsigned int *list = EhPckt_Open(6, 0);
 
-    list = dl_enable(list, 9);
-    list = dl_enable(list, 4);
-    list = dl_tex_func(list, 0, 1);
-    list = dl_set_tex_filter(list, 0, 0);
-    list = dl_blend_func(list, 0, 2, 3, 0, 0);
-    list = dl_disable(list, 1);
-    list = dl_ambient_color(list, 0xFFFFFFFF);
-    list = card_draw(list, 0x104, 0x2D, arg[1]);
-    dl_set_list(list);
+    list = EhPckt_GuEnable(list, 9);
+    list = EhPckt_GuEnable(list, 4);
+    list = EhPckt_GuTexFunc(list, 0, 1);
+    list = EhPckt_GuTexFilter(list, 0, 0);
+    list = EhPckt_GuBlendFunc(list, 0, 2, 3, 0, 0);
+    list = EhPckt_GuDisable(list, 1);
+    list = EhPckt_GuAmbientColor(list, 0xFFFFFFFF);
+    list = YgSys_CardDetail_DrawSimpleFace(list, 0x104, 0x2D, arg[1]);
+    EhPckt_Close(list);
 }
 
 void dd_bigcard_leave(DdTask *t, void *arg)
@@ -432,5 +432,5 @@ void dd_bigcard_update(float dt, DdTask *t, int *arg)
             func_08820E58(arg[1]);
         }
     }
-    req_flag_set(arg[3]);
+    YgSys_xDuel_SetBusy(arg[3]);
 }

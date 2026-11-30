@@ -11,8 +11,8 @@ typedef struct Vec4 {
     float x, y, z, w;
 } __attribute__((aligned(16))) Vec4;
 
-int vfpu_rng_save(unsigned int *st);
-int vfpu_rng_load(unsigned int *st);
+int sceVfpuRandSaveContext(unsigned int *st);
+int sceVfpuRandRestoreContext(unsigned int *st);
 
 #if !defined(__MWERKS__) && !defined(__mips__)
 #include <math.h>
@@ -64,7 +64,7 @@ static asm float vfpu_rndf1(void)
 
 #ifdef NON_MATCHING /* PSP: vfpu_color_gcc.c */
 /* RGB565 (r in the low bits); alpha ignored, negative channels give 0 */
-unsigned short color_to_565(Vec4 *c)
+unsigned short sceVfpuColorToRGB565(Vec4 *c)
 {
     int r;
     int g;
@@ -93,7 +93,7 @@ unsigned short color_to_565(Vec4 *c)
 #endif
 
 #ifndef __MWERKS__ /* PSP: vfpu_color_gcc.c */
-Vec4 *color_set(Vec4 *out, float r, float g, float b, float a)
+Vec4 *sceVfpuColorSet(Vec4 *out, float r, float g, float b, float a)
 {
     out->x = r;
     out->y = g;
@@ -102,11 +102,11 @@ Vec4 *color_set(Vec4 *out, float r, float g, float b, float a)
     return out;
 }
 #else
-Vec4 *color_set(Vec4 *out, float r, float g, float b, float a);
+Vec4 *sceVfpuColorSet(Vec4 *out, float r, float g, float b, float a);
 #endif
 
 #ifndef __MWERKS__ /* PSP: vfpu_color_gcc.c */
-Vec4 *color_set_rgb(Vec4 *out, float r, float g, float b)
+Vec4 *sceVfpuColorSetRGB(Vec4 *out, float r, float g, float b)
 {
     out->x = r;
     out->y = g;
@@ -114,19 +114,19 @@ Vec4 *color_set_rgb(Vec4 *out, float r, float g, float b)
     return out;
 }
 #else
-Vec4 *color_set_rgb(Vec4 *out, float r, float g, float b);
+Vec4 *sceVfpuColorSetRGB(Vec4 *out, float r, float g, float b);
 #endif
 
 #ifdef __MWERKS__
-Vec4 *color_copy(Vec4 *out, Vec4 *c);
+Vec4 *sceVfpuColorCopy(Vec4 *out, Vec4 *c);
 #elif !defined(__mips__)
-Vec4 *color_copy(Vec4 *out, Vec4 *c)
+Vec4 *sceVfpuColorCopy(Vec4 *out, Vec4 *c)
 {
     *out = *c;
     return out;
 }
 #else
-Vec4 *color_copy(Vec4 *out, Vec4 *c)
+Vec4 *sceVfpuColorCopy(Vec4 *out, Vec4 *c)
 {
     out->x = c->x;
     out->y = c->y;
@@ -137,15 +137,15 @@ Vec4 *color_copy(Vec4 *out, Vec4 *c)
 #endif
 
 #ifdef __MWERKS__
-Vec4 *color_zero(Vec4 *out);
+Vec4 *sceVfpuColorZero(Vec4 *out);
 #elif !defined(__mips__)
-Vec4 *color_zero(Vec4 *out)
+Vec4 *sceVfpuColorZero(Vec4 *out)
 {
     out->x = out->y = out->z = out->w = 0.0f;
     return out;
 }
 #else
-Vec4 *color_zero(Vec4 *out)
+Vec4 *sceVfpuColorZero(Vec4 *out)
 {
     out->x = 0.0f;
     out->y = 0.0f;
@@ -157,9 +157,9 @@ Vec4 *color_zero(Vec4 *out)
 
 /* RGBA8888 (r in the low byte), channels clamped to [0, 1] */
 #ifdef __MWERKS__
-unsigned int color_pack(Vec4 *c);
+unsigned int sceVfpuColorToRGBA8888(Vec4 *c);
 #elif !defined(__mips__)
-unsigned int color_pack(Vec4 *c)
+unsigned int sceVfpuColorToRGBA8888(Vec4 *c)
 {
     unsigned int r = (unsigned int)(sat(c->x) * 255.0f);
     unsigned int g = (unsigned int)(sat(c->y) * 255.0f);
@@ -169,7 +169,7 @@ unsigned int color_pack(Vec4 *c)
     return a << 24 | b << 16 | g << 8 | r;
 }
 #else
-unsigned int color_pack(Vec4 *c)
+unsigned int sceVfpuColorToRGBA8888(Vec4 *c)
 {
     unsigned int r;
 
@@ -193,9 +193,9 @@ unsigned int color_pack(Vec4 *c)
 
 /* RGBA4444 (r in the low nibble), channels clamped to [0, 1] */
 #ifdef __MWERKS__
-unsigned short color_to_4444(Vec4 *c);
+unsigned short sceVfpuColorToRGBA4444(Vec4 *c);
 #elif !defined(__mips__)
-unsigned short color_to_4444(Vec4 *c)
+unsigned short sceVfpuColorToRGBA4444(Vec4 *c)
 {
     unsigned int r = (unsigned int)(sat(c->x) * 15.0f);
     unsigned int g = (unsigned int)(sat(c->y) * 15.0f);
@@ -205,7 +205,7 @@ unsigned short color_to_4444(Vec4 *c)
     return (unsigned short)(a << 12 | b << 8 | g << 4 | r);
 }
 #else
-unsigned short color_to_4444(Vec4 *c)
+unsigned short sceVfpuColorToRGBA4444(Vec4 *c)
 {
     unsigned int r;
 
@@ -234,9 +234,9 @@ unsigned short color_to_4444(Vec4 *c)
 
 /* RGBA5551: rgb clamped to [0, 1]; the alpha bit is set when c->w > alpha_ref */
 #ifdef __MWERKS__
-unsigned short color_to_5551(Vec4 *c, float alpha_ref);
+unsigned short sceVfpuColorToRGBA5551(Vec4 *c, float alpha_ref);
 #elif !defined(__mips__)
-unsigned short color_to_5551(Vec4 *c, float alpha_ref)
+unsigned short sceVfpuColorToRGBA5551(Vec4 *c, float alpha_ref)
 {
     unsigned int r = (unsigned int)(sat(c->x) * 31.0f);
     unsigned int g = (unsigned int)(sat(c->y) * 31.0f);
@@ -245,7 +245,7 @@ unsigned short color_to_5551(Vec4 *c, float alpha_ref)
     return (unsigned short)((c->w <= alpha_ref ? 0 : 0x8000) | b << 10 | g << 5 | r);
 }
 #else
-unsigned short color_to_5551(Vec4 *c, float alpha_ref)
+unsigned short sceVfpuColorToRGBA5551(Vec4 *c, float alpha_ref)
 {
     unsigned int r;
 
@@ -279,9 +279,9 @@ unsigned short color_to_5551(Vec4 *c, float alpha_ref)
 
 /* from RGBA8888 (r in the low byte) */
 #ifdef __MWERKS__
-Vec4 *color_unpack(Vec4 *out, unsigned int rgba);
+Vec4 *sceVfpuColorFromRGBA8888(Vec4 *out, unsigned int rgba);
 #elif !defined(__mips__)
-Vec4 *color_unpack(Vec4 *out, unsigned int rgba)
+Vec4 *sceVfpuColorFromRGBA8888(Vec4 *out, unsigned int rgba)
 {
     out->x = (float)(rgba & 0xFF) / 255.0f;
     out->y = (float)(rgba >> 8 & 0xFF) / 255.0f;
@@ -290,7 +290,7 @@ Vec4 *color_unpack(Vec4 *out, unsigned int rgba)
     return out;
 }
 #else
-Vec4 *color_unpack(Vec4 *out, unsigned int rgba)
+Vec4 *sceVfpuColorFromRGBA8888(Vec4 *out, unsigned int rgba)
 {
     __asm__ (
         ".set push\n"
@@ -308,9 +308,9 @@ Vec4 *color_unpack(Vec4 *out, unsigned int rgba)
 #endif
 
 #ifdef __MWERKS__
-Vec4 *color_from_4444(Vec4 *out, unsigned short c);
+Vec4 *sceVfpuColorFromRGBA4444(Vec4 *out, unsigned short c);
 #elif !defined(__mips__)
-Vec4 *color_from_4444(Vec4 *out, unsigned short c)
+Vec4 *sceVfpuColorFromRGBA4444(Vec4 *out, unsigned short c)
 {
     out->x = (float)(c & 0xF) * (1.0f / 15.0f);
     out->y = (float)(c >> 4 & 0xF) * (1.0f / 15.0f);
@@ -319,7 +319,7 @@ Vec4 *color_from_4444(Vec4 *out, unsigned short c)
     return out;
 }
 #else
-Vec4 *color_from_4444(Vec4 *out, unsigned short c)
+Vec4 *sceVfpuColorFromRGBA4444(Vec4 *out, unsigned short c)
 {
     __asm__ (
         ".set push\n"
@@ -349,9 +349,9 @@ Vec4 *color_from_4444(Vec4 *out, unsigned short c)
 
 /* from RGBA5551: alpha is `alpha` when the alpha bit is set, else 0 */
 #ifdef __MWERKS__
-Vec4 *color_from_5551(Vec4 *out, unsigned short c, float alpha);
+Vec4 *sceVfpuColorFromRGBA5551(Vec4 *out, unsigned short c, float alpha);
 #elif !defined(__mips__)
-Vec4 *color_from_5551(Vec4 *out, unsigned short c, float alpha)
+Vec4 *sceVfpuColorFromRGBA5551(Vec4 *out, unsigned short c, float alpha)
 {
     out->x = (float)(c & 0x1F) * (1.0f / 31.0f);
     out->y = (float)(c >> 5 & 0x1F) * (1.0f / 31.0f);
@@ -360,7 +360,7 @@ Vec4 *color_from_5551(Vec4 *out, unsigned short c, float alpha)
     return out;
 }
 #else
-Vec4 *color_from_5551(Vec4 *out, unsigned short c, float alpha)
+Vec4 *sceVfpuColorFromRGBA5551(Vec4 *out, unsigned short c, float alpha)
 {
     __asm__ (
         ".set push\n"
@@ -393,7 +393,7 @@ Vec4 *color_from_5551(Vec4 *out, unsigned short c, float alpha)
 #ifdef NON_MATCHING /* PSP: vfpu_color_gcc.c */
 /* from RGB565 with the given alpha. As in the original, green is read from bits 1-6 and the scales
    are 1/15 for red and blue and 1/31 for green. */
-Vec4 *color_from_565(Vec4 *out, unsigned short c, float alpha)
+Vec4 *sceVfpuColorFromRGB565(Vec4 *out, unsigned short c, float alpha)
 {
     out->x = (float)(c & 0x1F) * 0.0666666701f;
     out->y = (float)(c >> 1 & 0x3F) * 0.0322580636f;
@@ -404,9 +404,9 @@ Vec4 *color_from_565(Vec4 *out, unsigned short c, float alpha)
 #endif
 
 #ifdef __MWERKS__
-Vec4 *color_add(Vec4 *out, Vec4 *a, Vec4 *b);
+Vec4 *sceVfpuColorAdd(Vec4 *out, Vec4 *a, Vec4 *b);
 #elif !defined(__mips__)
-Vec4 *color_add(Vec4 *out, Vec4 *a, Vec4 *b)
+Vec4 *sceVfpuColorAdd(Vec4 *out, Vec4 *a, Vec4 *b)
 {
     out->x = a->x + b->x;
     out->y = a->y + b->y;
@@ -415,7 +415,7 @@ Vec4 *color_add(Vec4 *out, Vec4 *a, Vec4 *b)
     return out;
 }
 #else
-Vec4 *color_add(Vec4 *out, Vec4 *a, Vec4 *b)
+Vec4 *sceVfpuColorAdd(Vec4 *out, Vec4 *a, Vec4 *b)
 {
     __asm__ (
         ".set push\n"
@@ -433,9 +433,9 @@ Vec4 *color_add(Vec4 *out, Vec4 *a, Vec4 *b)
 #endif
 
 #ifdef __MWERKS__
-Vec4 *color_add_rgb(Vec4 *out, Vec4 *a, Vec4 *b);
+Vec4 *sceVfpuColorAddRGB(Vec4 *out, Vec4 *a, Vec4 *b);
 #elif !defined(__mips__)
-Vec4 *color_add_rgb(Vec4 *out, Vec4 *a, Vec4 *b)
+Vec4 *sceVfpuColorAddRGB(Vec4 *out, Vec4 *a, Vec4 *b)
 {
     out->x = a->x + b->x;
     out->y = a->y + b->y;
@@ -444,7 +444,7 @@ Vec4 *color_add_rgb(Vec4 *out, Vec4 *a, Vec4 *b)
     return out;
 }
 #else
-Vec4 *color_add_rgb(Vec4 *out, Vec4 *a, Vec4 *b)
+Vec4 *sceVfpuColorAddRGB(Vec4 *out, Vec4 *a, Vec4 *b)
 {
     __asm__ (
         ".set push\n"
@@ -462,9 +462,9 @@ Vec4 *color_add_rgb(Vec4 *out, Vec4 *a, Vec4 *b)
 #endif
 
 #ifdef __MWERKS__
-Vec4 *color_sub(Vec4 *out, Vec4 *a, Vec4 *b);
+Vec4 *sceVfpuColorSub(Vec4 *out, Vec4 *a, Vec4 *b);
 #elif !defined(__mips__)
-Vec4 *color_sub(Vec4 *out, Vec4 *a, Vec4 *b)
+Vec4 *sceVfpuColorSub(Vec4 *out, Vec4 *a, Vec4 *b)
 {
     out->x = a->x - b->x;
     out->y = a->y - b->y;
@@ -473,7 +473,7 @@ Vec4 *color_sub(Vec4 *out, Vec4 *a, Vec4 *b)
     return out;
 }
 #else
-Vec4 *color_sub(Vec4 *out, Vec4 *a, Vec4 *b)
+Vec4 *sceVfpuColorSub(Vec4 *out, Vec4 *a, Vec4 *b)
 {
     __asm__ (
         ".set push\n"
@@ -491,9 +491,9 @@ Vec4 *color_sub(Vec4 *out, Vec4 *a, Vec4 *b)
 #endif
 
 #ifdef __MWERKS__
-Vec4 *color_sub_rgb(Vec4 *out, Vec4 *a, Vec4 *b);
+Vec4 *sceVfpuColorSubRGB(Vec4 *out, Vec4 *a, Vec4 *b);
 #elif !defined(__mips__)
-Vec4 *color_sub_rgb(Vec4 *out, Vec4 *a, Vec4 *b)
+Vec4 *sceVfpuColorSubRGB(Vec4 *out, Vec4 *a, Vec4 *b)
 {
     out->x = a->x - b->x;
     out->y = a->y - b->y;
@@ -502,7 +502,7 @@ Vec4 *color_sub_rgb(Vec4 *out, Vec4 *a, Vec4 *b)
     return out;
 }
 #else
-Vec4 *color_sub_rgb(Vec4 *out, Vec4 *a, Vec4 *b)
+Vec4 *sceVfpuColorSubRGB(Vec4 *out, Vec4 *a, Vec4 *b)
 {
     __asm__ (
         ".set push\n"
@@ -520,9 +520,9 @@ Vec4 *color_sub_rgb(Vec4 *out, Vec4 *a, Vec4 *b)
 #endif
 
 #ifdef __MWERKS__
-Vec4 *color_mul(Vec4 *out, Vec4 *a, Vec4 *b);
+Vec4 *sceVfpuColorMul(Vec4 *out, Vec4 *a, Vec4 *b);
 #elif !defined(__mips__)
-Vec4 *color_mul(Vec4 *out, Vec4 *a, Vec4 *b)
+Vec4 *sceVfpuColorMul(Vec4 *out, Vec4 *a, Vec4 *b)
 {
     out->x = a->x * b->x;
     out->y = a->y * b->y;
@@ -531,7 +531,7 @@ Vec4 *color_mul(Vec4 *out, Vec4 *a, Vec4 *b)
     return out;
 }
 #else
-Vec4 *color_mul(Vec4 *out, Vec4 *a, Vec4 *b)
+Vec4 *sceVfpuColorMul(Vec4 *out, Vec4 *a, Vec4 *b)
 {
     __asm__ (
         ".set push\n"
@@ -549,9 +549,9 @@ Vec4 *color_mul(Vec4 *out, Vec4 *a, Vec4 *b)
 #endif
 
 #ifdef __MWERKS__
-Vec4 *color_mul_rgb(Vec4 *out, Vec4 *a, Vec4 *b);
+Vec4 *sceVfpuColorMulRGB(Vec4 *out, Vec4 *a, Vec4 *b);
 #elif !defined(__mips__)
-Vec4 *color_mul_rgb(Vec4 *out, Vec4 *a, Vec4 *b)
+Vec4 *sceVfpuColorMulRGB(Vec4 *out, Vec4 *a, Vec4 *b)
 {
     out->x = a->x * b->x;
     out->y = a->y * b->y;
@@ -560,7 +560,7 @@ Vec4 *color_mul_rgb(Vec4 *out, Vec4 *a, Vec4 *b)
     return out;
 }
 #else
-Vec4 *color_mul_rgb(Vec4 *out, Vec4 *a, Vec4 *b)
+Vec4 *sceVfpuColorMulRGB(Vec4 *out, Vec4 *a, Vec4 *b)
 {
     __asm__ (
         ".set push\n"
@@ -579,9 +579,9 @@ Vec4 *color_mul_rgb(Vec4 *out, Vec4 *a, Vec4 *b)
 
 /* out = 1 - c */
 #ifdef __MWERKS__
-Vec4 *color_neg(Vec4 *out, Vec4 *c);
+Vec4 *sceVfpuColorNeg(Vec4 *out, Vec4 *c);
 #elif !defined(__mips__)
-Vec4 *color_neg(Vec4 *out, Vec4 *c)
+Vec4 *sceVfpuColorNeg(Vec4 *out, Vec4 *c)
 {
     out->x = 1.0f - c->x;
     out->y = 1.0f - c->y;
@@ -590,7 +590,7 @@ Vec4 *color_neg(Vec4 *out, Vec4 *c)
     return out;
 }
 #else
-Vec4 *color_neg(Vec4 *out, Vec4 *c)
+Vec4 *sceVfpuColorNeg(Vec4 *out, Vec4 *c)
 {
     __asm__ (
         ".set push\n"
@@ -607,9 +607,9 @@ Vec4 *color_neg(Vec4 *out, Vec4 *c)
 #endif
 
 #ifdef __MWERKS__
-Vec4 *color_neg_rgb(Vec4 *out, Vec4 *c);
+Vec4 *sceVfpuColorNegRGB(Vec4 *out, Vec4 *c);
 #elif !defined(__mips__)
-Vec4 *color_neg_rgb(Vec4 *out, Vec4 *c)
+Vec4 *sceVfpuColorNegRGB(Vec4 *out, Vec4 *c)
 {
     out->x = 1.0f - c->x;
     out->y = 1.0f - c->y;
@@ -618,7 +618,7 @@ Vec4 *color_neg_rgb(Vec4 *out, Vec4 *c)
     return out;
 }
 #else
-Vec4 *color_neg_rgb(Vec4 *out, Vec4 *c)
+Vec4 *sceVfpuColorNegRGB(Vec4 *out, Vec4 *c)
 {
     __asm__ (
         ".set push\n"
@@ -669,9 +669,9 @@ Vec4 *vec4_lerp2(Vec4 *out, Vec4 *a, Vec4 *b, float t)
 #endif
 
 #ifdef __MWERKS__
-Vec4 *color_lerp_rgb(Vec4 *out, Vec4 *a, Vec4 *b, float t);
+Vec4 *sceVfpuColorLerpRGB(Vec4 *out, Vec4 *a, Vec4 *b, float t);
 #elif !defined(__mips__)
-Vec4 *color_lerp_rgb(Vec4 *out, Vec4 *a, Vec4 *b, float t)
+Vec4 *sceVfpuColorLerpRGB(Vec4 *out, Vec4 *a, Vec4 *b, float t)
 {
     out->x = a->x + (b->x - a->x) * t;
     out->y = a->y + (b->y - a->y) * t;
@@ -680,7 +680,7 @@ Vec4 *color_lerp_rgb(Vec4 *out, Vec4 *a, Vec4 *b, float t)
     return out;
 }
 #else
-Vec4 *color_lerp_rgb(Vec4 *out, Vec4 *a, Vec4 *b, float t)
+Vec4 *sceVfpuColorLerpRGB(Vec4 *out, Vec4 *a, Vec4 *b, float t)
 {
     __asm__ (
         ".set push\n"
@@ -702,9 +702,9 @@ Vec4 *color_lerp_rgb(Vec4 *out, Vec4 *a, Vec4 *b, float t)
 #endif
 
 #ifdef __MWERKS__
-Vec4 *color_scale(Vec4 *out, Vec4 *c, float s);
+Vec4 *sceVfpuColorScale(Vec4 *out, Vec4 *c, float s);
 #elif !defined(__mips__)
-Vec4 *color_scale(Vec4 *out, Vec4 *c, float s)
+Vec4 *sceVfpuColorScale(Vec4 *out, Vec4 *c, float s)
 {
     out->x = c->x * s;
     out->y = c->y * s;
@@ -713,7 +713,7 @@ Vec4 *color_scale(Vec4 *out, Vec4 *c, float s)
     return out;
 }
 #else
-Vec4 *color_scale(Vec4 *out, Vec4 *c, float s)
+Vec4 *sceVfpuColorScale(Vec4 *out, Vec4 *c, float s)
 {
     __asm__ (
         ".set push\n"
@@ -732,9 +732,9 @@ Vec4 *color_scale(Vec4 *out, Vec4 *c, float s)
 #endif
 
 #ifdef __MWERKS__
-Vec4 *color_scale_rgb(Vec4 *out, Vec4 *c, float s);
+Vec4 *sceVfpuColorScaleRGB(Vec4 *out, Vec4 *c, float s);
 #elif !defined(__mips__)
-Vec4 *color_scale_rgb(Vec4 *out, Vec4 *c, float s)
+Vec4 *sceVfpuColorScaleRGB(Vec4 *out, Vec4 *c, float s)
 {
     out->x = c->x * s;
     out->y = c->y * s;
@@ -743,7 +743,7 @@ Vec4 *color_scale_rgb(Vec4 *out, Vec4 *c, float s)
     return out;
 }
 #else
-Vec4 *color_scale_rgb(Vec4 *out, Vec4 *c, float s)
+Vec4 *sceVfpuColorScaleRGB(Vec4 *out, Vec4 *c, float s)
 {
     __asm__ (
         ".set push\n"
@@ -763,9 +763,9 @@ Vec4 *color_scale_rgb(Vec4 *out, Vec4 *c, float s)
 
 /* each channel clamped to [lo, hi] */
 #ifdef __MWERKS__
-Vec4 *color_clamp(Vec4 *out, Vec4 *c, float lo, float hi);
+Vec4 *sceVfpuColorClamp(Vec4 *out, Vec4 *c, float lo, float hi);
 #elif !defined(__mips__)
-Vec4 *color_clamp(Vec4 *out, Vec4 *c, float lo, float hi)
+Vec4 *sceVfpuColorClamp(Vec4 *out, Vec4 *c, float lo, float hi)
 {
     out->x = fminf(fmaxf(c->x, lo), hi);
     out->y = fminf(fmaxf(c->y, lo), hi);
@@ -774,7 +774,7 @@ Vec4 *color_clamp(Vec4 *out, Vec4 *c, float lo, float hi)
     return out;
 }
 #else
-Vec4 *color_clamp(Vec4 *out, Vec4 *c, float lo, float hi)
+Vec4 *sceVfpuColorClamp(Vec4 *out, Vec4 *c, float lo, float hi)
 {
     __asm__ (
         ".set push\n"
@@ -798,9 +798,9 @@ Vec4 *color_clamp(Vec4 *out, Vec4 *c, float lo, float hi)
 #endif
 
 #ifdef __MWERKS__
-Vec4 *color_clamp_rgb(Vec4 *out, Vec4 *c, float lo, float hi);
+Vec4 *sceVfpuColorClampRGB(Vec4 *out, Vec4 *c, float lo, float hi);
 #elif !defined(__mips__)
-Vec4 *color_clamp_rgb(Vec4 *out, Vec4 *c, float lo, float hi)
+Vec4 *sceVfpuColorClampRGB(Vec4 *out, Vec4 *c, float lo, float hi)
 {
     out->x = fminf(fmaxf(c->x, lo), hi);
     out->y = fminf(fmaxf(c->y, lo), hi);
@@ -809,7 +809,7 @@ Vec4 *color_clamp_rgb(Vec4 *out, Vec4 *c, float lo, float hi)
     return out;
 }
 #else
-Vec4 *color_clamp_rgb(Vec4 *out, Vec4 *c, float lo, float hi)
+Vec4 *sceVfpuColorClampRGB(Vec4 *out, Vec4 *c, float lo, float hi)
 {
     __asm__ (
         ".set push\n"
@@ -833,9 +833,9 @@ Vec4 *color_clamp_rgb(Vec4 *out, Vec4 *c, float lo, float hi)
 #endif
 
 #ifdef __MWERKS__
-Vec4 *color_max(Vec4 *out, Vec4 *a, Vec4 *b);
+Vec4 *sceVfpuColorMax(Vec4 *out, Vec4 *a, Vec4 *b);
 #elif !defined(__mips__)
-Vec4 *color_max(Vec4 *out, Vec4 *a, Vec4 *b)
+Vec4 *sceVfpuColorMax(Vec4 *out, Vec4 *a, Vec4 *b)
 {
     out->x = fmaxf(a->x, b->x);
     out->y = fmaxf(a->y, b->y);
@@ -844,7 +844,7 @@ Vec4 *color_max(Vec4 *out, Vec4 *a, Vec4 *b)
     return out;
 }
 #else
-Vec4 *color_max(Vec4 *out, Vec4 *a, Vec4 *b)
+Vec4 *sceVfpuColorMax(Vec4 *out, Vec4 *a, Vec4 *b)
 {
     __asm__ (
         ".set push\n"
@@ -864,9 +864,9 @@ Vec4 *color_max(Vec4 *out, Vec4 *a, Vec4 *b)
 /* Note: the original computes vmin.q C000, C000, C010, i.e. min(<stale C000>, a), never reading b
    (it loads a and b into C010 and C020); the C version gives the intended min(a, b). */
 #ifdef __MWERKS__
-Vec4 *color_min(Vec4 *out, Vec4 *a, Vec4 *b);
+Vec4 *sceVfpuColorMin(Vec4 *out, Vec4 *a, Vec4 *b);
 #elif !defined(__mips__)
-Vec4 *color_min(Vec4 *out, Vec4 *a, Vec4 *b)
+Vec4 *sceVfpuColorMin(Vec4 *out, Vec4 *a, Vec4 *b)
 {
     out->x = fminf(a->x, b->x);
     out->y = fminf(a->y, b->y);
@@ -875,7 +875,7 @@ Vec4 *color_min(Vec4 *out, Vec4 *a, Vec4 *b)
     return out;
 }
 #else
-Vec4 *color_min(Vec4 *out, Vec4 *a, Vec4 *b)
+Vec4 *sceVfpuColorMin(Vec4 *out, Vec4 *a, Vec4 *b)
 {
     __asm__ (
         ".set push\n"
@@ -893,14 +893,14 @@ Vec4 *color_min(Vec4 *out, Vec4 *a, Vec4 *b)
 #endif
 
 #ifdef __MWERKS__
-int color_equal(Vec4 *a, Vec4 *b);
+int sceVfpuColorIsEqual(Vec4 *a, Vec4 *b);
 #elif !defined(__mips__)
-int color_equal(Vec4 *a, Vec4 *b)
+int sceVfpuColorIsEqual(Vec4 *a, Vec4 *b)
 {
     return a->x == b->x && a->y == b->y && a->z == b->z && a->w == b->w;
 }
 #else
-int color_equal(Vec4 *a, Vec4 *b)
+int sceVfpuColorIsEqual(Vec4 *a, Vec4 *b)
 {
     int r;
 
@@ -924,16 +924,16 @@ int color_equal(Vec4 *a, Vec4 *b)
 
 /* 1 when every channel is +0.0 or -0.0 (bit test) */
 #ifdef __MWERKS__
-int color_is_zero(Vec4 *c);
+int sceVfpuColorIsZero(Vec4 *c);
 #elif !defined(__mips__)
-int color_is_zero(Vec4 *c)
+int sceVfpuColorIsZero(Vec4 *c)
 {
     unsigned int *w = (unsigned int *)c;
 
     return ((w[0] | w[1] | w[2] | w[3]) & 0x7FFFFFFF) == 0;
 }
 #else
-int color_is_zero(Vec4 *c)
+int sceVfpuColorIsZero(Vec4 *c)
 {
     const unsigned int *p = (const unsigned int *)c;
 
@@ -944,9 +944,9 @@ int color_is_zero(Vec4 *c)
 /* out = c / max(channels), clamped to [0, 1]. The scale is 0 when the second value of the vsrt4/vsrt3
    sort, min(max(r, a), max(g, b)), is <= 0. */
 #ifdef __MWERKS__
-Vec4 *color_normalize(Vec4 *out, Vec4 *c);
+Vec4 *sceVfpuColorNormalize(Vec4 *out, Vec4 *c);
 #elif !defined(__mips__)
-Vec4 *color_normalize(Vec4 *out, Vec4 *c)
+Vec4 *sceVfpuColorNormalize(Vec4 *out, Vec4 *c)
 {
     float m = fmaxf(fmaxf(c->x, c->w), fmaxf(c->y, c->z));
     float k = fminf(fmaxf(c->x, c->w), fmaxf(c->y, c->z)) <= 0.0f ? 0.0f : 1.0f / m;
@@ -958,7 +958,7 @@ Vec4 *color_normalize(Vec4 *out, Vec4 *c)
     return out;
 }
 #else
-Vec4 *color_normalize(Vec4 *out, Vec4 *c)
+Vec4 *sceVfpuColorNormalize(Vec4 *out, Vec4 *c)
 {
     __asm__ (
         ".set push\n"
@@ -983,9 +983,9 @@ Vec4 *color_normalize(Vec4 *out, Vec4 *c)
 
 /* rgb / max(r, g, b, 0) clamped to [0, 1] (0 when the maximum is <= 0); alpha kept */
 #ifdef __MWERKS__
-Vec4 *color_normalize_rgb(Vec4 *out, Vec4 *c);
+Vec4 *sceVfpuColorNormalizeRGB(Vec4 *out, Vec4 *c);
 #elif !defined(__mips__)
-Vec4 *color_normalize_rgb(Vec4 *out, Vec4 *c)
+Vec4 *sceVfpuColorNormalizeRGB(Vec4 *out, Vec4 *c)
 {
     float m = fmaxf(fmaxf(c->x, c->y), fmaxf(c->z, 0.0f));
     float k = m <= 0.0f ? 0.0f : 1.0f / m;
@@ -997,7 +997,7 @@ Vec4 *color_normalize_rgb(Vec4 *out, Vec4 *c)
     return out;
 }
 #else
-Vec4 *color_normalize_rgb(Vec4 *out, Vec4 *c)
+Vec4 *sceVfpuColorNormalizeRGB(Vec4 *out, Vec4 *c)
 {
     __asm__ (
         ".set push\n"
@@ -1023,34 +1023,34 @@ Vec4 *color_normalize_rgb(Vec4 *out, Vec4 *c)
 
 /* Next vrndf1 value in [1, 2) without advancing the generator (state saved and restored around it). */
 #ifdef __MWERKS__
-float vrand_peekf(void);
+float sceVfpuRandPeekFloat(void);
 #elif !defined(__mips__)
-float vrand_peekf(void)
+float sceVfpuRandPeekFloat(void)
 {
     unsigned int st[8];
     float r;
 
-    vfpu_rng_save(st);
+    sceVfpuRandSaveContext(st);
     r = vfpu_rndf1();
-    vfpu_rng_load(st);
+    sceVfpuRandRestoreContext(st);
     return r;
 }
 #else
-float vrand_peekf(void)
+float sceVfpuRandPeekFloat(void)
 {
     unsigned int st[8];
     float r;
 
-    vfpu_rng_save(st);
+    sceVfpuRandSaveContext(st);
     __asm__ volatile ("vrndf1.s S000\n\tsv.s S000, %0" : "=m" (r));
-    vfpu_rng_load(st);
+    sceVfpuRandRestoreContext(st);
     return r;
 }
 #endif
 
 #ifdef NON_MATCHING /* PSP: vfpu_color_gcc.c */
 /* uniform in [0, max) */
-float vrand_float(float max)
+float sceVfpuRandFloat(float max)
 {
     return (vfpu_rndf1() - 1.0f) * max;
 }
@@ -1058,14 +1058,14 @@ float vrand_float(float max)
 
 /* uniform in [0, pi) */
 #ifdef __MWERKS__
-float vrand_pi(void);
+float sceVfpuRandPi(void);
 #elif !defined(__mips__)
-float vrand_pi(void)
+float sceVfpuRandPi(void)
 {
     return (vfpu_rndf1() - 1.0f) * 3.14159265f;
 }
 #else
-float vrand_pi(void)
+float sceVfpuRandPi(void)
 {
     float r;
 
@@ -1088,14 +1088,14 @@ float vrand_pi(void)
 
 /* uniform in [0, 2/pi) (VFPU_2_PI, as in the original) */
 #ifdef __MWERKS__
-float vrand_2_pi(void);
+float sceVfpuRandTwopi(void);
 #elif !defined(__mips__)
-float vrand_2_pi(void)
+float sceVfpuRandTwopi(void)
 {
     return (vfpu_rndf1() - 1.0f) * 0.636619772f;
 }
 #else
-float vrand_2_pi(void)
+float sceVfpuRandTwopi(void)
 {
     float r;
 
@@ -1118,9 +1118,9 @@ float vrand_2_pi(void)
 
 /* four channels uniform in [0, 1) */
 #ifdef __MWERKS__
-Vec4 *vrand_color(Vec4 *out);
+Vec4 *sceVfpuRandVector(Vec4 *out);
 #elif !defined(__mips__)
-Vec4 *vrand_color(Vec4 *out)
+Vec4 *sceVfpuRandVector(Vec4 *out)
 {
     out->x = vfpu_rndf1() - 1.0f;
     out->y = vfpu_rndf1() - 1.0f;
@@ -1129,7 +1129,7 @@ Vec4 *vrand_color(Vec4 *out)
     return out;
 }
 #else
-Vec4 *vrand_color(Vec4 *out)
+Vec4 *sceVfpuRandVector(Vec4 *out)
 {
     __asm__ (
         ".set push\n"
@@ -1148,7 +1148,7 @@ Vec4 *vrand_color(Vec4 *out)
 
 #ifdef NON_MATCHING /* PSP: vfpu_color_gcc.c */
 /* uniform integer in [0, n) */
-int vrand_int(int n)
+int sceVfpuRandInt(int n)
 {
     return (int)((vfpu_rndf1() - 1.0f) * (float)n);
 }

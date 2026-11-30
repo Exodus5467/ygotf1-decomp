@@ -15,7 +15,7 @@ typedef struct VfpuContext {
     unsigned int rcx[8];               /* +0x220 $136-$143: random generator state */
 } VfpuContext;
 
-void *vfpu_memcpy(void *dst, const void *src, unsigned int n);
+void *sceVfpuMemcpy(void *dst, const void *src, unsigned int n);
 
 #ifndef __MWERKS__
 #include <string.h>
@@ -26,14 +26,14 @@ static VfpuContext vfpu_cur;           /* emulated register file */
 
 /* memcpy; returns dst */
 #ifdef __MWERKS__
-void *vfpu_memcpy(void *dst, const void *src, unsigned int n);
+void *sceVfpuMemcpy(void *dst, const void *src, unsigned int n);
 #elif !defined(__mips__)
-void *vfpu_memcpy(void *dst, const void *src, unsigned int n)
+void *sceVfpuMemcpy(void *dst, const void *src, unsigned int n)
 {
     return memcpy(dst, src, n);
 }
 #else
-void *vfpu_memcpy(void *dst, const void *src, unsigned int n)
+void *sceVfpuMemcpy(void *dst, const void *src, unsigned int n)
 {
     /* the SDK's GCC: C around one asm per alignment of src. The asms also clobber $9: without it global_alloc
        puts the uncached pointer in t1 and regrename the 0x40000000 in t2, the reverse of the original
@@ -262,7 +262,7 @@ void *vfpu_memcpy(void *dst, const void *src, unsigned int n)
 }
 #endif
 
-/* memmove (overlapping copies backwards, the rest through vfpu_memcpy); returns dst */
+/* memmove (overlapping copies backwards, the rest through sceVfpuMemcpy); returns dst */
 #ifdef __MWERKS__
 asm void *vfpu_memmove(void *dst, const void *src, unsigned int n)
 {
@@ -482,7 +482,7 @@ L_0881F11C:
     j L_0881EEF8
     move v0, t3
 L_0881F13C:
-    jal vfpu_memcpy
+    jal sceVfpuMemcpy
     nop
     j L_0881EEFC
     lw ra, 0(sp)
@@ -494,9 +494,9 @@ void *vfpu_memmove(void *dst, const void *src, unsigned int n)
 }
 #endif
 
-/* Resets the VFPU to the vfpu_ctx_init state; returns 0. */
+/* Resets the VFPU to the sceVfpuInitializeContext state; returns 0. */
 #ifdef __MWERKS__
-asm int vfpu_reset(void)
+asm int sceVfpuInit(void)
 {
     addiu sp, sp, -576
     lui v0, 0x7f80
@@ -600,14 +600,14 @@ L_0881F164:
     jr ra
     addiu sp, sp, 576
 }
-#endif /* other builds: after vfpu_ctx_load, which the SDK's GCC inlines into it */
+#endif /* other builds: after sceVfpuRestoreContext, which the SDK's GCC inlines into it */
 
 /* Default context: every register NaN (0x7F800001), identity prefixes, all condition bits set and
    the generator seed; returns 0. */
 #ifdef __MWERKS__
-int vfpu_ctx_init(VfpuContext *ctx);
+int sceVfpuInitializeContext(VfpuContext *ctx);
 #else
-int vfpu_ctx_init(VfpuContext *ctx)
+int sceVfpuInitializeContext(VfpuContext *ctx)
 {
     unsigned int *r;
     int i;
@@ -639,9 +639,9 @@ int vfpu_ctx_init(VfpuContext *ctx)
 
 /* returns 0 */
 #ifdef __MWERKS__
-int vfpu_ctx_save(VfpuContext *ctx);
+int sceVfpuSaveContext(VfpuContext *ctx);
 #elif !defined(__mips__)
-int vfpu_ctx_save(VfpuContext *ctx)
+int sceVfpuSaveContext(VfpuContext *ctx)
 {
     memcpy(ctx->regs, vfpu_cur.regs, sizeof(ctx->regs));
     memcpy(ctx->ctrl, vfpu_cur.ctrl, sizeof(ctx->ctrl));
@@ -649,7 +649,7 @@ int vfpu_ctx_save(VfpuContext *ctx)
     return 0;
 }
 #else
-int vfpu_ctx_save(VfpuContext *ctx)
+int sceVfpuSaveContext(VfpuContext *ctx)
 {
     __asm__ volatile (
         ".set push\n"
@@ -723,9 +723,9 @@ int vfpu_ctx_save(VfpuContext *ctx)
 
 /* returns 0 */
 #ifdef __MWERKS__
-int vfpu_ctx_load(VfpuContext *ctx);
+int sceVfpuRestoreContext(VfpuContext *ctx);
 #elif !defined(__mips__)
-int vfpu_ctx_load(VfpuContext *ctx)
+int sceVfpuRestoreContext(VfpuContext *ctx)
 {
     memcpy(vfpu_cur.regs, ctx->regs, sizeof(ctx->regs));
     memcpy(vfpu_cur.ctrl, ctx->ctrl, sizeof(ctx->ctrl));
@@ -733,7 +733,7 @@ int vfpu_ctx_load(VfpuContext *ctx)
     return 0;
 }
 #else
-int vfpu_ctx_load(VfpuContext *ctx)
+int sceVfpuRestoreContext(VfpuContext *ctx)
 {
     __asm__ volatile (
         ".set push\n"
@@ -806,18 +806,18 @@ int vfpu_ctx_load(VfpuContext *ctx)
 #endif
 
 #ifndef __MWERKS__
-int vfpu_reset(void)
+int sceVfpuInit(void)
 {
     VfpuContext ctx;
 
-    vfpu_ctx_init(&ctx);
-    return vfpu_ctx_load(&ctx);
+    sceVfpuInitializeContext(&ctx);
+    return sceVfpuRestoreContext(&ctx);
 }
 #endif
 
-/* Generator seed into st[8] (the vfpu_ctx_init values); returns 0. */
+/* Generator seed into st[8] (the sceVfpuInitializeContext values); returns 0. */
 #ifndef __MWERKS__ /* PSP: vfpu_mem_gcc.c */
-int vfpu_rng_init(unsigned int *st)
+int sceVfpuRandInitializeContext(unsigned int *st)
 {
     st[0] = 0x3F800001;
     st[1] = 0x3F800002;
@@ -830,20 +830,20 @@ int vfpu_rng_init(unsigned int *st)
     return 0;
 }
 #else
-int vfpu_rng_init(unsigned int *st);
+int sceVfpuRandInitializeContext(unsigned int *st);
 #endif
 
 /* Generator state ($136-$143) into st[8]; returns 0. */
 #ifdef __MWERKS__
-int vfpu_rng_save(unsigned int *st);
+int sceVfpuRandSaveContext(unsigned int *st);
 #elif !defined(__mips__)
-int vfpu_rng_save(unsigned int *st)
+int sceVfpuRandSaveContext(unsigned int *st)
 {
     memcpy(st, vfpu_rcx, sizeof(vfpu_rcx));
     return 0;
 }
 #else
-int vfpu_rng_save(unsigned int *st)
+int sceVfpuRandSaveContext(unsigned int *st)
 {
     __asm__ volatile (
         ".set push\n"
@@ -874,15 +874,15 @@ int vfpu_rng_save(unsigned int *st)
 
 /* returns 0 */
 #ifdef __MWERKS__
-int vfpu_rng_load(unsigned int *st);
+int sceVfpuRandRestoreContext(unsigned int *st);
 #elif !defined(__mips__)
-int vfpu_rng_load(unsigned int *st)
+int sceVfpuRandRestoreContext(unsigned int *st)
 {
     memcpy(vfpu_rcx, st, sizeof(vfpu_rcx));
     return 0;
 }
 #else
-int vfpu_rng_load(unsigned int *st)
+int sceVfpuRandRestoreContext(unsigned int *st)
 {
     __asm__ volatile (
         ".set push\n"
@@ -913,14 +913,14 @@ int vfpu_rng_load(unsigned int *st)
 
 /* memset; returns dst */
 #ifdef __MWERKS__
-void *vfpu_memset(void *dst, int c, unsigned int n);
+void *sceVfpuMemset(void *dst, int c, unsigned int n);
 #elif !defined(__mips__)
-void *vfpu_memset(void *dst, int c, unsigned int n)
+void *sceVfpuMemset(void *dst, int c, unsigned int n)
 {
     return memset(dst, c, n);
 }
 #else
-void *vfpu_memset(void *dst, int c, unsigned int n)
+void *sceVfpuMemset(void *dst, int c, unsigned int n)
 {
     /* the SDK's GCC; the late copies of n and dst (tools/permute.py, rodada 41) put the copy of dst to v0
        before `move v1,t0; ins`, as in the original */

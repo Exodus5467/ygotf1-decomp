@@ -169,10 +169,10 @@ void fld_dir_vec(Vec3 *out, int i)
     float m[9];
 
 
-    mat3_identity(m);
-    mat3_rot_y(m, m, 0.7853982f);
-    mat3_transform_vec3(&v, m, &v);
-    vec3_normalize(&v, &v);
+    sceVfpuMatrix3Unit(m);
+    sceVfpuMatrix3RotY(m, m, 0.7853982f);
+    sceVfpuMatrix3Transform(&v, m, &v);
+    sceVfpuVector3Normalize(&v, &v);
     *out = v;
 }
 
@@ -189,10 +189,10 @@ int fld_dir_from_vec(Vec3 *v, int diag)
     Vec3 *p;
     float l;
 
-    mat3_identity(m);
-    mat3_rot_y(m, m, -0.7853982f);
-    mat3_transform_vec3(&n, m, v);
-    vec3_normalize(&n, &n);
+    sceVfpuMatrix3Unit(m);
+    sceVfpuMatrix3RotY(m, m, -0.7853982f);
+    sceVfpuMatrix3Transform(&n, m, v);
+    sceVfpuVector3Normalize(&n, &n);
     for (i = 0, p = (Vec3 *)field_dirs; i < 8; i++, p++) {
         if (diag == 1) {
             switch (i) {
@@ -203,8 +203,8 @@ int fld_dir_from_vec(Vec3 *v, int diag)
                 continue;
             }
         }
-        vec3_normalize(&d, p);
-        vec3_sub(&t, &n, &d);
+        sceVfpuVector3Normalize(&d, p);
+        sceVfpuVector3Sub(&t, &n, &d);
         l = fld_vec3_len(&t);
         if (best > l || best == -1.0f) {
             r = i;
@@ -224,11 +224,11 @@ int fld_dir_nearest(Vec3 *v)
     int i;
     float l;
 
-    vec3_normalize(&n, v);
+    sceVfpuVector3Normalize(&n, v);
     for (i = 0; i < 8; i++) {
         fld_dir_vec(&d, i);
-        vec3_normalize(&d, &d);
-        vec3_sub(&t, &n, &d);
+        sceVfpuVector3Normalize(&d, &d);
+        sceVfpuVector3Sub(&t, &n, &d);
         l = fld_vec3_len(&t);
         if (best < 0.0f || l < best) {
             r = i;
@@ -285,11 +285,11 @@ void fld_chr_collide(Vec3 *out, Vec3 *vel, Vec3 *pos, float r)
             break;
         }
         }
-        vec3_normalize(&d, &d);
+        sceVfpuVector3Normalize(&d, &d);
         vec3_scale(&d, &d, r);
         fld_chr_corners(&p, r, &c[0], &c[1], &c[2], &c[3]);
         for (j = 0, e = c; j < 4; j++, e++) {
-            vec3_add(&q, e, &d);
+            sceVfpuVector3Add(&q, e, &d);
             x = ((volatile Vec3 *)&q)->x / 0.5f;
             z = q.z / 0.5f;
             if (fld_map_walkable(x, z, 1) == 0 || fld_map_attr(x, z) == 5 || q.x < 0.0f || q.z < 0.0f
@@ -323,19 +323,19 @@ void fld_chr_corners(Vec3 *p, float r, Vec3 *a, Vec3 *b, Vec3 *c, Vec3 *d)
     t.y = 0.0f;
     t.x = -0.5f * s;
     t.z = -0.5f * s;
-    vec3_add(a, &t, p);
+    sceVfpuVector3Add(a, &t, p);
     t.y = 0.0f;
     t.x = 0.5f * s;
     t.z = -0.5f * s;
-    vec3_add(b, &t, p);
+    sceVfpuVector3Add(b, &t, p);
     t.x = -0.5f * s;
     t.y = 0.0f;
     t.z = 0.5f * s;
-    vec3_add(c, &t, p);
+    sceVfpuVector3Add(c, &t, p);
     t.x = 0.5f * s;
     t.z = 0.5f * s;
     t.y = 0.0f;
-    vec3_add(d, &t, p);
+    sceVfpuVector3Add(d, &t, p);
 }
 
 void fld_chr_unload(void)

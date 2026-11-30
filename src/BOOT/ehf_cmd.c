@@ -10,25 +10,25 @@
 #include "libc.h"
 #include "ehfcmd.h"
 
-extern unsigned int *postfx_param;     /* 0x088FA000 list saved by command 0xA */
+extern unsigned int *gEfsEfscr_pvOpenedPacket;     /* 0x088FA000 list saved by command 0xA */
 
 /* 0xA: draws the children into layer arg0, then returns to the previous list. */
-int ehf_cmd_layer(void *ctx, EhfNode *node, EhfCmd *cmd, int phase)
+int Efs_EfScrSetVif(void *ctx, EhfNode *node, EhfCmd *cmd, int phase)
 {
     switch (phase) {
     case 5:
-        postfx_param = dl_select_layer(cmd->a.i[0], 0);
+        gEfsEfscr_pvOpenedPacket = EhPckt_Open(cmd->a.i[0], 0);
         return 0x80000000;
     case 6:
-        dl_set_list(postfx_param);
-        postfx_param = 0;
+        EhPckt_Close(gEfsEfscr_pvOpenedPacket);
+        gEfsEfscr_pvOpenedPacket = 0;
         return 0;
     }
     return 0;
 }
 
 /* 4: children only within frames [arg0, arg1), relative to arg0. */
-int ehf_cmd_window(void *ctx, EhfNode *node, EhfCmd *cmd, int phase)
+int Efs_FrameControl(void *ctx, EhfNode *node, EhfCmd *cmd, int phase)
 {
     int *a;
 
@@ -45,7 +45,7 @@ int ehf_cmd_window(void *ctx, EhfNode *node, EhfCmd *cmd, int phase)
 }
 
 /* 5: past arg1, loops back over [arg0, arg1). */
-int ehf_cmd_loop(void *ctx, EhfNode *node, EhfCmd *cmd, int phase)
+int Efs_FrameLoop(void *ctx, EhfNode *node, EhfCmd *cmd, int phase)
 {
     int *a;
     int end;
@@ -65,7 +65,7 @@ int ehf_cmd_loop(void *ctx, EhfNode *node, EhfCmd *cmd, int phase)
 }
 
 /* 6: holds at frame arg0. */
-int ehf_cmd_hold(void *ctx, EhfNode *node, EhfCmd *cmd, int phase)
+int Efs_FrameStop(void *ctx, EhfNode *node, EhfCmd *cmd, int phase)
 {
     int v;
 
@@ -82,7 +82,7 @@ int ehf_cmd_hold(void *ctx, EhfNode *node, EhfCmd *cmd, int phase)
 }
 
 /* 7: frames counted from the first frame the command was reached. */
-int ehf_cmd_start(int *ctx, EhfNode *node, EhfCmd *cmd, int phase)
+int Efs_FrameReminder(int *ctx, EhfNode *node, EhfCmd *cmd, int phase)
 {
     switch (phase) {
     case 1:
@@ -102,27 +102,27 @@ int ehf_cmd_start(int *ctx, EhfNode *node, EhfCmd *cmd, int phase)
 }
 
 /* 0xC: copies the arguments (GE words) into the saved list. */
-int ehf_cmd_ge(void *ctx, EhfNode *node, EhfCmd *cmd, int phase)
+int Efs_GeSetCMDs(void *ctx, EhfNode *node, EhfCmd *cmd, int phase)
 {
     unsigned int *p;
 
     switch (phase) {
     case 5:
-        p = postfx_get_param();
+        p = EfsNode_GetPckt();
         memcpy(p, cmd->a.i, cmd->argc << 2);
-        postfx_set_param(p + cmd->argc);
+        EfsNode_SetPckt(p + cmd->argc);
         return 0;
     }
     return 0;
 }
 
-int ehf_cmd_nop(void *ctx, EhfNode *node, EhfCmd *cmd, int phase)
+int Efs_GeRecover(void *ctx, EhfNode *node, EhfCmd *cmd, int phase)
 {
     return 0;
 }
 
 /* 8: translate (3 args) or rotate + translate (6 args). */
-int ehf_cmd_trs(void *ctx, EhfNode *node, EhfCmd *cmd, int phase)
+int Efs_GeomStatic(void *ctx, EhfNode *node, EhfCmd *cmd, int phase)
 {
     Vec4 t;
     Vec4 r;
@@ -131,7 +131,7 @@ int ehf_cmd_trs(void *ctx, EhfNode *node, EhfCmd *cmd, int phase)
     switch (phase) {
     case 5:
         a = cmd->a.f;
-        mtx_push();
+        EhGum_PushMatrix();
         switch (cmd->argc) {
         case 6:
             t.x = a[0];
@@ -142,15 +142,15 @@ int ehf_cmd_trs(void *ctx, EhfNode *node, EhfCmd *cmd, int phase)
             r.y = a[4];
             r.z = a[5];
             r.w = 0.0f;
-            mtx_rotate_xyz(&r);
-            mtx_translate(&t);
+            EhGum_RotateXYZ(&r);
+            EhGum_Translate(&t);
             break;
         case 3:
             t.x = a[0];
             t.y = a[1];
             t.z = a[2];
             t.w = 1.0f;
-            mtx_translate(&t);
+            EhGum_Translate(&t);
             break;
         }
         return 2;
@@ -159,7 +159,7 @@ int ehf_cmd_trs(void *ctx, EhfNode *node, EhfCmd *cmd, int phase)
 }
 
 /* 9: translation, rotation and scale from 1 to 3 typed vectors. */
-int ehf_cmd_srt(void *ctx, EhfNode *node, EhfCmd *cmd, int phase)
+int Efs_GeomStaticVar(void *ctx, EhfNode *node, EhfCmd *cmd, int phase)
 {
     Vec4 t;
     Vec4 r;
@@ -172,53 +172,53 @@ int ehf_cmd_srt(void *ctx, EhfNode *node, EhfCmd *cmd, int phase)
     if (phase != 5) {
         return 0;
     }
-    n = ehf_cmd_args(0, cmd, 0, out, fmt);
+    n = EfsNode_GetGeneralParam(0, cmd, 0, out, fmt);
     t.w = 1.0f;
     s.w = 1.0f;
     r.w = 0.0f;
     switch (n) {
     case 1:
-        mat4_identity(&m);
-        mat4_translate(&m, &m, &t);
+        sceVfpuMatrix4Unit(&m);
+        sceVfpuMatrix4Transfer(&m, &m, &t);
         break;
     case 2:
-        mat4_identity(&m);
+        sceVfpuMatrix4Unit(&m);
         if (&r != 0) {
-            mat4_rotate_xyz(&m, &m, &r);
+            sceVfpuMatrix4Rot(&m, &m, &r);
         }
-        mat4_translate(&m, &m, &t);
+        sceVfpuMatrix4Transfer(&m, &m, &t);
         break;
     case 3:
-        mat4_identity(&m);
+        sceVfpuMatrix4Unit(&m);
         m.m[0] = s.x;
         m.m[5] = s.y;
         m.m[10] = s.z;
         if (&r != 0) {
-            mat4_rotate_xyz(&m, &m, &r);
+            sceVfpuMatrix4Rot(&m, &m, &r);
         }
-        mat4_translate(&m, &m, &t);
+        sceVfpuMatrix4Transfer(&m, &m, &t);
         break;
     default:
         return 0;
     }
-    mtx_push();
-    mtx_mult(&m);
+    EhGum_PushMatrix();
+    EhGum_MultMatrix(&m);
     return 2;
 }
 
 /* 0x10001: identity. */
-int ehf_cmd_identity(void *ctx, EhfNode *node, EhfCmd *cmd, int phase)
+int Efs_GeomUnitMatrix(void *ctx, EhfNode *node, EhfCmd *cmd, int phase)
 {
     if (phase != 5) {
         return 0;
     }
-    mtx_push();
-    mtx_identity();
+    EhGum_PushMatrix();
+    EhGum_LoadIdentity();
     return 2;
 }
 
 /* 0x10002: multiplies by the matrix in the arguments. */
-int ehf_cmd_matrix(void *ctx, EhfNode *node, EhfCmd *cmd, int phase)
+int Efs_GeomMatrix(void *ctx, EhfNode *node, EhfCmd *cmd, int phase)
 {
     int *a = cmd->a.i;
     Mat4 m;
@@ -227,15 +227,15 @@ int ehf_cmd_matrix(void *ctx, EhfNode *node, EhfCmd *cmd, int phase)
         return 0;
     }
     memcpy(&m, a, 0x40);
-    mtx_push();
-    mtx_mult(&m);
+    EhGum_PushMatrix();
+    EhGum_MultMatrix(&m);
     return 2;
 }
 
 /* 0x10003: matrix set from outside (messages 0x101..0x105), for the node with id arg0. The state
    arrives as void * like the other handlers; the typed copy declared after argc/a keeps the move to
    $s0 in the delay slot of the first branch. */
-int ehf_cmd_matrix_slot(void *ctx, int *msg, EhfCmd *cmd, int phase)
+int Efs_GeomMatrix_Event(void *ctx, int *msg, EhfCmd *cmd, int phase)
 {
     int argc = cmd->argc;
     int *a = cmd->a.i;
@@ -247,16 +247,16 @@ int ehf_cmd_matrix_slot(void *ctx, int *msg, EhfCmd *cmd, int phase)
         if (st->kind == 0) {
             return 0;
         }
-        mtx_push();
+        EhGum_PushMatrix();
         switch (st->kind) {
         case 1:
-            mtx_mult(&st->m);
+            EhGum_MultMatrix(&st->m);
             break;
         case 2:
-            mtx_mult(st->ref);
+            EhGum_MultMatrix(st->ref);
             break;
         case 3:
-            mtx_load(&st->m);
+            EhGum_LoadMatrix(&st->m);
             break;
         }
         return 2;
@@ -326,7 +326,7 @@ int ehf_cmd_matrix_slot(void *ctx, int *msg, EhfCmd *cmd, int phase)
 
 /* 0x10004: translate + rotate, then skips the children when the sphere (center, radius) is out of
    view. */
-int ehf_cmd_cull(void *ctx, EhfNode *node, EhfCmd *cmd, int phase)
+int Efs_GeomClipStatic(void *ctx, EhfNode *node, EhfCmd *cmd, int phase)
 {
     float *a = cmd->a.f;
     Vec4 t = { a[0], a[1], a[2], 1.0f };
@@ -336,24 +336,24 @@ int ehf_cmd_cull(void *ctx, EhfNode *node, EhfCmd *cmd, int phase)
     if (phase != 5) {
         return 0;
     }
-    mtx_push();
-    mtx_rotate_xyz(&r);
-    mtx_translate(&t);
+    EhGum_PushMatrix();
+    EhGum_RotateXYZ(&r);
+    EhGum_Translate(&t);
     s.pos.x = a[6];
     s.pos.y = a[7];
     s.pos.z = a[8];
     s.pos.w = 1.0f;
     s.radius = a[9];
-    mtx_get_proj(&s.fovy, 0, &s.near, &s.far);
-    if (draw_sphere_visible(&s) == 0) {
-        mtx_pop();
+    EhGum_GetPerspectiveParams(&s.fovy, 0, &s.near, &s.far);
+    if (EhGum_CheckInView(&s) == 0) {
+        EhGum_PopMatrix();
         return 1;
     }
     return 2;
 }
 
 /* 0x10005: same with typed arguments. */
-int ehf_cmd_cull_args(void *ctx, EhfNode *node, EhfCmd *cmd, int phase)
+int Efs_GeomClipStaticVar(void *ctx, EhfNode *node, EhfCmd *cmd, int phase)
 {
     Vec4 t;
     float radius;
@@ -366,25 +366,25 @@ int ehf_cmd_cull_args(void *ctx, EhfNode *node, EhfCmd *cmd, int phase)
     if (phase != 5) {
         return 0;
     }
-    ehf_cmd_args(0, cmd, 0, out, fmt);
+    EfsNode_GetGeneralParam(0, cmd, 0, out, fmt);
     t.w = 1.0f;
     c.w = 1.0f;
     r.w = 0.0f;
-    mtx_push();
-    mtx_rotate_xyz(&r);
-    mtx_translate(&t);
+    EhGum_PushMatrix();
+    EhGum_RotateXYZ(&r);
+    EhGum_Translate(&t);
     s.pos = c;
     s.radius = radius;
-    mtx_get_proj(&s.fovy, 0, &s.near, &s.far);
-    if (draw_sphere_visible(&s) == 0) {
-        mtx_pop();
+    EhGum_GetPerspectiveParams(&s.fovy, 0, &s.near, &s.far);
+    if (EhGum_CheckInView(&s) == 0) {
+        EhGum_PopMatrix();
         return 1;
     }
     return 2;
 }
 
 /* 0x10006: translation oscillating as amp * sin(phase + speed * time). */
-int ehf_cmd_wave(void *ctx, EhfNode *node, EhfCmd *cmd, int phase)
+int Efs_GeomCircleVelocity(void *ctx, EhfNode *node, EhfCmd *cmd, int phase)
 {
     float *a = cmd->a.f;
     Vec4 t;
@@ -396,13 +396,13 @@ int ehf_cmd_wave(void *ctx, EhfNode *node, EhfCmd *cmd, int phase)
     t.y = a[1] * msl_sinf(a[7] + a[4] * node->time);
     t.z = a[2] * msl_sinf(a[8] + a[5] * node->time);
     t.w = 1.0f;
-    mtx_push();
-    mtx_translate(&t);
+    EhGum_PushMatrix();
+    EhGum_Translate(&t);
     return 2;
 }
 
 /* 0x10007: rotation start + speed * time. */
-int ehf_cmd_spin(void *ctx, EhfNode *node, EhfCmd *cmd, int phase)
+int Efs_GeomRotateVelocity(void *ctx, EhfNode *node, EhfCmd *cmd, int phase)
 {
     float *a = cmd->a.f;
     Vec4 r;
@@ -414,13 +414,13 @@ int ehf_cmd_spin(void *ctx, EhfNode *node, EhfCmd *cmd, int phase)
     r.y = a[4] + a[1] * node->time;
     r.z = a[5] + a[2] * node->time;
     r.w = 0.0f;
-    mtx_push();
-    mtx_rotate_xyz(&r);
+    EhGum_PushMatrix();
+    EhGum_RotateXYZ(&r);
     return 2;
 }
 
 /* 0x10008: rotation from a typed vector. */
-int ehf_cmd_rotate(void *ctx, EhfNode *node, EhfCmd *cmd, int phase)
+int Efs_GeomRotateStaticVar(void *ctx, EhfNode *node, EhfCmd *cmd, int phase)
 {
     Vec4 r;
     void *out[1] = { &r };
@@ -429,15 +429,15 @@ int ehf_cmd_rotate(void *ctx, EhfNode *node, EhfCmd *cmd, int phase)
     if (phase != 5) {
         return 0;
     }
-    ehf_cmd_args(0, cmd, 0, out, fmt);
+    EfsNode_GetGeneralParam(0, cmd, 0, out, fmt);
     r.w = 0.0f;
-    mtx_push();
-    mtx_rotate_xyz(&r);
+    EhGum_PushMatrix();
+    EhGum_RotateXYZ(&r);
     return 2;
 }
 
 /* 0x10009: rotation start + (speed + accel * time) * time. */
-int ehf_cmd_spin_accel(void *ctx, EhfNode *node, EhfCmd *cmd, int phase)
+int Efs_GeomRotateAccel(void *ctx, EhfNode *node, EhfCmd *cmd, int phase)
 {
     float *a = cmd->a.f;
     Vec4 r;
@@ -454,13 +454,13 @@ int ehf_cmd_spin_accel(void *ctx, EhfNode *node, EhfCmd *cmd, int phase)
     r.x = a[3] + vx * time;
     r.y = a[4] + vy * time;
     r.z = a[5] + vz * time;
-    mtx_push();
-    mtx_rotate_xyz(&r);
+    EhGum_PushMatrix();
+    EhGum_RotateXYZ(&r);
     return 2;
 }
 
 /* 0x1000A: rotation by a quaternion. */
-int ehf_cmd_quat(void *ctx, EhfNode *node, EhfCmd *cmd, int phase)
+int Efs_GeomRotateQuatStatic(void *ctx, EhfNode *node, EhfCmd *cmd, int phase)
 {
     float *a = cmd->a.f;
     Mat4 m;
@@ -473,9 +473,9 @@ int ehf_cmd_quat(void *ctx, EhfNode *node, EhfCmd *cmd, int phase)
     q.y = a[1];
     q.z = a[2];
     q.w = a[3];
-    mtx_push();
-    quat_to_mat4(&m, &q);
-    mtx_mult(&m);
+    EhGum_PushMatrix();
+    sceVfpuQuaternionToMatrix(&m, &q);
+    EhGum_MultMatrix(&m);
     return 2;
 }
 

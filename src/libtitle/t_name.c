@@ -7,7 +7,7 @@
 
 int tosk_open(unsigned short *text, unsigned short *desc, int len, void (*done)(unsigned short *, int));
 int tosk_update(int layer);
-unsigned short *sysstate_get_name(void);
+unsigned short *YgSys_GetUserName(void);
 void *title_text_frame(void *list, int x, int y, int w, unsigned short *text, int align);
 
 void tname_setup(void);
@@ -44,7 +44,7 @@ void tname_update(void)
         break;
     case 3:
         if (tname_save()) {
-            sysstate_checksum();
+            YgSys_IsUpdatedPersonalInfo();
             title_set_state(9, 0);
         }
         break;
@@ -60,7 +60,7 @@ void tname_setup(void)
     title_ehf_load(6, 2, 0, 480);
     title_ehf_load(13, 2, 0, 16);
     title_ehf_load(16, 2, 0, 20);
-    bgm_play(5);
+    YgSys_SndPlayBGM(5);
 }
 
 /* the "enter your name" message at the bottom */
@@ -117,7 +117,7 @@ void title_prompt(int id, int kind, int no)
     d->color = 0xFFFFFFFF;
     d->pad_b = 0;
     d->title = 0;
-    wsprintf(title.msg_buf, title_msg(id), 0x2122, 0x2122);
+    YgSys_swprintf(title.msg_buf, title_msg(id), 0x2122, 0x2122);
     d->text = title.msg_buf;
     w->no_input = 0;
     w->no_cancel = 0;
@@ -184,13 +184,13 @@ void tname_update_input(void)
         }
         break;
     case 4:
-        menu_update(w);
+        YgSelWnd_Cont(w);
         if (w->state >= 3) {
             switch (tname_button()) {
             case 0:
                 t->step = 5;
-                menu_finish(w);
-                menu_update(w);
+                YgSelWnd_ReqestCloseAnim(w);
+                YgSelWnd_Cont(w);
                 break;
             case 1:
                 title_goto_fade(1, 0xFFF, 2);
@@ -205,10 +205,10 @@ void tname_update_input(void)
         }
         break;
     case 5:
-        menu_update(w);
+        YgSelWnd_Cont(w);
         if (w->state == 6) {
             if (tname_valid() != 0) {
-                if (sysvar_get_a94() != 0)
+                if (YgSys_IsGameData() != 0)
                     title_prompt(72, 1, 0);
                 else
                     title_prompt(71, 1, 0);
@@ -217,14 +217,14 @@ void tname_update_input(void)
                 title_prompt(15, 3, 0);
                 t->step = 7;
             }
-            se_play(0x621A);
+            YgSys_SndPlaySE(0x621A);
         }
         break;
     case 6:
-        switch (menu_update(w)) {
+        switch (YgSelWnd_Cont(w)) {
         case -2:
         case 3:
-            sysstate_checksum();
+            YgSys_IsUpdatedPersonalInfo();
             title_goto_fade(1, 9, 0);
             t->step = 9;
             title_ehf_anim(16, 2, 30, 35);
@@ -237,7 +237,7 @@ void tname_update_input(void)
         }
         break;
     case 7:
-        switch (menu_update(w)) {
+        switch (YgSelWnd_Cont(w)) {
         case -2:
         case 1:
             t->step = 8;
@@ -245,7 +245,7 @@ void tname_update_input(void)
         }
         break;
     case 8:
-        menu_update(w);
+        YgSelWnd_Cont(w);
         if (w->state == 6) {
             tname_win_init();
             t->step = 4;
@@ -263,18 +263,18 @@ void tname_update_input(void)
 /* START: done (0), accept: rename (1), cancel (2); -1 nothing */
 int tname_button(void)
 {
-    unsigned int trig = pad_get()->b.trig;
+    unsigned int trig = EhPad_Get()->b.trig;
 
     if (trig & 8) {
-        se_play(0x6213);
+        YgSys_SndPlaySE(0x6213);
         return 0;
     }
-    if (trig & region_pick_value(0)) {
-        se_play(0x6213);
+    if (trig & YgSys_GetAssignButton(0)) {
+        YgSys_SndPlaySE(0x6213);
         return 1;
     }
-    if (trig & region_pick_value(1)) {
-        se_play(0x6214);
+    if (trig & YgSys_GetAssignButton(1)) {
+        YgSys_SndPlaySE(0x6214);
         return 2;
     }
     return -1;
@@ -290,10 +290,10 @@ void *tname_draw(void *list)
         list = title_ehf_draw(list, 16);
         if (t->step == 4) {
             list = title_sprite(list, 1, 116, 175, 197);
-            font_set_size(15, 15);
-            font_set_color(0xFF000000);
-            font_set_flag4(1);
-            list = title_text_frame(list, 194, 201, 108, sysstate_get_name(), 2);
+            YgFont_SetSize(15, 15);
+            YgFont_SetDefaultColor(0xFF000000);
+            YgFont_SetShadowFlg(1);
+            list = title_text_frame(list, 194, 201, 108, YgSys_GetUserName(), 2);
         }
         if (t->step >= 3) {
             list = title_ehf_draw(list, 13);
@@ -323,9 +323,9 @@ void *tname_draw(void *list)
 
 void tname_osk_start(void)
 {
-    unsigned short *desc = table_get_entry(ehp_find(title_pack(), title_res_name(0), 0), 14);
+    unsigned short *desc = YgSys_GetStrFromResource(EhFolder_SearchFile(title_pack(), title_res_name(0), 0), 14);
 
-    tosk_open(sysstate_get_name(), desc, 9, tname_osk_done);
+    tosk_open(YgSys_GetUserName(), desc, 9, tname_osk_done);
     title.step = 3;
 }
 
@@ -387,7 +387,7 @@ int tname_save(void)
 
     switch (title.step) {
     case 0:
-        bgm_cmd(600);
+        YgSys_SndStopBGMAll_FadeOut(600);
         title_goto_fade(0, 0xFFF, 0xFFF);
         t->step++;
         t->next_step = 2;
@@ -395,10 +395,10 @@ int tname_save(void)
     case 1:
         break;
     case 2:
-        if (msd_open(5, t->heap))
+        if (YgSys_Ms_UtilityInit(5, t->heap))
             t->step++;
     case 3:
-        if (msd_update() != 1)
+        if (YgSys_Ms_UtilityAct() != 1)
             t->step = 4;
         break;
     case 4:
@@ -417,7 +417,7 @@ int tname_valid(void)
     unsigned short *p;
 
     memset(name, 0, sizeof(name));
-    memcpy(name, sysstate_get_name(), 16);
+    memcpy(name, YgSys_GetUserName(), 16);
     if (name[0] != 0) {
         for (i = 0, p = name; i < 8; i++, p++) {
             if (*p != 0x3000 && *p != ' ' && *p != 0)

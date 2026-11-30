@@ -50,23 +50,23 @@ typedef struct TgmtHdr {
     unsigned int flags;                /* +0x34 */
 } TgmtHdr;
 
-unsigned int *dl_enable(unsigned int *list, int state);
-unsigned int *dl_disable(unsigned int *list, int state);
-void *dl_get_layer(void);
-void dl_set_cur_list_base(void *p);
-void *dl_get_cur_list_base(void);
+unsigned int *EhPckt_GuEnable(unsigned int *list, int state);
+unsigned int *EhPckt_GuDisable(unsigned int *list, int state);
+void *EhPckt_GetCurType(void);
+void EhPckt_SetPtr(void *p);
+void *EhPckt_GetPtr(void);
 void sceGuStart(int cid, void *list, int size);
 int sceGuFinish(void);
 void *sceGuGetMemory(int size);
-void *gfx_set_draw_target(void *list, int addr, int a, int w, int h, int fmt);
-void *dl_draw_array(void *list, int prim, int vtype, int count, void *indices, void *verts);
-void *gfx_set_default_target(void *list);
-void *dl_tex_sync(void *list);
-void *dl_tex_flush(void *list);
-void *dl_tex_mode(void *list, int pixfmt, int maxmips, int a2, int swizzle);
-void *dl_tex_image(void *list, int mip, int w, int h, int stride, const void *data);
-unsigned int *dl_tex_func(unsigned int *list, int func, int rgba);
-unsigned int *dl_tex_wrap(unsigned int *list, int u, int v);
+void *EhGe_StartRenderBuffer(void *list, int addr, int a, int w, int h, int fmt);
+void *EhPckt_GuDrawArray(void *list, int prim, int vtype, int count, void *indices, void *verts);
+void *EhGe_FinishRenderBuffer(void *list);
+void *EhPckt_GuTexSync(void *list);
+void *EhPckt_GuTexFlush(void *list);
+void *EhPckt_GuTexMode(void *list, int pixfmt, int maxmips, int a2, int swizzle);
+void *EhPckt_GuTexImage(void *list, int mip, int w, int h, int stride, const void *data);
+unsigned int *EhPckt_GuTexFunc(unsigned int *list, int func, int rgba);
+unsigned int *EhPckt_GuTexWrap(unsigned int *list, int u, int v);
 #ifdef __MWERKS__
 unsigned int *dl_tex_offset(unsigned int *list, float u, float v);
 #else
@@ -79,9 +79,9 @@ unsigned int *dl_tex_scale(unsigned int *list, float u, float v);
 unsigned int *dl_tex_scale(float u, float v, unsigned int *list);
 #define dl_tex_scale(list, u, v) dl_tex_scale(u, v, list) /* port: argument order of the definition */
 #endif
-unsigned int *tms_env_light(unsigned int *list, int after);
-unsigned int *tms_env_light_add(unsigned int *list, int after);
-int toon_tex_hook(unsigned int **list, int *t, int mat, int layer, void *arg);
+unsigned int *tgMesh_MtrlSP_Toon(unsigned int *list, int after);
+unsigned int *tgMesh_MtrlSP_Toon2(unsigned int *list, int after);
+int ltgModel_Draw_DynamicToonTexUse_SetTexture(unsigned int **list, int *t, int mat, int layer, void *arg);
 
 /* Memory inside the current list for n bytes (a sceGu sublist skipped over by a jump). */
 static inline unsigned int *toon_alloc(unsigned int *list, RampVtx **p, int n)
@@ -89,26 +89,26 @@ static inline unsigned int *toon_alloc(unsigned int *list, RampVtx **p, int n)
     unsigned int size;
     void *base;
     void *cur;
-    void *layer = dl_get_layer();
+    void *layer = EhPckt_GetCurType();
 
-    dl_set_list(list);
-    dl_set_cur_list_base(list = dl_select_layer((int)layer, &size));
+    EhPckt_Close(list);
+    EhPckt_SetPtr(list = EhPckt_Open((int)layer, &size));
     sceGuStart(2, list, size);
     *p = sceGuGetMemory(n);
-    cur = dl_get_layer();
-    base = dl_get_cur_list_base();
-    dl_set_list((unsigned int *)((char *)base + sceGuFinish() - 8));
-    return dl_select_layer((int)cur, 0);
+    cur = EhPckt_GetCurType();
+    base = EhPckt_GetPtr();
+    EhPckt_Close((unsigned int *)((char *)base + sceGuFinish() - 8));
+    return EhPckt_Open((int)cur, 0);
 }
 
-unsigned int *model_outline_begin(unsigned int *list, ToonModel *m, ToonDraw *c)
+unsigned int *ltgModel_Draw_DynamicToonTexUse_Pre(unsigned int *list, ToonModel *m, ToonDraw *c)
 {
     RampVtx *v;
     int n;
     int i;
 
-    list = dl_disable(list, 9);
-    list = dl_disable(list, 3);
+    list = EhPckt_GuDisable(list, 9);
+    list = EhPckt_GuDisable(list, 3);
     if (c->n0 < 2) {
         n = 4;
         list = toon_alloc(list, &v, 0x20);
@@ -152,9 +152,9 @@ unsigned int *model_outline_begin(unsigned int *list, ToonModel *m, ToonDraw *c)
             } while (i++, p += 2, i < c->n0);
         }
     }
-    list = gfx_set_draw_target(list, 0x1F0000, -2, 0x40, 0x20, 0);
-    list = dl_draw_array(list, 4, 0x800110, n, 0, v);
-    list = gfx_set_default_target(list);
+    list = EhGe_StartRenderBuffer(list, 0x1F0000, -2, 0x40, 0x20, 0);
+    list = EhPckt_GuDrawArray(list, 4, 0x800110, n, 0, v);
+    list = EhGe_FinishRenderBuffer(list);
     if (c->n1 < 2) {
         n = 4;
         list = toon_alloc(list, &v, 0x20);
@@ -206,44 +206,44 @@ unsigned int *model_outline_begin(unsigned int *list, ToonModel *m, ToonDraw *c)
             } while (i++, p += 2, i < c->n1);
         }
     }
-    list = gfx_set_draw_target(list, 0x1F0000, -2, 0x40, 0x20, 2);
-    list = dl_draw_array(list, 4, 0x800118, n, 0, v);
-    list = gfx_set_default_target(list);
-    list = dl_tex_sync(list);
-    list = dl_tex_flush(list);
-    m->tex_hook = toon_tex_hook;
+    list = EhGe_StartRenderBuffer(list, 0x1F0000, -2, 0x40, 0x20, 2);
+    list = EhPckt_GuDrawArray(list, 4, 0x800118, n, 0, v);
+    list = EhGe_FinishRenderBuffer(list);
+    list = EhPckt_GuTexSync(list);
+    list = EhPckt_GuTexFlush(list);
+    m->tex_hook = ltgModel_Draw_DynamicToonTexUse_SetTexture;
     return list;
 }
 
-unsigned int *model_outline_end(unsigned int *list, ToonModel *m)
+unsigned int *ltgModel_Draw_DynamicToonTexUse_Post(unsigned int *list, ToonModel *m)
 {
     m->tex_hook = 0;
     return list;
 }
 
 /* Texture hook: layers using the light-0 projection sample the ramp instead of their texture. */
-int toon_tex_hook(unsigned int **list, int *t, int mat, int layer, void *arg)
+int ltgModel_Draw_DynamicToonTexUse_SetTexture(unsigned int **list, int *t, int mat, int layer, void *arg)
 {
     TmsLayerFnPart *l = (TmsLayerFnPart *)(t[3] + mat * 0xA4 + layer * 0x20 + 0x18);
     unsigned int *dl = *list;
 
-    if (l->fn == tms_env_light) {
-        l->fn = tms_env_light_add;
-    } else if (l->fn != tms_env_light_add) {
+    if (l->fn == tgMesh_MtrlSP_Toon) {
+        l->fn = tgMesh_MtrlSP_Toon2;
+    } else if (l->fn != tgMesh_MtrlSP_Toon2) {
         return 0;
     }
-    dl = dl_enable(dl, 9);
-    dl = dl_tex_mode(dl, 2, 0, 0, 0);
-    dl = dl_tex_image(dl, 0, 0x40, 0x20, 0x40, (char *)sceGeEdramGetAddr() + 0x1F0000);
-    dl = dl_tex_func(dl, 3, 1);
-    dl = dl_tex_wrap(dl, 1, 1);
+    dl = EhPckt_GuEnable(dl, 9);
+    dl = EhPckt_GuTexMode(dl, 2, 0, 0, 0);
+    dl = EhPckt_GuTexImage(dl, 0, 0x40, 0x20, 0x40, (char *)sceGeEdramGetAddr() + 0x1F0000);
+    dl = EhPckt_GuTexFunc(dl, 3, 1);
+    dl = EhPckt_GuTexWrap(dl, 1, 1);
     dl = dl_tex_offset(dl, 0.0f, 0.0f);
     dl = dl_tex_scale(dl, 1.0f, 1.0f);
     *list = dl;
     return 1;
 }
 
-TgmtHdr *tgm_relocate(TgmtHdr *a)
+TgmtHdr *tgMotion_Setup(TgmtHdr *a)
 {
     unsigned int i;
 

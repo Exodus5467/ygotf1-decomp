@@ -6,11 +6,11 @@
    screen; R held slides the message window out of the way. */
 #include "libfield.h"
 
-int cfg_get_language(void);
+int YgSys_GetLang(void);
 int fmsg_done(void);
 void fmsg_close(void);
 void fmsg_lock(int on);
-int menu_update(MenuWidget *w);
+int YgSelWnd_Cont(MenuWidget *w);
 
 void ftalk_clear(void);
 void ftalk_nop(void);
@@ -69,9 +69,9 @@ void ftalk_update(void)
         }
         break;
     case 2:
-        r = menu_update(&ch->w);
+        r = YgSelWnd_Cont(&ch->w);
         if (r != -1) {
-            menu_reset(&ch->w);
+            YgSelWnd_Term(&ch->w);
             ch->result = r;
             t->choosing = 0;
             t->state = 0;
@@ -82,7 +82,7 @@ void ftalk_update(void)
 
 void ftalk_draw(void)
 {
-    void *list = dl_select_layer(3, 0);
+    void *list = EhPckt_Open(3, 0);
 
     switch (field_talk.state) {
     case 1:
@@ -92,7 +92,7 @@ void ftalk_draw(void)
         list = ftalk_draw_choice(list);
         break;
     }
-    dl_set_list(list);
+    EhPckt_Close(list);
 }
 
 void ftalk_msg(FieldTalkCmd *a)
@@ -163,11 +163,11 @@ void ftalk_choice(FieldList *l)
     w->button = 0;
     w->selected = 0;
     w->item_w = width + 0x23;
-    w->item_h = cfg_get_language() == 0 ? 0x19 : cfg_get_language() == 0 ? 0x11 : 0x13;
-    w->cursor_h = cfg_get_language() == 0 ? 0x17 : cfg_get_language() == 0 ? 0xF : 0x11;
+    w->item_h = YgSys_GetLang() == 0 ? 0x19 : YgSys_GetLang() == 0 ? 0x11 : 0x13;
+    w->cursor_h = YgSys_GetLang() == 0 ? 0x17 : YgSys_GetLang() == 0 ? 0xF : 0x11;
     w->draw_item = (MenuDrawItemFn)ftalk_item;
     w->heap = fld_heap_get();
-    menu_open(w);
+    YgSelWnd_Init(w);
     d->x = 240.0f - 0.5f * d->w;
     d2 = fmsg_def();
     d2->pad74 = (d2->pad74 != 0) ^ 1;
@@ -198,16 +198,16 @@ void *ftalk_item(void *list, unsigned short i, int x, int y)
 
     buf[0] = i + '1';
     buf[1] = 0;
-    wcscat(buf, ftalk_sep);
-    wcscat(buf, field_talk.ch.texts[i]);
-    font_set_flag8000(cfg_get_language() == 0);
-    font_text_set(list);
-    font_set_size(15, 15);
-    font_set_flag4(1);
-    font_set_flag2(1);
-    font_set_color(0xFF000000);
-    font_draw_text((x + 4) * 64, (y + 1) * 64, (480 - (x + 4)) * 64, buf);
-    return font_text_clear();
+    YgSys_wcscat(buf, ftalk_sep);
+    YgSys_wcscat(buf, field_talk.ch.texts[i]);
+    YgFont_SetRubyCharFlg(YgSys_GetLang() == 0);
+    YgFont_SetEhPckt(list);
+    YgFont_SetSize(15, 15);
+    YgFont_SetShadowFlg(1);
+    YgFont_SetChColorFlg(1);
+    YgFont_SetDefaultColor(0xFF000000);
+    YgFont_PrintLine64((x + 4) * 64, (y + 1) * 64, (480 - (x + 4)) * 64, buf);
+    return YgFont_GetEhPckt();
 }
 
 int ftalk_max_width(unsigned short **text, int n)
@@ -216,10 +216,10 @@ int ftalk_max_width(unsigned short **text, int n)
     int max = 0;
     int w;
 
-    font_set_size(15, 15);
-    font_set_flag4(1);
+    YgFont_SetSize(15, 15);
+    YgFont_SetShadowFlg(1);
     for (i = 0; i < n; i++, text++) {
-        w = font_measure_text(*text) >> 6;
+        w = YgFont_GetStrWidth(*text) >> 6;
         if (max < w)
             max = w;
     }
@@ -233,7 +233,7 @@ void ftalk_slide(void)
     Vec2 from = { 39.0f, 300.0f };
     Vec2 to = { 39.0f, 210.0f };
 
-    if (pad_get()->b.down & 0x100) {
+    if (EhPad_Get()->b.down & 0x100) {
         m->t = m->t - (0.1f + 0.1f * m->t);
         if (m->t < 0.0f)
             m->t = 0.0f;

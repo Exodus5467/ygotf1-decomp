@@ -6,23 +6,23 @@
 #include "libtitle.h"
 
 void *tpt_sprite_def(void *list, int i, short x, short y);
-void font_set_size(int w, int h);
-unsigned int font_set_color(unsigned int c);
-void font_set_flag4(int on);
+void YgFont_SetSize(int w, int h);
+unsigned int YgFont_SetDefaultColor(unsigned int c);
+void YgFont_SetShadowFlg(int on);
 void *title_text_frame(void *list, int x, int y, int w, unsigned short *text, int align);
-void *cip_open_h(void *handle, int bufsize, int prefetch);
-void *cip_open_m(void *handle, int bufsize, int prefetch);
-int cip_is_loaded(void *c);
-unsigned int *cip_get_image(unsigned int *list, void *handle, int id, int variant, int *loaded_out);
-int inv_get_hi(unsigned short id);
-void cardlist_init(TCardListCfg *cfg);
-void cardlist_clear(void);
-void *cardlist_build(void *list, TCardPanel *p);
+void *YgSysCIP_CreateHandle(void *handle, int bufsize, int prefetch);
+void *YgSysCIP_CreateMiddleHandle(void *handle, int bufsize, int prefetch);
+int YgSysCIP_IsCreated(void *c);
+unsigned int *YgSysCIP_SetCardTexture(unsigned int *list, void *handle, int id, int variant, int *loaded_out);
+int YgSys_GetCardOffset(unsigned short id);
+void YgSys_CardDetail_Init(TCardListCfg *cfg);
+void YgSys_CardDetail_Term(void);
+void *YgSys_CardDetail_DrawSimple(void *list, TCardPanel *p);
 void select_card_release(void);
 void libselect_card_08804008(int mode, void *cfg, int *n, unsigned short *cards);
 int libselect_card_088041C4(void);
 void libselect_card_08807630(void);
-PadState *pad_get(void);
+PadState *EhPad_Get(void);
 void *tbox_draw(void *list, TBox *b);
 void *tframe_cursor(void *list, unsigned int color, int x, int y, int w, int h);
 void *tframe_box(void *list, unsigned int color, int x, int y, int w, int h, int kind, int style, int mode);
@@ -30,10 +30,10 @@ void tscroll_calc(short *pos, short *len, TBox *b, short x, short y, short h);
 void *tscroll_draw(void *list, unsigned int color, int x, int y, int h, int pos, int len);
 void tfd_show_msgbox(MenuWidget *w, int msg);
 int tfd_evt_handler(int a, int b);
-int net_get_state(void);
-void inv_set_bit7(unsigned short id);
-void inv_adjust_count(unsigned short id, int dir);
-void bgm_stop(int x);
+int YgAdh_GetState(void);
+void YgSys_SetDelivery(unsigned short id);
+void YgSys_UpdateTrunk(unsigned short id, int dir);
+void YgSys_SndStop(int x);
 void *tfd_draw(void *list);
 void *tfd_cursor_sprite(void *list, int i, int x, int y, int w, int h);
 int tdl_deck_default(int id);
@@ -290,21 +290,21 @@ void *tfd_sprite_draw(void *list, unsigned short i, int x, int y, int w, int h)
             list = tfd_icon_draw(list, icon, ix, iy);
         if (k != 7) {
             if (id > 0) {
-                font_set_size(13, 13);
-                font_set_color(color);
-                font_set_flag4(1);
+                YgFont_SetSize(13, 13);
+                YgFont_SetDefaultColor(color);
+                YgFont_SetShadowFlg(1);
                 list = title_msg_draw(list, tx, ty, tw, 0xC, id, 2);
             } else if (text != 0) {
-                font_set_size(13, 13);
-                font_set_color(color);
-                font_set_flag4(1);
+                YgFont_SetSize(13, 13);
+                YgFont_SetDefaultColor(color);
+                YgFont_SetShadowFlg(1);
                 list = title_text_frame(list, tx, ty, tw, text, 2);
             }
         } else {
             text = e->name;
-            font_set_size(13, 13);
-            font_set_color(color);
-            font_set_flag4(1);
+            YgFont_SetSize(13, 13);
+            YgFont_SetDefaultColor(color);
+            YgFont_SetShadowFlg(1);
             if (text != 0)
                 list = title_text_frame(list, tx, ty, tw, text, 2);
         }
@@ -470,8 +470,8 @@ void *tfd_icon_draw(void *list, int id, int x, int y)
     short row = id / 5;
 
     list = tmenu_gfx_setup(list, 0);
-    list = dl_color(list, 0xFFFFFFFF);
-    list = gim_set_texture(list, ehp_find(title_pack(), title_sprite_gim(title_sprites2, 0x4A), 0));
+    list = EhPckt_GuColor(list, 0xFFFFFFFF);
+    list = EhGimPckt_SetTextureSimple(list, EhFolder_SearchFile(title_pack(), title_sprite_gim(title_sprites2, 0x4A), 0));
     switch (id) {
     case 0:
     case 5:
@@ -490,8 +490,8 @@ void *tfd_icon_draw(void *list, int id, int x, int y)
         break;
     }
     v += (short)(row * 0x11);
-    list = draw_set_offsets(list, tw, th, tw, th);
-    return draw_sprite(list, sx, sy, 0, u, v, a, b);
+    list = EhPckt_GuSpriteMode(list, tw, th, tw, th);
+    return EhPckt_GuDrawSprite(list, sx, sy, 0, u, v, a, b);
 }
 
 void tfd_load_charalist(void)
@@ -500,8 +500,8 @@ void tfd_load_charalist(void)
 
     switch (title.step2) {
     case 0:
-        ehfile_request_module(2, "libcharalist.prx", tfd_load_selectcard, 0);
-        gfx_overlay_enable(1);
+        EhFile_NbReadModule(2, "libcharalist.prx", tfd_load_selectcard, 0);
+        YgSys_SetLoading(1);
         t->step2++;
         t->b3038_5 = 1;
         break;
@@ -516,7 +516,7 @@ int tfd_load_selectcard(void *arg, int id)
 
     if (title_module_start(arg, id)) {
         t->sub_mod = id;
-        gfx_overlay_enable(0);
+        YgSys_SetLoading(0);
         t->step2 = 0;
         t->step++;
         return 1;
@@ -580,21 +580,21 @@ void tfd_entry_update(void)
     case 1:
     case 2:
     case 3:
-        fade_start(1, 0xFF000000, 0x10);
-        fade_finish();
+        YgFade_FadeIn(1, 0xFF000000, 0x10);
+        YgFade_DoFadeFinish();
         tfd_show_msgbox(w, 0x78);
         t->step = 0x14;
         break;
     case 0x14:
-        if (menu_update(w) != -1)
+        if (YgSelWnd_Cont(w) != -1)
             t->step = 0x1D;
         break;
     case 0x16:
     case 0x1B:
         break;
     case 0x1D:
-        fade_start_in(1, 0xFF000000, 0x10);
-        fade_finish();
+        YgFade_FadeOut(1, 0xFF000000, 0x10);
+        YgFade_DoFadeFinish();
         t->step = 0;
         t->sub = 1;
         break;

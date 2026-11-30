@@ -27,25 +27,25 @@ int fld_story_flag(int id, int mode)
         return 0;
     switch (mode) {
     case 1:
-        if (snd_count_se())
+        if (YgSys_SndGetPlayingNumSE())
             ok = 0;
         else
             ok = 1;
         break;
     case 2:
-        snd_cmd_fef9();
+        YgSys_SndStopSEOnly();
     default:
         ok = 1;
         break;
     }
     if (ok)
-        r = se_play(id);
+        r = YgSys_SndPlaySE(id);
     return r;
 }
 
 void fld_bgm_volume(int a, int b)
 {
-    bgm_set_volume(a, b, 1500);
+    YgSys_SndSetMute(a, b, 1500);
 }
 
 void fld_items_init(void)
@@ -208,8 +208,8 @@ void *fld_item_draw_a(void *list, FieldItem *it)
 {
     FieldVtx *q;
 
-    list = gim_set_texture_frame(list, field_items.gim, 0);
-    q = dl_alloc_inline(&list, 0x60);
+    list = EhGimPckt_SetTextureFrame(list, field_items.gim, 0);
+    q = EhPckt_GuGetMemory(&list, 0x60);
     fld_item_quad(q, it->id);
     return list = fld_item_draw(list, it, q);
 }
@@ -218,8 +218,8 @@ void *fld_item_draw_b(void *list, FieldItem *it)
 {
     FieldVtx *q;
 
-    list = gim_set_texture_frame(list, field_items.gim, 0);
-    q = dl_alloc_inline(&list, 0x60);
+    list = EhGimPckt_SetTextureFrame(list, field_items.gim, 0);
+    q = EhPckt_GuGetMemory(&list, 0x60);
     fld_item_quad(q, 1);
     return list = fld_item_draw(list, it, q);
 }
@@ -230,19 +230,19 @@ void *fld_item_draw(void *list, FieldItem *it, FieldVtx *q)
     Mat4 m;
     Mat4 a;
 
-    mtx_set_mode(2);
-    mtx_push();
-    mtx_identity();
+    EhGum_MatrixMode(2);
+    EhGum_PushMatrix();
+    EhGum_LoadIdentity();
     t.x = field_item_ofs.x;
     t.y = field_item_ofs.y;
     t.z = field_item_ofs.z;
     t.w = field_item_ofs.w;
-    mat4_identity(&a);
-    mat4_translate(&a, &a, &t);
-    mat4_mul(&m, &a, &it->mtx);
-    mtx_load(&m);
-    list = draw_array(list, 4, 0x19F, 4, 0, q);
-    mtx_pop();
+    sceVfpuMatrix4Unit(&a);
+    sceVfpuMatrix4Transfer(&a, &a, &t);
+    sceVfpuMatrix4Mul(&m, &a, &it->mtx);
+    EhGum_LoadMatrix(&m);
+    list = EhGumPckt_DrawArray(list, 4, 0x19F, 4, 0, q);
+    EhGum_PopMatrix();
     return list;
 }
 

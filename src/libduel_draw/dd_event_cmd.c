@@ -222,7 +222,7 @@ int dd_ev_03(void)
             found = player;
         }
         if (found != 0) {
-            if (cfg_get_flag(3) != 0) {
+            if (YgSys_IsDuelOption(3) != 0) {
                 dd_act(player, 0xD, 0, 0xC);
             } else {
                 dd_cursor_set(player, 0xD, 0, 0);
@@ -375,8 +375,8 @@ int dd_ev_11(int zone, int tplayer, int tzone)
 
     dd_view_locs_set((DdLoc){ dv_player_to_side(me), zone }, (DdLoc){ dv_player_to_side(tplayer), tzone });
     card = dd_cobj_at(dv_player_to_side(me), zone, 0);
-    atk = card_get_atk(card->id);
-    def = card_get_def(card->id);
+    atk = CARD_GetAtk(card->id);
+    def = CARD_GetDef(card->id);
     aid = card->uid;
     dd_ev_slot_set(dv_player_to_side(me), card->id, atk, def);
     if (tzone != -1) {
@@ -384,8 +384,8 @@ int dd_ev_11(int zone, int tplayer, int tzone)
             dd_ev_slot_set(dv_player_to_side(tplayer), -1, 0, 0);
         } else {
             card = dd_cobj_at(dv_player_to_side(tplayer), tzone, 0);
-            atk = card_get_atk(card->id);
-            def = card_get_def(card->id);
+            atk = CARD_GetAtk(card->id);
+            def = CARD_GetDef(card->id);
             tid = card->uid;
             dd_ev_slot_set(dv_player_to_side(tplayer), card->id, atk, def);
         }
@@ -409,7 +409,7 @@ int dd_ev_11(int zone, int tplayer, int tzone)
         d.start = 0;
         d.y = dd_ev_attack[0] != 0 ? 100.0f : -100.0f;
         dd_cutin_play(&d);
-        req_flag_set(0xB);
+        YgSys_xDuel_SetBusy(0xB);
     }
     dd_info_show_uid(1 - dv_player_to_side(me), aid, 0);
     {
@@ -520,7 +520,7 @@ int dd_ev_24(int uid, int arg, DdLoc2 from, DdLoc2 to)
     from.player = dv_player_to_side(from.player);
     to.player = dv_player_to_side(to.player);
     id = dv_list_id(uid);
-    if (card_is_attribute9(id) != 0 && (unsigned int)(to.zone - 0xE) <= 2) {
+    if (CARD_IsThisToken(id) != 0 && (unsigned int)(to.zone - 0xE) <= 2) {
 #ifdef __MWERKS__
         dd_cobj_remove(from, id, uid & 0xFFFF);
 #else
@@ -833,7 +833,7 @@ int dd_ev_49(int kind, unsigned int text, unsigned int arg)
         msg = (void *)text;
         id = -1;
     } else {
-        msg = dlg_get_text(id);
+        msg = DIALOG_GetDialogText(id);
     }
     dd_view_x14_set(kind);
     switch (kind) {
@@ -857,7 +857,7 @@ flag = 0;
         case 0:
         case 1:
             pad = dd_pad();
-            if ((*pad & region_pick_value(0)) == 0)
+            if ((*pad & YgSys_GetAssignButton(0)) == 0)
                 goto done;
             if (dd_is_tag_duel() != 0)
                 goto done;
@@ -868,9 +868,9 @@ flag = 0;
             goto done;
         }
         pad = dd_pad();
-        if ((*pad & region_pick_value(0)) == 0) {
+        if ((*pad & YgSys_GetAssignButton(0)) == 0) {
             pad = dd_pad();
-            if ((*pad & region_pick_value(1)) != 0)
+            if ((*pad & YgSys_GetAssignButton(1)) != 0)
                 break;
         }
         func_0882214C(msg, arg);
@@ -948,7 +948,7 @@ int dd_ev_50(int player, int kind)
             zone = 0xF;
             break;
         }
-        msg = dlg_get_text((kind - 1) * 2 + dv_player_to_side(player) + 0x246);
+        msg = DIALOG_GetDialogText((kind - 1) * 2 + dv_player_to_side(player) + 0x246);
         if (kind != 5)
             dd_cursor_set(dv_player_to_side(player), zone, 0, 1);
         dd_sel_open_engine(0, 0, msg, ok);
@@ -1040,7 +1040,7 @@ int dd_ev_57(int a, int on)
 
 int dd_ev_58(void)
 {
-    if (sysvar_get_a98() == 0 && cfg_get_flag(0) != 0) {
+    if (YgSys_IsNetActive() == 0 && YgSys_IsDuelOption(0) != 0) {
         dd_mode_set_card(0xFBB);
         dd_mode_push(0xB);
     }

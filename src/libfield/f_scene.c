@@ -96,7 +96,7 @@ void fld_scene_update(void)
             fld_scene_input(mode, arg);
             break;
         case 2:
-            fld_dlg_open(table_get_entry(fld_gim_get(5), 0x66), 3, 2);
+            fld_dlg_open(YgSys_GetStrFromResource(fld_gim_get(5), 0x66), 3, 2);
             *mode = 3;
             break;
         case 3:
@@ -159,16 +159,16 @@ void fld_scene_update(void)
             d->pad_t = 2;
             switch (*arg) {
             case 2:
-                fmsg_set_text(table_get_entry(fld_gim_get(5), 12), 0);
+                fmsg_set_text(YgSys_GetStrFromResource(fld_gim_get(5), 12), 0);
                 break;
             case 3:
-                fmsg_set_text(table_get_entry(fld_gim_get(5), 13), 0);
+                fmsg_set_text(YgSys_GetStrFromResource(fld_gim_get(5), 13), 0);
                 break;
             case 4:
-                fmsg_set_text(table_get_entry(fld_gim_get(5), 13), 0);
+                fmsg_set_text(YgSys_GetStrFromResource(fld_gim_get(5), 13), 0);
                 break;
             case 5:
-                fmsg_set_text(table_get_entry(fld_gim_get(5), 14), 0);
+                fmsg_set_text(YgSys_GetStrFromResource(fld_gim_get(5), 14), 0);
                 break;
             }
             *mode = 10;
@@ -343,48 +343,48 @@ void fld_scene_draw(void)
     fld_sctab_draw();
     switch (field_scene.x88) {
     case 1:
-        if (pad_get()->b.down & 0x200) {
-            list = dl_select_layer(4, 0);
+        if (EhPad_Get()->b.down & 0x200) {
+            list = EhPckt_Open(4, 0);
             list = fdlg_draw_buttons(list, s->padac[2]);
-            dl_set_list(list);
+            EhPckt_Close(list);
         }
         break;
     case 3:
-        list = dl_select_layer(3, 0);
+        list = EhPckt_Open(3, 0);
         list = fld_dlg_draw(list);
-        dl_set_list(list);
+        EhPckt_Close(list);
         break;
     case 8:
-        list = dl_select_layer(3, 0);
+        list = EhPckt_Open(3, 0);
         list = fbag_draw(list);
-        dl_set_list(list);
+        EhPckt_Close(list);
         break;
     case 12:
         if (s->xa8 == 0) {
-            list = dl_select_layer(3, 0);
+            list = EhPckt_Open(3, 0);
             list = fld_dl_clear(list, 0xFFFF, 0x80000000);
-            dl_set_list(list);
+            EhPckt_Close(list);
             fcal_draw();
             break;
         }
     case 18:
-        list = dl_select_layer(3, 0);
+        list = EhPckt_Open(3, 0);
         list = fclk_draw(list);
-        dl_set_list(list);
+        EhPckt_Close(list);
         break;
     case 22:
         fegg_draw();
         break;
     case 20:
-        list = dl_select_layer(3, 0);
+        list = EhPckt_Open(3, 0);
         list = fcho_draw(list);
-        dl_set_list(list);
+        EhPckt_Close(list);
         break;
     }
     if (s->xa8 != 0) {
-        list = dl_select_layer(3, 0);
+        list = EhPckt_Open(3, 0);
         list = fld_dl_clear(list, 0xFFFF, 0x80000000);
-        dl_set_list(list);
+        EhPckt_Close(list);
         fcal_draw();
     }
 }
@@ -541,7 +541,7 @@ int fld_cell_marked(int cx, int cz);
 int fld_cell_door(int cx, int cz);
 int fld_item_take_a(int cx, int cz, int take);
 int fld_item_take_b(int cx, int cz, int take);
-unsigned short region_pick_value(int flag);
+unsigned short YgSys_GetAssignButton(int flag);
 int fld_bg_id(void);
 
 /* input of the field: the menu buttons (with the button bar held), talking/examining the cell,
@@ -550,7 +550,7 @@ int fld_bg_id(void);
 void fld_scene_input(int *cmd, int *arg)
 {
     FieldScene *s = &field_scene;
-    PadState *pad = pad_get();
+    PadState *pad = EhPad_Get();
     FieldChr *pl = fld_player_get();
     int cx = ((volatile Vec3 *)&pl->pos)->x / 0.5f;
     int cz = pl->pos.z / 0.5f;
@@ -584,7 +584,7 @@ void fld_scene_input(int *cmd, int *arg)
             }
         }
         trig = pad->b.trig;
-        if (trig & region_pick_value(0)) {
+        if (trig & YgSys_GetAssignButton(0)) {
             *cmd = 5;
             fld_player_stop();
             fld_story_flag(0x6216, 0);
@@ -661,9 +661,9 @@ void fld_player_update(void);
 void fpt_update(void);
 int fld_sctab_state(void);
 void fld_npc_get_d0(int id, int *a, int *b);
-int charmap_lookup(int ch, int *kind_out);
-unsigned short sysstate2_rec_get_u16(int which, int i);
-int deck_slot_get_level(int id);
+int YgSys_GetChrPatternID(int ch, int *kind_out);
+unsigned short YgSys_GetVsRecord(int which, int i);
+int YgSys_GetNpcPairStatus(int id);
 void fld_hud_box_open(unsigned short *title, int a, int b, int c, int d, int e);
 void fld_hud_box_close(void);
 int fld_hud_flash(void);
@@ -698,7 +698,7 @@ void fld_scene_frame(void)
         title = 0;
         b = 0;
         fld_npc_get_d0(s->pad8c[0], &title, &b);
-        r = charmap_lookup(s->pad8c[0], &kind);
+        r = YgSys_GetChrPatternID(s->pad8c[0], &kind);
         switch (s->pad8c[0]) {
         case 20:
         case 23:
@@ -722,10 +722,10 @@ void fld_scene_frame(void)
             break;
         default:
             if (r < 0 || kind != 0) {
-                w0 = sysstate2_rec_get_u16(0, s->pad8c[0]);
-                w1 = sysstate2_rec_get_u16(1, s->pad8c[0]);
-                w2 = sysstate2_rec_get_u16(2, s->pad8c[0]);
-                deck = deck_slot_get_level(s->pad8c[0]);
+                w0 = YgSys_GetVsRecord(0, s->pad8c[0]);
+                w1 = YgSys_GetVsRecord(1, s->pad8c[0]);
+                w2 = YgSys_GetVsRecord(2, s->pad8c[0]);
+                deck = YgSys_GetNpcPairStatus(s->pad8c[0]);
             } else {
                 b = 0;
                 w0 = -1;

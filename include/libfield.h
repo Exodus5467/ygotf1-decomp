@@ -28,7 +28,7 @@ typedef struct FieldSeq {              /* 0x0883DDF8, 0x6820 */
     int done;                          /* +0x681C */
 } FieldSeq;
 
-typedef struct EhfOpts {               /* BOOT ehf_draw options, 0x60 */
+typedef struct EhfOpts {               /* BOOT EhfDraw_DrawParam options, 0x60 */
     int time;                          /* +0x00 */
     void *tex_cb;
     void *tex_arg;
@@ -160,7 +160,7 @@ typedef struct FieldTexVtx {           /* GU vertex 0x80011E: 16-bit uv, colour,
     short pad;
 } FieldTexVtx;
 
-typedef struct CharmapPos {            /* BOOT charmap_lookup2 */
+typedef struct CharmapPos {            /* BOOT YgSys_GetChrComponent */
     unsigned char a;
     unsigned char b;
     unsigned char c : 4;
@@ -449,7 +449,7 @@ typedef struct FieldObj {              /* placed object of the room, 0x60 */
     int pad58[2];
 } FieldObj;
 
-typedef struct ModelDrawOpts {         /* BOOT model_draw options, 0x34 */
+typedef struct ModelDrawOpts {         /* BOOT tgModel_Draw options, 0x34 */
     int a;
     int b;
     int rest[11];
@@ -659,7 +659,7 @@ typedef struct FieldCam {              /* 0x08FD22E0, 0x80: camera and light of 
     int pad08[2];
     FieldShake shake;                  /* +0x10 */
     Vec4 light_dir;                    /* +0x30 view direction (row 3 of the camera) */
-    int light[15];                     /* +0x40 light_set data */
+    int light[15];                     /* +0x40 tgLight_Set data */
     int mode;                          /* +0x7C 0 day, 1 evening, 2 night */
 } FieldCam;
 
@@ -839,7 +839,7 @@ extern FieldBu field_bu;                   /* 0x08844620 */
 extern int field_bu_xpos[3];               /* 0x08834AC8 */
 extern FieldAnimFrame field_anim_frames[][19]; /* 0x08832AB8 */
 
-extern unsigned char field_scene_data[];   /* 0x0883DCC0, given to ehscript_register */
+extern unsigned char field_scene_data[];   /* 0x0883DCC0, given to EhScript_RegisterScript */
 extern int field_counter_a[];              /* 0x0883DCD0 */
 extern int field_counter_b[];              /* 0x0883DD9C */
 extern int field_bg;                       /* 0x0883DDF0 */
@@ -850,121 +850,121 @@ extern const char field_seq_src[12][0x400];/* 0x0882F9D0 */
 extern FieldSeqStep field_seq_steps[15];   /* 0x088329D0 */
 
 /* libehsys (BOOT) */
-int font_mbs_to_wcs(unsigned short *dst, unsigned int n, const char *src);
-int menu_wait_select(const char *text, int idx, int (*cancel_cb)(void));
-void scene_pop_to(unsigned short from, unsigned short arg);
-void gfx_overlay_enable(int on);
-void sys_state_set_default_callbacks(void);
+int YgFont_ConvertSJIStoUTF16(unsigned short *dst, unsigned int n, const char *src);
+int blkSelect(const char *text, int idx, int (*cancel_cb)(void));
+void YgSys_ModeShift_Return(unsigned short from, unsigned short arg);
+void YgSys_SetLoading(int on);
+void YgSys_LoadingStart(void);
 int sceKernelChangeCurrentThreadAttr(unsigned int clear, unsigned int set);
 
-void *ehf_draw(void *list, void *ehf, void *opts);
-void ehf_set_anim(void *ehf, int first, int last);
-int ehf_set_frame(void *e, unsigned int frame);
-unsigned int ehf_get_frame_count(void *e);
-void *ehf_resolve(void *f);
-void ehp_mount(int slot, void *pack);
-void *ehp_find(void *pack, const char *name, int flags);
-int ehfile_is_gzip(const void *p);
-unsigned int read_u32_before(const unsigned char *p, int off);
-int gzip_decompress_alias(void *dst, int dst_len, const void *src);
+void *EhfDraw_DrawParam(void *list, void *ehf, void *opts);
+void EhfDraw_SetLoopRange(void *ehf, int first, int last);
+int EhfDraw_SkipFrame(void *e, unsigned int frame);
+unsigned int EhfDraw_GetCurrentFrame(void *e);
+void *EhfDraw_GetDefaultWorkPointer(void *f);
+void EhFolder_CreateFromMemory(int slot, void *pack);
+void *EhFolder_SearchFile(void *pack, const char *name, int flags);
+int EhFile_CheckGzip(const void *p);
+unsigned int EhFile_GetGzipSize(const unsigned char *p, int off);
+int EhFile_DecompGzip(void *dst, int dst_len, const void *src);
 unsigned int rand(void);
-void *gfx_begin_2d(void *list);
-void *gfx_end_2d(void *list);
-void *dl_select_layer(int layer, unsigned int *size_out);
-void dl_set_list(void *list);
+void *EhfDraw_SetupViewPre(void *list);
+void *EhfDraw_SetupViewPost(void *list);
+void *EhPckt_Open(int layer, unsigned int *size_out);
+void EhPckt_Close(void *list);
 
 Vec3 *vec3_scale(Vec3 *out, Vec3 *a, float s);
-Vec3 *vec3_normalize(Vec3 *out, Vec3 *a);
-void vec3_add(Vec3 *out, Vec3 *a, Vec3 *b);
-Vec3 *vec3_sub(Vec3 *out, Vec3 *a, Vec3 *b);
-float *mat3_identity(float *m);
-float *mat3_rot_y(float *out, float *m, float angle);
-float *mat3_transform_vec3(Vec3 *out, float *m, Vec3 *v);
+Vec3 *sceVfpuVector3Normalize(Vec3 *out, Vec3 *a);
+void sceVfpuVector3Add(Vec3 *out, Vec3 *a, Vec3 *b);
+Vec3 *sceVfpuVector3Sub(Vec3 *out, Vec3 *a, Vec3 *b);
+float *sceVfpuMatrix3Unit(float *m);
+float *sceVfpuMatrix3RotY(float *out, float *m, float angle);
+float *sceVfpuMatrix3Transform(Vec3 *out, float *m, Vec3 *v);
 
-int charmap_lookup2(int code, CharmapPos *out);
-void mtx_set_mode(int mode);
-void mtx_push(void);
-void mtx_pop(void);
-void mtx_identity(void);
-void mtx_ortho(float l, float r, float b, float t, float n, float f);
+int YgSys_GetChrComponent(int code, CharmapPos *out);
+void EhGum_MatrixMode(int mode);
+void EhGum_PushMatrix(void);
+void EhGum_PopMatrix(void);
+void EhGum_LoadIdentity(void);
+void EhGum_Ortho(float l, float r, float b, float t, float n, float f);
 
-void model_free(void *m);
-void model_update(void *model, void *dt);
+void tgModel_Free(void *m);
+void tgModel_Animate(void *model, void *dt);
 
-void model_draw(void *model, void *params);
-void model_set_mask(void *m, unsigned int mask);
-void *model_hook(void *m, int which, void *v);
-void mat4_identity(Mat4 *m);
-void mat4_mul(Mat4 *out, Mat4 *a, Mat4 *b);
-void mtx_load(Mat4 *m);
-unsigned int *dl_depth_mask(unsigned int *list, int mask);
-unsigned int *dl_stencil_op(unsigned int *list, int fail, int zfail, int zpass);
-unsigned int *dl_stencil_func(unsigned int *list, int func, int ref, int mask);
-unsigned int *dl_pixel_mask(unsigned int *list, unsigned int mask);
-unsigned int *dl_enable(unsigned int *list, int state);
-unsigned int *dl_disable(unsigned int *list, int state);
+void tgModel_Draw(void *model, void *params);
+void tgModel_SetOptionModelVisible(void *m, unsigned int mask);
+void *tgModel_SetUserCallBack(void *m, int which, void *v);
+void sceVfpuMatrix4Unit(Mat4 *m);
+void sceVfpuMatrix4Mul(Mat4 *out, Mat4 *a, Mat4 *b);
+void EhGum_LoadMatrix(Mat4 *m);
+unsigned int *EhPckt_GuDepthMask(unsigned int *list, int mask);
+unsigned int *EhPckt_GuStencilFunc(unsigned int *list, int fail, int zfail, int zpass);
+unsigned int *EhPckt_GuStencilOp(unsigned int *list, int func, int ref, int mask);
+unsigned int *EhPckt_GuPixelMask(unsigned int *list, unsigned int mask);
+unsigned int *EhPckt_GuEnable(unsigned int *list, int state);
+unsigned int *EhPckt_GuDisable(unsigned int *list, int state);
 char *strstr(const char *s, const char *find);
 
-float vec3_dot(Vec3 *a, Vec3 *b);
-float fabsf_vfpu(float x);
+float sceVfpuVector3InnerProduct(Vec3 *a, Vec3 *b);
+float sceVfpuScalarAbs(float x);
 
-void *heap_create(void *mem, int size);
-void *heap_alloc(void *heap, int size);
-void heap_set_level(void *heap, void *p);
-int heap_free_block(void *heap);
-void *cip_open_h(void *handle, int bufsize, int prefetch);
-void cip_close(void *c);
-int cip_is_idle(void *c);
+void *EhHeap_Create(void *mem, int size);
+void *EhHeap_Alloc(void *heap, int size);
+void EhHeap_Free(void *heap, void *p);
+int EhHeap_Destroy(void *heap);
+void *YgSysCIP_CreateHandle(void *handle, int bufsize, int prefetch);
+void YgSysCIP_DestroyHandle(void *c);
+int YgSysCIP_IsDestroyed(void *c);
 
-int region_get(void);
-int cfg_get_language(void);
-int ehfile_get_size(int dir, const char *name);
+int YgSys_GetSaleZone(void);
+int YgSys_GetLang(void);
+int EhFile_GetFileSize(int dir, const char *name);
 int sprintf(char *buf, const char *fmt, ...);
 
-void *draw_set_offsets(void *list, int tw, int th, int w, int h);
-void *draw_sprite(void *list, int x, int y, int z, int u, int v, int a, int b);
-void color_unpack(float *out, unsigned int rgba);
+void *EhPckt_GuSpriteMode(void *list, int tw, int th, int w, int h);
+void *EhPckt_GuDrawSprite(void *list, int x, int y, int z, int u, int v, int a, int b);
+void sceVfpuColorFromRGBA8888(float *out, unsigned int rgba);
 #ifdef __MWERKS__
 void vec4_lerp2(float t, float *out, float *a, float *b);
 #else
 void vec4_lerp2(float *out, float *a, float *b, float t);
 #define vec4_lerp2(t, out, a, b) vec4_lerp2(out, a, b, t) /* port: argument order of the definition */
 #endif
-unsigned int color_pack(float *v);
-void deck_cur_get_u16_0(short *out);
-void ehfile_read_async_alias(int dir, const char *name, void *buf, int size, int (*cb)(void *, int), void *arg);
-float sqrtf_vfpu(float x);
+unsigned int sceVfpuColorToRGBA8888(float *v);
+void YgSys_GetChapter(short *out);
+void EhFile_NbRead(int dir, const char *name, void *buf, int size, int (*cb)(void *, int), void *arg);
+float sceVfpuScalarSqrt(float x);
 
-int se_play(int id);
-void snd_cmd_fef9(void);
-int snd_count_se(void);
-void *gim_set_texture_frame(void *list, void *g, int frame);
-void *dl_alloc_inline(void **list, int size);
-void *draw_array(void *list, int prim, int vtype, int count, void *indices, void *verts);
-Mat4 *mat4_translate(Mat4 *out, Mat4 *m, Vec4 *v);
-void mat4_rotate_xyz(Mat4 *out, Mat4 *m, Vec4 *v);
+int YgSys_SndPlaySE(int id);
+void YgSys_SndStopSEOnly(void);
+int YgSys_SndGetPlayingNumSE(void);
+void *EhGimPckt_SetTextureFrame(void *list, void *g, int frame);
+void *EhPckt_GuGetMemory(void **list, int size);
+void *EhGumPckt_DrawArray(void *list, int prim, int vtype, int count, void *indices, void *verts);
+Mat4 *sceVfpuMatrix4Transfer(Mat4 *out, Mat4 *m, Vec4 *v);
+void sceVfpuMatrix4Rot(Mat4 *out, Mat4 *m, Vec4 *v);
 
-void bgm_set_volume(int a, int b, int t);
+void YgSys_SndSetMute(int a, int b, int t);
 
-void fade_start(unsigned char type, unsigned int color, unsigned short frames);
-void fade_start_in(unsigned char type, unsigned int color, unsigned short frames);
-int fade_apply(void **list);
-unsigned int *view_init(unsigned int *list);
-void model_set_allocator(void *(*alloc)(unsigned int size), void (*freefn)(void *p));
-int efs_set_heap(void *heap);
-int efs_term(void);
+void YgFade_FadeIn(unsigned char type, unsigned int color, unsigned short frames);
+void YgFade_FadeOut(unsigned char type, unsigned int color, unsigned short frames);
+int YgFade_Draw(void **list);
+unsigned int *tgDraw_Init(unsigned int *list);
+void tgModel_SetAllocFunc(void *(*alloc)(unsigned int size), void (*freefn)(void *p));
+int EfScrSys_Init2(void *heap);
+int EfScrSys_Term(void);
 
-void font_text_set(void *list);
-void font_set_size(int w, int h);
-void font_set_flag4(int on);
-unsigned int font_set_color(unsigned int c);
-int font_draw_text(int x, int y, int w, unsigned short *text);
-void *font_text_clear(void);
-unsigned short *table_get_entry(void *table, int i);
-unsigned int *gfx_get_state(void);
+void YgFont_SetEhPckt(void *list);
+void YgFont_SetSize(int w, int h);
+void YgFont_SetShadowFlg(int on);
+unsigned int YgFont_SetDefaultColor(unsigned int c);
+int YgFont_PrintLine64(int x, int y, int w, unsigned short *text);
+void *YgFont_GetEhPckt(void);
+unsigned short *YgSys_GetStrFromResource(void *table, int i);
+unsigned int *EhGe_GetInfo(void);
 
 Vec2 *vec2_lerp(Vec2 *out, Vec2 *a, Vec2 *b, float t);
-Vec2 *vec2_add(Vec2 *out, Vec2 *a, Vec2 *b);
+Vec2 *sceVfpuVector2Add(Vec2 *out, Vec2 *a, Vec2 *b);
 
 /* libfield, other files */
 void *fld_heap_get(void);
@@ -1122,34 +1122,34 @@ void *pda_draw_bar(void *list, int x, int y, int value, int max);
 void *pda_draw_mail_mask(void *list, int x, int y);
 
 /* libehsys (BOOT) used by the PDA pages */
-void *gim_set_texture(void *list, void *gim);
-void *dl_set_tex_filter(void *list, int min, int mag);
-void *dl_ambient_color(void *list, unsigned int color);
-void *dl_scissor(void *list, int x, int y, int w, int h);
-int font_measure_text(unsigned short *text);
-int font_measure_wtext(int w, unsigned short *text);
-int font_draw_wtext(int x, int y, int w, unsigned short *text);
-int font_draw_wtext_ex(int x, int y, int w, int h, unsigned short *text, int max_glyphs);
-int font_line_height(void);
-int font_get_cursor_y(void);
-void font_set_line_extra(int v);
-void font_set_flag8000(int on);
-unsigned short region_pick_value(int flag);
-unsigned short *chara_get_name(int i, int j);
-int wcslen(const unsigned short *s);
-unsigned short *wcscpy(unsigned short *d, const unsigned short *s);
-unsigned short *wcscat(unsigned short *d, const unsigned short *s);
-int day_next(void);
-int day_calc(int which);
-int sysstate_get_u32_54(int i);
-void sysstate2_get_triplet(int which, unsigned int *out);
+void *EhGimPckt_SetTextureSimple(void *list, void *gim);
+void *EhPckt_GuTexFilter(void *list, int min, int mag);
+void *EhPckt_GuAmbientColor(void *list, unsigned int color);
+void *EhPckt_GuScissor(void *list, int x, int y, int w, int h);
+int YgFont_GetStrWidth(unsigned short *text);
+int YgFont_GetFontSizeFit64(int w, unsigned short *text);
+int YgFont_PrintLineFit64(int x, int y, int w, unsigned short *text);
+int YgFont_PrintBox64(int x, int y, int w, int h, unsigned short *text, int max_glyphs);
+int YgFont_GetStrHeight(void);
+int YgFont_GetNextDrawYPos(void);
+void YgFont_SetLinePitch(int v);
+void YgFont_SetRubyCharFlg(int on);
+unsigned short YgSys_GetAssignButton(int flag);
+unsigned short *YgSys_GetChrNameFromID(int i, int j);
+int YgSys_wcslen(const unsigned short *s);
+unsigned short *YgSys_wcscpy(unsigned short *d, const unsigned short *s);
+unsigned short *YgSys_wcscat(unsigned short *d, const unsigned short *s);
+int YgSys_GetLevel(void);
+int YgSys_GetExp(int which);
+int YgSys_GetDuelPoint(int i);
+void YgSys_GetVsRecord2(int which, unsigned int *out);
 
 /* ---- 0x08824028-0x08827FE4 (agent-fc) ---- */
 typedef struct FieldVec4 {             /* a Vec4 on the stack without the 16-byte alignment */
     float x, y, z, w;
 } FieldVec4;
 
-typedef struct FieldCamera {           /* BOOT camera_get() */
+typedef struct FieldCamera {           /* BOOT tgCamera_GetCamera() */
     Vec4 pos;
     Vec4 target;                       /* +0x10 */
     Vec4 up;                           /* +0x20 */
@@ -1202,7 +1202,7 @@ typedef struct FieldGetCard {          /* 0x90 */
     Mat4 mtx;                          /* +0x10 */
     unsigned int spin;                 /* +0x50 frames of the spin, 0..15 */
     int pad54[3];
-    void *list[9];                     /* +0x60 textures given to cardlist_init */
+    void *list[9];                     /* +0x60 textures given to YgSys_CardDetail_Init */
     int close;                         /* +0x84 close the message with the card */
     int pad88[2];
 } FieldGetCard;
@@ -1301,7 +1301,7 @@ typedef struct FieldEgg {              /* 0x08FD68F0, 0x170: the golden egg lott
     int pad164[3];
 } FieldEgg;
 
-typedef struct FieldGeLight {          /* BOOT light_set data, 0x3C */
+typedef struct FieldGeLight {          /* BOOT tgLight_Set data, 0x3C */
     int type;                          /* +0x00 */
     unsigned int diffuse;              /* +0x04 */
     unsigned int specular;             /* +0x08 */

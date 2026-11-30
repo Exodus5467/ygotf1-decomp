@@ -186,7 +186,7 @@ int duel_088C34F0(void)
 
                 for (y = 0; y <= 10; y++) {
                     if (duel.players[q & 1].field[y].faceup != 0 &&
-                        card_is_in_group_1911(duel.players[q & 1].field[y].card.id) != 0) {
+                        CARD_IsNamedDemon(duel.players[q & 1].field[y].card.id) != 0) {
                         n++;
                     }
                 }

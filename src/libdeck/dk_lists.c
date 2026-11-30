@@ -6,12 +6,12 @@
    saved to / loaded from a sysstate record. */
 #include "libdeck.h"
 
-int deck_card_free_count_a(unsigned short id);
-int deck_count(int which);
-unsigned short deck_get_card(int which, int i);
-int partner_count_get(void);
-unsigned short partner_id_get(int i);
-int partner_state_get(int i);
+int YgSys_HowManyTheCardInTrunk(unsigned short id);
+int YgSys_GetDeckCount(int which);
+unsigned short YgSys_GetCardInDeck(int which, int i);
+int YgSys_GetRentalCount(void);
+unsigned short YgSys_GetRentalCard(int i);
+int YgSys_GetRentalTo(int i);
 
 unsigned short dk_sort_key(unsigned short id, void *tab);
 void dk_list_sort(DkList *l, int reset, int keep);
@@ -19,19 +19,19 @@ void dk_list_filter_reset(DkList *l);
 int dk_kind_icon(unsigned short icon);
 void dk_layout_scroll(int keep, unsigned short count, unsigned short view, unsigned short total, unsigned short *top, unsigned short *cx, unsigned short *cy);
 int sceRtcGetCurrentClockLocalTime(void *time);
-void deck_clear(void);
-void deck_set_card(int which, int i, unsigned short id);
-void deck_set_count(int which, unsigned int n);
-void partner_id_set(int i, unsigned short v);
-void partner_state_set(int i, unsigned short v);
-void partner_count_set(unsigned short v);
-int inv_get_state(unsigned short id);
-void inv_set_state2(unsigned short id);
-void deck_name_copy_in(const void *src);
-void sysstate_blob_set(const void *src);
-void cfg_set_bits_1_0_2(int v);
+void YgSys_CleanDeck(void);
+void YgSys_SetCardInDeck(int which, int i, unsigned short id);
+void YgSys_SetDeckCount(int which, unsigned int n);
+void YgSys_SetRentalCard(int i, unsigned short v);
+void YgSys_SetRentalTo(int i, unsigned short v);
+void YgSys_SetRentalCount(unsigned short v);
+int YgSys_GetMark(unsigned short id);
+void YgSys_SetMarkNormal(unsigned short id);
+void YgSys_SetDeckName(const void *src);
+void YgSys_SetWordList(const void *src);
+void YgSys_SetDeckMenuType(int v);
 int dk_mode_for(unsigned short panes, int narrow, unsigned short mode_a, unsigned short mode_b);
-unsigned short *wcscpy(unsigned short *d, const unsigned short *s);
+unsigned short *YgSys_wcscpy(unsigned short *d, const unsigned short *s);
 void dk_list_order_insert(DkList *l, int i, int pos);
 
 unsigned short dk_list_build_deck1(DkList *l);
@@ -53,8 +53,8 @@ void dk_list_alloc(DkList *l, unsigned short tab)
     unsigned short n = dk_list_caps[tab];
 
     if (n > 0) {
-        l->ents = heap_alloc(dk_heap, n * 6);
-        l->order = heap_alloc(dk_heap, n << 1);
+        l->ents = EhHeap_Alloc(dk_heap, n * 6);
+        l->order = EhHeap_Alloc(dk_heap, n << 1);
     }
 }
 
@@ -94,8 +94,8 @@ unsigned short dk_list_build_owned(DkList *l)
     dk_deck.owned_kinds = 0;
     id = 0xFA7;
     do {
-        c = deck_card_free_count_a(id);
-        if (card_get_flag31(id) && c > 0) {
+        c = YgSys_HowManyTheCardInTrunk(id);
+        if (CARD_GetCardExistFlag(id) && c > 0) {
             unsigned short key = dk_sort_key(id, dk_res_get(0x8031));
             e = &l->ents[n];
             e->id = id;
@@ -106,7 +106,7 @@ unsigned short dk_list_build_owned(DkList *l)
             l->order[n] = n;
             n++;
         }
-        if (inv_get_count(id) > 0)
+        if (YgSys_GetTrunk(id) > 0)
             dk_deck.owned_kinds++;
         id++;
     } while (id < 0x1B2E);
@@ -116,7 +116,7 @@ unsigned short dk_list_build_owned(DkList *l)
 #define DK_LIST_BUILD_DECK(name, which)                                              \
 unsigned short name(DkList *l)                                                        \
 {                                                                                     \
-    unsigned short n = deck_count(which);                                             \
+    unsigned short n = YgSys_GetDeckCount(which);                                             \
     int i;                                                                            \
     int k;                                                                            \
     int j;                                                                            \
@@ -125,7 +125,7 @@ unsigned short name(DkList *l)                                                  
     DkEnt *e;                                                                         \
                                                                                       \
     for (i = 0; i < n; i++) {                                                         \
-        id = deck_get_card(which, i);                                                 \
+        id = YgSys_GetCardInDeck(which, i);                                                 \
         key = dk_sort_key(id, dk_res_get(0x8031));                               \
         e = &l->ents[i];                                                              \
         e->id = id;                                                                   \
@@ -135,10 +135,10 @@ unsigned short name(DkList *l)                                                  
         e->fixed = 0;                                                                 \
         l->order[i] = i;                                                              \
     }                                                                                 \
-    k = partner_count_get();                                                          \
+    k = YgSys_GetRentalCount();                                                          \
     for (i = 0; i < k; i++) {                                                         \
-        if (partner_state_get(i) == which) {                                          \
-            id = partner_id_get(i);                                                   \
+        if (YgSys_GetRentalTo(i) == which) {                                          \
+            id = YgSys_GetRentalCard(i);                                                   \
             for (j = n - 1; j >= 0; j--) {                                            \
                 e = &l->ents[j];                                                      \
                 if (e->id == id && !e->fixed) {                                       \
@@ -159,7 +159,7 @@ DK_LIST_BUILD_DECK(dk_list_build_deck3, 3)
 /* the partner's rental cards that are not in one of the three decks */
 unsigned short dk_list_build_rented(DkList *l)
 {
-    int total = partner_count_get();
+    int total = YgSys_GetRentalCount();
     int n = 0;
     int i;
     unsigned short id;
@@ -167,13 +167,13 @@ unsigned short dk_list_build_rented(DkList *l)
     DkEnt *e;
 
     for (i = 0; i < total; i++) {
-        switch (partner_state_get(i)) {
+        switch (YgSys_GetRentalTo(i)) {
         case 1:
         case 2:
         case 3:
             break;
         default:
-            id = partner_id_get(i);
+            id = YgSys_GetRentalCard(i);
             key = dk_sort_key(id, dk_res_get(0x8031));
             e = &l->ents[n];
             e->id = id;
@@ -193,8 +193,8 @@ void dk_list_copy(DkList *dst, DkList *src, int alloc)
 {
     if (alloc) {
         if (dst->order != 0)
-            heap_set_level(dk_heap, dst->order);
-        dst->order = heap_alloc(dk_heap, 0x28);
+            EhHeap_Free(dk_heap, dst->order);
+        dst->order = EhHeap_Alloc(dk_heap, 0x28);
     }
     dst->ents = src->ents;
     dst->n = src->n;
@@ -209,11 +209,11 @@ void dk_lists_free(void)
 
     for (i = 0, l = dk_lists; i < 6; i++, l++) {
         if (l->order != 0) {
-            heap_set_level(dk_heap, l->order);
+            EhHeap_Free(dk_heap, l->order);
             l->order = 0;
         }
         if (i != 4 && l->ents != 0) {
-            heap_set_level(dk_heap, l->ents);
+            EhHeap_Free(dk_heap, l->ents);
             l->ents = 0;
         }
     }
@@ -243,7 +243,7 @@ int dk_list_count_id(DkList *l, unsigned short id, int same_name)
         e = &l->ents[i];
         if (e->id == id)
             c = (unsigned short)(c + e->count);
-        else if (same_name && card_same_name(id, e->id))
+        else if (same_name && CARD_IsThisSameCard(id, e->id))
             c = (unsigned short)(c + e->count);
     }
     return c;
@@ -278,17 +278,17 @@ unsigned short dk_deck_count_forbidden(void)
 
     l = &dk_lists[0];
     for (i = 0; i < l->n; i++) {
-        if (card_get_limit(l->ents[i].id) == 0)
+        if (CARD_GetLimitation(l->ents[i].id) == 0)
             n++;
     }
     l = &dk_lists[2];
     for (i = 0; i < l->n; i++) {
-        if (card_get_limit(l->ents[i].id) == 0)
+        if (CARD_GetLimitation(l->ents[i].id) == 0)
             n++;
     }
     l = &dk_lists[1];
     for (i = 0; i < l->n; i++) {
-        if (card_get_limit(l->ents[i].id) == 0)
+        if (CARD_GetLimitation(l->ents[i].id) == 0)
             n++;
     }
     return n;
@@ -418,7 +418,7 @@ void dk_list_order_insert(DkList *l, int i, int pos)
     int k;
     unsigned short v;
 
-    tmp = heap_alloc(dk_heap, (l->count + 1) * 2);
+    tmp = EhHeap_Alloc(dk_heap, (l->count + 1) * 2);
     n = 0;
     keep = 0;
     done = 0;
@@ -444,7 +444,7 @@ void dk_list_order_insert(DkList *l, int i, int pos)
         tmp[n++] = i;
     memcpy(l->order, tmp, n << 1);
     l->count = n;
-    heap_set_level(dk_heap, tmp);
+    EhHeap_Free(dk_heap, tmp);
 }
 
 /* cards of the deck per attribute icon; the side deck counted in slot 3 */
@@ -456,7 +456,7 @@ void dk_attr_count_update(void)
 
     memset(dk_deck.attr_count, 0, sizeof(dk_deck.attr_count));
     for (i = 0; i < l->n; i++) {
-        k = dk_kind_icon(card_get_attribute_icon(l->ents[i].id));
+        k = dk_kind_icon(CARD_GetFrame(l->ents[i].id));
         if (k >= 0)
             dk_deck.attr_count[k]++;
     }
@@ -597,7 +597,7 @@ void dk_deck_save(int slot)
 
     if (slot < 0 || slot >= 50)
         return;
-    r = sysstate_rec_get(slot);
+    r = YgSys_GetUserRecipePtr(slot);
     d = &r->recipe;
     l = &dk_lists[0];
     for (i = 0; i < l->n; i++)
@@ -611,7 +611,7 @@ void dk_deck_save(int slot)
     for (i = 0; i < l->n; i++)
         d->side_ids[i] = l->ents[i].id;
     d->n_side = l->n;
-    wcscpy(r->name, (unsigned short *)dk_deck_name);
+    YgSys_wcscpy(r->name, (unsigned short *)dk_deck_name);
     sceRtcGetCurrentClockLocalTime(r->unk44);
     r->used = 1;
 }
@@ -655,7 +655,7 @@ void dk_deck_load(RecipeData *d, unsigned short *name)
     unsigned int i;
 
     if (name != 0)
-        wcscpy((unsigned short *)dk_deck_name, name);
+        YgSys_wcscpy((unsigned short *)dk_deck_name, name);
     else
         memset(dk_deck_name, 0, DK_NAMEBYTES);
     dk_deck_clear();
@@ -708,17 +708,17 @@ void dk_deck_load(RecipeData *d, unsigned short *name)
     n = 0;                                                                           \
     for (i = 0; i < l->n; i++) {                                                     \
         e = ent;                                                                     \
-        deck_set_card(which, n, e->id);                                              \
+        YgSys_SetCardInDeck(which, n, e->id);                                              \
         n++;                                                                         \
         if (e->fixed) {                                                              \
-            partner_id_set(k, e->id);                                                \
-            partner_state_set(k, which);                                             \
+            YgSys_SetRentalCard(k, e->id);                                                \
+            YgSys_SetRentalTo(k, which);                                             \
             k++;                                                                     \
-        } else if (inv_get_state(e->id) == 1 && e->marked) {                         \
-            inv_set_state2(e->id);                                                   \
+        } else if (YgSys_GetMark(e->id) == 1 && e->marked) {                         \
+            YgSys_SetMarkNormal(e->id);                                                   \
         }                                                                            \
     }                                                                                \
-    deck_set_count(which, n)
+    YgSys_SetDeckCount(which, n)
 
 /* writes the lists back to sysstate on exit: the three decks (main, extra, side in its shown
    order), the partner's rental cards, the "new" marks, the deck name and the pane layout */
@@ -733,10 +733,10 @@ void dk_deck_store(void)
     l = &dk_lists[5];
     k = l->total;
     for (i = 0; i < k; i++) {
-        partner_id_set(i, l->ents[i].id);
-        partner_state_set(i, 4);
+        YgSys_SetRentalCard(i, l->ents[i].id);
+        YgSys_SetRentalTo(i, 4);
     }
-    deck_clear();
+    YgSys_CleanDeck();
     l = &dk_lists[0];
     DK_DECK_STORE(1, &l->ents[i]);
     l = &dk_lists[2];
@@ -746,14 +746,14 @@ void dk_deck_store(void)
         dk_list_filter_reset(l);
     dk_list_sort(l, 1, 0);
     DK_DECK_STORE(3, &l->ents[l->order[i]]);
-    partner_count_set(k);
+    YgSys_SetRentalCount(k);
     l = &dk_lists[3];
     for (i = 0; i < l->n; i++) {
         e = &l->ents[i];
-        if (inv_get_state(e->id) == 1 && e->marked)
-            inv_set_state2(e->id);
+        if (YgSys_GetMark(e->id) == 1 && e->marked)
+            YgSys_SetMarkNormal(e->id);
     }
-    deck_name_copy_in(dk_deck_name);
-    sysstate_blob_set(dk_profile);
-    cfg_set_bits_1_0_2(dk_mode_for(dkv.mode > 1 ? 2 : 1, dkv.mode < 4, dkv.pane[0].list_mode, dkv.pane[1].list_mode));
+    YgSys_SetDeckName(dk_deck_name);
+    YgSys_SetWordList(dk_profile);
+    YgSys_SetDeckMenuType(dk_mode_for(dkv.mode > 1 ? 2 : 1, dkv.mode < 4, dkv.pane[0].list_mode, dkv.pane[1].list_mode));
 }

@@ -53,21 +53,21 @@ typedef struct TmsSkel {
     unsigned short root;               /* +0x40 */
 } TmsSkel;
 
-typedef struct AnimUpd {               /* the dt argument of model_update */
+typedef struct AnimUpd {               /* the dt argument of tgModel_Animate */
     float dt;
     void (*bone)(int bone, Mat4 *m, struct AnimUpd *u);
 } AnimUpd;
 
-void mat4_mul(Mat4 *out, Mat4 *a, Mat4 *b);
-Vec4 *vec3_scale_w(Vec4 *out, Vec4 *a, float s);
+void sceVfpuMatrix4Mul(Mat4 *out, Mat4 *a, Mat4 *b);
+Vec4 *sceVfpuVector4ScaleXYZ(Vec4 *out, Vec4 *a, float s);
 Vec4 *vec3_lerp_w(Vec4 *out, Vec4 *a, Vec4 *b, float t);
-Vec4 *quat_identity(Vec4 *q);
-Vec4 *quat_slerp(Vec4 *out, Vec4 *a, Vec4 *b, float t);
-Vec4 *quat_normalize(Vec4 *out, Vec4 *q);
+Vec4 *sceVfpuQuaternionUnit(Vec4 *q);
+Vec4 *sceVfpuQuaternionSlerp(Vec4 *out, Vec4 *a, Vec4 *b, float t);
+Vec4 *sceVfpuQuaternionNormalize(Vec4 *out, Vec4 *q);
 float keyframe_eval(AnimTrack *tr, float t);
-float anim_cubic(float p0, float p1, float p2, float p3, float s);
-void anim_eval_track(Vec4 *out, Tgmt *a, RotTrack *tr, float t);
-void anim_eval_track_packed(float t, Vec4 *out, Tgmt *a, RotTrack *tr);
+float l_tgChannel_EvaluateBezierCurve(float p0, float p1, float p2, float p3, float s);
+void tgChanQuat_Evaluate(Vec4 *out, Tgmt *a, RotTrack *tr, float t);
+void ltgChanQuat_EvaluateShort(float t, Vec4 *out, Tgmt *a, RotTrack *tr);
 
 /* Bone matrices of animation a at frame `frame`. */
 void anim_eval(Tgmt *a, TmsSkel *t, Mat4 *bones, float frame, AnimUpd *u)
@@ -99,7 +99,7 @@ void anim_eval(Tgmt *a, TmsSkel *t, Mat4 *bones, float frame, AnimUpd *u)
             tm.w = 1.0f;
             tm.x = x;
             tm.y = y;
-            mat4_mul(out, parent, (Mat4 *)&tm);
+            sceVfpuMatrix4Mul(out, parent, (Mat4 *)&tm);
         } else {
             *out = *parent;
         }
@@ -107,9 +107,9 @@ void anim_eval(Tgmt *a, TmsSkel *t, Mat4 *bones, float frame, AnimUpd *u)
             Vec4 q;
             Mat4 r;
 
-            anim_eval_track(&q, a, &a->rtracks[ch[1]], frame);
-            quat_to_mat4(&r, &q);
-            mat4_mul(out, out, &r);
+            tgChanQuat_Evaluate(&q, a, &a->rtracks[ch[1]], frame);
+            sceVfpuQuaternionToMatrix(&r, &q);
+            sceVfpuMatrix4Mul(out, out, &r);
         }
         if (ch[2] != 0xFFFF) {
             AnimTrack *tr = &a->tracks[ch[2]];
@@ -117,9 +117,9 @@ void anim_eval(Tgmt *a, TmsSkel *t, Mat4 *bones, float frame, AnimUpd *u)
             float sy = keyframe_eval(&tr[1], frame);
             float sz = keyframe_eval(&tr[2], frame);
 
-            vec3_scale_w((Vec4 *)&out->m[0], (Vec4 *)&out->m[0], sx);
-            vec3_scale_w((Vec4 *)&out->m[4], (Vec4 *)&out->m[4], sy);
-            vec3_scale_w((Vec4 *)&out->m[8], (Vec4 *)&out->m[8], sz);
+            sceVfpuVector4ScaleXYZ((Vec4 *)&out->m[0], (Vec4 *)&out->m[0], sx);
+            sceVfpuVector4ScaleXYZ((Vec4 *)&out->m[4], (Vec4 *)&out->m[4], sy);
+            sceVfpuVector4ScaleXYZ((Vec4 *)&out->m[8], (Vec4 *)&out->m[8], sz);
         }
         if (u != 0 && u->bone != 0) {
             u->bone(b, out, u);
@@ -193,23 +193,23 @@ void anim_blend(Tgmt *a, TmsSkel *t, Mat4 *bones, float frame, Tgmt *p, float pf
             tm.y = v.y;
             tm.z = v.z;
             tm.w = v.w;
-            mat4_mul(out, parent, (Mat4 *)&tm);
+            sceVfpuMatrix4Mul(out, parent, (Mat4 *)&tm);
         } else {
             *out = *parent;
         }
         if (ch[1] == 0xFFFF) {
-            quat_identity(&qa);
+            sceVfpuQuaternionUnit(&qa);
         } else {
-            anim_eval_track(&qa, a, &a->rtracks[ch[1]], frame);
+            tgChanQuat_Evaluate(&qa, a, &a->rtracks[ch[1]], frame);
         }
         if (pch[1] == 0xFFFF) {
-            quat_identity(&qb);
+            sceVfpuQuaternionUnit(&qb);
         } else {
-            anim_eval_track(&qb, p, &p->rtracks[pch[1]], pframe);
+            tgChanQuat_Evaluate(&qb, p, &p->rtracks[pch[1]], pframe);
         }
-        quat_slerp(&q, &qb, &qa, w);
-        quat_to_mat4(&r, &q);
-        mat4_mul(out, out, &r);
+        sceVfpuQuaternionSlerp(&q, &qb, &qa, w);
+        sceVfpuQuaternionToMatrix(&r, &q);
+        sceVfpuMatrix4Mul(out, out, &r);
         if (ch[2] != 0xFFFF) {
             AnimTrack *tr = &a->tracks[ch[2]];
             AnimTrack *ptr = &p->tracks[pch[2]];
@@ -224,9 +224,9 @@ void anim_blend(Tgmt *a, TmsSkel *t, Mat4 *bones, float frame, Tgmt *p, float pf
             sb.y = keyframe_eval(&ptr[1], pframe);
             sb.z = keyframe_eval(&ptr[2], pframe);
             vec3_lerp_w(&s, &sb, &sa, w);
-            vec3_scale_w((Vec4 *)&out->m[0], (Vec4 *)&out->m[0], s.x);
-            vec3_scale_w((Vec4 *)&out->m[4], (Vec4 *)&out->m[4], s.y);
-            vec3_scale_w((Vec4 *)&out->m[8], (Vec4 *)&out->m[8], s.z);
+            sceVfpuVector4ScaleXYZ((Vec4 *)&out->m[0], (Vec4 *)&out->m[0], s.x);
+            sceVfpuVector4ScaleXYZ((Vec4 *)&out->m[4], (Vec4 *)&out->m[4], s.y);
+            sceVfpuVector4ScaleXYZ((Vec4 *)&out->m[8], (Vec4 *)&out->m[8], s.z);
         }
         if (u != 0 && u->bone != 0) {
             u->bone(b, out, u);
@@ -251,7 +251,7 @@ void anim_blend(Tgmt *a, TmsSkel *t, Mat4 *bones, float frame, Tgmt *p, float pf
     }
 }
 
-float anim_cubic(float p0, float p1, float p2, float p3, float s)
+float l_tgChannel_EvaluateBezierCurve(float p0, float p1, float p2, float p3, float s)
 {
     float s2 = s * s;
     float r = 1.0f - s;
@@ -263,9 +263,9 @@ float anim_cubic(float p0, float p1, float p2, float p3, float s)
 }
 
 /* Cubic Bezier between keys a and b. */
-float anim_bezier(float t, AnimKey *a, AnimKey *b)
+float l_tgChannel_EvaluateBezierCurve_Key(float t, AnimKey *a, AnimKey *b)
 {
-    return anim_cubic(a->v, a->out, a->in, b->v, (t - (float)a->t) / (float)(b->t - a->t));
+    return l_tgChannel_EvaluateBezierCurve(a->v, a->out, a->in, b->v, (t - (float)a->t) / (float)(b->t - a->t));
 }
 
 float keyframe_eval(AnimTrack *tr, float t)
@@ -298,10 +298,10 @@ float keyframe_eval(AnimTrack *tr, float t)
             lo = mid;
         }
     }
-    return anim_bezier(t, &k[lo], &k[hi]);
+    return l_tgChannel_EvaluateBezierCurve_Key(t, &k[lo], &k[hi]);
 }
 
-void anim_eval_track(Vec4 *out, Tgmt *a, RotTrack *tr, float t)
+void tgChanQuat_Evaluate(Vec4 *out, Tgmt *a, RotTrack *tr, float t)
 {
     unsigned int *times = &a->rtimes[tr->first];
     Vec4 *v = &((Vec4 *)a->rvals)[tr->first];
@@ -310,7 +310,7 @@ void anim_eval_track(Vec4 *out, Tgmt *a, RotTrack *tr, float t)
     int hi;
 
     if ((a->flags & 4) == 4) {
-        anim_eval_track_packed(t, out, a, tr);
+        ltgChanQuat_EvaluateShort(t, out, a, tr);
         return;
     }
     n = tr->n;
@@ -341,13 +341,13 @@ void anim_eval_track(Vec4 *out, Tgmt *a, RotTrack *tr, float t)
             lo = mid;
         }
     }
-    quat_slerp(out, &v[lo], &v[hi], (t - (float)times[lo]) / (float)(times[hi] - times[lo]));
-    quat_normalize(out, out);
+    sceVfpuQuaternionSlerp(out, &v[lo], &v[hi], (t - (float)times[lo]) / (float)(times[hi] - times[lo]));
+    sceVfpuQuaternionNormalize(out, out);
 }
 
 Vec4 anim_quat_id = { 0.0f, 0.0f, 0.0f, 1.0f };
 
-void anim_eval_track_packed(float t, Vec4 *out, Tgmt *a, RotTrack *tr)
+void ltgChanQuat_EvaluateShort(float t, Vec4 *out, Tgmt *a, RotTrack *tr)
 {
     unsigned int *times = &a->rtimes[tr->first];
     short *v = &((short *)a->rvals)[tr->first * 4];
@@ -400,8 +400,8 @@ void anim_eval_track_packed(float t, Vec4 *out, Tgmt *a, RotTrack *tr)
         q1.y = v[hi * 4 + 1] / 32760.0f;
         q1.z = v[hi * 4 + 2] / 32760.0f;
         q1.w = v[hi * 4 + 3] / 32760.0f;
-        quat_slerp(out, &q0, &q1, f);
-        quat_normalize(out, out);
+        sceVfpuQuaternionSlerp(out, &q0, &q1, f);
+        sceVfpuQuaternionNormalize(out, out);
     }
 }
 

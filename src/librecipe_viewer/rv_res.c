@@ -27,7 +27,7 @@ void *rvres_load_pack(unsigned short id);
 int rvres_loaded_cb(void *pack, int size);
 
 const int rvres_rodata_pad[3] = { 0, 0, 0 };             /* start of the module's read-only data */
-static const unsigned char rvres_lang[8] = "jegfis";   /* language letters by cfg_get_language() */
+static const unsigned char rvres_lang[8] = "jegfis";   /* language letters by YgSys_GetLang() */
 
 RvPack rvres_packs[2] = {
     { 1, 0, "deck/all_%c.ehp" },
@@ -129,8 +129,8 @@ int rvres_poll(void)
             rvres_flags.step++;
         case 2:
             if (rv.cip == 0) {
-                rvres_cipbuf = heap_alloc(rv.heap, 0x132000);
-                rv.cip = cip_open_h(rvres_cipbuf, 0x132000, 0);
+                rvres_cipbuf = EhHeap_Alloc(rv.heap, 0x132000);
+                rv.cip = YgSysCIP_CreateHandle(rvres_cipbuf, 0x132000, 0);
                 rvres_flags.step++;
             } else {
                 rv.scroll.card = -1;
@@ -140,7 +140,7 @@ int rvres_poll(void)
             }
             break;
         case 3:
-            if (cip_is_loaded(rv.cip)) {
+            if (YgSysCIP_IsCreated(rv.cip)) {
                 CardListCfg cfg;
                 memset(&cfg, 0, sizeof(cfg));
                 cfg.gim = rvres_get(0x8007);
@@ -149,7 +149,7 @@ int rvres_poll(void)
                 cfg.attr_gim = rvres_get(0x8011);
                 cfg.kind_gim = rvres_get(0x8010);
                 cfg.cip = rv.cip;
-                cardlist_init(&cfg);
+                YgSys_CardDetail_Init(&cfg);
                 rv.scroll.card = -1;
                 rv.scroll.pos = 0;
                 rvres_flags.step++;
@@ -173,12 +173,12 @@ void rvres_free_all(void)
     unsigned int i;
 
     if (rvres_cipbuf) {
-        heap_set_level(rv.heap, rvres_cipbuf);
+        EhHeap_Free(rv.heap, rvres_cipbuf);
         rvres_cipbuf = 0;
     }
     for (i = 0; i < 2; i++) {
         if (rvres_packs[i].data) {
-            heap_set_level(rv.heap, rvres_packs[i].data);
+            EhHeap_Free(rv.heap, rvres_packs[i].data);
             rvres_packs[i].data = 0;
         }
     }
@@ -205,11 +205,11 @@ void *rvres_load_pack(unsigned short id)
     if (p->data)
         return p->data;
     if (rvres_flags.ready) {
-        sprintf(name, p->name, rvres_lang[cfg_get_language()]);
+        sprintf(name, p->name, rvres_lang[YgSys_GetLang()]);
         rvres_flags.ready = 0;
-        size = ehfile_get_size(3, name);
-        p->data = heap_alloc(rv.heap, size);
-        ehfile_read_async_alias(3, name, p->data, size, rvres_loaded_cb, p->data);
+        size = EhFile_GetFileSize(3, name);
+        p->data = EhHeap_Alloc(rv.heap, size);
+        EhFile_NbRead(3, name, p->data, size, rvres_loaded_cb, p->data);
     }
     return 0;
 }
@@ -241,12 +241,12 @@ void *rvres_get(unsigned short id)
     if (pack == 0)
         return 0;
     if (id == 0x8036 || id == 0x8037) {
-        char regions[7] = { 'j', 'a', 'g', 'f', 'i', 's', 'b' };   /* letters by region_get() */
-        sprintf(name, r->name, regions[region_get()]);
+        char regions[7] = { 'j', 'a', 'g', 'f', 'i', 's', 'b' };   /* letters by YgSys_GetSaleZone() */
+        sprintf(name, r->name, regions[YgSys_GetSaleZone()]);
     } else {
-        sprintf(name, r->name, rvres_lang[cfg_get_language()]);
+        sprintf(name, r->name, rvres_lang[YgSys_GetLang()]);
     }
-    return r->data = ehp_find(pack, name, 0);
+    return r->data = EhFolder_SearchFile(pack, name, 0);
 }
 
 int rvres_loaded_cb(void *pack, int size)
@@ -255,7 +255,7 @@ int rvres_loaded_cb(void *pack, int size)
 
     if (ok) {
         if (pack)
-            ehp_mount(0, pack);
+            EhFolder_CreateFromMemory(0, pack);
         rvres_flags.step++;
     }
     rvres_flags.ready = 1;

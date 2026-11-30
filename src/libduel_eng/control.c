@@ -34,7 +34,7 @@ void duel_mark_attacked(unsigned int p, int z)
 
 #ifdef NON_MATCHING /* 101 palavras (eram 227): forma igual; os $s de {base, cur, p} e {ef, src, &slot} saem trocados
                       em bloco (s0-s2 <-> s3-s5); ordem/escopo das declarações e forma do laço não mudam nada.
-                      Rodada 33: id & 0xFFFF no argumento de card_get_type do case 10 (o andi do delay slot);
+                      Rodada 33: id & 0xFFFF no argumento de CARD_GetType do case 10 (o andi do delay slot);
                       sem efeito: corpo num inline, laço com goto/do-while, ef/src no escopo da função em 30
                       ordens, p como cópia local do parâmetro (p fica sempre em $s5, o original tem $s2) */
 /* Player controlling monster z of player p: its owner, flipped by bit 0 of the flags, then by the
@@ -61,7 +61,7 @@ unsigned int duel_field_controller(unsigned int p, int z, int arg)
                 break;
             }
         case 5:
-            if (card_get_special_group(src) == 1 && (duel_count_active(0x148E) || duel_count_active(0x14DA))) {
+            if (CARD_IsThisReverseMonster(src) == 1 && (duel_count_active(0x148E) || duel_count_active(0x14DA))) {
                 break;
             }
             switch (src) {
@@ -115,7 +115,7 @@ unsigned int duel_field_controller(unsigned int p, int z, int arg)
                 if (pl->field[zz].card.id == 0 || pl->field[zz].faceup == 0 || pl->field[zz].flags >> 5 & 1) {
                     break;
                 }
-                if ((int)(imm & ((p != q) + 1)) > 0 && card_get_type(pl->field[zz].card.id & 0xFFFF) != 0x17) {
+                if ((int)(imm & ((p != q) + 1)) > 0 && CARD_GetType(pl->field[zz].card.id & 0xFFFF) != 0x17) {
                     break;
                 }
                 switch (pl->field[zz].card.id) {
@@ -150,7 +150,7 @@ unsigned int duel_field_controller(unsigned int p, int z, int arg)
                 case 0x18C0:
                 case 0x18C1:
                 case 0x18C2:
-                    if (duel_field_attr_is(p, z, card_get_kind(field_get_card(q, zz)))) {
+                    if (duel_field_attr_is(p, z, CARD_GetAttr(field_get_card(q, zz)))) {
                         base = ef->arg & 1;
                         cur = base;
                     }
@@ -176,7 +176,7 @@ int duel_slot_eef84(unsigned int p, int z)
 
     if (SLOT_ACTIVE(&duel.players[p & 1].field[z])) {
         id = field_get_card(p, z);
-        if (card_is_in_group_17d2(id)) {
+        if (CARD_IsThisCantChangeController(id)) {
             return 1;
         }
         switch (id) {

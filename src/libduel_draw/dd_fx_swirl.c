@@ -4,17 +4,17 @@
 #include "libduel_draw.h"
 
 void *memcpy(void *, const void *, unsigned int);
-void *dl_select_layer(int layer, unsigned int *size);
-int dl_set_list(void *list);
-void *dl_color(void *list, unsigned int color);
-void *draw_set_offsets(void *list, int tw, int th, int w, int h);
-void *draw_sprite(void *list, int x, int y, int z, int u, int v, int flip_uv, int flip_xy);
-void *draw_array(void *list, int prim, int vtype, int count, void *indices, void *verts);
-float roundf_vfpu(float x);
-void *mat3_identity(float *out);
-void *mat3_rot_z(float *out, float *m, float angle);
-FxVec3 *mat3_transform_vec3(FxVec3 *out, float *m, FxVec3 *v);
-FxVec3 *vec3_set(FxVec3 *out, float x, float y, float z);
+void *EhPckt_Open(int layer, unsigned int *size);
+int EhPckt_Close(void *list);
+void *EhPckt_GuColor(void *list, unsigned int color);
+void *EhPckt_GuSpriteMode(void *list, int tw, int th, int w, int h);
+void *EhPckt_GuDrawSprite(void *list, int x, int y, int z, int u, int v, int flip_uv, int flip_xy);
+void *EhGumPckt_DrawArray(void *list, int prim, int vtype, int count, void *indices, void *verts);
+float sceVfpuScalarRound(float x);
+void *sceVfpuMatrix3Unit(float *out);
+void *sceVfpuMatrix3RotZ(float *out, float *m, float angle);
+FxVec3 *sceVfpuMatrix3Transform(FxVec3 *out, float *m, FxVec3 *v);
+FxVec3 *sceVfpuVector3Set(FxVec3 *out, float x, float y, float z);
 
 float dd_ease_lin(int t, int len);
 float dd_ease_lin_inv(int t, int len);
@@ -111,14 +111,14 @@ int dd_fx_swirl_update(int phase, DdFxSwirl *w)
     if (phase == 1) {
         for (i = 0; i < 21; i++) {
             y = ((float)i / 20.0f * 2.0f + -1.0f) * 136.0f;
-            tv = roundf_vfpu((float)i / 20.0f * 270.0f) + 1.0f;
+            tv = sceVfpuScalarRound((float)i / 20.0f * 270.0f) + 1.0f;
             for (j = 0; j < 31; j++) {
                 x = ((float)j / 30.0f * 2.0f + -1.0f) * 240.0f;
-                w->grid[i][j].u = roundf_vfpu((float)j / 30.0f * 478.0f) + 1.0f;
+                w->grid[i][j].u = sceVfpuScalarRound((float)j / 30.0f * 478.0f) + 1.0f;
                 w->grid[i][j].v = tv;
                 d = x * x + y * y;
-                w->grid[i][j].x = roundf_vfpu(x + cx);
-                w->grid[i][j].y = roundf_vfpu(y + cy);
+                w->grid[i][j].x = sceVfpuScalarRound(x + cx);
+                w->grid[i][j].y = sceVfpuScalarRound(y + cy);
                 w->grid[i][j].z = 0;
                 if (d > 76096.0f)
                     d = 76096.0f;
@@ -130,7 +130,7 @@ int dd_fx_swirl_update(int phase, DdFxSwirl *w)
             w->idx[i * 2 + 1] = i + 31;
         }
     }
-    list = dl_select_layer(2, 0);
+    list = EhPckt_Open(2, 0);
     list = dd_depth_enable(list, 0, 0);
     list = dd_blend_enable(list, 1, 0, 2, 3, 0, 0);
     list = dd_tex_fb_copy(list);
@@ -146,28 +146,28 @@ int dd_fx_swirl_update(int phase, DdFxSwirl *w)
                 a = w->twist[ii][jj] * 24.0f + (6.2831855f - w->twist[ii][jj] * 24.0f) * k;
             else
                 a = w->twist[ii][jj] * 24.0f * k;
-            vec3_set(&p, x, ((float)ii / 20.0f * 2.0f + -1.0f) * 136.0f * s, 0.0f);
-            mat3_identity(m);
-            mat3_rot_z(m, m, a);
-            mat3_transform_vec3(&p, m, &p);
-            w->grid[ii][jj].x = roundf_vfpu(p.x + cx);
-            w->grid[ii][jj].y = roundf_vfpu(p.y + cy);
+            sceVfpuVector3Set(&p, x, ((float)ii / 20.0f * 2.0f + -1.0f) * 136.0f * s, 0.0f);
+            sceVfpuMatrix3Unit(m);
+            sceVfpuMatrix3RotZ(m, m, a);
+            sceVfpuMatrix3Transform(&p, m, &p);
+            w->grid[ii][jj].x = sceVfpuScalarRound(p.x + cx);
+            w->grid[ii][jj].y = sceVfpuScalarRound(p.y + cy);
         }
     }
     memcpy(w->buf[buf], w->grid, sizeof(w->grid));
     list = dd_tex_enable(list, 0, 1, 1, 0, 0, 1, 1);
-    list = dl_color(list, 0xFF000000);
-    list = draw_set_offsets(list, 0, 0, 480, 272);
-    list = draw_sprite(list, 0, 0, 0, 0, 0, 0, 0);
+    list = EhPckt_GuColor(list, 0xFF000000);
+    list = EhPckt_GuSpriteMode(list, 0, 0, 480, 272);
+    list = EhPckt_GuDrawSprite(list, 0, 0, 0, 0, 0, 0, 0);
     if (w->out == 0)
         alpha = dd_ease_lin(w->t, 8) * 255.0f;
     else
         alpha = (1.0f - dd_ease_lin(w->t - 8, 8)) * 255.0f;
     list = dd_tex_enable(list, 1, 1, 1, 0, 0, 1, 1);
-    list = dl_color(list, alpha << 24 | 0xFFFFFF);
+    list = EhPckt_GuColor(list, alpha << 24 | 0xFFFFFF);
     for (i = 0; i < 20; i++)
-        list = draw_array(list, 4, 0x800902, 62, w->idx, w->buf[buf][i]);
-    dl_set_list(list);
+        list = EhGumPckt_DrawArray(list, 4, 0x800902, 62, w->idx, w->buf[buf][i]);
+    EhPckt_Close(list);
     w->frame++;
     w->t += step;
     if (w->t < 16)
@@ -195,14 +195,14 @@ int dd_fx_black_update(int phase, DdFxBlack *w)
         a = dd_ease_lin_inv(w->t, 60);
     else
         a = dd_ease_lin(w->t, 60);
-    list = dl_select_layer(1, 0);
+    list = EhPckt_Open(1, 0);
     list = dd_depth_enable(list, 0, 1);
     list = dd_tex_enable(list, 0, 1, 1, 0, 0, 1, 1);
     list = dd_blend_enable(list, 1, 0, 2, 3, 0, 0xFFFFFFFF);
-    list = dl_color(list, (unsigned int)(a * 255.0f) << 24);
-    list = draw_set_offsets(list, 0, 0, 480, 272);
-    list = draw_sprite(list, 0, 0, 0, 0, 0, 0, 0);
-    dl_set_list(list);
+    list = EhPckt_GuColor(list, (unsigned int)(a * 255.0f) << 24);
+    list = EhPckt_GuSpriteMode(list, 0, 0, 480, 272);
+    list = EhPckt_GuDrawSprite(list, 0, 0, 0, 0, 0, 0, 0);
+    EhPckt_Close(list);
     w->frame++;
     t = w->t;
     w->t = t + step;

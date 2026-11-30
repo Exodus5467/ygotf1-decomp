@@ -5,16 +5,16 @@
    the story): working heap, the load -> fade in -> list -> detail -> fade out -> release machine. */
 #include "libcharalist.h"
 
-void rand_seed_from_rtc(void);
-int rand_next_alias(void);
-void snd_cmd_fefb(void);
-void bgm_fade(int x);
-void bgm_play(int id);
-unsigned short cfg_get_byte3(int i);
+void YgSys_srandRTC(void);
+int YgSys_rand(void);
+void YgSys_SndUnLoadPackAll(void);
+void YgSys_SndLoadPack(int x);
+void YgSys_SndPlayBGM(int id);
+unsigned short YgSys_SndGetVolume(int i);
 
-int module_start(void)
+int _start(void)
 {
-    rand_seed_from_rtc();
+    YgSys_srandRTC();
     return 0;
 }
 
@@ -40,7 +40,7 @@ void charalist_init(unsigned short mode, void *heap)
     if (heap == 0) {
         cl.fpl = sceKernelCreateFpl("", 2, 0, 0x800000, 1, 0);
         sceKernelAllocateFpl(cl.fpl, &cl.fpl_mem, 0);
-        cl.heap = heap_create(cl.fpl_mem, 0x800000);
+        cl.heap = EhHeap_Create(cl.fpl_mem, 0x800000);
     } else {
         cl.heap = heap;
     }
@@ -49,19 +49,19 @@ void charalist_init(unsigned short mode, void *heap)
     switch (cl.mode) {          /* title and story: the list has its own music */
     case 0:
     case 1:
-        snd_cmd_fefb();
-        bgm_fade(330);
+        YgSys_SndUnLoadPackAll();
+        YgSys_SndLoadPack(330);
         cl.bgm = -1;
         break;
     }
-    font_set_flag4(1);
-    font_set_flag2(1);
-    if (cfg_get_language() == 0) {
-        font_set_flag1(1);
-        font_set_flag8(0);
+    YgFont_SetShadowFlg(1);
+    YgFont_SetChColorFlg(1);
+    if (YgSys_GetLang() == 0) {
+        YgFont_SetJpnTabooFlg(1);
+        YgFont_SetWordSeparateFlg(0);
     } else {
-        font_set_flag1(0);
-        font_set_flag8(1);
+        YgFont_SetJpnTabooFlg(0);
+        YgFont_SetWordSeparateFlg(1);
     }
 }
 
@@ -73,19 +73,19 @@ int charalist_update(void)
         if (cl_load_poll()) {
             cl_list_build();
             cl.state = 1;
-            fade_start(1, 0xFF000000, 16);
-            gfx_overlay_enable(0);
+            YgFade_FadeIn(1, 0xFF000000, 16);
+            YgSys_SetLoading(0);
             switch (cl.mode) {
             case 0:
             case 1:
-                bgm_play(6);
+                YgSys_SndPlayBGM(6);
                 break;
             }
-            cl.volume = cfg_get_byte3(0);
+            cl.volume = YgSys_SndGetVolume(0);
         }
         break;
     case 1:
-        if (fade_is_done())
+        if (YgFade_IsFadeFinish())
             cl.state = 2;
         break;
     case 2:
@@ -96,13 +96,13 @@ int charalist_update(void)
         break;
     case 4:
         if (cl.timer++ > 16) {
-            fade_start_in(1, 0xFF000000, 16);
+            YgFade_FadeOut(1, 0xFF000000, 16);
             cl.timer = 0;
             cl.state = 5;
         }
         break;
     case 5:
-        if (fade_is_done())
+        if (YgFade_IsFadeFinish())
             cl.state = 6;
         break;
     case 6:
@@ -126,10 +126,10 @@ int cl_term(void)
         for (i = 0; i < cl.count[t]; i++) {
             e = cl_entry(t, i);
             if (!e->simple)
-                heap_set_level(cl.heap, e->u.info);
+                EhHeap_Free(cl.heap, e->u.info);
         }
         if (cl.list[t])
-            heap_set_level(cl.heap, cl.list[t]);
+            EhHeap_Free(cl.heap, cl.list[t]);
     }
     if (cl.fpl > 0) {
         sceKernelFreeFpl(cl.fpl, cl.fpl_mem);
@@ -163,7 +163,7 @@ void charalist_random(void *heap)
         cl.chosen = 0;
         cl.costume = 0;
     } else {
-        r = rand_next_alias() % n;
+        r = YgSys_rand() % n;
         for (t = 0; t < 3; t++) {
             if (r < cl.count[t])
                 break;
@@ -174,7 +174,7 @@ void charalist_random(void *heap)
         cl.costume = 0;
         if (!e->simple) {
             if (e->u.info->n > 1) {
-                cl.costume = rand_next_alias() % e->u.info->n;
+                cl.costume = YgSys_rand() % e->u.info->n;
             } else {
                 v = e->u.info->sel;
                 if (v)

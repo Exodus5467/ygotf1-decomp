@@ -4,13 +4,13 @@
    text and the hour picker that moves by quarters of hour between the current time and 23:45. */
 #include "libfield.h"
 
-int sysstate_get_u32_97e8(void);
+int YgSys_GetChapterNum(void);
 FieldStory *fld_story_get(void);
-void *gim_set_texture(void *list, void *gim);
-void *dl_ambient_color(void *list, unsigned int color);
+void *EhGimPckt_SetTextureSimple(void *list, void *gim);
+void *EhPckt_GuAmbientColor(void *list, unsigned int color);
 void *fld_draw_cell(void *list, int x, int y, int u, int v, int sw, int sh, int dw, int dh);
 void *fld_draw_cell1(void *list, int x, int y, int u, int v, int w, int h);
-int font_measure_text(unsigned short *text);
+int YgFont_GetStrWidth(unsigned short *text);
 
 int fclk_list_width(void);
 void fclk_time_setup(void);
@@ -37,20 +37,20 @@ void fclk_title_setup(void)
     memset(d, 0, sizeof(*d));
     d->visible = 1;
     d->x = 0;
-    d->y = cfg_get_language() == 0 ? 0x43 : 0x4B;
+    d->y = YgSys_GetLang() == 0 ? 0x43 : 0x4B;
     d->auto_size = 1;
     d->color = 0xFFFFFFFF;
     d->style = 2;
-    d->text = table_get_entry(fld_gim_get(5), 0x1D);
+    d->text = YgSys_GetStrFromResource(fld_gim_get(5), 0x1D);
     d->font_flag4 = 1;
-    d->font_flag8000 = cfg_get_language() == 0;
+    d->font_flag8000 = YgSys_GetLang() == 0;
     d->font_size = 15;
     d->text_color = 0xFFFFFFFF;
     d->pad_b = -1;
     d->pad_t = 1;
     d->pad_l = 3;
     d->pad_r = 2;
-    menu_add_item(&c->menu, d);
+    ygBasicWindow_Create(&c->menu, d);
     d->x = 240.0f - d->w * 0.5f;
 }
 
@@ -62,10 +62,10 @@ void fclk_list_setup(void)
     FieldStory *st = fld_story_get();
     int more = 0;
 
-    field_hour_menu.texts[0] = table_get_entry(fld_gim_get(5), 0x1E);
-    field_hour_menu.texts[1] = table_get_entry(fld_gim_get(5), 0x1F);
-    field_hour_menu.texts[2] = table_get_entry(fld_gim_get(5), 0x20);
-    if (sysstate_get_u32_97e8() >= 2) {
+    field_hour_menu.texts[0] = YgSys_GetStrFromResource(fld_gim_get(5), 0x1E);
+    field_hour_menu.texts[1] = YgSys_GetStrFromResource(fld_gim_get(5), 0x1F);
+    field_hour_menu.texts[2] = YgSys_GetStrFromResource(fld_gim_get(5), 0x20);
+    if (YgSys_GetChapterNum() >= 2) {
         if (*(int *)st->w[0] == 7) {
             if (*(int *)st->w[1] != 0x1F)
                 more = 1;
@@ -92,11 +92,11 @@ void fclk_list_setup(void)
     w->count = more == 1 ? 3 : 2;
     w->item_w = fclk_list_width() + 8;
     /* the second test of the language is in the original */
-    w->item_h = cfg_get_language() == 0 ? 0x19 : cfg_get_language() == 0 ? 0x11 : 0x13;
-    w->cursor_h = cfg_get_language() == 0 ? 0x17 : cfg_get_language() == 0 ? 0xF : 0x11;
+    w->item_h = YgSys_GetLang() == 0 ? 0x19 : YgSys_GetLang() == 0 ? 0x11 : 0x13;
+    w->cursor_h = YgSys_GetLang() == 0 ? 0x17 : YgSys_GetLang() == 0 ? 0xF : 0x11;
     w->draw_item = (MenuDrawItemFn)fclk_list_item;
     w->heap = fld_heap_get();
-    menu_open(w);
+    YgSelWnd_Init(w);
     d->x = 240.0f - d->w * 0.5f;
 }
 
@@ -108,10 +108,10 @@ int fclk_list_width(void)
     int max = 0;
     int n;
 
-    font_set_size(15, 15);
-    font_set_flag4(1);
+    YgFont_SetSize(15, 15);
+    YgFont_SetShadowFlg(1);
     for (i = 0; i < w->count; i++) {
-        n = font_measure_text(c->texts[0]) >> 6;
+        n = YgFont_GetStrWidth(c->texts[0]) >> 6;
         if (max < n)
             max = n;
         c = (FieldHourMenu *)((int *)c + 1);
@@ -139,7 +139,7 @@ void fclk_time_setup(void)
     w->style = 0;
     w->buttons = 2;
     w->heap = fld_heap_get();
-    menu_open(w);
+    YgSelWnd_Init(w);
 }
 
 void fclk_hint_init(void)
@@ -154,7 +154,7 @@ void fclk_hint_init(void)
     m->pad_l = 4;
     m->pad_t = 2;
     if (field_hour_menu.open != 0)
-        fmsg_set_text(table_get_entry(fld_gim_get(5), c->hint + 0x21), 0);
+        fmsg_set_text(YgSys_GetStrFromResource(fld_gim_get(5), c->hint + 0x21), 0);
 }
 
 void fclk_list_update(void)
@@ -165,7 +165,7 @@ void fclk_list_update(void)
     int i;
     int q;
 
-    switch (menu_update(w)) {
+    switch (YgSelWnd_Cont(w)) {
     case -2:
         c->ok = 0;
         c->state = 9;
@@ -179,7 +179,7 @@ void fclk_list_update(void)
             fmsg_set_input(1);
             m->pad_l = 4;
             m->pad_t = 2;
-            fmsg_set_text(table_get_entry(fld_gim_get(5), 0x29), 0);
+            fmsg_set_text(YgSys_GetStrFromResource(fld_gim_get(5), 0x29), 0);
             c->state = 4;
         }
         break;
@@ -193,7 +193,7 @@ void fclk_list_update(void)
         i = w->scroll + w->cursor;
         if (c->hint != i) {
             c->hint = i;
-            fmsg_set_text(table_get_entry(fld_gim_get(5), i + 0x21), 0);
+            fmsg_set_text(YgSys_GetStrFromResource(fld_gim_get(5), i + 0x21), 0);
         }
         break;
     }
@@ -201,7 +201,7 @@ void fclk_list_update(void)
 
 void fclk_time_open(void)
 {
-    menu_reset(&field_hour_menu.w[1]);
+    YgSelWnd_Term(&field_hour_menu.w[1]);
     fclk_time_setup();
 }
 
@@ -209,9 +209,9 @@ void fclk_time_update(void)
 {
     FieldHourMenu *c = &field_hour_menu;
     MenuWidget *w = &field_hour_menu.w[1];
-    unsigned int rep = pad_get()->b.rep;
-    unsigned int down = pad_get()->b.down;
-    unsigned int trig = pad_get()->b.trig;
+    unsigned int rep = EhPad_Get()->b.rep;
+    unsigned int down = EhPad_Get()->b.down;
+    unsigned int trig = EhPad_Get()->b.trig;
 
     field_hour_menu.left = 1;
     field_hour_menu.right = 1;
@@ -237,7 +237,7 @@ void fclk_time_update(void)
         c->left = 0;
     if (c->sel >= 0x5F)
         c->right = 0;
-    switch (menu_update(w)) {
+    switch (YgSelWnd_Cont(w)) {
     case -2:
     case 4:
         c->open = 0;
@@ -253,8 +253,8 @@ void fclk_time_update(void)
 
 void fclk_finish(void)
 {
-    menu_finish(&field_hour_menu.w[0]);
-    menu_finish(&field_hour_menu.w[1]);
+    YgSelWnd_ReqestCloseAnim(&field_hour_menu.w[0]);
+    YgSelWnd_ReqestCloseAnim(&field_hour_menu.w[1]);
     fmsg_close();
 }
 
@@ -279,9 +279,9 @@ void fclk_free(void)
     FieldHourMenu *c = &field_hour_menu;
     int i;
 
-    menu_free_items(&field_hour_menu.menu);
+    ygBasicWindow_Term(&field_hour_menu.menu);
     for (i = 0; i < 2; i++) {
-        menu_reset(&c->w[0]);
+        YgSelWnd_Term(&c->w[0]);
         c = (FieldHourMenu *)((char *)c + sizeof(MenuWidget));
     }
 }
@@ -292,16 +292,16 @@ void fclk_free(void)
 void *fclk_list_item(void *list, unsigned int i, int x, int y)
 {
     FieldHourMenu *c = &field_hour_menu;
-    int flag = font_get_flag8000();
+    int flag = YgFont_GetRubyCharFlg();
 
-    font_text_set(list);
-    font_set_size(15, 15);
-    font_set_flag4(1);
-    font_set_flag8000(cfg_get_language() == 0);
-    font_set_color(0xFF000000);
-    font_draw_text((x + 4) << 6, (y + 1) << 6, (0x1E0 - (x + 4)) << 6, c->texts[i & 0xFFFF]);
-    list = font_text_clear();
-    font_set_flag8000(flag);
+    YgFont_SetEhPckt(list);
+    YgFont_SetSize(15, 15);
+    YgFont_SetShadowFlg(1);
+    YgFont_SetRubyCharFlg(YgSys_GetLang() == 0);
+    YgFont_SetDefaultColor(0xFF000000);
+    YgFont_PrintLine64((x + 4) << 6, (y + 1) << 6, (0x1E0 - (x + 4)) << 6, c->texts[i & 0xFFFF]);
+    list = YgFont_GetEhPckt();
+    YgFont_SetRubyCharFlg(flag);
     return list;
 }
 #ifdef __MWERKS__
@@ -316,7 +316,7 @@ void *fclk_time_draw(void *list)
     const FclkPos *p;
     int x = d->x;
     int y = d->y;
-    int flag = font_get_flag8000();
+    int flag = YgFont_GetRubyCharFlg();
     int dx;
     unsigned short *text;
     int h;
@@ -325,7 +325,7 @@ void *fclk_time_draw(void *list)
     unsigned char a;
     unsigned int color;
 
-    switch (cfg_get_language()) {
+    switch (YgSys_GetLang()) {
     case 1:
     default:
         list = fclk_label(list, x, y);
@@ -336,7 +336,7 @@ void *fclk_time_draw(void *list)
         dx = 0x39;
         break;
     }
-    switch (region_get()) {
+    switch (YgSys_GetSaleZone()) {
     case 1:
     default:
         p = fclk_pos[1];
@@ -345,39 +345,39 @@ void *fclk_time_draw(void *list)
         p = fclk_pos[0];
         break;
     }
-    list = dl_ambient_color(list, 0xFFFFFFFF);
-    list = gim_set_texture(list, w->menu.window_gim);
+    list = EhPckt_GuAmbientColor(list, 0xFFFFFFFF);
+    list = EhGimPckt_SetTextureSimple(list, w->menu.window_gim);
     list = fld_draw_cell(list, dx + (x + ((volatile FclkPos *)p)[6].x), y + ((volatile FclkPos *)p)[6].y, 0x10, 0x37, 1, 1, 0x53, 0x12);
     if (c->hour < 12)
-        text = table_get_entry(fld_gim_get(5), 0x26);
+        text = YgSys_GetStrFromResource(fld_gim_get(5), 0x26);
     else
-        text = table_get_entry(fld_gim_get(5), 0x27);
-    font_text_set(list);
-    font_set_color(0xFFFFFFFF);
-    font_draw_text((dx + (x + p[2].x)) << 6, (y + p[2].y) << 6, (0x1E0 - (dx + (x + p[2].x))) << 6, text);
-    text = table_get_entry(fld_gim_get(5), 0x28);
-    font_draw_text((dx + (x + p[4].x)) << 6, (y + p[4].y) << 6, (0x1E0 - (dx + (x + p[4].x))) << 6, text);
-    list = font_text_clear();
+        text = YgSys_GetStrFromResource(fld_gim_get(5), 0x27);
+    YgFont_SetEhPckt(list);
+    YgFont_SetDefaultColor(0xFFFFFFFF);
+    YgFont_PrintLine64((dx + (x + p[2].x)) << 6, (y + p[2].y) << 6, (0x1E0 - (dx + (x + p[2].x))) << 6, text);
+    text = YgSys_GetStrFromResource(fld_gim_get(5), 0x28);
+    YgFont_PrintLine64((dx + (x + p[4].x)) << 6, (y + p[4].y) << 6, (0x1E0 - (dx + (x + p[4].x))) << 6, text);
+    list = YgFont_GetEhPckt();
     h = c->hour % 12;
     hh[2] = 0;
     hh[0] = h / 10 + '0';
     hh[1] = h % 10 + '0';
-    font_text_set(list);
-    font_set_color(0xFFFFFFFF);
-    font_draw_text((dx + (x + p[3].x)) << 6, (y + p[3].y) << 6, (0x1E0 - (dx + (x + p[3].x))) << 6, hh);
-    list = font_text_clear();
+    YgFont_SetEhPckt(list);
+    YgFont_SetDefaultColor(0xFFFFFFFF);
+    YgFont_PrintLine64((dx + (x + p[3].x)) << 6, (y + p[3].y) << 6, (0x1E0 - (dx + (x + p[3].x))) << 6, hh);
+    list = YgFont_GetEhPckt();
     mm[2] = 0;
     mm[0] = c->minute / 10 + '0';
     mm[1] = c->minute % 10 + '0';
-    font_text_set(list);
-    font_set_color(0xFFFFFFFF);
-    font_draw_text((dx + (x + p[5].x)) << 6, (y + p[5].y) << 6, (0x1E0 - (dx + (x + p[5].x))) << 6, mm);
-    list = font_text_clear();
+    YgFont_SetEhPckt(list);
+    YgFont_SetDefaultColor(0xFFFFFFFF);
+    YgFont_PrintLine64((dx + (x + p[5].x)) << 6, (y + p[5].y) << 6, (0x1E0 - (dx + (x + p[5].x))) << 6, mm);
+    list = YgFont_GetEhPckt();
     if ((int)(c->blink % 24) < 16)
         a = 0xFF;
     else
         a = 0;
-    list = gim_set_texture(list, c->gim);
+    list = EhGimPckt_SetTextureSimple(list, c->gim);
     switch (c->left) {
     case 1:
         color = 0xFFFFFFFF;
@@ -389,7 +389,7 @@ void *fclk_time_draw(void *list)
         color = 0;
         break;
     }
-    list = dl_ambient_color(list, color);
+    list = EhPckt_GuAmbientColor(list, color);
     list = fld_draw_cell1(list, dx + (x + p[7].x), y + p[7].y, 100, 0x49, 0xE, 0xE);
     switch (c->right) {
     case 1:
@@ -402,9 +402,9 @@ void *fclk_time_draw(void *list)
         color = 0;
         break;
     }
-    list = dl_ambient_color(list, color);
+    list = EhPckt_GuAmbientColor(list, color);
     list = fld_draw_cell1(list, dx + (x + p[8].x), y + p[8].y, 0x72, 0x49, 0xE, 0xE);
-    font_set_flag8000(flag);
+    YgFont_SetRubyCharFlg(flag);
     return list;
 }
 
@@ -412,30 +412,30 @@ void *fclk_label_jp(void *list, int x, int y)
 {
     unsigned short *text;
 
-    font_text_set(list);
-    font_set_size(15, 15);
-    font_set_flag4(1);
-    font_set_flag8000(1);
-    font_set_color(0xFF000000);
-    text = table_get_entry(fld_gim_get(5), 0x24);
-    font_draw_text((x + fclk_pos[0][0].x) << 6, (y + fclk_pos[0][0].y) << 6, (0x1E0 - (x + fclk_pos[0][0].x)) << 6, text);
-    text = table_get_entry(fld_gim_get(5), 0x25);
-    font_draw_text((x + fclk_pos[0][1].x) << 6, (y + fclk_pos[0][1].y) << 6, (0x1E0 - (x + fclk_pos[0][1].x)) << 6, text);
-    return font_text_clear();
+    YgFont_SetEhPckt(list);
+    YgFont_SetSize(15, 15);
+    YgFont_SetShadowFlg(1);
+    YgFont_SetRubyCharFlg(1);
+    YgFont_SetDefaultColor(0xFF000000);
+    text = YgSys_GetStrFromResource(fld_gim_get(5), 0x24);
+    YgFont_PrintLine64((x + fclk_pos[0][0].x) << 6, (y + fclk_pos[0][0].y) << 6, (0x1E0 - (x + fclk_pos[0][0].x)) << 6, text);
+    text = YgSys_GetStrFromResource(fld_gim_get(5), 0x25);
+    YgFont_PrintLine64((x + fclk_pos[0][1].x) << 6, (y + fclk_pos[0][1].y) << 6, (0x1E0 - (x + fclk_pos[0][1].x)) << 6, text);
+    return YgFont_GetEhPckt();
 }
 
 void *fclk_label(void *list, int x, int y)
 {
     unsigned short *text;
 
-    font_text_set(list);
-    font_set_size(15, 15);
-    font_set_flag4(1);
-    font_set_flag8000(1);
-    font_set_color(0xFF000000);
-    text = table_get_entry(fld_gim_get(5), 0x25);
-    font_draw_text((x + fclk_pos[0][0].x) << 6, (y + fclk_pos[0][0].y) << 6, (0x1E0 - (x + fclk_pos[0][0].x)) << 6, text);
-    return font_text_clear();
+    YgFont_SetEhPckt(list);
+    YgFont_SetSize(15, 15);
+    YgFont_SetShadowFlg(1);
+    YgFont_SetRubyCharFlg(1);
+    YgFont_SetDefaultColor(0xFF000000);
+    text = YgSys_GetStrFromResource(fld_gim_get(5), 0x25);
+    YgFont_PrintLine64((x + fclk_pos[0][0].x) << 6, (y + fclk_pos[0][0].y) << 6, (0x1E0 - (x + fclk_pos[0][0].x)) << 6, text);
+    return YgFont_GetEhPckt();
 }
 
 /* quarters of hour since 0:00 <-> hour and minutes */

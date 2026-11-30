@@ -6,7 +6,7 @@
 #include "region.h"
 #include "libselect_card.h"
 
-typedef struct ScLineVtx {             /* dl_draw_array vertex: colour + position, 12 bytes */
+typedef struct ScLineVtx {             /* EhPckt_GuDrawArray vertex: colour + position, 12 bytes */
     unsigned int color;
     unsigned short x, y, z;
     unsigned short pad;
@@ -39,37 +39,37 @@ void libselect_card_08807630(void)
     switch (sc.state) {
     case 0:
     case 10:
-        list = dl_select_layer(0, 0);
-        list = dl_clear_color(list, 0xFF000000);
-        list = dl_clear_depth(list, 0);
-        list = dl_clear_stencil(list, 0);
-        list = dl_clear(list, 0x17);
-        dl_set_list(list);
+        list = EhPckt_Open(0, 0);
+        list = EhPckt_GuClearColor(list, 0xFF000000);
+        list = EhPckt_GuClearStencil(list, 0);
+        list = EhPckt_GuClearDepth(list, 0);
+        list = EhPckt_GuClear(list, 0x17);
+        EhPckt_Close(list);
         break;
     default:
         if (scv.info) {
-            cardinfo_draw();
+            YgSys_PerfectDetail_Draw();
             break;
         }
-        list = dl_select_layer(0, 0);
-        list = dl_clear_color(list, 0xFF000000);
-        list = dl_clear_depth(list, 0);
-        list = dl_clear_stencil(list, 0);
-        list = dl_clear(list, 0x17);
-        dl_set_list(list);
-        list = dl_select_layer(4, 0);
-        list = dl_enable(list, 9);
-        list = dl_enable(list, 4);
-        list = dl_tex_func(list, 0, 1);
-        list = dl_set_tex_filter(list, 0, 0);
-        list = dl_blend_func(list, 0, 2, 3, 0, 0);
-        list = dl_disable(list, 1);
+        list = EhPckt_Open(0, 0);
+        list = EhPckt_GuClearColor(list, 0xFF000000);
+        list = EhPckt_GuClearStencil(list, 0);
+        list = EhPckt_GuClearDepth(list, 0);
+        list = EhPckt_GuClear(list, 0x17);
+        EhPckt_Close(list);
+        list = EhPckt_Open(4, 0);
+        list = EhPckt_GuEnable(list, 9);
+        list = EhPckt_GuEnable(list, 4);
+        list = EhPckt_GuTexFunc(list, 0, 1);
+        list = EhPckt_GuTexFilter(list, 0, 0);
+        list = EhPckt_GuBlendFunc(list, 0, 2, 3, 0, 0);
+        list = EhPckt_GuDisable(list, 1);
         list = sc_draw_bg(list);
         list = sc_draw_info(list, &scv.cursor);
         list = sc_draw_panes(list);
         list = sc_draw_overlay(list);
-        fade_apply(&list);
-        dl_set_list(list);
+        YgFade_Draw(&list);
+        EhPckt_Close(list);
         if (scv.busy && sc_popup_done(4))
             scv.busy = 0;
         break;
@@ -116,7 +116,7 @@ void *sc_draw_overlay(void *list)
                 hy = 0xA2;
         }
     case 1:
-        list = sc_draw_frame(list, f->x, f->y, f->w, f->h, res_get(0x8006), *(int *)gfx_get_state());
+        list = sc_draw_frame(list, f->x, f->y, f->w, f->h, res_get(0x8006), *(int *)EhGe_GetInfo());
     }
     switch (sc.state) {
     case 0:
@@ -169,13 +169,13 @@ void *sc_draw_bg_ehf(void *list)
     if (e == 0)
         return list;
     memset(opts, 0, sizeof(opts));
-    opts[0] = gfx_get_state()[0];
-    list = gfx_begin_2d(list);
-    list = ehf_draw(list, e, opts);
-    list = gfx_end_2d(list);
-    list = dl_enable(list, 4);
-    list = dl_tex_func(list, 0, 1);
-    return dl_blend_func(list, 0, 2, 3, 0, 0);
+    opts[0] = EhGe_GetInfo()[0];
+    list = EhfDraw_SetupViewPre(list);
+    list = EhfDraw_DrawParam(list, e, opts);
+    list = EhfDraw_SetupViewPost(list);
+    list = EhPckt_GuEnable(list, 4);
+    list = EhPckt_GuTexFunc(list, 0, 1);
+    return EhPckt_GuBlendFunc(list, 0, 2, 3, 0, 0);
 }
 
 /* the window of the kind (window_<l>.ehf or t_window.ehf) */
@@ -198,16 +198,16 @@ void *sc_draw_window(void *list)
     if (e == 0)
         return list;
     memset(opts, 0, sizeof(opts));
-    opts[0] = gfx_get_state()[0];
-    list = gfx_begin_2d(list);
-    list = ehf_draw(list, e, opts);
-    return gfx_end_2d(list);
+    opts[0] = EhGe_GetInfo()[0];
+    list = EhfDraw_SetupViewPre(list);
+    list = EhfDraw_DrawParam(list, e, opts);
+    return EhfDraw_SetupViewPost(list);
 }
 
 /* separator lines under the rows of the list panes */
 void *sc_draw_grid_lines(void *list, unsigned short mode)
 {
-    ScLineVtx *v = dl_alloc_inline(&list, 0x240);
+    ScLineVtx *v = EhPckt_GuGetMemory(&list, 0x240);
     ScLineVtx *p = v;
     unsigned short n = 0;
     unsigned short y;
@@ -234,10 +234,10 @@ void *sc_draw_grid_lines(void *list, unsigned short mode)
             n += 4;
         }
     }
-    list = dl_ambient_color(list, 0xFFFFFFFF);
-    list = dl_disable(list, 9);
-    list = dl_draw_array(list, 1, 0x80011C, n, 0, v);
-    list = dl_enable(list, 9);
+    list = EhPckt_GuAmbientColor(list, 0xFFFFFFFF);
+    list = EhPckt_GuDisable(list, 9);
+    list = EhPckt_GuDrawArray(list, 1, 0x80011C, n, 0, v);
+    list = EhPckt_GuEnable(list, 9);
     return list;
 }
 
@@ -271,19 +271,19 @@ void *sc_draw_title(void *list)
         x = 0x99;
     else
         x = 5;
-    font_text_set(list);
-    font_set_size(12, 12);
-    font_set_color(0xFFFFFFFF);
+    YgFont_SetEhPckt(list);
+    YgFont_SetSize(12, 12);
+    YgFont_SetDefaultColor(0xFFFFFFFF);
     switch (sc.kind) {
     case 0:
-        font_draw_wtext(x << 6, 320, 0x5080, table_get_entry(res_get(0x8033), 0x91));
+        YgFont_PrintLineFit64(x << 6, 320, 0x5080, YgSys_GetStrFromResource(res_get(0x8033), 0x91));
         break;
     case 1:
-        font_draw_wtext(x << 6, 320, 0x5080, table_get_entry(res_get(0x8033), 0x92));
+        YgFont_PrintLineFit64(x << 6, 320, 0x5080, YgSys_GetStrFromResource(res_get(0x8033), 0x92));
         break;
     case 2:
-        font_draw_wtext(x << 6, 320, 0x3D80, table_get_entry(res_get(0x8033), 0x93));
+        YgFont_PrintLineFit64(x << 6, 320, 0x3D80, YgSys_GetStrFromResource(res_get(0x8033), 0x93));
         break;
     }
-    return font_text_clear();
+    return YgFont_GetEhPckt();
 }

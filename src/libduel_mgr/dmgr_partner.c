@@ -40,44 +40,44 @@ typedef struct DmgrChr {               /* face sprites of a character, 0x18 */
 #define PT_ENT(i) ((DmgrPtEnt *)dmgr_pt->ent + (i))
 
 /* BOOT */
-int cfg_get_language(void);
-void *ehp_find(void *pack, const char *name, int *size);
-int ehf_set_anim(void *e, int target, int limit);
-int ehf_get_frame_count(void *e);
-int ehf_set_pos(void *e, int a, int b);
-int fade_apply(unsigned int **list);
-void se_play(int id);
-void *recipe_get_name(int id);
-SaveRec *sysstate_rec_get(int i);
-void *chara_get_name(int set, int id);
-void deck_name_copy_out(void *dst);
-int charmap_lookup(unsigned short c, int a);
-int charmap_lookup2(int c, unsigned char *out);
-void *gfx_get_state(void);
-unsigned int *gfx_begin_2d(unsigned int *list);
-unsigned int *gfx_end_2d(unsigned int *list);
-unsigned int *ehf_draw(unsigned int *list, void *e, void *opts);
-unsigned int *dl_enable(unsigned int *list, int state);
-unsigned int *dl_scissor(unsigned int *list, int x, int y, int w, int h);
-unsigned int *dl_blend_func(unsigned int *list, int op, int src, int dst, unsigned int srcfix, unsigned int dstfix);
-unsigned int *dl_clear_color(unsigned int *list, unsigned int color);
-unsigned int *dl_clear_depth(unsigned int *list, unsigned int z);
-unsigned int *dl_clear_stencil(unsigned int *list, unsigned int s);
-unsigned int *dl_color(unsigned int *list, unsigned int color);
-unsigned int *gim_set_texture(unsigned int *list, void *g);
-unsigned int *gim_set_texture_sub(unsigned int *list, void *g, int a, int b, int c, int d);
-unsigned int *dl_ambient_color(unsigned int *list, unsigned int color);
-unsigned int *dl_set_tex_filter(unsigned int *list, int min, int mag);
-unsigned int *draw_set_offsets(unsigned int *list, int tw, int th, int w, int h);
-unsigned int *draw_sprite(unsigned int *list, int x, int y, int z, int u, int v, int flip_uv, int flip_xy);
-void font_set_size(int w, int h);
-void font_set_flag4(int on);
-unsigned int *dl_disable(unsigned int *list, int state);
-int font_measure_text(void *text);
-void font_text_set(void *list);
-unsigned int *font_text_clear(void);
-int font_draw_wtext(int x, int y, int w, void *text);
-int font_draw_text(int x, int y, int w, void *text);
+int YgSys_GetLang(void);
+void *EhFolder_SearchFile(void *pack, const char *name, int *size);
+int EhfDraw_SetLoopRange(void *e, int target, int limit);
+int EhfDraw_GetCurrentFrame(void *e);
+int EhfDraw_SetLocation(void *e, int a, int b);
+int YgFade_Draw(unsigned int **list);
+void YgSys_SndPlaySE(int id);
+void *YgSys_Recipe_GetNameFromID(int id);
+SaveRec *YgSys_GetUserRecipePtr(int i);
+void *YgSys_GetChrNameFromID(int set, int id);
+void YgSys_GetDeckName(void *dst);
+int YgSys_GetChrPatternID(unsigned short c, int a);
+int YgSys_GetChrComponent(int c, unsigned char *out);
+void *EhGe_GetInfo(void);
+unsigned int *EhfDraw_SetupViewPre(unsigned int *list);
+unsigned int *EhfDraw_SetupViewPost(unsigned int *list);
+unsigned int *EhfDraw_DrawParam(unsigned int *list, void *e, void *opts);
+unsigned int *EhPckt_GuEnable(unsigned int *list, int state);
+unsigned int *EhPckt_GuScissor(unsigned int *list, int x, int y, int w, int h);
+unsigned int *EhPckt_GuBlendFunc(unsigned int *list, int op, int src, int dst, unsigned int srcfix, unsigned int dstfix);
+unsigned int *EhPckt_GuClearColor(unsigned int *list, unsigned int color);
+unsigned int *EhPckt_GuClearStencil(unsigned int *list, unsigned int z);
+unsigned int *EhPckt_GuClearDepth(unsigned int *list, unsigned int s);
+unsigned int *EhPckt_GuColor(unsigned int *list, unsigned int color);
+unsigned int *EhGimPckt_SetTextureSimple(unsigned int *list, void *g);
+unsigned int *EhGimPckt_SetTextureFrameLevel(unsigned int *list, void *g, int a, int b, int c, int d);
+unsigned int *EhPckt_GuAmbientColor(unsigned int *list, unsigned int color);
+unsigned int *EhPckt_GuTexFilter(unsigned int *list, int min, int mag);
+unsigned int *EhPckt_GuSpriteMode(unsigned int *list, int tw, int th, int w, int h);
+unsigned int *EhPckt_GuDrawSprite(unsigned int *list, int x, int y, int z, int u, int v, int flip_uv, int flip_xy);
+void YgFont_SetSize(int w, int h);
+void YgFont_SetShadowFlg(int on);
+unsigned int *EhPckt_GuDisable(unsigned int *list, int state);
+int YgFont_GetStrWidth(void *text);
+void YgFont_SetEhPckt(void *list);
+unsigned int *YgFont_GetEhPckt(void);
+int YgFont_PrintLineFit64(int x, int y, int w, void *text);
+int YgFont_PrintLine64(int x, int y, int w, void *text);
 
 /* this module */
 void dmgr_pt_setup(int mode);
@@ -122,7 +122,7 @@ void dmgr_partner_init(void *heap, void *pack, int mode)
 {
     DmgrPartner *p;
 
-    p = dmgr_pt = heap_alloc(heap, sizeof *p);
+    p = dmgr_pt = EhHeap_Alloc(heap, sizeof *p);
     memset(p, 0, sizeof *p);
     p->heap = heap;
     p->pack = pack;
@@ -131,7 +131,7 @@ void dmgr_partner_init(void *heap, void *pack, int mode)
 
 void dmgr_partner_free(void)
 {
-    heap_set_level(dmgr_pt->heap, dmgr_pt);
+    EhHeap_Free(dmgr_pt->heap, dmgr_pt);
 }
 
 void dmgr_pt_setup(int mode)
@@ -145,7 +145,7 @@ void dmgr_pt_setup(int mode)
 
     memset(q, 0, 0x44);
     q[1] = mode;
-    q[0] = sysvar_get_a98();
+    q[0] = YgSys_IsNetActive();
     switch (p->mode) {
     case 0:
     case 1:
@@ -165,7 +165,7 @@ void dmgr_pt_setup(int mode)
     case 10:
         break;
     }
-    if (((DmgrGameHdr *)game_state_get())->kind2 == 2) {
+    if (((DmgrGameHdr *)YgSys_GetDuelSettingPtr())->kind2 == 2) {
         f2 = 100;
         t2 = 0x81;
     }
@@ -184,7 +184,7 @@ void dmgr_pt_setup(int mode)
     case 9:
         dmgr_pt_fill(p->mode);
         p->state = 2;
-        if (((DmgrGameHdr *)game_state_get())->kind2 == 2) {
+        if (((DmgrGameHdr *)YgSys_GetDuelSettingPtr())->kind2 == 2) {
             dmgr_pt_load(3, 2, 100, 0x81);
         }
         dmgr_pt_load(1, 2, f1, t1);
@@ -201,7 +201,7 @@ void dmgr_pt_setup(int mode)
 void dmgr_pt_fill(int mode)
 {
     unsigned char *net = &dmgr_pt->net;
-    DmgrGameHdr *gs = (DmgrGameHdr *)game_state_get();
+    DmgrGameHdr *gs = (DmgrGameHdr *)YgSys_GetDuelSettingPtr();
     PlayerSlot *s;
     int n = 4;
     int side;
@@ -212,7 +212,7 @@ void dmgr_pt_fill(int mode)
     int m;
     int k;
 
-    *net = sysvar_get_a98();
+    *net = YgSys_IsNetActive();
     switch (mode) {
     case 5:
     case 8:
@@ -237,7 +237,7 @@ void dmgr_pt_fill(int mode)
             }
             return;
         }
-        side = peer_self_get() % 2;
+        side = YgAdh_Game_GetMyID() % 2;
         if (gs->partner_mode == 1) {
             n = 2;
         }
@@ -265,7 +265,7 @@ void dmgr_pt_fill(int mode)
             }
             break;
         }
-        side = peer_self_get() % 2;
+        side = YgAdh_Game_GetMyID() % 2;
         for (i = 0; i < 4; i++) {
             s = &gs->slot[i];
             k = i;
@@ -308,18 +308,18 @@ void dmgr_pt_set(short i, int kind, int type2, int src, int deck)
             if (deck == 0) {
                 e->deckname = 0;
             } else {
-                e->deckname = sysstate_rec_get(deck - 1)->name;
+                e->deckname = YgSys_GetUserRecipePtr(deck - 1)->name;
             }
             break;
         case 1:
-            e->deckname = recipe_get_name(deck);
+            e->deckname = YgSys_Recipe_GetNameFromID(deck);
             break;
         case 2:
         case 3:
             break;
         }
     } else {
-        e->deckname = recipe_get_name(deck);
+        e->deckname = YgSys_Recipe_GetNameFromID(deck);
     }
 }
 
@@ -361,7 +361,7 @@ int dmgr_partner_update(int net)
     int b2 = 0x3C;
     int b1 = 0x5D;
 
-    p->net = sysvar_get_a98();
+    p->net = YgSys_IsNetActive();
     switch (p->mode) {
     case 1:
     case 5:
@@ -386,7 +386,7 @@ int dmgr_partner_update(int net)
     case 10:
         break;
     }
-    if (((DmgrGameHdr *)game_state_get())->kind2 == 2) {
+    if (((DmgrGameHdr *)YgSys_GetDuelSettingPtr())->kind2 == 2) {
         a1 = 0x81;
         a2 = 0x9F;
         b2 = 0xA0;
@@ -394,20 +394,20 @@ int dmgr_partner_update(int net)
     }
     switch (p->state) {
     case 0:
-        fade_start(1, 0xFF000000, 0xF);
+        YgFade_FadeIn(1, 0xFF000000, 0xF);
         p->state = 1;
         break;
     case 1:
         break;
     case 2:
-        se_play(0x6289);
+        YgSys_SndPlaySE(0x6289);
         p->state = 3;
     case 3:
         if (f1 == dmgr_pt_frame(1)) {
             dmgr_pt_anim(1, 2, f1 + 1, t1);
             dmgr_pt_anim(2, 2, a1 + 1, a2);
             p->state = 4;
-            if (((DmgrGameHdr *)game_state_get())->kind2 == 2) {
+            if (((DmgrGameHdr *)YgSys_GetDuelSettingPtr())->kind2 == 2) {
                 dmgr_pt_anim(3, 2, 0x82, 0x9F);
             }
         }
@@ -434,14 +434,14 @@ int dmgr_partner_update(int net)
         break;
     case 6:
         if ((unsigned int)(p->mode - 8) < 2) {
-            pad_get();
+            EhPad_Get();
             if (net != 0 && p->timer >= 0x78) {
                 dmgr_pt_anim_start(2, 10);
-                se_play(0x628A);
+                YgSys_SndPlaySE(0x628A);
                 p->state = 7;
                 dmgr_pt_anim(1, 2, f2, e1);
                 dmgr_pt_anim(2, 2, b2, b1);
-                if (((DmgrGameHdr *)game_state_get())->kind2 == 2) {
+                if (((DmgrGameHdr *)YgSys_GetDuelSettingPtr())->kind2 == 2) {
                     dmgr_pt_anim(3, 2, 0xA0, 0xAA);
                 }
             }
@@ -451,7 +451,7 @@ int dmgr_partner_update(int net)
         }
         break;
     case 7:
-        if (((DmgrGameHdr *)game_state_get())->kind2 == 2 && dmgr_pt_frame(3) == 0xAA) {
+        if (((DmgrGameHdr *)YgSys_GetDuelSettingPtr())->kind2 == 2 && dmgr_pt_frame(3) == 0xAA) {
             dmgr_pt_anim(3, 2, 0xAA, 0xAA);
         }
         if (e1 == dmgr_pt_frame(1)) {
@@ -502,9 +502,9 @@ unsigned int *dmgr_partner_draw(unsigned int *list)
     }
     if (on) {
         if (from == dmgr_pt_frame(1)) {
-            se_play(0x628C);
+            YgSys_SndPlaySE(0x628C);
         } else if (to == dmgr_pt_frame(1)) {
-            se_play(0x628D);
+            YgSys_SndPlaySE(0x628D);
         }
     }
     list = dmgr_pt_draw_faces(list, mode);
@@ -517,12 +517,12 @@ unsigned int *dmgr_partner_draw(unsigned int *list)
         list = dmgr_pt_draw_ehf(list, 0);
         break;
     }
-    if (((DmgrGameHdr *)game_state_get())->kind2 == 2) {
+    if (((DmgrGameHdr *)YgSys_GetDuelSettingPtr())->kind2 == 2) {
         switch (p->mode) {
         case 8:
         case 9:
             list = dmgr_pt_draw_ehf(list, 3);
-            if (p->state > 0 && p->state < 2 && fade_apply(&list) != 0) {
+            if (p->state > 0 && p->state < 2 && YgFade_Draw(&list) != 0) {
                 p->state = 2;
             }
             break;
@@ -607,18 +607,18 @@ void dmgr_pt_load(int i, int mode, int from, int to)
     int k = i;
 
     if (i == 0 && (unsigned int)(dmgr_pt->mode - 8) < 2) {
-        k = cfg_get_language() + 0x20;
+        k = YgSys_GetLang() + 0x20;
     }
     if (i == 1 && (unsigned int)(p->mode - 8) < 2) {
-        k = cfg_get_language() + 2;
+        k = YgSys_GetLang() + 2;
     }
     if (i == 2 && (unsigned int)(p->mode - 8) < 2) {
-        k = cfg_get_language() + 8;
+        k = YgSys_GetLang() + 8;
     } else if (i == 3 && (unsigned int)(p->mode - 8) < 2) {
-        n = ((DuelResults *)game_state2_get())->n_duels;
-        k = n * 6 + (cfg_get_language() + 0xE);
+        n = ((DuelResults *)YgSys_GetDuelResultLatestPtr())->n_duels;
+        k = n * 6 + (YgSys_GetLang() + 0xE);
     }
-    *slot = ehp_find(p->pack, names.n[k], 0);
+    *slot = EhFolder_SearchFile(p->pack, names.n[k], 0);
     dmgr_pt_anim(i, mode, from, to);
 }
 
@@ -629,13 +629,13 @@ void dmgr_pt_anim(int i, int mode, int from, int to)
     if (*slot != 0) {
         switch (mode) {
         case 0:
-            ehf_set_anim(*slot, from, from + 1);
+            EhfDraw_SetLoopRange(*slot, from, from + 1);
             break;
         case 1:
-            ehf_set_anim(*slot, from, to + 1);
+            EhfDraw_SetLoopRange(*slot, from, to + 1);
             break;
         case 2:
-            ehf_set_anim(*slot, from, to + 1);
+            EhfDraw_SetLoopRange(*slot, from, to + 1);
             break;
         }
     }
@@ -646,7 +646,7 @@ int dmgr_pt_frame(int i)
     void **slot = &dmgr_pt->ehf[i];
 
     if (*slot != 0) {
-        return ehf_get_frame_count(*slot);
+        return EhfDraw_GetCurrentFrame(*slot);
     }
     return -1;
 }
@@ -656,7 +656,7 @@ int dmgr_pt_set_pos(int i, int a, int b)
     void **slot = &dmgr_pt->ehf[i];
 
     if (*slot != 0) {
-        return ehf_set_pos(*slot, a, b);
+        return EhfDraw_SetLocation(*slot, a, b);
     }
     return 0;
 }
@@ -668,10 +668,10 @@ unsigned int *dmgr_pt_draw_ehf(unsigned int *list, int i)
 
     if (*slot != 0) {
         memset(opts, 0, sizeof opts);
-        opts[0] = *(int *)gfx_get_state();
-        list = gfx_begin_2d(list);
-        list = ehf_draw(list, *slot, opts);
-        list = gfx_end_2d(list);
+        opts[0] = *(int *)EhGe_GetInfo();
+        list = EhfDraw_SetupViewPre(list);
+        list = EhfDraw_DrawParam(list, *slot, opts);
+        list = EhfDraw_SetupViewPost(list);
     }
     return list;
 }
@@ -865,20 +865,20 @@ unsigned int *dmgr_pt_draw_name(unsigned int *list, DmgrPtEnt *e, int x, int y, 
 
     if (e->kind > 0) {
         if (small == 0) {
-            font_set_size(0xE, 0xE);
-            font_set_color(0xFF000000);
-            font_set_flag4(1);
+            YgFont_SetSize(0xE, 0xE);
+            YgFont_SetDefaultColor(0xFF000000);
+            YgFont_SetShadowFlg(1);
         } else {
-            font_set_size(0xC, 0xC);
-            font_set_color(0xFFFFFFFF);
-            font_set_flag4(1);
+            YgFont_SetSize(0xC, 0xC);
+            YgFont_SetDefaultColor(0xFFFFFFFF);
+            YgFont_SetShadowFlg(1);
         }
         if (e->kind == 1) {
             if (e->name != 0) {
                 name = e->name;
             }
         } else {
-            name = chara_get_name(0, e->kind);
+            name = YgSys_GetChrNameFromID(0, e->kind);
         }
         list = dmgr_text_draw(list, x, y, w, name, 2);
     }
@@ -972,9 +972,9 @@ unsigned int *dmgr_pt_draw_deck(unsigned int *list, int i, DmgrPtEnt *e, int x, 
     unsigned short name[32];
     int hide = 0;
 
-    font_set_size(0xE, 0xE);
-    font_set_color(0xFFFFFFFF);
-    font_set_flag4(1);
+    YgFont_SetSize(0xE, 0xE);
+    YgFont_SetDefaultColor(0xFFFFFFFF);
+    YgFont_SetShadowFlg(1);
     switch (pt->mode) {
     case 5:
     case 6:
@@ -1002,7 +1002,7 @@ unsigned int *dmgr_pt_draw_deck(unsigned int *list, int i, DmgrPtEnt *e, int x, 
                             *d++ = 0;
                         } while (--n);
                     }
-                    deck_name_copy_out(name);
+                    YgSys_GetDeckName(name);
                     if (name[0] != 0) {
                         list = dmgr_text_draw(list, x, y, w, name, 2);
                     }
@@ -1027,7 +1027,7 @@ unsigned int *dmgr_pt_draw_deck(unsigned int *list, int i, DmgrPtEnt *e, int x, 
                 list = dmgr_text_draw(list, x, y, w, e->deckname, 2);
                 break;
             default:
-                e->deckname = recipe_get_name(e->deck);
+                e->deckname = YgSys_Recipe_GetNameFromID(e->deck);
                 list = dmgr_text_draw(list, x, y, w, e->deckname, 2);
                 break;
             }
@@ -1103,16 +1103,16 @@ unsigned int *dmgr_pt_draw_body(unsigned int *list, unsigned short kind, short x
     short w;
 
     if (sx >= -0x40 && sx < 0x1E0) {
-        face = ehp_find(p->pack, "kao.gim", 0);
-        body = ehp_find(p->pack, "karada.gim", 0);
+        face = EhFolder_SearchFile(p->pack, "kao.gim", 0);
+        body = EhFolder_SearchFile(p->pack, "karada.gim", 0);
         w = 0x1E0 - x;
         if (w > 0x40) {
             w = 0x40;
         }
-        list = dl_scissor(list, sx, y, w, 0x40);
-        list = dl_enable(list, 2);
+        list = EhPckt_GuScissor(list, sx, y, w, 0x40);
+        list = EhPckt_GuEnable(list, 2);
         list = dmgr_pt_draw_chr(list, kind, sx - 9, y - 0x15, 0xA5, face, body);
-        list = dl_disable(list, 2);
+        list = EhPckt_GuDisable(list, 2);
     }
     return list;
 }
@@ -1160,16 +1160,16 @@ unsigned int *dmgr_pt_sprite_def(unsigned int *list, int i, short x, short y)
 
 unsigned int *dmgr_pt_gfx_setup(unsigned int *list, int unused) /* the caller passes 0 */
 {
-    list = dl_clear_color(list, 0);
-    list = dl_clear_stencil(list, 0);
-    list = dl_clear_depth(list, 0);
-    list = dl_set_tex_filter(list, 0, 0);
-    list = dl_enable(list, 9);
-    list = dl_disable(list, 1);
-    list = dl_disable(list, 10);
-    list = dl_enable(list, 4);
-    list = dl_blend_func(list, 0, 2, 3, 0, 0);
-    return dl_color(list, 0xFFFFFFFF);
+    list = EhPckt_GuClearColor(list, 0);
+    list = EhPckt_GuClearDepth(list, 0);
+    list = EhPckt_GuClearStencil(list, 0);
+    list = EhPckt_GuTexFilter(list, 0, 0);
+    list = EhPckt_GuEnable(list, 9);
+    list = EhPckt_GuDisable(list, 1);
+    list = EhPckt_GuDisable(list, 10);
+    list = EhPckt_GuEnable(list, 4);
+    list = EhPckt_GuBlendFunc(list, 0, 2, 3, 0, 0);
+    return EhPckt_GuColor(list, 0xFFFFFFFF);
 }
 
 char dmgr_pt_gims[10][0x40] = {
@@ -1218,13 +1218,13 @@ unsigned int *dmgr_pt_sprite(unsigned int *list, int i, short x, short y, short 
     case 8:
     case 9:
         if (sprs.s[i].file == 0) {
-            sprs.s[i].file = cfg_get_language() + 1;
+            sprs.s[i].file = YgSys_GetLang() + 1;
         }
         break;
     }
-    list = gim_set_texture(list, ehp_find(p->pack, gims.n[sprs.s[i].file], 0));
-    list = draw_set_offsets(list, tw, th, w, h);
-    list = draw_sprite(list, x, y, 0, u, v, 0, 0);
+    list = EhGimPckt_SetTextureSimple(list, EhFolder_SearchFile(p->pack, gims.n[sprs.s[i].file], 0));
+    list = EhPckt_GuSpriteMode(list, tw, th, w, h);
+    list = EhPckt_GuDrawSprite(list, x, y, 0, u, v, 0, 0);
     switch (i) {
     case 0xE:
     case 0xF:
@@ -1233,8 +1233,8 @@ unsigned int *dmgr_pt_sprite(unsigned int *list, int i, short x, short y, short 
         x += w;
         y += 9;
         u = (i - 0xE) * 0xC + 0x79;
-        list = draw_set_offsets(list, 0xC, 0x17, 0xC, 0x17);
-        list = draw_sprite(list, x, y, 0, u, 0xC0, 0, 0);
+        list = EhPckt_GuSpriteMode(list, 0xC, 0x17, 0xC, 0x17);
+        list = EhPckt_GuDrawSprite(list, x, y, 0, u, 0xC0, 0, 0);
         break;
     }
     return list;
@@ -1280,11 +1280,11 @@ unsigned int *dmgr_text_draw(unsigned int *list, int x, int y, int w, void *text
 
     switch (align) {
     case 1:
-        n = font_measure_text(text) >> 6;
+        n = YgFont_GetStrWidth(text) >> 6;
         x += (w - n) / 2;
         break;
     case 3:
-        tw = font_measure_text(text) >> 6;
+        tw = YgFont_GetStrWidth(text) >> 6;
         if (w > tw) {
             x += (w - tw) / 2;
         }
@@ -1305,16 +1305,16 @@ unsigned int *dmgr_text_draw(unsigned int *list, int x, int y, int w, void *text
 
 unsigned int *dmgr_text_wide(unsigned int *list, int x, int y, int w, void *text)
 {
-    font_text_set(list);
-    font_draw_wtext(x << 6, y << 6, (w + 2) * 0x40, text);
-    return font_text_clear();
+    YgFont_SetEhPckt(list);
+    YgFont_PrintLineFit64(x << 6, y << 6, (w + 2) * 0x40, text);
+    return YgFont_GetEhPckt();
 }
 
 unsigned int *dmgr_text_sjis(unsigned int *list, int x, int y, int w, void *text)
 {
-    font_text_set(list);
-    font_draw_text(x << 6, y << 6, (w + 2) * 0x40, text);
-    return font_text_clear();
+    YgFont_SetEhPckt(list);
+    YgFont_PrintLine64(x << 6, y << 6, (w + 2) * 0x40, text);
+    return YgFont_GetEhPckt();
 }
 
 unsigned int *dmgr_pt_draw_chr(unsigned int *list, unsigned short kind, int x, int y, int scale, void *face,
@@ -1331,7 +1331,7 @@ unsigned int *dmgr_pt_draw_chr(unsigned int *list, unsigned short kind, int x, i
         return list;
     }
 
-    c = charmap_lookup((unsigned short)(int)kind, 0);
+    c = YgSys_GetChrPatternID((unsigned short)(int)kind, 0);
     u = 0;
     v = 0;
     switch (c) {
@@ -1369,25 +1369,25 @@ unsigned int *dmgr_pt_draw_chr(unsigned int *list, unsigned short kind, int x, i
         whole = 1;
         break;
     default:
-        if (charmap_lookup2(c, m) == 0) {
+        if (YgSys_GetChrComponent(c, m) == 0) {
             return list;
         }
         break;
     }
-    list = dl_ambient_color(list, 0xFFFFFFFF);
-    list = dl_set_tex_filter(list, 1, 1);
+    list = EhPckt_GuAmbientColor(list, 0xFFFFFFFF);
+    list = EhPckt_GuTexFilter(list, 1, 1);
     if (whole) {
-        list = gim_set_texture(list, body);
-        list = draw_set_offsets(list, 0x33, 0x54, scale * 0x33 / 100, scale * 0x54 / 100);
-        return draw_sprite(list, x, y - scale * 6 / 100, 0, v, u, 0, 0);
+        list = EhGimPckt_SetTextureSimple(list, body);
+        list = EhPckt_GuSpriteMode(list, 0x33, 0x54, scale * 0x33 / 100, scale * 0x54 / 100);
+        return EhPckt_GuDrawSprite(list, x, y - scale * 6 / 100, 0, v, u, 0, 0);
     }
-    list = gim_set_texture(list, body);
+    list = EhGimPckt_SetTextureSimple(list, body);
     sw = scale * 0x33 / 100;
-    list = draw_set_offsets(list, 0x33, 0x40, sw, (scale << 6) / 100);
-    list = draw_sprite(list, x, y + (scale << 4) / 100, 0, m[1] * 0x33, 0, 0, 0);
-    list = gim_set_texture_sub(list, face, 0, 0, 0, m[2] & 0xF);
-    list = draw_set_offsets(list, 0x33, 0x32, sw, scale * 0x32 / 100);
-    return draw_sprite(list, x, y, 0, m[0] % 5 * 0x33, m[0] / 5 * 0x32, 0, 0);
+    list = EhPckt_GuSpriteMode(list, 0x33, 0x40, sw, (scale << 6) / 100);
+    list = EhPckt_GuDrawSprite(list, x, y + (scale << 4) / 100, 0, m[1] * 0x33, 0, 0, 0);
+    list = EhGimPckt_SetTextureFrameLevel(list, face, 0, 0, 0, m[2] & 0xF);
+    list = EhPckt_GuSpriteMode(list, 0x33, 0x32, sw, scale * 0x32 / 100);
+    return EhPckt_GuDrawSprite(list, x, y, 0, m[0] % 5 * 0x33, m[0] / 5 * 0x32, 0, 0);
 }
 
 DmgrChr *dmgr_chr_find(unsigned short id)

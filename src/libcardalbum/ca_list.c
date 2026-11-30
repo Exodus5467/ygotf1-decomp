@@ -10,10 +10,10 @@ typedef struct CaSlot {        /* position of each stack slot */
     float x, y, z;
 } CaSlot;
 
-int card_get_sort(int id);
-int card_get_flag31(int id);
-int card_is_attribute9(int id);
-int card_get_sort_position(int id);
+int CARD_GetNameSort(int id);
+int CARD_GetCardExistFlag(int id);
+int CARD_IsThisToken(int id);
+int CARD_WhereThisCardInTopCharKind(int id);
 int ca_is_extra(unsigned short id);
 int ca_cur_card(void);
 unsigned short ca_cur_index(void);
@@ -24,13 +24,13 @@ void ca_turn_back(float speed);
 void ca_turn_fwd(float speed);
 void ca_pages_place(void);
 void ca_cursor_fix(void);
-int cardinfo_open(unsigned short card_id, void *window_gim, void *bg_gim);
-int cardinfo_has_alt_pict(void);
-void cardinfo_set_lists(void *list_gim, void *text_pack, void *index);
-int cardinfo_update(void);
-int ehf_set_anim(void *e, int target, int limit);
-int ehf_get_frame_count(void *e);
-void ehf_get_size(void *e, int *target, int *limit);
+int YgSys_PerfectDetail_Init(unsigned short card_id, void *window_gim, void *bg_gim);
+int YgSys_PerfectDetail_SetPictChange(void);
+void YgSys_PerfectDetail_SetViewOCGPackList(void *list_gim, void *text_pack, void *index);
+int YgSys_PerfectDetail_Main(void);
+int EhfDraw_SetLoopRange(void *e, int target, int limit);
+int EhfDraw_GetCurrentFrame(void *e);
+void EhfDraw_GetLoopRange(void *e, int *target, int *limit);
 
 /* cards that go to the extra pages instead of their place in the sort order */
 unsigned short ca_extra_ids[3] = { 0x143D, 0x1445, 0x1446 };
@@ -73,7 +73,7 @@ void ca_list_build(void)
 
     memset(sorted, 0, sizeof(sorted));
     for (id = 0xFA7; id < 0x1B2E; id++) {
-        k = card_get_sort(id);
+        k = CARD_GetNameSort(id);
         if (k > 0)
             sorted[k - 1] = id;
     }
@@ -83,15 +83,15 @@ void ca_list_build(void)
     memset(ca.cards, 0, 0x1326);
     for (i = 0, src = sorted, dst = extra; i < 0x9B0; i++, src++) {
         c = *src;
-        if (c != 0 && card_get_flag31(c)) {
+        if (c != 0 && CARD_GetCardExistFlag(c)) {
             if (ca_is_extra(c)) {
-                if (inv_get_state(c)) {
+                if (YgSys_GetMark(c)) {
                     *dst = c;
                     dst++;
                     n_extra++;
                 }
-            } else if (!card_is_attribute9(c)) {
-                if (inv_get_state(c) == 0) {
+            } else if (!CARD_IsThisToken(c)) {
+                if (YgSys_GetMark(c) == 0) {
                     ca.cards[n] = 0;
                     n++;
                 } else {
@@ -177,25 +177,25 @@ void ca_detail_update(void)
 {
     switch (ca.step) {
     case 0:
-        fade_start_in(1, 0xFF000000, 16);
+        YgFade_FadeOut(1, 0xFF000000, 16);
         ca.step++;
     case 1:
-        if (fade_is_done()) {
-            cardinfo_open(ca_cur_card(), ca_res_get(0x1006), ca_res_get(0x1009));
-            cardinfo_has_alt_pict();
-            cardinfo_set_lists(ca_res_get(0x100A), ca_res_get(0x1031), ca_res_get(0x1032));
+        if (YgFade_IsFadeFinish()) {
+            YgSys_PerfectDetail_Init(ca_cur_card(), ca_res_get(0x1006), ca_res_get(0x1009));
+            YgSys_PerfectDetail_SetPictChange();
+            YgSys_PerfectDetail_SetViewOCGPackList(ca_res_get(0x100A), ca_res_get(0x1031), ca_res_get(0x1032));
             ca.detail = 1;
             ca.step++;
         }
         break;
     case 2:
-        if (cardinfo_update() == 0)
+        if (YgSys_PerfectDetail_Main() == 0)
             break;
         ca.detail = 0;
-        fade_start(1, 0xFF000000, 16);
+        YgFade_FadeIn(1, 0xFF000000, 16);
         ca.step++;
     case 3:
-        if (fade_is_done()) {
+        if (YgFade_IsFadeFinish()) {
             ca.step = 0;
             ca.state = 3;
         }
@@ -206,7 +206,7 @@ void ca_detail_update(void)
 /* holding the turn button speeds the turning up to 5x */
 void ca_hold_update(void)
 {
-    PadState *pad = pad_get();
+    PadState *pad = EhPad_Get();
     unsigned int held = ca.held;
 
     if (held) {
@@ -222,7 +222,7 @@ void ca_hold_update(void)
                     if (ca.speed_fwd > 5.0f)
                         ca.speed_fwd = 5.0f;
                 }
-                if (ca.held == region_pick_value(0)) {
+                if (ca.held == YgSys_GetAssignButton(0)) {
                     if (ca.cur.side == 0) {
                         ca.speed_back += 0.5f;
                         if (ca.speed_back > 5.0f)
@@ -284,7 +284,7 @@ int ca_find_group(int back)
             if (i < ca.n_cards) {
                 v = ca.cards[i];
                 if (v != 0) {
-                    group = card_get_sort_position(v);
+                    group = CARD_WhereThisCardInTopCharKind(v);
                     break;
                 }
             }
@@ -298,7 +298,7 @@ int ca_find_group(int back)
                 found = 1;
                 i = 0;
             } else if ((unsigned short)v != 0) {
-                k = card_get_sort_position((unsigned short)v);
+                k = CARD_WhereThisCardInTopCharKind((unsigned short)v);
                 if (k != group)
                     found = 1;
             }
@@ -316,12 +316,12 @@ int ca_find_group(int back)
             return -1;
     } else {
         if (ca.cards[cur] != 0)
-            group = card_get_sort_position(ca.cards[cur]);
+            group = CARD_WhereThisCardInTopCharKind(ca.cards[cur]);
         for (i = cur + 1; i < n; i++) {
             if (i >= ca.n_cards)
                 group = -1;
             if (ca.cards[i] != 0) {
-                k = card_get_sort_position(ca.cards[i]);
+                k = CARD_WhereThisCardInTopCharKind(ca.cards[i]);
                 if (k != group)
                     break;
             }
@@ -360,7 +360,7 @@ void ca_skipmenu_anim(int which)
             to = from + 4;
             break;
         }
-        ehf_set_anim(e, from, to + 1);
+        EhfDraw_SetLoopRange(e, from, to + 1);
     }
 }
 
@@ -373,10 +373,10 @@ void ca_skipmenu_update(void)
     int n;
 
     if (e) {
-        ehf_get_size(e, &target, &limit);
-        n = ehf_get_frame_count(e);
+        EhfDraw_GetLoopRange(e, &target, &limit);
+        n = EhfDraw_GetCurrentFrame(e);
         if (limit > 0 && n >= limit - 1)
-            ehf_set_anim(e, limit - 1, limit);
+            EhfDraw_SetLoopRange(e, limit - 1, limit);
     }
 }
 
@@ -413,7 +413,7 @@ CaPage *ca_page_new(int slot, int kind, int page)
         }
         prev = q;
     }
-    q = heap_alloc(ca.heap, 0xC0);
+    q = EhHeap_Alloc(ca.heap, 0xC0);
     memset(q, 0, 0xC0);
     if (prev)
         prev->next = q;
@@ -432,7 +432,7 @@ CaPage *ca_page_new(int slot, int kind, int page)
             q->cards[i] = 0;
         } else {
             id = ca.cards[k];
-            inv_get_hi(id);
+            YgSys_GetCardOffset(id);
             q->cards[i] = id;
         }
     }
@@ -452,7 +452,7 @@ void ca_pages_free(void)
     ca.pages = 0;
     while (p) {
         next = p->next;
-        heap_set_level(ca.heap, p);
+        EhHeap_Free(ca.heap, p);
         p = next;
     }
 }
@@ -476,7 +476,7 @@ void ca_pages_shift_back(void)
                 if (p)
                     p->prev = prev;
             }
-            heap_set_level(ca.heap, cur);
+            EhHeap_Free(ca.heap, cur);
         } else {
             p->slot--;
             prev = p;
@@ -505,7 +505,7 @@ void ca_pages_shift_fwd(void)
                 if (p)
                     p->prev = prev;
             }
-            heap_set_level(ca.heap, cur);
+            EhHeap_Free(ca.heap, cur);
         } else {
             p->slot++;
             prev = p;

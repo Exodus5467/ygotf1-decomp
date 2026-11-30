@@ -8,25 +8,25 @@
 /* 0x08804000: one frame of the lesson; called from tut_frame */
 void tut_update(void)
 {
-    PadState *pad = pad_get();
+    PadState *pad = EhPad_Get();
     Tut *t;
     int r;
 
-    region_pick_value(0);
+    YgSys_GetAssignButton(0);
     t = &tut;
     if (tut.quit_open) {
-        r = menu_update(&tut.quit);
+        r = YgSelWnd_Cont(&tut.quit);
         tut.show_windows = 0;
         if (r == -1)
             return;
         if (r == 2) {
             tut.state = 6;
-            fade_start_in(1, 0xFF000000, 16);
+            YgFade_FadeOut(1, 0xFF000000, 16);
         } else {
             tut.quit_open = 0;
             tut_set_lock(tut.saved_lock);
         }
-        menu_reset(&tut.quit);
+        YgSelWnd_Term(&tut.quit);
         return;
     }
     if (pad->b.down & 0x100)
@@ -45,7 +45,7 @@ void tut_update(void)
     switch (tut.state) {
     case 0:
         if (tut_script_done()) {
-            fade_start_in(1, 0xFF000000, 16);
+            YgFade_FadeOut(1, 0xFF000000, 16);
             tut.state = 6;
         }
         break;
@@ -73,7 +73,7 @@ void tut_update(void)
             tut.state = 0;
         break;
     case 6:
-        if (fade_is_done())
+        if (YgFade_IsFadeFinish())
             tut.state = 7;
         break;
     case 7:
@@ -85,7 +85,7 @@ void tut_update(void)
         t->frame = 0;
 }
 
-int module_start(void)
+int _start(void)
 {
     return 0;
 }
@@ -103,14 +103,14 @@ void tut_init(int lesson, void (*start)(void), void (*host)(void))
     tut_windows_init();
     tut_cfg_save();
     tut_script_init(tut.lesson, start, host);
-    bgm_play(0x25);
-    fade_start(1, 0xFF000000, 16);
+    YgSys_SndPlayBGM(0x25);
+    YgFade_FadeIn(1, 0xFF000000, 16);
 }
 
 /* 0x0880438C: export */
 void tut_term(void)
 {
-    bgm_cmd(600);
+    YgSys_SndStopBGMAll_FadeOut(600);
     tut_duel_draw_term();
     tut_cfg_restore();
     tut_windows_term();
@@ -132,16 +132,16 @@ void tut_frame(void)
         if (tut.show_windows)
             tut_windows_draw();
         if (tut.quit_open) {
-            list = dl_select_layer(8, 0);
+            list = EhPckt_Open(8, 0);
             menu_draw((void **)&list, &tut.quit);
-            dl_set_list(list);
+            EhPckt_Close(list);
         }
     }
-    fl = dl_select_layer(9, 0);
-    fade_apply((void **)&fl);
-    dl_set_list(fl);
+    fl = EhPckt_Open(9, 0);
+    YgFade_Draw((void **)&fl);
+    EhPckt_Close(fl);
     if (tut_is_busy())
-        req_flag_set(0x3E);
+        YgSys_xDuel_SetBusy(0x3E);
 }
 
 /* 0x088044A4: export */
@@ -208,20 +208,20 @@ void tut_set_lock(int on)
 /* 0x08804554: the lesson runs with fixed options; the player's are kept in tut */
 void tut_cfg_save(void)
 {
-    tut.saved_cfg134 = cfg_get_bits_1_3_4();
-    tut.saved_cfg0 = cfg_get_flag(0);
-    tut.saved_cfg2 = cfg_get_flag(2);
-    tut.saved_cfg3 = cfg_get_flag(3);
-    cfg_set_bits_1_3_4(1);
-    cfg_set_flag(0, 0);
-    cfg_set_flag(2, 0);
-    cfg_set_flag(3, 0);
+    tut.saved_cfg134 = YgSys_GetDuelActionSpeed();
+    tut.saved_cfg0 = YgSys_IsDuelOption(0);
+    tut.saved_cfg2 = YgSys_IsDuelOption(2);
+    tut.saved_cfg3 = YgSys_IsDuelOption(3);
+    YgSys_SetDuelActionSpeed(1);
+    YgSys_SetDuelOption(0, 0);
+    YgSys_SetDuelOption(2, 0);
+    YgSys_SetDuelOption(3, 0);
 }
 
 void tut_cfg_restore(void)
 {
-    cfg_set_bits_1_3_4(tut.saved_cfg134);
-    cfg_set_flag(0, tut.saved_cfg0);
-    cfg_set_flag(2, tut.saved_cfg2);
-    cfg_set_flag(3, tut.saved_cfg3);
+    YgSys_SetDuelActionSpeed(tut.saved_cfg134);
+    YgSys_SetDuelOption(0, tut.saved_cfg0);
+    YgSys_SetDuelOption(2, tut.saved_cfg2);
+    YgSys_SetDuelOption(3, tut.saved_cfg3);
 }

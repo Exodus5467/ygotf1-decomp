@@ -2,33 +2,33 @@
 // @data 0x088EF28C-0x088EF468
 // @rodata 0x088B4960-0x088B499C
 /* Scene stack (push/pop/reset of gmodule scenes by id, with the transition record the scene reads
-   on start) and the CIP/CPM card image reader: slot ring filled by ehfile_read_async callbacks,
-   either on demand (cip_read_card/cip_get_image) or sequentially 10 slots at a time (prefetch). */
+   on start) and the CIP/CPM card image reader: slot ring filled by EhFile_NbReadPartially callbacks,
+   either on demand (YgSysCIP_GetGimImage/YgSysCIP_SetCardTexture) or sequentially 10 slots at a time (prefetch). */
 #include "psp.h"
 #include "libc.h"
 #include "game.h"
 #include "ehfile.h"
 #include "ehsys.h"
 #include "cip.h"
-int ehfile_read_async(int dir, const char *name, void *buf, int offset, int size, EhfileCallback cb, void *arg);
+int EhFile_NbReadPartially(int dir, const char *name, void *buf, int offset, int size, EhfileCallback cb, void *arg);
 
-unsigned char *sys_info_get(void);
-void *gim_set_texture(void *list, void *gim);
-void *dl_tex_mode(void *list, int pixfmt, int maxmips, int a2, int swizzle);
-void *dl_tex_image(void *list, int mip, int w, int h, int stride, const void *data);
+unsigned char *lYgSys_GetModeShiftWorkPtr(void);
+void *EhGimPckt_SetTextureSimple(void *list, void *gim);
+void *EhPckt_GuTexMode(void *list, int pixfmt, int maxmips, int a2, int swizzle);
+void *EhPckt_GuTexImage(void *list, int mip, int w, int h, int stride, const void *data);
 
-int cip_read_cb(void *handle, int n);
-int cip_header_ready(Cip *c, int n);
-int cip_load_next(Cip *c);
-unsigned char *cip_alloc_slot(Cip *c);
-static CipEntry *cip_table(Cip *c);
-int cip_load_cb(Cip *c, int n);
-void cip_prefetch(Cip *c, int idx);
-int cip_prefetch_cb(void *handle, int n);
-static int cip_is_cpm(Cip *c);             /* static: lets the compiler keep t-registers live across the call in cip_draw */
-void *cip_draw(void *list, Cip *c, void *data);
+int lCIP_Header1stReadEnd(void *handle, int n);
+int lCIP_HeaderAllReadEnd(Cip *c, int n);
+int lCIP_BackReadNextCard(Cip *c);
+unsigned char *lCIP_GetUnusedImageArea(Cip *c);
+static CipEntry *lCIP_GetOffsetTableTop(Cip *c);
+int lCIP_CardImageReadEnd(Cip *c, int n);
+void lCIP_AllReadStart(Cip *c, int idx);
+int lCIP_AllReadReadEnd(void *handle, int n);
+static int lCIP_IsMiddle(Cip *c);             /* static: lets the compiler keep t-registers live across the call in lCIP_SetCardTexture */
+void *lCIP_SetCardTexture(void *list, Cip *c, void *data);
 
-const char *scene_module_name(int id)
+const char *lYgSys_ModeShift_GetPrxName(int id)
 {
     switch (id) {
     case 1: return "libdebug_menu";
@@ -49,9 +49,9 @@ const char *scene_module_name(int id)
     }
 }
 
-void scene_push(unsigned short from, unsigned short scene, unsigned short arg)
+void YgSys_ModeShift_Call(unsigned short from, unsigned short scene, unsigned short arg)
 {
-    SceneStack *s = (SceneStack *)sys_info_get();
+    SceneStack *s = (SceneStack *)lYgSys_GetModeShiftWorkPtr();
     SceneTrans *e = &s->stack[s->count++];
 
     e->type = 1;
@@ -59,13 +59,13 @@ void scene_push(unsigned short from, unsigned short scene, unsigned short arg)
     e->scene = scene;
     e->arg = arg;
     memcpy(&s->cur, e, sizeof(SceneTrans));
-    ehscript_set_module(scene_module_name(scene));
+    EhScript_SetNextScript(lYgSys_ModeShift_GetPrxName(scene));
 }
 
-/* Returns to the scene recorded by the last scene_push (its `from`). */
-void scene_pop_to(unsigned short from, unsigned short arg)
+/* Returns to the scene recorded by the last YgSys_ModeShift_Call (its `from`). */
+void YgSys_ModeShift_Return(unsigned short from, unsigned short arg)
 {
-    SceneStack *s = (SceneStack *)sys_info_get();
+    SceneStack *s = (SceneStack *)lYgSys_GetModeShiftWorkPtr();
     SceneTrans *e = &s->stack[s->count - 1];
 
     s->cur.type = 2;
@@ -73,13 +73,13 @@ void scene_pop_to(unsigned short from, unsigned short arg)
     s->cur.scene = e->from;
     s->cur.arg = arg;
     s->count--;
-    ehscript_set_module(scene_module_name(s->cur.scene));
+    EhScript_SetNextScript(lYgSys_ModeShift_GetPrxName(s->cur.scene));
 }
 
 /* The `from` of the top entry when it was pushed for `scene`, else 0xF. */
-unsigned short scene_stack_peek_arg(unsigned short scene)
+unsigned short YgSys_ModeShift_GetFromID(unsigned short scene)
 {
-    SceneStack *s = (SceneStack *)sys_info_get();
+    SceneStack *s = (SceneStack *)lYgSys_GetModeShiftWorkPtr();
     SceneTrans *e;
 
     if (s->count == 0)
@@ -90,9 +90,9 @@ unsigned short scene_stack_peek_arg(unsigned short scene)
     return e->from;
 }
 
-void scene_get_transition_info(SceneTrans *out)
+void YgSys_ModeShift_GetLatestInfo(SceneTrans *out)
 {
-    SceneStack *s = (SceneStack *)sys_info_get();
+    SceneStack *s = (SceneStack *)lYgSys_GetModeShiftWorkPtr();
     memcpy(out, &s->cur, sizeof(SceneTrans));
 }
 
@@ -100,9 +100,9 @@ void scene_get_transition_info(SceneTrans *out)
 #ifdef __MWERKS__
 #pragma opt_propagation off
 #endif
-void scene_reset_to(unsigned short from, unsigned short scene, unsigned short arg)
+void YgSys_ModeShift_ForceJump(unsigned short from, unsigned short scene, unsigned short arg)
 {
-    SceneStack *s = (SceneStack *)sys_info_get();
+    SceneStack *s = (SceneStack *)lYgSys_GetModeShiftWorkPtr();
 
     {
         int id = scene;
@@ -111,19 +111,19 @@ void scene_reset_to(unsigned short from, unsigned short scene, unsigned short ar
         s->cur.from = from;
         s->cur.scene = scene;
         s->cur.arg = arg;
-        ehscript_set_module(scene_module_name(id));
+        EhScript_SetNextScript(lYgSys_ModeShift_GetPrxName(id));
     }
 }
 #ifdef __MWERKS__
 #pragma opt_propagation reset
 #endif
 
-const char *cip_names_h[6] = {
+const char *lg_apchCIPName[6] = {
     "card/cardh_j.cip", "card/cardh_e.cip", "card/cardh_g.cip",
     "card/cardh_f.cip", "card/cardh_i.cip", "card/cardh_s.cip",
 };
 
-void *cip_open_h(void *handle, int bufsize, int prefetch)
+void *YgSysCIP_CreateHandle(void *handle, int bufsize, int prefetch)
 {
     Cip *c = (Cip *)handle;
 
@@ -131,17 +131,17 @@ void *cip_open_h(void *handle, int bufsize, int prefetch)
     c->dir = 3;
     c->bufsize = bufsize;
     c->prefetch = prefetch;
-    strcpy(c->path, cip_names_h[cfg_get_language()]);
-    ehfile_read_async(c->dir, c->path, &c->hdr, 0, 0x800, (EhfileCallback)cip_read_cb, c);
+    strcpy(c->path, lg_apchCIPName[YgSys_GetLang()]);
+    EhFile_NbReadPartially(c->dir, c->path, &c->hdr, 0, 0x800, (EhfileCallback)lCIP_Header1stReadEnd, c);
     return c;
 }
 
-const char *cip_names_m[6] = {
+const char *lg_apchCIPmName[6] = {
     "card/cardm_j.cip", "card/cardm_e.cip", "card/cardm_g.cip",
     "card/cardm_f.cip", "card/cardm_i.cip", "card/cardm_s.cip",
 };
 
-void *cip_open_m(void *handle, int bufsize, int prefetch)
+void *YgSysCIP_CreateMiddleHandle(void *handle, int bufsize, int prefetch)
 {
     Cip *c = (Cip *)handle;
 
@@ -149,23 +149,23 @@ void *cip_open_m(void *handle, int bufsize, int prefetch)
     c->dir = 3;
     c->bufsize = bufsize;
     c->prefetch = prefetch;
-    strcpy(c->path, cip_names_m[cfg_get_language()]);
-    ehfile_read_async(c->dir, c->path, &c->hdr, 0, 0x800, (EhfileCallback)cip_read_cb, c);
+    strcpy(c->path, lg_apchCIPmName[YgSys_GetLang()]);
+    EhFile_NbReadPartially(c->dir, c->path, &c->hdr, 0, 0x800, (EhfileCallback)lCIP_Header1stReadEnd, c);
     return c;
 }
 
-int cip_is_loaded(Cip *c)
+int YgSysCIP_IsCreated(Cip *c)
 {
     return c->ready;
 }
 
-void cip_close(Cip *c)
+void YgSysCIP_DestroyHandle(Cip *c)
 {
     c->closed = 1;
 }
 
 /* Nonzero when no read is in flight (and, in prefetch mode, the whole file has been read). */
-int cip_is_idle(Cip *c)
+int YgSysCIP_IsDestroyed(Cip *c)
 {
     if (c->busy)
         return 0;
@@ -175,7 +175,7 @@ int cip_is_idle(Cip *c)
 }
 
 /* Returns the image pointer when card `id` (variant `variant`) is loaded, else queues it and returns 0. */
-unsigned int cip_read_card(void *handle, int id, int variant)
+unsigned int YgSysCIP_GetGimImage(void *handle, int id, int variant)
 {
     Cip *c = (Cip *)handle;
     CipEntry *e;
@@ -186,11 +186,11 @@ unsigned int cip_read_card(void *handle, int id, int variant)
         return 0;
     if (id < c->hdr.first_id || c->hdr.last_id < id)
         return 0;
-    if (cip_is_cpm(c))
+    if (lCIP_IsMiddle(c))
         return 0;
     idx = id - c->hdr.first_id;
     base = (unsigned char *)&c->hdr;
-    e = &cip_table(c)[idx];
+    e = &lCIP_GetOffsetTableTop(c)[idx];
     if (e->chunk == 0)
         return 0;
     if (e->chunk & 0x80000000) {
@@ -205,14 +205,14 @@ unsigned int cip_read_card(void *handle, int id, int variant)
     e->data = 1;
     if (!c->busy) {
         c->busy = 1;
-        if (cip_load_next(c) == 0)
+        if (lCIP_BackReadNextCard(c) == 0)
             c->busy = 0;
     }
     return 0;
 }
 
 /* Appends the texture commands for card `id` to the display list when loaded (queues it otherwise). */
-unsigned int *cip_get_image(unsigned int *list, void *handle, int id, int variant, int *loaded_out)
+unsigned int *YgSysCIP_SetCardTexture(unsigned int *list, void *handle, int id, int variant, int *loaded_out)
 {
     Cip *c = (Cip *)handle;
     CipEntry *e;
@@ -227,7 +227,7 @@ unsigned int *cip_get_image(unsigned int *list, void *handle, int id, int varian
     if (id < first || c->hdr.last_id < id)
         return list;
     base = (unsigned char *)&c->hdr;
-    e = &cip_table(c)[id - first];
+    e = &lCIP_GetOffsetTableTop(c)[id - first];
     if (e->chunk == 0) {
         *list = 0;
         return list + 1;
@@ -240,21 +240,21 @@ unsigned int *cip_get_image(unsigned int *list, void *handle, int id, int varian
     if (e->data > 0x10) {
         if (loaded_out != 0)
             *loaded_out = 1;
-        return cip_draw(list, c, (void *)e->data);
+        return lCIP_SetCardTexture(list, c, (void *)e->data);
     }
     if (e->data == 2)
         return list;
     e->data = 1;
     if (!c->busy) {
         c->busy = 1;
-        if (cip_load_next(c) == 0)
+        if (lCIP_BackReadNextCard(c) == 0)
             c->busy = 0;
     }
     return list;
 }
 
 /* 1 when the image is not loaded yet, 0 when it is; negative on bad arguments. */
-int cip_query(void *handle, int id, int variant)
+int YgSysCIP_GetCardStatus(void *handle, int id, int variant)
 {
     Cip *c = (Cip *)handle;
     CipEntry *e;
@@ -262,12 +262,12 @@ int cip_query(void *handle, int id, int variant)
 
     if (handle == 0 || c->closed)
         return -1;
-    if (!cip_is_loaded(c))
+    if (!YgSysCIP_IsCreated(c))
         return -2;
     first = c->hdr.first_id;
     if (id < first || c->hdr.last_id < id)
         return -3;
-    e = &cip_table(c)[id - first];
+    e = &lCIP_GetOffsetTableTop(c)[id - first];
     if (e == 0 || e->chunk == 0)
         return -3;
     if ((e->chunk & 0x80000000) == 0) {
@@ -286,7 +286,7 @@ int cip_query(void *handle, int id, int variant)
 }
 
 /* ehfile callback for the first 0x800 bytes: fetch the rest of the table if it is larger. */
-int cip_read_cb(void *handle, int n)
+int lCIP_Header1stReadEnd(void *handle, int n)
 {
     Cip *c;
 
@@ -294,13 +294,13 @@ int cip_read_cb(void *handle, int n)
         return 0;
     c = (Cip *)handle;
     if (c->hdr.table_size <= 0x800)
-        return cip_header_ready(c, n);
-    ehfile_read_async(c->dir, c->path, (unsigned char *)&c->hdr + 0x800, 0x800, c->hdr.table_size - 0x800,
-                      (EhfileCallback)cip_header_ready, c);
+        return lCIP_HeaderAllReadEnd(c, n);
+    EhFile_NbReadPartially(c->dir, c->path, (unsigned char *)&c->hdr + 0x800, 0x800, c->hdr.table_size - 0x800,
+                      (EhfileCallback)lCIP_HeaderAllReadEnd, c);
     return 1;
 }
 
-int cip_header_ready(Cip *c, int n)
+int lCIP_HeaderAllReadEnd(Cip *c, int n)
 {
     if (n <= 0)
         return 0;
@@ -311,19 +311,19 @@ int cip_header_ready(Cip *c, int n)
     c->unka0 = 0;
     c->ready = 1;
     if (c->prefetch)
-        cip_prefetch(c, 0);
+        lCIP_AllReadStart(c, 0);
     return 1;
 }
 
 /* Starts reading the first requested entry; 0 when there is none. */
-int cip_load_next(Cip *c)
+int lCIP_BackReadNextCard(Cip *c)
 {
     CipEntry *e;
     unsigned char *buf;
 
     if (c->closed)
         return 0;
-    for (e = cip_table(c); e->chunk != 0xFFFFFFFF; e++) {
+    for (e = lCIP_GetOffsetTableTop(c); e->chunk != 0xFFFFFFFF; e++) {
         if (e->data == 1)
             break;
     }
@@ -332,17 +332,17 @@ int cip_load_next(Cip *c)
     if (c->prefetch)
         buf = c->slots + (((e->chunk & 0x7FFFFFFF) - (((c->hdr.table_size + 0x7FF) & ~0x7FF) >> 11)) << 11);
     else
-        buf = cip_alloc_slot(c);
+        buf = lCIP_GetUnusedImageArea(c);
     c->cur = e;
     c->cur_buf = buf;
     e->data = 2;
-    ehfile_read_async(c->dir, c->path, buf, (e->chunk & 0x7FFFFFFF) << 11, c->hdr.chunks << 11,
-                      (EhfileCallback)cip_load_cb, c);
+    EhFile_NbReadPartially(c->dir, c->path, buf, (e->chunk & 0x7FFFFFFF) << 11, c->hdr.chunks << 11,
+                      (EhfileCallback)lCIP_CardImageReadEnd, c);
     return 1;
 }
 
 /* Next slot of the ring; any entry still pointing at it is unloaded. */
-unsigned char *cip_alloc_slot(Cip *c)
+unsigned char *lCIP_GetUnusedImageArea(Cip *c)
 {
     CipEntry *e;
     unsigned char *buf;
@@ -351,19 +351,19 @@ unsigned char *cip_alloc_slot(Cip *c)
     c->next_slot++;
     if (c->next_slot >= c->nslots)
         c->next_slot = 0;
-    for (e = cip_table(c); e->chunk != 0xFFFFFFFF; e++) {
+    for (e = lCIP_GetOffsetTableTop(c); e->chunk != 0xFFFFFFFF; e++) {
         if (e->data == (unsigned int)buf)
             e->data = 0;
     }
     return buf;
 }
 
-static CipEntry *cip_table(Cip *c)
+static CipEntry *lCIP_GetOffsetTableTop(Cip *c)
 {
     return (CipEntry *)((unsigned char *)&c->hdr + c->hdr.table_off);
 }
 
-int cip_load_cb(Cip *c, int n)
+int lCIP_CardImageReadEnd(Cip *c, int n)
 {
     if (n <= 0) {
         if (!c->closed)
@@ -372,7 +372,7 @@ int cip_load_cb(Cip *c, int n)
         c->cur->data = (unsigned int)c->cur_buf;
         c->cur = 0;
         c->cur_buf = 0;
-        if (cip_load_next(c) != 0)
+        if (lCIP_BackReadNextCard(c) != 0)
             goto done;                  /* the original shares one `busy = 0` block between both paths */
     }
     c->busy = 0;
@@ -381,7 +381,7 @@ done:
 }
 
 /* Reads 10 slots starting at slot `idx` straight into the ring (prefetch mode). */
-void cip_prefetch(Cip *c, int idx)
+void lCIP_AllReadStart(Cip *c, int idx)
 {
     int off;
 
@@ -391,11 +391,11 @@ void cip_prefetch(Cip *c, int idx)
     }
     c->prefetch_idx = idx;
     off = (idx * c->hdr.chunks) << 11;
-    ehfile_read_async(c->dir, c->path, c->slots + off, ((c->hdr.table_size + 0x7FF) & ~0x7FF) + off,
-                      c->hdr.chunks * 0x5000, (EhfileCallback)cip_prefetch_cb, c);
+    EhFile_NbReadPartially(c->dir, c->path, c->slots + off, ((c->hdr.table_size + 0x7FF) & ~0x7FF) + off,
+                      c->hdr.chunks * 0x5000, (EhfileCallback)lCIP_AllReadReadEnd, c);
 }
 
-int cip_prefetch_cb(void *handle, int n)
+int lCIP_AllReadReadEnd(void *handle, int n)
 {
     Cip *c = (Cip *)handle;
     CipEntry *e;
@@ -415,7 +415,7 @@ int cip_prefetch_cb(void *handle, int n)
             slot = c->prefetch_idx + i;
             buf = (unsigned int)(c->slots + slot * (chunks << 11));
             chunk = (unsigned char *)(base + chunks * slot);
-            for (e = cip_table(c); e->chunk != 0xFFFFFFFF; e++) {
+            for (e = lCIP_GetOffsetTableTop(c); e->chunk != 0xFFFFFFFF; e++) {
                 if ((e->chunk & 0x7FFFFFFF) == (unsigned int)chunk) {
                     e->data = buf;
                     break;
@@ -423,7 +423,7 @@ int cip_prefetch_cb(void *handle, int n)
             }
         }
         if (nread == 10) {
-            cip_prefetch(c, c->prefetch_idx + 10);
+            lCIP_AllReadStart(c, c->prefetch_idx + 10);
             return 1;
         }
     }
@@ -432,16 +432,16 @@ int cip_prefetch_cb(void *handle, int n)
 }
 
 
-static int cip_is_cpm(Cip *c)
+static int lCIP_IsMiddle(Cip *c)
 {
     return c->hdr.magic == 0x1A4D5043;   /* "CPM\x1a" */
 }
 
 /* CIP images are GIMs; CPM images are raw 64x64 CLUT textures. */
-void *cip_draw(void *list, Cip *c, void *data)
+void *lCIP_SetCardTexture(void *list, Cip *c, void *data)
 {
-    if (!cip_is_cpm(c))
-        return gim_set_texture(list, data);
-    list = dl_tex_mode(list, 8, 0, 0, 0);
-    return dl_tex_image(list, 0, 0x40, 0x40, 0x40, data);
+    if (!lCIP_IsMiddle(c))
+        return EhGimPckt_SetTextureSimple(list, data);
+    list = EhPckt_GuTexMode(list, 8, 0, 0, 0);
+    return EhPckt_GuTexImage(list, 0, 0x40, 0x40, 0x40, data);
 }

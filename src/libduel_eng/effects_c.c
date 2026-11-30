@@ -115,7 +115,7 @@ int duel_eff_f920c(DuelAct *a, int b)
         return 0x7B;
     case 0x7B:
         duel_088CB400(a->player, duel_0884C7CC(), 0);
-        a->w[1] -= card_get_level(duel_0884C7CC()->id);
+        a->w[1] -= CARD_GetLevel(duel_0884C7CC()->id);
         if (a->w[1] != 0) {
             return 0x7C;
         }
@@ -142,7 +142,7 @@ int duel_eff_f943c(DuelAct *a)
         duel_0884C588(a->player, 6, a->id, 0);
         return 0x7E;
     case 0x7E:
-        if (card_get_prop5_hi(duel_0884C7CC()->id) == 2) {
+        if (CARD_GetIcon(duel_0884C7CC()->id) == 2) {
             duel_088D1438(a->player, 10, 0, 0);
             duel_w_089148FC = 10;
         } else {

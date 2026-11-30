@@ -12,9 +12,9 @@ extern void *tut_heap;           /* 0x0881021C the duel's heap (libduel_draw) */
 
 void *dd_heap_get(void);
 unsigned short tut_watch_get(void);
-unsigned short *sysstate_get_name(void);
-int card_get_atk_q(int id);
-int wsprintf(unsigned short *out, const unsigned short *fmt, ...);
+unsigned short *YgSys_GetUserName(void);
+int CARD_GetAtk2(int id);
+int YgSys_swprintf(unsigned short *out, const unsigned short *fmt, ...);
 
 int str_copy(char *d, int n, const char *s);
 int str_append(char *d, int n, const char *s);
@@ -37,13 +37,13 @@ void *tut_pack_load(const char *name)
 
     str_copy(path, 0x100, "tutorial/");
     str_append(path, 0x100, name);
-    size = ehfile_get_size(3, path);
+    size = EhFile_GetFileSize(3, path);
     buf = tut_alloc(size);
     tut_load_done = 0;
-    ehfile_read_async_alias(3, path, buf, size, tut_load_cb, 0);
+    EhFile_NbRead(3, path, buf, size, tut_load_cb, 0);
     while (!tut_load_done)
-        sys_frame_wait();
-    ehp_mount(0, buf);
+        blkVSync();
+    EhFolder_CreateFromMemory(0, buf);
     return buf;
 }
 
@@ -56,7 +56,7 @@ char *tut_sprintf(const char *fmt, int arg)
 void tut_res_load(int lesson)
 {
     char path[0x100];
-    int lang = cfg_get_language();
+    int lang = YgSys_GetLang();
 
     str_copy(path, 0x100, "tutorial_");
     str_append(path, 0x100, tut_lang[lang]);
@@ -73,7 +73,7 @@ void tut_res_free(void)
 
 void *tut_find(const char *name, int *size)
 {
-    return ehp_find(tut_pack, name, size);
+    return EhFolder_SearchFile(tut_pack, name, size);
 }
 
 void tut_release(void *p)
@@ -82,7 +82,7 @@ void tut_release(void *p)
 
 unsigned short *tut_msg_get(int id)
 {
-    return table_get_entry(tut_msgs, id);
+    return YgSys_GetStrFromResource(tut_msgs, id);
 }
 
 void *tut_duel_commands(int lesson)
@@ -212,13 +212,13 @@ void tut_text_var(int kind, int unused, unsigned short *out)
     case 0: {
         unsigned short fmt[9] = { '$', 'C', '7', '%', 's', '$', 'C', '0', 0 };
 
-        wsprintf(out, fmt, sysstate_get_name());
+        YgSys_swprintf(out, fmt, YgSys_GetUserName());
         break;
     }
     default:
         if (card != 0) {
             unsigned short fmt[3] = { '%', 'd', 0 };
-            int atk = card_get_atk_q(card);
+            int atk = CARD_GetAtk2(card);
 
             if (kind >= 2)
                 atk /= 2;
@@ -226,7 +226,7 @@ void tut_text_var(int kind, int unused, unsigned short *out)
                 atk += 200;
             if (kind == 4)
                 atk += 500;
-            wsprintf(out, fmt, atk);
+            YgSys_swprintf(out, fmt, atk);
         }
     }
 }
@@ -283,12 +283,12 @@ void tut_heap_term(void)
 
 void *tut_alloc(int n)
 {
-    return heap_alloc(tut_heap, n);
+    return EhHeap_Alloc(tut_heap, n);
 }
 
 void tut_free_to(void *p)
 {
-    heap_set_level(tut_heap, p);
+    EhHeap_Free(tut_heap, p);
 }
 
 void *tut_heap_get(void)

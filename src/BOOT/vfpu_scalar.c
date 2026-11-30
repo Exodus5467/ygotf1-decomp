@@ -11,14 +11,14 @@
 
 
 #ifdef __MWERKS__
-float fabsf_vfpu(float x);
+float sceVfpuScalarAbs(float x);
 #elif !defined(__mips__)
-float fabsf_vfpu(float x)
+float sceVfpuScalarAbs(float x)
 {
     return fabsf(x);
 }
 #else
-float fabsf_vfpu(float x)
+float sceVfpuScalarAbs(float x)
 {
     float r;
 
@@ -38,14 +38,14 @@ float fabsf_vfpu(float x)
 
 /* vasin on x below sqrt(1/2), on sqrt(1 - x^2) above */
 #ifdef __MWERKS__
-float acosf_vfpu(float x);
+float sceVfpuScalarAcos(float x);
 #elif !defined(__mips__)
-float acosf_vfpu(float x)
+float sceVfpuScalarAcos(float x)
 {
     return acosf(x);
 }
 #else
-float acosf_vfpu(float x)
+float sceVfpuScalarAcos(float x)
 {
     float r;
 
@@ -80,14 +80,14 @@ float acosf_vfpu(float x)
 
 /* vasin on x below sqrt(1/2), on sqrt(1 - x^2) above */
 #ifdef __MWERKS__
-float asinf_vfpu(float x);
+float sceVfpuScalarAsin(float x);
 #elif !defined(__mips__)
-float asinf_vfpu(float x)
+float sceVfpuScalarAsin(float x)
 {
     return asinf(x);
 }
 #else
-float asinf_vfpu(float x)
+float sceVfpuScalarAsin(float x)
 {
     float r;
 
@@ -121,14 +121,14 @@ float asinf_vfpu(float x)
 
 /* asin(x / sqrt(1 + x^2)); NaN is returned as is */
 #ifdef __MWERKS__
-float atanf_vfpu(float x);
+float sceVfpuScalarAtan(float x);
 #elif !defined(__mips__)
-float atanf_vfpu(float x)
+float sceVfpuScalarAtan(float x)
 {
     return atanf(x);
 }
 #else
-float atanf_vfpu(float x)
+float sceVfpuScalarAtan(float x)
 {
     float r;
 
@@ -175,14 +175,14 @@ float atanf_vfpu(float x)
 
 /* quadrant fix-up of atan(y / x), with the zero/infinite cases of C99 */
 #ifdef __MWERKS__
-float atan2f_vfpu(float y, float x);
+float sceVfpuScalarAtan2(float y, float x);
 #elif !defined(__mips__)
-float atan2f_vfpu(float y, float x)
+float sceVfpuScalarAtan2(float y, float x)
 {
     return atan2f(y, x);
 }
 #else
-float atan2f_vfpu(float y, float x)
+float sceVfpuScalarAtan2(float y, float x)
 {
     float r;
 
@@ -259,14 +259,14 @@ float atan2f_vfpu(float y, float x)
 
 /* vf2iu: rounds toward +infinity */
 #ifdef __MWERKS__
-float ceilf_vfpu(float x);
+float sceVfpuScalarCeil(float x);
 #elif !defined(__mips__)
-float ceilf_vfpu(float x)
+float sceVfpuScalarCeil(float x)
 {
     return ceilf(x);
 }
 #else
-float ceilf_vfpu(float x)
+float sceVfpuScalarCeil(float x)
 {
     float r;
 
@@ -286,14 +286,14 @@ float ceilf_vfpu(float x)
 #endif
 
 #ifdef __MWERKS__
-float cosf_vfpu(float x);
+float sceVfpuScalarCos(float x);
 #elif !defined(__mips__)
-float cosf_vfpu(float x)
+float sceVfpuScalarCos(float x)
 {
     return cosf(x);
 }
 #else
-float cosf_vfpu(float x)
+float sceVfpuScalarCos(float x)
 {
     float r;
 
@@ -315,14 +315,14 @@ float cosf_vfpu(float x)
 
 /* exp2(x * log2(e)) */
 #ifdef __MWERKS__
-float expf_vfpu(float x);
+float sceVfpuScalarExp(float x);
 #elif !defined(__mips__)
-float expf_vfpu(float x)
+float sceVfpuScalarExp(float x)
 {
     return exp2f(x * 1.44269504f);
 }
 #else
-float expf_vfpu(float x)
+float sceVfpuScalarExp(float x)
 {
     float r;
 
@@ -344,14 +344,14 @@ float expf_vfpu(float x)
 
 /* vf2id: rounds toward -infinity */
 #ifdef __MWERKS__
-float floorf_vfpu(float x);
+float sceVfpuScalarFloor(float x);
 #elif !defined(__mips__)
-float floorf_vfpu(float x)
+float sceVfpuScalarFloor(float x)
 {
     return floorf(x);
 }
 #else
-float floorf_vfpu(float x)
+float sceVfpuScalarFloor(float x)
 {
     float r;
 
@@ -372,14 +372,14 @@ float floorf_vfpu(float x)
 
 /* log2(x) / log2(e) */
 #ifdef __MWERKS__
-float logf_vfpu(float x);
+float sceVfpuScalarLog(float x);
 #elif !defined(__mips__)
-float logf_vfpu(float x)
+float sceVfpuScalarLog(float x)
 {
     return log2f(x) / 1.44269504f;
 }
 #else
-float logf_vfpu(float x)
+float sceVfpuScalarLog(float x)
 {
     float r;
 
@@ -400,14 +400,14 @@ float logf_vfpu(float x)
 #endif
 
 #ifdef __MWERKS__
-float log2f_vfpu(float x);
+float sceVfpuScalarLog2(float x);
 #elif !defined(__mips__)
-float log2f_vfpu(float x)
+float sceVfpuScalarLog2(float x)
 {
     return log2f(x);
 }
 #else
-float log2f_vfpu(float x)
+float sceVfpuScalarLog2(float x)
 {
     float r;
 
@@ -427,14 +427,14 @@ float log2f_vfpu(float x)
 
 /* log2(x) / log2(10) */
 #ifdef __MWERKS__
-float log10f_vfpu(float x);
+float sceVfpuScalarLog10(float x);
 #elif !defined(__mips__)
-float log10f_vfpu(float x)
+float sceVfpuScalarLog10(float x)
 {
     return log2f(x) / 3.32192809f;
 }
 #else
-float log10f_vfpu(float x)
+float sceVfpuScalarLog10(float x)
 {
     float r;
 
@@ -455,14 +455,14 @@ float log10f_vfpu(float x)
 #endif
 
 #ifdef __MWERKS__
-float fmaxf_vfpu(float a, float b);
+float sceVfpuScalarMax(float a, float b);
 #elif !defined(__mips__)
-float fmaxf_vfpu(float a, float b)
+float sceVfpuScalarMax(float a, float b)
 {
     return a > b ? a : b;
 }
 #else
-float fmaxf_vfpu(float a, float b)
+float sceVfpuScalarMax(float a, float b)
 {
     float r;
 
@@ -482,14 +482,14 @@ float fmaxf_vfpu(float a, float b)
 #endif
 
 #ifdef __MWERKS__
-float fminf_vfpu(float a, float b);
+float sceVfpuScalarMin(float a, float b);
 #elif !defined(__mips__)
-float fminf_vfpu(float a, float b)
+float sceVfpuScalarMin(float a, float b)
 {
     return a < b ? a : b;
 }
 #else
-float fminf_vfpu(float a, float b)
+float sceVfpuScalarMin(float a, float b)
 {
     float r;
 
@@ -510,14 +510,14 @@ float fminf_vfpu(float a, float b)
 
 /* exp2(log2(x) * y): x must be positive */
 #ifdef __MWERKS__
-float powf_vfpu(float x, float y);
+float sceVfpuScalarPow(float x, float y);
 #elif !defined(__mips__)
-float powf_vfpu(float x, float y)
+float sceVfpuScalarPow(float x, float y)
 {
     return exp2f(log2f(x) * y);
 }
 #else
-float powf_vfpu(float x, float y)
+float sceVfpuScalarPow(float x, float y)
 {
     float r;
 
@@ -539,14 +539,14 @@ float powf_vfpu(float x, float y)
 #endif
 
 #ifdef __MWERKS__
-float exp2f_vfpu(float x);
+float sceVfpuScalarPow2(float x);
 #elif !defined(__mips__)
-float exp2f_vfpu(float x)
+float sceVfpuScalarPow2(float x)
 {
     return exp2f(x);
 }
 #else
-float exp2f_vfpu(float x)
+float sceVfpuScalarPow2(float x)
 {
     float r;
 
@@ -566,14 +566,14 @@ float exp2f_vfpu(float x)
 
 /* vf2in: to nearest, ties to even (rintf, not roundf) */
 #ifdef __MWERKS__
-float roundf_vfpu(float x);
+float sceVfpuScalarRound(float x);
 #elif !defined(__mips__)
-float roundf_vfpu(float x)
+float sceVfpuScalarRound(float x)
 {
     return rintf(x);
 }
 #else
-float roundf_vfpu(float x)
+float sceVfpuScalarRound(float x)
 {
     float r;
 
@@ -593,14 +593,14 @@ float roundf_vfpu(float x)
 #endif
 
 #ifdef __MWERKS__
-float rsqrtf(float x);
+float sceVfpuScalarRsqrt(float x);
 #elif !defined(__mips__)
-float rsqrtf(float x)
+float sceVfpuScalarRsqrt(float x)
 {
     return 1.0f / sqrtf(x);
 }
 #else
-float rsqrtf(float x)
+float sceVfpuScalarRsqrt(float x)
 {
     float r;
 
@@ -619,14 +619,14 @@ float rsqrtf(float x)
 #endif
 
 #ifdef __MWERKS__
-float sinf_vfpu(float x);
+float sceVfpuScalarSin(float x);
 #elif !defined(__mips__)
-float sinf_vfpu(float x)
+float sceVfpuScalarSin(float x)
 {
     return sinf(x);
 }
 #else
-float sinf_vfpu(float x)
+float sceVfpuScalarSin(float x)
 {
     float r;
 
@@ -647,14 +647,14 @@ float sinf_vfpu(float x)
 #endif
 
 #ifdef __MWERKS__
-float sqrtf_vfpu(float x);
+float sceVfpuScalarSqrt(float x);
 #elif !defined(__mips__)
-float sqrtf_vfpu(float x)
+float sceVfpuScalarSqrt(float x)
 {
     return sqrtf(x);
 }
 #else
-float sqrtf_vfpu(float x)
+float sceVfpuScalarSqrt(float x)
 {
     float r;
 
@@ -674,14 +674,14 @@ float sqrtf_vfpu(float x)
 
 /* vrot gives cos and sin, then sin / cos */
 #ifdef __MWERKS__
-float tanf_vfpu(float x);
+float sceVfpuScalarTan(float x);
 #elif !defined(__mips__)
-float tanf_vfpu(float x)
+float sceVfpuScalarTan(float x)
 {
     return sinf(x) / cosf(x);
 }
 #else
-float tanf_vfpu(float x)
+float sceVfpuScalarTan(float x)
 {
     float r;
 
@@ -704,14 +704,14 @@ float tanf_vfpu(float x)
 
 /* vf2iz: rounds toward zero */
 #ifdef __MWERKS__
-float truncf_vfpu(float x);
+float sceVfpuScalarTrunc(float x);
 #elif !defined(__mips__)
-float truncf_vfpu(float x)
+float sceVfpuScalarTrunc(float x)
 {
     return truncf(x);
 }
 #else
-float truncf_vfpu(float x)
+float sceVfpuScalarTrunc(float x)
 {
     float r;
 

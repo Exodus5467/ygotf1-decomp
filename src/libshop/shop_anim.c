@@ -6,30 +6,30 @@
 #include "libshop.h"
 void shop_gfx_cards(void);
 
-void model_update(Model *m, float *dt);
-Vec4 *vec4_copy(Vec4 *out, Vec4 *v);
-Vec4 *vec4_set(Vec4 *out, float x, float y, float z, float w);
-Vec4 *vec4_sub(Vec4 *out, Vec4 *a, Vec4 *b);
-Vec4 *vec4_scale(Vec4 *out, Vec4 *a, float s);
-Vec4 *vec3_add_w(Vec4 *out, Vec4 *a, Vec4 *b);
-Mat4 *mat4_copy(Mat4 *out, Mat4 *m);
-Mat4 *mat4_identity(Mat4 *out);
+void tgModel_Animate(Model *m, float *dt);
+Vec4 *sceVfpuVector4Copy(Vec4 *out, Vec4 *v);
+Vec4 *sceVfpuVector4Set(Vec4 *out, float x, float y, float z, float w);
+Vec4 *sceVfpuVector4Sub(Vec4 *out, Vec4 *a, Vec4 *b);
+Vec4 *sceVfpuVector4Scale(Vec4 *out, Vec4 *a, float s);
+Vec4 *sceVfpuVector4AddXYZ(Vec4 *out, Vec4 *a, Vec4 *b);
+Mat4 *sceVfpuMatrix4Copy(Mat4 *out, Mat4 *m);
+Mat4 *sceVfpuMatrix4Unit(Mat4 *out);
 Mat4 *mat4_mul_rot_y(Mat4 *out, Mat4 *m, float a);
-Mat4 *mat4_transpose(Mat4 *out, Mat4 *m);
-void mtx_get34(Mat4 *m);
-void *cip_read_card(void *h, int id, int variant);
-int inv_get_hi(unsigned short id);
-int card_get_prop6_hi(unsigned short id);
-unsigned int *dl_tex_flush(unsigned int *list);
-unsigned int *dl_tex_mode(unsigned int *list, int psm, int maxmips, int a2, int swizzle);
-unsigned int *dl_tex_image(unsigned int *list, int mip, int w, int h, int tbw, void *addr);
-unsigned int *dl_tex_wrap(unsigned int *list, int u, int v);
+Mat4 *sceVfpuMatrix4Transpose(Mat4 *out, Mat4 *m);
+void EhGum_StoreMatrix(Mat4 *m);
+void *YgSysCIP_GetGimImage(void *h, int id, int variant);
+int YgSys_GetCardOffset(unsigned short id);
+int CARD_GetRarity(unsigned short id);
+unsigned int *EhPckt_GuTexFlush(unsigned int *list);
+unsigned int *EhPckt_GuTexMode(unsigned int *list, int psm, int maxmips, int a2, int swizzle);
+unsigned int *EhPckt_GuTexImage(unsigned int *list, int mip, int w, int h, int tbw, void *addr);
+unsigned int *EhPckt_GuTexWrap(unsigned int *list, int u, int v);
 unsigned int *dl_tex_offset(float u, float v, unsigned int *list);
 unsigned int *dl_tex_scale(float u, float v, unsigned int *list);
-unsigned int *gfx_set_draw_target(unsigned int *list, int base, unsigned int fbp, int w, int h, int psm);
-unsigned int *gfx_set_default_target(unsigned int *list);
-void *cardlist_draw_quad(void *list, int x, int y);
-unsigned int *card_draw(void *list, int x, int y, unsigned int id);
+unsigned int *EhGe_StartRenderBuffer(unsigned int *list, int base, unsigned int fbp, int w, int h, int psm);
+unsigned int *EhGe_FinishRenderBuffer(unsigned int *list);
+void *YgSys_CardDetail_Raw_DrawCardBack(void *list, int x, int y);
+unsigned int *YgSys_CardDetail_DrawSimpleFace(void *list, int x, int y, unsigned int id);
 void *sceGeEdramGetAddr(void);
 
 Vec4 *shop_open_fly(Vec4 *out, Vec4 *a, Vec4 *b, Vec4 *c, float t);
@@ -50,13 +50,13 @@ void shop_open_setup(void)
     m->frame = 0.0f;
     {
         Vec4 v = shop_pack_start;
-        vec4_copy(&shop_open->pack.pos, &v);
+        sceVfpuVector4Copy(&shop_open->pack.pos, &v);
     }
     shop_open->pack.rot = 0.0f;
     shop_open->pack.speed = 0.0f;
     for (i = 0; i < shop_open->n_cards; i++) {
         unsigned short id = shop_open->cards[i].id;
-        cip_read_card(shop.cip, id, inv_get_hi(id));
+        YgSysCIP_GetGimImage(shop.cip, id, YgSys_GetCardOffset(id));
     }
 }
 
@@ -77,7 +77,7 @@ int shop_open_cards_done(int speed)
         case 5:
             continue;
         case 3:
-            if (card_get_prop6_hi(c->id))
+            if (CARD_GetRarity(c->id))
                 len = 0;
             break;
         }
@@ -87,21 +87,21 @@ int shop_open_cards_done(int speed)
             c->timer = 0;
         }
         if (st == 2 && c->state == 3) {
-            switch (card_get_prop6_hi(c->id)) {
+            switch (CARD_GetRarity(c->id)) {
             case 1:
-                se_play(0x626C);
+                YgSys_SndPlaySE(0x626C);
                 break;
             case 3:
-                se_play(0x626B);
+                YgSys_SndPlaySE(0x626B);
                 break;
             case 4:
-                se_play(0x626A);
+                YgSys_SndPlaySE(0x626A);
                 break;
             }
         }
         if (i < shop_open->n_cards - 1 && c->state > 3 && shop_open->cards[i + 1].state <= 0 && i < shop_open->n_cards - 1) {
             shop_open->cards[i + 1].state = 1;
-            se_play(0x6267);
+            YgSys_SndPlaySE(0x6267);
             shop_open->cards[i + 1].timer = 0;
         }
         shop_open_card_move(c, i);
@@ -125,41 +125,41 @@ void shop_open_card_move(ShopOpenCard *c, int i)
         t = (float)c->timer / (float)len;
     switch (c->state) {
     case 0:
-        mat4_copy(&c->rot, &shop_open->card_rot);
-        vec4_copy(&a, &shop_open->card_from);
-        vec4_copy(&b, &a);
+        sceVfpuMatrix4Copy(&c->rot, &shop_open->card_rot);
+        sceVfpuVector4Copy(&a, &shop_open->card_from);
+        sceVfpuVector4Copy(&b, &a);
         t = 0.0f;
         break;
     case 1:
-        mat4_copy(&c->rot, &shop_open->card_rot);
-        vec4_copy(&a, &shop_open->card_from);
-        vec4_copy(&b, &shop_open->card_up);
+        sceVfpuMatrix4Copy(&c->rot, &shop_open->card_rot);
+        sceVfpuVector4Copy(&a, &shop_open->card_from);
+        sceVfpuVector4Copy(&b, &shop_open->card_up);
         break;
     case 2:
         mat4_mul_rot_y(&c->rot, &shop_open->card_face, t * 6.2831855f);
-        vec4_copy(&a, &shop_open->card_up);
-        vec4_copy(&b, &shop_open->card_show);
+        sceVfpuVector4Copy(&a, &shop_open->card_up);
+        sceVfpuVector4Copy(&b, &shop_open->card_show);
         ctrl = &shop_open->card_ctrl2;
         break;
     case 3:
-        mat4_copy(&c->rot, &shop_open->card_face);
-        vec4_copy(&a, &shop_open->card_show);
-        vec4_copy(&b, &a);
+        sceVfpuMatrix4Copy(&c->rot, &shop_open->card_face);
+        sceVfpuVector4Copy(&a, &shop_open->card_show);
+        sceVfpuVector4Copy(&b, &a);
         t = 0.0f;
         break;
     case 4:
         mat4_mul_rot_y(&c->rot, &shop_open->card_face, t * 6.2831855f);
-        vec4_copy(&a, &shop_open->card_show);
-        vec4_copy(&b, &shop_open->card_out);
+        sceVfpuVector4Copy(&a, &shop_open->card_show);
+        sceVfpuVector4Copy(&b, &shop_open->card_out);
         ctrl = &shop_open->card_ctrl3;
         break;
     default:
         return;
     }
     if (ctrl == 0) {
-        vec4_sub(&d, &b, &a);
-        vec4_scale(&d, &d, t);
-        vec3_add_w(&c->pos, &a, &d);
+        sceVfpuVector4Sub(&d, &b, &a);
+        sceVfpuVector4Scale(&d, &d, t);
+        sceVfpuVector4AddXYZ(&c->pos, &a, &d);
     } else {
         shop_open_fly(&c->pos, &a, &b, ctrl, t);
     }
@@ -177,28 +177,28 @@ int shop_card_tex_hook(unsigned int **plist, int a1, int which)
     } else {
         list = *plist;
     }
-    list = dl_enable(list, 9);
-    list = dl_enable(list, 4);
-    list = dl_tex_func(list, 3, 1);
-    list = dl_blend_func(list, 0, 2, 3, 0, 0);
-    list = dl_disable(list, 1);
-    list = dl_ambient_color(list, 0xFFFFFFFF);
-    list = dl_tex_flush(list);
-    list = gfx_set_draw_target(list, 0x160000, -1, 0x80, 0x100, 3);
+    list = EhPckt_GuEnable(list, 9);
+    list = EhPckt_GuEnable(list, 4);
+    list = EhPckt_GuTexFunc(list, 3, 1);
+    list = EhPckt_GuBlendFunc(list, 0, 2, 3, 0, 0);
+    list = EhPckt_GuDisable(list, 1);
+    list = EhPckt_GuAmbientColor(list, 0xFFFFFFFF);
+    list = EhPckt_GuTexFlush(list);
+    list = EhGe_StartRenderBuffer(list, 0x160000, -1, 0x80, 0x100, 3);
     if (which == 0)
-        list = cardlist_draw_quad(list, 0, 0);
+        list = YgSys_CardDetail_Raw_DrawCardBack(list, 0, 0);
     else
-        list = card_draw(list, 0, 0, *shop_open->cur);
-    list = gfx_set_default_target(list);
-    list = dl_tex_flush(list);
-    list = dl_enable(list, 9);
-    list = dl_tex_mode(list, 3, 0, 0, 0);
-    list = dl_tex_image(list, 0, 0x80, 0x100, 0x80, (char *)sceGeEdramGetAddr() + 0x160000);
-    list = dl_tex_func(list, 3, 0);
-    list = dl_tex_wrap(list, 1, 1);
+        list = YgSys_CardDetail_DrawSimpleFace(list, 0, 0, *shop_open->cur);
+    list = EhGe_FinishRenderBuffer(list);
+    list = EhPckt_GuTexFlush(list);
+    list = EhPckt_GuEnable(list, 9);
+    list = EhPckt_GuTexMode(list, 3, 0, 0, 0);
+    list = EhPckt_GuTexImage(list, 0, 0x80, 0x100, 0x80, (char *)sceGeEdramGetAddr() + 0x160000);
+    list = EhPckt_GuTexFunc(list, 3, 0);
+    list = EhPckt_GuTexWrap(list, 1, 1);
     list = dl_tex_offset(0.0f, 0.6015625f, list);
     list = dl_tex_scale(0.84375f, -0.6015625f, list);
-    *plist = dl_enable(list, 1);
+    *plist = EhPckt_GuEnable(list, 1);
     return 1;
 }
 
@@ -217,36 +217,36 @@ void shop_open_layout(void)
 
     shop_gfx_cards();
     m = &shop_open->card_rot;
-    mat4_identity(m);
+    sceVfpuMatrix4Unit(m);
     mat4_mul_rot_y(m, m, 3.1415927f);
     p = &shop_open->card_from;
     v0 = shop_card_from;
-    vec4_copy(p, &v0);
+    sceVfpuVector4Copy(p, &v0);
     p->y += 6.0f;
     p = &shop_open->card_up;
     v1 = shop_card_up;
-    vec4_copy(p, &v1);
+    sceVfpuVector4Copy(p, &v1);
     p->y += 18.0f;
     p = &shop_open->card_mid;
     v2 = shop_card_mid;
-    vec4_copy(p, &v2);
+    sceVfpuVector4Copy(p, &v2);
     v3 = shop_card_mid_off;
-    vec3_add_w(p, p, &v3);
+    sceVfpuVector4AddXYZ(p, p, &v3);
     m = &shop_open->card_face;
-    mtx_set_mode(1);
-    mtx_get34(m);
+    EhGum_MatrixMode(1);
+    EhGum_StoreMatrix(m);
     v4 = shop_card_v500;
     *(Vec4 *)&m->m[12] = *(Vec4 *)&v4;
     mat4_mul_rot_y(m, m, 3.1415927f);
-    mat4_transpose(m, m);
-    vec4_set(&shop_open->card_show, -0.2f, 11.3f, 4.6f, 1.0f);
-    vec4_set(&shop_open->card_out, 24.0f, -2.0f, 2.0f, 1.0f);
+    sceVfpuMatrix4Transpose(m, m);
+    sceVfpuVector4Set(&shop_open->card_show, -0.2f, 11.3f, 4.6f, 1.0f);
+    sceVfpuVector4Set(&shop_open->card_out, 24.0f, -2.0f, 2.0f, 1.0f);
     /* the redundant (float) casts keep the two loads ahead of the sums (z before x), as in the original */
-    vec4_set(&shop_open->card_ctrl1, (float)shop_open->card_mid.x + 2.0f, shop_open->card_up.y + 6.0f,
+    sceVfpuVector4Set(&shop_open->card_ctrl1, (float)shop_open->card_mid.x + 2.0f, shop_open->card_up.y + 6.0f,
              (float)shop_open->card_up.z + 2.0f, 1.0f);
-    vec4_set(&shop_open->card_ctrl2, shop_open->card_show.x - 1.0f, shop_open->card_show.y + 10.0f,
+    sceVfpuVector4Set(&shop_open->card_ctrl2, shop_open->card_show.x - 1.0f, shop_open->card_show.y + 10.0f,
              shop_open->card_up.z + 4.0f, 1.0f);
-    vec4_set(&shop_open->card_ctrl3, shop_open->card_out.x - 10.0f, shop_open->card_show.y + 5.0f,
+    sceVfpuVector4Set(&shop_open->card_ctrl3, shop_open->card_out.x - 10.0f, shop_open->card_show.y + 5.0f,
              shop_open->card_out.z + 1.0f, 1.0f);
 }
 
@@ -256,11 +256,11 @@ Vec4 *shop_open_fly(Vec4 *out, Vec4 *a, Vec4 *b, Vec4 *c, float t)
     float u = 1.0f - t;
     Vec4 s, p, q, r;
 
-    vec4_scale(&p, a, u * u);
-    vec4_scale(&q, c, 2.0f * t * u);
-    vec4_scale(&r, b, t * t);
-    vec3_add_w(&s, &p, &q);
-    vec3_add_w(&s, &s, &r);
-    vec4_copy(out, &s);
+    sceVfpuVector4Scale(&p, a, u * u);
+    sceVfpuVector4Scale(&q, c, 2.0f * t * u);
+    sceVfpuVector4Scale(&r, b, t * t);
+    sceVfpuVector4AddXYZ(&s, &p, &q);
+    sceVfpuVector4AddXYZ(&s, &s, &r);
+    sceVfpuVector4Copy(out, &s);
     return out;
 }

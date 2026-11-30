@@ -13,16 +13,16 @@ void listw_input(DdList *l)
     PadState *pad;
 
     if (l->result != 2 && l->result != 1 && l->active) {
-        pad = pad_get();
-        if (pad->b.trig & region_pick_value(0)) {
+        pad = EhPad_Get();
+        if (pad->b.trig & YgSys_GetAssignButton(0)) {
             if (!l->no_cancel) {
                 l->result = 1;
-                se_play(0x6213);
+                YgSys_SndPlaySE(0x6213);
             }
-        } else if (pad->b.trig & region_pick_value(1)) {
+        } else if (pad->b.trig & YgSys_GetAssignButton(1)) {
             if (!l->no_accept) {
                 l->result = 2;
-                se_play(0x6214);
+                YgSys_SndPlaySE(0x6214);
             }
         } else if (!l->no_move) {
             if (pad->b.rep & 0x40) {
@@ -30,14 +30,14 @@ void listw_input(DdList *l)
                     l->cursor++;
                 else
                     l->cursor = 0;
-                se_play(0x6212);
+                YgSys_SndPlaySE(0x6212);
             }
             if (pad->b.rep & 0x10) {
                 if (l->cursor > 0)
                     l->cursor--;
                 else
                     l->cursor = l->count - 1;
-                se_play(0x6212);
+                YgSys_SndPlaySE(0x6212);
             }
         }
     }

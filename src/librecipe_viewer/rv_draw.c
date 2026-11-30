@@ -22,10 +22,10 @@ typedef struct RvLabel {       /* a button sprite with a text to its right */
     unsigned int color;        /* +0x0C text color, 0 = black */
 } RvLabel;
 
-void *gim_set_texture_frame(void *list, void *g, int frame);
-int inv_get_bit3(unsigned short id);
-int inv_get_hi(unsigned short id);
-int card_get_limit(int id);
+void *EhGimPckt_SetTextureFrame(void *list, void *g, int frame);
+int YgSys_IsReplace(unsigned short id);
+int YgSys_GetCardOffset(unsigned short id);
+int CARD_GetLimitation(int id);
 int rv_pair_find(unsigned short a, unsigned short b, int *tab);
 
 void *rv_draw_digits(void *list, int pos, int zeros, unsigned int n, unsigned short fmt, unsigned int color, void *gim);
@@ -47,9 +47,9 @@ void *rv_draw_digits(void *list, int pos, int zeros, unsigned int n, unsigned sh
 
     if (gim == 0)
         return list;
-    list = dl_ambient_color(list, color);
-    list = dl_set_tex_filter(list, 0, 0);
-    list = gim_set_texture(list, gim);
+    list = EhPckt_GuAmbientColor(list, color);
+    list = EhPckt_GuTexFilter(list, 0, 0);
+    list = EhGimPckt_SetTextureSimple(list, gim);
     switch (style) {
     case 3:
         gap = -1;
@@ -62,10 +62,10 @@ void *rv_draw_digits(void *list, int pos, int zeros, unsigned int n, unsigned sh
     case 2:
         break;
     }
-    list = draw_set_offsets(list, w, h, w, h);
+    list = EhPckt_GuSpriteMode(list, w, h, w, h);
     x = px + (short)((digits - 1) * (w + gap));
     for (i = 0; i < digits; i++) {
-        list = draw_sprite(list, x, py, 0, n % 10 * w, 0, 0, 0);
+        list = EhPckt_GuDrawSprite(list, x, py, 0, n % 10 * w, 0, 0, 0);
         x -= (short)(w + gap);
         n /= 10;
         if (!zeros && n == 0)
@@ -81,16 +81,16 @@ void *rv_draw_number(void *list, short x, short y, int n, int step, unsigned sho
     int px = (unsigned short)x;
     int i;
 
-    font_text_set(list);
+    YgFont_SetEhPckt(list);
     for (i = digits - 1; i >= 0; i--) {
         px = (unsigned short)(px - step);
         txt[0] = n % 10 + '0';
-        font_draw_text(px << 6, y << 6, (480 - px) << 6, (unsigned short *)txt);
+        YgFont_PrintLine64(px << 6, y << 6, (480 - px) << 6, (unsigned short *)txt);
         n /= 10;
         if (!zeros && n == 0)
             break;
     }
-    return font_text_clear();
+    return YgFont_GetEhPckt();
 }
 
 /* 9-slice window frame around (x, y, w, h); flags bit 3 widens it by one pixel per side */
@@ -109,44 +109,44 @@ void *rv_draw_frame(void *list, int x, int y, int w, int h, void *gim, unsigned 
     if (w <= 0 || h <= 0)
         return list;
     e = (flags >> 3 & 1) * 2;
-    list = dl_ambient_color(list, 0xFFFFFFFF);
-    list = dl_set_tex_filter(list, 0, 0);
-    list = gim_set_texture(list, gim);
-    list = draw_set_offsets(list, 6, 6, 6, 6);
+    list = EhPckt_GuAmbientColor(list, 0xFFFFFFFF);
+    list = EhPckt_GuTexFilter(list, 0, 0);
+    list = EhGimPckt_SetTextureSimple(list, gim);
+    list = EhPckt_GuSpriteMode(list, 6, 6, 6, 6);
     d = e / 2;
     y0 = y - 4 - d;
     x0 = x - 4 - d;
-    list = draw_sprite(list, x0, y0, 0, 213, 122, 0, 0);
+    list = EhPckt_GuDrawSprite(list, x0, y0, 0, 213, 122, 0, 0);
     x1 = d + (x + w - 2);
-    list = draw_sprite(list, x1, y0, 0, 250, 122, 0, 0);
+    list = EhPckt_GuDrawSprite(list, x1, y0, 0, 250, 122, 0, 0);
     y1 = d + (y + h - 2);
-    list = draw_sprite(list, x0, y1, 0, 213, 159, 0, 0);
-    list = draw_sprite(list, x1, y1, 0, 250, 159, 0, 0);
-    list = draw_set_offsets(list, 6, 1, 6, h + e - 4);
+    list = EhPckt_GuDrawSprite(list, x0, y1, 0, 213, 159, 0, 0);
+    list = EhPckt_GuDrawSprite(list, x1, y1, 0, 250, 159, 0, 0);
+    list = EhPckt_GuSpriteMode(list, 6, 1, 6, h + e - 4);
     m = y + 2 - d;
-    list = draw_sprite(list, x0, m, 0, 213, 128, 0, 0);
-    list = draw_sprite(list, x1, m, 0, 250, 128, 0, 0);
-    list = draw_set_offsets(list, 1, 6, w + e - 4, 6);
+    list = EhPckt_GuDrawSprite(list, x0, m, 0, 213, 128, 0, 0);
+    list = EhPckt_GuDrawSprite(list, x1, m, 0, 250, 128, 0, 0);
+    list = EhPckt_GuSpriteMode(list, 1, 6, w + e - 4, 6);
     m = x + 2 - d;
-    list = draw_sprite(list, m, y0, 0, 219, 122, 0, 0);
-    return draw_sprite(list, m, y1, 0, 219, 159, 0, 0);
+    list = EhPckt_GuDrawSprite(list, m, y0, 0, 219, 122, 0, 0);
+    return EhPckt_GuDrawSprite(list, m, y1, 0, 219, 159, 0, 0);
 }
 
 void *rv_draw_sprite(void *list, RvSprite *s, void *gim)
 {
     if (gim == 0)
         return list;
-    list = dl_ambient_color(list, 0xFFFFFFFF);
-    list = dl_set_tex_filter(list, 0, 0);
-    list = gim_set_texture(list, gim);
-    list = draw_set_offsets(list, s->w, s->h, s->w, s->h);
-    return draw_sprite(list, (short)s->x, (short)s->y, 0, s->u, s->v, 0, 0);
+    list = EhPckt_GuAmbientColor(list, 0xFFFFFFFF);
+    list = EhPckt_GuTexFilter(list, 0, 0);
+    list = EhGimPckt_SetTextureSimple(list, gim);
+    list = EhPckt_GuSpriteMode(list, s->w, s->h, s->w, s->h);
+    return EhPckt_GuDrawSprite(list, (short)s->x, (short)s->y, 0, s->u, s->v, 0, 0);
 }
 
 int rv_card_pict(unsigned short *page, unsigned short *u, unsigned short *v, RvEntry *e, int *alt)
 {
-    if (inv_get_bit3(e->id)) {
-        int k = inv_get_hi(e->id);
+    if (YgSys_IsReplace(e->id)) {
+        int k = YgSys_GetCardOffset(e->id);
         if (k > 0) {
             int i = rv_pair_find(e->id, k, alt);
             if (i >= 0) {
@@ -179,19 +179,19 @@ void *rv_draw_card(void *list, int x, int y, int shadow, unsigned int color, RvE
     alt_gim = rv_card_pict(&page, &u, &v, e, alt) ? alt_gim : gim;
     if (alt_gim == 0)
         return list;
-    list = gim_set_texture_frame(list, alt_gim, page);
-    list = dl_set_tex_filter(list, 0, 0);
+    list = EhGimPckt_SetTextureFrame(list, alt_gim, page);
+    list = EhPckt_GuTexFilter(list, 0, 0);
     if (shadow) {
         if ((color >> 24 & 0xFF) > 160)
-            list = dl_ambient_color(list, color >> 1 & 0x7F000000);
+            list = EhPckt_GuAmbientColor(list, color >> 1 & 0x7F000000);
         else
-            list = dl_ambient_color(list, 0);
-        list = draw_set_offsets(list, 22, 30, 22, 30);
-        list = draw_sprite(list, x + 1, y + 1, 0, u, v, 0, 0);
+            list = EhPckt_GuAmbientColor(list, 0);
+        list = EhPckt_GuSpriteMode(list, 22, 30, 22, 30);
+        list = EhPckt_GuDrawSprite(list, x + 1, y + 1, 0, u, v, 0, 0);
     }
-    list = dl_ambient_color(list, color);
-    list = draw_set_offsets(list, 22, 30, 22, 30);
-    return draw_sprite(list, x, y, 0, u, v, 0, 0);
+    list = EhPckt_GuAmbientColor(list, color);
+    list = EhPckt_GuSpriteMode(list, 22, 30, 22, 30);
+    return EhPckt_GuDrawSprite(list, x, y, 0, u, v, 0, 0);
 }
 
 /* marks over a card picture: copies owned (2..99), the limit icon (or the blinking "new" mark),
@@ -210,7 +210,7 @@ void *rv_draw_marks(void *list, int x, int y, RvEntry *e, int show_count, int bl
         }
     }
     if (!e->flag7) {
-        if (blink && (gfx_get_state()->frame >> 3 & 1)) {
+        if (blink && (EhGe_GetInfo()->frame >> 3 & 1)) {
             s.x = x;
             s.y = y;
             s.w = 17;
@@ -222,7 +222,7 @@ void *rv_draw_marks(void *list, int x, int y, RvEntry *e, int show_count, int bl
         }
     }
     {
-        int lim = card_get_limit(e->id);
+        int lim = CARD_GetLimitation(e->id);
         if (lim < 3) {
             s.x = x;
             s.y = y;
@@ -265,15 +265,15 @@ void *rv_draw_label(void *list, RvLabel *b, int x, int y)
     s.h = b->h;
     s.u = b->u;
     s.v = b->v;
-    font_text_set(rv_draw_sprite(list, &s, b->gim));
-    font_set_size(12, 12);
+    YgFont_SetEhPckt(rv_draw_sprite(list, &s, b->gim));
+    YgFont_SetSize(12, 12);
     if (b->color)
-        font_set_color(b->color);
+        YgFont_SetDefaultColor(b->color);
     else
-        font_set_color(0xFF000000);
+        YgFont_SetDefaultColor(0xFF000000);
     tx = x + b->w + 4;
-    font_draw_text(tx << 6, (short)(y + (b->h - 13) / 2) << 6, (480 - tx) << 6, b->text);
-    return font_text_clear();
+    YgFont_PrintLine64(tx << 6, (short)(y + (b->h - 13) / 2) << 6, (480 - tx) << 6, b->text);
+    return YgFont_GetEhPckt();
 }
 
 /* scroll arrow (kind bit 0: down, kind >= 2: mirrored) with an optional blinking overlay */
@@ -290,12 +290,12 @@ void *rv_draw_arrow(void *list, int x, int y, unsigned char kind, unsigned int p
     else
         v = 0;
     flip = kind >= 2;
-    list = gim_set_texture(list, gim);
-    list = dl_set_tex_filter(list, 0, 0);
+    list = EhGimPckt_SetTextureSimple(list, gim);
+    list = EhPckt_GuTexFilter(list, 0, 0);
     if (base) {
-        list = dl_ambient_color(list, 0xFFFFFFFF);
-        list = draw_set_offsets(list, 8, 8, 8, 8);
-        list = draw_sprite(list, x, y, 0, 119, v + 108, 0, flip);
+        list = EhPckt_GuAmbientColor(list, 0xFFFFFFFF);
+        list = EhPckt_GuSpriteMode(list, 8, 8, 8, 8);
+        list = EhPckt_GuDrawSprite(list, x, y, 0, 119, v + 108, 0, flip);
     }
     if (!blink)
         return list;
@@ -308,9 +308,9 @@ void *rv_draw_arrow(void *list, int x, int y, unsigned char kind, unsigned int p
         a = 0.0f;
     if (a > 1.0f)
         a = 1.0f;
-    list = dl_ambient_color(list, ((unsigned int)(255.0f * a) << 24) | 0xFFFFFF);
-    list = draw_set_offsets(list, 8, 8, 8, 8);
-    return draw_sprite(list, x, y, 0, 119, v + 60, 0, flip);
+    list = EhPckt_GuAmbientColor(list, ((unsigned int)(255.0f * a) << 24) | 0xFFFFFF);
+    list = EhPckt_GuSpriteMode(list, 8, 8, 8, 8);
+    return EhPckt_GuDrawSprite(list, x, y, 0, 119, v + 60, 0, flip);
 }
 
 static void rv_scroll_add(RvScroll *s, int d)
@@ -330,7 +330,7 @@ static void rv_scroll_add(RvScroll *s, int d)
 
 void rv_scroll_pad(RvScroll *s)
 {
-    PadState *pad = pad_get();
+    PadState *pad = EhPad_Get();
 
     if (s) {
         if (pad->b.analog_y > 0x9E)

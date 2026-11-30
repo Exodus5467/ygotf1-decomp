@@ -14,8 +14,8 @@ int cl_res_cmp(const void *a, const void *b);
 int cl_pack_loaded(void *pack, int size);
 int cl_bustup_loaded(void *buf, int size);
 int cl_bsearch(unsigned short key, void *base, int n, int size);
-int read_u32_before(void *p, int size);
-void gzip_decompress_alias(void *dst, int size, void *src);
+int EhFile_GetGzipSize(void *p, int size);
+void EhFile_DecompGzip(void *dst, int size, void *src);
 
 ClFile cl_files[9] = {
     { 0x1001, 0, "bg.gim" },
@@ -58,7 +58,7 @@ int cl_load_poll(void)
 /* frees everything once no read is in flight; 1 when done */
 int cl_res_release(void)
 {
-    if (ehfile_busy())
+    if (EhFile_IsNbReading())
         return 0;
     charalist_res_free();
     return 1;
@@ -71,19 +71,19 @@ void charalist_res_free(void)
     int j;
 
     if (cl_pack) {
-        heap_set_level(cl.heap, cl_pack);
+        EhHeap_Free(cl.heap, cl_pack);
         cl_pack = 0;
     }
     for (i = 0; i < CL_CHARAS; i++) {
         for (j = 0; j < 3; j++) {
             if (cl_bust.data[i][j]) {
-                heap_set_level(cl.heap, cl_bust.data[i][j]);
+                EhHeap_Free(cl.heap, cl_bust.data[i][j]);
                 cl_bust.data[i][j] = 0;
             }
         }
     }
     if (cl_bust.mem) {
-        heap_set_level(cl.heap, cl_bust.mem);
+        EhHeap_Free(cl.heap, cl_bust.mem);
         cl_bust.mem = 0;
     }
 }
@@ -97,9 +97,9 @@ void *cl_pack_load(void)
         return cl_pack;
     if (cl_res.ready) {
         cl_res.ready = 0;
-        size = ehfile_get_size(3, "database/charalist.ehp");
-        cl_pack = heap_alloc(cl.heap, size);
-        ehfile_read_async_alias(3, "database/charalist.ehp", cl_pack, size, cl_pack_loaded, cl_pack);
+        size = EhFile_GetFileSize(3, "database/charalist.ehp");
+        cl_pack = EhHeap_Alloc(cl.heap, size);
+        EhFile_NbRead(3, "database/charalist.ehp", cl_pack, size, cl_pack_loaded, cl_pack);
     }
     return 0;
 }
@@ -118,11 +118,11 @@ void *cl_res_get(unsigned short id)
     pack = cl_pack_load();
     {
         char name[256];
-        char codes[6] = "jegfis";   /* language letters by cfg_get_language() */
+        char codes[6] = "jegfis";   /* language letters by YgSys_GetLang() */
         if (pack == 0)
             return 0;
-        sprintf(name, f->name, codes[cfg_get_language()]);
-        return f->data = ehp_find(pack, name, 0);
+        sprintf(name, f->name, codes[YgSys_GetLang()]);
+        return f->data = EhFolder_SearchFile(pack, name, 0);
     }
 }
 
@@ -148,27 +148,27 @@ void *cl_bustup_get(ClEntry *e, unsigned short which)
         return b->ehf[which];
     data = b->data[id][var];
     if (data) {
-        size = read_u32_before(data, b->size[id][var]);
+        size = EhFile_GetGzipSize(data, b->size[id][var]);
         if (b->mem)
-            heap_set_level(cl.heap, b->mem);
-        b->mem = heap_alloc(cl.heap, size);
-        gzip_decompress_alias(b->mem, size, data);
+            EhHeap_Free(cl.heap, b->mem);
+        b->mem = EhHeap_Alloc(cl.heap, size);
+        EhFile_DecompGzip(b->mem, size, data);
         pack = b->mem;
-        ehp_mount(0, pack);
-        b->ehf[0] = ehp_find(pack, "body.ehf", 0);
-        b->ehf[1] = ehp_find(pack, "mouth.ehf", 0);
-        ehf_set_anim(b->ehf[0], 0, 1);
-        ehf_set_anim(b->ehf[1], 0, 1);
+        EhFolder_CreateFromMemory(0, pack);
+        b->ehf[0] = EhFolder_SearchFile(pack, "body.ehf", 0);
+        b->ehf[1] = EhFolder_SearchFile(pack, "mouth.ehf", 0);
+        EhfDraw_SetLoopRange(b->ehf[0], 0, 1);
+        EhfDraw_SetLoopRange(b->ehf[1], 0, 1);
         b->id = id;
         b->var = var;
         return b->ehf[which];
     }
     sprintf(name, "field/bustup/bu_%s.ehp.gz", e->u.info->bustup[var]);
-    size = ehfile_get_size(3, name);
+    size = EhFile_GetFileSize(3, name);
     b->size[id][var] = size;
     b->ready = 0;
-    b->data[id][var] = heap_alloc(cl.heap, size);
-    ehfile_read_async_alias(3, name, b->data[id][var], size, cl_bustup_loaded, 0);
+    b->data[id][var] = EhHeap_Alloc(cl.heap, size);
+    EhFile_NbRead(3, name, b->data[id][var], size, cl_bustup_loaded, 0);
     return 0;
 }
 
@@ -181,7 +181,7 @@ void *cl_voicetbl_get(unsigned short id, unsigned short var)
     if (pack == 0)
         return 0;
     sprintf(name, "chr%03d%02d_voiceidchgtbl.bin", id, var);
-    return ehp_find(pack, name, 0);
+    return EhFolder_SearchFile(pack, name, 0);
 }
 
 int cl_pack_loaded(void *pack, int size)
@@ -190,7 +190,7 @@ int cl_pack_loaded(void *pack, int size)
 
     if (ok) {
         if (pack)
-            ehp_mount(0, pack);
+            EhFolder_CreateFromMemory(0, pack);
         cl_res.step++;
     }
     cl_res.ready = 1;

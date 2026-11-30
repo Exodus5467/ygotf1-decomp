@@ -47,41 +47,41 @@ typedef struct GfxState {
     int fps;
 } GfxState;
 
-extern EhfPool *ehf_pool;
-extern EhfEmitter *ehf_emitter;
+extern EhfPool *gpCurEfsPtcl_Particle_Work;
+extern EhfEmitter *lgpPtclEmitWork;
 extern Vec4 ehf_ptcl_x;               /* 0x088ED3D0 (1, 0, 0, 0) */
-extern int rand3_slot;
+extern int gEhMath_nRandIndex;
 extern unsigned int rand3_seeds[][3];
 
-GfxState *gfx_get_state(void);
+GfxState *EhGe_GetInfo(void);
 int rand_next(void);
-void vec3_add(float *out, float *a, float *b);
+void sceVfpuVector3Add(float *out, float *a, float *b);
 float *vec3_scale(float *out, float *a, float s);
-float vec3_dot2(Vec4 *a, Vec4 *b);
-Vec4 *vec4_add(Vec4 *out, Vec4 *a, Vec4 *b);
-Vec4 *vec4_sub(Vec4 *out, Vec4 *a, Vec4 *b);
-Vec4 *vec4_scale(Vec4 *out, Vec4 *a, float s);
-Vec4 *vec4_normalize(Vec4 *out, Vec4 *a);
+float sceVfpuVector4InnerProductXYZ(Vec4 *a, Vec4 *b);
+Vec4 *sceVfpuVector4Add(Vec4 *out, Vec4 *a, Vec4 *b);
+Vec4 *sceVfpuVector4Sub(Vec4 *out, Vec4 *a, Vec4 *b);
+Vec4 *sceVfpuVector4Scale(Vec4 *out, Vec4 *a, float s);
+Vec4 *sceVfpuVector4Normalize(Vec4 *out, Vec4 *a);
 float sqrtf(float x);
-float sqrtf_fpu(float x);
-float sqrtf_vfpu(float x);
+float sceFpuSqrt(float x);
+float sceVfpuScalarSqrt(float x);
 float sinf(float x);
 float cosf(float x);
 
-int ehf_ptcl_cone(float *out, EhfEmitter *e, EhfCone *c); /* particle2.c */
+int lEfs_Ptcl_EmitOpt_Pos_Cone_Clbk(float *out, EhfEmitter *e, EhfCone *c); /* particle2.c */
 
 Vec4 ehf_ptcl_up = { 0.0f, 1.0f, 0.0f, 0.0f };
 
 /* 0x22: positions in a cone (center, direction, half angle, r0, r1). */
-int ehf_cmd_ptcl_cone(EhfCone *c, EhfNode *node, EhfCmd *cmd, int phase)
+int Efs_Ptcl_EmitOpt_Pos_Cone_Var(EhfCone *c, EhfNode *node, EhfCmd *cmd, int phase)
 {
-    EhfEmitter *e = ehf_emitter;
+    EhfEmitter *e = lgpPtclEmitWork;
 
     switch (phase) {
     case 1:
         return 0x30;
     case 2:
-        e->pos = (EhfPosFn)ehf_ptcl_cone;
+        e->pos = (EhfPosFn)lEfs_Ptcl_EmitOpt_Pos_Cone_Clbk;
         e->pos_arg = c;
         return 0x30;
     case 5: {
@@ -93,22 +93,22 @@ int ehf_cmd_ptcl_cone(EhfCone *c, EhfNode *node, EhfCmd *cmd, int phase)
         float d;
         float w;
 
-        ehf_cmd_args(0, cmd, 0, out, fmt);
+        EfsNode_GetGeneralParam(0, cmd, 0, out, fmt);
         dir.w = 0.0f;
-        vec4_normalize(&dir, &dir);
+        sceVfpuVector4Normalize(&dir, &dir);
         c->cosang = cosf(ang);
-        vec3_cross(&axis, &ehf_ptcl_up, &dir);
-        if (vec3_dot2(&axis, &axis) < 1e-05f) {
+        sceVfpuVector4OuterProductXYZ(&axis, &ehf_ptcl_up, &dir);
+        if (sceVfpuVector4InnerProductXYZ(&axis, &axis) < 1e-05f) {
             Vec4 x = ehf_ptcl_x;
 
-            vec4_add(&x, &x, &dir);
-            vec3_cross(&axis, &ehf_ptcl_up, &x);
+            sceVfpuVector4Add(&x, &x, &dir);
+            sceVfpuVector4OuterProductXYZ(&axis, &ehf_ptcl_up, &x);
         }
         axis.w = 0.0f;
-        vec4_normalize(&axis, &axis);
-        d = vec3_dot2(&ehf_ptcl_up, &dir);
+        sceVfpuVector4Normalize(&axis, &axis);
+        d = sceVfpuVector4InnerProductXYZ(&ehf_ptcl_up, &dir);
         w = sqrtf(0.5f * (1.0f + d));
-        vec4_scale(&c->q, &axis, sqrtf(0.5f * (1.0f - d)));
+        sceVfpuVector4Scale(&c->q, &axis, sqrtf(0.5f * (1.0f - d)));
         c->q.w = w;
         c->cosang = cosf(ang);
         return 0;
@@ -118,7 +118,7 @@ int ehf_cmd_ptcl_cone(EhfCone *c, EhfNode *node, EhfCmd *cmd, int phase)
 }
 
 /* Position of the previous callback (origin without one) moved to the current model space. */
-void ehf_ptcl_local(Vec4 *out, EhfEmitter *e, EhfLocal *l)
+void lEfs_Ptcl_EmitOpt_PosEx_ToWorld_Clbk(Vec4 *out, EhfEmitter *e, EhfLocal *l)
 {
     Mat4 m;
 
@@ -130,14 +130,14 @@ void ehf_ptcl_local(Vec4 *out, EhfEmitter *e, EhfLocal *l)
         *out = z;
     }
     out->w = 1.0f;
-    mtx_get34(&m);
-    mat4_transform_vec4(out, &m, out);
+    EhGum_StoreMatrix(&m);
+    sceVfpuMatrix4Transform(out, &m, out);
 }
 
 /* 0x16: positions of the generator set before are relative to the current model matrix. */
-int ehf_cmd_ptcl_local(EhfLocal *l, EhfNode *node, EhfCmd *cmd, int phase)
+int Efs_Ptcl_EmitOpt_PosEx_ToWorld(EhfLocal *l, EhfNode *node, EhfCmd *cmd, int phase)
 {
-    EhfEmitter *e = ehf_emitter;
+    EhfEmitter *e = lgpPtclEmitWork;
 
     switch (phase) {
     case 1:
@@ -145,7 +145,7 @@ int ehf_cmd_ptcl_local(EhfLocal *l, EhfNode *node, EhfCmd *cmd, int phase)
     case 2:
         l->pos = e->pos;
         l->arg = e->pos_arg;
-        e->pos = (EhfPosFn)ehf_ptcl_local;
+        e->pos = (EhfPosFn)lEfs_Ptcl_EmitOpt_PosEx_ToWorld_Clbk;
         e->pos_arg = l;
         return 8;
     }
@@ -153,7 +153,7 @@ int ehf_cmd_ptcl_local(EhfLocal *l, EhfNode *node, EhfCmd *cmd, int phase)
 }
 
 /* Constant velocity. */
-void ehf_ptcl_vel_const(Vec4 *v, EhfParticle *p, EhfEmitter *e, float *c)
+void lPtcl_EmitOpt_Vel_Const_Clbk(Vec4 *v, EhfParticle *p, EhfEmitter *e, float *c)
 {
     v->x = c[0];
     v->y = c[1];
@@ -161,22 +161,22 @@ void ehf_ptcl_vel_const(Vec4 *v, EhfParticle *p, EhfEmitter *e, float *c)
 }
 
 /* 0x15: constant velocity (vector). */
-int ehf_cmd_ptcl_vel_const(float *c, EhfNode *node, EhfCmd *cmd, int phase)
+int Efs_Ptcl_EmitOpt_Vel_ConstVar(float *c, EhfNode *node, EhfCmd *cmd, int phase)
 {
-    EhfEmitter *e = ehf_emitter;
+    EhfEmitter *e = lgpPtclEmitWork;
 
     switch (phase) {
     case 1:
         return 0xC;
     case 2:
-        e->vel = (void *)ehf_ptcl_vel_const;
+        e->vel = (void *)lPtcl_EmitOpt_Vel_Const_Clbk;
         e->vel_arg = c;
         return 0xC;
     case 5: {
         void *out[1] = { c };
         char fmt[2] = "I";
 
-        ehf_cmd_args(0, cmd, 0, out, fmt);
+        EfsNode_GetGeneralParam(0, cmd, 0, out, fmt);
         return 0;
     }
     }
@@ -184,39 +184,39 @@ int ehf_cmd_ptcl_vel_const(float *c, EhfNode *node, EhfCmd *cmd, int phase)
 }
 
 /* Velocity away from the center (+x at the center), speed between v0 and v1. */
-void ehf_ptcl_vel_radial(Vec4 *v, EhfParticle *p, EhfEmitter *e, EhfRadial *r)
+void lPtcl_EmitOpt_Vel_Radial_Clbk(Vec4 *v, EhfParticle *p, EhfEmitter *e, EhfRadial *r)
 {
     Vec4 d;
     float len;
 
-    vec4_sub(&d, &p->pos, &r->center);
-    len = sqrtf_vfpu(vec3_dot2(&d, &d));
+    sceVfpuVector4Sub(&d, &p->pos, &r->center);
+    len = sceVfpuScalarSqrt(sceVfpuVector4InnerProductXYZ(&d, &d));
     if (len > 1e-06f) {
-        vec4_scale(&d, &d, 1.0f / len);
+        sceVfpuVector4Scale(&d, &d, 1.0f / len);
     } else {
         d = (Vec4){ 1.0f, 0.0f, 0.0f, 0.0f };
     }
-    vec4_scale(v, &d, r->v0 + (r->v1 - r->v0) * rand_next() / 2147483648.0f);
+    sceVfpuVector4Scale(v, &d, r->v0 + (r->v1 - r->v0) * rand_next() / 2147483648.0f);
     v->w = 0.0f;
 }
 
 /* 0x29: radial velocity (center, v0, v1). */
-int ehf_cmd_ptcl_vel_radial(EhfRadial *r, EhfNode *node, EhfCmd *cmd, int phase)
+int Efs_Ptcl_EmitOpt_Vel_Radial_Var(EhfRadial *r, EhfNode *node, EhfCmd *cmd, int phase)
 {
-    EhfEmitter *e = ehf_emitter;
+    EhfEmitter *e = lgpPtclEmitWork;
 
     switch (phase) {
     case 1:
         return 0x20;
     case 2:
-        e->vel = (void *)ehf_ptcl_vel_radial;
+        e->vel = (void *)lPtcl_EmitOpt_Vel_Radial_Clbk;
         e->vel_arg = r;
         return 0x20;
     case 5: {
         void *out[3] = { r, &r->v0, &r->v1 };
         char fmt[3] = "Iff";
 
-        ehf_cmd_args(0, cmd, 0, out, fmt);
+        EfsNode_GetGeneralParam(0, cmd, 0, out, fmt);
         return 0;
     }
     }
@@ -224,13 +224,13 @@ int ehf_cmd_ptcl_vel_radial(EhfRadial *r, EhfNode *node, EhfCmd *cmd, int phase)
 }
 
 /* 0x10: moves the live particles of the current pool by their velocity. */
-int ehf_cmd_ptcl_move(void *inst, EhfNode *node, EhfCmd *cmd, int phase)
+int Efs_Ptcl_Loc_Uniform(void *inst, EhfNode *node, EhfCmd *cmd, int phase)
 {
-    EhfPool *pool = ehf_pool;
+    EhfPool *pool = gpCurEfsPtcl_Particle_Work;
 
     switch (phase) {
     case 5: {
-        int fps = gfx_get_state()->fps;
+        int fps = EhGe_GetInfo()->fps;
         float dt = node->unk4 * (1.0f / fps);
         EhfParticle *p;
         EhfParticle *end;
@@ -250,9 +250,9 @@ int ehf_cmd_ptcl_move(void *inst, EhfNode *node, EhfCmd *cmd, int phase)
 
 
 /* 0xD0017: adds the vector argument to the velocity of the live particles. */
-int ehf_cmd_ptcl_accel(void *inst, EhfNode *node, EhfCmd *cmd, int phase)
+int Efs_Ptcl_Act_Gravity(void *inst, EhfNode *node, EhfCmd *cmd, int phase)
 {
-    EhfPool *pool = ehf_pool;
+    EhfPool *pool = gpCurEfsPtcl_Particle_Work;
 
     switch (phase) {
     case 5: {
@@ -260,10 +260,10 @@ int ehf_cmd_ptcl_accel(void *inst, EhfNode *node, EhfCmd *cmd, int phase)
         EhfParticle *p;
         EhfParticle *end;
 
-        gfx_get_state();
+        EhGe_GetInfo();
         for (p = pool->p, end = p + pool->n; p < end; p++) {
             if (p->pos.w != 0.0f) {
-                vec3_add(&p->vel.x, &p->vel.x, acc);
+                sceVfpuVector3Add(&p->vel.x, &p->vel.x, acc);
             }
         }
         return 0;
@@ -273,9 +273,9 @@ int ehf_cmd_ptcl_accel(void *inst, EhfNode *node, EhfCmd *cmd, int phase)
 }
 
 /* 0x28: drag: velocities scaled by 1 - arg0 * frames. */
-int ehf_cmd_ptcl_drag(void *inst, EhfNode *node, EhfCmd *cmd, int phase)
+int Efs_Ptcl_Act_Drag(void *inst, EhfNode *node, EhfCmd *cmd, int phase)
 {
-    EhfPool *pool = ehf_pool;
+    EhfPool *pool = gpCurEfsPtcl_Particle_Work;
 
     switch (phase) {
     case 5: {

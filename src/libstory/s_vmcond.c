@@ -3,7 +3,7 @@
 /* Script instructions 0xC351..0xC37E: messages, the choice window, the random branch and the
    conditional blocks (each tests a story value and, when false, skips to its end marker op + 0x23). */
 #include "libstory.h"
-int inv_get_bit3(unsigned short id);
+int YgSys_IsReplace(unsigned short id);
 
 #define CMD (story_vm.script[story_vm.pc])
 
@@ -48,12 +48,12 @@ int st_pl_x154_get(void);
 int st_pl_x156_get(void);
 int st_pl_x158_get(void);
 int st_chr_named(int chr);
-int sysstate_get_u32_54(int i);
-unsigned short sysstate2_rec_get_u16(int which, int i);
-DeckName *deck_name_get(int i);
-int deck_equals_recipe(int n);
-int deck_slot_get_level(int i);
-int cfg_is_mode1(void);
+int YgSys_GetDuelPoint(int i);
+unsigned short YgSys_GetVsRecord(int which, int i);
+DeckName *YgSys_GetFixRecipeInfo(int i);
+int YgSys_IsFollowsRecipe(int n);
+int YgSys_GetNpcPairStatus(int i);
+int YgSys_IsTutolial(void);
 
 int vm_text(int id);
 int vm_skip(unsigned int op, unsigned int a, unsigned int b, unsigned int c);
@@ -169,7 +169,7 @@ void op_choice(void)
         if (fld_cmd_start(0x14, &arg) == 0)
             break;
         while (!fld_cmd_poll(0x14, &res))
-            sys_frame_wait();
+            blkVSync();
         switch (res) {
         case 0: default: n = 1; break;
         case 1: n = 2; break;
@@ -299,7 +299,7 @@ void op_if_c365(void)
 
 void op_if_c366(void)
 {
-    int v = sysstate_get_u32_54(0);
+    int v = YgSys_GetDuelPoint(0);
 
     if (!vm_cmp(v, CMD.a, CMD.b))
         vm_skip(0xC387, 0, 0, 0);
@@ -338,7 +338,7 @@ void op_if_c36a(void)
 void op_if_c36b(void)
 {
     StoryVm *const vm = &story_vm;
-    int n = inv_get_count(CMD.a) != 0;
+    int n = YgSys_GetTrunk(CMD.a) != 0;
 
     if (!vm_test2(n, vm->script[vm->pc].b))
         vm_skip(0xC38C, 0, 0, 0);
@@ -346,7 +346,7 @@ void op_if_c36b(void)
 
 void op_if_c36c(void)
 {
-    int v = inv_get_bit3(CMD.a);
+    int v = YgSys_IsReplace(CMD.a);
 
     if (!vm_test2(v, CMD.b))
         vm_skip(0xC38D, 0, 0, 0);
@@ -355,7 +355,7 @@ void op_if_c36c(void)
 void op_if_c36d(void)
 {
     StoryVm *const vm = &story_vm;
-    int set = deck_name_get(CMD.a)->set == 1;
+    int set = YgSys_GetFixRecipeInfo(CMD.a)->set == 1;
 
     if (!vm_test2(set, vm->script[vm->pc].b))
         vm_skip(0xC38E, 0, 0, 0);
@@ -363,7 +363,7 @@ void op_if_c36d(void)
 
 void op_if_c36e(void)
 {
-    int v = deck_equals_recipe(CMD.a);
+    int v = YgSys_IsFollowsRecipe(CMD.a);
 
     if (!vm_test2(v, CMD.b))
         vm_skip(0xC38E, 0, 0, 0);
@@ -475,7 +475,7 @@ void op_if_c379(void)
     int found;
 
     do {
-        switch (deck_slot_get_level(i)) {
+        switch (YgSys_GetNpcPairStatus(i)) {
         case 1: case 2: case 3: found = 1; break;
         default: found = 0; break;
         }
@@ -488,7 +488,7 @@ void op_if_c379(void)
 
 void op_if_c37a(void)
 {
-    int v = cfg_is_mode1();
+    int v = YgSys_IsTutolial();
 
     if (!vm_test2(v, CMD.a))
         vm_skip(0xC39B, 0, 0, 0);
@@ -496,7 +496,7 @@ void op_if_c37a(void)
 
 void op_if_c37b(void)
 {
-    unsigned short v = sysstate2_rec_get_u16(0, st_id_to_rec(CMD.a));
+    unsigned short v = YgSys_GetVsRecord(0, st_id_to_rec(CMD.a));
 
     if (!vm_cmp(v, CMD.b, CMD.c))
         vm_skip(0xC39C, 0, 0, 0);
@@ -504,7 +504,7 @@ void op_if_c37b(void)
 
 void op_if_c37c(void)
 {
-    unsigned short v = sysstate2_rec_get_u16(1, st_id_to_rec(CMD.a));
+    unsigned short v = YgSys_GetVsRecord(1, st_id_to_rec(CMD.a));
 
     if (!vm_cmp(v, CMD.b, CMD.c))
         vm_skip(0xC39D, 0, 0, 0);
@@ -512,7 +512,7 @@ void op_if_c37c(void)
 
 void op_if_c37d(void)
 {
-    unsigned short v = sysstate2_rec_get_u16(2, st_id_to_rec(CMD.a));
+    unsigned short v = YgSys_GetVsRecord(2, st_id_to_rec(CMD.a));
 
     if (!vm_cmp(v, CMD.b, CMD.c))
         vm_skip(0xC39E, 0, 0, 0);

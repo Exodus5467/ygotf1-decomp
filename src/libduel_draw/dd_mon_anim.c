@@ -60,24 +60,24 @@ int dd_chr_cb_bone(DdModel *model, int bone);
 void dd_lp_count(int x, int y, int a, int b);
 void dd_lp_show(int x, int y, int atk, int def);
 int dd_lp_busy(void);
-void fade_start(unsigned char type, unsigned int color, unsigned short frames);
-void fade_start_in(unsigned char type, unsigned int color, unsigned short frames);
-int fade_is_done(void);
-int voice_table_find(unsigned int chr, unsigned int variant);
+void YgFade_FadeIn(unsigned char type, unsigned int color, unsigned short frames);
+void YgFade_FadeOut(unsigned char type, unsigned int color, unsigned short frames);
+int YgFade_IsFadeFinish(void);
+int YgSys_SndGetCvPack_BasicID(unsigned int chr, unsigned int variant);
 int rand_next(void);
-int gamestate_partner_mode(void);
-unsigned short partner_table_lookup(int flag, unsigned short mode, unsigned short idx, unsigned short *table);
-int snd_channel_get_u32(int slot);
-int partner_voice_play(int slot, int arg);
-int card_get_atk_q(int id);
-int card_get_def_q(int id);
-int model_anim_frame_count(void *m);
+int YgSys_SndGetCvPack_Kind(void);
+unsigned short YgSys_GetDuelChrWordsID(int flag, unsigned short mode, unsigned short idx, unsigned short *table);
+int YgSys_SndGetDuelVoice_PlayingID(int slot);
+int YgSys_SndGetDuelVoiceID(int slot, int arg);
+int CARD_GetAtk2(int id);
+int CARD_GetDef2(int id);
+int tgModel_GetCurrentFrameEnd(void *m);
 float keyframe_eval(void *tr, float t);
-void anim_eval_track(DdQuat *out, DdTgmt *a, void *tr, float t);
-DdMat4 *quat_to_mat4(DdMat4 *out, DdQuat *q);
-DdMat4 *mat4_identity(DdMat4 *out);
-DdMat4 *mat4_mul(DdMat4 *out, DdMat4 *a, DdMat4 *b);
-float *vec3_scale_w(float *out, float *v, float s);
+void tgChanQuat_Evaluate(DdQuat *out, DdTgmt *a, void *tr, float t);
+DdMat4 *sceVfpuQuaternionToMatrix(DdMat4 *out, DdQuat *q);
+DdMat4 *sceVfpuMatrix4Unit(DdMat4 *out);
+DdMat4 *sceVfpuMatrix4Mul(DdMat4 *out, DdMat4 *a, DdMat4 *b);
+float *sceVfpuVector4ScaleXYZ(float *out, float *v, float s);
 
 
 int dd_mon_on_start(int a, int b, int c);
@@ -125,7 +125,7 @@ int dd_mon_on_event(int a, int anim, int c, int d)
     dd_fx_stop(a, anim, c, d);
     switch (anim) {
     case 52 ... 54:
-        fade_start(1, 0xFFFFFFFF, 16);
+        YgFade_FadeIn(1, 0xFFFFFFFF, 16);
         dd_scene_flags(32, 1);
         break;
     }
@@ -188,7 +188,7 @@ int dd_mon_pick_anim(DdMon *m, int anim)
         return anim;
     }
     dd_mon_anim_cur = &dd_mon_anim_ranges[anim];
-    v = voice_table_find(m->chara, m->x04);
+    v = YgSys_SndGetCvPack_BasicID(m->chara, m->x04);
     kind = -1;
     switch (v) {
     case 228 ... 240:
@@ -277,28 +277,28 @@ void dd_mon_bone_xform(DdModel *model, DdMat4 *out, DdMat4 *in, int i, float t)
         x = keyframe_eval(k, t);
         y = keyframe_eval(k + 8, t);
         z = keyframe_eval(k + 16, t);
-        mat4_identity(&tm);
+        sceVfpuMatrix4Unit(&tm);
         tm.m[15] = 1.0f;
         tm.m[12] = x;
         tm.m[13] = y;
         tm.m[14] = z;
-        mat4_mul(out, out, &tm);
+        sceVfpuMatrix4Mul(out, out, &tm);
     }
     if (trk[1] == 0xFFFF) {
         q = (DdQuat){ 0.0f, 0.0f, 0.0f, 1.0f };
     } else {
-        anim_eval_track(&q, a, a->rots + trk[1] * 8, t);
-        quat_to_mat4(&rm, &q);
-        mat4_mul(out, out, &rm);
+        tgChanQuat_Evaluate(&q, a, a->rots + trk[1] * 8, t);
+        sceVfpuQuaternionToMatrix(&rm, &q);
+        sceVfpuMatrix4Mul(out, out, &rm);
     }
     if (trk[2] != 0xFFFF) {
         k = a->keys + trk[2] * 8;
         x = keyframe_eval(k, t);
         y = keyframe_eval(k + 8, t);
         z = keyframe_eval(k + 16, t);
-        vec3_scale_w(&out->m[0], &out->m[0], x);
-        vec3_scale_w(&out->m[4], &out->m[4], y);
-        vec3_scale_w(&out->m[8], &out->m[8], z);
+        sceVfpuVector4ScaleXYZ(&out->m[0], &out->m[0], x);
+        sceVfpuVector4ScaleXYZ(&out->m[4], &out->m[4], y);
+        sceVfpuVector4ScaleXYZ(&out->m[8], &out->m[8], z);
     }
 }
 
@@ -311,14 +311,14 @@ void dd_mon_voice(DdMon *m, int anim, int c, int frame, int flag)
 
     if (flag == 0)
         return;
-    v = snd_channel_get_u32(m->chan);
-    played = partner_voice_play(m->chan, 0);
+    v = YgSys_SndGetDuelVoice_PlayingID(m->chan);
+    played = YgSys_SndGetDuelVoiceID(m->chan, 0);
     if (v == 0) {
         caption_enable(0);
         return;
     }
     story = m->chara < 41;
-    id = partner_table_lookup(story, gamestate_partner_mode(), v - played, (unsigned short *)m->x0c);
+    id = YgSys_GetDuelChrWordsID(story, YgSys_SndGetCvPack_Kind(), v - played, (unsigned short *)m->x0c);
     if (id >= 0) {
         caption_enable(1);
         caption_set(m->voice, id);
@@ -332,13 +332,13 @@ void dd_mon_panels(DdMon *m, int anim, int c, int frame, int flag)
 
     if (flag == 0)
         return;
-    last = model_anim_frame_count(m->model) - 1;
+    last = tgModel_GetCurrentFrameEnd(m->model) - 1;
     switch (anim) {
     case 83 ... 90:
     case 118 ... 128:
         if (frame == last && m->card > 0) {
-            atk = card_get_atk_q(m->card);
-            def = card_get_def_q(m->card);
+            atk = CARD_GetAtk2(m->card);
+            def = CARD_GetDef2(m->card);
             if (atk == 0xFFFF)
                 atk = -1;
             if (def == 0xFFFF)
@@ -355,12 +355,12 @@ void dd_mon_panels(DdMon *m, int anim, int c, int frame, int flag)
         if (frame == 25)
             dd_lp_count(94, 212, m->lp_from, m->lp_to);
         if (m->faded) {
-            if (!fade_is_done())
+            if (!YgFade_IsFadeFinish())
                 m->hold = 1;
         } else if (frame >= 25 && dd_lp_busy() == 0) {
             m->hold = 1;
             m->faded = 1;
-            fade_start_in(1, 0xFFFFFFFF, 60);
+            YgFade_FadeOut(1, 0xFFFFFFFF, 60);
             dd_scene_flags(32, 1);
         } else {
             m->hold = 1;

@@ -50,21 +50,21 @@ typedef struct DkOsk {                 /* dk_osk 0x095D2734 (.bss), 0x1B0 bytes 
 
 extern DkOsk dk_osk;
 
-int wcslen(const unsigned short *s);
-void sysvar_set_a90(int v);
+int YgSys_wcslen(const unsigned short *s);
+void YgSys_SoftResetDisable(int v);
 int sceUtilityOskInitStart(void *params);
 int sceUtilityOskShutdownStart(void);
 int sceUtilityOskUpdate(int n);
 int sceUtilityOskGetStatus(void);
 void sceGuSync(int mode, int what);
 
-unsigned short dk_osk_lang[6] = { 0, 1, 4, 2, 5, 3 };   /* SceUtility language by cfg_get_language() */
+unsigned short dk_osk_lang[6] = { 0, 1, 4, 2, 5, 3 };   /* SceUtility language by YgSys_GetLang() */
 
 /* starts the keyboard on `text` (at most 23 characters); `done` gets the typed text and the result */
 int dk_osk_open(unsigned short *text, unsigned short *desc, int maxlen, void (*done)(unsigned short *, int))
 {
     unsigned short *in = dk_osk.intext;
-    int lang = cfg_get_language();
+    int lang = YgSys_GetLang();
     int dollar = 0;
     unsigned int i;
     unsigned short *s;
@@ -76,10 +76,10 @@ int dk_osk_open(unsigned short *text, unsigned short *desc, int maxlen, void (*d
     if (lang < 0 || lang >= 6)
         lang = 1;
     memset(&dk_osk, 0, sizeof(dk_osk));
-    sysvar_set_a90(1);
+    YgSys_SoftResetDisable(1);
     dk_osk.target = text;
     dk_osk.done = done;
-    for (i = 0, s = text, o = in; i < wcslen(text) && (int)i < 23; s++, i++) {
+    for (i = 0, s = text, o = in; i < YgSys_wcslen(text) && (int)i < 23; s++, i++) {
         unsigned short c = *s;
         if (c == '$') {
             if (dollar) {
@@ -97,7 +97,7 @@ int dk_osk_open(unsigned short *text, unsigned short *desc, int maxlen, void (*d
     p->size = 0x40;
     p->language = dk_osk_lang[lang];
     d = (DkOskData *)(char *)&dk_osk.data;
-    if (region_pick_value(0) == 0x2000)
+    if (YgSys_GetAssignButton(0) == 0x2000)
         p->button_swap = 0;
     else
         p->button_swap = 1;
@@ -127,7 +127,7 @@ int dk_osk_open(unsigned short *text, unsigned short *desc, int maxlen, void (*d
     d->outtextlimit = 0;
     r = sceUtilityOskInitStart(p);
     if (r == 0) {
-        fade_start_in(2, 0xA0000000, 8);
+        YgFade_FadeOut(2, 0xA0000000, 8);
         dk_osk.state = 1;
     }
     return r;
@@ -140,20 +140,20 @@ int dk_osk_update(int layer)
     case 1:
     case 2:
     case 3: {
-        void *dl = dl_select_layer(layer, 0);
-        if (fade_apply(&dl)) {
+        void *dl = EhPckt_Open(layer, 0);
+        if (YgFade_Draw(&dl)) {
             if (dk_osk.state == 1)
                 dk_osk.state = 2;
             if (dk_osk.state == 3)
                 dk_osk.state = 4;
         }
-        dl_set_list(dl);
+        EhPckt_Close(dl);
     }
     }
     sceGuSync(0, 0);
     switch (dk_osk.state) {
     case 0:
-        sysvar_set_a90(0);
+        YgSys_SoftResetDisable(0);
         return 1;
     case 1:
     case 2:
@@ -172,7 +172,7 @@ int dk_osk_update(int layer)
                 int k;
                 k = 0;
                 i = 0;
-                if (wcslen(dk_osk.outtext)) {
+                if (YgSys_wcslen(dk_osk.outtext)) {
                     for (;;) {
                         unsigned short c = dk_osk.outtext[i];
                         if (c == 0)
@@ -181,7 +181,7 @@ int dk_osk_update(int layer)
                             dk_osk.target[k++] = c;
                         dk_osk.target[k++] = c;
                         i++;
-                        if (i >= wcslen(dk_osk.outtext))
+                        if (i >= YgSys_wcslen(dk_osk.outtext))
                             break;
                     }
                 }
@@ -189,7 +189,7 @@ int dk_osk_update(int layer)
             }
             if (dk_osk.done)
                 dk_osk.done(dk_osk.outtext, r);
-            fade_start(2, 0xA0000000, 8);
+            YgFade_FadeIn(2, 0xA0000000, 8);
             dk_osk.state = 3;
             break;
         }
@@ -200,7 +200,7 @@ int dk_osk_update(int layer)
     case 3:
         break;
     case 4:
-        sysvar_set_a90(0);
+        YgSys_SoftResetDisable(0);
         return 1;
     }
     return 0;

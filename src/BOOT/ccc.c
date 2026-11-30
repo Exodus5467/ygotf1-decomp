@@ -19,21 +19,21 @@
 typedef unsigned char u8;
 typedef unsigned short u16;
 
-unsigned int ccc_decode_utf16(const u16 **s);
-void ccc_encode_utf16(u16 **d, unsigned int c);
-unsigned int ccc_decode_utf8(const u8 **s);
-void ccc_encode_utf8(u8 **d, unsigned int c);
-unsigned int ccc_decode_sjis(const u8 **s);
-void ccc_encode_sjis(u8 **d, u16 jis);
+unsigned int sceCccDecodeUTF16(const u16 **s);
+void sceCccEncodeUTF16(u16 **d, unsigned int c);
+unsigned int sceCccDecodeUTF8(const u8 **s);
+void sceCccEncodeUTF8(u8 **d, unsigned int c);
+unsigned int sceCccDecodeSJIS(const u8 **s);
+void sceCccEncodeSJIS(u8 **d, u16 jis);
 #if defined(__mips__) && !defined(__MWERKS__)
 /* separate objects of the library: the SDK's GCC (-O3) must not inline them into their callers; declared before
    the definitions (GCC 3.3 drops a function whose noinline comes after its body) */
-unsigned int ccc_decode_utf16(const u16 **s) __attribute__((noinline));
-unsigned int ccc_decode_utf8(const u8 **s) __attribute__((noinline));
-void ccc_encode_utf16(u16 **d, unsigned int c) __attribute__((noinline));
-void ccc_encode_utf8(u8 **d, unsigned int c) __attribute__((noinline));
-unsigned int ccc_decode_sjis(const u8 **s) __attribute__((noinline));
-void ccc_encode_sjis(u8 **d, u16 jis) __attribute__((noinline));
+unsigned int sceCccDecodeUTF16(const u16 **s) __attribute__((noinline));
+unsigned int sceCccDecodeUTF8(const u8 **s) __attribute__((noinline));
+void sceCccEncodeUTF16(u16 **d, unsigned int c) __attribute__((noinline));
+void sceCccEncodeUTF8(u8 **d, unsigned int c) __attribute__((noinline));
+unsigned int sceCccDecodeSJIS(const u8 **s) __attribute__((noinline));
+void sceCccEncodeSJIS(u8 **d, u16 jis) __attribute__((noinline));
 #endif
 
 #if !defined(__MWERKS__) || defined(NON_MATCHING)
@@ -66,7 +66,7 @@ void func_08818E6C(void);
 #endif
 
 #if !defined(__MWERKS__) || defined(NON_MATCHING) /* GCC: error characters through split lui/lo */
-unsigned int ccc_decode_utf16(const u16 **s)
+unsigned int sceCccDecodeUTF16(const u16 **s)
 {
     const u16 *p = *s;
     unsigned int c = *p++;
@@ -83,7 +83,7 @@ unsigned int ccc_decode_utf16(const u16 **s)
     return r;
 }
 
-/* sceCccIsValidUTF16's test, which the SDK's GCC inlines into ccc_encode_utf16 */
+/* sceCccIsValidUTF16's test, which the SDK's GCC inlines into sceCccEncodeUTF16 */
 static inline int utf16_ok(unsigned int c)
 {
     if (c > 0x10FFFF) {
@@ -95,7 +95,7 @@ static inline int utf16_ok(unsigned int c)
     return 1;
 }
 
-void ccc_encode_utf16(u16 **d, unsigned int c)
+void sceCccEncodeUTF16(u16 **d, unsigned int c)
 {
     u16 *p = *d;
 
@@ -112,7 +112,7 @@ void ccc_encode_utf16(u16 **d, unsigned int c)
     *d = p + 1;
 }
 
-unsigned int ccc_decode_utf8(const u8 **s)
+unsigned int sceCccDecodeUTF8(const u8 **s)
 {
     const u8 *p = *s;
     u8 b = *p++;
@@ -137,7 +137,7 @@ unsigned int ccc_decode_utf8(const u8 **s)
     return c;
 }
 
-void ccc_encode_utf8(u8 **d, unsigned int c)
+void sceCccEncodeUTF8(u8 **d, unsigned int c)
 {
     u8 *p = *d;
 
@@ -169,7 +169,7 @@ void ccc_encode_utf8(u8 **d, unsigned int c)
     *d = p;
 }
 
-unsigned int ccc_decode_sjis(const u8 **s)
+unsigned int sceCccDecodeSJIS(const u8 **s)
 {
     const u8 *p = *s;
     u8 c = *p++;
@@ -224,7 +224,7 @@ unsigned int ccc_decode_sjis(const u8 **s)
     return r;
 }
 
-/* sceCccIsValidJIS (ccc_is_valid_jis below), which the SDK's GCC expands inside ccc_encode_sjis; the code is a
+/* sceCccIsValidJIS (sceCccIsValidJIS below), which the SDK's GCC expands inside sceCccEncodeSJIS; the code is a
    u16 (sceCccJISCS), so the expanded copy has no mask of its own */
 static inline int ccc_is_valid_jis_inl(u16 c)
 {
@@ -247,7 +247,7 @@ static inline int ccc_is_valid_jis_inl(u16 c)
 }
 
 /* the code is a u16 (sceCccJISCS): the original zero-extends it on entry and works on it in place */
-void ccc_encode_sjis(u8 **d, u16 jis)
+void sceCccEncodeSJIS(u8 **d, u16 jis)
 {
     u8 *p = *d;
 
@@ -281,7 +281,7 @@ void ccc_encode_sjis(u8 **d, u16 jis)
 
 /* sceCccUTF8toUTF16 */
 #ifndef __MWERKS__ /* PSP: ccc_gcc.c */
-int str_to_wide(u16 *dst, unsigned int size, const u8 *src)
+int sceCccUTF8toUTF16(u16 *dst, unsigned int size, const u8 *src)
 {
     int n = 0;
     unsigned int c;
@@ -290,12 +290,12 @@ int str_to_wide(u16 *dst, unsigned int size, const u8 *src)
         return n;
     }
     size -= 2;
-    while ((c = ccc_decode_utf8(&src)) != 0) {
+    while ((c = sceCccDecodeUTF8(&src)) != 0) {
         u16 tmp[8];
         u16 *q = tmp;
         int k;
 
-        ccc_encode_utf16(&q, c);
+        sceCccEncodeUTF16(&q, c);
         k = q - tmp;
         if (size < (unsigned int)(k * 2)) {
             break;
@@ -314,11 +314,11 @@ int str_to_wide(u16 *dst, unsigned int size, const u8 *src)
     return n;
 }
 #else
-int str_to_wide(u16 *dst, unsigned int size, const u8 *src);
+int sceCccUTF8toUTF16(u16 *dst, unsigned int size, const u8 *src);
 #endif
 
 #if !defined(__MWERKS__) || defined(NON_MATCHING) /* GCC: tables and error characters by lui/lo */
-/* sceCccUCStoJIS and sceCccJIStoUCS (ccc_ucs_to_jis, ccc_jis_to_ucs below), which the SDK's GCC expands inside the
+/* sceCccUCStoJIS and sceCccJIStoUCS (sceCccUCStoJIS, sceCccJIStoUCS below), which the SDK's GCC expands inside the
    string converters */
 static inline unsigned int ccc_ucs_to_jis_inl(unsigned int ucs, unsigned int def)
 {
@@ -342,7 +342,7 @@ static inline unsigned int ccc_jis_to_ucs_inl(unsigned int jis, unsigned int def
 }
 
 /* sceCccUTF8toSJIS */
-int ccc_utf8_to_sjis(u8 *dst, unsigned int size, const u8 *src)
+int sceCccUTF8toSJIS(u8 *dst, unsigned int size, const u8 *src)
 {
     int n = 0;
     unsigned int room;
@@ -352,7 +352,7 @@ int ccc_utf8_to_sjis(u8 *dst, unsigned int size, const u8 *src)
         return 0;
     }
     room = size - 1;
-    while ((c = ccc_decode_utf8(&src)) != 0) {
+    while ((c = sceCccDecodeUTF8(&src)) != 0) {
         u8 tmp[16];
         u8 *q = tmp;
         u16 jis = ccc_ucs_to_jis_inl(c, D_088F97C0);
@@ -361,7 +361,7 @@ int ccc_utf8_to_sjis(u8 *dst, unsigned int size, const u8 *src)
         if (jis == 0) {
             break;
         }
-        ccc_encode_sjis(&q, jis);
+        sceCccEncodeSJIS(&q, jis);
         k = q - tmp;
         if (room < k) {
             break;
@@ -381,7 +381,7 @@ int ccc_utf8_to_sjis(u8 *dst, unsigned int size, const u8 *src)
 }
 
 /* sceCccSJIStoUTF8 */
-int ccc_sjis_to_utf8(u8 *dst, unsigned int size, const u8 *src)
+int sceCccSJIStoUTF8(u8 *dst, unsigned int size, const u8 *src)
 {
     int n = 0;
     unsigned int room;
@@ -391,7 +391,7 @@ int ccc_sjis_to_utf8(u8 *dst, unsigned int size, const u8 *src)
         return 0;
     }
     room = size - 1;
-    while ((jis = ccc_decode_sjis(&src)) != 0) {
+    while ((jis = sceCccDecodeSJIS(&src)) != 0) {
         u8 tmp[16];
         u8 *q = tmp;
         unsigned int def = D_088F97C4;
@@ -402,7 +402,7 @@ int ccc_sjis_to_utf8(u8 *dst, unsigned int size, const u8 *src)
         if (u == 0) {
             break;
         }
-        ccc_encode_utf8(&q, u);
+        sceCccEncodeUTF8(&q, u);
         k = q - tmp;
         if (room < k) {
             break;
@@ -422,7 +422,7 @@ int ccc_sjis_to_utf8(u8 *dst, unsigned int size, const u8 *src)
 }
 
 /* sceCccSJIStoUTF16 */
-int mbs_to_wcs(u16 *dst, unsigned int size, const u8 *src)
+int sceCccSJIStoUTF16(u16 *dst, unsigned int size, const u8 *src)
 {
     int n = 0;
     unsigned int jis;
@@ -431,14 +431,14 @@ int mbs_to_wcs(u16 *dst, unsigned int size, const u8 *src)
         return 0;
     }
     size -= 2;
-    while ((jis = ccc_decode_sjis(&src)) != 0) {
+    while ((jis = sceCccDecodeSJIS(&src)) != 0) {
         u16 tmp[8];
         u16 *q = tmp;
         unsigned int def = D_088F97C8;
         unsigned int u = D_088F97CC[jis];
         int k;
 
-        ccc_encode_utf16(&q, u ? u : def);
+        sceCccEncodeUTF16(&q, u ? u : def);
         k = q - tmp;
         if (size < (unsigned int)(k * 2)) {
             break;
@@ -458,7 +458,7 @@ int mbs_to_wcs(u16 *dst, unsigned int size, const u8 *src)
 }
 
 /* sceCccUTF16toSJIS */
-int ccc_utf16_to_sjis(u8 *dst, unsigned int size, const u16 *src)
+int sceCccUTF16toSJIS(u8 *dst, unsigned int size, const u16 *src)
 {
     int n = 0;
     unsigned int room;
@@ -468,7 +468,7 @@ int ccc_utf16_to_sjis(u8 *dst, unsigned int size, const u16 *src)
         return 0;
     }
     room = size - 1;
-    while ((u = ccc_decode_utf16(&src)) != 0) {
+    while ((u = sceCccDecodeUTF16(&src)) != 0) {
         u8 tmp[16];
         u8 *q = tmp;
         u16 jis = ccc_ucs_to_jis_inl(u, D_088F97C0);
@@ -477,7 +477,7 @@ int ccc_utf16_to_sjis(u8 *dst, unsigned int size, const u16 *src)
         if (jis == 0) {
             break;
         }
-        ccc_encode_sjis(&q, jis);
+        sceCccEncodeSJIS(&q, jis);
         k = q - tmp;
         if (room < k) {
             break;
@@ -499,7 +499,7 @@ int ccc_utf16_to_sjis(u8 *dst, unsigned int size, const u16 *src)
 
 /* sceCccUTF16toUTF8 */
 #ifndef __MWERKS__ /* PSP: ccc_gcc.c */
-int wcs_to_utf8(u8 *dst, unsigned int size, const u16 *src)
+int sceCccUTF16toUTF8(u8 *dst, unsigned int size, const u16 *src)
 {
     int n = 0;
     unsigned int room = size - 1;
@@ -508,12 +508,12 @@ int wcs_to_utf8(u8 *dst, unsigned int size, const u16 *src)
     if (size == 0) {
         return 0;
     }
-    while ((u = ccc_decode_utf16(&src)) != 0) {
+    while ((u = sceCccDecodeUTF16(&src)) != 0) {
         u8 tmp[16];
         u8 *q = tmp;
         unsigned int k;
 
-        ccc_encode_utf8(&q, u);
+        sceCccEncodeUTF8(&q, u);
         k = q - tmp;
         if (room < k) {
             break;
@@ -532,19 +532,19 @@ int wcs_to_utf8(u8 *dst, unsigned int size, const u16 *src)
     return n;
 }
 #else
-int wcs_to_utf8(u8 *dst, unsigned int size, const u16 *src);
+int sceCccUTF16toUTF8(u8 *dst, unsigned int size, const u16 *src);
 #endif
 
 #if !defined(__MWERKS__) || defined(NON_MATCHING) /* GCC: the globals through split lui/lo */
 /* sceCccSetTable */
-void mbs_set_tables(const u16 *jis2ucs, const u16 *ucs2jis)
+void sceCccSetTable(const u16 *jis2ucs, const u16 *ucs2jis)
 {
     D_088F97CC = jis2ucs;
     D_088F97D0 = ucs2jis;
 }
 
 /* sceCccSetErrorCharSJIS: returns the previous one */
-unsigned int ccc_set_error_char_sjis(unsigned int c)
+unsigned int sceCccSetErrorCharSJIS(unsigned int c)
 {
     unsigned int old = D_088F97C0;
 
@@ -553,7 +553,7 @@ unsigned int ccc_set_error_char_sjis(unsigned int c)
 }
 
 /* sceCccSetErrorCharUTF8 */
-unsigned int ccc_set_error_char_utf8(unsigned int c)
+unsigned int sceCccSetErrorCharUTF8(unsigned int c)
 {
     unsigned int old = D_088F97C4;
 
@@ -562,7 +562,7 @@ unsigned int ccc_set_error_char_utf8(unsigned int c)
 }
 
 /* sceCccSetErrorCharUTF16 */
-unsigned int ccc_set_error_char_utf16(unsigned int c)
+unsigned int sceCccSetErrorCharUTF16(unsigned int c)
 {
     unsigned int old = D_088F97C8;
 
@@ -573,17 +573,17 @@ unsigned int ccc_set_error_char_utf16(unsigned int c)
 
 /* sceCccIsValidUCS4: below 2^31 */
 #ifndef __MWERKS__ /* PSP: ccc_gcc.c */
-int ccc_is_valid_ucs4(unsigned int c)
+int sceCccIsValidUCS4(unsigned int c)
 {
     return c < 0x80000000;
 }
 #else
-int ccc_is_valid_ucs4(unsigned int c);
+int sceCccIsValidUCS4(unsigned int c);
 #endif
 
 /* sceCccIsValidUCS2 */
 #ifndef __MWERKS__ /* PSP: ccc_gcc.c */
-int ccc_is_valid_ucs2(unsigned int c)
+int sceCccIsValidUCS2(unsigned int c)
 {
     if (c > 0xFFFF) {
         return 0;
@@ -591,12 +591,12 @@ int ccc_is_valid_ucs2(unsigned int c)
     return 1;
 }
 #else
-int ccc_is_valid_ucs2(unsigned int c);
+int sceCccIsValidUCS2(unsigned int c);
 #endif
 
 /* sceCccIsValidJIS */
 #ifndef __MWERKS__ /* PSP: ccc_gcc.c */
-int ccc_is_valid_jis(unsigned int c)
+int sceCccIsValidJIS(unsigned int c)
 {
     unsigned int row;
     unsigned int col;
@@ -617,22 +617,22 @@ int ccc_is_valid_jis(unsigned int c)
     return 1;
 }
 #else
-int ccc_is_valid_jis(unsigned int c);
+int sceCccIsValidJIS(unsigned int c);
 #endif
 
 /* sceCccIsValidUTF8: any value below 2^31 can be encoded */
 #ifndef __MWERKS__ /* PSP: ccc_gcc.c */
-int ccc_is_valid_utf8(unsigned int c)
+int sceCccIsValidUTF8(unsigned int c)
 {
     return c < 0x80000000;
 }
 #else
-int ccc_is_valid_utf8(unsigned int c);
+int sceCccIsValidUTF8(unsigned int c);
 #endif
 
 /* sceCccIsValidUTF16: up to 0x10FFFF, surrogates excluded */
 #ifndef __MWERKS__ /* PSP: ccc_gcc.c */
-int ccc_is_valid_utf16(unsigned int c)
+int sceCccIsValidUTF16(unsigned int c)
 {
     if (c > 0x10FFFF) {
         return 0;
@@ -643,12 +643,12 @@ int ccc_is_valid_utf16(unsigned int c)
     return 1;
 }
 #else
-int ccc_is_valid_utf16(unsigned int c);
+int sceCccIsValidUTF16(unsigned int c);
 #endif
 
 /* sceCccIsValidSJIS: ASCII, half-width kana (0xA0-0xDF) or a valid JIS code */
 #ifdef __MWERKS__
-asm int ccc_is_valid_sjis(unsigned int c)
+asm int sceCccIsValidSJIS(unsigned int c)
 {
     andi a0, a0, 0xffff
     addiu a1, a0, -160
@@ -693,7 +693,7 @@ L_08819AD8:
     nop
 }
 #else
-int ccc_is_valid_sjis(unsigned int c)
+int sceCccIsValidSJIS(unsigned int c)
 {
     c &= 0xFFFF;
     if (c - 0xA0 < 0x40 || c < 0x80) {
@@ -705,52 +705,52 @@ int ccc_is_valid_sjis(unsigned int c)
 
 /* sceCccStrlenUTF16: characters before the terminator */
 #ifndef __MWERKS__ /* PSP: ccc_gcc.c */
-int ccc_strlen_utf16(const u16 *s)
+int sceCccStrlenUTF16(const u16 *s)
 {
     int n = 0;
 
-    while (ccc_decode_utf16(&s) != 0) {
+    while (sceCccDecodeUTF16(&s) != 0) {
         n++;
     }
     return n;
 }
 #else
-int ccc_strlen_utf16(const u16 *s);
+int sceCccStrlenUTF16(const u16 *s);
 #endif
 
 /* sceCccStrlenUTF8 */
 #ifndef __MWERKS__ /* PSP: ccc_gcc.c */
-int ccc_strlen_utf8(const u8 *s)
+int sceCccStrlenUTF8(const u8 *s)
 {
     int n = 0;
 
-    while (ccc_decode_utf8(&s) != 0) {
+    while (sceCccDecodeUTF8(&s) != 0) {
         n++;
     }
     return n;
 }
 #else
-int ccc_strlen_utf8(const u8 *s);
+int sceCccStrlenUTF8(const u8 *s);
 #endif
 
 /* sceCccStrlenSJIS */
 #ifndef __MWERKS__ /* PSP: ccc_gcc.c */
-int ccc_strlen_sjis(const u8 *s)
+int sceCccStrlenSJIS(const u8 *s)
 {
     int n = 0;
 
-    while (ccc_decode_sjis(&s) != 0) {
+    while (sceCccDecodeSJIS(&s) != 0) {
         n++;
     }
     return n;
 }
 #else
-int ccc_strlen_sjis(const u8 *s);
+int sceCccStrlenSJIS(const u8 *s);
 #endif
 
 #if !defined(__MWERKS__) || defined(NON_MATCHING) /* GCC: the tables through split lui/lo */
 /* sceCccUCStoJIS: def when unmapped */
-unsigned int ccc_ucs_to_jis(unsigned int ucs, unsigned int def)
+unsigned int sceCccUCStoJIS(unsigned int ucs, unsigned int def)
 {
     unsigned int j;
 
@@ -765,7 +765,7 @@ unsigned int ccc_ucs_to_jis(unsigned int ucs, unsigned int def)
 }
 
 /* sceCccJIStoUCS: def when unmapped */
-unsigned int ccc_jis_to_ucs(unsigned int jis, unsigned int def)
+unsigned int sceCccJIStoUCS(unsigned int jis, unsigned int def)
 {
     unsigned int u = D_088F97CC[jis & 0xFFFF];
 

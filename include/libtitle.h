@@ -37,7 +37,7 @@ typedef struct TMenu {                 /* list of panels with fading items, 0x7C
     short fade_len;                    /* +0x0A frames per item */
     short fade_step;                   /* +0x0C delay between items */
     short fade_t;                      /* +0x0E */
-    short fade_end;                    /* +0x10 */
+    short lYgFade_ReturnSet;                    /* +0x10 */
     short pad12;
     unsigned int fade_color[10];       /* +0x14 per item, alpha in the top byte */
     unsigned char item[10];            /* +0x3C 0 normal, 1 disabled, 2 marked */
@@ -142,7 +142,7 @@ typedef struct TExtRec {               /* a deck file of the extra data (ad hoc 
 } TExtRec;
 
 typedef struct TDeckEnt {              /* a deck of the deck choice list, 6 */
-    unsigned short ok : 2;             /* deck_validate: 0 invalid, 1 ok, 2 marked */
+    unsigned short ok : 2;             /* YgSys_Recipe_DoUseDuel: 0 invalid, 1 ok, 2 marked */
     unsigned short num : 10;           /* number shown */
     unsigned short rest : 4;
     unsigned short id;                 /* +0x02 recipe id / saved deck / file index */
@@ -163,7 +163,7 @@ typedef struct TExtList {              /* extra data files read from the memory 
     unsigned char pad19[3];
     int n;                             /* +0x1C files found */
     int loaded;                        /* +0x20 */
-    unsigned short deckname[TT_NAMELEN]; /* +0x24 deck_name_copy_out */
+    unsigned short deckname[TT_NAMELEN]; /* +0x24 YgSys_GetDeckName */
     TDeckEnt saved[51];                /* +0x064 own deck + 50 saved decks */
     TDeckEnt recipe[351];              /* +0x196 recipes */
     TDeckEnt file[256];                /* +0x9D0 deck files of the extra data */
@@ -216,7 +216,7 @@ typedef struct TFdScanEnt {            /* a player joined to the host (BOOT NetS
     unsigned short name[0x18];         /* +0x10 */
 } TFdScanEnt;
 
-typedef struct TFdScan {               /* net_get_scan (BOOT NetScan head), 0x244 */
+typedef struct TFdScan {               /* YgAdh_Parent_GetMemberList (BOOT NetScan head), 0x244 */
     int n;
     TFdScanEnt e[9];                   /* +0x04 */
 } TFdScan;
@@ -238,7 +238,7 @@ typedef struct TFdImpList {           /* 0x220 */
     TFdImp e[9];                       /* +0x04 */
 } TFdImpList;
 
-typedef struct TFdPacket {             /* a player entry sent to the other machines (local_record_set), 0x100 */
+typedef struct TFdPacket {             /* a player entry sent to the other machines (YgAdh_Game_Send), 0x100 */
     signed char kind;
     signed char ver;
     signed char b2;
@@ -263,8 +263,8 @@ typedef struct TFdList {               /* title.duel +0x08, 0xEA8 bytes cleared 
     unsigned char pad001[3];
     TFdSeat seat[9];                   /* +0x004 */
     TFdDeck deck[9];                   /* +0x094 */
-    TFdImpList imps;                   /* +0x514 net_get_hosts */
-    TFdScan scan;                      /* +0x734 net_get_scan */
+    TFdImpList imps;                   /* +0x514 YgAdh_Lobby_GetGroupList */
+    TFdScan scan;                      /* +0x734 YgAdh_Parent_GetMemberList */
     TFdPacket pkt;                     /* +0x978 sent by tfd_comm_machine */
     TFdSel sel;                        /* +0xA78 */
     RecipeData recv[4];                /* +0xA80 decks received from the other machines */
@@ -288,7 +288,7 @@ typedef struct TFdTail {               /* title.duel +0x1180 */
     TDeckRec decks[4];                 /* +0xFF0 */
 } TFdTail;
 
-typedef struct TCardPanel {            /* BOOT CardPanel (cardlist_build): the card shown on a panel, 0x1C */
+typedef struct TCardPanel {            /* BOOT CardPanel (YgSys_CardDetail_DrawSimple): the card shown on a panel, 0x1C */
     int id;
     int vram;
     int scroll;
@@ -298,7 +298,7 @@ typedef struct TCardPanel {            /* BOOT CardPanel (cardlist_build): the c
     int fade;
 } TCardPanel;
 
-typedef struct TCardListCfg {          /* BOOT cardlist_init argument, 0x24 */
+typedef struct TCardListCfg {          /* BOOT YgSys_CardDetail_Init argument, 0x24 */
     void *gim;
     void *digits_gim;
     void *frame_ehf;
@@ -318,7 +318,7 @@ typedef struct TFdPassSlot {           /* 4 */
 } TFdPassSlot;
 
 typedef struct TFdPass {               /* title.duel +0xF00: card choice of the password lobby, 0x4C */
-    void *cip;                         /* +0x00 card images (cip_open_m) */
+    void *cip;                         /* +0x00 card images (YgSysCIP_CreateMiddleHandle) */
     void *mem;                         /* +0x04 */
     TFdPassSlot slot[5];               /* +0x08 */
     unsigned char pad1c[0x30 - 0x1C];
@@ -329,7 +329,7 @@ typedef struct TFdPassSel {            /* title.duel +0xF4C: libselect_card stat
     unsigned char loaded : 1;          /* +0x00 libselect_card is started */
     unsigned char rest : 7;
     unsigned char pad01[3];
-    void *cip;                         /* +0x04 cip_open_h */
+    void *cip;                         /* +0x04 YgSysCIP_CreateHandle */
     void *mem;                         /* +0x08 */
     int n;                             /* +0x0C cards chosen */
     unsigned short card[6];            /* +0x10 */
@@ -337,7 +337,7 @@ typedef struct TFdPassSel {            /* title.duel +0xF4C: libselect_card stat
 
 typedef struct TDuelCfg {              /* title +0x974 */
     unsigned char u000;                /* +0x000 */
-    unsigned char u001;                /* +0x001 own machine (peer_self_get) */
+    unsigned char u001;                /* +0x001 own machine (YgAdh_Game_GetMyID) */
     unsigned char u002;                /* +0x002 */
     unsigned char u003;                /* +0x003 seat picked on the vs CPU screen */
     unsigned char u004 : 4;            /* +0x004 partner */
@@ -350,7 +350,7 @@ typedef struct TDuelCfg {              /* title +0x974 */
     TFdList list;                      /* +0x008 */
     TFdReady ready[4];                 /* +0xEB0 by seat */
     TDuelOpts opts;                    /* +0xEB4 */
-    TFdImp host;                       /* +0xEC4 net_get_host_info */
+    TFdImp host;                       /* +0xEC4 YgAdh_Child_GetParentInfo */
     union {
         unsigned char uf00[0x4C];      /* +0xF00 */
         TFdPass pass;
@@ -364,13 +364,13 @@ typedef struct TDuelCfg {              /* title +0x974 */
     unsigned char blink;               /* +0x117A counts 0..29 */
     unsigned char pad117b;
     unsigned short card;               /* +0x117C */
-    unsigned char card_ok : 1;         /* +0x117E the prize card is not owned yet (inv_get_bit7_default1(card) == 0): it is given */
+    unsigned char card_ok : 1;         /* +0x117E the prize card is not owned yet (YgSys_IsDelivery(card) == 0): it is given */
     unsigned char pad117e_1 : 7;
     unsigned char pad117f;
     TFdTail tail;                      /* +0x1180 */
 } TDuelCfg;
 
-typedef struct DeckFlags {             /* deck_cur_get_u16_0 */
+typedef struct DeckFlags {             /* YgSys_GetChapter */
     unsigned short b0 : 1;             /* a story character was chosen */
     unsigned short kind : 3;
     unsigned short chara : 8;
@@ -480,7 +480,7 @@ typedef struct Title {                 /* title 0x094306F0, 0x3454 bytes cleared
     unsigned char pad01b;
     short prev_state;                  /* +0x01C */
     short prev_sub;                    /* +0x01E */
-    unsigned short fade_state;         /* +0x020 0 none, 1 fading, 2 fade done */
+    unsigned short yfl;         /* +0x020 0 none, 1 fading, 2 fade done */
     short pad022;
     void *heap;                        /* +0x024 */
     SceneTrans trans;                  /* +0x028 */
@@ -624,9 +624,9 @@ extern Title title;
 extern TMsgWin tmsg;
 
 typedef struct TCfgVals {              /* the options being edited, 4 bytes */
-    unsigned char mode1 : 1;           /* cfg_is_mode1 */
+    unsigned char mode1 : 1;           /* YgSys_IsTutolial */
     unsigned char speed : 2;           /* message speed (cfg byte 0 bits 4-5) */
-    unsigned char b134 : 2;            /* cfg_get_bits_1_3_4 */
+    unsigned char b134 : 2;            /* YgSys_GetDuelActionSpeed */
     unsigned char flag0 : 1;
     unsigned char flag3 : 1;
     unsigned char flag2 : 1;
@@ -662,98 +662,98 @@ extern unsigned char title_heap_mem[0xC00000];
 extern unsigned char title_scene_data[];
 
 /* BOOT */
-void *heap_create(void *mem, unsigned int size);
-void *heap_alloc(void *heap, int size);
-void heap_set_level(void *heap, void *p);
-void gfx_overlay_enable(int on);
-void rand_seed_from_rtc(void);
-void sysvar_set_a90(int v);
-void scene_get_transition_info(SceneTrans *out);
-void deck_cur_get_u16_0(short *out);
-int sysstate_get_u32_97e8(void);
-void bgm_play(int id);
-unsigned int cfg_get_byte0_bits4_5(void);
-int region_get(void);
-int cfg_is_mode1(void);
-unsigned int cfg_get_bits_1_3_4(void);
-unsigned int cfg_get_flag(int which);
-void cfg_set_byte0_bit3(int on);
-void cfg_set_byte0_bits4_5(int v);
-void cfg_set_bits_1_3_4(int v);
-void cfg_set_flag(int which, int on);
-int cfg_get_byte3(int i);
-void snd_set_volume(int channel, int vol);
-int font_draw_wtext_ex(int x, int y, int w, int h, unsigned short *text, int max_glyphs);
-int wcslen(const unsigned short *s);
-void scene_push(int from, int scene, int arg);
-void gamestate_load(const void *src);
-void gamestate_fill_partner_list(RecipeData *deck, int with_side);
+void *EhHeap_Create(void *mem, unsigned int size);
+void *EhHeap_Alloc(void *heap, int size);
+void EhHeap_Free(void *heap, void *p);
+void YgSys_SetLoading(int on);
+void YgSys_srandRTC(void);
+void YgSys_SoftResetDisable(int v);
+void YgSys_ModeShift_GetLatestInfo(SceneTrans *out);
+void YgSys_GetChapter(short *out);
+int YgSys_GetChapterNum(void);
+void YgSys_SndPlayBGM(int id);
+unsigned int YgSys_GetMessageSpeed(void);
+int YgSys_GetSaleZone(void);
+int YgSys_IsTutolial(void);
+unsigned int YgSys_GetDuelActionSpeed(void);
+unsigned int YgSys_IsDuelOption(int which);
+void YgSys_SetTutolial(int on);
+void YgSys_SetMessageSpeed(int v);
+void YgSys_SetDuelActionSpeed(int v);
+void YgSys_SetDuelOption(int which, int on);
+int YgSys_SndGetVolume(int i);
+void YgSys_SndSetVolume(int channel, int vol);
+int YgFont_PrintBox64(int x, int y, int w, int h, unsigned short *text, int max_glyphs);
+int YgSys_wcslen(const unsigned short *s);
+void YgSys_ModeShift_Call(int from, int scene, int arg);
+void YgSys_DuelOrder(const void *src);
+void YgSys_Recipe_SetRentalCardInDuel(RecipeData *deck, int with_side);
 unsigned int rand_next(void);
-unsigned short *table_get_entry(void *t, unsigned int i);
-unsigned short *card_get_name(int id);
-int wsprintf(unsigned short *out, unsigned short *fmt, ...);
-void cfg_set_byte0_bits0_2(int v);
-int ehfile_get_size(int dir, const char *name);
-int ehfile_read_async_alias(int dir, const char *name, void *buf, int size, int (*cb)(void *, int), void *arg);
-int ehp_mount(void (*cb)(void *), void *pack);
-void fade_start_in(int type, unsigned int color, int frames);
-unsigned int *dl_select_layer(int layer, unsigned int *size);
-void *dl_color(void *list, unsigned int color);
-void *dl_enable(void *list, int state);
-void *dl_disable(void *list, int state);
-void *dl_tex_func(void *list, int func, int rgba);
-void *dl_ambient_color(void *list, unsigned int color);
-void *dl_set_tex_filter(void *list, int min, int mag);
-void *dl_blend_func(void *list, int op, int src, int dst, unsigned int fixa, unsigned int fixb);
-void *dl_clear_color(void *list, unsigned int rgba);
-void *dl_clear_stencil(void *list, int s);
-void *dl_clear_depth(void *list, int z);
-void *dl_scissor(void *list, int x, int y, int w, int h);
-void *gim_set_texture(void *list, void *gim);
-void *ehp_find(void *pack, const char *name, int *size);
-void *draw_set_offsets(void *list, int tw, int th, int w, int h);
-void *draw_sprite(void *list, int x, int y, int z, int u, int v, int a, int b);
-void *ehf_draw(void *list, void *e, void *opts);
-void *gfx_begin_2d(void *list);
-void *gfx_end_2d(void *list);
-void *dl_clear(void *list, int flags);
-int dl_set_list(void *list);
-int fade_apply(void **list);
-void msd_update_dialog(void);
-unsigned short region_pick_value(int flag);
-int duel_modules_load();
-int duel_modules_unload(void);
-int modmgr_none_loading_alias(void);
-void movie_set_memory(unsigned int base, unsigned int size);
-void movie_play(const char *path, unsigned int flags, int arg);
-int ehfile_make_path_alias(char *out, int dir, const char *name);
+unsigned short *YgSys_GetStrFromResource(void *t, unsigned int i);
+unsigned short *CARD_GetCardName(int id);
+int YgSys_swprintf(unsigned short *out, unsigned short *fmt, ...);
+void YgSys_SetLang(int v);
+int EhFile_GetFileSize(int dir, const char *name);
+int EhFile_NbRead(int dir, const char *name, void *buf, int size, int (*cb)(void *, int), void *arg);
+int EhFolder_CreateFromMemory(void (*cb)(void *), void *pack);
+void YgFade_FadeOut(int type, unsigned int color, int frames);
+unsigned int *EhPckt_Open(int layer, unsigned int *size);
+void *EhPckt_GuColor(void *list, unsigned int color);
+void *EhPckt_GuEnable(void *list, int state);
+void *EhPckt_GuDisable(void *list, int state);
+void *EhPckt_GuTexFunc(void *list, int func, int rgba);
+void *EhPckt_GuAmbientColor(void *list, unsigned int color);
+void *EhPckt_GuTexFilter(void *list, int min, int mag);
+void *EhPckt_GuBlendFunc(void *list, int op, int src, int dst, unsigned int fixa, unsigned int fixb);
+void *EhPckt_GuClearColor(void *list, unsigned int rgba);
+void *EhPckt_GuClearDepth(void *list, int s);
+void *EhPckt_GuClearStencil(void *list, int z);
+void *EhPckt_GuScissor(void *list, int x, int y, int w, int h);
+void *EhGimPckt_SetTextureSimple(void *list, void *gim);
+void *EhFolder_SearchFile(void *pack, const char *name, int *size);
+void *EhPckt_GuSpriteMode(void *list, int tw, int th, int w, int h);
+void *EhPckt_GuDrawSprite(void *list, int x, int y, int z, int u, int v, int a, int b);
+void *EhfDraw_DrawParam(void *list, void *e, void *opts);
+void *EhfDraw_SetupViewPre(void *list);
+void *EhfDraw_SetupViewPost(void *list);
+void *EhPckt_GuClear(void *list, int flags);
+int EhPckt_Close(void *list);
+int YgFade_Draw(void **list);
+void YgSys_Ms_UtilityDraw(void);
+unsigned short YgSys_GetAssignButton(int flag);
+int movie_load_prx();
+int movie_unload_prx(void);
+int movie_is_loaded_prx(void);
+void movie_set_workarea(unsigned int base, unsigned int size);
+void YgSys_Movie_PlayFile(const char *path, unsigned int flags, int arg);
+int EhFile_MakeFileName(char *out, int dir, const char *name);
 void *sceGeEdramGetAddr(void);
-int ehf_set_anim(void *e, int target, int limit);
-int ehf_get_frame_count(void *e);
-unsigned int *gfx_get_state(void);
-void snd_cmd_fefb_0(void);
-int snd_count_bgm(void);
-int snd_count_se();
-void snd_cmd_fefb(void);
-void bgm_fade(int x);
-DeckSlot *deck_slot_get(int i);
-int sysflag_test(unsigned int bit);
-int deck_slot_get_level(int i);
-void deck_slot_set_level(int i, int n);
-void sysflag_apply(unsigned int which, int v);
-void bgm_cmd(int x);
-int ehfile_request_module(int dir, const char *name, int (*cb)(void *, int), void *arg);
-int sysstate_checksum(void);
-int cfg_get_language(void);
-int msd_open(int mode, void *heap);
-int msd_update(void);
-int card_db_load(void);
-void card_db_request_load(void);
-int sysvar_get_a94(void);
-void newgame_init(void);
-void fade_start(int type, unsigned int color, int frames);
-void fade_finish(void);
-void se_play(int id);
+int EhfDraw_SetLoopRange(void *e, int target, int limit);
+int EhfDraw_GetCurrentFrame(void *e);
+unsigned int *EhGe_GetInfo(void);
+void YgSys_SndStopAll(void);
+int YgSys_SndGetPlayingNumBGM(void);
+int YgSys_SndGetPlayingNumSE();
+void YgSys_SndUnLoadPackAll(void);
+void YgSys_SndLoadPack(int x);
+DeckSlot *YgSys_GetUnlockNpcInfo(int i);
+int YgSys_IsExtra(unsigned int bit);
+int YgSys_GetNpcPairStatus(int i);
+void YgSys_SetNpcPairStatus(int i, int n);
+void YgSys_InitChapter(unsigned int which, int v);
+void YgSys_SndStopBGMAll_FadeOut(int x);
+int EhFile_NbReadModule(int dir, const char *name, int (*cb)(void *, int), void *arg);
+int YgSys_IsUpdatedPersonalInfo(void);
+int YgSys_GetLang(void);
+int YgSys_Ms_UtilityInit(int mode, void *heap);
+int YgSys_Ms_UtilityAct(void);
+int DuelCard_IsReady(void);
+void DuelCard_Init(void);
+int YgSys_IsGameData(void);
+void YgSys_InitPersonalInfo(void);
+void YgFade_FadeIn(int type, unsigned int color, int frames);
+void YgFade_DoFadeFinish(void);
+void YgSys_SndPlaySE(int id);
 
 /* sub-screen modules (imports) */
 typedef struct TRvParams TRvParams;

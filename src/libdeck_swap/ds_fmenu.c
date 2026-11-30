@@ -54,7 +54,7 @@ void *ds_draw_fmenu_kind(void *list, int i, int x, int y);
 void *ds_draw_check(void *list, unsigned short x, unsigned short y);
 unsigned short *ds_filter_label(unsigned short f, unsigned short v);
 
-int card_get_flag31(int id);
+int CARD_GetCardExistFlag(int id);
 void ds_fmenu_update(void);
 
 /* filter kind icons and labels */
@@ -69,11 +69,11 @@ void ds_fmenu_open(void)
     int id;
     int f;
 
-    ds_fmenu = heap_alloc(ds.heap, 0x18);
+    ds_fmenu = EhHeap_Alloc(ds.heap, 0x18);
     if (ds_fmenu == 0)
         return;
     memset(ds_fmenu, 0, 0x18);
-    ds_fmenu->kinds = heap_alloc(ds.heap, 0x120);
+    ds_fmenu->kinds = EhHeap_Alloc(ds.heap, 0x120);
     m = ds_fmenu->kinds;
     if (m != 0) {
         d = &m->def;
@@ -93,7 +93,7 @@ void ds_fmenu_open(void)
         d->auto_title = 1;
         d->font_flag4 = 1;
         d->style2 = 2;
-        d->title = table_get_entry(res_get(0x8033), 0x56);
+        d->title = YgSys_GetStrFromResource(res_get(0x8033), 0x56);
         d->title_font_size = 0xC;
         d->title_color = 0xFFFFFFFF;
         m->heap = ds.heap;
@@ -104,11 +104,11 @@ void ds_fmenu_open(void)
         m->item_w = 0xA4;
         m->item_h = 0x12;
         m->draw_item = (MenuDrawItemFn)ds_draw_fmenu_kind;
-        menu_open(m);
+        YgSelWnd_Init(m);
         d->x = (0x1E0 - d->w) / 2;
     }
     for (id = 0xFA7; id < 0x1B2E; id++) {
-        if (card_get_flag31(id) && inv_get_bit3(id)) {
+        if (CARD_GetCardExistFlag(id) && YgSys_IsReplace(id)) {
             ds_fmenu->alt = 1;
             break;
         }
@@ -130,16 +130,16 @@ void ds_fmenu_update(void)
 
     switch (ds_fmenu->step) {
     case 0:
-        r = menu_update(ds_fmenu->kinds);
+        r = YgSelWnd_Cont(ds_fmenu->kinds);
         if (r == -1)
             break;
         if (r == -2) {
-            menu_finish(ds_fmenu->kinds);
+            YgSelWnd_ReqestCloseAnim(ds_fmenu->kinds);
             ds_fmenu->step = 2;
         } else {
             ds_fmenu->kinds->no_cancel = 0;
             ds_fmenu_open_values(r + 1);
-            se_play(0x6216);
+            YgSys_SndPlaySE(0x6216);
             ds_fmenu->col = ds_fmenu->page = 0;
             ds_fmenu->mask[0] = 0;
             ds_fmenu->mask[1] = 0;
@@ -151,7 +151,7 @@ void ds_fmenu_update(void)
         ds_fmenu_values();
         break;
     case 2:
-        if (menu_update(ds_fmenu->kinds) != -1) {
+        if (YgSelWnd_Cont(ds_fmenu->kinds) != -1) {
             ds_fmenu_free();
             ds.state = 1;
         }
@@ -178,7 +178,7 @@ DsFilterDef ds_filter_defs[9] = {
 void ds_fmenu_values(void)
 {
     MenuWidget *m = ds_fmenu->vals;
-    PadState *pad = pad_get();
+    PadState *pad = EhPad_Get();
     unsigned int f = ds_fmenu->kinds->cursor + 1;
     DsFilterDef *def = &ds_filter_defs[f];
     DsPane *p;
@@ -193,22 +193,22 @@ void ds_fmenu_values(void)
 
     switch (ds_fmenu->sub) {
     case 0:
-        if (pad->b.trig & region_pick_value(0)) {
+        if (pad->b.trig & YgSys_GetAssignButton(0)) {
             if (ds_fmenu->page == 0xF) {
-                menu_set_cursor(ds_fmenu->vals, 0);
+                YgSelWnd_DecideSelect(ds_fmenu->vals, 0);
                 ds_fmenu->sub = 1;
             } else {
                 v = def->first + (ds_fmenu->col + ds_fmenu->page * m->count);
                 ds_fmenu->mask[(int)v >> 5] ^= 1 << (v & 0x1F);
             }
-            se_play(0x6213);
+            YgSys_SndPlaySE(0x6213);
             break;
         }
-        if (pad->b.trig & region_pick_value(1)) {
+        if (pad->b.trig & YgSys_GetAssignButton(1)) {
             m->cancelled = 1;
-            menu_finish(m);
+            YgSelWnd_ReqestCloseAnim(m);
             ds_fmenu->sub = 3;
-            se_play(0x6214);
+            YgSys_SndPlaySE(0x6214);
             break;
         }
         n = def->last - def->first + 1;
@@ -219,7 +219,7 @@ void ds_fmenu_values(void)
         if (pad->b.rep & 0x10) {
             if (ds_fmenu->page == 0) {
                 ds_fmenu->page = 0xF;
-                se_play(0x6212);
+                YgSys_SndPlaySE(0x6212);
             } else {
                 old = ds_fmenu->page;
                 if (ds_fmenu->page == 0xF)
@@ -229,7 +229,7 @@ void ds_fmenu_values(void)
                 if ((int)(ds_fmenu->col + ds_fmenu->page * cols) >= n)
                     ds_fmenu->page--;
                 if (old != ds_fmenu->page)
-                    se_play(0x6212);
+                    YgSys_SndPlaySE(0x6212);
             }
         }
         if (pad->b.rep & 0x40) {
@@ -241,7 +241,7 @@ void ds_fmenu_values(void)
             if ((int)(ds_fmenu->col + ds_fmenu->page * cols) >= n)
                 ds_fmenu->page = 0xF;
             if (old != ds_fmenu->page)
-                se_play(0x6212);
+                YgSys_SndPlaySE(0x6212);
         }
         if (ds_fmenu->page == rows - 1u) {
             cols = n % (int)m->count;
@@ -255,19 +255,19 @@ void ds_fmenu_values(void)
             if (pad->b.rep & 0x20)
                 ds_fmenu->col = (int)(ds_fmenu->col + 1) % (int)cols;
             if (old != ds_fmenu->col)
-                se_play(0x6212);
+                YgSys_SndPlaySE(0x6212);
         }
         break;
     case 1:
-        menu_update(ds_fmenu->vals);
+        YgSelWnd_Cont(ds_fmenu->vals);
         if (ds_fmenu->vals->state != 4) {
-            menu_finish(m);
-            menu_finish(ds_fmenu->kinds);
+            YgSelWnd_ReqestCloseAnim(m);
+            YgSelWnd_ReqestCloseAnim(ds_fmenu->kinds);
             ds_fmenu->sub = 2;
         }
         break;
     case 2:
-        menu_update(m);
+        YgSelWnd_Cont(m);
         if (m->state == 6) {
             p = &dsv.pane[dsv.side];
             l = p->list;
@@ -281,14 +281,14 @@ void ds_fmenu_values(void)
             }
             ds_fmenu_free();
             ds_popup_open(4, l->count);
-            se_play(0x621A);
+            YgSys_SndPlaySE(0x621A);
             ds.state = 1;
         }
         break;
     case 3:
-        menu_update(m);
+        YgSelWnd_Cont(m);
         if (m->state == 6) {
-            menu_reset(m);
+            YgSelWnd_Term(m);
             ds_fmenu->vals = 0;
             ds_fmenu->kinds->cancelled = ds_fmenu->kinds->accepted = 0;
             ds_fmenu->kinds->no_cancel = 1;
@@ -302,12 +302,12 @@ void ds_fmenu_values(void)
 void ds_fmenu_free(void)
 {
     if (ds_fmenu->vals != 0) {
-        menu_reset(ds_fmenu->vals);
-        heap_set_level(ds.heap, ds_fmenu->vals);
+        YgSelWnd_Term(ds_fmenu->vals);
+        EhHeap_Free(ds.heap, ds_fmenu->vals);
     }
-    menu_reset(ds_fmenu->kinds);
-    heap_set_level(ds.heap, ds_fmenu->kinds);
-    heap_set_level(ds.heap, ds_fmenu);
+    YgSelWnd_Term(ds_fmenu->kinds);
+    EhHeap_Free(ds.heap, ds_fmenu->kinds);
+    EhHeap_Free(ds.heap, ds_fmenu);
     ds_fmenu = 0;
 }
 
@@ -340,7 +340,7 @@ void ds_fmenu_open_values(unsigned short f)
     MenuItemDef *def;
 
     if (m == 0) {
-        ds_fmenu->vals = heap_alloc(ds.heap, 0x120);
+        ds_fmenu->vals = EhHeap_Alloc(ds.heap, 0x120);
         m = ds_fmenu->vals;
         if (m == 0)
             return;
@@ -394,7 +394,7 @@ void ds_fmenu_open_values(unsigned short f)
             m->count = n;
         break;
     }
-    menu_open(m);
+    YgSelWnd_Init(m);
 }
 
 /* the values grid: title strip with the label of the value under the cursor, the values with a
@@ -423,25 +423,25 @@ void *ds_draw_fmenu_values(void *list, int x, int y, int w, int h)
         bx -= (bw - w) / 2;
     gim = res_get(0x8006);
     if (gim != 0) {
-        list = dl_ambient_color(list, 0xFFFFFFFF);
-        list = dl_set_tex_filter(list, 0, 0);
-        list = gim_set_texture(list, gim);
-        list = draw_set_offsets(list, 4, 0x11, 4, 0x11);
-        list = draw_sprite(list, bx, y - 0x12, 0, 0xE0, 0, 0, 0);
-        list = draw_sprite(list, bx + bw - 4, y - 0x12, 0, 0xE0, 0, 1, 0);
-        list = draw_set_offsets(list, 4, 0x11, bw - 8, 0x11);
-        list = draw_sprite(list, bx + 4, y - 0x12, 0, 0xE4, 0, 0, 0);
+        list = EhPckt_GuAmbientColor(list, 0xFFFFFFFF);
+        list = EhPckt_GuTexFilter(list, 0, 0);
+        list = EhGimPckt_SetTextureSimple(list, gim);
+        list = EhPckt_GuSpriteMode(list, 4, 0x11, 4, 0x11);
+        list = EhPckt_GuDrawSprite(list, bx, y - 0x12, 0, 0xE0, 0, 0, 0);
+        list = EhPckt_GuDrawSprite(list, bx + bw - 4, y - 0x12, 0, 0xE0, 0, 1, 0);
+        list = EhPckt_GuSpriteMode(list, 4, 0x11, bw - 8, 0x11);
+        list = EhPckt_GuDrawSprite(list, bx + 4, y - 0x12, 0, 0xE4, 0, 0, 0);
     }
     if (ds_fmenu->page == 0xF)
         cur = -1;
     if (cur >= 0) {
         label = ds_filter_label(f, d->first + cur);
         if (label != 0) {
-            font_set_size(12, 12);
-            font_set_color(0xFFFFFFFF);
-            font_text_set(list);
-            font_draw_wtext((bx + 4) << 6, (y - 0xF) << 6, (bw - 8) << 6, label);
-            list = font_text_clear();
+            YgFont_SetSize(12, 12);
+            YgFont_SetDefaultColor(0xFFFFFFFF);
+            YgFont_SetEhPckt(list);
+            YgFont_PrintLineFit64((bx + 4) << 6, (y - 0xF) << 6, (bw - 8) << 6, label);
+            list = YgFont_GetEhPckt();
         }
     }
     n = d->last - d->first + 1;
@@ -458,19 +458,19 @@ void *ds_draw_fmenu_values(void *list, int x, int y, int w, int h)
         if (ds_fmenu->mask[(int)v >> 5] & 1 << (v & 0x1F))
             list = ds_draw_check(list, cx, cy);
         if (cur == i)
-            list = menu_draw_cursor(list, m, cx, cy, 0x18, 0x18);
+            list = YgSelWnd_DrawSelectCsr(list, m, cx, cy, 0x18, 0x18);
         list = d->draw(list, cx + ox, cy + oy, v);
     }
-    label = table_get_entry(res_get(0x8033), 0x17);
+    label = YgSys_GetStrFromResource(res_get(0x8033), 0x17);
     tx = x + (w - 0x3C) / 2;
     ty = y + h - 0x18;
-    list = menu_draw_button(list, m, tx, ty, 0, ds_fmenu->page == 0xF);
-    font_set_size(12, 12);
-    font_text_set(list);
-    font_set_color(0xFF000000);
-    tx += (0x3C - (font_measure_text(label) >> 6)) / 2;
-    font_draw_text(tx << 6, (ty + (0x18 - (font_line_height() >> 6)) / 2) << 6, (480 - tx) << 6, label);
-    return font_text_clear();
+    list = YgSelWnd_DrawButton(list, m, tx, ty, 0, ds_fmenu->page == 0xF);
+    YgFont_SetSize(12, 12);
+    YgFont_SetEhPckt(list);
+    YgFont_SetDefaultColor(0xFF000000);
+    tx += (0x3C - (YgFont_GetStrWidth(label) >> 6)) / 2;
+    YgFont_PrintLine64(tx << 6, (ty + (0x18 - (YgFont_GetStrHeight() >> 6)) / 2) << 6, (480 - tx) << 6, label);
+    return YgFont_GetEhPckt();
 }
 
 void *ds_draw_flag_value(void *list, unsigned short x, unsigned short y, unsigned short v)
@@ -481,11 +481,11 @@ void *ds_draw_flag_value(void *list, unsigned short x, unsigned short y, unsigne
     if (gim == 0)
         return list;
     {
-        list = dl_ambient_color(list, 0xFFFFFFFF);
-        list = dl_set_tex_filter(list, 0, 0);
-        list = gim_set_texture(list, gim);
-        list = draw_set_offsets(list, 17, 17, 17, 17);
-        return draw_sprite(list, x, y, 0, u, 0, 0, 0);
+        list = EhPckt_GuAmbientColor(list, 0xFFFFFFFF);
+        list = EhPckt_GuTexFilter(list, 0, 0);
+        list = EhGimPckt_SetTextureSimple(list, gim);
+        list = EhPckt_GuSpriteMode(list, 17, 17, 17, 17);
+        return EhPckt_GuDrawSprite(list, x, y, 0, u, 0, 0, 0);
     }
     return list;
 }
@@ -499,11 +499,11 @@ void *ds_draw_spell_value(void *list, unsigned short x, unsigned short y, unsign
     if (gim == 0)
         return list;
     {
-        list = dl_ambient_color(list, 0xFFFFFFFF);
-        list = dl_set_tex_filter(list, 0, 0);
-        list = gim_set_texture(list, gim);
-        list = draw_set_offsets(list, 17, 17, 17, 17);
-        return draw_sprite(list, x, y, 0, u, tv, 0, 0);
+        list = EhPckt_GuAmbientColor(list, 0xFFFFFFFF);
+        list = EhPckt_GuTexFilter(list, 0, 0);
+        list = EhGimPckt_SetTextureSimple(list, gim);
+        list = EhPckt_GuSpriteMode(list, 17, 17, 17, 17);
+        return EhPckt_GuDrawSprite(list, x, y, 0, u, tv, 0, 0);
     }
     return list;
 }
@@ -515,11 +515,11 @@ void *ds_draw_genre_value(void *list, unsigned short x, unsigned short y, unsign
     if (gim == 0)
         return list;
     {
-        list = dl_ambient_color(list, 0xFFFFFFFF);
-        list = dl_set_tex_filter(list, 0, 0);
-        list = gim_set_texture(list, gim);
-        list = draw_set_offsets(list, 16, 16, 16, 16);
-        return draw_sprite(list, x, y, 0, (unsigned short)(v % 8 * 16), (unsigned short)(v / 8 * 16), 0, 0);
+        list = EhPckt_GuAmbientColor(list, 0xFFFFFFFF);
+        list = EhPckt_GuTexFilter(list, 0, 0);
+        list = EhGimPckt_SetTextureSimple(list, gim);
+        list = EhPckt_GuSpriteMode(list, 16, 16, 16, 16);
+        return EhPckt_GuDrawSprite(list, x, y, 0, (unsigned short)(v % 8 * 16), (unsigned short)(v / 8 * 16), 0, 0);
     }
     return list;
 }
@@ -535,11 +535,11 @@ void *ds_draw_filter_icon(void *list, int filter, int x, int y)
         b = &ds_filter_icons[filter];
         gim = res_get(b->res);
         if (gim != 0) {
-            list = dl_ambient_color(list, 0xFFFFFFFF);
-            list = dl_set_tex_filter(list, 0, 0);
-            list = gim_set_texture(list, gim);
-            list = draw_set_offsets(list, 17, 17, 17, 17);
-            list = draw_sprite(list, x, y, 0, b->u, b->v, 0, 0);
+            list = EhPckt_GuAmbientColor(list, 0xFFFFFFFF);
+            list = EhPckt_GuTexFilter(list, 0, 0);
+            list = EhGimPckt_SetTextureSimple(list, gim);
+            list = EhPckt_GuSpriteMode(list, 17, 17, 17, 17);
+            list = EhPckt_GuDrawSprite(list, x, y, 0, b->u, b->v, 0, 0);
         }
     }
     return list;
@@ -550,11 +550,11 @@ void *ds_draw_check(void *list, unsigned short x, unsigned short y)
     void *gim = res_get(0x8006);
 
     if (gim != 0) {
-        list = dl_ambient_color(list, 0xFFFFFFFF);
-        list = dl_set_tex_filter(list, 0, 0);
-        list = gim_set_texture(list, gim);
-        list = draw_set_offsets(list, 0x1A, 0x1A, 0x1A, 0x1A);
-        list = draw_sprite(list, x, y, 0, 0x9A, 0xC0, 0, 0);
+        list = EhPckt_GuAmbientColor(list, 0xFFFFFFFF);
+        list = EhPckt_GuTexFilter(list, 0, 0);
+        list = EhGimPckt_SetTextureSimple(list, gim);
+        list = EhPckt_GuSpriteMode(list, 0x1A, 0x1A, 0x1A, 0x1A);
+        list = EhPckt_GuDrawSprite(list, x, y, 0, 0x9A, 0xC0, 0, 0);
     }
     return list;
 }
@@ -569,25 +569,25 @@ unsigned short *ds_filter_label(unsigned short f, unsigned short v)
 
     switch (f) {
     case 1:
-        s = table_get_entry(res_get(0x8033), ds_limit_labels[v]);
+        s = YgSys_GetStrFromResource(res_get(0x8033), ds_limit_labels[v]);
         break;
     case 2:
-        s = card_db_table_sel(v);
+        s = DIALOG_GetNameOfType(v);
         break;
     case 3:
-        s = dlg_table_sel(v);
+        s = DIALOG_GetNameOfAttr(v);
         break;
     case 4:
-        s = table_get_entry(res_get(0x8033), ds_limit_labels[v + 6]);
+        s = YgSys_GetStrFromResource(res_get(0x8033), ds_limit_labels[v + 6]);
         break;
     case 5:
-        s = table_get_entry(res_get(0x8033), ds_spell_labels[v + 4]);
+        s = YgSys_GetStrFromResource(res_get(0x8033), ds_spell_labels[v + 4]);
         break;
     case 6:
-        s = table_get_entry(res_get(0x8033), ds_spell_labels[v]);
+        s = YgSys_GetStrFromResource(res_get(0x8033), ds_spell_labels[v]);
         break;
     case 7:
-        s = dlg_get_text_bounded(v);
+        s = DIALOG_GetNameOfGenre(v);
         break;
     default:
         s = 0;

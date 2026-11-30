@@ -71,10 +71,10 @@ typedef struct SndStream {             /* SndObj +0xA8: decoder and level-meter 
     unsigned char e4, e5, e6, e7;      /* +0x3C */
 } SndStream;
 
-typedef struct SndObj {                /* a playing sound, 0x118 per slot of snd_obj_pool */
+typedef struct SndObj {                /* a playing sound, 0x118 per slot of snd_PlayerCB */
     unsigned char pad00[0x14];
     void (*on_end)(int handle, unsigned short id); /* +0x14 called when the sound is released */
-    unsigned short sid;                /* +0x18 sound id looked up by snd_obj_find */
+    unsigned short sid;                /* +0x18 sound id looked up by Sndi_SearchPlayer */
     unsigned short pad1a;
     unsigned int id;                   /* +0x1C low 16: sound id; bits 16-19 kind; 0x100000 SE; 0x300000 channel */
     void *name;                        /* +0x20 read request of the group data */
@@ -83,7 +83,7 @@ typedef struct SndObj {                /* a playing sound, 0x118 per slot of snd
     unsigned short pad2a;
     unsigned short fade_in;            /* +0x2C fader ticks, kept to restart a suspended BGM */
     unsigned short fade_out;           /* +0x2E */
-    signed char index;                 /* +0x30 index in snd_obj_pool, <0 when free */
+    signed char index;                 /* +0x30 index in snd_PlayerCB, <0 when free */
     unsigned char pad31;
     signed char order;                 /* +0x32 start order among sounds of the same class, <0 none */
     unsigned char kind;                /* +0x33 (id >> 16) & 0xF: 0 sequence, 1-2 SAS, 3-4 Atrac stream */
@@ -113,7 +113,7 @@ typedef struct SndVoiceSlot {          /* 32 SAS voices, 12 bytes each, after th
     unsigned char pad9[3];
 } SndVoiceSlot;
 
-void *snd_list_next(SndList *l, void *node);
-SndObj *snd_obj_find(unsigned int handle);
+void *Snd_FndGetNextListObject(SndList *l, void *node);
+SndObj *Sndi_SearchPlayer(unsigned int handle);
 
 #endif

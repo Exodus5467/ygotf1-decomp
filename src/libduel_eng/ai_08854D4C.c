@@ -8,7 +8,7 @@ int duel_act_can_affect(DuelAct *a, unsigned int p, int z, int arg);
 int duel_act_immune(DuelAct *a, unsigned int p, int z);
 int duel_tributable(unsigned int p, unsigned int q, int z);
 int duel_field_atk(unsigned int p, int z);
-unsigned int card_get_type(int);
+unsigned int CARD_GetType(int);
 
 int duel_08854D4C(DuelAct *a, unsigned int p, int z)
 {
@@ -94,7 +94,7 @@ int duel_08855098(DuelAct *a, unsigned int p, int z)
         return 0;
     }
     if (duel.players[p & 1].field[z].faceup != 0 && !(duel.players[p & 1].field[z].flags >> 8 & 1)
-        && card_get_type(id) == 0x17) {
+        && CARD_GetType(id) == 0x17) {
         return 0;
     }
     if (a->uid == CARD_UID(duel.players[p & 1].field[z].card)) {

@@ -28,7 +28,7 @@ typedef struct SaveSfo {               /* +0x80 */
 } SaveSfo;
 
 typedef struct SaveParam {             /* SceUtilitySavedataParam + game extras, 0x8CC+ */
-    int base[12];                      /* +0x00 common header (savedata_params_init) */
+    int base[12];                      /* +0x00 common header (lMs_UtilityInitBase) */
     int mode;                          /* +0x30 */
     int bind;
     int overwrite;                     /* +0x38 */

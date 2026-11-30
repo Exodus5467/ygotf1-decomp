@@ -8,41 +8,41 @@
 #include "ehfile.h"
 #include "modmgr.h"
 
-int ehfile_request_module(int dir, const char *name, EhfileCallback cb, void *arg);
-int ehscript_thread(SceSize args, void *argp);
-static int ehscript_load_done_cb(void *arg, int module_id);
+int EhFile_NbReadModule(int dir, const char *name, EhfileCallback cb, void *arg);
+int lEhScript_ThreadMain(SceSize args, void *argp);
+static int lEhScript_ModuleRead_FinishCB(void *arg, int module_id);
 
-void sys_config_init(void)
+void Eh_sceGuWorkInit(void)
 {
-    memset(&sys_conf, 0, sizeof sys_conf);
-    sys_conf.width = 480;
-    sys_conf.height = 272;
-    sys_conf.scissor_x = 0;
-    sys_conf.scissor_y = 0;
-    sys_conf.scissor_w = 480;
-    sys_conf.scissor_h = 272;
-    sys_conf.scissor_on = 0;
-    sys_conf.tfunc = 0;
-    sys_conf.tfunc_comp = 1;
-    sys_conf.tfunc_double = 0;
-    sys_conf.tex_map = 0;
-    sys_conf.tex_proj = 0;
-    sys_conf.clear_depth = 0;
-    sys_conf.clear_color = 0;
-    sys_conf.clear_stencil = 0;
-    sys_conf.tex_psm = 0;
-    sys_conf.near_z = 50000;
-    sys_conf.far_z = 10000;
-    sys_conf.prim = 0;
-    sys_conf.sprite_size[0] = 16;
-    sys_conf.sprite_size[1] = 16;
-    sys_conf.sprite_size[2] = 16;
-    sys_conf.sprite_size[3] = 16;
+    memset(&EhSceGuWork, 0, sizeof EhSceGuWork);
+    EhSceGuWork.width = 480;
+    EhSceGuWork.height = 272;
+    EhSceGuWork.scissor_x = 0;
+    EhSceGuWork.scissor_y = 0;
+    EhSceGuWork.scissor_w = 480;
+    EhSceGuWork.scissor_h = 272;
+    EhSceGuWork.scissor_on = 0;
+    EhSceGuWork.tfunc = 0;
+    EhSceGuWork.tfunc_comp = 1;
+    EhSceGuWork.tfunc_double = 0;
+    EhSceGuWork.tex_map = 0;
+    EhSceGuWork.tex_proj = 0;
+    EhSceGuWork.clear_depth = 0;
+    EhSceGuWork.clear_color = 0;
+    EhSceGuWork.clear_stencil = 0;
+    EhSceGuWork.tex_psm = 0;
+    EhSceGuWork.near_z = 50000;
+    EhSceGuWork.far_z = 10000;
+    EhSceGuWork.prim = 0;
+    EhSceGuWork.sprite_size[0] = 16;
+    EhSceGuWork.sprite_size[1] = 16;
+    EhSceGuWork.sprite_size[2] = 16;
+    EhSceGuWork.sprite_size[3] = 16;
 }
 
-int ehscript_start(const char *name, int dir, void (*static_fn)(void))
+int EhScript_Init(const char *name, int dir, void (*static_fn)(void))
 {
-    EhscriptCtx *c = &ehscript_ctx;
+    EhscriptCtx *c = &lEhScript_esl;
     int prio;
 
     memset(c, 0, sizeof *c);
@@ -50,11 +50,11 @@ int ehscript_start(const char *name, int dir, void (*static_fn)(void))
     c->prev_name[0] = 0;
     c->state = 1;
     if (name)
-        ehscript_set_module(name);
+        EhScript_SetNextScript(name);
     else
-        ehscript_set_static(static_fn);
+        EhScript_SetNextScriptStatic(static_fn);
     prio = sceKernelGetThreadCurrentPriority();
-    c->thread = sceKernelCreateThread("ehscript", ehscript_thread, prio + 1, 0x4000, 0, 0);
+    c->thread = sceKernelCreateThread("ehscript", lEhScript_ThreadMain, prio + 1, 0x4000, 0, 0);
     c->main_thread = -1;
     sceKernelStartThread(c->thread, 100, c);
     c->main_thread = sceKernelGetThreadId();
@@ -65,36 +65,36 @@ int ehscript_start(const char *name, int dir, void (*static_fn)(void))
 }
 
 /* main loop: run the scene thread for one frame */
-int ehscript_yield_to(void)
+int EhScript_Process(void)
 {
-    ehscript_ctx.main_thread = sceKernelGetThreadId();
-    sceKernelResumeThread(ehscript_ctx.thread);
+    lEhScript_esl.main_thread = sceKernelGetThreadId();
+    sceKernelResumeThread(lEhScript_esl.thread);
     sceKernelSleepThread();
-    sceKernelSuspendThread(ehscript_ctx.thread);
-    ehscript_ctx.main_thread = -1;
+    sceKernelSuspendThread(lEhScript_esl.thread);
+    lEhScript_esl.main_thread = -1;
     return 1;
 }
 
-int ehscript_register(int (*main_fn)(void), int (*exit_fn)(void), void *data)
+int EhScript_RegisterScript(int (*main_fn)(void), int (*exit_fn)(void), void *data)
 {
-    ehscript_ctx.main_fn = main_fn;
-    ehscript_ctx.exit_fn = exit_fn;
-    ehscript_ctx.data = data;
+    lEhScript_esl.main_fn = main_fn;
+    lEhScript_esl.exit_fn = exit_fn;
+    lEhScript_esl.data = data;
     return 1;
 }
 
-int ehscript_set_module(const char *name)
+int EhScript_SetNextScript(const char *name)
 {
-    strcpy(ehscript_ctx.name, name);
-    strcat(ehscript_ctx.name, ".prx");
+    strcpy(lEhScript_esl.name, name);
+    strcat(lEhScript_esl.name, ".prx");
     return 1;
 }
 
-int ehscript_set_static(void (*fn)(void))
+int EhScript_SetNextScriptStatic(void (*fn)(void))
 {
-    EhscriptCtx *c = &ehscript_ctx;
+    EhscriptCtx *c = &lEhScript_esl;
 
-    strcpy(ehscript_ctx.name, "staticmodule");
+    strcpy(lEhScript_esl.name, "staticmodule");
 #ifdef __MWERKS__ /* lê o código MIPS de fn: só faz sentido na PSP */
     if ((*(unsigned int *)fn & 0xFC000000) == 0x08000000) { /* function starting with a `j`: thunk, refuse */
         asm { addi $v0, $ra, 0 } /* stray instruction in the original */
@@ -105,19 +105,19 @@ int ehscript_set_static(void (*fn)(void))
     return 1;
 }
 
-void ehscript_wake_main(void)
+void EhScript_BlockScript(void)
 {
-    sceKernelWakeupThread(ehscript_ctx.main_thread);
+    sceKernelWakeupThread(lEhScript_esl.main_thread);
 }
 
-int ehscript_thread(SceSize args, void *argp)
+int lEhScript_ThreadMain(SceSize args, void *argp)
 {
     EhscriptCtx *c;
     int start_status;
     int stop_status;
 
     for (;;) {
-        c = &ehscript_ctx;
+        c = &lEhScript_esl;
         switch (c->state) {
         case 1:
             c->state = 2;
@@ -125,7 +125,7 @@ int ehscript_thread(SceSize args, void *argp)
                 c->static_fn();
             } else {
                 c->module_id = 0;
-                ehfile_request_module(c->dir, c->name, ehscript_load_done_cb, c);
+                EhFile_NbReadModule(c->dir, c->name, lEhScript_ModuleRead_FinishCB, c);
             }
             break;
         case 2:
@@ -163,7 +163,7 @@ int ehscript_thread(SceSize args, void *argp)
     }
 }
 
-static int ehscript_load_done_cb(void *arg, int module_id)
+static int lEhScript_ModuleRead_FinishCB(void *arg, int module_id)
 {
     if (module_id <= 0)
         return 0;
@@ -171,37 +171,37 @@ static int ehscript_load_done_cb(void *arg, int module_id)
     return 1;
 }
 
-int sys_init(SysInitCfg *cfg)
+int EhSys_Init(SysInitCfg *cfg)
 {
-    gfx_init(cfg->gfx_mode, cfg->fps == 30 ? 30 : 60);
-    ehfile_init(&cfg->dirs);
-    modmgr_init(cfg->modmgr_arg1, cfg->modmgr_arg2);
-    dl_init(&cfg->dl_heap);
-    pad_init();
-    vram_init();
+    EhGe_Init(cfg->gfx_mode, cfg->fps == 30 ? 30 : 60);
+    EhFile_Init(&cfg->dirs);
+    EhModule_Init(cfg->modmgr_arg1, cfg->modmgr_arg2);
+    EhPckt_Init(&cfg->lEhMain_PacketArea);
+    EhPad_Init();
+    EhGimMng_Init();
     return 1;
 }
 
-int sys_frame_end(void)
+int EhSys_VSync(void)
 {
-    gfx_frame_end();
-    dl_submit();
-    pad_update();
+    EhGe_Flip();
+    EhPckt_Exec();
+    EhPad_VSync();
     return 1;
 }
 
-int sys_state_update(void)
+int EhSys_MainProc(void)
 {
-    SysStateStack *ss = &sys_state;
+    SysStateStack *ss = &lEhSys_esl;
 
     if (ss->st[ss->index].update)
         ss->st[ss->index].update();
     return ss->st[ss->index].id;
 }
 
-int sys_state_set_callbacks(int id, int (*update)(void), int (*exit)(void))
+int EhSys_ChangeMode(int id, int (*update)(void), int (*exit)(void))
 {
-    SysStateStack *ss = &sys_state;
+    SysStateStack *ss = &lEhSys_esl;
     int prev = ss->st[ss->index].id;
 
     if (ss->st[ss->index].exit)
@@ -212,20 +212,20 @@ int sys_state_set_callbacks(int id, int (*update)(void), int (*exit)(void))
     return prev;
 }
 
-int sys_state_push(int id, int (*update)(void), int (*exit)(void))
+int EhSys_PushMode(int id, int (*update)(void), int (*exit)(void))
 {
-    int prev = sys_state.st[sys_state.index].id;
+    int prev = lEhSys_esl.st[lEhSys_esl.index].id;
 
-    sys_state.index++;
-    sys_state.st[sys_state.index].id = id;
-    sys_state.st[sys_state.index].update = update;
-    sys_state.st[sys_state.index].exit = exit;
+    lEhSys_esl.index++;
+    lEhSys_esl.st[lEhSys_esl.index].id = id;
+    lEhSys_esl.st[lEhSys_esl.index].update = update;
+    lEhSys_esl.st[lEhSys_esl.index].exit = exit;
     return prev;
 }
 
-int sys_state_pop(void)
+int EhSys_PopMode(void)
 {
-    SysStateStack *ss = &sys_state;
+    SysStateStack *ss = &lEhSys_esl;
     int prev = ss->st[ss->index].id;
 
     if (ss->st[ss->index].exit)
@@ -237,12 +237,12 @@ int sys_state_pop(void)
     return prev;
 }
 
-int sys_state_get_id(void)
+int EhSys_GetMode(void)
 {
-    return sys_state.st[sys_state.index].id;
+    return lEhSys_esl.st[lEhSys_esl.index].id;
 }
 
-int (*sys_state_get_update(void))(void)
+int (*EhSys_GetProc(void))(void)
 {
-    return sys_state.st[sys_state.index].update;
+    return lEhSys_esl.st[lEhSys_esl.index].update;
 }

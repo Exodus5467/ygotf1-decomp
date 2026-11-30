@@ -25,7 +25,7 @@ void llres_free_all(void);
 void *llres_load_pack(unsigned short id);
 int llres_loaded_cb(void *pack, int size);
 
-static const unsigned char llres_lang[8] = "jegfis";   /* language letters by cfg_get_language() */
+static const unsigned char llres_lang[8] = "jegfis";   /* language letters by YgSys_GetLang() */
 
 LlPack llres_packs[2] = {
     { 1, 0, "deck/all_%c.ehp" },
@@ -113,12 +113,12 @@ int llres_poll(void)
                 llres_flags.step++;
             break;
         case 2:
-            llres_cipbuf = heap_alloc(ll.heap, 0x132000);
-            ll.cip = cip_open_h(llres_cipbuf, 0x132000, 0);
+            llres_cipbuf = EhHeap_Alloc(ll.heap, 0x132000);
+            ll.cip = YgSysCIP_CreateHandle(llres_cipbuf, 0x132000, 0);
             llres_flags.step++;
             break;
         case 3:
-            if (cip_is_loaded(ll.cip)) {
+            if (YgSysCIP_IsCreated(ll.cip)) {
                 CardListCfg cfg;
                 memset(&cfg, 0, sizeof(cfg));
                 cfg.gim = llres_get(0x8007);
@@ -127,7 +127,7 @@ int llres_poll(void)
                 cfg.attr_gim = llres_get(0x8011);
                 cfg.kind_gim = llres_get(0x8010);
                 cfg.cip = ll.cip;
-                cardlist_init(&cfg);
+                YgSys_CardDetail_Init(&cfg);
                 ll.scroll.card = -1;
                 ll.scroll.pos = 0;
                 llres_flags.step++;
@@ -151,12 +151,12 @@ void llres_free_all(void)
     unsigned int i;
 
     if (llres_cipbuf) {
-        heap_set_level(ll.heap, llres_cipbuf);
+        EhHeap_Free(ll.heap, llres_cipbuf);
         llres_cipbuf = 0;
     }
     for (i = 0; i < 2; i++) {
         if (llres_packs[i].data) {
-            heap_set_level(ll.heap, llres_packs[i].data);
+            EhHeap_Free(ll.heap, llres_packs[i].data);
             llres_packs[i].data = 0;
         }
     }
@@ -185,11 +185,11 @@ void *llres_load_pack(unsigned short id)
     if (p->data)
         return p->data;
     if (llres_flags.ready) {
-        sprintf(name, p->name, llres_lang[cfg_get_language()]);
+        sprintf(name, p->name, llres_lang[YgSys_GetLang()]);
         llres_flags.ready = 0;
-        size = ehfile_get_size(3, name);
-        p->data = heap_alloc(ll.heap, size);
-        ehfile_read_async_alias(3, name, p->data, size, llres_loaded_cb, p->data);
+        size = EhFile_GetFileSize(3, name);
+        p->data = EhHeap_Alloc(ll.heap, size);
+        EhFile_NbRead(3, name, p->data, size, llres_loaded_cb, p->data);
     }
     return 0;
 }
@@ -221,12 +221,12 @@ void *llres_get(unsigned short id)
     if (pack == 0)
         return 0;
     if (id == 0x8036 || id == 0x8037) {
-        char regions[7] = { 'j', 'a', 'g', 'f', 'i', 's', 'b' };   /* letters by region_get() */
-        sprintf(name, r->name, regions[region_get()]);
+        char regions[7] = { 'j', 'a', 'g', 'f', 'i', 's', 'b' };   /* letters by YgSys_GetSaleZone() */
+        sprintf(name, r->name, regions[YgSys_GetSaleZone()]);
     } else {
-        sprintf(name, r->name, llres_lang[cfg_get_language()]);
+        sprintf(name, r->name, llres_lang[YgSys_GetLang()]);
     }
-    return r->data = ehp_find(pack, name, 0);
+    return r->data = EhFolder_SearchFile(pack, name, 0);
 }
 
 int llres_loaded_cb(void *pack, int size)
@@ -235,7 +235,7 @@ int llres_loaded_cb(void *pack, int size)
 
     if (ok) {
         if (pack)
-            ehp_mount(0, pack);
+            EhFolder_CreateFromMemory(0, pack);
         llres_flags.step++;
     }
     llres_flags.ready = 1;

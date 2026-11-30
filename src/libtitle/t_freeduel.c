@@ -24,7 +24,7 @@ TFD_AT(TFdList, recv, 0xA80);
 TFD_AT(TFdTail, decks, 0xFF0);
 TFD_AT(TFdDeck, type, 0x74);
 
-unsigned short *chara_get_name(int set, int id);
+unsigned short *YgSys_GetChrNameFromID(int set, int id);
 void *tfd_icon_setup(void *list, MenuWidget *w, int x, int y, int cw, int ch);
 int tfd_evt_handler(int a, int b);
 #ifdef __MWERKS__
@@ -35,26 +35,26 @@ int tfd_comm_machine(void);
 #endif
 void tfd_show_msgbox(MenuWidget *w, int msg);
 void text_ext_reset(void);
-unsigned short *sysstate_get_name(void);
-unsigned short *wcsncpy(unsigned short *dst, const unsigned short *src, int n);
-void net_leave(void);
-void net_adhoc_stop(void);
-void net_get_hosts(TFdImpList *out);
-void net_host(TFdImp *me);
-void net_join(int i, TFdScanEnt *me);
-int net_join_tagged(int i, void *me);
-void net_get_scan(TFdScan *out);
-void net_toggle_pick(int i);
-void net_start_game(void);
-void net_get_host_players(TFdScan *out);
-void net_get_host_info(TFdImp *out);
-unsigned short *recipe_get_name(int n);
-int peer_self_get(void);
-void local_record_set(TFdPacket *p);
+unsigned short *YgSys_GetUserName(void);
+unsigned short *YgSys_wcsncpy(unsigned short *dst, const unsigned short *src, int n);
+void YgAdh_Child_Cancel(void);
+void YgAdh_Term(void);
+void YgAdh_Lobby_GetGroupList(TFdImpList *out);
+void YgAdh_Lobby_CreateGroup(TFdImp *me);
+void YgAdh_Lobby_EnterGroup(int i, TFdScanEnt *me);
+int YgAdh_Lobby_EnterGroup2(int i, void *me);
+void YgAdh_Parent_GetMemberList(TFdScan *out);
+void YgAdh_Parent_LockOnMember(int i);
+void YgAdh_Parent_EnterGameGroup(void);
+void YgAdh_Child_GetMemberList(TFdScan *out);
+void YgAdh_Child_GetParentInfo(TFdImp *out);
+unsigned short *YgSys_Recipe_GetNameFromID(int n);
+int YgAdh_Game_GetMyID(void);
+void YgAdh_Game_Send(TFdPacket *p);
 void tfd_entry_update(void);
-void net_adhoc_start(void);
-int net_get_state(void);
-void net_set_state(int s);
+void YgAdh_Init(void);
+int YgAdh_GetState(void);
+void YgAdh_ChangeState(int s);
 void tfd_vscpu_update(void);
 void tfd_cursor_update(void);
 void tfd_regulation_update(void);
@@ -95,7 +95,7 @@ int tfd_populate_import(int mode)
             l->seat[i].st = 1;
             if (e->kind == 1) {
                 s->card = e->card;
-                s->card_name = card_get_name(s->card);
+                s->card_name = CARD_GetCardName(s->card);
             }
             if (s->side != 0)
                 l->n++;
@@ -107,7 +107,7 @@ int tfd_populate_import(int mode)
         l->n = 9;
         n = l->n;
         for (i = 0; i < n; i++)
-            l->seat[i].name = chara_get_name(0, i + 1);
+            l->seat[i].name = YgSys_GetChrNameFromID(0, i + 1);
     }
     return 1;
 }
@@ -205,7 +205,7 @@ void tfd_update(void)
                 break;
             case 1:
             case 2:
-                net_adhoc_start();
+                YgAdh_Init();
                 t->sub = 3;
                 break;
             case 4:
@@ -295,28 +295,28 @@ int tfd_evt_handler(int a, int b)
 
     r = 1;
     if (a == 8)
-        net_set_state(11);
+        YgAdh_ChangeState(11);
     if (a == 9)
-        net_leave();
-    switch (net_get_state()) {
+        YgAdh_Child_Cancel();
+    switch (YgAdh_GetState()) {
     case 10:
         return 0;
     case -1:
-        net_adhoc_stop();
+        YgAdh_Term();
         d->anim = 0;
         t->sub = 20;
         break;
     case 0:
         if (t->sub == 3)
-            net_set_state(4);
+            YgAdh_ChangeState(4);
         else if (t->sub == 20)
-            net_adhoc_stop();
+            YgAdh_Term();
         break;
     case 5:
         break;
     case 11:
         if (a == 2) {
-            net_set_state(0x21);
+            YgAdh_ChangeState(0x21);
         } else if (a == 0) {
             title.duel.list.n = imps->n;
             switch (t->sub) {
@@ -324,10 +324,10 @@ int tfd_evt_handler(int a, int b)
                 t->sub = 4;
                 break;
             case 20:
-                net_set_state(0x13);
+                YgAdh_ChangeState(0x13);
                 break;
             }
-            net_get_hosts(imps);
+            YgAdh_Lobby_GetGroupList(imps);
             tfd_populate_import(4);
         } else if (a == 3) {
             me.kind = o->kind;
@@ -335,39 +335,39 @@ int tfd_evt_handler(int a, int b)
             me.b6 = o->swap;
             me.lo = o->lp;
             me.hi = o->time;
-            wcsncpy(me.name, o->name, 15);
-            net_host(&me);
+            YgSys_wcsncpy(me.name, o->name, 15);
+            YgAdh_Lobby_CreateGroup(&me);
         } else if (a == 4) {
             if (TFD_HOST(imps, box->pos)->side) {
-                wcsncpy(se.name, sysstate_get_name(), 15);
-                net_join(box->pos, &se);
+                YgSys_wcsncpy(se.name, YgSys_GetUserName(), 15);
+                YgAdh_Lobby_EnterGroup(box->pos, &se);
             }
         } else if (a == 5) {
             if (TFD_HOST(imps, box->pos)->side) {
                 jt.tag = b;
-                wcsncpy(jt.name, sysstate_get_name(), 15);
-                r = net_join_tagged(box->pos, &jt);
+                YgSys_wcsncpy(jt.name, YgSys_GetUserName(), 15);
+                r = YgAdh_Lobby_EnterGroup2(box->pos, &jt);
             }
         }
         break;
     case 0x1E:
         if (a == 0) {
-            net_get_scan(scan);
+            YgAdh_Parent_GetMemberList(scan);
             tfd_populate_config(scan);
             if (t->sub == 3)
-                net_set_state(0x13);
+                YgAdh_ChangeState(0x13);
         } else if (a == 6) {
-            net_toggle_pick(b);
+            YgAdh_Parent_LockOnMember(b);
             tfd_populate_config(scan);
         } else if (a == 7) {
-            net_start_game();
+            YgAdh_Parent_EnterGameGroup();
         }
         break;
     case 0x15:
         if (t->sub == 4 && t->step == 12) {
             t->step = 0x1D;
         } else if (t->sub == 7) {
-            net_get_host_info(&d->host);
+            YgAdh_Child_GetParentInfo(&d->host);
             o->name = d->host.name;
             o->kind = d->host.kind;
             o->tag = d->host.b5;
@@ -375,11 +375,11 @@ int tfd_evt_handler(int a, int b)
             o->lp = d->host.lo;
             o->time = d->host.hi;
             if (a == 2)
-                net_leave();
+                YgAdh_Child_Cancel();
         } else {
-            net_get_host_players(scan);
+            YgAdh_Child_GetMemberList(scan);
             if (a == 2)
-                net_leave();
+                YgAdh_Child_Cancel();
         }
         break;
     case 14:
@@ -391,7 +391,7 @@ int tfd_evt_handler(int a, int b)
         case 12:
             t->step = 20;
             m = 0x72;
-            se_play(0x621A);
+            YgSys_SndPlaySE(0x621A);
             if (t->next_sub == 0x13)
                 m = 0x77;
             tfd_show_msgbox(win, m);
@@ -399,7 +399,7 @@ int tfd_evt_handler(int a, int b)
         case 20:
             break;
         case 0x16:
-            net_set_state(11);
+            YgAdh_ChangeState(11);
             switch (t->sub) {
             case 4:
                 t->step = 11;
@@ -414,11 +414,11 @@ int tfd_evt_handler(int a, int b)
         break;
     case 0x23:
         if (t->step == 0x16) {
-            net_set_state(0x13);
+            YgAdh_ChangeState(0x13);
             t->step = 0x1B;
         } else if (t->step != 20) {
             t->step = 20;
-            se_play(0x621A);
+            YgSys_SndPlaySE(0x621A);
             tfd_show_msgbox(win, 0x73);
         }
         break;
@@ -444,7 +444,7 @@ int tfd_evt_handler(int a, int b)
                 t->step++;
             tfd_comm_machine(a, b);
             if (a == 2)
-                net_set_state(0x21);
+                YgAdh_ChangeState(0x21);
             break;
         }
         break;
@@ -454,7 +454,7 @@ int tfd_evt_handler(int a, int b)
         break;
     default:
         if (a == 2)
-            net_set_state(0x21);
+            YgAdh_ChangeState(0x21);
         break;
     }
     return r;
@@ -468,14 +468,14 @@ unsigned short *tfd_partner_by_type(short who, short kind, int i)
 
     if (kind == 0) {
         if (i == 0) {
-            deck_name_copy_out(e->deckname);
+            YgSys_GetDeckName(e->deckname);
             return e->deckname;
         }
-        r = sysstate_rec_get((short)i - 1);
+        r = YgSys_GetUserRecipePtr((short)i - 1);
         if (r->used != 0)
             return r->name;
     } else if (kind == 1) {
-        return recipe_get_name((short)i);
+        return YgSys_Recipe_GetNameFromID((short)i);
     } else if (kind == 2) {
         if (who == 1)
             return q->decks[0].name;

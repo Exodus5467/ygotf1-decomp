@@ -7,9 +7,9 @@
 
 extern CaIndex ca_index;
 
-unsigned short card_top_count(void);
-unsigned short card_top_get_letter(unsigned short i);
-int card_get_sort_position(int id);
+unsigned short CARD_GetTopCharKindNum(void);
+unsigned short CARD_GetTopCharCode(unsigned short i);
+int CARD_WhereThisCardInTopCharKind(int id);
 int ca_goto_index(int index);
 void ca_index_free(void);
 int ca_index_find(int letter);
@@ -38,17 +38,17 @@ void ca_index_open(void)
     int i;
 
     memset(&ca_index, 0, sizeof(ca_index));
-    ca_index.has = heap_alloc(ca.heap, card_top_count());
+    ca_index.has = EhHeap_Alloc(ca.heap, CARD_GetTopCharKindNum());
     if (ca_index.has == 0) {
         ca_index_free();
         return;
     }
-    memset(ca_index.has, 0, card_top_count());
+    memset(ca_index.has, 0, CARD_GetTopCharKindNum());
     for (i = 0; i < ca.n_cards; i++) {
         if (ca.cards[i] != 0)
-            ca_index.has[card_get_sort_position(ca.cards[i])] = 1;
+            ca_index.has[CARD_WhereThisCardInTopCharKind(ca.cards[i])] = 1;
     }
-    if (cfg_get_language() == 0) {
+    if (YgSys_GetLang() == 0) {
         ca_index.cols = 10;
         ca_index.rows = 5;
         ca_index.layout = ca_index_jp;
@@ -59,14 +59,14 @@ void ca_index_open(void)
     }
     if (CA_PAGES(ca.n_total) - CA_PAGES(ca.n_cards) > 0)
         ca_index.extra = 1;
-    w = ca_index.menu = heap_alloc(ca.heap, 0x120);
+    w = ca_index.menu = EhHeap_Alloc(ca.heap, 0x120);
     if (w == 0) {
         ca_index_free();
         return;
     }
     cols = ca_index.cols;
     d = &w->def;
-    if (cfg_get_language() == 0)
+    if (YgSys_GetLang() == 0)
         cols++;                                /* gap between the two kana halves */
     memset(w, 0, 0x120);
     d->visible = 1;
@@ -84,7 +84,7 @@ void ca_index_open(void)
     d->pad_b = 8;
     d->show_title = 1;
     d->auto_title = 1;
-    d->title = table_get_entry(ca_res_get(CA_STRINGS), 3);
+    d->title = YgSys_GetStrFromResource(ca_res_get(CA_STRINGS), 3);
     d->style2 = 2;
     d->title_font_size = 12;
     d->title_color = 0xFFFFFFFF;
@@ -94,18 +94,18 @@ void ca_index_open(void)
     w->no_cancel = 1;
     w->no_input = 1;
     w->draw_all = ca_index_draw_cb;
-    menu_open(w);
+    YgSelWnd_Init(w);
     ca.state = 5;
 }
 
 void ca_index_free(void)
 {
     if (ca_index.has) {
-        heap_set_level(ca.heap, ca_index.has);
+        EhHeap_Free(ca.heap, ca_index.has);
         ca_index.has = 0;
     }
     if (ca_index.menu) {
-        heap_set_level(ca.heap, ca_index.menu);
+        EhHeap_Free(ca.heap, ca_index.menu);
         ca_index.menu = 0;
     }
 }
@@ -113,10 +113,10 @@ void ca_index_free(void)
 void ca_index_update(void)
 {
     MenuWidget *w = ca_index.menu;
-    PadState *pad = pad_get();
+    PadState *pad = EhPad_Get();
     int c;
 
-    menu_update(w);
+    YgSelWnd_Cont(w);
     switch (w->state) {
     case 3:
         if (pad->b.rep & 0x10) {
@@ -130,7 +130,7 @@ void ca_index_update(void)
             } else {
                 ca_index.row = ca_index.rows - 1;
             }
-            se_play(0x6212);
+            YgSys_SndPlaySE(0x6212);
         }
         if (pad->b.rep & 0x40) {
             if (ca_index.on_extra) {
@@ -143,32 +143,32 @@ void ca_index_update(void)
             } else {
                 ca_index.row = 0;
             }
-            se_play(0x6212);
+            YgSys_SndPlaySE(0x6212);
         }
         if (pad->b.rep & 0x80) {
             if (ca_index.col > 0)
                 ca_index.col--;
             else
                 ca_index.col = ca_index.cols - 1;
-            se_play(0x6212);
+            YgSys_SndPlaySE(0x6212);
         }
         if (pad->b.rep & 0x20) {
             if (ca_index.col < ca_index.cols - 1)
                 ca_index.col++;
             else
                 ca_index.col = 0;
-            se_play(0x6212);
+            YgSys_SndPlaySE(0x6212);
         }
-        if (pad->b.trig & region_pick_value(1)) {
+        if (pad->b.trig & YgSys_GetAssignButton(1)) {
             w->cancelled = 1;
-            menu_finish(w);
-            se_play(0x6214);
-        } else if (pad->b.trig & region_pick_value(0)) {
+            YgSelWnd_ReqestCloseAnim(w);
+            YgSys_SndPlaySE(0x6214);
+        } else if (pad->b.trig & YgSys_GetAssignButton(0)) {
             c = ca_index.col + ca_index.row * ca_index.cols;
             c = ca_index.layout[c];         /* letter under the cursor */
             if (ca_index.on_extra || (c != 0xFF && ca_index.has[c]))
-                menu_set_cursor(w, 0);
-            se_play(0x6213);
+                YgSelWnd_DecideSelect(w, 0);
+            YgSys_SndPlaySE(0x6213);
         }
         break;
     case 6:
@@ -208,42 +208,42 @@ void *ca_index_draw_cb(void *dl, int x, int y, int w, int h)
     int px;
 
     if (ca_index.on_extra) {
-        dl = menu_draw_cursor(dl, ca_index.menu, x + (w - 78) / 2, y + ca_index.rows * 22 - 4, 78, 22);
+        dl = YgSelWnd_DrawSelectCsr(dl, ca_index.menu, x + (w - 78) / 2, y + ca_index.rows * 22 - 4, 78, 22);
     } else {
         col = ca_index.col;
-        if (cfg_get_language() == 0 && col >= (int)(ca_index.cols / 2u))
+        if (YgSys_GetLang() == 0 && col >= (int)(ca_index.cols / 2u))
             col++;
-        dl = menu_draw_cursor(dl, ca_index.menu, x + col * 22 - 4, y + ca_index.row * 22 - 4, 22, 22);
+        dl = YgSelWnd_DrawSelectCsr(dl, ca_index.menu, x + col * 22 - 4, y + ca_index.row * 22 - 4, 22, 22);
     }
-    font_set_size(14, 14);
-    font_text_set(dl);
+    YgFont_SetSize(14, 14);
+    YgFont_SetEhPckt(dl);
     k = 0;
     for (r = 0; r < ca_index.rows; r++) {
         for (c = 0; c < ca_index.cols; c++, k++) {
             letter = ca_index.layout[k];
             pos = c;
             if (ca_index.has[letter])
-                font_set_color(0xFF000000);
+                YgFont_SetDefaultColor(0xFF000000);
             else
-                font_set_color(0x80000000);
-            ch[0] = card_top_get_letter(letter);
-            tw = font_measure_text(ch) >> 6;
-            if (cfg_get_language() == 0 && c >= (int)(ca_index.cols / 2u))
+                YgFont_SetDefaultColor(0x80000000);
+            ch[0] = CARD_GetTopCharCode(letter);
+            tw = YgFont_GetStrWidth(ch) >> 6;
+            if (YgSys_GetLang() == 0 && c >= (int)(ca_index.cols / 2u))
                 pos++;
             px = ((unsigned int)(14 - tw) >> 1) + (x + pos * 22);
-            font_draw_text(px * 64, (y + r * 22) * 64, (480 - px) * 64, ch);
+            YgFont_PrintLine64(px * 64, (y + r * 22) * 64, (480 - px) * 64, ch);
         }
     }
     if (ca_index.extra) {
-        font_set_color(0xFF000000);
-        tw = font_measure_text(table_get_entry(ca_res_get(CA_STRINGS), 4)) >> 6;
+        YgFont_SetDefaultColor(0xFF000000);
+        tw = YgFont_GetStrWidth(YgSys_GetStrFromResource(ca_res_get(CA_STRINGS), 4)) >> 6;
         {
-            unsigned short *s = table_get_entry(ca_res_get(CA_STRINGS), 4);
+            unsigned short *s = YgSys_GetStrFromResource(ca_res_get(CA_STRINGS), 4);
             px = x + ((unsigned int)(w - tw) >> 1);
-            font_draw_text(px * 64, (y + ca_index.rows * 22) * 64, (480 - px) * 64, s);
+            YgFont_PrintLine64(px * 64, (y + ca_index.rows * 22) * 64, (480 - px) * 64, s);
         }
     }
-    return font_text_clear();
+    return YgFont_GetEhPckt();
 }
 
 /* first card whose initial is `letter` */
@@ -252,7 +252,7 @@ int ca_index_find(int letter)
     int i;
 
     for (i = 0; i < ca.n_cards; i++) {
-        if (ca.cards[i] != 0 && letter == card_get_sort_position(ca.cards[i]))
+        if (ca.cards[i] != 0 && letter == CARD_WhereThisCardInTopCharKind(ca.cards[i]))
             break;
     }
     return i;

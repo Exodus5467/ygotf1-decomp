@@ -26,26 +26,26 @@ typedef struct FieldBmPt {
     int x, y;
 } FieldBmPt;
 
-int msd_open(int mode, void *heap);
-int msd_update(void);
-void msd_update_dialog(void);
-int cfg_get_language(void);
+int YgSys_Ms_UtilityInit(int mode, void *heap);
+int YgSys_Ms_UtilityAct(void);
+void YgSys_Ms_UtilityDraw(void);
+int YgSys_GetLang(void);
 void *fld_gim_get(int i);
 FieldStory *fld_story_get(void);
 int fld_time_index(int t);
 float fld_stick_axis(int v);
-void *ehf_tex_or_flags(void *ehf, void *tmf);
-void *gim_set_texture(void *list, void *gim);
-void *dl_ambient_color(void *list, unsigned int color);
-void *dl_blend_func(void *list, int op, int src, int dst, unsigned int fixa, unsigned int fixb);
+void *EhfDraw_SetTmf(void *ehf, void *tmf);
+void *EhGimPckt_SetTextureSimple(void *list, void *gim);
+void *EhPckt_GuAmbientColor(void *list, unsigned int color);
+void *EhPckt_GuBlendFunc(void *list, int op, int src, int dst, unsigned int fixa, unsigned int fixb);
 void *fld_draw_cell(void *list, int x, int y, int u, int v, int tw, int th, int w, int h);
 void *fld_draw_cell1(void *list, int x, int y, int u, int v, int w, int h);
-Vec2 *vec2_sub(Vec2 *out, Vec2 *a, Vec2 *b);
-Vec2 *vec2_normalize(Vec2 *out, Vec2 *a);
-float vec2_dot(Vec2 *a, Vec2 *b);
-float cosf_vfpu(float x);
-float sqrtf_vfpu(float x);
-int menu_update(MenuWidget *w);
+Vec2 *sceVfpuVector2Sub(Vec2 *out, Vec2 *a, Vec2 *b);
+Vec2 *sceVfpuVector2Normalize(Vec2 *out, Vec2 *a);
+float sceVfpuVector2InnerProduct(Vec2 *a, Vec2 *b);
+float sceVfpuScalarCos(float x);
+float sceVfpuScalarSqrt(float x);
+int YgSelWnd_Cont(MenuWidget *w);
 void fld_dlg_open(unsigned short *text, int a, int b);
 int fld_dlg_update(void);
 void *fld_dlg_draw(void *list);
@@ -68,7 +68,7 @@ static int fbm_sub_width(void);
 void *fbm_sub_item(void *list, unsigned short i, int x, int y);
 void *fbm_draw_map(void *list);
 void *fbm_draw_pic(void *list);
-float ceilf_vfpu(float x);
+float sceVfpuScalarCeil(float x);
 void *fbm_draw_marks(void *list);
 void *fbm_icon(void *list, int i, int x, int y, int w, int h);
 void *fbm_draw_arrows(void *list);
@@ -153,12 +153,12 @@ void fbm_update(void)
     case 5:
         if (m->cmd.on_save != 0)
             m->cmd.on_save();
-        msd_open(5, fld_heap_get());
+        YgSys_Ms_UtilityInit(5, fld_heap_get());
         m->state = 6;
         fbm_fade(0, 0xA0000000, 10, 4);
         break;
     case 6:
-        switch (msd_update()) {
+        switch (YgSys_Ms_UtilityAct()) {
         case 1:
             break;
         case 2:
@@ -168,7 +168,7 @@ void fbm_update(void)
         }
         break;
     case 7:
-        fld_dlg_open(table_get_entry(fld_gim_get(5), 0x65), 3, 3);
+        fld_dlg_open(YgSys_GetStrFromResource(fld_gim_get(5), 0x65), 3, 3);
         m->state = 8;
         break;
     case 8:
@@ -209,7 +209,7 @@ void fbm_draw(void)
 
     if (field_bm.loaded == 0)
         return;
-    list = dl_select_layer(3, 0);
+    list = EhPckt_Open(3, 0);
     list = fbm_draw_map(list);
     list = fbm_draw_marks(list);
     list = fbm_draw_arrows(list);
@@ -225,11 +225,11 @@ void fbm_draw(void)
         }
     }
     list = fbm_draw_pic(list);
-    menu_layout(&list, &m->menu);
+    ygBasicWindow_Draw(&list, &m->menu);
     if (m->state == 3)
         menu_draw(&list, &m->w);
-    dl_set_list(list);
-    list = dl_select_layer(4, 0);
+    EhPckt_Close(list);
+    list = EhPckt_Open(4, 0);
     if (m->fade.layer == 4) {
         switch (m->state) {
         case 0:
@@ -249,9 +249,9 @@ void fbm_draw(void)
     }
     if (m->state == 8)
         list = fld_dlg_draw(list);
-    dl_set_list(list);
+    EhPckt_Close(list);
     if (m->state == 6)
-        msd_update_dialog();
+        YgSys_Ms_UtilityDraw();
 }
 
 void fbm_setup(FieldBmCmd *c)
@@ -321,7 +321,7 @@ void fbm_cmd_open(void)
     (m = &field_bm)->active = 1;
     memset(field_bm.res, 0, 8);
     field_bm.state = 1;
-    menu_init(&field_bm.menu, fld_heap_get());
+    ygBasicWindow_Init(&field_bm.menu, fld_heap_get());
     d = &field_bm.item;
     memset(d, 0, sizeof(*d));
     d->visible = 1;
@@ -332,14 +332,14 @@ void fbm_cmd_open(void)
     d->y = 4;
     d->color = 0xFFFFFFFF;
     d->text = 0;
-    d->font_flag8000 = cfg_get_language() == 0;
+    d->font_flag8000 = YgSys_GetLang() == 0;
     d->font_size = 15;
     d->text_color = 0xFFFFFFFF;
     d->pad_b = -1;
     d->pad_t = 1;
     d->pad_l = 3;
     d->pad_r = 2;
-    menu_add_item(&m->menu, d);
+    ygBasicWindow_Create(&m->menu, d);
 }
 
 int fbm_cmd_done(int *out)
@@ -348,7 +348,7 @@ int fbm_cmd_done(int *out)
     int *r = field_bm.res;
 
     if (m->active == 0) {
-        menu_free_items(&m->menu);
+        ygBasicWindow_Term(&m->menu);
         out[0] = r[0];
         out[1] = r[1];
     }
@@ -358,13 +358,13 @@ int fbm_cmd_done(int *out)
 void fbm_input(void)
 {
     FieldBm *m = &field_bm;
-    PadState *pad = pad_get();
+    PadState *pad = EhPad_Get();
     unsigned int down = pad->b.down;
     unsigned int dir = pad->b.dir;
     Vec2 v = { 0 };
     int d;
 
-    if (down & region_pick_value(0)) {
+    if (down & YgSys_GetAssignButton(0)) {
         fld_story_flag(0x6213, 0);
         switch (m->cur) {
         default:
@@ -382,12 +382,12 @@ void fbm_input(void)
         m->dest = m->cur;
         return;
     }
-    if (down & region_pick_value(1)) {
+    if (down & YgSys_GetAssignButton(1)) {
         fld_story_flag(0x6212, 0);
         m->prev = m->cur;
         m->cur = m->home;
         m->state = 2;
-        ehf_set_frame(m->arrow[3], 0);
+        EhfDraw_SkipFrame(m->arrow[3], 0);
         return;
     }
     if (down & 0x1000) {
@@ -466,8 +466,8 @@ void fbm_input(void)
             v = *(Vec2 *)&t;
         } else {
             /* the original measures a Vec2 with fld_vec3_len: z is the following v.x, still 0 here */
-            st.x = fld_stick_axis(pad_get()->b.analog_x);
-            st.y = fld_stick_axis(pad_get()->b.analog_y);
+            st.x = fld_stick_axis(EhPad_Get()->b.analog_x);
+            st.y = fld_stick_axis(EhPad_Get()->b.analog_y);
 #ifdef __MWERKS__
             if (fld_vec3_len((Vec3 *)&st) >= 0.5f) {
 #else
@@ -481,16 +481,16 @@ void fbm_input(void)
         if (v.x == 0.0f && v.y == 0.0f)
             return;
         { unsigned char *d = (unsigned char *)cone; int n = 12; if (d) do { *d++ = 0; } while (--n); }
-        cone[0] = cosf_vfpu(0.7853982f);
-        cone[1] = cosf_vfpu(1.0471976f);
-        cone[2] = cosf_vfpu(1.308997f);
+        cone[0] = sceVfpuScalarCos(0.7853982f);
+        cone[1] = sceVfpuScalarCos(1.0471976f);
+        cone[2] = sceVfpuScalarCos(1.308997f);
         here.x = fbm_pos[m->cur].x;
         here.y = fbm_pos[m->cur].y;
         for (j = 0; j < 3; j++) {
             best[j].id = -1;
             best[j].dist = 99999.0f;
         }
-        vec2_normalize(&v, &v);
+        sceVfpuVector2Normalize(&v, &v);
         for (a = 0; a < 3; a++) {
             for (k = 0; (int)k < 14; k++) {
                 float dist;
@@ -499,11 +499,11 @@ void fbm_input(void)
                     continue;
                 p.x = fbm_pos[k].x;
                 p.y = fbm_pos[k].y;
-                vec2_sub(&dv, &p, &here);
-                vec2_normalize(&n, &dv);
-                if (vec2_dot(&v, &n) < cone[a])
+                sceVfpuVector2Sub(&dv, &p, &here);
+                sceVfpuVector2Normalize(&n, &dv);
+                if (sceVfpuVector2InnerProduct(&v, &n) < cone[a])
                     continue;
-                dist = fabsf_vfpu(sqrtf_vfpu(dv.x * dv.x + dv.y * dv.y));
+                dist = sceVfpuScalarAbs(sceVfpuScalarSqrt(dv.x * dv.x + dv.y * dv.y));
                 for (j = 0; j < 3; j++) {
                     if (dist < best[j].dist) {
                         for (q = 2; q > j; q--)
@@ -526,7 +526,7 @@ void fbm_input(void)
             m->prev = m->cur;
             m->cur = sel;
             if (sel != 0xD)
-                ehf_set_frame(m->arrow[3], 0);
+                EhfDraw_SkipFrame(m->arrow[3], 0);
         }
     }
 }
@@ -566,7 +566,7 @@ void fbm_move_dir(int dir, int i)
             m->prev = m->cur;
             m->cur = to;
             if (to != 0xD)
-                ehf_set_frame(m->arrow[3], 0);
+                EhfDraw_SkipFrame(m->arrow[3], 0);
         }
     }
 }
@@ -590,11 +590,11 @@ void fbm_sub_update(void)
 {
     MenuWidget *w = &field_bm.w;
     FieldBm *m = &field_bm;
-    int r = menu_update(w);
+    int r = YgSelWnd_Cont(w);
 
     field_bm.sub = w->scroll + w->cursor;
     if (r != -1) {
-        menu_reset(w);
+        YgSelWnd_Term(w);
         switch (r) {
         case -2:
             m->state = 1;
@@ -646,7 +646,7 @@ void fbm_slide(void)
         break;
     }
     id = fbm_name_id(m->cur, -1);
-    d->text = table_get_entry(fld_gim_get(8), id);
+    d->text = YgSys_GetStrFromResource(fld_gim_get(8), id);
 }
 
 static int fbm_person_slot(int kind)
@@ -965,30 +965,30 @@ void fbm_loaded(int *file)
     if (file == 0)
         return;
     m->pack = (int *)*file;
-    m->island = ehp_find(m->pack, "bm_island.gim", 0);
-    m->parts = ehp_find(m->pack, "bm_parts.gim", 0);
-    m->whole = ehp_find(m->pack, "bm_efct_whole.ehf", 0);
-    m->efct_m = ehp_find(m->pack, "bm_efct_m.ehf", 0);
-    m->arrow[0] = ehp_find(m->pack, "bm_arrow11.ehf", 0);
-    m->arrow[1] = ehp_find(m->pack, "bm_arrow12.ehf", 0);
-    m->arrow[2] = ehp_find(m->pack, "bm_arrow13.ehf", 0);
-    m->arrow[3] = ehp_find(m->pack, "bm_arrow14.ehf", 0);
-    t = ehp_find(m->pack, "bm_efct_whole.tmf", 0);
+    m->island = EhFolder_SearchFile(m->pack, "bm_island.gim", 0);
+    m->parts = EhFolder_SearchFile(m->pack, "bm_parts.gim", 0);
+    m->whole = EhFolder_SearchFile(m->pack, "bm_efct_whole.ehf", 0);
+    m->efct_m = EhFolder_SearchFile(m->pack, "bm_efct_m.ehf", 0);
+    m->arrow[0] = EhFolder_SearchFile(m->pack, "bm_arrow11.ehf", 0);
+    m->arrow[1] = EhFolder_SearchFile(m->pack, "bm_arrow12.ehf", 0);
+    m->arrow[2] = EhFolder_SearchFile(m->pack, "bm_arrow13.ehf", 0);
+    m->arrow[3] = EhFolder_SearchFile(m->pack, "bm_arrow14.ehf", 0);
+    t = EhFolder_SearchFile(m->pack, "bm_efct_whole.tmf", 0);
     if (t != 0)
-        ehf_tex_or_flags(m->whole, t);
-    t = ehp_find(m->pack, "bm_efct_m.tmf", 0);
+        EhfDraw_SetTmf(m->whole, t);
+    t = EhFolder_SearchFile(m->pack, "bm_efct_m.tmf", 0);
     if (t != 0)
-        ehf_tex_or_flags(m->efct_m, t);
-    t = ehp_find(m->pack, "bm_arrow11.tmf", 0);
+        EhfDraw_SetTmf(m->efct_m, t);
+    t = EhFolder_SearchFile(m->pack, "bm_arrow11.tmf", 0);
     if (t != 0)
-        ehf_tex_or_flags(m->arrow[0], t);
-    t = ehp_find(m->pack, "bm_arrow13.tmf", 0);
+        EhfDraw_SetTmf(m->arrow[0], t);
+    t = EhFolder_SearchFile(m->pack, "bm_arrow13.tmf", 0);
     if (t != 0)
-        ehf_tex_or_flags(m->arrow[2], t);
-    ehf_set_anim(m->arrow[0], 0, 0x36);
-    ehf_set_anim(m->arrow[1], 0, 0x31);
-    ehf_set_anim(m->arrow[2], 0, 0x10);
-    ehf_set_anim(m->arrow[3], 0, 0x36);
+        EhfDraw_SetTmf(m->arrow[2], t);
+    EhfDraw_SetLoopRange(m->arrow[0], 0, 0x36);
+    EhfDraw_SetLoopRange(m->arrow[1], 0, 0x31);
+    EhfDraw_SetLoopRange(m->arrow[2], 0, 0x10);
+    EhfDraw_SetLoopRange(m->arrow[3], 0, 0x36);
     m->loaded = 1;
 }
 
@@ -1023,7 +1023,7 @@ void fbm_sub_open(void)
     w->scroll = 0;
     w->button = 0;
     w->selected = 0;
-    if (cfg_get_language() == 0)
+    if (YgSys_GetLang() == 0)
         dx = 5;
     else
         dx = 0;
@@ -1033,7 +1033,7 @@ void fbm_sub_open(void)
     w->cursor_h = 0x17;
     w->draw_item = (MenuDrawItemFn)fbm_sub_item;
     w->heap = fld_heap_get();
-    menu_open(w);
+    YgSelWnd_Init(w);
     m->sub = w->scroll + w->cursor;
     for (i = 0; i < m->n_people; i++) {
         fbm_place_of(m->people[i], &place, &sub);
@@ -1048,11 +1048,11 @@ static int fbm_sub_width(void)
     int max = 0;
     int w;
 
-    font_set_size(15, 15);
-    font_set_flag4(1);
+    YgFont_SetSize(15, 15);
+    YgFont_SetShadowFlg(1);
     for (i = 0; i < 5; i++) {
         w = fbm_name_id(4, i);
-        w = font_measure_text(table_get_entry(fld_gim_get(8), w)) >> 6;
+        w = YgFont_GetStrWidth(YgSys_GetStrFromResource(fld_gim_get(8), w)) >> 6;
         if (max < w)
             max = w;
     }
@@ -1070,7 +1070,7 @@ void *fbm_sub_item(void *list, unsigned short i, int x, int y)
     int ix;
     unsigned short *t;
 
-    switch (cfg_get_language()) {
+    switch (YgSys_GetLang()) {
     case 0:
         dx = fbm_lang_dx[i];
         break;
@@ -1083,20 +1083,20 @@ void *fbm_sub_item(void *list, unsigned short i, int x, int y)
         color = 0xFF808080;
     else
         color = 0xFF000000;
-    font_set_flag8000(cfg_get_language() == 0);
-    font_text_set(list);
-    font_set_size(15, 15);
-    font_set_flag4(1);
-    font_set_color(color);
-    t = table_get_entry(fld_gim_get(8), id);
-    if (cfg_get_language() == 0)
+    YgFont_SetRubyCharFlg(YgSys_GetLang() == 0);
+    YgFont_SetEhPckt(list);
+    YgFont_SetSize(15, 15);
+    YgFont_SetShadowFlg(1);
+    YgFont_SetDefaultColor(color);
+    t = YgSys_GetStrFromResource(fld_gim_get(8), id);
+    if (YgSys_GetLang() == 0)
         dy = 1;
     else
         dy = 5;
-    font_draw_text((x + dx) * 64, (y + dy) * 64, (480 - (x + dx)) * 64, t);
-    list = font_text_clear();
-    list = dl_ambient_color(list, 0xFFFFFFFF);
-    list = gim_set_texture(list, m->parts);
+    YgFont_PrintLine64((x + dx) * 64, (y + dy) * 64, (480 - (x + dx)) * 64, t);
+    list = YgFont_GetEhPckt();
+    list = EhPckt_GuAmbientColor(list, 0xFFFFFFFF);
+    list = EhGimPckt_SetTextureSimple(list, m->parts);
     for (k = 0, ix = 0; (int)k < 7; k++) {
         if (m->sub_marks[i] & (1 << k)) {
             int bx = m->w.def.x + m->w.def.w;
@@ -1115,30 +1115,30 @@ void *fbm_draw_map(void *list)
     int i;
     int x;
 
-    list = dl_ambient_color(list, 0xFFFFFFFF);
-    list = gim_set_texture(list, m->island);
-    list = draw_set_offsets(list, 0x40, 0x100, 0x40, 0x100);
+    list = EhPckt_GuAmbientColor(list, 0xFFFFFFFF);
+    list = EhGimPckt_SetTextureSimple(list, m->island);
+    list = EhPckt_GuSpriteMode(list, 0x40, 0x100, 0x40, 0x100);
     for (i = 0, x = 0; i < 7; i++, x += 0x40)
-        list = draw_sprite(list, x, 0, 0, x, 0, 0, 0);
-    list = draw_set_offsets(list, 0x20, 0x100, 0x20, 0x100);
-    list = draw_sprite(list, 0x1C0, 0, 0, 0x1C0, 0, 0, 0);
-    list = draw_set_offsets(list, 0x10, 0x100, 0x100, 0x10);
-    list = draw_sprite(list, 0, 0x100, 0, 0x1E0, 0, 0, 3);
-    list = draw_set_offsets(list, 0x10, 0x100, 0x100, 0x10);
-    list = draw_sprite(list, 0x100, 0x100, 0, 0x1F0, 0, 0, 3);
+        list = EhPckt_GuDrawSprite(list, x, 0, 0, x, 0, 0, 0);
+    list = EhPckt_GuSpriteMode(list, 0x20, 0x100, 0x20, 0x100);
+    list = EhPckt_GuDrawSprite(list, 0x1C0, 0, 0, 0x1C0, 0, 0, 0);
+    list = EhPckt_GuSpriteMode(list, 0x10, 0x100, 0x100, 0x10);
+    list = EhPckt_GuDrawSprite(list, 0, 0x100, 0, 0x1E0, 0, 0, 3);
+    list = EhPckt_GuSpriteMode(list, 0x10, 0x100, 0x100, 0x10);
+    list = EhPckt_GuDrawSprite(list, 0x100, 0x100, 0, 0x1F0, 0, 0, 3);
     if ((m->blocked & 0x1000) == 0) {
-        list = gim_set_texture(list, m->parts);
+        list = EhGimPckt_SetTextureSimple(list, m->parts);
         list = fld_draw_cell1(list, 0x2C, 0x24, 0x132, 0xF9, 0x50, 0x50);
     }
     memset(&o, 0, sizeof(o));
-    o.time = *gfx_get_state();
-    list = gfx_begin_2d(list);
-    list = ehf_draw(list, m->whole, &o);
-    list = gfx_end_2d(list);
+    o.time = *EhGe_GetInfo();
+    list = EhfDraw_SetupViewPre(list);
+    list = EhfDraw_DrawParam(list, m->whole, &o);
+    list = EhfDraw_SetupViewPost(list);
     if ((m->blocked & 0x1000) == 0) {
-        list = gfx_begin_2d(list);
-        list = ehf_draw(list, m->efct_m, &o);
-        list = gfx_end_2d(list);
+        list = EhfDraw_SetupViewPre(list);
+        list = EhfDraw_DrawParam(list, m->efct_m, &o);
+        list = EhfDraw_SetupViewPost(list);
     }
     return list;
 }
@@ -1168,8 +1168,8 @@ void *fbm_draw_pic(void *list)
     }
     if (m->cur == 0 && m->alt != 0)
         p = &fbm_pics[19];
-    list = dl_ambient_color(list, 0xFFFFFFFF);
-    list = gim_set_texture(list, m->parts);
+    list = EhPckt_GuAmbientColor(list, 0xFFFFFFFF);
+    list = EhGimPckt_SetTextureSimple(list, m->parts);
     list = fld_draw_cell1(list, 0x170, 0xB3, 0x193, 0xF9, 0x6D, 0x5A);
     return fld_draw_cell1(list, 0x173, 0xB6, p->x, p->y, 0x66, 0x53);
 }
@@ -1195,10 +1195,10 @@ void *fbm_draw_marks(void *list)
     unsigned int b;
     int x2;
 
-    list = dl_ambient_color(list, 0xFFFFFFFF);
-    list = gim_set_texture(list, m->parts);
-    list = dl_blend_func(list, 0, 2, 3, 0, 0);
-    list = dl_disable(list, 4);
+    list = EhPckt_GuAmbientColor(list, 0xFFFFFFFF);
+    list = EhGimPckt_SetTextureSimple(list, m->parts);
+    list = EhPckt_GuBlendFunc(list, 0, 2, 3, 0, 0);
+    list = EhPckt_GuDisable(list, 4);
     for (i = 0, p = fbm_pos; (int)i < 14; p++, i++) {
         j = 0;
         if (m->blocked & (1 << i))
@@ -1225,7 +1225,7 @@ void *fbm_draw_marks(void *list)
             }
             break;
         default:
-            half = (int)ceilf_vfpu(0.5f * n);
+            half = (int)sceVfpuScalarCeil(0.5f * n);
             off = 0.5f * (float)((half - 1) * size);
             hs = 0.5f * (float)size;
             base = -4.0f - off;
@@ -1277,7 +1277,7 @@ void *fbm_draw_arrows(void *list)
     EhfOpts o2;
 
     memset(&o, 0, sizeof(o));
-    o.time = *gfx_get_state();
+    o.time = *EhGe_GetInfo();
     o.flags |= 0x10000;
     for (i = 0, p = fbm_pos; (int)i < 14; i++, p++) {
         if (m->blocked & (1 << i))
@@ -1285,29 +1285,29 @@ void *fbm_draw_arrows(void *list)
         if (i == 0xD) {
             memset(&o2, 0, sizeof(o2));
             if (m->cur == 0xD)
-                o2.time = *gfx_get_state();
+                o2.time = *EhGe_GetInfo();
             o2.x = p->x;
             o2.flags |= 0x10000;
             o2.y = p->y;
-            list = gfx_begin_2d(list);
-            list = ehf_draw(list, m->arrow[3], &o2);
-            list = gfx_end_2d(list);
+            list = EhfDraw_SetupViewPre(list);
+            list = EhfDraw_DrawParam(list, m->arrow[3], &o2);
+            list = EhfDraw_SetupViewPost(list);
         }
         o.x = p->x;
         o.y = p->y;
         if (m->state == 4 && i == m->cur) {
-            list = gfx_begin_2d(list);
-            list = ehf_draw(list, m->arrow[2], &o);
-            list = gfx_end_2d(list);
+            list = EhfDraw_SetupViewPre(list);
+            list = EhfDraw_DrawParam(list, m->arrow[2], &o);
+            list = EhfDraw_SetupViewPost(list);
         }
-        list = gfx_begin_2d(list);
-        list = ehf_draw(list, m->arrow[0], &o);
-        list = gfx_end_2d(list);
+        list = EhfDraw_SetupViewPre(list);
+        list = EhfDraw_DrawParam(list, m->arrow[0], &o);
+        list = EhfDraw_SetupViewPost(list);
     }
     return list;
 }
 
-/* EhfOpts com 0x68 bytes no quadro, só 0x60 zerados (como card_draw_ehf_frame) */
+/* EhfOpts com 0x68 bytes no quadro, só 0x60 zerados (como YgSys_CardDetail_Raw_DrawAtkDefBack) */
 void *fbm_draw_cursor(void *list)
 {
     Vec2 b;
@@ -1316,7 +1316,7 @@ void *fbm_draw_cursor(void *list)
     struct { EhfOpts e; int pad[2]; } o;
 
     memset(&o, 0, sizeof(o.e));
-    o.e.time = *gfx_get_state();
+    o.e.time = *EhGe_GetInfo();
     o.e.flags |= 0x10000;
     b.x = fbm_pos[field_bm.cur].x;
     b.y = fbm_pos[field_bm.cur].y;
@@ -1325,9 +1325,9 @@ void *fbm_draw_cursor(void *list)
     vec2_lerp(&p, &a, &b, field_bm.move_t);
     o.e.x = p.x;
     o.e.y = p.y;
-    list = gfx_begin_2d(list);
-    list = ehf_draw(list, field_bm.arrow[1], &o.e);
-    return gfx_end_2d(list);
+    list = EhfDraw_SetupViewPre(list);
+    list = EhfDraw_DrawParam(list, field_bm.arrow[1], &o.e);
+    return EhfDraw_SetupViewPost(list);
 }
 
 void fbm_fade(int out, unsigned int color, int len, int layer)

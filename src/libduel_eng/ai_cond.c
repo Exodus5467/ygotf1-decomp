@@ -181,7 +181,7 @@ int duel_ai_0881E4AC(DuelAct *a)
     for (z = 0; z <= 10; z++) {
         unsigned int id = duel.players[a->player & 1].field[z].card.id;
 
-        if (id != 0 && duel.players[a->player & 1].field[z].faceup != 0 && card_is_in_group_1983((unsigned short)id)) {
+        if (id != 0 && duel.players[a->player & 1].field[z].faceup != 0 && CARD_IsThisMagicCounterGenerateCard((unsigned short)id)) {
             return 1;
         }
     }
@@ -251,7 +251,7 @@ int duel_ai_0881E76C(DuelAct *a)
         if (duel_0884E3E4(a, a->player, z) != 0) {
             unsigned int p = a->player;
 
-            if (card_attribute_icon_is3(duel.players[p & 1].field[z].card.id) == 0) {
+            if (CARD_IsThisFusionMonster(duel.players[p & 1].field[z].card.id) == 0) {
                 return 1;
             }
         }
@@ -386,7 +386,7 @@ int duel_ai_0881EDB8(DuelAct *a)
     }
     if (duel_08809B50(a->player, a->id, 0) >= 0) {
         id = duel_0884C7CC()->id;
-        return card_attribute_to_group(id) != 0 && id != a->id;
+        return CARD_IsThisEffectiveMonster(id) != 0 && id != a->id;
     }
     return 0;
 }
@@ -503,7 +503,7 @@ int duel_ai_0881F2A4(DuelAct *a)
     }
     p = a->player;
     lp = duel.players[(1 - p) & 1].lp;
-    if (lp <= card_get_atk(a->id) && duel_08836868(p) != 0) {
+    if (lp <= CARD_GetAtk(a->id) && duel_08836868(p) != 0) {
         return 1;
     }
     if (duel_attack_check(a->player, a->zone, 1) == 0) {
@@ -667,7 +667,7 @@ int duel_ai_0881F974(DuelAct *a)
     if (duel_08836868(p) == 0) {
         return 0;
     }
-    return !(duel_count_monsters_fn(a->player, card_is_in_group_1911) < 2);
+    return !(duel_count_monsters_fn(a->player, CARD_IsNamedDemon) < 2);
 }
 
 int duel_ai_0881FA08(DuelAct *a)
@@ -798,7 +798,7 @@ int duel_ai_0881FEC0(DuelAct *a)
         do {
             unsigned int id = duel.players[a->player & 1].hand[i].id;
 
-            if (card_is_monster(id) != 0 && card_attribute_icon_in_2_3(id) == 0 &&
+            if (CARD_IsMonster(id) != 0 && CARD_IsThisSpecialSummonMonster(id) == 0 &&
                 duel_list_card_level(a->player, CARD_UID(duel.players[a->player & 1].hand[i])) >= 5) {
                 return 1;
             }
@@ -824,7 +824,7 @@ int duel_ai_0882004C(DuelAct *a, int b)
 int duel_ai_088200A8(DuelAct *a)
 {
     if (duel_hand_count_name(a->player, 0x19FD) != 0) {
-        return duel_count_monsters_fn(a->player, card_is_in_group_1a75) > 0;
+        return duel_count_monsters_fn(a->player, CARD_IsNamedNeoSpacian) > 0;
     }
     return 0;
 }
@@ -926,11 +926,11 @@ int duel_ai_088204A8(DuelAct *a, int b)
 
 int duel_ai_0882054C(DuelAct *a)
 {
-    if (card_get_type(a->id) == 0x16) {
+    if (CARD_GetType(a->id) == 0x16) {
         if (duel_find_effect_card(1 - a->player, 0x17D4, -1) != 0) {
             return 1;
         }
-    } else if (card_get_type(a->id) == 0x17) {
+    } else if (CARD_GetType(a->id) == 0x17) {
         if (duel_find_effect_card(1 - a->player, 0x17C6, -1) != 0) {
             return 1;
         }

@@ -459,7 +459,7 @@ int chr_kind3_bone_id(void *self, int i)
 {
     DdCharPos pos = { 0 };
 
-    charmap_lookup2(charmap_lookup(((ChrModel *)self)->chr_id, 0), &pos);
+    YgSys_GetChrComponent(YgSys_GetChrPatternID(((ChrModel *)self)->chr_id, 0), &pos);
     switch (pos.kind) {
     case 5:
         switch (i) {

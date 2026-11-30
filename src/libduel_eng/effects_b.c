@@ -57,7 +57,7 @@ int duel_eff_f85d4(DuelAct *a)
         }
         return 0;
     case 0x7F:
-        duel_wfmt_s(buf, 0x45, card_get_name(duel.list[i].id));
+        duel_wfmt_s(buf, 0x45, CARD_GetCardName(duel.list[i].id));
         duel_0884ACD8(a->player, buf);
         duel_088359E8(a->player, 0x10D3, duel_0884E440);
         return 0x7E;
@@ -220,7 +220,7 @@ int duel_eff_f8b34(DuelAct *a)
             int id = field_get_card(q, z);
 
             if (*(unsigned short *)(z * 20 + ((q & 1) * sizeof(DuelPlayer) + (unsigned int)&duel.players[0].field[0].faceup)) != 0 &&
-                card_is_monster(id) && card_is_in_group_1a58(id)) {
+                CARD_IsMonster(id) && CARD_IsAbleToSpecialSummon(id)) {
                 a->w[2] = field_get_card(q, z);
             }
         }
@@ -267,10 +267,10 @@ int duel_eff_f8b34(DuelAct *a)
         return 0x78;
     case 0x78:
         i = duel_count_owned_name(p, a->w[1]);
-        if (!(i < card_get_limit(a->w[1]))) {
+        if (!(i < CARD_GetLimitation(a->w[1]))) {
             return 0x75;
         }
-        if (card_attribute_icon_in_2_3(a->w[1]) != 0) {
+        if (CARD_IsThisSpecialSummonMonster(a->w[1]) != 0) {
             return 0x75;
         }
         duel_088C7810(p, 1);

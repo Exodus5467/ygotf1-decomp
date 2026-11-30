@@ -33,7 +33,7 @@ typedef struct NetEvent {              /* 0xAC, queued to the event Mbx */
 
 typedef struct NetSession {            /* 0x08E20650 */
     int state;                         /* +0x000 */
-    NetHello hello;                    /* +0x004 cleared by netctl_init */
+    NetHello hello;                    /* +0x004 cleared by net_init */
     NetHello *target;                  /* +0x098 hello of the joined host */
     int peer_sel;                      /* +0x09C */
     int unk0a0;                        /* +0x0A0 */
@@ -53,7 +53,7 @@ typedef struct NetSession {            /* 0x08E20650 */
     unsigned char adhoc_conf[0xC];     /* +0x354 netconf adhoc param: group name, timeout */
     unsigned char netconf[0x40];       /* +0x360 SceUtilityNetconfData */
     int peers_seen;                    /* +0x3A0 */
-    unsigned int ev_pos;               /* +0x3A4 write offset in net_events */
+    unsigned int ev_pos;               /* +0x3A4 write offset in s_achMBoxBuf */
 } NetSession;
 
 typedef struct SceNetAdhocctlAdhocId {
@@ -63,11 +63,11 @@ typedef struct SceNetAdhocctlAdhocId {
 } SceNetAdhocctlAdhocId;
 
 extern SceNetAdhocctlAdhocId net_product; /* 0x088F07AC */
-extern NetPeer net_peers[9];           /* 0x08E2008C */
+extern NetPeer minfo[9];           /* 0x08E2008C */
 extern NetSession net;                 /* 0x08E20650 */
-extern unsigned char net_events[0x10000]; /* 0x08E209F8 ring of 0xB0-byte slots: "mbox" + NetEvent */
+extern unsigned char s_achMBoxBuf[0x10000]; /* 0x08E209F8 ring of 0xB0-byte slots: "mbox" + NetEvent */
 
-void net_state_enter(int s);
-void net_fail(void);
+void change_state(int s);
+void YgAdh_StartErrorDialog(void);
 
 #endif

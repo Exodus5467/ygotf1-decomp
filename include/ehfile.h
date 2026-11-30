@@ -1,5 +1,5 @@
 /* ehfile: BOOT's file subsystem (worker thread + request ring + UMD LBN table). State lives in .bss
-   (symbols/BOOT.txt: ehfile_state 0x08903410, ehfile_lbn 0x089033F8); see docs/architecture.md. */
+   (symbols/BOOT.txt: lEhFile_efl 0x08903410, lg_EhFileUMD_Local 0x089033F8); see docs/architecture.md. */
 #ifndef EHFILE_H
 #define EHFILE_H
 
@@ -43,14 +43,14 @@ typedef struct EhfileLbn {
     int ready;
 } EhfileLbn;
 
-extern EhfileState ehfile_state;
-extern EhfileLbn ehfile_lbn;
+extern EhfileState lEhFile_efl;
+extern EhfileLbn lg_EhFileUMD_Local;
 
-int ehfile_init(const char ***dirs);
-int ehfile_read_file(int dir, const char *name, void *buf, int offset, int size);
-int ehfile_make_path(char *out, int dir, const char *name, int raw);
-int ehfile_lookup_lbn(const char *name, unsigned int *size_out);
-int ehfile_is_disc_path(const char *path);
-int ehfile_busy(void);
+int EhFile_Init(const char ***dirs);
+int EhFile_ReadPartially(int dir, const char *name, void *buf, int offset, int size);
+int lEhFile_MakeFileName(char *out, int dir, const char *name, int raw);
+int lEhFileUMD_GetFileLBA(const char *name, unsigned int *size_out);
+int lEhFile_IsUMDPath(const char *path);
+int EhFile_IsNbReading(void);
 
 #endif

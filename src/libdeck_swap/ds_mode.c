@@ -235,7 +235,7 @@ void ds_window_anim(void)
     void *e = res_get(0x8022);
 
     if (e != 0)
-        ehf_set_anim(e, a, a + 1);
+        EhfDraw_SetLoopRange(e, a, a + 1);
     ds_stream_anim();
 }
 
@@ -268,7 +268,7 @@ void ds_stream_anim(void)
     e = res_get(0x1010);
     if (e != 0) {
         a = ds_stream_anims[col][row];
-        ehf_set_anim(e, a[0], a[1]);
+        EhfDraw_SetLoopRange(e, a[0], a[1]);
     }
 }
 

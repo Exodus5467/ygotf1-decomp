@@ -77,9 +77,9 @@ int duel_slot_ef098(unsigned int p, int z);
 void duel_088CA270(unsigned int p, unsigned short a, unsigned short b);
 void duel_088C8B70(unsigned int p, unsigned short loc, unsigned short t);
 void duel_088C77EC(unsigned int p, int uid);
-int card_is_monster(int id);
-int card_get_atk(int);
-int card_get_atk_q(int id);
+int CARD_IsMonster(int id);
+int CARD_GetAtk(int);
+int CARD_GetAtk2(int id);
 DuelCard *duel_field_card_deb2c(unsigned int p, int z, int i);
 void duel_088C7478(unsigned int p, int i, DuelCard *c, int a);
 void duel_088D147C(DuelAct *a, unsigned int p, int z);
@@ -712,10 +712,10 @@ int duel_08882D9C(DuelAct *a)
                     duel_088C7B90(0x1E);
                     switch (a->id) {
                     case 0x123B:
-                        ok = card_get_atk(id) >= 1500;
+                        ok = CARD_GetAtk(id) >= 1500;
                         break;
                     case 0x188C:
-                        ok = card_get_atk_q(id) <= 1500;
+                        ok = CARD_GetAtk2(id) <= 1500;
                         break;
                     }
                     if (ok) {
@@ -746,14 +746,14 @@ int duel_08882D9C(DuelAct *a)
             id = duel.players[q & 1].hand[duel_w_089148FC].id;
             duel_088C4508(q, id);
             duel_088C77EC(q, CARD_UID(duel.players[q & 1].hand[duel_w_089148FC]));
-            if (card_is_monster(id) != 0) {
+            if (CARD_IsMonster(id) != 0) {
                 ok = 0;
                 switch (a->id) {
                 case 0x123B:
-                    ok = card_get_atk(id) >= 1500;
+                    ok = CARD_GetAtk(id) >= 1500;
                     break;
                 case 0x188C:
-                    ok = card_get_atk_q(id) <= 1500;
+                    ok = CARD_GetAtk2(id) <= 1500;
                     break;
                 }
                 if (ok) {

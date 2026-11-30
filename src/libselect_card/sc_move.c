@@ -89,15 +89,15 @@ extern ScFlight *sc_flight;
 extern unsigned short sc_popup_text[0x400];
 extern MenuWidget sc_popup;
 
-void sysvar_set_a90(int v);
+void YgSys_SoftResetDisable(int v);
 int sceGuSync(int mode, int what);
 int sceUtilityOskGetStatus(void);
 int sceUtilityOskUpdate(int n);
 int sceUtilityOskShutdownStart(void);
-int wcslen(const unsigned short *s);
-unsigned short *wcscpy(unsigned short *d, const unsigned short *s);
-int wsprintf(unsigned short *out, unsigned short *fmt, ...);
-void bgm_cmd(int arg);
+int YgSys_wcslen(const unsigned short *s);
+unsigned short *YgSys_wcscpy(unsigned short *d, const unsigned short *s);
+int YgSys_swprintf(unsigned short *out, unsigned short *fmt, ...);
+void YgSys_SndStopBGMAll_FadeOut(int arg);
 ScEnt *sc_cur_entry(unsigned short side);
 unsigned short sc_cur_index(unsigned short side);
 int sc_list_find(ScList *l, unsigned short id);
@@ -144,20 +144,20 @@ int sc_popup_done(int layer)
     case 1:
     case 2:
     case 3: {
-        void *dl = dl_select_layer(layer, 0);
-        if (fade_apply(&dl)) {
+        void *dl = EhPckt_Open(layer, 0);
+        if (YgFade_Draw(&dl)) {
             if (sc_osk.state == 1)
                 sc_osk.state = 2;
             if (sc_osk.state == 3)
                 sc_osk.state = 4;
         }
-        dl_set_list(dl);
+        EhPckt_Close(dl);
     }
     }
     sceGuSync(0, 0);
     switch (sc_osk.state) {
     case 0:
-        sysvar_set_a90(0);
+        YgSys_SoftResetDisable(0);
         return 1;
     case 1:
     case 2:
@@ -176,7 +176,7 @@ int sc_popup_done(int layer)
                 int k;
                 k = 0;
                 i = 0;
-                if (wcslen(sc_osk.outtext)) {
+                if (YgSys_wcslen(sc_osk.outtext)) {
                     for (;;) {
                         unsigned short c = sc_osk.outtext[i];
                         if (c == 0)
@@ -185,7 +185,7 @@ int sc_popup_done(int layer)
                             sc_osk.target[k++] = c;
                         sc_osk.target[k++] = c;
                         i++;
-                        if (i >= wcslen(sc_osk.outtext))
+                        if (i >= YgSys_wcslen(sc_osk.outtext))
                             break;
                     }
                 }
@@ -193,7 +193,7 @@ int sc_popup_done(int layer)
             }
             if (sc_osk.done)
                 sc_osk.done(sc_osk.outtext, r);
-            fade_start(2, 0xA0000000, 8);
+            YgFade_FadeIn(2, 0xA0000000, 8);
             sc_osk.state = 3;
             break;
         }
@@ -204,7 +204,7 @@ int sc_popup_done(int layer)
     case 3:
         break;
     case 4:
-        sysvar_set_a90(0);
+        YgSys_SoftResetDisable(0);
         return 1;
     }
     return 0;
@@ -228,7 +228,7 @@ int sc_cancel_request(void)
     case 0:
         if ((unsigned short)to == 1 && l->n >= 3) {
             sc_popup_open(2, 3);
-            se_play(0x621A);
+            YgSys_SndPlaySE(0x621A);
             return 0;
         }
         if (e->rank != 4)
@@ -237,19 +237,19 @@ int sc_cancel_request(void)
     case 1:
         if ((unsigned short)to == 1 && (unsigned int)l->total >= 99) {
             sc_popup_open(2, 3);
-            se_play(0x621A);
+            YgSys_SndPlaySE(0x621A);
             return 0;
         }
         break;
     case 2:
         if ((unsigned short)to == 1 && l->n >= 5) {
             sc_popup_open(2, 3);
-            se_play(0x621A);
+            YgSys_SndPlaySE(0x621A);
             return 0;
         }
         break;
     }
-    sc_flight = heap_alloc(sc.heap, 0x34);
+    sc_flight = EhHeap_Alloc(sc.heap, 0x34);
     memset(sc_flight, 0, 0x34);
     sc_flight->sel.side = scv.side;
     sc_flight->sel.src = tab;
@@ -297,7 +297,7 @@ int sc_input_move(void)
 
     if (sc_hist_pop((ScMove *)&h) == 0)
         return 0;
-    sc_flight = heap_alloc(sc.heap, 0x34);
+    sc_flight = EhHeap_Alloc(sc.heap, 0x34);
     if (sc_flight == 0)
         return 0;
     memset(sc_flight, 0, 0x34);
@@ -493,7 +493,7 @@ void sc_flight_step(void)
 void sc_flight_free(void)
 {
     if (sc_flight != 0) {
-        heap_set_level(sc.heap, sc_flight);
+        EhHeap_Free(sc.heap, sc_flight);
         sc_flight = 0;
     }
 }
@@ -658,22 +658,22 @@ void sc_popup_open(int id, int arg)
     memset(sc_popup_text, 0, 0x800);
     switch ((unsigned short)id) {
     case 2:
-        wcscpy(sc_popup_text, table_get_entry(res_get(0x8033), sc_popup_msgs[(unsigned short)arg]));
+        YgSys_wcscpy(sc_popup_text, YgSys_GetStrFromResource(res_get(0x8033), sc_popup_msgs[(unsigned short)arg]));
         m->cancel_blocked = 1;
         break;
     case 3:
         switch (sc.kind) {
         case 0:
-            wcscpy(sc_popup_text, table_get_entry(res_get(0x8033), 0x97));
+            YgSys_wcscpy(sc_popup_text, YgSys_GetStrFromResource(res_get(0x8033), 0x97));
             break;
         case 1:
             if ((unsigned int)sc.list[1].total < 10)
-                wcscpy(sc_popup_text, table_get_entry(res_get(0x8033), 0x9A));
+                YgSys_wcscpy(sc_popup_text, YgSys_GetStrFromResource(res_get(0x8033), 0x9A));
             else
-                wcscpy(sc_popup_text, table_get_entry(res_get(0x8033), 0x98));
+                YgSys_wcscpy(sc_popup_text, YgSys_GetStrFromResource(res_get(0x8033), 0x98));
             break;
         case 2:
-            wcscpy(sc_popup_text, table_get_entry(res_get(0x8033), 0x99));
+            YgSys_wcscpy(sc_popup_text, YgSys_GetStrFromResource(res_get(0x8033), 0x99));
             break;
         }
         m->initial = 4;
@@ -682,9 +682,9 @@ void sc_popup_open(int id, int arg)
         break;
     case 4:
         if ((unsigned short)arg <= 0)
-            wcscpy(sc_popup_text, table_get_entry(res_get(0x8033), 0x89));
+            YgSys_wcscpy(sc_popup_text, YgSys_GetStrFromResource(res_get(0x8033), 0x89));
         else
-            wsprintf(sc_popup_text, table_get_entry(res_get(0x8033), 0x81), (unsigned short)arg);
+            YgSys_swprintf(sc_popup_text, YgSys_GetStrFromResource(res_get(0x8033), 0x81), (unsigned short)arg);
         d->auto_size = 1;
         m->initial = 1;
         d->max_h = 0x50;
@@ -709,7 +709,7 @@ void sc_popup_open(int id, int arg)
     m->buttons = buttons;
     d->style = 0;
     d->pad_b = 0;
-    menu_open(m);
+    YgSelWnd_Init(m);
     d->x = (0x1E0 - d->w) / 2;
     d->y = (0x110 - d->h) / 2;
     scv.popup = id;
@@ -719,20 +719,20 @@ void sc_popup_open(int id, int arg)
 /* the popup's input; Yes on the quit confirmation saves and leaves */
 void sc_popup_update(void)
 {
-    int r = menu_update(&sc_popup);
+    int r = YgSelWnd_Cont(&sc_popup);
 
     if (r == -1)
         return;
-    menu_reset(&sc_popup);
+    YgSelWnd_Term(&sc_popup);
     switch (scv.popup) {
     case 3:
         if (r != 1)
             break;
         sc_lists_save();
-        fade_start_in(1, 0xFF000000, 16);
+        YgFade_FadeOut(1, 0xFF000000, 16);
         sc.state = 9;
         if (sc.kind == 0)
-            bgm_cmd(600);
+            YgSys_SndStopBGMAll_FadeOut(600);
         break;
     }
     scv.popup = 0;

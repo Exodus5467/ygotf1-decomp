@@ -8,25 +8,25 @@
 #include "duel_setup.h"
 
 
-void* game_state2_get(void);
-int sysflag_test(int);
+void* YgSys_GetDuelResultLatestPtr(void);
+int YgSys_IsExtra(int);
 int duel_stat_get(int);
 extern int duel_view_player;
 extern unsigned int duel_turn_player;
 extern int duel_w_0891A194;
 extern int duel_w_0891A198;
 extern int duel_w_0891A19C;
-int deck_slot_get_level(int i);
-int day_next(void);
-int sysvar_get_a98(void);
+int YgSys_GetNpcPairStatus(int i);
+int YgSys_GetLevel(void);
+int YgSys_IsNetActive(void);
 unsigned int duel_turn_get(void);
 int duel_tag_slot(int side);
 int duel_card_used(unsigned int);
 
 int duel_series_result(void)
 {
-    DuelResults *r = game_state2_get();
-    unsigned char *g = (unsigned char *)game_state_get();
+    DuelResults *r = YgSys_GetDuelResultLatestPtr();
+    unsigned char *g = (unsigned char *)YgSys_GetDuelSettingPtr();
     int b;
     int a;
     int i;
@@ -71,38 +71,38 @@ void duel_deck_stats_add(unsigned short id, DeckStats *s)
 {
     int v;
 
-    s->attr[card_get_attribute(id)]++;
-    if (card_get_limit(id) != 3) {
+    s->attr[CARD_GetKind(id)]++;
+    if (CARD_GetLimitation(id) != 3) {
         s->flags |= 0x10;
     }
-    if (card_is_monster(id) != 0) {
+    if (CARD_IsMonster(id) != 0) {
         s->n_monster++;
-        s->type[card_get_type(id)]++;
-        s->kind[card_get_kind(id)]++;
-        s->levels |= 1 << card_get_level(id);
-        if (card_is_in_group_198c(id) == 0) {
+        s->type[CARD_GetType(id)]++;
+        s->kind[CARD_GetAttr(id)]++;
+        s->levels |= 1 << CARD_GetLevel(id);
+        if (CARD_IsNamedLevel(id) == 0) {
             s->flags |= 1;
         }
-        if (card_is_in_group_1a6f(id) == 0) {
+        if (CARD_IsNamedEHero(id) == 0) {
             s->flags |= 2;
         }
-        if (card_is_attribute7(id) == 0) {
+        if (CARD_IsThisSpiritMonster(id) == 0) {
             s->flags |= 4;
         }
-        if (card_is_attribute6(id) == 0) {
+        if (CARD_IsThisToonMonster(id) == 0) {
             s->flags |= 8;
         }
-        if (card_attribute_to_group(id) != 0) {
+        if (CARD_IsThisEffectiveMonster(id) != 0) {
             s->flags |= 0x40;
         }
-        v = card_get_atk(id);
+        v = CARD_GetAtk(id);
         if (v > s->atk_max) {
             s->atk_max = v;
         }
         if (v < s->atk_min) {
             s->atk_min = v;
         }
-        v = card_get_def(id);
+        v = CARD_GetDef(id);
         if (v > s->def_max) {
             s->def_max = v;
         }
@@ -148,7 +148,7 @@ void duel_deck_stats(RecipeData *d, DeckStats *s)
 /* One-time flag i of the save area at +0xCC; returns 1 the first time. */
 int duel_save_once_cc(int i)
 {
-    unsigned char *p = (unsigned char *)((int)sysstate2_get_ptr_51c() + i) + 0xCC;
+    unsigned char *p = (unsigned char *)((int)YgSys_GetDuelRecordPtr() + i) + 0xCC;
 
     if (*p == 0) {
         *p = 1;
@@ -159,11 +159,11 @@ int duel_save_once_cc(int i)
 
 int duel_save_once_120(int i)
 {
-    int e = (int)sysstate2_get_ptr_51c();
-    int r = (int)game_state2_get() + 0x3C;
+    int e = (int)YgSys_GetDuelRecordPtr();
+    int r = (int)YgSys_GetDuelResultLatestPtr() + 0x3C;
     unsigned char *p;
 
-    if (sysflag_test(7) == 0) {
+    if (YgSys_IsExtra(7) == 0) {
         return 0;
     }
     p = (unsigned char *)(i + e) + 0x120;
@@ -195,9 +195,9 @@ void duel_records_update(void)
     int *cur;
     int *best;
 
-    r = game_state2_get();
+    r = YgSys_GetDuelResultLatestPtr();
     cur = (int *)((unsigned char *)r + 0x3C);
-    rec = (int *)sysstate2_get_ptr_51c();
+    rec = (int *)YgSys_GetDuelRecordPtr();
 
     for (i = 0, best = rec; i < 0x28; i++, cur++, best++) {
         *cur = 0;
@@ -339,12 +339,12 @@ void duel_bonus_calc(void)
     unsigned char *g;
     int n;
 
-    t = game_state2_get();
+    t = YgSys_GetDuelResultLatestPtr();
     r = (DuelResults *)t;
     cur = r->cur;
-    u = sysstate2_get_ptr_51c();
+    u = YgSys_GetDuelRecordPtr();
     rec = (unsigned char *)u;
-    g = (unsigned char *)game_state_get();
+    g = (unsigned char *)YgSys_GetDuelSettingPtr();
     n = 0;
 
     for (i = 0, b = cur; i < 0x53; i++, b++) {
@@ -352,16 +352,16 @@ void duel_bonus_calc(void)
         switch (i) {
         case 0:
             for (k = 2; k < 0x98; k++) {
-                if (deck_slot_get_level(k) == 3) {
+                if (YgSys_GetNpcPairStatus(k) == 3) {
                     b[0x28] += 2;
                 }
             }
             break;
         case 1:
-            b[0x28] = day_next() * 2;
+            b[0x28] = YgSys_GetLevel() * 2;
             break;
         case 2:
-            if (sysflag_test(7)) {
+            if (YgSys_IsExtra(7)) {
                 for (k = 0; k < 0x76; k++) {
                     if (rec[k + 0x120] != 0) {
                         b[0x28] += 2;
@@ -378,7 +378,7 @@ void duel_bonus_calc(void)
             }
             break;
         case 7:
-            if (sysvar_get_a98()) {
+            if (YgSys_IsNetActive()) {
                 b[0x28] = 0x32;
             }
             break;

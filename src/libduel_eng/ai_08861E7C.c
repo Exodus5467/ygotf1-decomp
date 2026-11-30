@@ -19,7 +19,7 @@ int duel_0884E3E4(DuelAct *a, unsigned int p, int z);
 int duel_08856860(DuelAct *a, unsigned int p, int z);
 int duel_0884E690(DuelAct *a, int (*fn)(DuelAct *a, unsigned int p, int z));
 void duel_088359E8(unsigned int p, int id, int (*fn)(DuelAct *a, unsigned int p, int z));
-unsigned short *card_get_name(int id);
+unsigned short *CARD_GetCardName(int id);
 void duel_wfmt_s(unsigned short *dst, int fmt, unsigned short *arg);
 void duel_0884ACD8(unsigned int p, int msg);
 int duel_08835AC0(void);
@@ -192,7 +192,7 @@ int duel_088622B8(DuelAct *a, int b)
             return 1;
         }
         if (id != 0) {
-            duel_wfmt_s(buf, 0x13, card_get_name(id));
+            duel_wfmt_s(buf, 0x13, CARD_GetCardName(id));
             duel_0884ACD8(a->player, (int)buf);
         } else {
             duel_0884ACD8(a->player, 0x12);

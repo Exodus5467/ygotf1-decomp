@@ -8,7 +8,7 @@
 /* unreferenced word at the start of the module's read-only data */
 const int ll_rodata_0880D06C = 0;
 
-/* the official list the "reset" menu option restores (inv_set_limit for each) */
+/* the official list the "reset" menu option restores (YgSys_SetLimitation for each) */
 LlLimit ll_default_limits[93] = {
     { 0x16E4, 0 }, { 0x16CB, 0 }, { 0x1181, 0 }, { 0x11E4, 0 },
     { 0x1331, 0 }, { 0x14A5, 0 }, { 0x161C, 0 }, { 0x14FB, 0 },

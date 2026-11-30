@@ -15,7 +15,7 @@ int sceDisplaySetFrameBuf(void *top, int buffer_width, int format, int sync);
 void *sceGeEdramGetAddr(void);
 
 int sceGuFinishId(unsigned int id);
-int gu_update_stall(void);
+int _sceGuUpdateStallAddr(void);
 int sceGeContinue(void);
 
 #ifdef NON_MATCHING /* GCC: every function loads the libgu globals through %hi/%lo */
@@ -31,15 +31,15 @@ typedef struct GuHooks {               /* 0x088F1248 */
 } GuHooks;
 
 #if defined(__mips__) && !defined(__MWERKS__) /* the SDK's GCC (libgu_gcc.c): the original objects, by address */
-extern GuCallbacks gu_cb;
+extern GuCallbacks intrParam;
 extern GuHooks gu_hooks;
 #else
-GuSettings gu;
-GuCallbacks gu_cb;
+GuSettings g_Libgu;
+GuCallbacks intrParam;
 GuHooks gu_hooks;
 #endif
 
-void gu_init_contexts(void);
+void _sceGuResetGlobalVariables(void);
 #ifdef __GNUC__
 /* reached by jal from sceGuDispBuffer: a separate function in the library, not inlined */
 void gu_set_display_mode(int psm, int width, int height, unsigned int dispbp, int fbw) __attribute__((noinline));
@@ -54,8 +54,8 @@ int sceGeListUpdateStallAddr(int qid, void *stall);
 int sceGeBreak(int mode, void *p);
 int sceKernelCpuSuspendIntr(void);
 void sceKernelCpuResumeIntr(int flags);
-void gu_signal_handler(int id, void *arg);
-void gu_finish_handler(int id, void *arg);
+void _sceGuCallbackSignal(int id, void *arg);
+void _sceGuCallbackFinish(int id, void *arg);
 void sceGuSetDither(const int *matrix);
 void sceGuPatchDivide(unsigned int ulevel, unsigned int vlevel);
 void sceGuColorMaterial(int components);
@@ -64,17 +64,17 @@ void sceGuTexScale(float u, float v);
 void sceGuSpecular(float power);
 void gu_update_stall_list(void);
 
-extern const unsigned int gu_ge_init_list[]; /* 0x08872B78, the GE init list of the library (.data); gfx.c has its own gu_init_list */
+extern const unsigned int initList[]; /* 0x08872B78, the GE init list of the library (.data); gfx.c has its own lEhGe_InitParam */
 #if defined(__mips__) && !defined(__MWERKS__)
-extern unsigned int gu_ge_stack[256];  /* 0x088F1258 */
+extern unsigned int g_SignalCallStack[256];  /* 0x088F1258 */
 #else
-static unsigned int gu_ge_stack[256];
+static unsigned int g_SignalCallStack[256];
 #endif
 extern unsigned int gu_break_param[];  /* 0x088F0CD0 */
 
 static void gu_push(unsigned int w)
 {
-    *gu.list->cur++ = w;
+    *g_Libgu.list->cur++ = w;
 }
 
 /* The object's .rodata (0x08872EF0-0x08872F78): this, the event flag name of sceGuInit, the dither matrix, the
@@ -87,7 +87,7 @@ typedef struct GuListArg {             /* sceGeListEnQueue argument (PspGeListAr
     int nstacks;
     unsigned int *stacks;
 } GuListArg;
-const GuListArg gu_list_arg = { 16, 0, 32, gu_ge_stack };
+const GuListArg g_ListOptImmediate = { 16, 0, 32, g_SignalCallStack };
 
 int sceGuInit(void)
 {
@@ -99,38 +99,38 @@ int sceGuInit(void)
     } cb;
     int r;
 
-    if (gu.initialized) {
+    if (g_Libgu.initialized) {
         return 0x80000020;
     }
-    gu.edram = (unsigned int)sceGeEdramGetAddr();
-    gu_init_contexts();
+    g_Libgu.edram = (unsigned int)sceGeEdramGetAddr();
+    _sceGuResetGlobalVariables();
     r = sceKernelCreateEventFlag("SceGuSignal", 0x200, 1, 0);
     if (r < 0) {
         return r;
     }
-    gu_cb.event_flag = r;
-    cb.signal = gu_signal_handler;
-    cb.signal_arg = &gu_cb;
-    cb.finish = gu_finish_handler;
-    cb.finish_arg = &gu_cb;
+    intrParam.event_flag = r;
+    cb.signal = _sceGuCallbackSignal;
+    cb.signal_arg = &intrParam;
+    cb.finish = _sceGuCallbackFinish;
+    cb.finish_arg = &intrParam;
     r = sceGeSetCallback(&cb);
     if (r < 0) {
-        sceKernelDeleteEventFlag(gu_cb.event_flag);
-        gu_cb.event_flag = -1;
+        sceKernelDeleteEventFlag(intrParam.event_flag);
+        intrParam.event_flag = -1;
         return r;
     }
-    gu.ge_cb = r;
-    r = sceGeListEnQueue(gu_ge_init_list, 0, -1, 0);
+    g_Libgu.ge_cb = r;
+    r = sceGeListEnQueue(initList, 0, -1, 0);
     if (r < 0) {
-        sceKernelDeleteEventFlag(gu_cb.event_flag);
-        sceGeUnsetCallback(gu.ge_cb);
-        gu.ge_cb = gu_cb.event_flag = -1;
+        sceKernelDeleteEventFlag(intrParam.event_flag);
+        sceGeUnsetCallback(g_Libgu.ge_cb);
+        g_Libgu.ge_cb = intrParam.event_flag = -1;
         return r;
     }
-    gu.ge_list = r;
+    g_Libgu.ge_list = r;
     sceGeListSync(r, 0);
     sceGeDrawSync(0);
-    gu.initialized = 1;
+    g_Libgu.initialized = 1;
     return 0;
 }
 
@@ -146,35 +146,35 @@ int sceGuStart(int cid, void *list, int arg)
 {
     int flags;
 
-    if (!gu.initialized) {
-        gu.list = 0;
+    if (!g_Libgu.initialized) {
+        g_Libgu.list = 0;
         return 0x80000001;
     }
     flags = sceKernelCpuSuspendIntr();
-    if (gu.lists[cid].next >= 0) {
+    if (g_Libgu.lists[cid].next >= 0) {
         sceKernelCpuResumeIntr(flags);
-        gu.list = 0;
+        g_Libgu.list = 0;
         return 0x80000021;
     }
-    gu.lists[cid].next = gu.cid;
-    gu.list = &gu.lists[cid];
-    gu.cid = cid;
+    g_Libgu.lists[cid].next = g_Libgu.cid;
+    g_Libgu.list = &g_Libgu.lists[cid];
+    g_Libgu.cid = cid;
     sceKernelCpuResumeIntr(flags);
     if (cid - 3U < 2) {
-        gu.list->start = (unsigned int *)PSP_PHYS(list);
-        gu.list->cur = (unsigned int *)PSP_PHYS(list);
-        gu.list->arg = arg;
+        g_Libgu.list->start = (unsigned int *)PSP_PHYS(list);
+        g_Libgu.list->cur = (unsigned int *)PSP_PHYS(list);
+        g_Libgu.list->arg = arg;
     } else {
-        gu.list->start = (unsigned int *)PSP_UNCACHED_PHYS(list);
-        gu.list->cur = (unsigned int *)PSP_UNCACHED_PHYS(list);
-        gu.list->arg = arg;
+        g_Libgu.list->start = (unsigned int *)PSP_UNCACHED_PHYS(list);
+        g_Libgu.list->cur = (unsigned int *)PSP_UNCACHED_PHYS(list);
+        g_Libgu.list->arg = arg;
         if (((unsigned int)list >> 30 & 1) == 0) {
             flags = sceKernelCpuSuspendIntr();
 #ifdef __mips__
             __builtin_allegrex_cache(0x1B, list);
 #endif
             for (;;) {
-                GuList *l = gu.list;
+                GuList *l = g_Libgu.list;
                 unsigned int *p = l->cur;
 
                 if (((unsigned int)p & 0x3F) == 0) {
@@ -186,36 +186,36 @@ int sceGuStart(int cid, void *list, int arg)
             sceKernelCpuResumeIntr(flags);
         }
     }
-    if (gu.cid == 0) {
+    if (g_Libgu.cid == 0) {
         int r;
 
-        gu_cb.signal_count = 0;
-        r = sceGeListEnQueue(gu.list->start, gu.list->cur, gu.ge_cb, (void *)&gu_list_arg);
+        intrParam.signal_count = 0;
+        r = sceGeListEnQueue(g_Libgu.list->start, g_Libgu.list->cur, g_Libgu.ge_cb, (void *)&g_ListOptImmediate);
         if (r < 0) {
             return r;
         }
-        gu.ge_list = r;
+        g_Libgu.ge_list = r;
     }
-    if (!gu.started) {
+    if (!g_Libgu.started) {
         sceGuSetDither(gu_dither_default);
         sceGuPatchDivide(16, 16);
         sceGuColorMaterial(7);
         sceGuSpecular(1.0f);
         sceGuTexScale(1.0f, 1.0f);
-        gu.started = 1;
+        g_Libgu.started = 1;
     }
-    if (gu.cid == 0 && gu.fbw != 0) {
-        int psm = gu.psm;
-        int w = gu.width;
-        int h = gu.height;
+    if (g_Libgu.cid == 0 && g_Libgu.fbw != 0) {
+        int psm = g_Libgu.psm;
+        int w = g_Libgu.width;
+        int h = g_Libgu.height;
         unsigned int w0, w1, w2;
 
-        gu.list->fbp_psm = psm;
-        gu.list->disp_w = w;
-        gu.list->disp_h = h;
-        w1 = (gu.draw_fbp & 0xFFFFFF) | 0x9C000000;
-        w0 = gu.psm | 0xD2000000;
-        w2 = ((gu.draw_fbp >> 24) & 0xF) << 16 | gu.fbw | 0x9D000000;
+        g_Libgu.list->fbp_psm = psm;
+        g_Libgu.list->disp_w = w;
+        g_Libgu.list->disp_h = h;
+        w1 = (g_Libgu.draw_fbp & 0xFFFFFF) | 0x9C000000;
+        w0 = g_Libgu.psm | 0xD2000000;
+        w2 = ((g_Libgu.draw_fbp >> 24) & 0xF) << 16 | g_Libgu.fbw | 0x9D000000;
         gu_push(w0);
         gu_push(w1);
         gu_push(w2);
@@ -227,7 +227,7 @@ int sceGuStart(int cid, void *list, int arg)
    lists, then pops to the previous context. Returns the size in bytes. */
 int sceGuFinishId(unsigned int id)
 {
-    GuList *l = gu.list;
+    GuList *l = g_Libgu.list;
     int size;
     int flags;
     int prev;
@@ -236,13 +236,13 @@ int sceGuFinishId(unsigned int id)
     if (l->obj_depth != 0) {
         return 0x80000021;
     }
-    switch (gu.cid) {
+    switch (g_Libgu.cid) {
     case 0: {
         int r;
 
         gu_push(fid | 0x0F000000);
         gu_push(0x0C000000);
-        r = gu_update_stall();
+        r = _sceGuUpdateStallAddr();
         if (r < 0) {
             return r;
         }
@@ -255,7 +255,7 @@ int sceGuFinishId(unsigned int id)
         break;
     case 1:
     case 3:
-        if (gu.call_mode == 1) {
+        if (g_Libgu.call_mode == 1) {
             gu_push(0x0E120000);
             gu_push(0x0C000000);
         } else {
@@ -265,22 +265,22 @@ int sceGuFinishId(unsigned int id)
     default:
         return 0x80000107;
     }
-    size = (char *)gu.list->cur - (char *)gu.list->start;
+    size = (char *)g_Libgu.list->cur - (char *)g_Libgu.list->start;
     flags = sceKernelCpuSuspendIntr();
-    prev = gu.lists[gu.cid].next;
-    gu.lists[gu.cid].next = -1;
-    gu.cid = prev;
+    prev = g_Libgu.lists[g_Libgu.cid].next;
+    g_Libgu.lists[g_Libgu.cid].next = -1;
+    g_Libgu.cid = prev;
     if (prev < 0) {
-        gu.list = 0;
+        g_Libgu.list = 0;
     } else {
-        gu.list = &gu.lists[prev];
+        g_Libgu.list = &g_Libgu.lists[prev];
     }
     sceKernelCpuResumeIntr(flags);
     return size;
 }
 
 /* Waits until the GE has raised signal id (or 16 signals arrived). */
-int gu_wait_signal(unsigned short id)
+int sceGuSignalSync(unsigned short id)
 {
     int r;
 
@@ -288,19 +288,19 @@ int gu_wait_signal(unsigned short id)
         int i = 0;
 
         do {
-            if (i >= gu_cb.signal_count) {
+            if (i >= intrParam.signal_count) {
                 break;
             }
-            if ((unsigned short)gu_cb.signals[i] == id) {
+            if ((unsigned short)intrParam.signals[i] == id) {
                 return 0;
             }
             i++;
         } while (i < 16);
-        r = sceKernelWaitEventFlag(gu_cb.event_flag, 1, 0, 0, 0);
+        r = sceKernelWaitEventFlag(intrParam.event_flag, 1, 0, 0, 0);
         if (r < 0) {
             return r;
         }
-        r = sceKernelClearEventFlag(gu_cb.event_flag, 0xFFFFFFFE);
+        r = sceKernelClearEventFlag(intrParam.event_flag, 0xFFFFFFFE);
         if (r < 0) {
             return r;
         }
@@ -312,12 +312,12 @@ int sceGuCallList(const void *list)
 {
     unsigned int p = (unsigned int)list;
 
-    if (gu.call_mode == 1) {
+    if (g_Libgu.call_mode == 1) {
         int r;
 
         gu_push(((p & 0xFFFFFFF) >> 16) | 0x0E110000);
         gu_push((p & 0xFFFF) | 0x0C000000);
-        r = gu_update_stall();
+        r = _sceGuUpdateStallAddr();
         if (r < 0) {
             return r;
         }
@@ -333,20 +333,20 @@ int sceGuSendList(int mode, const void *list, int a2, int a3, int a4)
     int arg[4];
     int r;
 
-    gu_cb.signal_count = 0;
+    intrParam.signal_count = 0;
     arg[0] = 16;
     arg[1] = a2;
     arg[2] = a3;
     arg[3] = a4;
     if (mode == 1) {
-        r = sceGeListEnQueueHead(list, 0, gu.ge_cb, arg);
+        r = sceGeListEnQueueHead(list, 0, g_Libgu.ge_cb, arg);
     } else {
-        r = sceGeListEnQueue(list, 0, gu.ge_cb, arg);
+        r = sceGeListEnQueue(list, 0, g_Libgu.ge_cb, arg);
     }
     if (r < 0) {
         return r;
     }
-    gu.send_list = r;
+    g_Libgu.send_list = r;
     return 0;
 }
 
@@ -356,17 +356,17 @@ void gu_set_display_mode(int psm, int width, int height, unsigned int dispbp, in
     if (gu_hooks.disp != 0) {
         gu_hooks.disp(psm, width, height);
     }
-    gu.width = width;
-    gu.height = height;
-    gu.disp_fbp = dispbp;
-    gu.psm = psm;
-    if (gu.fbw == 0) {
-        gu.fbw = fbw;
+    g_Libgu.width = width;
+    g_Libgu.height = height;
+    g_Libgu.disp_fbp = dispbp;
+    g_Libgu.psm = psm;
+    if (g_Libgu.fbw == 0) {
+        g_Libgu.fbw = fbw;
     }
-    gu.fbw = fbw;
-    sceDisplaySetMode(0, gu.width, gu.height);
-    if (gu.display_on == 1) {
-        sceDisplaySetFrameBuf((void *)(gu.edram + gu.disp_fbp), fbw, psm, 1);
+    g_Libgu.fbw = fbw;
+    sceDisplaySetMode(0, g_Libgu.width, g_Libgu.height);
+    if (g_Libgu.display_on == 1) {
+        sceDisplaySetFrameBuf((void *)(g_Libgu.edram + g_Libgu.disp_fbp), fbw, psm, 1);
     }
 }
 
@@ -378,19 +378,19 @@ unsigned int sceGuSwapBuffers(void)
     if (gu_hooks.swap_pre != 0) {
         gu_hooks.swap_pre();
     }
-    t = gu.disp_fbp;
-    gu.disp_fbp = gu.draw_fbp;
-    gu.draw_fbp = t;
-    if (gu.display_on == 1) {
-        sceDisplaySetFrameBuf((void *)(gu.edram + gu.disp_fbp), gu.fbw, gu.psm, 0);
+    t = g_Libgu.disp_fbp;
+    g_Libgu.disp_fbp = g_Libgu.draw_fbp;
+    g_Libgu.draw_fbp = t;
+    if (g_Libgu.display_on == 1) {
+        sceDisplaySetFrameBuf((void *)(g_Libgu.edram + g_Libgu.disp_fbp), g_Libgu.fbw, g_Libgu.psm, 0);
     }
     if (gu_hooks.swap_post != 0) {
         gu_hooks.swap_post();
     }
     if (gu_hooks.draw != 0) {
-        gu_hooks.draw(gu.psm, gu.draw_fbp, gu.fbw);
+        gu_hooks.draw(g_Libgu.psm, g_Libgu.draw_fbp, g_Libgu.fbw);
     }
-    return gu.draw_fbp;
+    return g_Libgu.draw_fbp;
 }
 
 /* sceGuDrawBuffer: FRAMEBUFPIXFORMAT, FRAMEBUFPTR, FRAMEBUFWIDTH; copied into every context */
@@ -409,22 +409,22 @@ void gu_DrawBuffer(int psm, unsigned int fbp, int fbw)
     gu_push(w1);
     gu_push(w2);
     for (i = 0; i < 5; i++) {
-        GuList *l = &gu.lists[i];
-        int w = gu.width;
-        int h = gu.height;
+        GuList *l = &g_Libgu.lists[i];
+        int w = g_Libgu.width;
+        int h = g_Libgu.height;
 
         l->disp_w = w;
         l->disp_h = h;
         l->fbp_psm = psm;
     }
-    gu.psm = psm;
-    gu.draw_fbp = fbp;
-    gu.fbw = fbw;
-    if (gu.depth_fbp == 0 && gu.height != 0) {
-        gu.depth_fbp = fbp + gu.height * fbw * 4;
+    g_Libgu.psm = psm;
+    g_Libgu.draw_fbp = fbp;
+    g_Libgu.fbw = fbw;
+    if (g_Libgu.depth_fbp == 0 && g_Libgu.height != 0) {
+        g_Libgu.depth_fbp = fbp + g_Libgu.height * fbw * 4;
     }
-    if (gu.depth_w == 0) {
-        gu.depth_w = fbw;
+    if (g_Libgu.depth_w == 0) {
+        g_Libgu.depth_w = fbw;
     }
 }
 
@@ -435,11 +435,11 @@ void sceGuSetAllStatus(unsigned int status)
 
     for (i = 0; i < 22; i++) {
         if ((status >> i) & 1) {
-            gu_ctx_state(gu.list, i, 1);
-            gu.states |= 1 << i;
+            sceGupSetStatus(g_Libgu.list, i, 1);
+            g_Libgu.states |= 1 << i;
         } else {
-            gu_ctx_state(gu.list, i, 0);
-            gu.states &= ~(1 << i);
+            sceGupSetStatus(g_Libgu.list, i, 0);
+            g_Libgu.states &= ~(1 << i);
         }
     }
 }
@@ -456,7 +456,7 @@ void sceGuSetDither(const int *m)
 /* closes the innermost sceGuBeginObject: patches its BASE/BJUMP to the current position */
 int sceGuEndObject(void)
 {
-    GuList *l = gu.list;
+    GuList *l = g_Libgu.list;
     unsigned int cur;
     unsigned int *p;
     int i = l->obj_depth - 1;
@@ -469,8 +469,8 @@ int sceGuEndObject(void)
     l->obj_depth = i;
     p[0] = (((cur & 0xFFFFFFF) >> 24) << 16) | 0x10000000;
     p[1] = (cur & 0xFFFFFF) | 0x09000000;
-    if (gu.cid == 0) {
-        int r = sceGeListUpdateStallAddr(gu.ge_list, (void *)cur);
+    if (g_Libgu.cid == 0) {
+        int r = sceGeListUpdateStallAddr(g_Libgu.ge_list, (void *)cur);
 
         if (r < 0) {
             return r;
@@ -522,21 +522,21 @@ void gu_set_display_hooks(void (*pre)(void), void (*post)(void), void (*disp)(in
     gu_hooks.swap_post = post;
     gu_hooks.disp = disp;
     gu_hooks.draw = draw;
-    disp(gu.psm, gu.width, gu.height);
-    draw(gu.psm, gu.draw_fbp, gu.fbw);
+    disp(g_Libgu.psm, g_Libgu.width, g_Libgu.height);
+    draw(g_Libgu.psm, g_Libgu.draw_fbp, g_Libgu.fbw);
 }
 
 int sceGuTerm(void)
 {
-    if (!gu.initialized) {
+    if (!g_Libgu.initialized) {
         return 0x80000001;
     }
-    sceKernelDeleteEventFlag(gu_cb.event_flag);
-    sceGeUnsetCallback(gu.ge_cb);
-    gu_cb.event_flag = -1;
-    gu.ge_cb = -1;
-    gu.list = 0;
-    gu.initialized = 0;
+    sceKernelDeleteEventFlag(intrParam.event_flag);
+    sceGeUnsetCallback(g_Libgu.ge_cb);
+    intrParam.event_flag = -1;
+    g_Libgu.ge_cb = -1;
+    g_Libgu.list = 0;
+    g_Libgu.initialized = 0;
     return 0;
 }
 #endif
@@ -554,10 +554,10 @@ int sceGuFinish(void);
 /* reserves size bytes in the list behind a JUMP */
 void *sceGuGetMemory(int size)
 {
-    unsigned int *p = gu.list->cur;
+    unsigned int *p = g_Libgu.list->cur;
     unsigned int next = (unsigned int)p + ((size + 3) & ~3) + 8;
 
-    gu.list->cur = (unsigned int *)next;
+    g_Libgu.list->cur = (unsigned int *)next;
     *p++ = (((next & 0xFFFFFFF) >> 24) << 16) | 0x10000000;
     *p++ = (next & 0xFFFFFF) | 0x08000000;
     return p;
@@ -565,47 +565,47 @@ void *sceGuGetMemory(int size)
 
 /* aligned block in the list: BASE/JUMP written at the old position (it overlaps the block when
    the position is already aligned) */
-void *gu_get_memory_aligned(int align, int size)
+void *sceGuGetAlignedMemory(int align, int size)
 {
-    unsigned int *cur = gu.list->cur;
+    unsigned int *cur = g_Libgu.list->cur;
     unsigned int p = (((unsigned int)cur - 1) | (align - 1)) + 1;
     unsigned int next = p + ((size + 3) & ~3);
 
     cur[0] = (((next >> 24) & 0xF) << 16) | 0x10000000;
     cur[1] = (next & 0xFFFFFF) | 0x08000000;
-    gu.list->cur = (unsigned int *)next;
+    g_Libgu.list->cur = (unsigned int *)next;
     return (void *)p;
 }
 
 /* bytes written in the current list */
 int sceGuCheckList(void)
 {
-    return (char *)gu.list->cur - (char *)gu.list->start;
+    return (char *)g_Libgu.list->cur - (char *)g_Libgu.list->start;
 }
 
 /* current write position; *left = bytes left before the list's arg limit */
-unsigned int *gu_get_list(int *left)
+unsigned int *sceGuBeginPacket(int *left)
 {
     if (left != 0) {
-        GuList *l = gu.list;
+        GuList *l = g_Libgu.list;
         char *start = (char *)l->start;
         char *cur = (char *)l->cur;
 
         *left = l->arg - (cur - start);
     }
-    return gu.list->cur;
+    return g_Libgu.list->cur;
 }
 
-void gu_set_list(unsigned int *cur)
+void sceGuEndPacket(unsigned int *cur)
 {
-    gu.list->cur = cur;
+    g_Libgu.list->cur = cur;
 }
 
 /* SIGNAL behavior/value through the context, then stall update */
 void sceGuSignal(int behavior, int signal)
 {
-    gu_ctx_finish(gu.list, behavior, signal & 0xFFFF);
-    gu_update_stall();
+    sceGupSignal(g_Libgu.list, behavior, signal & 0xFFFF);
+    _sceGuUpdateStallAddr();
 }
 
 /* sceGuSetCallback: 1 = signal, 4 = finish; returns the previous one */
@@ -615,12 +615,12 @@ void *sceGuSetCallback(int which, void (*cb)(int))
 
     switch (which) {
     case 1:
-        old = gu_cb.signal;
-        gu_cb.signal = cb;
+        old = intrParam.signal;
+        intrParam.signal = cb;
         break;
     case 4:
-        old = gu_cb.finish;
-        gu_cb.finish = cb;
+        old = intrParam.finish;
+        intrParam.finish = cb;
         break;
     }
     return (void *)old;
@@ -644,16 +644,16 @@ int sceGuContinue(void);
 #ifdef NON_MATCHING /* GCC: libgu globals through %hi/%lo */
 void sceGuCallMode(int mode)
 {
-    gu.call_mode = mode;
+    g_Libgu.call_mode = mode;
 }
 
 /* BASE + JUMP to addr; returns the position after them */
-unsigned int *gu_jump(unsigned int addr)
+unsigned int *sceGuJumpList(unsigned int addr)
 {
-    unsigned int *p = gu.list->cur;
+    unsigned int *p = g_Libgu.list->cur;
 
     *p++ = ((addr >> 24) & 0xF) << 16 | 0x10000000;
-    gu.list->cur = p + 1;
+    g_Libgu.list->cur = p + 1;
     *p = (addr & 0xFFFFFF) | 0x08000000;
     return p + 1;
 }
@@ -665,9 +665,9 @@ int sceGuSync(int mode, int what)
     case 0:
         return sceGeDrawSync(what);
     case 3:
-        return sceGeListSync(gu.ge_list, what);
+        return sceGeListSync(g_Libgu.ge_list, what);
     case 4:
-        return sceGeListSync(gu.send_list, what);
+        return sceGeListSync(g_Libgu.send_list, what);
     default:
     case 1:
     case 2:
@@ -678,12 +678,12 @@ int sceGuSync(int mode, int what)
 
 /* stall-address update of the GE list */
 #ifndef __MWERKS__ /* PSP: libgu_gcc.c */
-void gu_flush(void)
+void sceGuFlush(void)
 {
-    gu_update_stall();
+    _sceGuUpdateStallAddr();
 }
 #else
-void gu_flush(void);
+void sceGuFlush(void);
 #endif
 
 #ifdef NON_MATCHING /* GCC: libgu globals through %hi/%lo */
@@ -695,10 +695,10 @@ int sceGuDisplay(int on)
     if (!on) {
         sceDisplaySetFrameBuf(0, 0, 0, 1);
     } else {
-        sceDisplaySetFrameBuf((void *)(gu.edram + gu.disp_fbp), gu.fbw, gu.psm, 1);
+        sceDisplaySetFrameBuf((void *)(g_Libgu.edram + g_Libgu.disp_fbp), g_Libgu.fbw, g_Libgu.psm, 1);
     }
-    old = gu.display_on;
-    gu.display_on = on;
+    old = g_Libgu.display_on;
+    g_Libgu.display_on = on;
     return old;
 }
 
@@ -706,12 +706,12 @@ void sceGuDispBuffer(int width, int height, unsigned int dispbp, int fbw)
 {
     int i;
 
-    gu_set_display_mode(gu.psm, width, height, dispbp, fbw);
+    gu_set_display_mode(g_Libgu.psm, width, height, dispbp, fbw);
     for (i = 0; i < 5; i++) {
-        GuList *l = &gu.lists[i];
-        int psm = gu.psm;
-        int w = gu.width;
-        int h = gu.height;
+        GuList *l = &g_Libgu.lists[i];
+        int psm = g_Libgu.psm;
+        int w = g_Libgu.width;
+        int h = g_Libgu.height;
 
         l->fbp_psm = psm;
         l->disp_w = w;
@@ -729,9 +729,9 @@ void gu_draw_buffer_cur(int psm, unsigned int fbp, int fbw)
     if (gu_hooks.draw != 0) {
         gu_hooks.draw(psm, fbp, fbw);
     }
-    l = gu.list;
-    w = gu.width;
-    h = gu.height;
+    l = g_Libgu.list;
+    w = g_Libgu.width;
+    h = g_Libgu.height;
     l->fbp_psm = psm;
     l->disp_w = w;
     l->disp_h = h;
@@ -751,56 +751,56 @@ void sceGuDrawBufferList(int psm, unsigned int fbp, int fbw)
 }
 
 /* sceGuDepthBuffer */
-void gu_DepthBuffer(unsigned int zbp, int zbw)
+void sceGuDepthBuffer(unsigned int zbp, int zbw)
 {
     gu_push((zbp & 0xFFFFFF) | 0x9E000000);
     gu_push((((zbp & 0xFFFFFFF) >> 24) << 16) | zbw | 0x9F000000);
-    gu.depth_fbp = zbp;
-    gu.depth_w = zbw;
+    g_Libgu.depth_fbp = zbp;
+    g_Libgu.depth_w = zbw;
 }
 
 /* sceGuEnable */
-void gu_Enable(int state)
+void sceGuEnable(int state)
 {
-    GuList *l = gu.list;
+    GuList *l = g_Libgu.list;
 
-    gu_ctx_state(l, state, 1);
-    gu.states |= 1 << state;
+    sceGupSetStatus(l, state, 1);
+    g_Libgu.states |= 1 << state;
 }
 
 /* sceGuDisable */
-void gu_Disable(int state)
+void sceGuDisable(int state)
 {
-    GuList *l = gu.list;
+    GuList *l = g_Libgu.list;
 
-    gu_ctx_state(l, state, 0);
-    gu.states &= ~(1 << state);
+    sceGupSetStatus(l, state, 0);
+    g_Libgu.states &= ~(1 << state);
 }
 
 void sceGuSetStatus(int state, int on)
 {
     if (on) {
-        gu_Enable(state);
+        sceGuEnable(state);
     } else {
-        gu_Disable(state);
+        sceGuDisable(state);
     }
 }
 
 int sceGuGetStatus(int state)
 {
     if (state < 22) {
-        return (gu.states >> state) & 1;
+        return (g_Libgu.states >> state) & 1;
     }
     return 0;
 }
 
 unsigned int sceGuGetAllStatus(void)
 {
-    return gu.states;
+    return g_Libgu.states;
 }
 
 void sceGuSetMatrix(int type, const float *m)
 {
-    gu_ctx_matrix(gu.list, type, m);
+    sceGupSetMatrix(g_Libgu.list, type, m);
 }
 #endif

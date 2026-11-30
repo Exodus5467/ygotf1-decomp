@@ -7,7 +7,7 @@
 unsigned int duel_act_apply();
 void duel_088C77D4(unsigned int p, unsigned short id, unsigned short a, unsigned short b);
 int duel_act_can_affect();
-int card_attribute_icon_is3(int);
+int CARD_IsThisFusionMonster(int);
 
 unsigned int duel_088D13CC(DuelAct *a, unsigned int mask)
 {
@@ -51,7 +51,7 @@ int duel_088D14B8(DuelAct *a, unsigned int p, int z)
 int duel_088D1524(DuelAct *a, unsigned int p, int z)
 {
     unsigned int m = 1 << (z + p * 16);
-    int kind = card_attribute_icon_is3(duel.players[p & 1].field[z].card.id) != 0 ? 0xC : 0xD;
+    int kind = CARD_IsThisFusionMonster(duel.players[p & 1].field[z].card.id) != 0 ? 0xC : 0xD;
 
     return duel_act_apply(a, m, kind, 2) != 0;
 }

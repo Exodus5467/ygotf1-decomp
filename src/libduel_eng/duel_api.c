@@ -32,10 +32,10 @@ void duel_0884B368(RecipeData *d);
 void duel_0884B184();
 int duel_piles_swap(int a, RecipeData *d);
 int duel_tag_slot(int side);
-GameState *game_state_get(void);
+GameState *YgSys_GetDuelSettingPtr(void);
 int duel_setup_10_get(void);
 unsigned int duel_turn_get(void);
-void* game_state2_get(void);
+void* YgSys_GetDuelResultLatestPtr(void);
 int duel_slot_has_effect(unsigned int p, int z, int id);
 #ifdef __MWERKS__
 int duel_0880C60C();
@@ -44,7 +44,7 @@ int duel_08809F2C();
 void duel_0880C60C(unsigned int p, int z, int tz, int force, void *g);
 int duel_08809F2C(unsigned int p);
 #endif
-int req_flag_get(int i);
+int YgSys_xDuel_IsBusy(int i);
 
 void duel_start_decks(int a)
 {
@@ -83,7 +83,7 @@ int duel_player_protected(unsigned int p)
 /* Player slot (0-3) acting for side `side` in the current turn of a tag duel. */
 int duel_tag_slot(int side)
 {
-    GameState *g = game_state_get();
+    GameState *g = YgSys_GetDuelSettingPtr();
     unsigned char t0[2][4] = { { 0, 0, 2, 2 }, { 3, 1, 1, 3 } };
     unsigned char t1[2][4] = { { 2, 0, 0, 2 }, { 1, 1, 3, 3 } };
 
@@ -102,7 +102,7 @@ int duel_tag_slot(int side)
 
 int duel_088FE810(int side)
 {
-    int *g = game_state2_get();
+    int *g = YgSys_GetDuelResultLatestPtr();
     int v = g[duel_tag_slot(side)];
 
     if (v <= 0) {
@@ -478,7 +478,7 @@ int duel_req_flag(int i)
     if (i < 0 || i >= 0x60) {
         return 0;
     }
-    return req_flag_get(i);
+    return YgSys_xDuel_IsBusy(i);
 }
 
 void duel_host_cb_set(void (*cb)(void))

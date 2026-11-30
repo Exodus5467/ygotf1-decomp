@@ -10,14 +10,14 @@ typedef struct DdRandSeed {            /* BOOT rand3_seeds entry, 12 bytes */
     unsigned int b, c;
 } DdRandSeed;
 
-extern int rand3_slot;
+extern int gEhMath_nRandIndex;
 extern DdRandSeed rand3_seeds[];
 
-int se_play(int id);
-int se_play_at(int id, int pan);
-int bgm_stop(int x);
-int bgm_fade_out(int x, int ms);
-unsigned int cfg_get_bits_1_3_4(void);
+int YgSys_SndPlaySE(int id);
+int YgSys_SndPlaySE_FadeIn(int id, int pan);
+int YgSys_SndStop(int x);
+int YgSys_SndStop_FadeOut(int x, int ms);
+unsigned int YgSys_GetDuelActionSpeed(void);
 
 int dd_cue_se(int id, int now, int at, unsigned int *flags, unsigned int bit)
 {
@@ -25,7 +25,7 @@ int dd_cue_se(int id, int now, int at, unsigned int *flags, unsigned int bit)
         return 0;
     if (((*flags & bit) ? 1 : 0) == 0 && now >= at) {
         *flags |= bit;
-        return se_play(id);
+        return YgSys_SndPlaySE(id);
     }
     return 0;
 }
@@ -36,7 +36,7 @@ int dd_cue_se_f(int id, float now, float at, unsigned int *flags, unsigned int b
         return 0;
     if (((*flags & bit) ? 1 : 0) == 0 && now >= at) {
         *flags |= bit;
-        return se_play(id);
+        return YgSys_SndPlaySE(id);
     }
     return 0;
 }
@@ -47,7 +47,7 @@ int dd_cue_se_at(int id, int now, int at, int frames, unsigned int *flags, unsig
         return 0;
     if (((*flags & bit) ? 1 : 0) == 0 && now >= at) {
         *flags |= bit;
-        return se_play_at(id, frames * 1000 / 30);
+        return YgSys_SndPlaySE_FadeIn(id, frames * 1000 / 30);
     }
     return 0;
 }
@@ -58,7 +58,7 @@ int dd_cue_bgm_stop(int x, int now, int at, unsigned int *flags, unsigned int bi
         return 0;
     if (((*flags & bit) ? 1 : 0) == 0 && now >= at) {
         *flags |= bit;
-        return bgm_stop(x);
+        return YgSys_SndStop(x);
     }
     return 0;
 }
@@ -69,7 +69,7 @@ int dd_cue_bgm_fade(int x, int now, int at, int frames, unsigned int *flags, uns
         return 0;
     if (((*flags & bit) ? 1 : 0) == 0 && now >= at) {
         *flags |= bit;
-        return bgm_fade_out(x, frames * 1000 / 30);
+        return YgSys_SndStop_FadeOut(x, frames * 1000 / 30);
     }
     return 0;
 }
@@ -77,7 +77,7 @@ int dd_cue_bgm_fade(int x, int now, int at, int frames, unsigned int *flags, uns
 int dd_rand_hit_se(void)
 {
     int ids[5] = { 0x623D, 0x623E, 0x623F, 0x6240, 0x6241 };
-    DdRandSeed *r = &rand3_seeds[rand3_slot];
+    DdRandSeed *r = &rand3_seeds[gEhMath_nRandIndex];
 
     r->lcg *= 0x41C64E6D;
     r->lcg += 0x3039;
@@ -88,12 +88,12 @@ float dd_anim_speed(void)
 {
     float speed[4] = { 0.5f, 1.0f, 2.0f, 3.0f };
 
-    return speed[cfg_get_bits_1_3_4()];
+    return speed[YgSys_GetDuelActionSpeed()];
 }
 
 int dd_anim_step(void)
 {
     int step[4] = { 1, 1, 2, 2 };
 
-    return step[cfg_get_bits_1_3_4()];
+    return step[YgSys_GetDuelActionSpeed()];
 }

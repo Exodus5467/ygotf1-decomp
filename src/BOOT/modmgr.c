@@ -8,17 +8,17 @@
 #include "modmgr.h"
 #include "allegrex.h"
 
-int ehfile_read_async_alias(int dir, const char *name, void *buf, int size, EhfileCallback cb, void *arg);
-int ehfile_request_module(int dir, const char *name, EhfileCallback cb, void *arg);
-static int menu_count_lines(const char *text, int sel);
-static int ehfile_read_done_cb(void *arg, int result);
-int modmgr_load_done_cb(void *arg, int result);
-int modmgr_start(void *arg, int module_id);
-int modmgr_cmp(const void *a, const void *b);
-static void modmgr_addref(ModEntry *m);
-static void modmgr_release(ModEntry *m);
+int EhFile_NbRead(int dir, const char *name, void *buf, int size, EhfileCallback cb, void *arg);
+int EhFile_NbReadModule(int dir, const char *name, EhfileCallback cb, void *arg);
+static int lScrFunc_DrawSelect(const char *text, int sel);
+static int lScrFunc_ReadFile_End_CB(void *arg, int result);
+int lScrFunc_LoadModule_End_CB(void *arg, int result);
+int lEhModule_Load_EndCallback(void *arg, int module_id);
+int lEhModule_Compare_Item(const void *a, const void *b);
+static void lEhModule_IncLoadCount(ModEntry *m);
+static void lEhModule_DecLoadCount(ModEntry *m);
 
-ModTableEntry static_module_table[] = {
+ModTableEntry SYSTEM_MODULES[] = {
     { 1, -2, "libfont.prx", 0, 0 },
     { 2, -1, "videocodec.prx", 0xFF, 0 },
     { 3, -1, "audiocodec.prx", 2, 0 },
@@ -29,14 +29,14 @@ ModTableEntry static_module_table[] = {
     { 0, 0, 0, 0, 0 },
 };
 
-void sys_frame_wait(void)
+void blkVSync(void)
 {
-    ehscript_wake_main();
+    EhScript_BlockScript();
 }
 
 /* Debug text menu: `text` has one entry per line; up/down move, circle selects, cross cancels.
    Returns the index, -1 on cancel, -2 when `cancel_cb` says so. */
-int menu_wait_select(const char *text, int idx, int (*cancel_cb)(void))
+int blkSelect(const char *text, int idx, int (*cancel_cb)(void))
 {
     PadState *pad;
     int n;
@@ -45,12 +45,12 @@ int menu_wait_select(const char *text, int idx, int (*cancel_cb)(void))
     idx = ALLEGREX_MAX(idx, 0);
     no_cb = !cancel_cb; /* hoisted by the programmer, not the compiler */
     for (;;) {
-        n = menu_count_lines(text, idx);
+        n = lScrFunc_DrawSelect(text, idx);
         idx = ALLEGREX_MIN(idx, n - 1);
-        pad = pad_get();
+        pad = EhPad_Get();
         if (!no_cb) {
             if (cancel_cb()) {
-                sys_frame_wait();
+                blkVSync();
                 return -2;
             }
         }
@@ -59,42 +59,42 @@ int menu_wait_select(const char *text, int idx, int (*cancel_cb)(void))
         } else if (pad->b.dir_rep & 0x40) {
             idx = (idx + 1) % n;
         } else if (pad->b.trig & 0x2000) {
-            sys_frame_wait();
+            blkVSync();
             return idx;
         } else if (pad->b.trig & 0x4000) {
-            sys_frame_wait();
+            blkVSync();
             return -1;
         }
-        sys_frame_wait();
+        blkVSync();
     }
 }
 
-int ehfile_read_sync(int dir, const char *name, void *buf, int size)
+int blkReadFile(int dir, const char *name, void *buf, int size)
 {
     int done = 0;
 
-    ehfile_read_async_alias(dir, name, buf, size, ehfile_read_done_cb, &done);
+    EhFile_NbRead(dir, name, buf, size, lScrFunc_ReadFile_End_CB, &done);
     while (done == 0)
-        sys_frame_wait();
+        blkVSync();
     return done;
 }
 
-int modmgr_load_sync(int dir, const char *name)
+int blkLoadModule(int dir, const char *name)
 {
     int id = 0;
 
-    ehfile_request_module(dir, name, modmgr_load_done_cb, &id);
+    EhFile_NbReadModule(dir, name, lScrFunc_LoadModule_End_CB, &id);
     while (id == 0)
-        sys_frame_wait();
+        blkVSync();
     return id;
 }
 
-int modmgr_load_and_start(int dir, const char *name)
+int blkLoadAndStartModule(int dir, const char *name)
 {
     int status;
     int id;
 
-    id = modmgr_load_sync(dir, name);
+    id = blkLoadModule(dir, name);
     if (id <= 0)
         return id;
     sceKernelStartModule(id, 0, 0, &status, 0);
@@ -102,7 +102,7 @@ int modmgr_load_and_start(int dir, const char *name)
 }
 
 /* Copies each line into a scratch buffer (the print was compiled out) and counts them. */
-static int menu_count_lines(const char *text, int sel)
+static int lScrFunc_DrawSelect(const char *text, int sel)
 {
     char line[128];
     char *p;
@@ -126,7 +126,7 @@ static int menu_count_lines(const char *text, int sel)
     return n;
 }
 
-static int ehfile_read_done_cb(void *arg, int result)
+static int lScrFunc_ReadFile_End_CB(void *arg, int result)
 {
     if (result < 0)
         return -1;
@@ -134,7 +134,7 @@ static int ehfile_read_done_cb(void *arg, int result)
     return 1;
 }
 
-int modmgr_load_done_cb(void *arg, int result)
+int lScrFunc_LoadModule_End_CB(void *arg, int result)
 {
     if (result <= 0)
         return -1;
@@ -142,12 +142,12 @@ int modmgr_load_done_cb(void *arg, int result)
     return 1;
 }
 
-void modmgr_init(int arg_m1, int arg_m2)
+void EhModule_Init(int arg_m1, int arg_m2)
 {
-    ModTableEntry *e = static_module_table;
+    ModTableEntry *e = SYSTEM_MODULES;
 
     memset(&modmgr, 0, sizeof modmgr);
-    if (static_module_table[0].name) {
+    if (SYSTEM_MODULES[0].name) {
         do {
             switch (e->arg) { /* mwcc tests cases in reverse source order: -2 is tested first */
             case -1:
@@ -160,31 +160,31 @@ void modmgr_init(int arg_m1, int arg_m2)
             e++;
         } while (e->name);
     }
-    modmgr_register_table(static_module_table);
+    EhModule_RegistUserPrx(SYSTEM_MODULES);
 }
 
-int modmgr_load_by_id(int id)
+int EhModule_Load(int id)
 {
-    return modmgr_load_ex(id, 0, 0, &modmgr_status_by_id, 0);
+    return EhModule_LoadEx(id, 0, 0, &modmgr_status_by_id, 0);
 }
 
-int modmgr_load_ex(int id, int argsize, void *argp, int *status, void *opt)
+int EhModule_LoadEx(int id, int argsize, void *argp, int *status, void *opt)
 {
     ModEntry *m;
 
-    m = modmgr_find(id);
+    m = lEhModule_SearchItem(id);
     if (m == 0)
         return 1;
     if (status == 0)
         status = &modmgr_status_default;
-    modmgr_addref(m);
+    lEhModule_IncLoadCount(m);
     if (m->state != 0)
         return 0;
     switch (m->type) {
     case -1:
         return 0;
     case 0:
-        ehfile_request_module(m->arg, m->name, modmgr_start, m);
+        EhFile_NbReadModule(m->arg, m->name, lEhModule_Load_EndCallback, m);
         m->state = 1;
         m->argsize = argsize;
         m->argp = argp;
@@ -205,7 +205,7 @@ int modmgr_load_ex(int id, int argsize, void *argp, int *status, void *opt)
     return 0;
 }
 
-int modmgr_none_loading(void)
+int EhModule_IsAllLoaded(void)
 {
     ModMgr *mm = &modmgr;
     int i;
@@ -216,12 +216,12 @@ int modmgr_none_loading(void)
     return 1;
 }
 
-int modmgr_update(int id)
+int EhModule_Unload(int id)
 {
     ModEntry *m;
     int status;
 
-    m = modmgr_find(id);
+    m = lEhModule_SearchItem(id);
     if (m == 0)
         return 1;
     switch (m->state) {
@@ -230,7 +230,7 @@ int modmgr_update(int id)
     case 1:
         return 1;
     case 2:
-        modmgr_release(m);
+        lEhModule_DecLoadCount(m);
         if (m->refcount <= 0) {
             switch (m->type) {
             case -1:
@@ -257,7 +257,7 @@ int modmgr_update(int id)
     return 0;
 }
 
-int modmgr_register_table(const ModTableEntry *t)
+int EhModule_RegistUserPrx(const ModTableEntry *t)
 {
     ModMgr *mm = &modmgr;
     ModEntry *m;
@@ -284,18 +284,18 @@ int modmgr_register_table(const ModTableEntry *t)
         }
         t++;
     }
-    qsort(mm->entries, mm->count, sizeof(ModEntry), modmgr_cmp);
+    qsort(mm->entries, mm->count, sizeof(ModEntry), lEhModule_Compare_Item);
     return dup;
 }
 
-ModEntry *modmgr_find(int id)
+ModEntry *lEhModule_SearchItem(int id)
 {
     int key = id;
-    return bsearch(&key, modmgr.entries, modmgr.count, sizeof(ModEntry), modmgr_cmp);
+    return bsearch(&key, modmgr.entries, modmgr.count, sizeof(ModEntry), lEhModule_Compare_Item);
 }
 
 /* ehfile callback: the PRX is loaded, start it with the saved arguments. */
-int modmgr_start(void *arg, int module_id)
+int lEhModule_Load_EndCallback(void *arg, int module_id)
 {
     ModEntry *m = arg;
 
@@ -307,17 +307,17 @@ int modmgr_start(void *arg, int module_id)
     return 1;
 }
 
-int modmgr_cmp(const void *a, const void *b)
+int lEhModule_Compare_Item(const void *a, const void *b)
 {
     return *(const int *)b - *(const int *)a;
 }
 
-static void modmgr_addref(ModEntry *m)
+static void lEhModule_IncLoadCount(ModEntry *m)
 {
     m->refcount++;
 }
 
-static void modmgr_release(ModEntry *m)
+static void lEhModule_DecLoadCount(ModEntry *m)
 {
     m->refcount--;
 }

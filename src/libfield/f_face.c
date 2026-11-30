@@ -4,8 +4,8 @@
    tutorial/face/bu_xxx.ehp) of the character teaching, with blinking and the talking mouth. */
 #include "libfield.h"
 
-int rand_next_alias(void);
-void ehfile_read_async_alias(int dir, const char *name, void *buf, int size, int (*cb)(void *, int), void *arg);
+int YgSys_rand(void);
+void EhFile_NbRead(int dir, const char *name, void *buf, int size, int (*cb)(void *, int), void *arg);
 
 int fface_loaded(FieldFace *f, int size);
 void fface_set(FieldFace *f, int blink, int talk, int anim);
@@ -42,7 +42,7 @@ FaceAnim fface_anims[11][19] = {
 
 FieldFace *fface_new(void *heap, unsigned short chara)
 {
-    FieldFace *f = heap_alloc(heap, sizeof(FieldFace));
+    FieldFace *f = EhHeap_Alloc(heap, sizeof(FieldFace));
     int idx;
     unsigned int i;
     const char *path;
@@ -62,9 +62,9 @@ FieldFace *fface_new(void *heap, unsigned short chara)
         }
         if (idx >= 0) {
             path = fface_files[idx].path;
-            size = ehfile_get_size(3, path);
-            f->pack = heap_alloc(heap, size);
-            ehfile_read_async_alias(3, path, f->pack, size, (int (*)(void *, int))fface_loaded, f);
+            size = EhFile_GetFileSize(3, path);
+            f->pack = EhHeap_Alloc(heap, size);
+            EhFile_NbRead(3, path, f->pack, size, (int (*)(void *, int))fface_loaded, f);
             f->chara = chara;
             f->face = idx;
         }
@@ -89,32 +89,32 @@ void *fface_draw(void *list, FieldFace *f, int x, int y)
     if (!f->loaded)
         return list;
     memset(&o, 0, sizeof(o));
-    o.time = *gfx_get_state();
+    o.time = *EhGe_GetInfo();
     o.x = x;
     o.flags = 0x10000;
     o.y = y;
     if (f->body != 0) {
-        list = gfx_begin_2d(list);
-        list = gfx_end_2d(ehf_draw(list, f->body, &o));
+        list = EhfDraw_SetupViewPre(list);
+        list = EhfDraw_SetupViewPost(EhfDraw_DrawParam(list, f->body, &o));
     }
     if (f->mouth != 0) {
-        void *l = gfx_begin_2d(list);
+        void *l = EhfDraw_SetupViewPre(list);
 
-        list = gfx_end_2d(ehf_draw(l, f->mouth, &o));
+        list = EhfDraw_SetupViewPost(EhfDraw_DrawParam(l, f->mouth, &o));
     }
     if (f->blink) {
         if (f->count >= f->next) {
-            if ((int)ehf_get_frame_count(f->body) % 15 == 14) {
+            if ((int)EhfDraw_GetCurrentFrame(f->body) % 15 == 14) {
                 frame = fface_frame(f->face, f->anim);
                 f->count = 0;
-                f->next = rand_next_alias() % 0xD2 + 0x5A;
-                ehf_set_anim(f->body, frame, frame + 1);
+                f->next = YgSys_rand() % 0xD2 + 0x5A;
+                EhfDraw_SetLoopRange(f->body, frame, frame + 1);
             }
         } else {
             f->count++;
             if (f->count >= f->next) {
                 frame = fface_frame(f->face, f->anim);
-                ehf_set_anim(f->body, frame + 4, frame + 0xF);
+                EhfDraw_SetLoopRange(f->body, frame + 4, frame + 0xF);
             }
         }
     }
@@ -134,7 +134,7 @@ void fface_set(FieldFace *f, int blink, int talk, int anim)
     if (blink != f->blink) {
         f->count = 0;
         if (blink != 0)
-            f->next = rand_next_alias() % 0xD2 + 0x5A;
+            f->next = YgSys_rand() % 0xD2 + 0x5A;
         else
             f->next = 0;
         f->blink = blink;
@@ -142,7 +142,7 @@ void fface_set(FieldFace *f, int blink, int talk, int anim)
     if (anim_changed) {
         frame = fface_frame(f->face, anim);
         if (f->body != 0)
-            ehf_set_anim(f->body, frame, frame + 1);
+            EhfDraw_SetLoopRange(f->body, frame, frame + 1);
         talk_changed = 1;
         f->anim = anim;
     }
@@ -150,9 +150,9 @@ void fface_set(FieldFace *f, int blink, int talk, int anim)
         frame = fface_frame(f->face, f->anim);
         if (f->mouth != 0) {
             if (talk != 0)
-                ehf_set_anim(f->mouth, frame + 4, frame + 0xF);
+                EhfDraw_SetLoopRange(f->mouth, frame + 4, frame + 0xF);
             else
-                ehf_set_anim(f->mouth, frame, frame + 1);
+                EhfDraw_SetLoopRange(f->mouth, frame, frame + 1);
         }
         f->talk = talk;
     }
@@ -167,8 +167,8 @@ void fface_free(FieldFace *f)
         heap = f->heap;
         g = f;
         if (f->pack != 0)
-            heap_set_level(heap, f->pack);
-        heap_set_level(heap, (void *)g);
+            EhHeap_Free(heap, f->pack);
+        EhHeap_Free(heap, (void *)g);
     }
 }
 
@@ -189,9 +189,9 @@ int fface_loaded(FieldFace *f, int size)
     int ok = size > 0;
 
     if (ok) {
-        ehp_mount(0, f->pack);
-        f->body = ehp_find(f->pack, "body.ehf", 0);
-        f->mouth = ehp_find(f->pack, "mouth.ehf", 0);
+        EhFolder_CreateFromMemory(0, f->pack);
+        f->body = EhFolder_SearchFile(f->pack, "body.ehf", 0);
+        f->mouth = EhFolder_SearchFile(f->pack, "mouth.ehf", 0);
         f->blink = 1;
         f->talk = 1;
         f->anim = 1;

@@ -13,10 +13,10 @@ unsigned short title_scene_push(int scene, int arg);
 
 unsigned short title_scene_push(int scene, int arg)
 {
-    sys_state_set_callbacks(0, 0, 0);
-    gfx_overlay_enable(1);
-    sys_frame_wait();
-    scene_push(13, scene, arg);
+    EhSys_ChangeMode(0, 0, 0);
+    YgSys_SetLoading(1);
+    blkVSync();
+    YgSys_ModeShift_Call(13, scene, arg);
     return scene;
 }
 
@@ -31,7 +31,7 @@ int title_rand_decks[7] = { 1, 7, 13, 19, 25, 31, 37 };
 /* random duel: two random characters with their decks */
 void title_random_duel_start(void)
 {
-    TGameHdr *gs = (TGameHdr *)game_state_get();
+    TGameHdr *gs = (TGameHdr *)YgSys_GetDuelSettingPtr();
     int i;
     int j;
     int c;
@@ -80,14 +80,14 @@ void title_random_duel_start(void)
         }
     }
     }
-    gamestate_load(gs);
+    YgSys_DuelOrder(gs);
     title_scene_push(6, 0);
 }
 
 /* lesson duel (the lesson id is title.step) */
 void title_lesson_start(void)
 {
-    TGameHdr *gs = (TGameHdr *)game_state_get();
+    TGameHdr *gs = (TGameHdr *)YgSys_GetDuelSettingPtr();
 
     gs->kind = 3;
     gs->tutorial = title.step;
@@ -123,7 +123,7 @@ void title_free_duel_start(void)
 {
     TDuelOpts *const o = &title.duel.opts;
     unsigned char *q = (unsigned char *)&title.duel + 0x1180;
-    TGameHdr *gs = (TGameHdr *)game_state_get();
+    TGameHdr *gs = (TGameHdr *)YgSys_GetDuelSettingPtr();
     TSlotInfo info __attribute__((aligned(16)));
     int last;
 
@@ -191,14 +191,14 @@ void title_free_duel_start(void)
         if (p->type == 1)
             last = i;
     }
-    gamestate_load(gs);
+    YgSys_DuelOrder(gs);
     if (last >= 0) {
         PlayerSlot *ls = &gs->slot[last];
         int side = 0;
 
         if (gs->kind2 == 2)
             side = 1;
-        gamestate_fill_partner_list(SLOT_RECIPE(ls), side);
+        YgSys_Recipe_SetRentalCardInDuel(SLOT_RECIPE(ls), side);
     }
     tpartner_free();
     title_scene_push(6, 0);
@@ -207,7 +207,7 @@ void title_free_duel_start(void)
 /* deck tutorial duel (title.arg = 7 + tutorial id) */
 void title_dtut_duel_start(void)
 {
-    TGameHdr *gs = (TGameHdr *)game_state_get();
+    TGameHdr *gs = (TGameHdr *)YgSys_GetDuelSettingPtr();
 
     gs->tutorial = title.arg - 7;
     gs->rematch = 0;

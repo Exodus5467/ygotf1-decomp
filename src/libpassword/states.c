@@ -1,7 +1,7 @@
 // @range 0x0880597C-0x08807460
 // @rodata 0x0880B460-0x0880B484
 /* Password screen scenes: intro message, keypad input (8 digits), digit reveal and lookup
-   (card_id_from_password), card found (name typed out, card added to the collection), not found,
+   (CARD_GetCardIDByPassword), card found (name typed out, card added to the collection), not found,
    quit. Messages come from strTbl_<lang>.bin and are typed out one glyph every 2 frames. */
 #include "libpassword.h"
 
@@ -38,28 +38,28 @@ void st_intro(void)
 
     switch (pw.step) {
     case 0:
-        wcscpy(pw.text, table_get_entry(res_get(RES_STRINGS), 1));
-        pw.text_len = wtext_count_tags(pw.text);
+        YgSys_wcscpy(pw.text, YgSys_GetStrFromResource(res_get(RES_STRINGS), 1));
+        pw.text_len = YgFont_GetCharNumOnDrawScreen(pw.text);
         pw.text_pos = 0;
         pw.typing = 1;
         pw.timer = 0;
         pw.step = 1;
-        rand3_seeds[rand3_slot].lcg = 3;
+        rand3_seeds[gEhMath_nRandIndex].lcg = 3;
         break;
     case 1:
-        if (pad_get()->b.trig & 0x6000) {
+        if (EhPad_Get()->b.trig & 0x6000) {
             pw.text_pos = pw.text_len;
             digits_refresh();
             pw.cur.anim = 0;
             key_set_anim(key_at(pw.cur.col, pw.cur.row), 0);
             pw.scene = 2;
-            bgm_stop(0x627E);
+            YgSys_SndStop(0x627E);
             pw.timer = 0;
             pw.text_skip = 1;
             pw.typing = 0;
         } else {
             if (!pw.text_skip) {
-                r = &rand3_seeds[rand3_slot];
+                r = &rand3_seeds[gEhMath_nRandIndex];
                 r->lcg *= 0x41C64E6D;
                 r->lcg += 0x3039;
                 key_set_anim((int)(r->lcg >> 16 & 0x7FFF) % 12, 2);
@@ -70,7 +70,7 @@ void st_intro(void)
                     pw.cur.anim = 0;
                     key_set_anim(key_at(pw.cur.col, pw.cur.row), 0);
                     pw.scene = 2;
-                    bgm_stop(0x627E);
+                    YgSys_SndStop(0x627E);
                     pw.text_skip = 1;
                     pw.typing = 0;
                 }
@@ -94,7 +94,7 @@ void st_input(void)
     int i;
     KeyCursor prev;
 
-    pad = pad_get();
+    pad = EhPad_Get();
     c = &pw.cur;
     key = key_at(c->col, c->row);
     memcpy(&prev, c, 2);
@@ -105,7 +105,7 @@ void st_input(void)
         }
     }
     trig = pad->b.trig;
-    if (trig & region_pick_value(0)) {
+    if (trig & YgSys_GetAssignButton(0)) {
         ok = 1;
         switch (key) {
         case KEY_ENTER:
@@ -114,7 +114,7 @@ void st_input(void)
             pw.step = 0;
             pw.timer = 0;
             pw.scene = 3;
-            se_play(0x6282);
+            YgSys_SndPlaySE(0x6282);
             break;
         case KEY_BACK:
             if (pw.ndigits == 0) {
@@ -124,7 +124,7 @@ void st_input(void)
             digit_set_anim(pw.ndigits, GLYPH_BLANK);
             pw.ndigits--;
             digit_set_anim(pw.ndigits, GLYPH_CURSOR);
-            se_play(0x6281);
+            YgSys_SndPlaySE(0x6281);
             break;
         case KEY_CLEAR:
             if (pw.ndigits == 0) {
@@ -135,13 +135,13 @@ void st_input(void)
             digit_set_anim(0, GLYPH_CURSOR);
             for (i = 1; i < 8; i++)
                 digit_set_anim(i, GLYPH_BLANK);
-            se_play(0x6280);
+            YgSys_SndPlaySE(0x6280);
             break;
         default:
             digit_set_anim(pw.ndigits, key);
             pw.digits[pw.ndigits++] = key;
             digit_set_anim(pw.ndigits, GLYPH_CURSOR);
-            se_play(0x627F);
+            YgSys_SndPlaySE(0x627F);
             if (pw.ndigits >= 8) {
                 c->row = 0;
                 c->col = c->col & 0xFE;
@@ -153,7 +153,7 @@ void st_input(void)
             key_set_anim(key, 1);
             return;
         }
-    } else if (trig & region_pick_value(1)) {
+    } else if (trig & YgSys_GetAssignButton(1)) {
         pw.step = 0;
         pw.timer = 0;
         pw.scene = 6;
@@ -224,17 +224,17 @@ void st_check(void)
     switch (pw.step) {
     case 0:
         if (++pw.timer >= 30) {
-            wcscpy(pw.text, table_get_entry(res_get(RES_STRINGS), 12));
-            pw.text_len = wtext_count_tags(pw.text);
+            YgSys_wcscpy(pw.text, YgSys_GetStrFromResource(res_get(RES_STRINGS), 12));
+            pw.text_len = YgFont_GetCharNumOnDrawScreen(pw.text);
             pw.text_pos = 0;
             pw.timer = 0;
             pw.step = 1;
             pw.typing = 1;
-            se_play(0x6283);
+            YgSys_SndPlaySE(0x6283);
         }
         break;
     case 1:
-        if (pad_get()->b.trig & 0x6000) {
+        if (EhPad_Get()->b.trig & 0x6000) {
             pw.text_pos = pw.text_len;
             pw.step++;
             pw.timer = 0;
@@ -255,16 +255,16 @@ void st_check(void)
         }
         break;
     case 10:
-        bgm_stop(0x6283);
+        YgSys_SndStop(0x6283);
         pass = 0;
         for (i = 0; i < 8; i++) {
             pass *= 10;
             pass += pw.digits[i];
         }
-        id = card_id_from_password(pass);
-        if (id >= 0xFA7 && id <= 0x1B2D && card_get_flag31(id) && !card_is_forbidden(id)) {
+        id = CARD_GetCardIDByPassword(pass);
+        if (id >= 0xFA7 && id <= 0x1B2D && CARD_GetCardExistFlag(id) && !card_is_forbidden(id)) {
             pw.card_id = id;
-            cip_read_card(pw.cip, id, inv_get_hi(id));
+            YgSysCIP_GetGimImage(pw.cip, id, YgSys_GetCardOffset(id));
             pw.scene = 4;
         } else {
             pw.scene = 5;
@@ -277,7 +277,7 @@ void st_check(void)
 }
 
 /* scene 4: "password <n>" message, the card name typed out, the card image, then the second message
-   and the help lines; the card goes into the collection (inv_set_bit0) */
+   and the help lines; the card goes into the collection (YgSys_SetRental) */
 int st_found(void)
 {
     unsigned short msg[0x400];
@@ -288,9 +288,9 @@ int st_found(void)
     switch (pw.step) {
     case 0:
         if (++pw.timer >= 30) {
-            wsprintf(msg, table_get_entry(res_get(RES_STRINGS), 3), pw.password);
-            wcscpy(pw.text, msg);
-            pw.text_len = wtext_count_tags(pw.text);
+            YgSys_swprintf(msg, YgSys_GetStrFromResource(res_get(RES_STRINGS), 3), pw.password);
+            YgSys_wcscpy(pw.text, msg);
+            pw.text_len = YgFont_GetCharNumOnDrawScreen(pw.text);
             pw.text_pos = 0;
             pw.timer = 0;
             pw.step = 1;
@@ -301,11 +301,11 @@ int st_found(void)
         if (++pw.timer >= 2) {
             if (++pw.text_pos >= pw.text_len) {
                 pw.step = 2;
-                wtext_strip_tags(name, card_get_name(pw.card_id));
-                wsprintf(pw.name_full, table_get_entry(res_get(RES_STRINGS), 2), name);
+                YgFont_DelRubyFromText(name, CARD_GetCardName(pw.card_id));
+                YgSys_swprintf(pw.name_full, YgSys_GetStrFromResource(res_get(RES_STRINGS), 2), name);
                 memset(pw.name_shown, 0, sizeof(pw.name_shown));
                 pw.name_pos = 0;
-                se_play(0x6284);
+                YgSys_SndPlaySE(0x6284);
             }
             pw.timer = 0;
         }
@@ -332,21 +332,21 @@ int st_found(void)
         if (++pw.timer >= 60) {
             pw.step = 4;
             pw.timer = 0;
-            se_play(0x6286);
+            YgSys_SndPlaySE(0x6286);
         }
         break;
     case 4:
         pw.timer++;
-        if (pw.timer > 120 && ((pad_get()->b.trig & 0x6000) || pw.timer > 600)) {
-            inv_set_bit0(pw.card_id);
+        if (pw.timer > 120 && ((EhPad_Get()->b.trig & 0x6000) || pw.timer > 600)) {
+            YgSys_SetRental(pw.card_id);
             pw.step = 5;
             pw.timer = 0;
         }
         break;
     case 5:
         if (++pw.timer >= 120) {
-            wcscpy(pw.text2, table_get_entry(res_get(RES_STRINGS), 4));
-            pw.text_len = wtext_count_tags(pw.text2);
+            YgSys_wcscpy(pw.text2, YgSys_GetStrFromResource(res_get(RES_STRINGS), 4));
+            pw.text_len = YgFont_GetCharNumOnDrawScreen(pw.text2);
             pw.text2_pos = 0;
             pw.step = 6;
             pw.timer = 0;
@@ -354,7 +354,7 @@ int st_found(void)
         }
         break;
     case 6:
-        if (pad_get()->b.trig & 0x6000) {
+        if (EhPad_Get()->b.trig & 0x6000) {
             pw.text2_pos = pw.text_len;
             pw.step = 7;
             pw.typing = 0;
@@ -368,9 +368,9 @@ int st_found(void)
         }
         break;
     case 7:
-        if (pad_get()->b.trig & region_pick_value(1))
+        if (EhPad_Get()->b.trig & YgSys_GetAssignButton(1))
             return 1;
-        if (pad_get()->b.trig & region_pick_value(0)) {
+        if (EhPad_Get()->b.trig & YgSys_GetAssignButton(0)) {
             pw.timer = 0;
             pw.step = 8;
         }
@@ -397,9 +397,9 @@ int st_not_found(void)
     switch (pw.step) {
     case 0:
         if (++pw.timer >= 30) {
-            wsprintf(msg, table_get_entry(res_get(RES_STRINGS), 10), pw.password);
-            wcscpy(pw.text, msg);
-            pw.text_len = wtext_count_tags(pw.text);
+            YgSys_swprintf(msg, YgSys_GetStrFromResource(res_get(RES_STRINGS), 10), pw.password);
+            YgSys_wcscpy(pw.text, msg);
+            pw.text_len = YgFont_GetCharNumOnDrawScreen(pw.text);
             pw.text_pos = 0;
             pw.timer = 0;
             pw.step = 1;
@@ -410,16 +410,16 @@ int st_not_found(void)
         if (++pw.timer >= 2) {
             if (++pw.text_pos >= pw.text_len) {
                 pw.step = 2;
-                wcscpy(pw.text2, table_get_entry(res_get(RES_STRINGS), 11));
-                pw.text_len = wtext_count_tags(pw.text2);
+                YgSys_wcscpy(pw.text2, YgSys_GetStrFromResource(res_get(RES_STRINGS), 11));
+                pw.text_len = YgFont_GetCharNumOnDrawScreen(pw.text2);
                 pw.text2_pos = 0;
-                se_play(0x6285);
+                YgSys_SndPlaySE(0x6285);
             }
             pw.timer = 0;
         }
         break;
     case 2:
-        if (pad_get()->b.trig & 0x6000) {
+        if (EhPad_Get()->b.trig & 0x6000) {
             pw.text2_pos = pw.text_len;
             pw.step = 3;
             pw.timer = 0;
@@ -434,9 +434,9 @@ int st_not_found(void)
         }
         break;
     case 3:
-        if (pad_get()->b.trig & region_pick_value(1))
+        if (EhPad_Get()->b.trig & YgSys_GetAssignButton(1))
             return 1;
-        if (pad_get()->b.trig & region_pick_value(0)) {
+        if (EhPad_Get()->b.trig & YgSys_GetAssignButton(0)) {
             pw.timer = 0;
             pw.step = 4;
         }
@@ -461,8 +461,8 @@ int st_quit(void)
     switch (pw.step) {
     case 0:
         if (++pw.timer >= 30) {
-            wcscpy(pw.text, table_get_entry(res_get(RES_STRINGS), 9));
-            pw.text_len = wtext_count_tags(pw.text);
+            YgSys_wcscpy(pw.text, YgSys_GetStrFromResource(res_get(RES_STRINGS), 9));
+            pw.text_len = YgFont_GetCharNumOnDrawScreen(pw.text);
             pw.text_pos = 0;
             pw.timer = 0;
             pw.step = 1;
@@ -470,7 +470,7 @@ int st_quit(void)
         }
         break;
     case 1:
-        if (pad_get()->b.trig & 0x6000) {
+        if (EhPad_Get()->b.trig & 0x6000) {
             pw.text_pos = pw.text_len;
             pw.step = 2;
             pw.timer = 0;
@@ -484,9 +484,9 @@ int st_quit(void)
         }
         break;
     case 2:
-        if (pad_get()->b.trig & region_pick_value(0))
+        if (EhPad_Get()->b.trig & YgSys_GetAssignButton(0))
             return 1;
-        if (pad_get()->b.trig & region_pick_value(1)) {
+        if (EhPad_Get()->b.trig & YgSys_GetAssignButton(1)) {
             pw.timer = 0;
             pw.step = 3;
         }

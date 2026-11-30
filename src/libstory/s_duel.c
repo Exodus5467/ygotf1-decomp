@@ -44,11 +44,11 @@ int st_pl_x14_get(void);
 int st_chr_deck(int chr);
 void st_chr_note_deck(int chr);
 int st_chr_costume(int chr);
-void deck_slot_add_card(int i, unsigned int id);
-unsigned short *chara_get_name(int i, int j);
-unsigned short *recipe_get_name(int n);
-void recipe_load(int n, RecipeData *out);
-void gamestate_load(const void *src);
+void YgSys_AddNpcRecipe(int i, unsigned int id);
+unsigned short *YgSys_GetChrNameFromID(int i, int j);
+unsigned short *YgSys_Recipe_GetNameFromID(int n);
+void YgSys_Recipe_Id2Deck(int n, RecipeData *out);
+void YgSys_DuelOrder(const void *src);
 
 void st_costume_face(int *out, int costume);
 
@@ -324,9 +324,9 @@ void st_duel_prepare(void)
             break;
         case 5:
             for (i = 0; i < 2; i++) {
-                memcpy(st_duel.slot[i].name, chara_get_name(0, st_duel.slot[i].type), 0x30);
-                memcpy(st_duel.slot[i].deck_name, recipe_get_name(st_duel.slot[i].deck_id), 0x40);
-                recipe_load(st_duel.slot[i].deck_id, &st_duel.slot[i].recipe);
+                memcpy(st_duel.slot[i].name, YgSys_GetChrNameFromID(0, st_duel.slot[i].type), 0x30);
+                memcpy(st_duel.slot[i].deck_name, YgSys_Recipe_GetNameFromID(st_duel.slot[i].deck_id), 0x40);
+                YgSys_Recipe_Id2Deck(st_duel.slot[i].deck_id, &st_duel.slot[i].recipe);
             }
             all = 0;
             break;
@@ -335,7 +335,7 @@ void st_duel_prepare(void)
             if (all && i == 0)
                 continue;
             st_chr_note_deck(st_id_to_deck(st_duel.slot[i].type));
-            deck_slot_add_card(st_duel.slot[i].type, st_duel.slot[i].deck_id);
+            YgSys_AddNpcRecipe(st_duel.slot[i].type, st_duel.slot[i].deck_id);
         }
         break;
     case 2:
@@ -343,11 +343,11 @@ void st_duel_prepare(void)
             if (i == 2)
                 continue;
             st_chr_note_deck(st_id_to_deck(st_duel.slot[i].type));
-            deck_slot_add_card(st_duel.slot[i].type, st_duel.slot[i].deck_id);
+            YgSys_AddNpcRecipe(st_duel.slot[i].type, st_duel.slot[i].deck_id);
         }
         break;
     }
-    gamestate_load(&st_duel);
+    YgSys_DuelOrder(&st_duel);
 }
 
 void st_lesson_duel_start(void)
@@ -357,7 +357,7 @@ void st_lesson_duel_start(void)
     memset(&gs, 0, sizeof(gs));
     gs.kind = 2;
     gs.lesson = st_duel_hdr.lesson;
-    gamestate_load(&gs);
+    YgSys_DuelOrder(&gs);
 }
 
 void st_lesson_duel_start2(void)
@@ -367,7 +367,7 @@ void st_lesson_duel_start2(void)
     memset(&gs, 0, sizeof(gs));
     gs.kind = 3;
     gs.lesson = st_duel_hdr.lesson;
-    gamestate_load(&gs);
+    YgSys_DuelOrder(&gs);
 }
 
 /* face variant of a costume */

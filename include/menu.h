@@ -12,7 +12,7 @@ typedef struct MenuItemDef {           /* 0x78 bytes, owned by the caller */
     unsigned char pad0b;
     short x;                           /* +0x0C */
     short y;                           /* +0x0E */
-    short z;                           /* +0x10 draw order (menu_layout sorts by it) */
+    short z;                           /* +0x10 draw order (ygBasicWindow_Draw sorts by it) */
     short pad12;
     int auto_size;                     /* +0x14 size the frame to the text */
     unsigned short max_w;              /* +0x18 0 = screen */
@@ -46,7 +46,7 @@ typedef struct MenuItemDef {           /* 0x78 bytes, owned by the caller */
     int close_anim;                    /* +0x64 */
     float scale_x;                     /* +0x68 */
     float scale_y;                     /* +0x6C */
-    int anchor;                        /* +0x70 0..6, see menu_anchor_rect */
+    int anchor;                        /* +0x70 0..6, see ygBasicWindow_GetLTAndRB */
     int pad74;
 } MenuItemDef;
 
@@ -94,41 +94,41 @@ typedef struct WPiece {                /* a window01.gim sub-rectangle, in texel
 
 /* .rodata of the menu unit (0x08875600..0x088756D8), defined in menu.c */
 extern const char window01_gim[];
-extern const WPiece wframe_a[10];      /* style 0..3 frame: 4 corners, top, left, right, bottom, center, tab */
-extern const WPiece wtitle[4];         /* title bar pieces */
-extern const int wstep_a[2];           /* texel offset per style (x, y) for frame A */
-extern const WPiece wframe_b[9];       /* style 4..7 frame */
-extern const int wstep_b[2];
+extern const WPiece c_spriteUvInfoNormal[10];      /* style 0..3 frame: 4 corners, top, left, right, bottom, center, tab */
+extern const WPiece c_spriteUvInfoCaption[4];         /* title bar pieces */
+extern const int c_ivec2UvOffsetNormal[2];           /* texel offset per style (x, y) for frame A */
+extern const WPiece c_spriteUvInfoEmphasis[9];       /* style 4..7 frame */
+extern const int c_ivec2UvOffsetEmphasis[2];
 /* frame border sizes used for the content rectangle */
-#define MENU_PAD_Y (wframe_a[4].h)
-#define MENU_PAD_X (wframe_a[5].w)
-#define MENU_PAD_W (wframe_a[6].w)
-#define MENU_PAD_H (wframe_a[7].h)
+#define MENU_PAD_Y (c_spriteUvInfoNormal[4].h)
+#define MENU_PAD_X (c_spriteUvInfoNormal[5].w)
+#define MENU_PAD_W (c_spriteUvInfoNormal[6].w)
+#define MENU_PAD_H (c_spriteUvInfoNormal[7].h)
 
-void menu_init(Menu *m, void *heap);
-int menu_add_item(Menu *m, MenuItemDef *def);
-void menu_free_items(Menu *m);
-void menu_layout(void **dl, Menu *m);
-int menu_remove_item(Menu *m, MenuItemDef *def);
-int menu_item_open(Menu *m, MenuItemDef *def);
-int menu_item_close(Menu *m, MenuItemDef *def);
-int menu_item_is_open(Menu *m, MenuItemDef *def);
-int menu_cursor_y(Menu *m, MenuItemDef *def);
-void menu_item_rect(Menu *m, MenuItemDef *def, int *x, int *y, int *w, int *h);
-int menu_item_state(Menu *m, MenuItemDef *def);
-void menu_slot_free(MenuItem **slot, void *heap);
+void ygBasicWindow_Init(Menu *m, void *heap);
+int ygBasicWindow_Create(Menu *m, MenuItemDef *def);
+void ygBasicWindow_Term(Menu *m);
+void ygBasicWindow_Draw(void **dl, Menu *m);
+int ygBasicWindow_DeleteWindow(Menu *m, MenuItemDef *def);
+int ygBasicWindow_ReqestOpenAnim(Menu *m, MenuItemDef *def);
+int ygBasicWindow_ReqestCloseAnim(Menu *m, MenuItemDef *def);
+int ygBasicWindow_IsFinishAnim(Menu *m, MenuItemDef *def);
+int ygBasicWindow_GetWndStringBottom(Menu *m, MenuItemDef *def);
+void ygBasicWindow_GetWndStringRect(Menu *m, MenuItemDef *def, int *x, int *y, int *w, int *h);
+int ygBasicWindow_GetWndState(Menu *m, MenuItemDef *def);
+void ygBasicWindow_Destroy1Window(MenuItem **slot, void *heap);
 /* menu_draw.c */
-void menu_item_build(void **dl, MenuItem *it, Menu *m);
-void menu_item_build_text(void **dl, MenuItem *it, Menu *m);
-void menu_item_build_frame(void *dl, MenuItem *it, Menu *m, int ghost);
-int menu_item_sprite_count(MenuItem *it, int ghost);
-void menu_anchor_rect(float *tl, float *br, int x, int y, int w, int h, int anchor);
-void menu_sprite(WVertex *v, void *heap, const WPiece *p, int x, int y, int z, int w, int h, unsigned int color, const int *uvoff, int flip);
-int menu_find_free(Menu *m);
-int menu_find_item(Menu *m, MenuItemDef *def);
-int mem_differs(const void *a, const void *b, unsigned int n);
-void mem_swap(void *heap, void *a, void *b, int n);
-unsigned int color_lerp(float t, unsigned int a, unsigned int b);
+void ygBasicWindow_Update1Window(void **dl, MenuItem *it, Menu *m);
+void ygBasicWindow_Draw1Window(void **dl, MenuItem *it, Menu *m);
+void ygBasicWindow_UpdateVtxBuffer(void *dl, MenuItem *it, Menu *m, int ghost);
+int ygBasicWindow_GetVtxCount(MenuItem *it, int ghost);
+void ygBasicWindow_GetLTAndRB(float *tl, float *br, int x, int y, int w, int h, int anchor);
+void ygBasicWindow_SetVtxs(WVertex *v, void *heap, const WPiece *p, int x, int y, int z, int w, int h, unsigned int color, const int *uvoff, int flip);
+int ygBasicWindow_SearchEmptyWindow(Menu *m);
+int ygBasicWindow_SearchWindow(Menu *m, MenuItemDef *def);
+int ygBasicWindow_IsDifference(const void *a, const void *b, unsigned int n);
+void ygBasicWindow_Swap(void *heap, void *a, void *b, int n);
+unsigned int ygBasicWindow_ColorLerp(float t, unsigned int a, unsigned int b);
 
 #endif
 
@@ -196,20 +196,20 @@ struct MenuWidget {                    /* 0x120 */
     PadState *pad;                     /* +0x11C input override */
 };
 
-void menu_open(MenuWidget *w);
+void YgSelWnd_Init(MenuWidget *w);
 void menu_draw(void **dl, MenuWidget *w);
-int menu_update(MenuWidget *w);
-void menu_set_button(MenuWidget *w, unsigned char b);
-void menu_set_cursor(MenuWidget *w, int index);
-void menu_finish(MenuWidget *w);
-void menu_reset(MenuWidget *w);
-void *menu_draw_button(void *dl, MenuWidget *w, int x, int y, int which, int lit);
-void *menu_draw_cursor(void *dl, MenuWidget *w, int x, int y, int cw, int ch);
-void *menu_draw_selected(void *dl, MenuWidget *w, int x, int y, int cw, int ch);
-void *menu_draw_box(void *dl, int x, int y, int w, int h); /* devolve a lista (menu_draw_cursor repassa) */
-int menu_item_counter(MenuWidget *w);
-void menu_cursor_prev(MenuWidget *w);
-void menu_cursor_prev1(MenuWidget *w);
-void menu_cursor_next(MenuWidget *w);
-void menu_cursor_next1(MenuWidget *w);
-void *menu_draw_arrow(void *dl, int x, int y, int dir);
+int YgSelWnd_Cont(MenuWidget *w);
+void YgSelWnd_DecideButton(MenuWidget *w, unsigned char b);
+void YgSelWnd_DecideSelect(MenuWidget *w, int index);
+void YgSelWnd_ReqestCloseAnim(MenuWidget *w);
+void YgSelWnd_Term(MenuWidget *w);
+void *YgSelWnd_DrawButton(void *dl, MenuWidget *w, int x, int y, int which, int lit);
+void *YgSelWnd_DrawSelectCsr(void *dl, MenuWidget *w, int x, int y, int cw, int ch);
+void *YgSelWnd_DrawSelectItemBG(void *dl, MenuWidget *w, int x, int y, int cw, int ch);
+void *lYgSelWnd_DrawSelCsrBasic(void *dl, int x, int y, int w, int h); /* devolve a lista (YgSelWnd_DrawSelectCsr repassa) */
+int lYgSelWnd_GetWndAnimCount(MenuWidget *w);
+void YgSelWnd_SelCsrDec(MenuWidget *w);
+void lYgSelWnd_SelCsrDecLocal(MenuWidget *w);
+void YgSelWnd_SelCsrInc(MenuWidget *w);
+void lYgSelWnd_SelCsrIncLocal(MenuWidget *w);
+void *YgSelWnd_DrawScrollTriangle(void *dl, int x, int y, int dir);

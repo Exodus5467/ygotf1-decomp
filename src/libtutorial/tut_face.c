@@ -33,13 +33,13 @@ typedef struct TutExprKey {
     unsigned short frame;
 } TutExprKey;
 
-int ehf_set_anim(void *e, int target, int limit);
-int ehf_get_frame_count(void *e);
-void *ehf_draw(void *list, void *ehf, void *opts);
-void *gfx_begin_2d(void *list);
-void *gfx_end_2d(void *list);
-unsigned int *gfx_get_state(void);
-unsigned int rand_next_alias(void);
+int EhfDraw_SetLoopRange(void *e, int target, int limit);
+int EhfDraw_GetCurrentFrame(void *e);
+void *EhfDraw_DrawParam(void *list, void *ehf, void *opts);
+void *EhfDraw_SetupViewPre(void *list);
+void *EhfDraw_SetupViewPost(void *list);
+unsigned int *EhGe_GetInfo(void);
+unsigned int YgSys_rand(void);
 void tut_face_set(TutFace *f, unsigned int show, unsigned int talk, unsigned int expr);
 unsigned short tut_face_frame(unsigned short face, unsigned short expr);
 int tut_face_loaded(TutFace *f, int n);
@@ -75,7 +75,7 @@ TutExprKey tut_face_exprs[11][19] = {
 
 TutFace *tut_face_load(void *heap, unsigned short chara)
 {
-    TutFace *f = heap_alloc(heap, 0x18);
+    TutFace *f = EhHeap_Alloc(heap, 0x18);
     int idx;
     unsigned int i;
     TutFaceFile *ff;
@@ -94,9 +94,9 @@ TutFace *tut_face_load(void *heap, unsigned short chara)
         }
         if (idx >= 0) {
             path = tut_face_files[idx].path;
-            size = ehfile_get_size(3, path);
-            f->pack = heap_alloc(heap, size);
-            ehfile_read_async_alias(3, path, f->pack, size, (int (*)(void *, int))tut_face_loaded, f);
+            size = EhFile_GetFileSize(3, path);
+            f->pack = EhHeap_Alloc(heap, size);
+            EhFile_NbRead(3, path, f->pack, size, (int (*)(void *, int))tut_face_loaded, f);
             f->chara = chara;
             f->index = idx;
         }
@@ -121,31 +121,31 @@ void *tut_face_render(void *list, TutFace *f, int x, int y)
     if (!f->ready)
         return list;
     memset(opts, 0, 0x60);
-    opts[0] = *gfx_get_state();
+    opts[0] = *EhGe_GetInfo();
     ((float *)opts)[5] = x;
     opts[3] = 0x10000;
     ((float *)opts)[6] = y;
     if (f->body != 0) {
-        list = gfx_begin_2d(list);
-        list = gfx_end_2d(ehf_draw(list, f->body, opts));
+        list = EhfDraw_SetupViewPre(list);
+        list = EhfDraw_SetupViewPost(EhfDraw_DrawParam(list, f->body, opts));
     }
     if (f->mouth != 0) {
-        list = gfx_begin_2d(list);
-        list = gfx_end_2d(ehf_draw(list, f->mouth, opts));
+        list = EhfDraw_SetupViewPre(list);
+        list = EhfDraw_SetupViewPost(EhfDraw_DrawParam(list, f->mouth, opts));
     }
     if (f->show) {
         if (f->blink_t >= f->blink_at) {
-            if (ehf_get_frame_count(f->body) % 15 == 14) {
+            if (EhfDraw_GetCurrentFrame(f->body) % 15 == 14) {
                 fr = tut_face_frame(f->index, f->expr);
                 f->blink_t = 0;
-                f->blink_at = (int)rand_next_alias() % 210 + 90;
-                ehf_set_anim(f->body, fr, fr + 1);
+                f->blink_at = (int)YgSys_rand() % 210 + 90;
+                EhfDraw_SetLoopRange(f->body, fr, fr + 1);
             }
         } else {
             f->blink_t++;
             if (f->blink_t >= f->blink_at) {
                 fr = tut_face_frame(f->index, f->expr);
-                ehf_set_anim(f->body, fr + 4, fr + 15);
+                EhfDraw_SetLoopRange(f->body, fr + 4, fr + 15);
             }
         }
     }
@@ -165,7 +165,7 @@ void tut_face_set(TutFace *f, unsigned int show, unsigned int talk, unsigned int
     if (show != f->show) {
         f->blink_t = 0;
         if (show != 0)
-            f->blink_at = (int)rand_next_alias() % 210 + 90;
+            f->blink_at = (int)YgSys_rand() % 210 + 90;
         else
             f->blink_at = 0;
         f->show = show;
@@ -173,7 +173,7 @@ void tut_face_set(TutFace *f, unsigned int show, unsigned int talk, unsigned int
     if (changed) {
         fr = tut_face_frame(f->index, expr);
         if (f->body != 0)
-            ehf_set_anim(f->body, fr, fr + 1);
+            EhfDraw_SetLoopRange(f->body, fr, fr + 1);
         talk_changed = 1;
         f->expr = expr;
     }
@@ -181,9 +181,9 @@ void tut_face_set(TutFace *f, unsigned int show, unsigned int talk, unsigned int
         fr = tut_face_frame(f->index, f->expr);
         if (f->mouth != 0) {
             if (talk != 0)
-                ehf_set_anim(f->mouth, fr + 4, fr + 15);
+                EhfDraw_SetLoopRange(f->mouth, fr + 4, fr + 15);
             else
-                ehf_set_anim(f->mouth, fr, fr + 1);
+                EhfDraw_SetLoopRange(f->mouth, fr, fr + 1);
         }
         f->talk = talk;
     }
@@ -206,9 +206,9 @@ int tut_face_loaded(TutFace *f, int n)
     int ok = n > 0;
 
     if (ok) {
-        ehp_mount(0, f->pack);
-        f->body = ehp_find(f->pack, "body.ehf", 0);
-        f->mouth = ehp_find(f->pack, "mouth.ehf", 0);
+        EhFolder_CreateFromMemory(0, f->pack);
+        f->body = EhFolder_SearchFile(f->pack, "body.ehf", 0);
+        f->mouth = EhFolder_SearchFile(f->pack, "mouth.ehf", 0);
         f->show = 1;
         f->talk = 1;
         f->expr = 1;

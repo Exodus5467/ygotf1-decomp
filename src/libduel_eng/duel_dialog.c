@@ -7,7 +7,7 @@ extern int duel_player_type[2];
 int duel_host_call(int, int, unsigned int, int);
 int duel_088482F8(int a, int b);
 int duel_req_flag(int a);
-unsigned short *card_get_name(int id);
+unsigned short *CARD_GetCardName(int id);
 void duel_wfmt_s(char *dst, char *fmt, unsigned short *arg);
 
 typedef struct DuelDlgCard {
@@ -52,7 +52,7 @@ void duel_0884AD40(char *fmt, int uid)
 {
     char buf[512];
 
-    duel_wfmt_s(buf, fmt, card_get_name(duel.list[uid].id));
+    duel_wfmt_s(buf, fmt, CARD_GetCardName(duel.list[uid].id));
     duel_host_call(0x31, 1, (int)buf, uid);
 }
 

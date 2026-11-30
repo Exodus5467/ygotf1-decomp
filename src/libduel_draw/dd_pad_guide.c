@@ -17,12 +17,12 @@ GuideCaption guide_captions[2][4] = {
 };
 
 void *dd_text(int id);
-void *dl_select_layer(int layer, unsigned int *size);
-int dl_set_list(void *list);
+void *EhPckt_Open(int layer, unsigned int *size);
+int EhPckt_Close(void *list);
 void *dd_gim_get(int id);
-unsigned int font_measure_wtext2(int w, int h, unsigned short *text);
+unsigned int YgFont_GetStrBoxSize(int w, int h, unsigned short *text);
 int int_abs(int x);
-int cfg_get_language(void);
+int YgSys_GetLang(void);
 
 void guide_size(int *w, int *h, GuideCaption *c);
 void *guide_pad(void *dl, int x, int y, int which, GuideCaption *c);
@@ -37,10 +37,10 @@ void guide_draw(void)
     void *gim;
     int x, y;
 
-    font_set_size(12, 12);
+    YgFont_SetSize(12, 12);
     for (i = 0; i < 2; i++)
         guide_size(&w[i], &h[i], guide_captions[i]);
-    if (cfg_get_language() == 0) {
+    if (YgSys_GetLang() == 0) {
         w[0] = w[1] = ALLEGREX_MAX(w[0], w[1]);
         h[0] = ALLEGREX_MAX(h[0], h[1]);
     } else {
@@ -49,15 +49,15 @@ void guide_draw(void)
     }
     tw = w[0] + w[1];
     th = ALLEGREX_MAX(h[0], h[1]);
-    if (cfg_get_language() == 0) {
+    if (YgSys_GetLang() == 0) {
         cx = 314;
         cy = 132;
     } else {
         cx = 240;
         cy = 136;
     }
-    dl = dl_select_layer(8, 0);
-    dl = dl_disable(dl, 1);
+    dl = EhPckt_Open(8, 0);
+    dl = EhPckt_GuDisable(dl, 1);
     gim = dd_gim_get(0x40026);
     if (gim != 0) {
         unsigned short title[2] = { 0xFF0B, 0 };
@@ -65,31 +65,31 @@ void guide_draw(void)
         x = cx - tw / 2 - 5;
         y = cy - th / 2 - 4;
         dl = guide_frame(dl, x, y, tw + 9, th + 9, gim);
-        dl = gim_set_texture(dl, gim);
-        dl = dl_ambient_color(dl, 0xFFFFFFFF);
-        dl = dl_set_tex_filter(dl, 0, 0);
-        dl = draw_set_offsets(dl, 4, 16, 4, 16);
-        dl = draw_sprite(dl, x, y - 14, 0, 0, 38, 0, 0);
-        dl = draw_set_offsets(dl, 1, 16, 36, 16);
-        dl = draw_sprite(dl, x + 4, y - 14, 0, 4, 38, 0, 0);
-        dl = draw_set_offsets(dl, 9, 16, 9, 16);
-        dl = draw_sprite(dl, x + 40, y - 14, 0, 5, 38, 0, 0);
-        dl = draw_set_offsets(dl, 23, 11, 23, 11);
-        dl = draw_sprite(dl, x + 5, y - 11, 0, 94, 22, 0, 0);
-        font_text_set(dl);
-        font_set_size(12, 12);
-        font_draw_text((x + 29) << 6, (y - 11) << 6, (480 - (x + 29)) << 6, title);
-        dl = font_text_clear();
+        dl = EhGimPckt_SetTextureSimple(dl, gim);
+        dl = EhPckt_GuAmbientColor(dl, 0xFFFFFFFF);
+        dl = EhPckt_GuTexFilter(dl, 0, 0);
+        dl = EhPckt_GuSpriteMode(dl, 4, 16, 4, 16);
+        dl = EhPckt_GuDrawSprite(dl, x, y - 14, 0, 0, 38, 0, 0);
+        dl = EhPckt_GuSpriteMode(dl, 1, 16, 36, 16);
+        dl = EhPckt_GuDrawSprite(dl, x + 4, y - 14, 0, 4, 38, 0, 0);
+        dl = EhPckt_GuSpriteMode(dl, 9, 16, 9, 16);
+        dl = EhPckt_GuDrawSprite(dl, x + 40, y - 14, 0, 5, 38, 0, 0);
+        dl = EhPckt_GuSpriteMode(dl, 23, 11, 23, 11);
+        dl = EhPckt_GuDrawSprite(dl, x + 5, y - 11, 0, 94, 22, 0, 0);
+        YgFont_SetEhPckt(dl);
+        YgFont_SetSize(12, 12);
+        YgFont_PrintLine64((x + 29) << 6, (y - 11) << 6, (480 - (x + 29)) << 6, title);
+        dl = YgFont_GetEhPckt();
     }
     for (i = 0; i < 2; i++)
         dl = guide_pad(dl, cx - tw / 2 + w[i] / 2 + (i == 0 ? 0 : w[0]), cy, i, guide_captions[i]);
-    dl = dl_enable(dl, 1);
-    dl_set_list(dl);
+    dl = EhPckt_GuEnable(dl, 1);
+    EhPckt_Close(dl);
 }
 
 void guide_text_size(int *w, int *h, GuideCaption *c)
 {
-    int s = font_measure_wtext2(0x7800, 0x4400, dd_text(c->msg));
+    int s = YgFont_GetStrBoxSize(0x7800, 0x4400, dd_text(c->msg));
 
     *w = (((s >> 16) & 0xFFFF) + 63) >> 6;
     *h = ((s & 0xFFFF) + 63) >> 6;
@@ -122,11 +122,11 @@ void *guide_pad_picture(void *dl, int x, int y, int which)
     void *gim = dd_gim_get(0x40026);
 
     if (gim != 0) {
-        dl = gim_set_texture(dl, gim);
-        dl = dl_ambient_color(dl, 0xFFFFFFFF);
-        dl = dl_set_tex_filter(dl, 0, 0);
-        dl = draw_set_offsets(dl, 47, 38, 47, 38);
-        dl = draw_sprite(dl, x - 23, y - 19, 0, (1 - which) * 47, 0, 0, 0);
+        dl = EhGimPckt_SetTextureSimple(dl, gim);
+        dl = EhPckt_GuAmbientColor(dl, 0xFFFFFFFF);
+        dl = EhPckt_GuTexFilter(dl, 0, 0);
+        dl = EhPckt_GuSpriteMode(dl, 47, 38, 47, 38);
+        dl = EhPckt_GuDrawSprite(dl, x - 23, y - 19, 0, (1 - which) * 47, 0, 0, 0);
     }
     return dl;
 }
@@ -156,9 +156,9 @@ void *guide_caption(void *dl, int x, int y, GuideCaption *c)
         py -= h / 2;
         break;
     }
-    font_text_set(dl);
-    font_draw_wtext_ex(px << 6, py << 6, w << 6, h << 6, text, -1);
-    return font_text_clear();
+    YgFont_SetEhPckt(dl);
+    YgFont_PrintBox64(px << 6, py << 6, w << 6, h << 6, text, -1);
+    return YgFont_GetEhPckt();
 }
 
 void *guide_pad(void *dl, int x, int y, int which, GuideCaption *c)
@@ -178,27 +178,27 @@ void *guide_frame(void *dl, int x, int y, int w, int h, void *gim)
 
     if (gim == 0)
         return dl;
-    dl = gim_set_texture(dl, gim);
-    dl = dl_ambient_color(dl, 0xFFFFFFFF);
-    dl = dl_set_tex_filter(dl, 0, 0);
-    dl = draw_set_offsets(dl, 4, 4, 4, 4);
-    dl = draw_sprite(dl, x, y, 0, 0, 54, 0, 0);
-    dl = draw_set_offsets(dl, 1, 4, w - 9, 4);
-    dl = draw_sprite(dl, x + 4, y, 0, 4, 54, 0, 0);
-    dl = draw_set_offsets(dl, 5, 4, 5, 4);
+    dl = EhGimPckt_SetTextureSimple(dl, gim);
+    dl = EhPckt_GuAmbientColor(dl, 0xFFFFFFFF);
+    dl = EhPckt_GuTexFilter(dl, 0, 0);
+    dl = EhPckt_GuSpriteMode(dl, 4, 4, 4, 4);
+    dl = EhPckt_GuDrawSprite(dl, x, y, 0, 0, 54, 0, 0);
+    dl = EhPckt_GuSpriteMode(dl, 1, 4, w - 9, 4);
+    dl = EhPckt_GuDrawSprite(dl, x + 4, y, 0, 4, 54, 0, 0);
+    dl = EhPckt_GuSpriteMode(dl, 5, 4, 5, 4);
     x2 = x + w - 5;
-    dl = draw_sprite(dl, x2, y, 0, 5, 54, 0, 0);
-    dl = draw_set_offsets(dl, 4, 5, 4, 5);
+    dl = EhPckt_GuDrawSprite(dl, x2, y, 0, 5, 54, 0, 0);
+    dl = EhPckt_GuSpriteMode(dl, 4, 5, 4, 5);
     y2 = y + h - 5;
-    dl = draw_sprite(dl, x, y2, 0, 0, 59, 0, 0);
-    dl = draw_set_offsets(dl, 1, 5, w - 9, 5);
-    dl = draw_sprite(dl, x + 4, y2, 0, 4, 59, 0, 0);
-    dl = draw_set_offsets(dl, 5, 5, 5, 5);
-    dl = draw_sprite(dl, x2, y2, 0, 5, 59, 0, 0);
-    dl = draw_set_offsets(dl, 4, 1, 4, h - 9);
-    dl = draw_sprite(dl, x, y + 4, 0, 0, 58, 0, 0);
-    dl = draw_set_offsets(dl, 5, 1, 5, h - 9);
-    dl = draw_sprite(dl, x2, y + 4, 0, 5, 58, 0, 0);
-    dl = draw_set_offsets(dl, 1, 1, w - 9, h - 9);
-    return draw_sprite(dl, x + 4, y + 4, 0, 4, 58, 0, 0);
+    dl = EhPckt_GuDrawSprite(dl, x, y2, 0, 0, 59, 0, 0);
+    dl = EhPckt_GuSpriteMode(dl, 1, 5, w - 9, 5);
+    dl = EhPckt_GuDrawSprite(dl, x + 4, y2, 0, 4, 59, 0, 0);
+    dl = EhPckt_GuSpriteMode(dl, 5, 5, 5, 5);
+    dl = EhPckt_GuDrawSprite(dl, x2, y2, 0, 5, 59, 0, 0);
+    dl = EhPckt_GuSpriteMode(dl, 4, 1, 4, h - 9);
+    dl = EhPckt_GuDrawSprite(dl, x, y + 4, 0, 0, 58, 0, 0);
+    dl = EhPckt_GuSpriteMode(dl, 5, 1, 5, h - 9);
+    dl = EhPckt_GuDrawSprite(dl, x2, y + 4, 0, 5, 58, 0, 0);
+    dl = EhPckt_GuSpriteMode(dl, 1, 1, w - 9, h - 9);
+    return EhPckt_GuDrawSprite(dl, x + 4, y + 4, 0, 4, 58, 0, 0);
 }

@@ -68,17 +68,17 @@ typedef struct RvLabel {       /* see rv_draw.c */
 extern RvOsk rvosk;
 extern MenuWidget rvm;         /* 0x0880EAB4 */
 
-unsigned short *table_get_entry(void *t, unsigned int i);
-int wcslen(const unsigned short *s);
-void sysvar_set_a90(int v);
-unsigned short region_pick_value(int flag);
+unsigned short *YgSys_GetStrFromResource(void *t, unsigned int i);
+int YgSys_wcslen(const unsigned short *s);
+void YgSys_SoftResetDisable(int v);
+unsigned short YgSys_GetAssignButton(int flag);
 int sceUtilityOskInitStart(void *params);
 int sceUtilityOskShutdownStart(void);
 int sceUtilityOskUpdate(int n);
 int sceUtilityOskGetStatus(void);
 void sceGuSync(int mode, int what);
-void *dl_select_layer(int layer, unsigned int *size);
-int dl_set_list(void *list);
+void *EhPckt_Open(int layer, unsigned int *size);
+int EhPckt_Close(void *list);
 void *rv_draw_label(void *list, RvLabel *b, int x, int y);
 void rv_select(void);
 
@@ -91,7 +91,7 @@ void rv_delete_deck(void)
 {
     RvPos *p = &rv.pos[rv.tab];
     int i = p->top + p->cursor;
-    SaveRec *s = sysstate_rec_get(i);
+    SaveRec *s = YgSys_GetUserRecipePtr(i);
 
     s->used = 0;
     rv.decks[i].need = 0;
@@ -102,10 +102,10 @@ void rv_delete_deck(void)
 void rv_rename_deck(void)
 {
     RvPos *p = &rv.pos[rv.tab];
-    SaveRec *s = sysstate_rec_get(p->top + p->cursor);
+    SaveRec *s = YgSys_GetUserRecipePtr(p->top + p->cursor);
 
     if (s->used) {
-        if (rv_osk_open(s->name, table_get_entry(rvres_get(0x8033), 128), OSK_MAX_WORD, 0) == 0)
+        if (rv_osk_open(s->name, YgSys_GetStrFromResource(rvres_get(0x8033), 128), OSK_MAX_WORD, 0) == 0)
             rv.busy = 1;
     }
 }
@@ -200,7 +200,7 @@ void rv_apply_select(void)
     switch (t) {
     case 0:
         if (i < 50) {
-            SaveRec *s = sysstate_rec_get(i);
+            SaveRec *s = YgSys_GetUserRecipePtr(i);
             if (s->used) {
                 memcpy(&rd, &s->recipe, sizeof(rd));
                 name = s->name;
@@ -210,8 +210,8 @@ void rv_apply_select(void)
         break;
     case 1:
         if (i < rv.n_recipes) {
-            recipe_load(rv.recipes[i].index, &rd);
-            name = recipe_get_name(rv.recipes[i].index);
+            YgSys_Recipe_Id2Deck(rv.recipes[i].index, &rd);
+            name = YgSys_Recipe_GetNameFromID(rv.recipes[i].index);
             ok = 1;
         }
         break;
@@ -227,13 +227,13 @@ void rv_apply_select(void)
         rv.on_select(&rd, name);
 }
 
-unsigned short rv_osk_lang[6] = { 0, 1, 4, 2, 5, 3 };   /* SceUtility language by cfg_get_language() */
+unsigned short rv_osk_lang[6] = { 0, 1, 4, 2, 5, 3 };   /* SceUtility language by YgSys_GetLang() */
 
 /* starts the on-screen keyboard on `text` ('$' are doubled in the game's strings) */
 int rv_osk_open(unsigned short *text, unsigned short *desc, int maxlen, void (*done)(unsigned short *, int))
 {
     unsigned short *in = rvosk.intext;
-    int lang = cfg_get_language();
+    int lang = YgSys_GetLang();
     int dollar = 0;
     unsigned int i;
     unsigned short *s;
@@ -245,10 +245,10 @@ int rv_osk_open(unsigned short *text, unsigned short *desc, int maxlen, void (*d
     if (lang < 0 || lang >= 6)
         lang = 1;
     memset(&rvosk, 0, sizeof(rvosk));
-    sysvar_set_a90(1);
+    YgSys_SoftResetDisable(1);
     rvosk.target = text;
     rvosk.done = done;
-    for (i = 0, s = text, out = in; i < wcslen(text) && (int)i < 23; s++, i++) {
+    for (i = 0, s = text, out = in; i < YgSys_wcslen(text) && (int)i < 23; s++, i++) {
         unsigned short c = *s;
 
         if (c == '$') {
@@ -266,7 +266,7 @@ int rv_osk_open(unsigned short *text, unsigned short *desc, int maxlen, void (*d
     p->size = 0x40;
     p->language = rv_osk_lang[lang];
     d = &rvosk.data;
-    if (region_pick_value(0) == 0x2000)
+    if (YgSys_GetAssignButton(0) == 0x2000)
         p->button_swap = 0;
     else
         p->button_swap = 1;
@@ -296,7 +296,7 @@ int rv_osk_open(unsigned short *text, unsigned short *desc, int maxlen, void (*d
     d->outtextlimit = 0;
     r = sceUtilityOskInitStart(p);
     if (r == 0) {
-        fade_start_in(2, 0xA0000000, 8);
+        YgFade_FadeOut(2, 0xA0000000, 8);
         rvosk.state = 1;
     }
     return r;
@@ -309,21 +309,21 @@ int rv_osk_update(int layer)
     case 1:
     case 2:
     case 3: {
-        void *dl = dl_select_layer(layer, 0);
-        if (fade_apply(&dl)) {
+        void *dl = EhPckt_Open(layer, 0);
+        if (YgFade_Draw(&dl)) {
             if (rvosk.state == 1)
                 rvosk.state = 2;
             if (rvosk.state == 3)
                 rvosk.state = 4;
         }
-        dl_set_list(dl);
+        EhPckt_Close(dl);
         break;
     }
     }
     sceGuSync(0, 0);
     switch (rvosk.state) {
     case 0:
-        sysvar_set_a90(0);
+        YgSys_SoftResetDisable(0);
         return 1;
     case 1:
     case 2:
@@ -342,7 +342,7 @@ int rv_osk_update(int layer)
                 int k = 0;
                 unsigned short c;
 
-                for (i = 0; i < wcslen(rvosk.outtext); i++) {
+                for (i = 0; i < YgSys_wcslen(rvosk.outtext); i++) {
                     c = rvosk.outtext[i];
                     if (c == 0)
                         break;
@@ -354,7 +354,7 @@ int rv_osk_update(int layer)
             }
             if (rvosk.done)
                 rvosk.done(rvosk.outtext, r);
-            fade_start(2, 0xA0000000, 8);
+            YgFade_FadeIn(2, 0xA0000000, 8);
             rvosk.state = 3;
             break;
         }
@@ -365,7 +365,7 @@ int rv_osk_update(int layer)
     case 3:
         break;
     case 4:
-        sysvar_set_a90(0);
+        YgSys_SoftResetDisable(0);
         return 1;
     }
     return 0;
@@ -391,25 +391,25 @@ void rv_menu_open(unsigned short kind)
     d->close_anim = 2;
     switch (kind) {
     case 1:
-        d->text = table_get_entry(rvres_get(0x8033), 0x9B);
+        d->text = YgSys_GetStrFromResource(rvres_get(0x8033), 0x9B);
         w->initial = 4;
         w->cancel_resets = 1;
         w->buttons = 2;
         break;
     case 2:
-        d->text = table_get_entry(rvres_get(0x8033), 0x7C);
+        d->text = YgSys_GetStrFromResource(rvres_get(0x8033), 0x7C);
         w->initial = 4;
         w->cancel_resets = 1;
         w->buttons = 2;
         break;
     case 3:
-        d->text = table_get_entry(rvres_get(0x8033), 0x9D);
+        d->text = YgSys_GetStrFromResource(rvres_get(0x8033), 0x9D);
         w->initial = 1;
         w->cancel_resets = 1;
         w->buttons = 1;
         break;
     case 4:
-        d->text = table_get_entry(rvres_get(0x8033), 0x7D);
+        d->text = YgSys_GetStrFromResource(rvres_get(0x8033), 0x7D);
         w->initial = 4;
         w->cancel_resets = 1;
         w->buttons = 2;
@@ -423,7 +423,7 @@ void rv_menu_open(unsigned short kind)
         w->draw_item = rv_menu_draw_item;
         break;
     case 6:
-        d->text = table_get_entry(rvres_get(0x8033), 0x7E);
+        d->text = YgSys_GetStrFromResource(rvres_get(0x8033), 0x7E);
         w->buttons = 2;
         w->initial = 4;
         w->cancel_resets = 1;
@@ -444,7 +444,7 @@ void rv_menu_open(unsigned short kind)
         d->pad_r = 2;
         d->pad_b = 2;
     }
-    menu_open(w);
+    YgSelWnd_Init(w);
     d->x = (480 - d->w) / 2;
     d->y = (272 - d->h) / 2;
     rv.osk = kind;
@@ -454,12 +454,12 @@ void rv_menu_open(unsigned short kind)
 int rv_name_update(void)
 {
     int r = 0;
-    int res = menu_update(&rvm);
+    int res = YgSelWnd_Cont(&rvm);
     unsigned int kind;
 
     if (res != -1) {
     kind = rv.osk;
-    menu_reset(&rvm);
+    YgSelWnd_Term(&rvm);
     rv.osk = 0;
     switch (kind) {
     case 1:
@@ -486,7 +486,7 @@ int rv_name_update(void)
             break;
         case 1:
             rv_menu_open(4);
-            se_play(0x621A);
+            YgSys_SndPlaySE(0x621A);
             break;
         }
         break;
@@ -521,6 +521,6 @@ void *rv_menu_draw_item(void *dl, int index, int x, int y)
     b.v = m->v;
     b.w = 17;
     b.h = 17;
-    b.text = table_get_entry(rvres_get(0x8033), m->text);
+    b.text = YgSys_GetStrFromResource(rvres_get(0x8033), m->text);
     return rv_draw_label(dl, &b, x, y + 1);
 }

@@ -19,7 +19,7 @@ int duel_0884D1E0(void);
 void duel_cmd(unsigned short cmd, unsigned short a, unsigned short b, unsigned short c);
 int duel_0884F038(DuelAct *a);
 int duel_0884EC10(DuelAct *a, DuelAct *prev);
-int card_is_monster(int id);
+int CARD_IsMonster(int id);
 void duel_0884DBAC(DuelAct *a, int link);
 int duel_0886B1F4(DuelAct *a);
 void duel_msg_send(unsigned short cmd, int arg, void *data, int len);
@@ -31,7 +31,7 @@ void duel_088A9174(DuelAct *a, int i);
 unsigned int duel_act_target(DuelAct *a, int i);
 int duel_088A9008(DuelAct*, int, unsigned int*);
 int duel_0884E440(DuelAct *a, unsigned int p, int z);
-unsigned int card_get_type(int);
+unsigned int CARD_GetType(int);
 int duel_slot_affected(unsigned int p, int z, int id);
 unsigned short duel_slot_src_of(unsigned int p, int z, int id, int active);
 void duel_088C4448(unsigned int, int, int);
@@ -50,7 +50,7 @@ int duel_slot_value_1909(unsigned int p, int z);
 void duel_088D15B4(DuelAct *a, unsigned int p, int z);
 void duel_08832B18(unsigned int p, int z);
 int duel_0884FB1C(int id, int a);
-int card_is_in_group_1911(int id);
+int CARD_IsNamedDemon(int id);
 void duel_088C44E4(unsigned int p, int id);
 int duel_count_active(int id);
 int duel_0884FBB0(DuelAct *a);
@@ -59,9 +59,9 @@ void duel_088C5424(unsigned int p, int n);
 int duel_088C4730(unsigned int, int, int, int);
 int duel_0884F30C(unsigned int a, unsigned short uid, unsigned int b);
 int duel_slot_e68a0(unsigned int, int);
-int card_get_group_value_1983(int id);
+int CARD_GetMagicCounterCapacity(int id);
 void duel_088CC284(unsigned int p, int z, int n);
-int card_get_prop5_hi(int);
+int CARD_GetIcon(int);
 int duel_hand_count_name(unsigned int p, unsigned short id);
 int duel_hand_find_name(unsigned int p, int id);
 
@@ -180,24 +180,24 @@ int duel_08850F44(void)
                     }
                     cnt = duel_chain.res_cnt;
                     if (cnt == 0) {
-                        if (card_get_type(a->id) == 0x16 && duel_slot_affected(q, z, 0x1660)) {
+                        if (CARD_GetType(a->id) == 0x16 && duel_slot_affected(q, z, 0x1660)) {
                             s = duel_slot_src_of(q, z, 0x1660, 1);
                             sp = s & 0xFF;
                             sz = (unsigned char)((s & 0xFFFF) >> 8);
                             duel_088C4448(sp, sz, CARD_UID(SLOT(sp, sz)->card));
                             return duel_link_negated_by(a, q, 0x1660);
                         }
-                        if (card_get_type(a->id) == 0x16 && SLOT(q, z)->faceup != 0 &&
+                        if (CARD_GetType(a->id) == 0x16 && SLOT(q, z)->faceup != 0 &&
                             (unsigned short)duel_field_type(q, z) == 0xF && duel_find_effect_card(q, 0x14CA, -1)) {
                             duel_088C448C(q, 0x14CA);
                             return duel_link_negated_by(a, q, 0x1660);
                         }
-                        if (!card_is_monster(a->id) && a->n_targets == 1 && SLOT(q, z)->faceup != 0 &&
+                        if (!CARD_IsMonster(a->id) && a->n_targets == 1 && SLOT(q, z)->faceup != 0 &&
                             (unsigned short)duel_field_type(q, z) == 7 && duel_count_monster_active_atk(q, 0x1A07) &&
                             !a->b4_2) {
                             duel_link_negate(a);
                         }
-                        if (card_get_type(a->id) == 0x16 && (s = duel_slot_src_of_pos(q, z, 0x184B, 0)) != 0xFFFF) {
+                        if (CARD_GetType(a->id) == 0x16 && (s = duel_slot_src_of_pos(q, z, 0x184B, 0)) != 0xFFFF) {
                             sz = (unsigned char)((s & 0xFFFF) >> 8);
                             sp = s & 0xFF;
                             duel_088C4448(sp, sz, CARD_UID(SLOT(sp, sz)->card));
@@ -210,7 +210,7 @@ int duel_08850F44(void)
                         switch (id) {
                         case 0x129C:
                         case 0x18BD: /* a face-down monster targeted by a spell is flipped and the spell negated */
-                            if (card_get_type(a->id) == 0x16 && a->n_targets == 1 && SLOT(q, z)->faceup == 0 &&
+                            if (CARD_GetType(a->id) == 0x16 && a->n_targets == 1 && SLOT(q, z)->faceup == 0 &&
                                 !duel_field_protected(q, z) &&
                                 (SLOT(q, z)->pos == 0 || !duel_slot_has_effect(0, 0xB, 0x12BF))) {
                                 if (SLOT(q, z)->pos == 0) {
@@ -226,14 +226,14 @@ int duel_08850F44(void)
                             break;
                         case 0x14C4:
                         case 0x14C7:
-                            if (card_get_type(a->id) == 0x16 && SLOT_ACTIVE(SLOT(q, z))) {
+                            if (CARD_GetType(a->id) == 0x16 && SLOT_ACTIVE(SLOT(q, z))) {
                                 duel_088C4448(q, z, CARD_UID(SLOT(q, z)->card));
                                 return duel_link_negated_by(a, q, 0x1660);
                             }
                             break;
                         case 0x14D5:
                         case 0x14DA:
-                            if (card_get_type(a->id) == 0x17 && SLOT_ACTIVE(SLOT(q, z))) {
+                            if (CARD_GetType(a->id) == 0x17 && SLOT_ACTIVE(SLOT(q, z))) {
                                 duel_088C4448(q, z, CARD_UID(SLOT(q, z)->card));
                                 return duel_link_negated_by(a, q, 0x1660);
                             }
@@ -243,7 +243,7 @@ int duel_08850F44(void)
                                 break;
                             }
                         case 0x1534: /* the spell is negated and the card resolves its own effect */
-                            if (!card_is_monster(a->id) && a->b3_4 == 0 && SLOT_ACTIVE(SLOT(q, z))) {
+                            if (!CARD_IsMonster(a->id) && a->b3_4 == 0 && SLOT_ACTIVE(SLOT(q, z))) {
                                 DuelAct r = { 0 };
                                 int u = CARD_UID(SLOT(q, z)->card);
 
@@ -261,27 +261,27 @@ int duel_08850F44(void)
                             }
                             break;
                         case 0x1614:
-                            if (card_is_monster(a->id) && a->n_targets == 1 && (a->zone <= 4 || a->zone > 10) &&
+                            if (CARD_IsMonster(a->id) && a->n_targets == 1 && (a->zone <= 4 || a->zone > 10) &&
                                 SLOT_ACTIVE(SLOT(q, z)) && !a->b4_2) {
                                 duel_088C4448(q, z, CARD_UID(SLOT(q, z)->card));
                                 duel_link_negate(a);
                             }
                             break;
                         case 0x172E:
-                            if (a->player != q && (!card_is_monster(a->id) || (a->zone >= 5 && a->zone < 10)) &&
+                            if (a->player != q && (!CARD_IsMonster(a->id) || (a->zone >= 5 && a->zone < 10)) &&
                                 SLOT_ACTIVE(SLOT(q, z)) && !a->b4_2) {
                                 duel_088C4448(q, z, CARD_UID(SLOT(q, z)->card));
                                 duel_link_negate(a);
                             }
                             break;
                         case 0x1812:
-                            if (a->player != q && card_get_type(a->id) == 0x16 && SLOT_ACTIVE(SLOT(q, z)) && !a->b4_2) {
+                            if (a->player != q && CARD_GetType(a->id) == 0x16 && SLOT_ACTIVE(SLOT(q, z)) && !a->b4_2) {
                                 duel_088C4448(q, z, CARD_UID(SLOT(q, z)->card));
                                 duel_link_negate(a);
                             }
                             break;
                         case 0x1A1D:
-                            if (a->n_targets == 1 && (!card_is_monster(a->id) || (a->zone >= 5 && a->zone < 10)) &&
+                            if (a->n_targets == 1 && (!CARD_IsMonster(a->id) || (a->zone >= 5 && a->zone < 10)) &&
                                 SLOT(q, z)->link == 0x1A2F && SLOT_ACTIVE(SLOT(q, z)) && !a->b4_2) {
                                 duel_088C4448(q, z, CARD_UID(SLOT(q, z)->card));
                                 duel_link_negate(a);
@@ -306,7 +306,7 @@ int duel_08850F44(void)
                             }
                             break;
                         }
-                        if (a->player != q && card_is_in_group_1911(id) && SLOT(q, z)->faceup != 0 &&
+                        if (a->player != q && CARD_IsNamedDemon(id) && SLOT(q, z)->faceup != 0 &&
                             duel_find_effect_card(q, 0x168E, -1)) {
                             duel_088C44E4(q, id);
                             duel_chain.res_cnt++;
@@ -342,7 +342,7 @@ int duel_08850F44(void)
             duel_msg_send(0x18, duel_chain.unk480 - 1, a, 0x18);
         } else {
             if (!a->b4_1) {
-                if (!card_is_monster(a->id) && duel_view_player == (a->player ^ a->opp)) {
+                if (!CARD_IsMonster(a->id) && duel_view_player == (a->player ^ a->opp)) {
                     duel.list[a->uid].b15 = 1;
                 }
                 duel_0884DBAC(a, duel_chain.unk480 - 1);
@@ -385,7 +385,7 @@ int duel_08850F44(void)
                         if (id == 0 || !SLOT_ACTIVE(SLOT(q, z)) || !duel_slot_effect_with(q, z, 0x161A, a->uid)) {
                             continue;
                         }
-                        if (card_is_monster(id)) {
+                        if (CARD_IsMonster(id)) {
                             if (z >= 5) {
                                 continue;
                             }
@@ -428,7 +428,7 @@ int duel_08850F44(void)
                                           CARD_UID(SLOT(q, z)->card), 0);
                             break;
                         default: /* spell counters */
-                            if (duel_slot_e68a0(q, z) < card_get_group_value_1983(id)) {
+                            if (duel_slot_e68a0(q, z) < CARD_GetMagicCounterCapacity(id)) {
                                 duel_088CC284(q, z, 1);
                                 if (field_get_card(q, z) == 0x16DE && duel_slot_e68a0(q, z) + 1 == 4) {
                                     duel_088C87A8(q, z, 0x16DE, 3, a->player);
@@ -458,14 +458,14 @@ int duel_08850F44(void)
                 duel_088C44E4(a->player, 0x1379);
                 duel_088C4730(a->player, 2000, 0, 0x1379);
             }
-            if (card_get_prop5_hi(a->id) == 1 && prev != 0 && prev->player != a->player && prev->b4_1 &&
+            if (CARD_GetIcon(a->id) == 1 && prev != 0 && prev->player != a->player && prev->b4_1 &&
                 !(duel_w_08917DB4 & 1) && duel_hand_count_name(a->player, 0x190A)) {
                 ph = a->player;
                 duel_0884F30C(((unsigned char)(unsigned short)ph << 31 & 0x80000000) | 0x50190A,
                               duel.players[(unsigned char)ph & 1].hand[duel_hand_find_name(ph, 0x190A)].owner +
                               (duel.players[ph & 1].hand[duel_hand_find_name(ph, 0x190A)].uid_hi << 1), prev->id);
             }
-            if (card_get_prop5_hi(a->id) == 1 && !a->b4_1 && !(duel_w_08917DB4 & 1) &&
+            if (CARD_GetIcon(a->id) == 1 && !a->b4_1 && !(duel_w_08917DB4 & 1) &&
                 duel_hand_count_name(a->player, 0x1A28)) {
                 ph = a->player;
                 duel_0884F30C(((unsigned char)(unsigned short)ph << 31 & 0x80000000) | 0x501A28,

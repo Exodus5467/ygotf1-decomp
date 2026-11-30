@@ -152,7 +152,7 @@ int duel_eff_fa080(DuelAct *a)
             if (duel_0884E440(a, q, z) != 0) {
                 a->w[1] = field_get_card(q, z);
                 if (duel_088BFF78(a->player, a->id, duel_088AA224(a)) == 0) {
-                    if (card_attribute_icon_is3(a->w[1]) != 0) {
+                    if (CARD_IsThisFusionMonster(a->w[1]) != 0) {
                         return 0;
                     }
                     duel_0884ACD8(a->player, 0xD);
@@ -170,12 +170,12 @@ int duel_eff_fa080(DuelAct *a)
         duel_088C6728(a->player, CARD_UID(*duel_0884C7CC()), 0);
         return 100;
     case 0x78:
-        if (duel_count_owned_name(a->player, a->w[1]) < card_get_limit(a->w[1])) {
+        if (duel_count_owned_name(a->player, a->w[1]) < CARD_GetLimitation(a->w[1])) {
             duel_088328FC(1 - a->player);
         }
         return 100;
     case 100:
-        if (card_attribute_icon_is3(a->w[1]) == 0) {
+        if (CARD_IsThisFusionMonster(a->w[1]) == 0) {
             duel_088C78E0(a->player);
         }
         return 0;

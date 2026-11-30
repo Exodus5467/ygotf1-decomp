@@ -9,111 +9,111 @@
 
 
 int dbg_printf(const char *fmt, ...);
-int modmgr_load_by_id(int id);
-int modmgr_update(int id);
+int EhModule_Load(int id);
+int EhModule_Unload(int id);
 
-int pmf_reader_attach(PmfReader *s, void *rb, MovieCtrl *ctrl)
+int read_create(PmfReader *s, void *rb, MovieCtrl *ctrl)
 {
     s->rb = rb;
     s->ctrl = ctrl;
     return 0;
 }
 
-int pmf_reader_start(PmfReader *s, int total)
+int read_reset(PmfReader *s, int total)
 {
     s->state = 1;
     s->total = total;
     return 0;
 }
 
-int pmf_reader_term(PmfReader *s)
+int read_delete(PmfReader *s)
 {
     return 0;
 }
 
-int pmf_reader_get_state(PmfReader *s)
+int read_getStatus(PmfReader *s)
 {
     return s->state;
 }
 
-int pmf_reader_set_state(PmfReader *s, int state)
+int read_setStatus(PmfReader *s, int state)
 {
     s->state = state;
     return 0;
 }
 
-int pmf_reader_is_paused(PmfReader *s)
+int read_isEnd(PmfReader *s)
 {
     unsigned int st;
 
-    movie_evf_status(s->ctrl, &st);
+    control_getCondition(s->ctrl, &st);
     return (st & 4) == 4;
 }
 
-int pmf_reader_idle(PmfReader *s)
+int read_isFull(PmfReader *s)
 {
     unsigned int st;
     int n;
 
-    movie_evf_status(s->ctrl, &st);
-    if (pmf_reader_is_paused(s) == 1)
+    control_getCondition(s->ctrl, &st);
+    if (read_isEnd(s) == 1)
         return 1;
-    n = pmf_reader_available(s);
+    n = read_getCapacity(s);
     return n == 0;
 }
 
-int pmf_reader_available(PmfReader *s)
+int read_getCapacity(PmfReader *s)
 {
     return sceMpegRingbufferAvailableSize(s->rb);
 }
 
-int pmf_reader_signal_error(PmfReader *s)
+int read_sendErrCondition(PmfReader *s)
 {
-    movie_evf_set(s->ctrl, 0xC00);
+    control_setCondition(s->ctrl, 0xC00);
     return 0;
 }
 
-int pmf_reader_signal_done(PmfReader *s)
+int read_sendEndCondition(PmfReader *s)
 {
-    movie_evf_set(s->ctrl, 4);
+    control_setCondition(s->ctrl, 4);
     return 0;
 }
 
-int pmf_reader_check_abort(PmfReader *s)
+int read_checkConditionEnd(PmfReader *s)
 {
     unsigned int st;
 
-    movie_evf_status(s->ctrl, &st);
+    control_getCondition(s->ctrl, &st);
     if ((unsigned char)st == 0xFF)
-        pmf_reader_set_state(s, 3);
+        read_setStatus(s, 3);
     return 0;
 }
 
 /* readThread: keeps the ring buffer full until the whole file has been fed. */
-int pmf_reader_thread(SceSize args, void *argp)
+int read_func(SceSize args, void *argp)
 {
     PmfReader *s = *(PmfReader **)argp;
     int total = 0;
     int avail, n;
 
     for (;;) {
-        pmf_reader_check_abort(s);
-        if (pmf_reader_get_state(s) == 3)
+        read_checkConditionEnd(s);
+        if (read_getStatus(s) == 3)
             break;
         avail = sceMpegRingbufferAvailableSize(s->rb);
-        if (pmf_reader_get_state(s) == 1) {
+        if (read_getStatus(s) == 1) {
             n = sceMpegRingbufferPut(s->rb, 32, avail);
             if (n < 0) {
                 dbg_printf("fatal error: sceMpegRingbufferPut 0x%x total = %d\n", n, total);
-                pmf_reader_set_state(s, 2);
-                pmf_reader_signal_error(s);
+                read_setStatus(s, 2);
+                read_sendErrCondition(s);
                 n = 0;
             }
             total += n << 11;
         }
-        if (total == s->total && pmf_reader_get_state(s) == 1) {
-            pmf_reader_set_state(s, 3);
-            pmf_reader_signal_done(s);
+        if (total == s->total && read_getStatus(s) == 1) {
+            read_setStatus(s, 3);
+            read_sendEndCondition(s);
             break;
         }
         sceKernelDelayThread(100);
@@ -122,29 +122,29 @@ int pmf_reader_thread(SceSize args, void *argp)
     return 0;
 }
 
-SceUID umd_io_sema = -1;
+SceUID gDvdUmdIoSemaphoreId = -1;
 
-int umd_retry_init(void)
+int DvdUmdIoInit(void)
 {
     SceUID sema;
 
-    if (umd_io_sema >= 0)
+    if (gDvdUmdIoSemaphoreId >= 0)
         return 0;
     sema = sceKernelCreateSema("UMD_SAMPLE_IO_SEMA", 0, 1, 1, 0);
     if (sema < 0)
         return sema;
-    umd_io_sema = sema;
+    gDvdUmdIoSemaphoreId = sema;
     return 0;
 }
 
-int umd_retry_term(void)
+int DvdUmdIoTerm(void)
 {
     SceUID sema;
 
-    if (umd_io_sema >= 0) {
+    if (gDvdUmdIoSemaphoreId >= 0) {
         sceUmdCancelWaitDriveStat();
-        sema = umd_io_sema;
-        umd_io_sema = -1;
+        sema = gDvdUmdIoSemaphoreId;
+        gDvdUmdIoSemaphoreId = -1;
         dbg_printf("POLL SEMA\n");
         sceKernelDeleteSema(sema);
     }
@@ -162,10 +162,10 @@ int DvdUmdRetryOpenCB(const char *path, int flags, int mode)
             if (ret < 0)
                 break;
         }
-        if ((ret = sceKernelWaitSemaCB(umd_io_sema, 1, 0)) < 0)
+        if ((ret = sceKernelWaitSemaCB(gDvdUmdIoSemaphoreId, 1, 0)) < 0)
             break;
         ret = sceIoOpen(path, flags, mode);
-        sceKernelSignalSema(umd_io_sema, 1);
+        sceKernelSignalSema(gDvdUmdIoSemaphoreId, 1);
         if (ret >= 0)
             break;
         if (ret == 0x8001B002 || ret == 0x80010013 || ret == 0x8001000C || ret == 0x80010016 || ret == 0x8001005B)
@@ -185,14 +185,14 @@ int DvdUmdRetryRead(SceUID fd, void *buf, SceSize size)
             if (ret < 0)
                 break;
         }
-        result = sceKernelWaitSema(umd_io_sema, 1, 0);
+        result = sceKernelWaitSema(gDvdUmdIoSemaphoreId, 1, 0);
         ret = result;
         if (result < 0) {
             dbg_printf("CANCEL WAIT: %s(%x)\n", __FUNCTION__, result);
             break;
         }
         ret = sceIoRead(fd, buf, size);
-        sceKernelSignalSema(umd_io_sema, 1);
+        sceKernelSignalSema(gDvdUmdIoSemaphoreId, 1);
         if (ret >= 0)
             break;
         if (ret == 0x80010016 || ret == 0x80010013 || ret == 0x8001B003 || ret == 0x8001000E || ret == 0x80210002 ||
@@ -219,7 +219,7 @@ int DvdUmdRetryReadCB(SceUID fd, void *buf, SceSize size)
                 break;
             }
         }
-        result = sceKernelWaitSemaCB(umd_io_sema, 1, 0);
+        result = sceKernelWaitSemaCB(gDvdUmdIoSemaphoreId, 1, 0);
         ret = result;
         if (result < 0) {
             dbg_printf("CANCEL SEMA: %s(%x)\n", __FUNCTION__, result);
@@ -235,7 +235,7 @@ int DvdUmdRetryReadCB(SceUID fd, void *buf, SceSize size)
             else
                 ret = result;
         }
-        sceKernelSignalSema(umd_io_sema, 1);
+        sceKernelSignalSema(gDvdUmdIoSemaphoreId, 1);
         if (ret >= 0)
             break;
         if (ret == 0x80010016 || ret == 0x80010013 || ret == 0x8001B003 || ret == 0x8001000E || ret == 0x80210002 ||
@@ -249,9 +249,9 @@ int DvdUmdRetryReadCB(SceUID fd, void *buf, SceSize size)
 }
 
 /* Reads whole 2 KB blocks; returns the block count, or -1 when a partial block came back. */
-int pmf_read_blocks(void *buf, int blocks, void *file)
+int ringbufferCallBack(void *buf, int blocks, void *file)
 {
-    int n = movie_read((MovieFile *)file, buf, blocks << 11);
+    int n = strFileRead((MovieFile *)file, buf, blocks << 11);
 
     if (n < 0)
         return n;
@@ -260,35 +260,35 @@ int pmf_read_blocks(void *buf, int blocks, void *file)
     return n / 0x800;
 }
 
-int duel_modules_load(void)
+int movie_load_prx(void)
 {
-    modmgr_load_by_id(2);
-    modmgr_load_by_id(3);
-    modmgr_load_by_id(4);
-    modmgr_load_by_id(5);
+    EhModule_Load(2);
+    EhModule_Load(3);
+    EhModule_Load(4);
+    EhModule_Load(5);
     return 0;
 }
 
-int modmgr_none_loading(void);
+int EhModule_IsAllLoaded(void);
 
-int modmgr_none_loading_alias(void)
+int movie_is_loaded_prx(void)
 {
-    return modmgr_none_loading();
+    return EhModule_IsAllLoaded();
 }
 
-int duel_modules_unload(void)
+int movie_unload_prx(void)
 {
-    modmgr_update(5);
-    modmgr_update(4);
-    modmgr_update(3);
-    modmgr_update(2);
+    EhModule_Unload(5);
+    EhModule_Unload(4);
+    EhModule_Unload(3);
+    EhModule_Unload(2);
     return 0;
 }
 
-extern unsigned int movie_mem_base, movie_mem_size;
+extern unsigned int lg_pvMovieWorkAreaTop, lg_nMovieWorkAreaSize;
 
-void movie_set_memory(unsigned int base, unsigned int size)
+void movie_set_workarea(unsigned int base, unsigned int size)
 {
-    movie_mem_base = base;
-    movie_mem_size = size;
+    lg_pvMovieWorkAreaTop = base;
+    lg_nMovieWorkAreaSize = size;
 }

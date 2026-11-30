@@ -24,8 +24,8 @@ void dd_cobj_spawn(DdPos at, unsigned short card, unsigned short uid);
 void dd_cobj_set_card(void *card, int value, int uid);
 unsigned int *dd_pad(void);
 void dd_chara_busy_set(void);
-int mtx_get_mode(void);
-void mat4_identity(DdMat4 *m);
+int EhGum_GetCurMatrixMode(void);
+void sceVfpuMatrix4Unit(DdMat4 *m);
 
 /* the narrowing of zone/index to the parameter types (andi in place before each dd_cobj_at) is that of an
    inline helper */
@@ -68,7 +68,7 @@ void zone_views_init(void)
 
     memset(zone_views, 0, sizeof(zone_views));
     for (i = 0; i < 3; i++, m++)
-        mat4_identity(m);
+        sceVfpuMatrix4Unit(m);
 }
 
 void zone_views_term(void)
@@ -78,11 +78,11 @@ void zone_views_term(void)
 
 void zone_view_save(int i)
 {
-    int mode = mtx_get_mode();
+    int mode = EhGum_GetCurMatrixMode();
 
-    mtx_set_mode(1);
-    mtx_get34(&zone_views[i]);
-    mtx_set_mode(mode);
+    EhGum_MatrixMode(1);
+    EhGum_StoreMatrix(&zone_views[i]);
+    EhGum_MatrixMode(mode);
 }
 
 void zone_nop1(void)
@@ -102,6 +102,6 @@ void zone_confirm_hurry(void)
 {
     unsigned int *pad = dd_pad();
 
-    if (pad[1] & region_pick_value(1))
+    if (pad[1] & YgSys_GetAssignButton(1))
         dd_chara_busy_set();
 }

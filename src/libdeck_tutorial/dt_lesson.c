@@ -26,17 +26,17 @@ typedef struct DtLessonCard {    /* a card of the lessons, 6 bytes */
     unsigned char list;          /* +0x05 dts.list it goes to */
 } DtLessonCard;
 
-int cfg_get_language(void);
-unsigned short *wcscpy(unsigned short *d, const unsigned short *s);
-unsigned short region_pick_value(int flag);
-void se_play(int id);
-void fade_start_in(unsigned char type, unsigned int color, unsigned short frames);
-int card_attribute_icon_is3(int id);
-void *dl_ambient_color(void *list, unsigned int color);
-void *dl_set_tex_filter(void *list, int min, int mag);
-void *gim_set_texture(void *list, void *gim);
-void *draw_set_offsets(void *list, int tw, int th, int w, int h);
-void *draw_sprite(void *list, int x, int y, int z, int u, int v, int a, int b);
+int YgSys_GetLang(void);
+unsigned short *YgSys_wcscpy(unsigned short *d, const unsigned short *s);
+unsigned short YgSys_GetAssignButton(int flag);
+void YgSys_SndPlaySE(int id);
+void YgFade_FadeOut(unsigned char type, unsigned int color, unsigned short frames);
+int CARD_IsThisFusionMonster(int id);
+void *EhPckt_GuAmbientColor(void *list, unsigned int color);
+void *EhPckt_GuTexFilter(void *list, int min, int mag);
+void *EhGimPckt_SetTextureSimple(void *list, void *gim);
+void *EhPckt_GuSpriteMode(void *list, int tw, int th, int w, int h);
+void *EhPckt_GuDrawSprite(void *list, int x, int y, int z, int u, int v, int a, int b);
 
 void dt_list_alloc(DtList *l, unsigned short tab);
 void dt_list_copy(DtList *dst, DtList *src, int alloc);
@@ -145,7 +145,7 @@ void dt_lists_init(unsigned short lesson)
     dt_list_total(l);
     dt_list_filter_reset(l);
     dt_list_sort(l, 1, 0);
-    wcscpy(dts.name, table_get_entry(dt_res_get(0x1040), 0xDE));
+    YgSys_wcscpy(dts.name, YgSys_GetStrFromResource(dt_res_get(0x1040), 0xDE));
     dt_attr_count_update();
 }
 
@@ -156,17 +156,17 @@ void dt_editor_start(unsigned short lesson)
     dtv.pane[0].list = &dts.list[3];
     dtv.pane[1].list = &dts.list[3];
     dt_set_mode(0);
-    font_set_flag4(1);
-    font_set_flag2(1);
-    if (cfg_get_language() == 0) {
-        font_set_flag1(1);
-        font_set_flag8(0);
+    YgFont_SetShadowFlg(1);
+    YgFont_SetChColorFlg(1);
+    if (YgSys_GetLang() == 0) {
+        YgFont_SetJpnTabooFlg(1);
+        YgFont_SetWordSeparateFlg(0);
     } else {
-        font_set_flag1(0);
-        font_set_flag8(1);
+        YgFont_SetJpnTabooFlg(0);
+        YgFont_SetWordSeparateFlg(1);
     }
-    font_set_line_extra(0);
-    menu_init(&dt_menu, dts.heap);
+    YgFont_SetLinePitch(0);
+    ygBasicWindow_Init(&dt_menu, dts.heap);
     dt_text_init(dts.heap, 0, 0x1E0, 0xE, 1, 0);
     dt_text_set_icon(dt_res_get(0x1010));
     dt_text_def()->gim = dt_res_get(0x1011);
@@ -185,20 +185,20 @@ void dt_editor_update(void)
     PadState *pad;
     unsigned char op;
 
-    if (pad_get()->b.down & 0x100)
+    if (EhPad_Get()->b.down & 0x100)
         dt.text_on = 0;
     else
         dt.text_on = 1;
     if (dt.show & 4) {
-        pad = pad_get();
+        pad = EhPad_Get();
         dt.pad.down = pad->b.down & dt.btn_mask2;
         dt.pad.trig = pad->b.trig & dt.btn_mask2;
         dt.pad.release = pad->b.release & dt.btn_mask2;
         dt.pad.rep = pad->b.rep & dt.btn_mask2;
         if (pad->b.trig & ~dt.btn_mask2)
-            se_play(0x6215);
+            YgSys_SndPlaySE(0x6215);
     }
-    if ((dt.show & 8) && dt.loop_n < 0 && (pad_get()->b.trig & 0x6000))
+    if ((dt.show & 8) && dt.loop_n < 0 && (EhPad_Get()->b.trig & 0x6000))
         dt.loop_n = 1;
     switch (dt.step) {
     case 0:
@@ -214,14 +214,14 @@ void dt_editor_update(void)
         break;
     case 4:
         if (dt.text_on) {
-            if (dt.board_win.state == 3 && (pad_get()->b.trig & region_pick_value(0))) {
-                se_play(0x6213);
-                menu_finish(&dt.board_win);
+            if (dt.board_win.state == 3 && (EhPad_Get()->b.trig & YgSys_GetAssignButton(0))) {
+                YgSys_SndPlaySE(0x6213);
+                YgSelWnd_ReqestCloseAnim(&dt.board_win);
                 dt.board_win.cancelled = 1;
                 break;
             }
-            if (menu_update(&dt.board_win) != -1) {
-                menu_reset(&dt.board_win);
+            if (YgSelWnd_Cont(&dt.board_win) != -1) {
+                YgSelWnd_Term(&dt.board_win);
                 dt.step = 0;
             }
         }
@@ -261,8 +261,8 @@ int dt_press_update(void)
     case 1:
         switch (dt.press_step) {
         case 0:
-            if (card_attribute_icon_is3(dt_cur_entry(dtv.side)->id)) {
-                m = region_pick_value(0);
+            if (CARD_IsThisFusionMonster(dt_cur_entry(dtv.side)->id)) {
+                m = YgSys_GetAssignButton(0);
                 dt.press_step = 2;
             } else {
                 m = 0x40;
@@ -277,7 +277,7 @@ int dt_press_update(void)
             break;
         case 2:
             if (dt_press_step()) {
-                dt.btn_mask = region_pick_value(0);
+                dt.btn_mask = YgSys_GetAssignButton(0);
                 dt.press_step++;
                 dt.btn_mode = 0;
             }
@@ -317,7 +317,7 @@ int dt_goal_update(void)
     case 5:
         return dts.state == 0;
     case 6:
-        return (pad_get()->b.trig & 0x6000) != 0;
+        return (EhPad_Get()->b.trig & 0x6000) != 0;
     default:
         return 1;
     }
@@ -331,7 +331,7 @@ void dt_cmd_text(void)
 
     memcpy(a, dt.script, 8);
     dt_text_place(a[1], a[2], a[3]);
-    dt_text_set(table_get_entry(dt_res_get(0x1040), a[0]), 0);
+    dt_text_set(YgSys_GetStrFromResource(dt_res_get(0x1040), a[0]), 0);
     dt_text_update();
     dt.text_box = 1;
     dt.script += 8;
@@ -352,7 +352,7 @@ void dt_cmd_win(void)
 /* 3: closes the message window */
 void dt_cmd_win_close(void)
 {
-    menu_reset(&dt.win);
+    YgSelWnd_Term(&dt.win);
     dt.show &= ~1;
 }
 
@@ -374,7 +374,7 @@ void dt_cmd_board(void)
     d->w = 400;
     d->h = 0xC0;
     d->style = 0;
-    if (cfg_get_language() == 0)
+    if (YgSys_GetLang() == 0)
         d->font_flag8000 = 1;
     d->pad_l = 0xC;
     d->pad_r = 0xC;
@@ -382,7 +382,7 @@ void dt_cmd_board(void)
     d->pad_b = 4;
     d->font_size = 0xE;
     d->text_color = 0xFF000000;
-    d->text = table_get_entry(dt_res_get(0x1040), a[0]);
+    d->text = YgSys_GetStrFromResource(dt_res_get(0x1040), a[0]);
     m->heap = dts.heap;
     d->open_anim = 2;
     m->no_cancel = 1;
@@ -398,7 +398,7 @@ void dt_cmd_board(void)
         m->draw_all = (MenuDrawRectFn)dt_draw_board3;
         break;
     }
-    menu_open(m);
+    YgSelWnd_Init(m);
     dt.script += 4;
     dt.step = 4;
     dt.board = 1;
@@ -448,7 +448,7 @@ void dt_cmd_allow(void)
 
     memcpy(&a, dt.script, 4);
     mask = a;
-    if (!(dt.show & 0x20) && region_pick_value(0) == 0x4000) {
+    if (!(dt.show & 0x20) && YgSys_GetAssignButton(0) == 0x4000) {
         mask &= ~0x6000;
         if (a & 0x2000)
             mask |= 0x4000;
@@ -482,7 +482,7 @@ void dt_cmd_press(void)
     memcpy(&a, dt.script, 8);
     dt.press = a.h0;
     mask = a.w;
-    if (!(dt.show & 0x20) && region_pick_value(0) == 0x4000) {
+    if (!(dt.show & 0x20) && YgSys_GetAssignButton(0) == 0x4000) {
         mask &= ~0x6000;
         if (a.w & 0x2000)
             mask |= 0x4000;
@@ -604,7 +604,7 @@ void dt_cmd_word(void)
     unsigned short a[1];
 
     memcpy(a, dt.script, 2);
-    dt_word_set(table_get_entry(dt_res_get(0x1040), a[0]));
+    dt_word_set(YgSys_GetStrFromResource(dt_res_get(0x1040), a[0]));
     dt.script += 2;
 }
 
@@ -647,7 +647,7 @@ void dt_cmd_hint(void)
         m->draw_all = (MenuDrawRectFn)dt_draw_hint3;
         break;
     }
-    menu_open(m);
+    YgSelWnd_Init(m);
     dt.script += 6;
     dt.show |= 0x40;
 }
@@ -655,7 +655,7 @@ void dt_cmd_hint(void)
 /* 21 */
 void dt_cmd_hint_close(void)
 {
-    menu_reset(&dt.menu);
+    YgSelWnd_Term(&dt.menu);
     dt.show &= ~0x40;
 }
 
@@ -691,7 +691,7 @@ void dt_cmd_end(void)
 {
     dts.unload_step = 0;
     dt.state = 3;
-    fade_start_in(1, 0xFF000000, 16);
+    YgFade_FadeOut(1, 0xFF000000, 16);
 }
 
 /* the lesson's lock on a menu about to open (step 15) */
@@ -710,11 +710,11 @@ void *dt_draw_board1(void *list, int x, int y, int w, int h)
 
     if (gim == 0)
         return list;
-    list = dl_ambient_color(list, 0xFFFFFFFF);
-    list = dl_set_tex_filter(list, 0, 0);
-    list = gim_set_texture(list, gim);
-    list = draw_set_offsets(list, 0x100, 0x100, 0x100, 0x100);
-    return draw_sprite(list, x + (w - 0x100) / 2, y + 2, 0, 0, 0, 0, 0);
+    list = EhPckt_GuAmbientColor(list, 0xFFFFFFFF);
+    list = EhPckt_GuTexFilter(list, 0, 0);
+    list = EhGimPckt_SetTextureSimple(list, gim);
+    list = EhPckt_GuSpriteMode(list, 0x100, 0x100, 0x100, 0x100);
+    return EhPckt_GuDrawSprite(list, x + (w - 0x100) / 2, y + 2, 0, 0, 0, 0, 0);
 }
 
 void *dt_draw_board2(void *list, int x, int y, int w, int h)
@@ -723,11 +723,11 @@ void *dt_draw_board2(void *list, int x, int y, int w, int h)
 
     if (gim == 0)
         return list;
-    list = dl_ambient_color(list, 0xFFFFFFFF);
-    list = dl_set_tex_filter(list, 0, 0);
-    list = gim_set_texture(list, gim);
-    list = draw_set_offsets(list, 0x100, 0x100, 0x100, 0x100);
-    return draw_sprite(list, x + (w - 0x100) / 2, y + 2, 0, 0, 0, 0, 0);
+    list = EhPckt_GuAmbientColor(list, 0xFFFFFFFF);
+    list = EhPckt_GuTexFilter(list, 0, 0);
+    list = EhGimPckt_SetTextureSimple(list, gim);
+    list = EhPckt_GuSpriteMode(list, 0x100, 0x100, 0x100, 0x100);
+    return EhPckt_GuDrawSprite(list, x + (w - 0x100) / 2, y + 2, 0, 0, 0, 0, 0);
 }
 
 void *dt_draw_board3(void *list, int x, int y, int w, int h)
@@ -736,11 +736,11 @@ void *dt_draw_board3(void *list, int x, int y, int w, int h)
 
     if (gim == 0)
         return list;
-    list = dl_ambient_color(list, 0xFFFFFFFF);
-    list = dl_set_tex_filter(list, 0, 0);
-    list = gim_set_texture(list, gim);
-    list = draw_set_offsets(list, 0x100, 0x100, 0x100, 0x100);
-    return draw_sprite(list, x + (w - 0x100) / 2, y + 2, 0, 0, 0, 0, 0);
+    list = EhPckt_GuAmbientColor(list, 0xFFFFFFFF);
+    list = EhPckt_GuTexFilter(list, 0, 0);
+    list = EhGimPckt_SetTextureSimple(list, gim);
+    list = EhPckt_GuSpriteMode(list, 0x100, 0x100, 0x100, 0x100);
+    return EhPckt_GuDrawSprite(list, x + (w - 0x100) / 2, y + 2, 0, 0, 0, 0, 0);
 }
 
 /* one press of dt.btn_mask: wait, down, held, up, wait; 1 when done */
@@ -837,7 +837,7 @@ void dt_win_open(int x, int y, unsigned short msg)
     MenuItemDef *d = &m->def;
 
     if (dt.show & 1)
-        menu_reset(m);
+        YgSelWnd_Term(m);
     memset(m, 0, 0x120);
     d->visible = 1;
     d->auto_size = 1;
@@ -848,8 +848,8 @@ void dt_win_open(int x, int y, unsigned short msg)
     d->style = 0;
     d->x = x;
     d->y = y;
-    if (cfg_get_language() == 0) {
-        font_set_line_extra(0xC0);
+    if (YgSys_GetLang() == 0) {
+        YgFont_SetLinePitch(0xC0);
         d->font_flag8000 = 1;
     }
     d->pad_l = 6;
@@ -858,13 +858,13 @@ void dt_win_open(int x, int y, unsigned short msg)
     d->pad_b = 2;
     d->font_size = 0xC;
     d->text_color = 0xFFFFFFFF;
-    d->text = table_get_entry(dt_res_get(0x1040), msg);
+    d->text = YgSys_GetStrFromResource(dt_res_get(0x1040), msg);
     d->gim = dt_res_get(0x1011);
     d->style = 2;
     m->heap = dts.heap;
     m->no_cancel = 1;
-    menu_open(m);
-    font_set_line_extra(0);
+    YgSelWnd_Init(m);
+    YgFont_SetLinePitch(0);
 }
 
 /* the quit confirmation (START) */
@@ -886,7 +886,7 @@ void dt_pause_open(void)
     d->text_color = 0xFF000000;
     d->style = 0;
     d->pad_b = 0;
-    d->text = table_get_entry(dt_res_get(0x1040), 1);
+    d->text = YgSys_GetStrFromResource(dt_res_get(0x1040), 1);
     d->open_anim = 2;
     d->close_anim = 2;
     m->heap = dts.heap;
@@ -895,7 +895,7 @@ void dt_pause_open(void)
     m->buttons = 3;
     m->cancel_resets = 1;
     m->button = 3;
-    menu_open(m);
+    YgSelWnd_Init(m);
     d->x = (0x1E0 - d->w) / 2;
     d->y = (0x110 - d->h) / 2;
     dt.quit_open = 1;

@@ -21,7 +21,7 @@ void duel_088AFD5C(int kind, unsigned int a);
 int field_get_card(unsigned int, int);
 void duel_088CC1D0(unsigned int p, int z, int a);
 void duel_088C4448(unsigned int, int, int);
-unsigned short *card_get_name(int id);
+unsigned short *CARD_GetCardName(int id);
 void duel_wfmt_s();
 int duel_0884AD18(int msg);
 void duel_08832624(unsigned int, unsigned int, int, int);
@@ -111,7 +111,7 @@ int duel_088420F4(void)
                             if (duel_player_type[p] == 1) {
                                 duel_w_08919624 = 1;
                             } else {
-                                duel_wfmt_s(buf, 0xEE, card_get_name(id));
+                                duel_wfmt_s(buf, 0xEE, CARD_GetCardName(id));
                                 duel_0884AD18((int)buf);
                             }
                         } else {

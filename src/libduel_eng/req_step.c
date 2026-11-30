@@ -3,7 +3,7 @@
 /* Steps of the requests the engine carries out one per frame (duel_req, duel_req_step): input log, messages,
    graveyard and hand moves, summoning and setting a card from the hand. */
 #include "duel.h"
-int card_is_monster(int id);
+int CARD_IsMonster(int id);
 
 int duel_req_flag(int i);
 int duel_slot_has_effect(unsigned int p, int z, int id);
@@ -70,8 +70,8 @@ void duel_0884AD2C(unsigned short *msg, int kind);
 int duel_0884B08C(void);
 void duel_wcscpy(unsigned short *dst, unsigned short *src);
 void duel_wcscat(unsigned short *dst, unsigned short *src);
-unsigned short *card_get_name(int id);
-int card_attribute_icon_is3(int);
+unsigned short *CARD_GetCardName(int id);
+int CARD_IsThisFusionMonster(int);
 void duel_swap_d_grave(unsigned int p);
 int duel_hand_shuffle(unsigned int p);
 void duel_card_put(unsigned int p, int zone, unsigned int arg, DuelCard *c);
@@ -104,7 +104,7 @@ void duel_d_push(unsigned int p, DuelCard *c);
 void duel_mode_set(unsigned int bit, int on);
 
 int field_get_card(unsigned int, int);
-int card_is_in_group_1909(int id);
+int CARD_IsThisTurnCountShowCard(int id);
 int duel_slot_value_1909(unsigned int p, int z);
 int duel_list_find_id(unsigned int p, unsigned int id);
 
@@ -115,8 +115,8 @@ void duel_add_counters(unsigned int p, int id, int n);
 void duel_set_flag4(unsigned int p, int id);
 unsigned short duel_zone_pos(unsigned int, int, int);
 
-int card_is_attribute9(int);
-int card_get_level(int);
+int CARD_IsThisToken(int);
+int CARD_GetLevel(int);
 
 /* Move the card with uid w from zone arg of player p to pile loc (0xD deck, 0xE graveyard, 0xF banished
    zone), counting what goes to the graveyard. */
@@ -159,12 +159,12 @@ void duel_req_send(void)
         c->b17 = 0;
         c->b19 = 0;
         c->b18 = 0;
-        if (to_zone == 0xE && card_is_attribute9(c->id) == 0) {
-            if ((int)z < 5 && to_zone == 0xE && card_is_monster(c->id)) {
+        if (to_zone == 0xE && CARD_IsThisToken(c->id) == 0) {
+            if ((int)z < 5 && to_zone == 0xE && CARD_IsMonster(c->id)) {
                 if (p == c->owner) {
                     duel.players[p & 1].flags |= 0x2000000;
                 }
-                if (card_get_level(c->id) >= 8) {
+                if (CARD_GetLevel(c->id) >= 8) {
                     duel_slot_effect_add(p, 11, 1, 0x165A, 0);
                 }
                 duel_add_counters(0, 0x14BF, 1 << (c->owner << 3));
@@ -172,11 +172,11 @@ void duel_req_send(void)
             }
             duel_add_counters(0, 0x1361, 1 << (c->owner << 3));
             duel_add_counters(1, 0x1361, 1 << (c->owner << 3));
-            if (card_is_monster(c->id)) {
+            if (CARD_IsMonster(c->id)) {
                 duel_set_flag4(1 - c->owner, 0x1574);
             }
         }
-        if (to_zone == 0xF && card_is_attribute9(c->id) == 0) {
+        if (to_zone == 0xF && CARD_IsThisToken(c->id) == 0) {
             duel_add_counters(0, 0x16DA, 1);
             duel_add_counters(1, 0x16DA, 1);
         }
@@ -279,7 +279,7 @@ void duel_req_banish(void)
         duel_card_copy(&duel_card_tmp, c);
         if (p == (duel_view_player ^ 1) && show) {
             duel_0884DB38(0x26, 1);
-            if (card_is_monster(duel_card_tmp.id)) {
+            if (CARD_IsMonster(duel_card_tmp.id)) {
                 duel_0884DB38(0x27, 1);
             }
         }
@@ -435,7 +435,7 @@ void duel_req_announce_field(void)
             break;
         }
         n = 0;
-        if (card_is_monster(id) != 0) {
+        if (CARD_IsMonster(id) != 0) {
             lo = 0;
             hi = 4;
         } else {
@@ -548,7 +548,7 @@ void duel_req_counter(void)
         }
     } else {
         id = field_get_card(p, z);
-        if (id != 0 && card_is_in_group_1909(id) != 0) {
+        if (id != 0 && CARD_IsThisTurnCountShowCard(id) != 0) {
             if (loc != 0) {
                 if (duel_req_step == 0) {
                     duel.players[p & 1].field[z].link++;
@@ -568,7 +568,7 @@ void duel_req_counter(void)
     duel_busy_0891523C = 0;
 }
 
-int card_attribute_icon_in_2_3(int id);
+int CARD_IsThisSpecialSummonMonster(int id);
 unsigned short duel_uid_next(unsigned int p);
 void duel_zone_f_add(DuelCard *c, unsigned short mark);
 void duel_grave_add(DuelCard *c);
@@ -628,7 +628,7 @@ void duel_req_set_card(void)
         }
         c.id = id;
         c.owner = p;
-        c.b14 = card_attribute_icon_in_2_3(id);
+        c.b14 = CARD_IsThisSpecialSummonMonster(id);
         c.uid_hi = duel_uid_next(p);
         uid = CARD_UID(c);
         duel.list[uid].id = id;
@@ -748,7 +748,7 @@ void duel_req_mill(void)
     if (how & 1) {
         banish = 1;
     }
-    if ((how & 2) && card_is_monster(id)) {
+    if ((how & 2) && CARD_IsMonster(id)) {
         banish = 1;
     }
     if ((how & 4) && !(uid & 1)) {
@@ -786,7 +786,7 @@ void duel_req_mill(void)
         if (!banish) {
             duel_add_counters(0, 0x1361, 1 << (c->owner << 3));
             duel_add_counters(1, 0x1361, 1 << (c->owner << 3));
-            if (card_is_monster(c->id)) {
+            if (CARD_IsMonster(c->id)) {
                 duel_set_flag4(1 - c->owner, 0x1574);
             }
         }
@@ -799,7 +799,7 @@ void duel_req_mill(void)
             duel_0884DB38(0x29, 1);
             if (banish) {
                 duel_0884DB38(0x26, 1);
-                if (card_is_monster(duel_card_tmp.id)) {
+                if (CARD_IsMonster(duel_card_tmp.id)) {
                     duel_0884DB38(0x27, 1);
                 }
             }
@@ -1326,7 +1326,7 @@ void duel_req_message(void)
             duel_wcscat(buf, (unsigned short *)0xCC);
             duel_0884AD2C(buf, 3);
         } else if (msg == 0x8C) {
-            duel_wfmt_s(buf2, msg, card_get_name(w));
+            duel_wfmt_s(buf2, msg, CARD_GetCardName(w));
             duel_0884AD18(buf2);
         } else {
             duel_0884ACD8(duel_view_player, msg);
@@ -1369,7 +1369,7 @@ void duel_req_grave_top(void)
             from.b15 = 0;
             from.b14 = 1;
             to.player = p;
-            to.zone = card_attribute_icon_is3(duel_card_tmp.id) != 0 ? 0xC : 0xD;
+            to.zone = CARD_IsThisFusionMonster(duel_card_tmp.id) != 0 ? 0xC : 0xD;
             to.idx = 0;
             to.b15 = 0;
             to.b14 = 0;

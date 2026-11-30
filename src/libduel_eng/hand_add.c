@@ -15,8 +15,8 @@ typedef struct DuelMoveEv {            /* event argument of a card moving (see d
 void duel_cmd(unsigned short cmd, unsigned short a, unsigned short b, unsigned short c);
 int duel_grave_pos(unsigned int p, DuelCard *c);
 unsigned int duel_f_find_uid(unsigned int p, int uid);
-int card_attribute_icon_is3(int);
-int card_is_in_group_1a5c(int id);
+int CARD_IsThisFusionMonster(int);
+int CARD_IsNamedRoid(int id);
 void duel_088C77EC(unsigned int p, int uid);
 int duel_slot_e8170(unsigned int p, int z, int id);
 #ifdef __MWERKS__
@@ -48,14 +48,14 @@ int duel_088CAF24(DuelAct *a, unsigned int p, DuelCard *c)
         uid = CARD_UID(*c);
         opp = a->player != p;
         n = duel.players[p & 1].n_hand;
-        k = card_attribute_icon_is3(id) ? 0xC : 0xB;
+        k = CARD_IsThisFusionMonster(id) ? 0xC : 0xB;
         duel_cmd(0x3F, (uid & 0x3FF) << 6 | ((p & 1) | 0x1C), (n & 0x3FF) << 6 | ((p & 1) | (k & 0x1F) << 1), opp);
-        if (!card_attribute_icon_is3(id)) {
+        if (!CARD_IsThisFusionMonster(id)) {
             ev.player = p;
             ev.b10 = 1;
             ev.uid = uid;
             duel_088C77EC(p, uid);
-            if (card_is_in_group_1a5c(id)) {
+            if (CARD_IsNamedRoid(id)) {
                 for (z = 0; z <= 4; z++) {
                     if (duel_slot_e8170(p, z, 0x1A50)) {
                         duel_0884F30C((p << 31 & 0x80000000) | 0x34200000 | ((unsigned int)z << 16 & 0x1F0000) | 0x1A50,
@@ -82,10 +82,10 @@ int duel_088CB14C(DuelAct *a, unsigned int p, DuelCard *c)
 
         opp = a->player != p;
         n = duel.players[p & 1].n_hand;
-        k = card_attribute_icon_is3(c->id) ? 0xC : 0xB;
+        k = CARD_IsThisFusionMonster(c->id) ? 0xC : 0xB;
         duel_cmd(0x3F, (CARD_UID(*c) & 0x3FF) << 6 | ((p & 1) | (z & 0x1F) << 1), (n & 0x3FF) << 6 | ((p & 1) | (k & 0x1F) << 1),
                  opp);
-        if (!card_attribute_icon_is3(c->id)) {
+        if (!CARD_IsThisFusionMonster(c->id)) {
             duel_088C77EC(a->player, CARD_UID(*c));
         }
         return 1;
@@ -107,10 +107,10 @@ int duel_088CB2AC(DuelAct *a, unsigned int p, DuelCard *c)
         q = 1 - p;
         opp = a->player != q;
         n = duel.players[q & 1].n_hand;
-        k = card_attribute_icon_is3(c->id) ? 0xC : 0xB;
+        k = CARD_IsThisFusionMonster(c->id) ? 0xC : 0xB;
         duel_cmd(0x3F, (CARD_UID(*c) & 0x3FF) << 6 | ((p & 1) | (z & 0x1F) << 1), (n & 0x3FF) << 6 | ((q & 1) | (k & 0x1F) << 1),
                  opp);
-        if (!card_attribute_icon_is3(c->id)) {
+        if (!CARD_IsThisFusionMonster(c->id)) {
             duel_088C77EC(q, CARD_UID(*c));
         }
         return 1;

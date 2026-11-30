@@ -34,7 +34,7 @@ int duel_min_order(unsigned int p, int id)
     int m = 0;
     int i;
 
-    if (card_is_monster(id) != 0) {
+    if (CARD_IsMonster(id) != 0) {
         DuelPlayer *s;
         unsigned int b;
 
@@ -92,7 +92,7 @@ int duel_count_faceup_skip(unsigned int p, int id, int skip)
     int i;
     int n = 0;
 
-    if (card_is_monster(id) != 0) {
+    if (CARD_IsMonster(id) != 0) {
         DuelPlayer *pl = &duel.players[p & 1];
 
         for (i = 0; i < 5; i++) {

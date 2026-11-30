@@ -65,7 +65,7 @@ void fld_hud_clock_update(void)
         case 2:
         case 3: {
             Vec2 d = field_clock_night;
-            vec2_add(&s->pos, &s->pos, &d);
+            sceVfpuVector2Add(&s->pos, &s->pos, &d);
             break;
         }
         }
@@ -88,7 +88,7 @@ void *fld_hud_clock_draw(void *list)
 
     if (field_hud.clock.state == 0)
         return list;
-    switch (region_get()) {
+    switch (YgSys_GetSaleZone()) {
     case 1:
     default:
         list = fld_hud_clock_draw_b(list);

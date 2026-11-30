@@ -6,13 +6,13 @@
 
 int memcmp2(const void *a, const void *b, int n);
 float acosf(float x);
-DdXyzw *vec4_add(DdXyzw *out, DdXyzw *a, DdXyzw *b);
-DdXyzw *vec4_scale(DdXyzw *out, DdXyzw *v, float s);
-float vec3_dot2(DdXyzw *a, DdXyzw *b);
-DdXyzw *vec3_cross(DdXyzw *out, DdXyzw *a, DdXyzw *b);
-DdXyzw *quat_mul(DdXyzw *out, DdXyzw *a, DdXyzw *b);
-DdXyzw *quat_from_axis_angle(DdXyzw *out, DdXyzw *axis, float angle);
-void mtx_get_view_dir(DdXyzw *out);
+DdXyzw *sceVfpuVector4Add(DdXyzw *out, DdXyzw *a, DdXyzw *b);
+DdXyzw *sceVfpuVector4Scale(DdXyzw *out, DdXyzw *v, float s);
+float sceVfpuVector4InnerProductXYZ(DdXyzw *a, DdXyzw *b);
+DdXyzw *sceVfpuVector4OuterProductXYZ(DdXyzw *out, DdXyzw *a, DdXyzw *b);
+DdXyzw *sceVfpuQuaternionMul(DdXyzw *out, DdXyzw *a, DdXyzw *b);
+DdXyzw *sceVfpuQuaternionFromRotate(DdXyzw *out, DdXyzw *axis, float angle);
+void EhGum_GetViewDir(DdXyzw *out);
 void dd_cursor_get(DdLoc *cur);
 
 /* empties the pool, the zone lists and the free list */
@@ -67,11 +67,11 @@ void dd_hand_layout0(int force, int instant)
         DdXyzw axis;
 
         dd_slot_xform(&base, &base_rot, at);
-        quat_mul(&base_rot, &tilt, &base_rot);
-        mtx_get_view_dir(&view);
-        vec3_cross(&axis, &view, &down);
-        quat_from_axis_angle(&q, &axis, acosf(vec3_dot2(&view, &down)));
-        quat_mul(&base_rot, &q, &base_rot);
+        sceVfpuQuaternionMul(&base_rot, &tilt, &base_rot);
+        EhGum_GetViewDir(&view);
+        sceVfpuVector4OuterProductXYZ(&axis, &view, &down);
+        sceVfpuQuaternionFromRotate(&q, &axis, acosf(sceVfpuVector4InnerProductXYZ(&view, &down)));
+        sceVfpuQuaternionMul(&base_rot, &q, &base_rot);
     }
     n = dd_zone_count(0, 11);
     if (n < 8) {
@@ -98,8 +98,8 @@ void dd_hand_layout0(int force, int instant)
             DdLoc cur;
             DdLoc t;
 
-            vec4_scale(&pos, &step, (float)i);
-            vec4_add(&pos, &pos, &start);
+            sceVfpuVector4Scale(&pos, &step, (float)i);
+            sceVfpuVector4Add(&pos, &pos, &start);
             rot = base_rot;
             dd_cursor_get(&t);
             *(short *)&cur = *(short *)&t;
@@ -112,8 +112,8 @@ void dd_hand_layout0(int force, int instant)
             DdXyzw q;
             DdXyzw zaxis = { 0.0f, 0.0f, 1.0f, 0.0f };
 
-            quat_from_axis_angle(&q, &zaxis, 3.14159274f);
-            quat_mul(&rot, &rot, &q);
+            sceVfpuQuaternionFromRotate(&q, &zaxis, 3.14159274f);
+            sceVfpuQuaternionMul(&rot, &rot, &q);
         }
         if (instant) {
             o->pos = pos;
@@ -165,11 +165,11 @@ void dd_hand_layout1(int force, int instant)
         DdXyzw axis;
 
         dd_slot_xform(&base, &base_rot, at);
-        quat_mul(&base_rot, &tilt, &base_rot);
-        mtx_get_view_dir(&view);
-        vec3_cross(&axis, &view, &down);
-        quat_from_axis_angle(&q, &axis, acosf(vec3_dot2(&view, &down)));
-        quat_mul(&base_rot, &q, &base_rot);
+        sceVfpuQuaternionMul(&base_rot, &tilt, &base_rot);
+        EhGum_GetViewDir(&view);
+        sceVfpuVector4OuterProductXYZ(&axis, &view, &down);
+        sceVfpuQuaternionFromRotate(&q, &axis, acosf(sceVfpuVector4InnerProductXYZ(&view, &down)));
+        sceVfpuQuaternionMul(&base_rot, &q, &base_rot);
     }
     n = dd_zone_count(1, 11);
     if (n < 8) {
@@ -196,8 +196,8 @@ void dd_hand_layout1(int force, int instant)
             DdLoc cur;
             DdLoc t;
 
-            vec4_scale(&pos, &step, -(float)i);
-            vec4_add(&pos, &pos, &start);
+            sceVfpuVector4Scale(&pos, &step, -(float)i);
+            sceVfpuVector4Add(&pos, &pos, &start);
             rot = base_rot;
             dd_cursor_get(&t);
             *(short *)&cur = *(short *)&t;
@@ -208,8 +208,8 @@ void dd_hand_layout1(int force, int instant)
             DdXyzw q;
             DdXyzw zaxis = { 0.0f, 0.0f, 1.0f, 0.0f };
 
-            quat_from_axis_angle(&q, &zaxis, 3.14159274f);
-            quat_mul(&rot, &rot, &q);
+            sceVfpuQuaternionFromRotate(&q, &zaxis, 3.14159274f);
+            sceVfpuQuaternionMul(&rot, &rot, &q);
         }
         if (instant) {
             o->pos = pos;

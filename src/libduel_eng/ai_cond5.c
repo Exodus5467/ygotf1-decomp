@@ -7,7 +7,7 @@ extern int duel_phase;
 
 unsigned int duel_act_target(DuelAct *a, int i);
 unsigned int duel_act_target2(DuelAct*, int);
-unsigned int card_get_type(int);
+unsigned int CARD_GetType(int);
 int duel_act_e3920(DuelAct*);
 int duel_act_e30c0(DuelAct *a);
 int duel_08807B38(int id, int a, int b);
@@ -19,21 +19,21 @@ int duel_08810AE0(DuelAct *a);
 int duel_count_monsters(unsigned int p);
 int duel_08813A40(DuelAct *a, DuelAct *b);
 int duel_08813A6C(DuelAct *a, DuelAct *b);
-int card_is_monster(int id);
-int card_get_prop5_hi(int);
+int CARD_IsMonster(int id);
+int CARD_GetIcon(int);
 unsigned short duel_slot_src_attr8(unsigned int p, int z, int active);
-int card_is_attribute8(int);
+int CARD_IsThisUnionMonster(int);
 int duel_pick_st_zone(unsigned int p);
 int duel_0886CE38();
 int duel_0886CD1C(DuelAct *a, unsigned int p);
 int duel_count_field_cards(unsigned int p, int faceup, int facedown, int fzone);
 int duel_08814684(DuelAct *a, DuelAct *b);
-int card_get_limit(unsigned short);
+int CARD_GetLimitation(unsigned short);
 int duel_0880AA04(int id, int a);
 int duel_0881A038(DuelAct *a, DuelAct *b);
-int card_is_attribute9(int);
+int CARD_IsThisToken(int);
 unsigned int duel_field_controller(unsigned int p, int z, int arg);
-int card_is_in_group_1a90(int id);
+int CARD_IsNamedArien(int id);
 int duel_count_field_all(unsigned int p);
 int duel_field_level(unsigned int p, int z);
 int duel_088BFFD8(unsigned int p, int id, int i);
@@ -63,7 +63,7 @@ int duel_088137BC(DuelAct *a, DuelAct *b)
         if ((t & 0xFF) != a->player && z == 0xE) {
             int u = duel_act_target2(b, i);
 
-            if (card_get_type(duel.list[u].id) == 0x16) {
+            if (CARD_GetType(duel.list[u].id) == 0x16) {
                 duel_w_08913D08 = u;
                 return 1;
             }
@@ -175,7 +175,7 @@ int duel_08813BFC(DuelAct *a, DuelAct *b)
     if (b == 0) {
         return 0;
     }
-    if (card_get_type(b->id) != 0x16) {
+    if (CARD_GetType(b->id) != 0x16) {
         return 0;
     }
     return duel_08813A40(a, b);
@@ -186,7 +186,7 @@ int duel_08813C58(DuelAct *a, DuelAct *b)
     if (b == 0) {
         return 0;
     }
-    if (card_get_type(b->id) != 0x17) {
+    if (CARD_GetType(b->id) != 0x17) {
         return 0;
     }
     return duel_08813A40(a, b);
@@ -296,7 +296,7 @@ int duel_08813FF8(DuelAct *a, DuelAct *b)
     if (b->player == a->player) {
         return 0;
     }
-    if (card_get_type(b->id) != 0x16) {
+    if (CARD_GetType(b->id) != 0x16) {
         return 0;
     }
     if (b->n_targets == 1 && (unsigned char)((unsigned short)duel_act_target(b, 0) >> 8) < 11) {
@@ -318,8 +318,8 @@ int duel_088140DC(DuelAct *a, DuelAct *b)
         return 0;
     }
     if (b->player == a->player && (z = (unsigned char)(int)b->zone) >= 5 && z < 10 &&
-        b->uid == CARD_UID(duel.players[b->player & 1].field[z].card) && card_is_monster(b->id) == 0 &&
-        card_get_prop5_hi(b->id) != 3 && card_get_prop5_hi(b->id) != 4) {
+        b->uid == CARD_UID(duel.players[b->player & 1].field[z].card) && CARD_IsMonster(b->id) == 0 &&
+        CARD_GetIcon(b->id) != 3 && CARD_GetIcon(b->id) != 4) {
         switch (b->id) {
         case 0x1102:
         case 0x1231:
@@ -395,7 +395,7 @@ int duel_08814384(DuelAct *a, DuelAct *b)
         if (s != 0xFFFF && (s & 0xFF) == a->player) {
             z = (unsigned char)((s & 0xFFFF) >> 8);
         }
-        if (card_is_attribute8(duel.players[a->player & 1].field[z].card.id) != 0) {
+        if (CARD_IsThisUnionMonster(duel.players[a->player & 1].field[z].card.id) != 0) {
             if (z >= 5) {
                 a->w[2] = 2;
                 if (duel_0886CE38(a, b) != 0 && duel_0884E3E4(a, a->player, z) != 0) {
@@ -487,7 +487,7 @@ int duel_08814744(DuelAct *a, DuelAct *b)
     if ((int)b->zone > 10) {
         return 0;
     }
-    switch (card_get_prop5_hi(b->id)) {
+    switch (CARD_GetIcon(b->id)) {
     case 2:
     case 3:
         if (b->id == 0x1322 && duel_phase == 1) {
@@ -495,7 +495,7 @@ int duel_08814744(DuelAct *a, DuelAct *b)
         }
         return 1;
     case 4:
-        if (3 > card_get_limit(duel.players[b->player & 1].field[b->zone].card.id)) {
+        if (3 > CARD_GetLimitation(duel.players[b->player & 1].field[b->zone].card.id)) {
             return 1;
         }
         if (duel_0880AA04(duel.players[b->player & 1].field[b->zone].card.id, 1) != 0) {
@@ -559,7 +559,7 @@ int duel_08814A48(DuelAct *a, DuelAct *b)
         z = (unsigned short)t >> 8 & 0xFF;
         if (p == a->player && z < 5) {
             id = duel.players[p & 1].field[z].card.id;
-            if (card_is_monster(id) != 0 && card_is_attribute9(id) == 0 && a->player == duel_field_controller(p, z, 1)) {
+            if (CARD_IsMonster(id) != 0 && CARD_IsThisToken(id) == 0 && a->player == duel_field_controller(p, z, 1)) {
                 return 1;
             }
         }
@@ -587,7 +587,7 @@ int duel_08814B90(DuelAct *a, DuelAct *b)
         z = (unsigned short)t >> 8 & 0xFF;
         if (p == a->player && z < 5) {
             id = duel.players[p & 1].field[z].card.id;
-            if (card_is_monster(id) != 0 && card_is_in_group_1a90(id) != 0) {
+            if (CARD_IsMonster(id) != 0 && CARD_IsNamedArien(id) != 0) {
                 if (a->id == 0x1A98 && duel_088BFFD8(a->player, a->id, duel_field_level(p, z)) == 0) {
                     return 0;
                 }

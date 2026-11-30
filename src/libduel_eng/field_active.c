@@ -54,7 +54,7 @@ int duel_slot_faceup_live(unsigned int p, int z)
 /* The card of a special activation still applies. */
 int duel_spec_act_ok(DuelSpecAct *a)
 {
-    if (card_attribute_to_group(a->id) != 0) {
+    if (CARD_IsThisEffectiveMonster(a->id) != 0) {
         if (a->unk34 != 0) {
             return 0;
         }
@@ -64,7 +64,7 @@ int duel_spec_act_ok(DuelSpecAct *a)
         if (a->unk8 != 0 && duel_slot_has_effect(0, 0xB, 0x12BF)) {
             return 0;
         }
-        if (card_get_special_group(a->id) == 1) {
+        if (CARD_IsThisReverseMonster(a->id) == 1) {
             if (duel_count_active(0x148E) != 0) {
                 return 0;
             }
@@ -89,14 +89,14 @@ int duel_find_effect_card(unsigned int p, int id, int skip)
     DuelPlayer *t;                     /* the spell loop has its own slot pointer and bit (registers) */
     unsigned int c;
 
-    if (card_is_monster(id) != 0) {
+    if (CARD_IsMonster(id) != 0) {
         for (s = &duel.players[p & 1], i = 0, b = p << 4; i <= 4;
              s = (DuelPlayer *)((char *)s + sizeof(DuelSlot)), i++, b++) {
             if (id == field_get_card(p, i) && i != skip && SLOT_ACTIVE(&s->field[0]) && !(duel.zone_off & 1 << b)) {
                 n++;
             }
         }
-    } else if (card_get_prop5_hi(id) != 2) {
+    } else if (CARD_GetIcon(id) != 2) {
         for (i = 5, t = (DuelPlayer *)((char *)&duel.players[p & 1] + 5 * sizeof(DuelSlot)), c = (p << 4) + 5; i < 10;
              t = (DuelPlayer *)((char *)t + sizeof(DuelSlot)), i++, c++) {
             if (id == field_get_card(p, i) && i != skip && SLOT_ACTIVE(&t->field[0]) && !(duel.zone_off & 1 << c)) {
@@ -118,7 +118,7 @@ int duel_count_active(int id)
     unsigned int p;
     unsigned int b;
 
-    if (card_is_monster(id) != 0) {
+    if (CARD_IsMonster(id) != 0) {
         for (p = 0, b = 0; (int)p < 2; p++, b += 16) {
             DuelPlayer *pl = &duel.players[p & 1];
 
@@ -128,7 +128,7 @@ int duel_count_active(int id)
                 }
             }
         }
-    } else if (card_get_prop5_hi(id) != 2) {
+    } else if (CARD_GetIcon(id) != 2) {
         unsigned int b;
         for (p = 0, b = 0; (int)p < 2; p++, b += 16) {
             DuelPlayer *pl = &duel.players[p & 1];

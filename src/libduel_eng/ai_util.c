@@ -143,7 +143,7 @@ int duel_08809DA8(unsigned int p, int id)
             i = duel_rand(duel.players[p & 1].n_grave);
             c = &duel.players[(int)p & 1].grave[i];
 
-            if (card_attribute_icon_is3(c->id) == 0) {
+            if (CARD_IsThisFusionMonster(c->id) == 0) {
                 id = c->id;
             }
         }
@@ -369,7 +369,7 @@ int duel_0880A54C(DuelAct *a, unsigned int p, int skip, int any)
                     v = -1;
                     break;
                 }
-                if (card_get_type(a->id) != 0x17 && duel_slot_affected(p, z, 0x1660) != 0) {
+                if (CARD_GetType(a->id) != 0x17 && duel_slot_affected(p, z, 0x1660) != 0) {
                     v = -1;
                 }
                 if (m < v) {
@@ -412,7 +412,7 @@ int duel_0880A934(unsigned int p, unsigned short id)
     int z;
     int n;
 
-    if (card_get_prop5_hi(id) == 2) {
+    if (CARD_GetIcon(id) == 2) {
         return id != duel.players[p & 1].field[10].card.id;
     }
     n = 0;
@@ -588,7 +588,7 @@ int duel_0880B024(unsigned int p, int z, int i)
     int r = z == 11;
 
     if (r) {
-        r = card_get_type(duel.players[p & 1].hand[i].id) == 0x16;
+        r = CARD_GetType(duel.players[p & 1].hand[i].id) == 0x16;
     }
     return r;
 }
@@ -621,7 +621,7 @@ int duel_0880B17C(unsigned int p, int i)
     unsigned int id;
 
     if (duel_hand_revealed(p) != 0) {
-        int t = card_get_type(duel.players[p & 1].hand[i].id);
+        int t = CARD_GetType(duel.players[p & 1].hand[i].id);
 
         if (t == 0x16) {
             return 1;
@@ -634,9 +634,9 @@ int duel_0880B17C(unsigned int p, int i)
     p = p & 1;
     for (k = 0; k < duel.players[p].n_hand; k++) {
         if (k < duel.players[p].n_hand + 1 >> 1) {
-            if (card_is_monster(id = duel.players[p].hand[k].id) != 0) {
+            if (CARD_IsMonster(id = duel.players[p].hand[k].id) != 0) {
                 a++;
-            } else if (card_get_type(id) == 0x16) {
+            } else if (CARD_GetType(id) == 0x16) {
                 b++;
             }
         } else if (duel_rand(2) != 0) {
@@ -659,9 +659,9 @@ int duel_0880B30C(unsigned int p)
     unsigned int id;
 
     for (i = 0; i < duel.players[q].n_grave; i++) {
-        if (card_is_monster(id = duel.players[q].grave[i].id) != 0) {
+        if (CARD_IsMonster(id = duel.players[q].grave[i].id) != 0) {
             a++;
-        } else if (card_get_type(id) == 0x16) {
+        } else if (CARD_GetType(id) == 0x16) {
             b++;
         } else {
             c++;

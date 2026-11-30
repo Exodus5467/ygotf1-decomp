@@ -4,12 +4,12 @@
 
 extern MenuWidget shop_dialog;
 
-int menu_update(MenuWidget *w);
-void menu_open(MenuWidget *w);
-void menu_reset(MenuWidget *w);
+int YgSelWnd_Cont(MenuWidget *w);
+void YgSelWnd_Init(MenuWidget *w);
+void YgSelWnd_Term(MenuWidget *w);
 void menu_draw(void **dl, MenuWidget *w);
-void fade_start_in(unsigned char type, unsigned int color, unsigned short frames);
-void bgm_cmd(int cmd);
+void YgFade_FadeOut(unsigned char type, unsigned int color, unsigned short frames);
+void YgSys_SndStopBGMAll_FadeOut(int cmd);
 void shop_clerk_voice(int what);
 void shop_stock_save(void);
 void shop_items_commit(void);
@@ -24,13 +24,13 @@ void shop_dialog_open(unsigned short what)
     memset(w, 0, sizeof(MenuWidget));
     switch (what) {
     case 1:
-        d->text = table_get_entry(shop_str_get(0xC001), 0x19);
+        d->text = YgSys_GetStrFromResource(shop_str_get(0xC001), 0x19);
         w->initial = 3;
         buttons = 3;
         w->cancel_resets = 1;
         break;
     case 2:
-        d->text = table_get_entry(shop_str_get(0xC001), 0x1A);
+        d->text = YgSys_GetStrFromResource(shop_str_get(0xC001), 0x1A);
         w->initial = 1;
         d->auto_size = 1;
         w->cancel_resets = 1;
@@ -38,7 +38,7 @@ void shop_dialog_open(unsigned short what)
         d->min_h = 0x36;
         break;
     case 3:
-        d->text = table_get_entry(shop_str_get(0xC001), 0x1C);
+        d->text = YgSys_GetStrFromResource(shop_str_get(0xC001), 0x1C);
         w->initial = 3;
         buttons = 3;
         w->cancel_resets = 1;
@@ -61,7 +61,7 @@ void shop_dialog_open(unsigned short what)
     w->buttons = buttons;
     d->style = 0;
     d->pad_b = 0;
-    menu_open(w);
+    YgSelWnd_Init(w);
     d->x = (480 - d->w) / 2;
     d->y = (272 - d->h) / 2;
     shop.hud = what;
@@ -69,7 +69,7 @@ void shop_dialog_open(unsigned short what)
 
 void shop_dialog_update(void)
 {
-    int r = menu_update(&shop_dialog);
+    int r = YgSelWnd_Cont(&shop_dialog);
 
     if (r == -1)
         return;
@@ -78,20 +78,20 @@ void shop_dialog_update(void)
         if (r == 2) {
             shop_clerk_voice(6);
             shop_stock_save();
-            fade_start_in(1, 0xFF000000, 16);
-            bgm_cmd(600);
+            YgFade_FadeOut(1, 0xFF000000, 16);
+            YgSys_SndStopBGMAll_FadeOut(600);
             shop.state = 6;
         }
         break;
     case 3:
         if (r == 2) {
             shop_items_commit();
-            fade_start_in(1, 0xFF000000, 16);
+            YgFade_FadeOut(1, 0xFF000000, 16);
             shop.state = 14;
         }
         break;
     }
-    menu_reset(&shop_dialog);
+    YgSelWnd_Term(&shop_dialog);
     shop.hud = 0;
 }
 

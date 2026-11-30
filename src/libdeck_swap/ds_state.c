@@ -5,8 +5,8 @@
 #include "libdeck_swap.h"
 void ds_window_anim(void);
 
-int font_measure_text(unsigned short *text);
-unsigned short *card_get_desc(int id);
+int YgFont_GetStrWidth(unsigned short *text);
+unsigned short *CARD_GetCardDesc(int id);
 unsigned short ds_cur_index(unsigned short side);
 DsEnt *ds_cur_entry(unsigned short side);
 void ds_info_update(void);
@@ -61,8 +61,8 @@ void ds_info_update(void)
     dsv.cursor.id = id;
     dsv.cursor.key = e->key;
     dsv.cursor.ent = e;
-    font_set_size(12, 12);
-    m = font_measure_text(card_get_desc(id)) - 0x4F40;
+    YgFont_SetSize(12, 12);
+    m = YgFont_GetStrWidth(CARD_GetCardDesc(id)) - 0x4F40;
     dsv.scroll_pos = 0;
     if (m <= 0)
         dsv.scroll_max = 0;

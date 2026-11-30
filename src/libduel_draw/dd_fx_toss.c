@@ -5,12 +5,12 @@
 #define DD_FX
 #include "dd_d3.h"
 
-typedef struct DdTossDraw {            /* BOOT model_draw options, 0x34 */
+typedef struct DdTossDraw {            /* BOOT tgModel_Draw options, 0x34 */
     int layer[2];
     int pad[11];
 } DdTossDraw;
 
-typedef struct DdTossAnim {            /* model_update parameters */
+typedef struct DdTossAnim {            /* tgModel_Animate parameters */
     float speed;
     void (*bone)(void *m, float *mtx, struct DdTossAnim *a);
     int face;                          /* result shown (0: none) */
@@ -30,16 +30,16 @@ typedef struct DdFxToss {              /* 0x68 */
     void *shadow;                      /* +0x64 */
 } DdFxToss;
 
-float *mat4_identity(float *out);
-float *mat4_mul(float *out, float *a, float *b);
+float *sceVfpuMatrix4Unit(float *out);
+float *sceVfpuMatrix4Mul(float *out, float *a, float *b);
 float *mat4_mul_rot_x(float *out, float *m, float a);
 float *mat4_mul_rot_y(float *out, float *m, float a);
-float *mat4_mul_rot_z(float *out, float *m, float a);
+float *sceVfpuMatrix4RotZ(float *out, float *m, float a);
 void *dd_model_get(int id);           /* model of the duel resources */
 void *dd_bin_get(int id);
-int model_anim_play(void *m, int n, unsigned int flags);
-void model_update(void *m, DdTossAnim *a);
-void model_draw(void *m, DdTossDraw *c);
+int tgModel_SetCurrentMotion(void *m, int n, unsigned int flags);
+void tgModel_Animate(void *m, DdTossAnim *a);
+void tgModel_Draw(void *m, DdTossDraw *c);
 float dd_anim_speed(void);
 void dd_mtx_push_identity(void);
 void dd_mtx_pop_all(void);
@@ -59,9 +59,9 @@ void dd_fx_coin_bone(void *m, float *mtx, DdTossAnim *a)
     float r[16];
 
     if (a->face == 1) {
-        mat4_identity(r);
+        sceVfpuMatrix4Unit(r);
         mat4_mul_rot_y(r, r, 3.1415927f);
-        mat4_mul(mtx, mtx, r);
+        sceVfpuMatrix4Mul(mtx, mtx, r);
     }
 }
 
@@ -107,7 +107,7 @@ int dd_fx_coin_update(int state, DdFxToss *fx)
     if (*res >= 0 && *res < 2) {
         dd_layer_draw_f(6, (int)fx->shadow, fx->frame);
         dd_clear_stencil(6, 0);
-        model_draw(fx->model, &fx->draw);
+        tgModel_Draw(fx->model, &fx->draw);
         restart = 0;
         if (!dd_model_anim_done(fx->model)) {
             dd_cue_se_f(0x6247, fx->frame, 38.0f, &fx->se, 1 << fx->cur);
@@ -119,13 +119,13 @@ int dd_fx_coin_update(int state, DdFxToss *fx)
         }
         if (restart == 1) {
             fx->anim.face = 0;
-            model_anim_play(fx->model, 0, 0);
+            tgModel_SetCurrentMotion(fx->model, 0, 0);
         }
         if (fx->frame > 54.0f)
             fx->anim.face = *res;
         else
             fx->anim.face = 0;
-        model_update(fx->model, &fx->anim);
+        tgModel_Animate(fx->model, &fx->anim);
     } else
         fx->cur = fx->count;
     dd_mtx_pop_all();
@@ -140,26 +140,26 @@ void dd_fx_die_bone(void *m, float *mtx, DdTossAnim *a)
 {
     float r[16];
 
-    mat4_identity(r);
+    sceVfpuMatrix4Unit(r);
     switch (a->face) {
     case 2:
         mat4_mul_rot_x(r, r, -1.5707964f);
         break;
     case 3:
-        mat4_mul_rot_z(r, r, 1.5707964f);
+        sceVfpuMatrix4RotZ(r, r, 1.5707964f);
         break;
     case 4:
-        mat4_mul_rot_z(r, r, -1.5707964f);
+        sceVfpuMatrix4RotZ(r, r, -1.5707964f);
         break;
     case 5:
         mat4_mul_rot_x(r, r, 1.5707964f);
         break;
     case 6:
         mat4_mul_rot_y(r, r, 1.5707964f);
-        mat4_mul_rot_z(r, r, 3.1415927f);
+        sceVfpuMatrix4RotZ(r, r, 3.1415927f);
         break;
     }
-    mat4_mul(mtx, mtx, r);
+    sceVfpuMatrix4Mul(mtx, mtx, r);
 }
 
 int dd_fx_die_start(int count, int *result, int kind, DdTaskTermFn term, void *arg)
@@ -213,7 +213,7 @@ int dd_fx_die_update(int state, DdFxToss *fx)
     if (*res >= 1 && *res < 7) {
         dd_layer_draw_f(6, (int)fx->shadow, fx->frame);
         dd_clear_stencil(6, 0);
-        model_draw(fx->model, &fx->draw);
+        tgModel_Draw(fx->model, &fx->draw);
         restart = 0;
         if (!dd_model_anim_done(fx->model)) {
             dd_cue_se_f(0x624F, fx->frame, 19.0f, &fx->se, 1);
@@ -230,13 +230,13 @@ int dd_fx_die_update(int state, DdFxToss *fx)
         }
         if (restart == 1) {
             fx->anim.face = 1;
-            model_anim_play(fx->model, 0, 0);
+            tgModel_SetCurrentMotion(fx->model, 0, 0);
         }
         if (fx->frame > 25.0f)
             fx->anim.face = *res;
         else
             fx->anim.face = 1;
-        model_update(fx->model, &fx->anim);
+        tgModel_Animate(fx->model, &fx->anim);
     } else
         fx->cur = fx->count;
     dd_mtx_pop_all();

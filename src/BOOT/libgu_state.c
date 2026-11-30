@@ -10,20 +10,20 @@
 #ifdef NON_MATCHING /* GCC: the current context is loaded through %hi/%lo */
 #include "libgu.h"
 
-void gu_ctx_sprite(GuList *l, int x, int y, int z, int u, int v, int flip, int rot);
-void gu_ctx_clear(GuList *l, int flags);
-void gu_ctx_depth_range(GuList *l, int near, int far);
-void gu_ctx_depth_offset(GuList *l, int offset);
-void gu_ctx_patch_prim(GuList *l, int prim);
-void gu_ctx_material(GuList *l, int mode, unsigned int color);
-void gu_ctx_model_color(GuList *l, unsigned int emissive, unsigned int ambient, unsigned int diffuse,
+void sceGupDrawSprite(GuList *l, int x, int y, int z, int u, int v, int flip, int rot);
+void sceGupClear(GuList *l, int flags);
+void sceGupDepthRange(GuList *l, int near, int far);
+void sceGupDepthOffset(GuList *l, int offset);
+void sceGupPatchPrim(GuList *l, int prim);
+void sceGupMaterial(GuList *l, int mode, unsigned int color);
+void sceGupModelColor(GuList *l, unsigned int emissive, unsigned int ambient, unsigned int diffuse,
                         unsigned int specular);
-void gu_ctx_front_face(GuList *l, int order);
-void gu_ctx_shade_model(GuList *l, int mode);
+void sceGupFrontFace(GuList *l, int order);
+void sceGupShadeModel(GuList *l, int mode);
 void gu_ctx_light(GuList *l, int light, int type, int components, const float *pos);
-void gu_ctx_light_color(GuList *l, int light, int component, unsigned int color);
-void gu_ctx_tex_mode(GuList *l, int tpsm, int maxmips, int a2, int swizzle);
-void gu_ctx_scissor(GuList *l, int x0, int y0, int x1, int y1);
+void sceGupLightColor(GuList *l, int light, int component, unsigned int color);
+void sceGupTexMode(GuList *l, int tpsm, int maxmips, int a2, int swizzle);
+void sceGupScissor(GuList *l, int x0, int y0, int x1, int y1);
 
 /* relative BASE + address command pair (VADDR 0x01 / IADDR 0x02) */
 static void gu_addr(GuList *l, unsigned int cmd, const void *p)
@@ -50,7 +50,7 @@ static void gu_vertex_setup(GuList *l, int vtype, const void *indices, const voi
 /* BBOX test of count vertices; the BJUMP target is patched by sceGuEndObject */
 void sceGuBeginObject(int vtype, int count, const void *indices, const void *vertices)
 {
-    GuList *l = gu.list;
+    GuList *l = g_Libgu.list;
     unsigned int *p;
 
     gu_vertex_setup(l, vtype, indices, vertices);
@@ -64,17 +64,17 @@ void sceGuBeginObject(int vtype, int count, const void *indices, const void *ver
 
 void sceGuDrawArray(int prim, int vtype, int count, const void *indices, const void *vertices)
 {
-    GuList *l = gu.list;
+    GuList *l = g_Libgu.list;
 
     gu_vertex_setup(l, vtype, indices, vertices);
     LPUSH((prim & 7) << 16 | count | 0x04000000);
-    gu_update_stall();
+    _sceGuUpdateStallAddr();
 }
 
 /* n PRIM commands of the same vertices */
 void sceGuDrawArrayN(int prim, int vtype, int count, int n, const void *indices, const void *vertices)
 {
-    GuList *l = gu.list;
+    GuList *l = g_Libgu.list;
 
     gu_vertex_setup(l, vtype, indices, vertices);
     if (n > 0) {
@@ -85,32 +85,32 @@ void sceGuDrawArrayN(int prim, int vtype, int count, int n, const void *indices,
         } while (--n);
         l->cur = p;
     }
-    gu_update_stall();
+    _sceGuUpdateStallAddr();
 }
 
 void sceGuDrawBezier(int vtype, int ucount, int vcount, const void *indices, const void *vertices)
 {
-    GuList *l = gu.list;
+    GuList *l = g_Libgu.list;
 
     gu_vertex_setup(l, vtype, indices, vertices);
     LPUSH(vcount << 8 | ucount | 0x05000000);
-    gu_update_stall();
+    _sceGuUpdateStallAddr();
 }
 
 void sceGuDrawSpline(int vtype, int ucount, int vcount, int uedge, int vedge, const void *indices,
                      const void *vertices)
 {
-    GuList *l = gu.list;
+    GuList *l = g_Libgu.list;
 
     gu_vertex_setup(l, vtype, indices, vertices);
     LPUSH(vedge << 18 | uedge << 16 | vcount << 8 | ucount | 0x06000000);
-    gu_update_stall();
+    _sceGuUpdateStallAddr();
 }
 
-/* size of the sprites of gu_draw_sprite: texture width/height and screen width/height */
-void gu_sprite_size(int uw, int vh, int xw, int yh)
+/* size of the sprites of sceGuDrawSprite: texture width/height and screen width/height */
+void sceGuSpriteMode(int uw, int vh, int xw, int yh)
 {
-    GuList *l = gu.list;
+    GuList *l = g_Libgu.list;
 
     l->pad38[0] = uw;
     l->pad38[1] = vh;
@@ -119,10 +119,10 @@ void gu_sprite_size(int uw, int vh, int xw, int yh)
 }
 
 /* one textured sprite at (x, y, z) from (u, v); flip bit 0 mirrors u, bit 1 v; rot 1-3 */
-void gu_draw_sprite(int x, int y, int z, int u, int v, int flip, int rot)
+void sceGuDrawSprite(int x, int y, int z, int u, int v, int flip, int rot)
 {
-    gu_ctx_sprite(gu.list, x, y, z, u, v, flip, rot);
-    gu_update_stall();
+    sceGupDrawSprite(g_Libgu.list, x, y, z, u, v, flip, rot);
+    _sceGuUpdateStallAddr();
 }
 
 /* TRXSBP/TRXSBW/TRXPOS, TRXDBP/TRXDBW/TRXDPOS, TRXSIZE, TRXKICK (32-bit when psm == 3); nothing
@@ -130,7 +130,7 @@ void gu_draw_sprite(int x, int y, int z, int u, int v, int flip, int rot)
 void sceGuCopyImage(int psm, int sx, int sy, int width, int height, int srcw, void *src, int dx,
                     int dy, int destw, void *dest)
 {
-    GuList *l = gu.list;
+    GuList *l = g_Libgu.list;
     int fmt;
 
     if (((sx + width) | (dx + width)) & 0xFFFFFC00) {
@@ -148,28 +148,28 @@ void sceGuCopyImage(int psm, int sx, int sy, int width, int height, int srcw, vo
 }
 
 /* sceGuClearColor/Stencil/Depth only record the value for sceGuClear */
-void gu_set_color_mask(unsigned int color)
+void sceGuClearColor(unsigned int color)
 {
-    gu.list->pad38[4] = color & 0xFFFFFF;
+    g_Libgu.list->pad38[4] = color & 0xFFFFFF;
 }
 
-void gu_set_param_4c(unsigned int stencil)
+void sceGuClearStencil(unsigned int stencil)
 {
-    gu.list->pad38[5] = stencil;
+    g_Libgu.list->pad38[5] = stencil;
 }
 
-void gu_set_param_50(unsigned int depth)
+void sceGuClearDepth(unsigned int depth)
 {
-    gu.list->pad38[6] = depth;
+    g_Libgu.list->pad38[6] = depth;
 }
 
-void gu_set_param_494(int flags)
+void sceGuClear(int flags)
 {
-    gu_ctx_clear(gu.list, flags);
+    sceGupClear(g_Libgu.list, flags);
 }
 
 /* sceGuViewport: OFFSETX/Y scale and center (float24) */
-void gu_Viewport(int cx, int cy, int width, int height)
+void sceGuViewport(int cx, int cy, int width, int height)
 {
     unsigned int a = GU_F24((float)(width / 2)) | 0x42000000;
     unsigned int b = GU_F24((float)(-height / 2)) | 0x43000000;
@@ -182,18 +182,18 @@ void gu_Viewport(int cx, int cy, int width, int height)
     GU_PUSH(d);
 }
 
-void gu_DepthRange(int near, int far)
+void sceGuDepthRange(int near, int far)
 {
-    gu_ctx_depth_range(gu.list, near, far);
+    sceGupDepthRange(g_Libgu.list, near, far);
 }
 
 void sceGuDepthOffset(int offset)
 {
-    gu_ctx_depth_offset(gu.list, offset);
+    sceGupDepthOffset(g_Libgu.list, offset);
 }
 
 /* sceGuOffset: OFFSETX/OFFSETY in 1/16 pixel */
-void gu_Offset(int x, int y)
+void sceGuOffset(int x, int y)
 {
     GU_PUSH(x << 4 | 0x4C000000);
     GU_PUSH(y << 4 | 0x4D000000);
@@ -201,7 +201,7 @@ void gu_Offset(int x, int y)
 
 void sceGuPatchPrim(int prim)
 {
-    gu_ctx_patch_prim(gu.list, prim);
+    sceGupPatchPrim(g_Libgu.list, prim);
 }
 
 /* AMBIENTCOLOR + AMBIENTALPHA */
@@ -213,14 +213,14 @@ void sceGuAmbient(unsigned int color)
 
 void sceGuMaterial(int mode, unsigned int color)
 {
-    gu_ctx_material(gu.list, mode, color);
+    sceGupMaterial(g_Libgu.list, mode, color);
 }
 
 void sceGuColor(unsigned int color)
 {
-    GuList *l = gu.list;
+    GuList *l = g_Libgu.list;
 
-    gu_ctx_material(l, 7, color);
+    sceGupMaterial(l, 7, color);
 }
 
 /* MATERIALAMBIENT + MATERIALALPHA */
@@ -232,22 +232,22 @@ void sceGuAmbientColor(unsigned int color)
 
 void sceGuModelColor(unsigned int emissive, unsigned int ambient, unsigned int diffuse, unsigned int specular)
 {
-    gu_ctx_model_color(gu.list, emissive, ambient, diffuse, specular);
+    sceGupModelColor(g_Libgu.list, emissive, ambient, diffuse, specular);
 }
 
-void gu_FrontFace(int order)
+void sceGuFrontFace(int order)
 {
-    gu_ctx_front_face(gu.list, order);
+    sceGupFrontFace(g_Libgu.list, order);
 }
 
 void sceGuShadeModel(int mode)
 {
-    gu_ctx_shade_model(gu.list, mode);
+    sceGupShadeModel(g_Libgu.list, mode);
 }
 
 void sceGuLight(int light, int type, int components, const float *pos)
 {
-    gu_ctx_light(gu.list, light, type, components, pos);
+    gu_ctx_light(g_Libgu.list, light, type, components, pos);
 }
 
 void sceGuLightMode(int mode)
@@ -272,7 +272,7 @@ void sceGuLightAtt(float atten0, float atten1, float atten2, int light)
 /* SPOTEXP, SPOTCUT and the three LDX/LDY/LDZ direction words of light n */
 void sceGuLightSpot(float exponent, float cutoff, int light, const float *direction)
 {
-    GuList *l = gu.list;
+    GuList *l = g_Libgu.list;
     int k;
     unsigned int w0, w1, w2, w3, w4;
 
@@ -291,12 +291,12 @@ void sceGuLightSpot(float exponent, float cutoff, int light, const float *direct
 
 void sceGuLightColor(int light, int component, unsigned int color)
 {
-    gu_ctx_light_color(gu.list, light, component, color);
+    sceGupLightColor(g_Libgu.list, light, component, color);
 }
 
 void sceGuTexMode(int tpsm, int maxmips, int a2, int swizzle)
 {
-    gu_ctx_tex_mode(gu.list, tpsm, maxmips, a2, swizzle);
+    sceGupTexMode(g_Libgu.list, tpsm, maxmips, a2, swizzle);
 }
 
 void sceGuTexFilter(int min, int mag)
@@ -307,7 +307,7 @@ void sceGuTexFilter(int min, int mag)
 /* TFUNC with the color-doubling bit kept in the context (+0x60) */
 void sceGuTexFunc(int tfx, int tcc)
 {
-    GuList *l = gu.list;
+    GuList *l = g_Libgu.list;
 
     l->pad38[12] = tcc;
     l->pad38[11] = tfx;
@@ -341,7 +341,7 @@ void sceGuTexLevelMode(float bias, int mode)
 /* TEXMAPMODE: mode and the projection mode kept in the context */
 void sceGuTexMapMode(int mode, int a1, int a2)
 {
-    GuList *l = gu.list;
+    GuList *l = g_Libgu.list;
 
     l->pad38[14] = mode & 3;
     GU_PUSH(l->pad38[13] << 8 | (mode & 3) | 0xC0000000);
@@ -350,7 +350,7 @@ void sceGuTexMapMode(int mode, int a1, int a2)
 
 void sceGuTexProjMapMode(int mode)
 {
-    GuList *l = gu.list;
+    GuList *l = g_Libgu.list;
 
     l->pad38[13] = mode & 3;
     GU_PUSH((mode & 3) << 8 | l->pad38[14] | 0xC0000000);
@@ -380,7 +380,7 @@ static int gu_log2(unsigned int v)
 /* TBP/TBW/TSIZE of mip level n, then TFLUSH */
 void sceGuTexImage(int mipmap, int width, int height, int tbw, const void *tbp)
 {
-    GuList *l = gu.list;
+    GuList *l = g_Libgu.list;
     unsigned int p = (unsigned int)tbp;
     unsigned int w0 = (unsigned int)(mipmap + 0xA0) << 24 | (p & 0xFFFFFF);
     unsigned int w1 = (unsigned int)(mipmap + 0xA8) << 24 | ((p >> 24) & 0xF) << 16 | tbw;
@@ -433,7 +433,7 @@ void sceGuClutLoad(int num_blocks, const void *cbp)
 void sceGuFog(float near, float far, unsigned int color)
 {
     extern const float gu_one;         /* 0x088EB118 1.0 */
-    GuList *l = gu.list;
+    GuList *l = g_Libgu.list;
     float d = far - near;
     float k;
     unsigned int w0, w1, w2;
@@ -464,7 +464,7 @@ void sceGuAlphaFunc(int func, int value, int mask)
 }
 
 /* sceGuDepthFunc */
-void gu_DepthFunc(int function)
+void sceGuDepthFunc(int function)
 {
     GU_PUSH(function | 0xDE000000);
 }
@@ -481,9 +481,9 @@ void sceGuPixelMask(unsigned int mask)
 }
 
 /* sceGuScissor */
-void gu_Scissor(int x0, int y0, int x1, int y1)
+void sceGuScissor(int x0, int y0, int x1, int y1)
 {
-    gu_ctx_scissor(gu.list, x0, y0, x1, y1);
+    sceGupScissor(g_Libgu.list, x0, y0, x1, y1);
 }
 
 void sceGuStencilFunc(int func, int ref, int mask)
@@ -510,12 +510,12 @@ void sceGuBlendFunc(int op, int src, int dest, unsigned int srcfix, unsigned int
 
 /* a 0xFF000000 word, BOFS = index * 12, then the 4x3 part of the matrix (float24) */
 #if defined(__mips__) && !defined(__MWERKS__)
-/* PSP (C under NON_MATCHING; 2 words off: the original schedules `sll` before `lui gu` and `lui 0xFF00` before
-   the load of l->cur, round 42). The SDK writes the words as inline asm, like gu_ctx_matrix: per element
+/* PSP (C under NON_MATCHING; 2 words off: the original schedules `sll` before `lui g_Libgu` and `lui 0xFF00` before
+   the load of l->cur, round 42). The SDK writes the words as inline asm, like sceGupSetMatrix: per element
    `lui t,0x2B00; lwr t,1(m)` puts the three high bytes of the float under the command byte (float24). */
 void sceGuBoneMatrix(int index, const float *m)
 {
-    GuList *l = gu.list;
+    GuList *l = g_Libgu.list;
     unsigned int *p = l->cur;
 
     __asm__ volatile(".set push\n.set noreorder\n"

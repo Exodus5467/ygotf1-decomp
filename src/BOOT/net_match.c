@@ -3,12 +3,12 @@
 // @rodata 0x088EB068-0x088EB0DC
 /* Ad hoc matching: sceNetAdhocMatching context (host or guest), the matching callback that
    queues each event into a ring of Mbx packets, and the per-frame event handlers that keep the
-   peer table (net_peers) up to date. */
+   peer table (minfo) up to date. */
 #include "psp.h"
 #include "libc.h"
 #include "net.h"
 
-int net_mbx = -1;
+int mevent_mbxid = -1;
 
 void dbg_printf(const char *fmt, ...);
 int memcmp2(const void *a, const void *b, int n);
@@ -29,26 +29,26 @@ int sceNetAdhocMatchingStop(int id);
 int sceNetAdhocMatchingSelectTarget(int id, unsigned char *mac, int optlen, void *opt);
 int sceNetAdhocMatchingCancelTargetWithOpt(int id, unsigned char *mac, int optlen, void *opt);
 int sceNetAdhocMatchingSetHelloOpt(int id, int optlen, void *opt);
-void net_peer_flag(int i);
-void net_match_stop(void);
-void net_match_term(void);
-int net_match_select(unsigned char *mac);
-int net_peer_find(unsigned char *mac);
-void net_event_guest(NetEvent *ev);
-void net_event_host(NetEvent *ev);
-int net_random_name(unsigned char *out);
-int rand_range(int lo, int hi);
-void net_match_handler(int id, int event, unsigned char *mac, int optlen, void *opt);
+void lAdh_UpdateDelivery(int i);
+void matching_stop(void);
+void matching_term(void);
+int matching_parent_select(unsigned char *mac);
+int get_minfo_id(unsigned char *mac);
+void child_handler(NetEvent *ev);
+void parent_handler(NetEvent *ev);
+int randomize_group_name(unsigned char *out);
+int get_random_num(int lo, int hi);
+void matching_event_dispatcher(int id, int event, unsigned char *mac, int optlen, void *opt);
 
-extern unsigned char net_group[8];     /* 0x08E20084 */
+extern unsigned char game_group_name[8];     /* 0x08E20084 */
 
 /* Guest side: matching in client mode. */
-int net_match_start_client(void)
+int matching_start_to_enter_room(void)
 {
     int r;
 
     net.hello.role = 0;
-    r = sceNetAdhocMatchingCreate(2, net.hello.max_peers, 1, 0x400, 2000000, 2000000, 3, 500000, net_match_handler);
+    r = sceNetAdhocMatchingCreate(2, net.hello.max_peers, 1, 0x400, 2000000, 2000000, 3, 500000, matching_event_dispatcher);
     if (r < 0) {
         dbg_printf("sceNetAdhocMatchingCreate() failed. ret = 0x%x\n", r);
     } else {
@@ -60,19 +60,19 @@ int net_match_start_client(void)
             return 0;
         }
     }
-    net_match_stop();
+    matching_stop();
     return r;
 }
 
 /* Host side: random group name, matching in host mode. */
-int net_match_start_guest(void)
+int matching_restart_to_create_room(void)
 {
     int r;
 
-    net_match_stop();
+    matching_stop();
     net.hello.role = 1;
-    net_random_name(net_group);
-    r = sceNetAdhocMatchingCreate(1, net.hello.max_peers, 1, 0x400, 2000000, 2000000, 3, 500000, net_match_handler);
+    randomize_group_name(game_group_name);
+    r = sceNetAdhocMatchingCreate(1, net.hello.max_peers, 1, 0x400, 2000000, 2000000, 3, 500000, matching_event_dispatcher);
     if (r < 0) {
         dbg_printf("sceNetAdhocMatchingCreate() failed. ret = 0x%x\n", r);
     } else {
@@ -85,11 +85,11 @@ int net_match_start_guest(void)
             return 0;
         }
     }
-    net_match_stop();
+    matching_stop();
     return r;
 }
 
-void net_match_stop(void)
+void matching_stop(void)
 {
     int r;
 
@@ -106,7 +106,7 @@ void net_match_stop(void)
     }
 }
 
-int net_match_init(void)
+int matching_start(void)
 {
     int r;
 
@@ -115,85 +115,85 @@ int net_match_init(void)
     if (r < 0) {
         dbg_printf("sceKernelCreaeMbx() failed. ret = 0x%x\n", r);
     } else {
-        net_mbx = r;
-        memset(net_peers, 0, 0x5C4);
+        mevent_mbxid = r;
+        memset(minfo, 0, 0x5C4);
         r = sceNetAdhocMatchingInit(0x8000);
         if (r < 0) {
             dbg_printf("sceNetAdhocMatchingInit() failed. ret = 0x%x\n", r);
         } else {
-            r = net_match_start_client();
+            r = matching_start_to_enter_room();
             if (r >= 0) {
                 return 0;
             }
         }
     }
-    net_match_term();
+    matching_term();
     return r;
 }
 
-void net_match_term(void)
+void matching_term(void)
 {
     void *msg;
     int r;
 
-    net_match_stop();
+    matching_stop();
     r = sceNetAdhocMatchingTerm();
     if (r < 0) {
         dbg_printf("sceNetAdhocMatchingTerm() failed. ret = 0x%x\n", r);
     }
-    if (net_mbx >= 0) {
-        while (sceKernelPollMbx(net_mbx, &msg) >= 0) {
+    if (mevent_mbxid >= 0) {
+        while (sceKernelPollMbx(mevent_mbxid, &msg) >= 0) {
         }
-        sceKernelDeleteMbx(net_mbx);
-        net_mbx = -1;
+        sceKernelDeleteMbx(mevent_mbxid);
+        mevent_mbxid = -1;
     }
     net.peers_seen = 0;
 }
 
 /* Guest: ask to join host `i`. */
-int net_match_request(int i)
+int matching_select(int i)
 {
-    int r = sceNetAdhocMatchingSelectTarget(net.match_id, net_peers[i].mac, 0x94, &net.hello);
+    int r = sceNetAdhocMatchingSelectTarget(net.match_id, minfo[i].mac, 0x94, &net.hello);
 
     if (r < 0) {
         dbg_printf("sceNetAdhocMatchingSelectTarget() failed. ret = 0x%x\n", r);
-    } else if (net_peers[i].state == 2) {
-        net_peers[i].state = 4;
+    } else if (minfo[i].state == 2) {
+        minfo[i].state = 4;
         net.peer_sel = i;
     }
     return 0;
 }
 
-int net_match_cancel(int i)
+int matching_cancel(int i)
 {
     int opt = 0;
-    int r = sceNetAdhocMatchingCancelTargetWithOpt(net.match_id, net_peers[i].mac, 4, &opt);
+    int r = sceNetAdhocMatchingCancelTargetWithOpt(net.match_id, minfo[i].mac, 4, &opt);
 
     if (r < 0) {
         dbg_printf("sceNetAdhocMatchingCancelTargetWithOpt() failed. ret = 0x%x\n", r);
     } else {
-        net_peers[i].state = 2;
+        minfo[i].state = 2;
         net.peer_sel = -1;
     }
-    net_state_enter(0xB);
+    change_state(0xB);
     return 0;
 }
 
-int net_match_reject(int i)
+int matching_cancel_parent(int i)
 {
     int opt = 0;
-    int r = sceNetAdhocMatchingCancelTargetWithOpt(net.match_id, net_peers[i].mac, 4, &opt);
+    int r = sceNetAdhocMatchingCancelTargetWithOpt(net.match_id, minfo[i].mac, 4, &opt);
 
     if (r < 0) {
         dbg_printf("sceNetAdhocMatchingCancelTargetWithOpt() failed. ret = 0x%x\n", r);
     } else {
-        net_peers[i].state = 0;
+        minfo[i].state = 0;
     }
     return 0;
 }
 
-/* Matching callback (matching thread): queue the event for net_match_events. */
-void net_match_handler(int id, int event, unsigned char *mac, int optlen, void *opt)
+/* Matching callback (matching thread): queue the event for process_matching_event. */
+void matching_event_dispatcher(int id, int event, unsigned char *mac, int optlen, void *opt)
 {
     static char *names[] = { "NONE", "HELLO", "REQUEST", "LEAVE", "DENY", "CANCEL", "ACCEPT",
                              "ESTABLISHED", "TIMEOUT", "ERROR", "BYE" };
@@ -202,7 +202,7 @@ void net_match_handler(int id, int event, unsigned char *mac, int optlen, void *
 
     sceNetEtherNtostr(mac, str);
     dbg_printf("%s from %s\n", names[event], str);
-    slot = net_events + net.ev_pos;
+    slot = s_achMBoxBuf + net.ev_pos;
     if (memcmp2(slot, "\0\0\0\0", 4) != 0) {
         return;
     }
@@ -239,55 +239,55 @@ void net_match_handler(int id, int event, unsigned char *mac, int optlen, void *
         }
         break;
     }
-    sceKernelSendMbx(net_mbx, slot + 4);
+    sceKernelSendMbx(mevent_mbxid, slot + 4);
 }
 
 /* Per frame: handle every queued matching event. */
-void net_match_events(void)
+void process_matching_event(void)
 {
     NetEvent *ev;
 
     for (;;) {
-        if (sceKernelPollMbx(net_mbx, (void **)&ev) < 0) {
+        if (sceKernelPollMbx(mevent_mbxid, (void **)&ev) < 0) {
             break;
         }
         if (net.hello.role == 1) {
-            net_event_host(ev);
+            parent_handler(ev);
         } else {
-            net_event_guest(ev);
+            child_handler(ev);
         }
         memset((char *)ev - 4, 0, 0xB0);
     }
 }
 
 /* Removes peer i, shifting the rest down. */
-int net_peer_drop(int i)
+int clear_minfo(int i)
 {
-    NetPeer *p = &net_peers[i];
+    NetPeer *p = &minfo[i];
 
     memset(p, 0, 0xA4);
     p->state = 0;
     for (; i < 8; i++) {
-        memcpy(&net_peers[i], &net_peers[i + 1], 0xA4);
+        memcpy(&minfo[i], &minfo[i + 1], 0xA4);
     }
-    memset(&net_peers[8], 0, 0xA4);
-    net_peers[8].state = 0;
+    memset(&minfo[8], 0, 0xA4);
+    minfo[8].state = 0;
     net.peers_seen--;
     return 0;
 }
 
 /* Index of the peer with `mac`, adding it when there is room; -1 when full. */
-int net_peer_find(unsigned char *mac)
+int get_minfo_id(unsigned char *mac)
 {
     NetPeer *p;
     int i;
 
-    for (i = 0, p = net_peers; i < 9; i++, p++) {
+    for (i = 0, p = minfo; i < 9; i++, p++) {
         if (memcmp2(p->mac, mac, 6) == 0) {
             return i;
         }
         if (p->state == 0) {
-            p = &net_peers[i];
+            p = &minfo[i];
             p->state = 1;
             memcpy(p->mac, mac, 6);
             sceNetAdhocctlGetNameByAddr(mac, &p->hello);
@@ -298,7 +298,7 @@ int net_peer_find(unsigned char *mac)
     return -1;
 }
 
-void net_event_guest(NetEvent *ev)
+void child_handler(NetEvent *ev)
 {
     NetPeer *p;
     int i;
@@ -306,54 +306,54 @@ void net_event_guest(NetEvent *ev)
     if (ev->event == 1 && ev->optlen == 0x94 && ((NetHello *)ev->opt)->role != 1) {
         return;
     }
-    if ((i = net_peer_find(ev->mac)) >= 0) {
+    if ((i = get_minfo_id(ev->mac)) >= 0) {
         switch (ev->event) {
         case 1:
-            p = &net_peers[i];
+            p = &minfo[i];
             if (p->state != 5) {
                 p->state = 2;
                 memcpy(p->mac, ev->mac, 6);
                 if (ev->optlen == 0x94) {
                     memcpy(&p->hello, ev->opt, 0x94);
                 }
-                net_peers[i].timeout = 0xF0;
+                minfo[i].timeout = 0xF0;
             }
             break;
         case 4:
             if (net.state == 0xD && i == net.peer_sel) {
-                net_peer_drop(i);
-                net_state_enter(0x11);
+                clear_minfo(i);
+                change_state(0x11);
             }
             break;
         case 6:
             if (ev->optlen == 8) {
-                memcpy(net_group, ev->opt, 8);
+                memcpy(game_group_name, ev->opt, 8);
             }
             break;
         case 7:
             memcpy(net.host_mac, ev->mac, 6);
-            p = &net_peers[i];
+            p = &minfo[i];
             net.target = &p->hello;
             p->state = 5;
-            net_state_enter(0x14);
+            change_state(0x14);
             break;
         case 10:
             if (net.state - 0x14U < 2 && i == net.peer_sel) {
-                net_peer_drop(i);
-                net_state_enter(0x11);
+                clear_minfo(i);
+                change_state(0x11);
                 break;
             }
-            if (net_peers[i].state == 5) {
+            if (minfo[i].state == 5) {
                 break;
             }
         case 8:
-            net_peer_drop(i);
+            clear_minfo(i);
             if (i == net.peer_sel) {
                 switch (net.state) {
                 case 0xD:
                 case 0x14:
                 case 0x15:
-                    net_state_enter(0x11);
+                    change_state(0x11);
                     break;
                 }
             }
@@ -367,7 +367,7 @@ void net_event_guest(NetEvent *ev)
     }
 }
 
-void net_event_host(NetEvent *ev)
+void parent_handler(NetEvent *ev)
 {
     int opt1;
     int opt2;
@@ -377,7 +377,7 @@ void net_event_host(NetEvent *ev)
     if (net.state - 0x16U <= 3) {
         return;
     }
-    if ((i = net_peer_find(ev->mac)) < 0) {
+    if ((i = get_minfo_id(ev->mac)) < 0) {
         if (ev->event == 2) {
             opt1 = 2;
             sceNetAdhocMatchingCancelTargetWithOpt(net.match_id, ev->mac, 4, &opt1);
@@ -388,36 +388,36 @@ void net_event_host(NetEvent *ev)
     case 2:
         if (net.state != 0x1E) {
             opt2 = 2;
-            sceNetAdhocMatchingCancelTargetWithOpt(net.match_id, net_peers[i].mac, 4, &opt2);
+            sceNetAdhocMatchingCancelTargetWithOpt(net.match_id, minfo[i].mac, 4, &opt2);
         } else {
-            p = &net_peers[i];
+            p = &minfo[i];
             memcpy(p->mac, ev->mac, 6);
             memcpy(&p->hello, ev->opt, 0x94);
-            net_match_select(ev->mac);
+            matching_parent_select(ev->mac);
             p->state = 3;
         }
         break;
     case 7:
         net.target = &net.hello;
-        net_peers[i].state = 5;
-        net_peer_flag(i);
+        minfo[i].state = 5;
+        lAdh_UpdateDelivery(i);
         net.hello.guests++;
         sceNetAdhocMatchingSetHelloOpt(net.match_id, 0x94, &net.hello);
         break;
     case 3:
     case 5:
-        if (net_peers[i].state == 3) {
-            net_peer_drop(i);
+        if (minfo[i].state == 3) {
+            clear_minfo(i);
             break;
         }
     case 8:
     case 10:
-        if (net_peers[i].state != 6) {
-            if (net_peers[i].state == 5) {
+        if (minfo[i].state != 6) {
+            if (minfo[i].state == 5) {
                 net.hello.guests--;
                 sceNetAdhocMatchingSetHelloOpt(net.match_id, 0x94, &net.hello);
             }
-            net_peer_drop(i);
+            clear_minfo(i);
         }
         break;
     case 0:
@@ -430,7 +430,7 @@ void net_event_host(NetEvent *ev)
 }
 
 /* Uniform integer in [lo, hi]. */
-int rand_range(int lo, int hi)
+int get_random_num(int lo, int hi)
 {
     unsigned int r;
 
@@ -441,7 +441,7 @@ int rand_range(int lo, int hi)
     return r + lo;
 }
 
-int net_get_param(unsigned char *mac)
+int get_bssid(unsigned char *mac)
 {
     char str[8];
     unsigned char param[0x8C];
@@ -454,14 +454,14 @@ int net_get_param(unsigned char *mac)
 }
 
 /* 1..8 random capital letters. */
-int net_random_name(unsigned char *out)
+int randomize_group_name(unsigned char *out)
 {
-    unsigned int n = rand_range(1, 8);
+    unsigned int n = get_random_num(1, 8);
     unsigned int i;
 
     memset(out, 0, 8);
     for (i = 0; i < n; i++) {
-        out[i] = rand_range('A', 'Z');
+        out[i] = get_random_num('A', 'Z');
     }
     return 0;
 }

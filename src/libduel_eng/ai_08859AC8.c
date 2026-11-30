@@ -12,22 +12,22 @@ int duel_field_same_name(unsigned int p, int z, int id);
 int duel_088559C0(DuelAct *a, unsigned int p, int z);
 int duel_0884E698(DuelAct *a, int (*fn)(DuelAct *a, unsigned int p, int z), unsigned int skip);
 int field_get_card(unsigned int, int);
-int card_is_in_group_1a90(int id);
+int CARD_IsNamedArien(int id);
 unsigned short duel_field_type(unsigned int p, int z);
-int card_is_attribute8(int);
-int card_is_attribute9(int);
+int CARD_IsThisUnionMonster(int);
+int CARD_IsThisToken(int);
 int duel_attack_check(unsigned int p, int z, int arg);
 int duel_direct_attack_allowed(unsigned int p, int z);
 int duel_field_e5ae0(unsigned int p, int z);
 int duel_tributable(unsigned int p, unsigned int q, int z);
 int duel_field_atk(unsigned int p, int z);
-int card_is_in_group_1911(int id);
-int card_is_in_group_18be(int id);
-int card_is_in_group_1a6f(int id);
+int CARD_IsNamedDemon(int id);
+int CARD_IsNamedNinja(int id);
+int CARD_IsNamedEHero(int id);
 unsigned int duel_field_flag9(unsigned int, int);
-unsigned int card_get_type(int);
-int card_is_in_group_160f(int id);
-int card_is_in_group_1a6x(int id);
+unsigned int CARD_GetType(int);
+int CARD_IsNamedAmazoness(int id);
+int CARD_IsNamedDHero(int id);
 #ifdef __MWERKS__
 int duel_slot_ef098(unsigned int p, int z, int id);
 #else
@@ -187,7 +187,7 @@ int duel_0885A004(DuelAct *a, unsigned int p, int z)
     case 0x1907:
         return duel_field_same_name(p, z, 0x18AA);
     case 0x1A9A:
-        return card_is_in_group_1a90(field_get_card(p, z));
+        return CARD_IsNamedArien(field_get_card(p, z));
     }
     return 0;
 }
@@ -228,13 +228,13 @@ int duel_0885A15C(DuelAct *a, unsigned int p, int z)
     case 0x14FC:
         return duel_field_same_name(p, z, 0x1414);
     case 0x15F7:
-        return card_is_attribute8(id);
+        return CARD_IsThisUnionMonster(id);
     case 0x15FF:
         return duel_field_type(p, z) == 0x12 && duel_field_level(p, z) >= 7 && duel_attack_check(p, z, 1) != 0;
     case 0x169B:
         return duel_field_same_name(p, z, 0x1691);
     case 0x16A2:
-        return card_is_in_group_1911(field_get_card(p, z));
+        return CARD_IsNamedDemon(field_get_card(p, z));
     case 0x175D:
         switch (duel_field_type(p, z)) {
         case 0xF:
@@ -244,13 +244,13 @@ int duel_0885A15C(DuelAct *a, unsigned int p, int z)
             return 0;
         }
     case 0x179F:
-        return duel_field_e5ae0(p, z) != 0 && !card_is_attribute9(id) && duel_tributable(p, p, z) != 0;
+        return duel_field_e5ae0(p, z) != 0 && !CARD_IsThisToken(id) && duel_tributable(p, p, z) != 0;
     case 0x17B8:
-        return duel_field_e5ae0(p, z) != 0 && duel_field_level(p, z) < 3 && !card_is_attribute9(id) && duel_tributable(p, p, z) != 0;
+        return duel_field_e5ae0(p, z) != 0 && duel_field_level(p, z) < 3 && !CARD_IsThisToken(id) && duel_tributable(p, p, z) != 0;
     case 0x17F6:
         return duel_field_same_name(p, z, 0xFF8);
     case 0x17FF:
-        return card_is_in_group_18be(field_get_card(p, z));
+        return CARD_IsNamedNinja(field_get_card(p, z));
     case 0x1819:
         return duel.players[p & 1].field[z].pos != 0 ? 0 : duel_field_type(p, z) == 0x12;
     case 0x1889:
@@ -272,9 +272,9 @@ int duel_0885A15C(DuelAct *a, unsigned int p, int z)
     case 0x195B:
         return duel_field_same_name(p, z, 0x18A6);
     case 0x19AB:
-        return card_is_in_group_1a6f(field_get_card(p, z));
+        return CARD_IsNamedEHero(field_get_card(p, z));
     case 0x19DC:
-        return !card_is_attribute9(id);
+        return !CARD_IsThisToken(id);
     case 0x1A32:
         return duel_field_same_name(p, z, 0x1A1C);
     }
@@ -429,7 +429,7 @@ int duel_0885ADAC(DuelAct *a, unsigned int p, int z)
     if (z < 5 || z > 10) {
         return 0;
     }
-    if (!(duel.players[p & 1].field[z].flags >> 8 & 1) && card_get_type(id) == 0x17) {
+    if (!(duel.players[p & 1].field[z].flags >> 8 & 1) && CARD_GetType(id) == 0x17) {
         return 0;
     }
     if (duel.players[p & 1].field[z].faceup == 0) {
@@ -456,7 +456,7 @@ int duel_0885AED8(DuelAct *a, unsigned int p, int z)
         return 0;
     }
     if (p == a->player) {
-        return card_is_in_group_160f(field_get_card(p, z));
+        return CARD_IsNamedAmazoness(field_get_card(p, z));
     }
     return 1;
 }
@@ -566,7 +566,7 @@ int duel_0885B2F8(DuelAct *a, unsigned int p, int z)
         return duel_0885B250(n - 1, a->w[2] - lv);
     case 0x1A05:
         if (duel.players[p & 1].field[z].faceup != 0) {
-            return !card_is_in_group_1a6x(field_get_card(p, z));
+            return !CARD_IsNamedDHero(field_get_card(p, z));
         }
         return 1;
     }

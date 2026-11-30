@@ -6,18 +6,18 @@
    with random low digits, and the digit sprites. */
 #include "libfield.h"
 
-int sysstate_get_u32_54(int i);
-void money_add(int n);
-void *dl_ambient_color(void *list, unsigned int color);
-void *gim_set_texture(void *list, void *gim);
-void *dl_blend_func(void *list, int op, int src, int dst, unsigned int fixa, unsigned int fixb);
-void *dl_alpha_test(void *list, int func, int ref, int mask);
-void *dl_tex_mode(void *list, int mode, int a, int b, int c);
-void *dl_tex_func(void *list, int func, int rgba);
-void *dl_tex_wrap(void *list, int u, int v);
-void *dl_set_tex_filter(void *list, int min, int mag);
-float powf_vfpu(float x, float y);
-float ceilf_vfpu(float x);
+int YgSys_GetDuelPoint(int i);
+void YgSys_UpdateDuelPoint(int n);
+void *EhPckt_GuAmbientColor(void *list, unsigned int color);
+void *EhGimPckt_SetTextureSimple(void *list, void *gim);
+void *EhPckt_GuBlendFunc(void *list, int op, int src, int dst, unsigned int fixa, unsigned int fixb);
+void *EhPckt_GuAlphaFunc(void *list, int func, int ref, int mask);
+void *EhPckt_GuTexMode(void *list, int mode, int a, int b, int c);
+void *EhPckt_GuTexFunc(void *list, int func, int rgba);
+void *EhPckt_GuTexWrap(void *list, int u, int v);
+void *EhPckt_GuTexFilter(void *list, int min, int mag);
+float sceVfpuScalarPow(float x, float y);
+float sceVfpuScalarCeil(float x);
 
 void fmoney_update_count(void);
 void *fmoney_draw_count(void *list);
@@ -46,8 +46,8 @@ void fmoney_init(int x0, int y0, int x1, int y1)
     field_money.from.y = y0;
     field_money.to.x = x1;
     field_money.to.y = y1;
-    field_money.shown = sysstate_get_u32_54(0);
-    field_money.target = sysstate_get_u32_54(0);
+    field_money.shown = YgSys_GetDuelPoint(0);
+    field_money.target = YgSys_GetDuelPoint(0);
 }
 
 void fmoney_free(void)
@@ -67,16 +67,16 @@ void *fmoney_draw(void *list)
     if (field_money.gim == 0)
         return list;
     {
-        list = dl_blend_func(list, 0, 2, 3, 0, 0);
-        list = dl_enable(list, 4);
-        list = dl_alpha_test(list, 6, 0, 0xFF);
-        list = dl_enable(list, 0);
-        list = dl_disable(list, 1);
-        list = dl_enable(list, 9);
-        list = dl_tex_mode(list, 3, 0, 0, 0);
-        list = dl_tex_func(list, 0, 1);
-        list = dl_tex_wrap(list, 0, 0);
-        list = dl_set_tex_filter(list, 0, 0);
+        list = EhPckt_GuBlendFunc(list, 0, 2, 3, 0, 0);
+        list = EhPckt_GuEnable(list, 4);
+        list = EhPckt_GuAlphaFunc(list, 6, 0, 0xFF);
+        list = EhPckt_GuEnable(list, 0);
+        list = EhPckt_GuDisable(list, 1);
+        list = EhPckt_GuEnable(list, 9);
+        list = EhPckt_GuTexMode(list, 3, 0, 0, 0);
+        list = EhPckt_GuTexFunc(list, 0, 1);
+        list = EhPckt_GuTexWrap(list, 0, 0);
+        list = EhPckt_GuTexFilter(list, 0, 0);
         list = fmoney_draw_count(list);
         list = fmoney_draw_pop(list);
     }
@@ -93,9 +93,9 @@ void fmoney_add(int amount, int x, int y)
     FieldMoney *const m = &field_money;
     FieldMoneyPop *const p = &field_money.pop;
 
-    field_money.shown = sysstate_get_u32_54(0);
-    m->target = amount + sysstate_get_u32_54(0) > 0 ? amount + sysstate_get_u32_54(0) : 0;
-    money_add(amount);
+    field_money.shown = YgSys_GetDuelPoint(0);
+    m->target = amount + YgSys_GetDuelPoint(0) > 0 ? amount + YgSys_GetDuelPoint(0) : 0;
+    YgSys_UpdateDuelPoint(amount);
     m->wait = 0;
     m->state = 3;
     m->step = (int)(amount / 10.0f);
@@ -106,7 +106,7 @@ void fmoney_add(int amount, int x, int y)
     p->pos.y = m->dfrom.y = y;
     if (m->step == 0)
         m->step += amount > 0 ? 1 : -1;
-    se_play(0x621D);
+    YgSys_SndPlaySE(0x621D);
 }
 
 int fmoney_shown(void)
@@ -152,8 +152,8 @@ void fmoney_update_count(void)
         break;
     case 5:
         if (m->shown != m->target) {
-            if (*gfx_get_state() % 3 == 0)
-                se_play(0x621E);
+            if (*EhGe_GetInfo() % 3 == 0)
+                YgSys_SndPlaySE(0x621E);
             m->shown += m->step;
             if (m->step > 0 && m->target < m->shown) {
                 m->shown = m->target;
@@ -179,22 +179,22 @@ void *fmoney_draw_count(void *list)
 
     if (field_money.state == 0)
         return list;
-    if (m->blink_on && (int)(*gfx_get_state() % m->period) < m->duty)
+    if (m->blink_on && (int)(*EhGe_GetInfo() % m->period) < m->duty)
         return list;
-    list = dl_ambient_color(list, 0xFFFFFFFF);
-    list = gim_set_texture(list, m->gim);
+    list = EhPckt_GuAmbientColor(list, 0xFFFFFFFF);
+    list = EhGimPckt_SetTextureSimple(list, m->gim);
     {
         const FieldSpr *const sp = &fmoney_icon;
         const FieldOff *const o = &fmoney_icon_off;
 
-        list = dl_ambient_color(list, 0xFF00FFFF);
-        list = draw_set_offsets(list, sp->w, sp->h, sp->w, sp->h);
-        list = draw_sprite(list, (int)(s->pos.x + o->x), (int)(s->pos.y + o->y), 0, sp->u, sp->v, 0, 0);
+        list = EhPckt_GuAmbientColor(list, 0xFF00FFFF);
+        list = EhPckt_GuSpriteMode(list, sp->w, sp->h, sp->w, sp->h);
+        list = EhPckt_GuDrawSprite(list, (int)(s->pos.x + o->x), (int)(s->pos.y + o->y), 0, sp->u, sp->v, 0, 0);
     }
-    list = dl_ambient_color(list, 0xFFFFFFFF);
+    list = EhPckt_GuAmbientColor(list, 0xFFFFFFFF);
     switch (m->state) {
     case 5:
-        p = (int)ceilf_vfpu(powf_vfpu(10.0f, fmoney_ndigits((int)fabsf_vfpu(0.1f * m->delta))));
+        p = (int)sceVfpuScalarCeil(sceVfpuScalarPow(10.0f, fmoney_ndigits((int)sceVfpuScalarAbs(0.1f * m->delta))));
         v = m->shown - m->shown % p;
         v += (int)(rand() & 0xFFFF) % p;
         sprintf(buf, "%d", v);
@@ -204,7 +204,7 @@ void *fmoney_draw_count(void *list)
         sprintf(buf, "%d", m->shown);
         break;
     default:
-        sprintf(buf, "%d", sysstate_get_u32_54(0));
+        sprintf(buf, "%d", YgSys_GetDuelPoint(0));
         break;
     }
     return fmoney_number(list, buf, (int)(s->pos.x + fmoney_text_off.x), (int)(s->pos.y + fmoney_text_off.y), 0, -2,
@@ -255,8 +255,8 @@ void *fmoney_draw_pop(void *list)
     switch (field_money.state) {
     case 3:
     case 4:
-        list = dl_ambient_color(list, 0xFF0000FF);
-        list = gim_set_texture(list, m->gim);
+        list = EhPckt_GuAmbientColor(list, 0xFF0000FF);
+        list = EhGimPckt_SetTextureSimple(list, m->gim);
         if (m->delta < 0) {
             sprintf(buf, "%d", -m->delta);
             n = strlen(buf);
@@ -278,9 +278,9 @@ void fmoney_nop2(void)
 
 void *fmoney_sprite(void *list, int x, int y, int z, int u, int v, int w, int h, float scale)
 {
-    list = dl_tex_wrap(list, 1, 1);
-    list = draw_set_offsets(list, w, h, (int)(w * scale), (int)(h * scale));
-    return draw_sprite(list, x, y, z, u, v, 0, 0);
+    list = EhPckt_GuTexWrap(list, 1, 1);
+    list = EhPckt_GuSpriteMode(list, w, h, (int)(w * scale), (int)(h * scale));
+    return EhPckt_GuDrawSprite(list, x, y, z, u, v, 0, 0);
 }
 
 void *fmoney_number(void *list, char *s, int x, int y, int z, int gap, float scale, int big)

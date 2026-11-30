@@ -99,20 +99,20 @@ int dd_tunnel_update(int phase, DdTunnelFx *d)
         }
     }
     if (d->grow == d->grow_end) {
-        list = dl_select_layer(7, 0);
+        list = EhPckt_Open(7, 0);
         list = dd_tex_enable(list, 1, 1, 1, 0, 0, 0, 0);
         list = dd_depth_enable(list, 0, 0);
         list = dd_blend_enable(list, 1, 0, 6, 10, 0, -1);
         list = dd_tex_pack(list, 9);
-        mtx_set_mode(2);
-        mtx_push();
-        mtx_identity();
-        list = dl_ambient_light(list, (unsigned int)(in * 255.0f * out) << 24 | 0xFFFFFF);
+        EhGum_MatrixMode(2);
+        EhGum_PushMatrix();
+        EhGum_LoadIdentity();
+        list = EhPckt_GuAmbient(list, (unsigned int)(in * 255.0f * out) << 24 | 0xFFFFFF);
         list = dl_tex_offset(0.0f, d->frame * 0.03f, list);
         for (n = 0; n < 32; n++)
-            list = draw_array(list, 4, 0x99F, 66, d->idx, d->grid[n]);
-        mtx_pop();
-        dl_set_list(list);
+            list = EhGumPckt_DrawArray(list, 4, 0x99F, 66, d->idx, d->grid[n]);
+        EhGum_PopMatrix();
+        EhPckt_Close(list);
     }
 
     /* the streaks */
@@ -144,37 +144,37 @@ int dd_tunnel_update(int phase, DdTunnelFx *d)
             d->streak_next = 0;
     }
     if (d->grow == d->grow_end) {
-        list = dl_select_layer(7, 0);
+        list = EhPckt_Open(7, 0);
         list = dd_tex_enable(list, 1, 1, 1, 0, 0, 0, 0);
         list = dd_depth_enable(list, 0, 0);
         list = dd_blend_enable(list, 1, 0, 6, 10, 0, -1);
         list = dd_tex_pack(list, 23);
-        mtx_set_mode(2);
-        mtx_push();
-        mtx_identity();
+        EhGum_MatrixMode(2);
+        EhGum_PushMatrix();
+        EhGum_LoadIdentity();
         for (i = 0; i < 8; i++) {
             sk = &d->streak[i];
             if (!(sk->flags & 1) == 1)
                 continue;
             e = dd_ease_sin(sk->t, 8, 1) * 0.5f + 0.5f;
-            list = dl_ambient_light(list, (unsigned int)(out * (dd_ease_cos(sk->t, 8, 1) * 255.0f)) << 24
+            list = EhPckt_GuAmbient(list, (unsigned int)(out * (dd_ease_cos(sk->t, 8, 1) * 255.0f)) << 24
                                               | 0xFFFFFF);
             for (j = 0; j < 4; j++) {
                 u = DD_RAND(r) / 32767.0f;
                 list = dl_tex_offset(DD_RAND(r) / 32767.0f, u, list);
-                mtx_push();
-                mtx_rotate_z(sk->ang[j]);
+                EhGum_PushMatrix();
+                EhGum_RotateZ(sk->ang[j]);
                 dd_scale3(e, 1.0f, 0.0f);
-                list = draw_array(list, 4, 0x19F, 6, 0, d->streak_quad);
-                mtx_pop();
+                list = EhGumPckt_DrawArray(list, 4, 0x19F, 6, 0, d->streak_quad);
+                EhGum_PopMatrix();
             }
             if (sk->t < 7)
                 sk->t++;
             else
                 sk->flags &= ~1;
         }
-        mtx_pop();
-        dl_set_list(list);
+        EhGum_PopMatrix();
+        EhPckt_Close(list);
     }
     dd_cam_end(7);
     d->frame++;

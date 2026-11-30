@@ -176,7 +176,7 @@ void dd_ev_8817670(int v)
 {
     dd_ev_state.unk28 = v;
     dd_scene_flags(0x10, 1);
-    req_flag_set(0xC);
+    YgSys_xDuel_SetBusy(0xC);
 }
 
 /* export: runs duel event `id` with its packed arguments; 1 when there is no handler */

@@ -4,7 +4,7 @@
    texts 0x2B..0x2F of the field table; returns 1..5 for the choice, 0 when cancelled. */
 #include "libfield.h"
 
-int font_measure_text(unsigned short *text);
+int YgFont_GetStrWidth(unsigned short *text);
 
 void fcho_title_setup(void);
 void fcho_list_setup(void);
@@ -16,7 +16,7 @@ const unsigned short fcho_texts[5] = { 0x2B, 0x2C, 0x2D, 0x2E, 0x2F };
 void fcho_open(void)
 {
     memset(&field_choice, 0, sizeof(field_choice));
-    menu_init(&field_choice.menu, fld_heap_get());
+    ygBasicWindow_Init(&field_choice.menu, fld_heap_get());
     fcho_title_setup();
     fcho_list_setup();
     fld_story_flag(0x6216, 0);
@@ -24,8 +24,8 @@ void fcho_open(void)
 
 void fcho_close(void)
 {
-    menu_free_items(&field_choice.menu);
-    menu_reset(&field_choice.w);
+    ygBasicWindow_Term(&field_choice.menu);
+    YgSelWnd_Term(&field_choice.w);
     memset(&field_choice, 0, sizeof(field_choice));
 }
 
@@ -33,10 +33,10 @@ int fcho_update(void)
 {
     FieldChoice *c = &field_choice;
     int ret = -1;
-    int r = menu_update(&field_choice.w);
+    int r = YgSelWnd_Cont(&field_choice.w);
 
     if (r != ret) {
-        menu_reset(&c->w);
+        YgSelWnd_Term(&c->w);
         switch (r) {
         default:
         case -2:
@@ -65,7 +65,7 @@ int fcho_update(void)
 
 void *fcho_draw(void *list)
 {
-    menu_layout(&list, &field_choice.menu);
+    ygBasicWindow_Draw(&list, &field_choice.menu);
     menu_draw(&list, &field_choice.w);
     return list;
 }
@@ -81,7 +81,7 @@ void fcho_title_setup(void)
     d->y = 0x3C;
     d->color = 0xFFFFFFFF;
     d->style = 2;
-    d->text = table_get_entry(fld_gim_get(5), 0x2A);
+    d->text = YgSys_GetStrFromResource(fld_gim_get(5), 0x2A);
     d->font_flag4 = 1;
     d->pad_t = 1;
     d->font_size = 15;
@@ -90,7 +90,7 @@ void fcho_title_setup(void)
     d->pad_l = 3;
     d->pad_r = 2;
     d->font_flag8000 = 0;
-    menu_add_item(&field_choice.menu, d);
+    ygBasicWindow_Create(&field_choice.menu, d);
     d->x = 240.0f - d->w * 0.5f;
 }
 
@@ -117,11 +117,11 @@ void fcho_list_setup(void)
     w->count = 5;
     w->item_w = fcho_list_width() + 8;
     /* the second test of the language is in the original */
-    w->item_h = cfg_get_language() == 0 ? 0x19 : cfg_get_language() == 0 ? 0x11 : 0x13;
-    w->cursor_h = cfg_get_language() == 0 ? 0x17 : cfg_get_language() == 0 ? 0xF : 0x11;
+    w->item_h = YgSys_GetLang() == 0 ? 0x19 : YgSys_GetLang() == 0 ? 0x11 : 0x13;
+    w->cursor_h = YgSys_GetLang() == 0 ? 0x17 : YgSys_GetLang() == 0 ? 0xF : 0x11;
     w->draw_item = (MenuDrawItemFn)fcho_list_item;
     w->heap = fld_heap_get();
-    menu_open(w);
+    YgSelWnd_Init(w);
     d->x = 240.0f - d->w * 0.5f;
 }
 
@@ -132,10 +132,10 @@ int fcho_list_width(void)
     int n;
     const unsigned short *t;
 
-    font_set_size(15, 15);
-    font_set_flag4(1);
+    YgFont_SetSize(15, 15);
+    YgFont_SetShadowFlg(1);
     for (i = 0, t = fcho_texts; i < 5; i++, t++) {
-        n = font_measure_text(table_get_entry(fld_gim_get(5), *t)) >> 6;
+        n = YgFont_GetStrWidth(YgSys_GetStrFromResource(fld_gim_get(5), *t)) >> 6;
         if (max < n)
             max = n;
     }
@@ -146,12 +146,12 @@ void *fcho_list_item(void *list, unsigned int i, int x, int y)
 {
     int id = ((unsigned short *)fcho_texts)[i & 0xFFFF];
 
-    font_set_flag8000(cfg_get_language() == 0);
-    font_text_set(list);
-    font_set_size(15, 15);
-    font_set_flag4(1);
-    font_set_flag2(1);
-    font_set_color(0xFF000000);
-    font_draw_text((x + 4) << 6, (y + 1) << 6, (0x1E0 - (x + 4)) << 6, table_get_entry(fld_gim_get(5), id));
-    return font_text_clear();
+    YgFont_SetRubyCharFlg(YgSys_GetLang() == 0);
+    YgFont_SetEhPckt(list);
+    YgFont_SetSize(15, 15);
+    YgFont_SetShadowFlg(1);
+    YgFont_SetChColorFlg(1);
+    YgFont_SetDefaultColor(0xFF000000);
+    YgFont_PrintLine64((x + 4) << 6, (y + 1) << 6, (0x1E0 - (x + 4)) << 6, YgSys_GetStrFromResource(fld_gim_get(5), id));
+    return YgFont_GetEhPckt();
 }

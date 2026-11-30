@@ -23,25 +23,25 @@ typedef struct CmAnim {         /* EHF animation slot: resource and playback spe
     unsigned short speed;
 } CmAnim;
 
-extern int rand3_slot;          /* BOOT variable imports, 0 in the relocated ELF */
+extern int gEhMath_nRandIndex;          /* BOOT variable imports, 0 in the relocated ELF */
 extern RandSeed rand3_seeds[];
 
-unsigned short *wcscpy(unsigned short *d, const unsigned short *s);
-void bgm_stop(int x);
-void bgm_cmd(int x);
-int rand_next_alias(void);
-float cosf_vfpu(float x);
-float sinf_vfpu(float x);
-unsigned short *card_get_name(int id);
-void inv_adjust_count(int id, int dir);
-int cardinfo_open(unsigned short card_id, void *window_gim, void *bg_gim);
-void cardinfo_set_lists(void *list_gim, void *text_pack, void *index);
-int cardinfo_has_alt_pict(void);
-int cardinfo_update(void);
-int ehf_set_anim(void *e, int target, int limit);
-int ehf_set_frame_alias(void *e, int f);
-int ehf_get_data_ptr(void *e);
-int ehf_get_frame_count(void *e);
+unsigned short *YgSys_wcscpy(unsigned short *d, const unsigned short *s);
+void YgSys_SndStop(int x);
+void YgSys_SndStopBGMAll_FadeOut(int x);
+int YgSys_rand(void);
+float sceVfpuScalarCos(float x);
+float sceVfpuScalarSin(float x);
+unsigned short *CARD_GetCardName(int id);
+void YgSys_UpdateTrunk(int id, int dir);
+int YgSys_PerfectDetail_Init(unsigned short card_id, void *window_gim, void *bg_gim);
+void YgSys_PerfectDetail_SetViewOCGPackList(void *list_gim, void *text_pack, void *index);
+int YgSys_PerfectDetail_SetPictChange(void);
+int YgSys_PerfectDetail_Main(void);
+int EhfDraw_SetLoopRange(void *e, int target, int limit);
+int EhfDraw_SetCurrentFrame(void *e, int f);
+int EhfDraw_GetLastFrame(void *e);
+int EhfDraw_GetCurrentFrame(void *e);
 void libselect_card_08804008(int mode, void **args, int *n, unsigned short *cards);
 int libselect_card_088041C4(void);
 
@@ -61,23 +61,23 @@ void cm_state_intro(void)
 
     switch (cm.step) {
     case 0:
-        wcscpy(cm.text, table_get_entry(cm_res_get(CM_STRINGS), 1));
-        cm.text_len = wtext_count_tags(cm.text);
+        YgSys_wcscpy(cm.text, YgSys_GetStrFromResource(cm_res_get(CM_STRINGS), 1));
+        cm.text_len = YgFont_GetCharNumOnDrawScreen(cm.text);
         cm.text_pos = 0;
         cm.timer = 0;
         cm.step++;
-        rand3_seeds[rand3_slot].lcg = 0;
+        rand3_seeds[gEhMath_nRandIndex].lcg = 0;
         break;
     case 1:
-        if (fade_is_done()) {
+        if (YgFade_IsFadeFinish()) {
             cm.timer = 0;
             cm.typing = 1;
             cm.step++;
-            se_play(0x627D);
+            YgSys_SndPlaySE(0x627D);
         }
         break;
     case 2:
-        r = &rand3_seeds[rand3_slot];
+        r = &rand3_seeds[gEhMath_nRandIndex];
         r->lcg *= 0x41C64E6D;
         r->lcg += 0x3039;
         cm_meter_set((int)(r->lcg >> 16 & 0x7FFF) % 100);
@@ -90,23 +90,23 @@ void cm_state_intro(void)
         }
         break;
     case 3:
-        r = &rand3_seeds[rand3_slot];
+        r = &rand3_seeds[gEhMath_nRandIndex];
         r->lcg *= 0x41C64E6D;
         r->lcg += 0x3039;
         cm_meter_set((int)(r->lcg >> 16 & 0x7FFF) % 100);
         if (cm.timer++ > 24) {
-            wcscpy(cm.text, table_get_entry(cm_res_get(CM_STRINGS), 2));
+            YgSys_wcscpy(cm.text, YgSys_GetStrFromResource(cm_res_get(CM_STRINGS), 2));
             cm_meter_set(0x65);
             cm_anim_set(0, 1);
-            cm.text_len = wtext_count_tags(cm.text);
+            cm.text_len = YgFont_GetCharNumOnDrawScreen(cm.text);
             cm.text_pos = 0;
             cm.timer = 0;
             cm.typing = 1;
             cm.step++;
-            bgm_stop(0x627D);
+            YgSys_SndStop(0x627D);
             if (!cm.lid_done) {
                 cm.lid = 1;
-                se_play(0x626F);
+                YgSys_SndPlaySE(0x626F);
             }
         }
         break;
@@ -120,7 +120,7 @@ void cm_state_intro(void)
         }
         break;
     case 5:
-        if (cm.lid == 0 && (pad_get()->b.trig & 0x6000)) {
+        if (cm.lid == 0 && (EhPad_Get()->b.trig & 0x6000)) {
             cm.state = 2;
             cm.step = 0;
             cm.timer = 0;
@@ -137,10 +137,10 @@ void cm_state_select(void)
 
     switch (cm.step) {
     case 0:
-        fade_start_in(1, 0xFF000000, 16);
+        YgFade_FadeOut(1, 0xFF000000, 16);
         cm.step++;
     case 1:
-        if (fade_is_done())
+        if (YgFade_IsFadeFinish())
             cm.step++;
         break;
     case 2:
@@ -155,20 +155,20 @@ void cm_state_select(void)
         break;
     case 3:
         if (libselect_card_088041C4() == 1) {
-            gfx_overlay_enable(0);
-            fade_start(1, 0xFF000000, 16);
+            YgSys_SetLoading(0);
+            YgFade_FadeIn(1, 0xFF000000, 16);
             cm.step++;
             cm.selecting = 0;
         }
         break;
     case 4:
-        if (fade_is_done()) {
+        if (YgFade_IsFadeFinish()) {
             if (cm.n_cards < 10) {
                 cm.step++;
                 break;
             }
             for (i = 0; i < cm.n_cards; i++)
-                inv_adjust_count(cm.cards[i], 0);
+                YgSys_UpdateTrunk(cm.cards[i], 0);
             memset(cm.flying, 0, sizeof(cm.flying));
             cm.state = 3;
             cm.step = 0;
@@ -176,8 +176,8 @@ void cm_state_select(void)
         }
         break;
     case 5:
-        wcscpy(cm.text, table_get_entry(cm_res_get(CM_STRINGS), 5));
-        cm.text_len = wtext_count_tags(cm.text);
+        YgSys_wcscpy(cm.text, YgSys_GetStrFromResource(cm_res_get(CM_STRINGS), 5));
+        cm.text_len = YgFont_GetCharNumOnDrawScreen(cm.text);
         cm.text_pos = 0;
         cm.step = 0;
         cm.timer = 0;
@@ -216,7 +216,7 @@ void cm_state_insert(void)
                     c->state = 2;
                 } else if (c->t >= 0) {
                     if (c->t == 0)
-                        se_play(0x6270 + rand_next_alias() % 4);
+                        YgSys_SndPlaySE(0x6270 + YgSys_rand() % 4);
                     c->y -= 10.476191f;
                     c->z -= 1.4285715f;
                 }
@@ -227,7 +227,7 @@ void cm_state_insert(void)
             cm_anim_set(0, 0);
             cm.lid = 2;
             cm.step++;
-            se_play(0x6275);
+            YgSys_SndPlaySE(0x6275);
         }
         break;
     case 2:
@@ -257,7 +257,7 @@ void cm_state_convert(void)
     int i;
     int t;
 
-    if (cm.step >= 2 && cm.step < 8 && (pad_get()->b.trig & 0x6000)) {
+    if (cm.step >= 2 && cm.step < 8 && (EhPad_Get()->b.trig & 0x6000)) {
         for (i = 0; i < cm.n_cards; i++) {
             c = &cm.flying[i];
             c->state = 4;
@@ -266,7 +266,7 @@ void cm_state_convert(void)
         cm_anim_set(6, 0);
         cm.result = cm_pick_card(cm.n_cards, cm.n_cards, cm.cards);
         cm_anim_set(7, 0);
-        bgm_stop(0x6276);
+        YgSys_SndStop(0x6276);
         cm.flash_fade = 2;
         cm.flash = 0xFF;
         cm_anim_set(1, 1);
@@ -278,8 +278,8 @@ void cm_state_convert(void)
     }
     switch (cm.step) {
     case 0:
-        wcscpy(cm.text, table_get_entry(cm_res_get(CM_STRINGS), 4));
-        cm.text_len = wtext_count_tags(cm.text);
+        YgSys_wcscpy(cm.text, YgSys_GetStrFromResource(cm_res_get(CM_STRINGS), 4));
+        cm.text_len = YgFont_GetCharNumOnDrawScreen(cm.text);
         cm.text_pos = 0;
         cm.timer = 0;
         cm.typing = 1;
@@ -297,7 +297,7 @@ void cm_state_convert(void)
                 cm.flash = 0;
                 cm_anim_set(4, 3);
                 cm_anim_set(5, 1);
-                se_play(0x6276);
+                YgSys_SndPlaySE(0x6276);
             }
             cm.timer = 0;
         }
@@ -318,9 +318,9 @@ void cm_state_convert(void)
                 c->t = 0;
             } else if (t > 0) {
                 r = 100 - t * 100 / 21;
-                a = 3.1415927f * (float)(c->t * (20 - rand_next_alias() % 10) % 360) / 180.0f;
-                c->x = r * cosf_vfpu(a);
-                c->y = r * sinf_vfpu(a);
+                a = 3.1415927f * (float)(c->t * (20 - YgSys_rand() % 10) % 360) / 180.0f;
+                c->x = r * sceVfpuScalarCos(a);
+                c->y = r * sceVfpuScalarSin(a);
             }
         }
         if (c->state == 4) {
@@ -355,8 +355,8 @@ void cm_state_convert(void)
             cm.glow = 128;
             cm.timer = 0;
             cm.step++;
-            bgm_stop(0x6276);
-            se_play(0x6279);
+            YgSys_SndStop(0x6276);
+            YgSys_SndPlaySE(0x6279);
         }
         break;
     case 7:
@@ -389,7 +389,7 @@ void cm_state_convert(void)
             cm.out.z = 9.9f;
             cm.timer = 0;
             cm.step++;
-            se_play(0x627B);
+            YgSys_SndPlaySE(0x627B);
         }
         break;
     case 10:
@@ -407,7 +407,7 @@ void cm_state_convert(void)
             cm_anim_set(8, 1);
             cm.timer = 0;
             cm.step++;
-            se_play(0x627C);
+            YgSys_SndPlaySE(0x627C);
         }
         break;
     case 12:
@@ -444,11 +444,11 @@ void cm_state_result(void)
     case 0:
         cm.dim += 10;
         if (cm.dim >= 160) {
-            name = card_get_name(cm.result);
-            font_set_size(0x12, 0x12);
-            size = font_measure_wtext(0x7800, name);
-            font_set_size(size, 0x12);
-            w = font_measure_text(name);
+            name = CARD_GetCardName(cm.result);
+            YgFont_SetSize(0x12, 0x12);
+            size = YgFont_GetFontSizeFit64(0x7800, name);
+            YgFont_SetSize(size, 0x12);
+            w = YgFont_GetStrWidth(name);
             cm.name_size = size;
             cm.name_w = (w >> 6) + 2;
             cm.dim = 160;
@@ -466,12 +466,12 @@ void cm_state_result(void)
         }
         break;
     case 2:
-        if (pad_get()->b.trig & 0x1000) {
-            fade_start_in(1, 0xFF000000, 16);
+        if (EhPad_Get()->b.trig & 0x1000) {
+            YgFade_FadeOut(1, 0xFF000000, 16);
             cm.step = 10;
         }
-        if (pad_get()->b.trig & 0x6000) {
-            inv_adjust_count(cm.result, 1);
+        if (EhPad_Get()->b.trig & 0x6000) {
+            YgSys_UpdateTrunk(cm.result, 1);
             cm.name_x = 480;
             cm.name_shown = 0;
             cm.step++;
@@ -484,8 +484,8 @@ void cm_state_result(void)
         if (cm.dim >= 160) {
             cm.dim = 0;
             memset(&cm.out, 0, sizeof(cm.out));
-            wcscpy(cm.text, table_get_entry(cm_res_get(CM_STRINGS), 5));
-            cm.text_len = wtext_count_tags(cm.text);
+            YgSys_wcscpy(cm.text, YgSys_GetStrFromResource(cm_res_get(CM_STRINGS), 5));
+            cm.text_len = YgFont_GetCharNumOnDrawScreen(cm.text);
             cm.text_pos = 0;
             cm.timer = 0;
             cm.typing = 1;
@@ -494,23 +494,23 @@ void cm_state_result(void)
         }
         break;
     case 10:
-        if (fade_is_done()) {
+        if (YgFade_IsFadeFinish()) {
             cm.step++;
             cm.detail = 1;
-            cardinfo_open(cm.result, cm_res_get(0x800C), cm_res_get(0x8012));
-            cardinfo_set_lists(cm_res_get(0x8015), cm_res_get(0x8036), cm_res_get(0x8037));
-            cardinfo_has_alt_pict();
+            YgSys_PerfectDetail_Init(cm.result, cm_res_get(0x800C), cm_res_get(0x8012));
+            YgSys_PerfectDetail_SetViewOCGPackList(cm_res_get(0x8015), cm_res_get(0x8036), cm_res_get(0x8037));
+            YgSys_PerfectDetail_SetPictChange();
         }
         break;
     case 11:
-        if (cardinfo_update()) {
+        if (YgSys_PerfectDetail_Main()) {
             cm.detail = 0;
             cm.step++;
-            fade_start(1, 0xFF000000, 16);
+            YgFade_FadeIn(1, 0xFF000000, 16);
         }
         break;
     case 12:
-        if (fade_is_done())
+        if (YgFade_IsFadeFinish())
             cm.step = 2;
         break;
     }
@@ -535,14 +535,14 @@ void cm_state_ask(void)
         break;
     case 1:
         if (cm.state == 7) {
-            if (pad_get()->b.trig & region_pick_value(1))
+            if (EhPad_Get()->b.trig & YgSys_GetAssignButton(1))
                 go = 1;
-            else if (pad_get()->b.trig & region_pick_value(0))
+            else if (EhPad_Get()->b.trig & YgSys_GetAssignButton(0))
                 quit = 1;
         } else if (cm.state == 6) {
-            if (pad_get()->b.trig & region_pick_value(1))
+            if (EhPad_Get()->b.trig & YgSys_GetAssignButton(1))
                 quit = 1;
-            else if (pad_get()->b.trig & region_pick_value(0))
+            else if (EhPad_Get()->b.trig & YgSys_GetAssignButton(0))
                 go = 1;
         }
         if (quit) {
@@ -554,8 +554,8 @@ void cm_state_ask(void)
             cm.step = 0;
             cm.timer = 0;
             cm.state = 8;
-            fade_start_in(1, 0xFF000000, 16);
-            bgm_cmd(600);
+            YgFade_FadeOut(1, 0xFF000000, 16);
+            YgSys_SndStopBGMAll_FadeOut(600);
         }
         break;
     }
@@ -567,7 +567,7 @@ unsigned short cm_pick_card(int group, int n, unsigned short *cards)
     unsigned short *list = cm_groups[group - 10].cards;
     int count = cm_groups[group - 10].count;
 
-    return list[rand_next_alias() % count];
+    return list[YgSys_rand() % count];
 }
 
 /* the machine's meter (EHF 0x1013): 0x64 empty, 0x65 full, else the value */
@@ -590,7 +590,7 @@ void cm_meter_set(unsigned short v)
             start = end = v + 1;
             break;
         }
-        ehf_set_anim(e, start, end + 1);
+        EhfDraw_SetLoopRange(e, start, end + 1);
     }
 }
 
@@ -603,7 +603,7 @@ void cm_anim_set(unsigned short which, unsigned short speed)
     if (speed == 0) {
         e = cm_res_get(a->id);
         if (e)
-            ehf_set_frame_alias(e, 0);
+            EhfDraw_SetCurrentFrame(e, 0);
     }
     a->speed = speed;
 }
@@ -625,7 +625,7 @@ int cm_anim_length(unsigned short which)
     if (e == 0)
         return 0;
     if (a->speed != 0)
-        return ehf_get_data_ptr(e) / a->speed;
+        return EhfDraw_GetLastFrame(e) / a->speed;
     return 0;
 }
 
@@ -635,14 +635,14 @@ void cm_anim_sounds(void)
     CmAnim *a;
 
     a = &cm_anims[1];
-    if (a->speed != 0 && ehf_get_frame_count(cm_res_get(a->id)) == 0)
-        se_play(0x627A);
+    if (a->speed != 0 && EhfDraw_GetCurrentFrame(cm_res_get(a->id)) == 0)
+        YgSys_SndPlaySE(0x627A);
     a = &cm_anims[6];
-    if (a->speed != 0 && ehf_get_frame_count(cm_res_get(a->id)) == 0)
-        se_play(0x6277);
+    if (a->speed != 0 && EhfDraw_GetCurrentFrame(cm_res_get(a->id)) == 0)
+        YgSys_SndPlaySE(0x6277);
     a = &cm_anims[7];
-    if (a->speed != 0 && ehf_get_frame_count(cm_res_get(a->id)) == 0)
-        se_play(0x6278);
+    if (a->speed != 0 && EhfDraw_GetCurrentFrame(cm_res_get(a->id)) == 0)
+        YgSys_SndPlaySE(0x6278);
 }
 
 /* cards that can come out, indexed by the number of cards fed in (10-99) */

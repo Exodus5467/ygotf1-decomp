@@ -108,29 +108,29 @@ void declare_open(int a);
 void dv_0884C7C0(int id);
 void dv_w624_set(int n);
 void dv_0884CB8C(int id, int k);
-unsigned short *wcscpy(unsigned short *d, const unsigned short *s);
+unsigned short *YgSys_wcscpy(unsigned short *d, const unsigned short *s);
 void *memcpy(void *d, const void *s, unsigned int n);
-int menu_cursor_y(Menu *m, MenuItemDef *def);
-int font_draw_text(int x, int y, int w, unsigned short *text);
-int font_get_cursor_x(void);
-unsigned int *card_draw_glow(unsigned int *list, int x, int y, int up, int t, int on);
-unsigned int *cardlist_draw_bar(unsigned int *list, int x, int y, int w, int pos, int size);
-unsigned short *wtext_from_int(int v, unsigned short *out);
-unsigned short *card_get_name(int id);
-int card_get_attribute_icon(int id);
-int card_get_atk_q(int id);
-int card_get_def_q(int id);
-int card_get_level(int id);
-unsigned int *card_draw_frame_special(unsigned int *list, int x, int y, int attr);
-int card_get_prop5_hi(int id);
-int card_get_attribute(int id);
-unsigned int *cardlist_draw_stars(unsigned int *list, int x, int y, int n, unsigned int color);
-unsigned int *cardlist_draw_icon(unsigned int *list, int x, int y, int attr, int sub);
-unsigned int *dl_set_tex_filter(unsigned int *list, int min, int mag);
-int card_get_limit(int id);
-int card_get_sort(int id);
-int card_get_kind(int id);
-int card_get_type(int id);
+int ygBasicWindow_GetWndStringBottom(Menu *m, MenuItemDef *def);
+int YgFont_PrintLine64(int x, int y, int w, unsigned short *text);
+int YgFont_GetNextDrawXPos(void);
+unsigned int *YgSys_CardDetail_Raw_DrawScrollArray_H(unsigned int *list, int x, int y, int up, int t, int on);
+unsigned int *YgSys_CardDetail_Raw_DrawScrollBar_H(unsigned int *list, int x, int y, int w, int pos, int size);
+unsigned short *YgSys_itow10(int v, unsigned short *out);
+unsigned short *CARD_GetCardName(int id);
+int CARD_GetFrame(int id);
+int CARD_GetAtk2(int id);
+int CARD_GetDef2(int id);
+int CARD_GetLevel(int id);
+unsigned int *YgSys_CardDetail_Raw_DrawCardKindIcon(unsigned int *list, int x, int y, int attr);
+int CARD_GetIcon(int id);
+int CARD_GetKind(int id);
+unsigned int *YgSys_CardDetail_Raw_DrawMonsterLevel(unsigned int *list, int x, int y, int n, unsigned int color);
+unsigned int *YgSys_CardDetail_Raw_DrawCardIcon2(unsigned int *list, int x, int y, int attr, int sub);
+unsigned int *EhPckt_GuTexFilter(unsigned int *list, int min, int mag);
+int CARD_GetLimitation(int id);
+int CARD_GetNameSort(int id);
+int CARD_GetAttr(int id);
+int CARD_GetType(int id);
 
 int dd_sel_filter(int *out, int n, int filter);
 void dd_sel_sort(int *list, int n, int key, int dir);
@@ -152,8 +152,8 @@ int dd_sel_cmp_down(const void *a, const void *b);
 
 void dd_sel_reset(void)
 {
-    menu_reset(&dd_sel.list);
-    menu_reset(&dd_sel.sub);
+    YgSelWnd_Term(&dd_sel.list);
+    YgSelWnd_Term(&dd_sel.sub);
 }
 
 void dd_sel_open(DdSelDesc *d)
@@ -179,9 +179,9 @@ void dd_sel_open(DdSelDesc *d)
     memcpy(s->order, s->filt, s->n << 2);
     dd_sel_sort(s->order, s->n, s->key, s->dir);
     if (d->title != 0)
-        wcscpy(s->title, d->title);
+        YgSys_wcscpy(s->title, d->title);
     else
-        wcscpy(s->title, title);
+        YgSys_wcscpy(s->title, title);
     memset(s, 0, 0x120);
     w->visible = 1;
     w->auto_size = 1;
@@ -219,12 +219,12 @@ void dd_sel_open(DdSelDesc *d)
     s->list.draw_before = (MenuDrawRectFn)dd_sel_draw_after;
     s->list.accept_blocked = 1;
     s->list.item_y = 0x14;
-    menu_open(&s->list);
+    YgSelWnd_Init(&s->list);
     w->w = 0xFE;
     w->h += 0x2A;
     w->x = 0x13A - w->w / 2;
     s->list.cursor_h = 0x93 - s->list.item_y;
-    se_play(0x621A);
+    YgSys_SndPlaySE(0x621A);
 }
 
 /* opens the list with the engine's candidates; pick between min and max */
@@ -285,8 +285,8 @@ void dd_sel_update(void)
 {
     DdSel *s = &dd_sel;
     unsigned int *pad = dd_pad();
-    unsigned int ok = region_pick_value(0) & 0xFFFF;
-    unsigned int cancel = region_pick_value(1) & 0xFFFF;
+    unsigned int ok = YgSys_GetAssignButton(0) & 0xFFFF;
+    unsigned int cancel = YgSys_GetAssignButton(1) & 0xFFFF;
     int i;
 
     if (s->min > 0 || s->n_picked > 0)
@@ -294,7 +294,7 @@ void dd_sel_update(void)
     else
         s->list.cancel_blocked = 0;
     if (s->list.state != 3) {
-        menu_update(&s->list);
+        YgSelWnd_Cont(&s->list);
         return;
     }
     switch (s->mode) {
@@ -304,7 +304,7 @@ void dd_sel_update(void)
             s->mode = 2;
         } else if (s->done == 0) {
             if (s->list.count > 0)
-                menu_update(&s->list);
+                YgSelWnd_Cont(&s->list);
             i = s->list.scroll + s->list.cursor;
             if (s->last != i) {
                 s->last = i;
@@ -317,26 +317,26 @@ void dd_sel_update(void)
             } else if ((pad[3] & 0x40) || s->list.count == 0) {
                 s->done = 1;
                 s->list.no_cancel = 0;
-                se_play(0x6212);
+                YgSys_SndPlaySE(0x6212);
             }
         } else if ((pad[3] & 0x10) && s->list.count > 0) {
             s->list.no_cancel = 1;
             s->done = 0;
-            se_play(0x6212);
+            YgSys_SndPlaySE(0x6212);
         } else if (s->min == 0 && s->max == 0) {
             if (pad[1] & (ok | cancel))
                 dd_sel_unpick(-1);
         } else if (dd_sel_can_accept() != 0) {
             if (pad[1] & ok) {
-                se_play(0x6213);
-                menu_finish(&s->list);
+                YgSys_SndPlaySE(0x6213);
+                YgSelWnd_ReqestCloseAnim(&s->list);
             } else if (pad[1] & cancel) {
                 dd_sel_unpick(-1);
                 s->list.no_cancel = 1;
                 s->done = 0;
             }
         } else if (pad[1] & (ok | cancel))
-            se_play(0x6215);
+            YgSys_SndPlaySE(0x6215);
         break;
     case 1:
         if (dd_sel_sort_update() != 0)
@@ -363,7 +363,7 @@ void dd_sel_update(void)
             if (s->list.count == 0) {
                 s->done = 1;
                 s->list.no_cancel = 0;
-                se_play(0x6212);
+                YgSys_SndPlaySE(0x6212);
             }
         }
         break;
@@ -403,7 +403,7 @@ int dd_sel_get_picked(int *out)
 
 void dd_sel_close(void)
 {
-    menu_finish(&dd_sel.list);
+    YgSelWnd_ReqestCloseAnim(&dd_sel.list);
 }
 
 unsigned int *dd_sel_draw_number(unsigned int *list, int x, int y, int v);
@@ -419,8 +419,8 @@ void *dd_sel_draw_item(void *dl, int i, int x, int y)
     int f = dv_0884C8E4(id);
     int uid;
 
-    dl = dl_ambient_color(dl, 0xFFFFFFFF);
-    list = dl_set_tex_filter(dl, 0, 1);
+    dl = EhPckt_GuAmbientColor(dl, 0xFFFFFFFF);
+    list = EhPckt_GuTexFilter(dl, 0, 1);
     uid = duel_0884C830(id);
     if (uid <= 0)
         uid = -1;
@@ -442,9 +442,9 @@ void *dd_sel_draw_item(void *dl, int i, int x, int y)
         list = dd_wline_draw(list, 0, 4, r, 1);
         gim = dd_gim_get(0x40005);
         if (gim != 0)
-            list = gim_set_texture(list, gim);
-        list = draw_set_offsets(dl_ambient_color(list, 0xFFFFFFFF), 0x25, 0xF, 0x25, 0xF);
-        list = draw_sprite(list, x + 5, y + 0x19, 0, (f & 0x1000) ? 0x58 : 0x30, 0x10, 0, 0);
+            list = EhGimPckt_SetTextureSimple(list, gim);
+        list = EhPckt_GuSpriteMode(EhPckt_GuAmbientColor(list, 0xFFFFFFFF), 0x25, 0xF, 0x25, 0xF);
+        list = EhPckt_GuDrawSprite(list, x + 5, y + 0x19, 0, (f & 0x1000) ? 0x58 : 0x30, 0x10, 0, 0);
         n = dd_sel_icons_of(icons, f);
         if (n == 1) {
             list = dd_sel_draw_icon(list, x + 0x10, y + 0x19, icons[0]);
@@ -453,8 +453,8 @@ void *dd_sel_draw_item(void *dl, int i, int x, int y)
             list = dd_sel_draw_icon(list, x + 0x18, y + 0x19, icons[1]);
         }
         list = dd_card_texture(list, uid);
-        list = draw_set_offsets(list, 0x40, 0x40, 0x20, 0x2E);
-        list = draw_sprite(list, x + 8, y + 0x2D, 0, 0, 0, 0, 0);
+        list = EhPckt_GuSpriteMode(list, 0x40, 0x40, 0x20, 0x2E);
+        list = EhPckt_GuDrawSprite(list, x + 8, y + 0x2D, 0, 0, 0, 0, 0);
         k = -1;
         {
             int j;
@@ -469,61 +469,61 @@ void *dd_sel_draw_item(void *dl, int i, int x, int y)
         if (k >= 0) {
             gim = dd_gim_get(0x40005);
             if (gim != 0)
-                list = gim_set_texture(list, gim);
-            list = dl_tex_func(list, 0, 1);
-            list = dl_enable(list, 4);
-            list = dl_blend_func(list, 0, 2, 3, 0, 0);
-            list = draw_set_offsets(list, 0x17, 0xE, 0x17, 0xE);
-            list = draw_sprite(list, x + 0xD, y + 0x27, 0, 0x35, 0x69, 0, 0);
+                list = EhGimPckt_SetTextureSimple(list, gim);
+            list = EhPckt_GuTexFunc(list, 0, 1);
+            list = EhPckt_GuEnable(list, 4);
+            list = EhPckt_GuBlendFunc(list, 0, 2, 3, 0, 0);
+            list = EhPckt_GuSpriteMode(list, 0x17, 0xE, 0x17, 0xE);
+            list = EhPckt_GuDrawSprite(list, x + 0xD, y + 0x27, 0, 0x35, 0x69, 0, 0);
             if (s->max == 1) {
                 list = func_088212C4(list, x + 0x12, y + 0x27, 0xB);
             } else {
-                wtext_from_int(k + 1, num);
-                font_text_set(list);
-                font_set_size(0xC, 0xC);
-                font_set_color(0xFF000000);
-                font_draw_text((x + (0x31 - (font_measure_text(num) >> 6)) / 2) << 6, (y + 0x29) << 6, 0xA00, num);
-                list = font_text_clear();
+                YgSys_itow10(k + 1, num);
+                YgFont_SetEhPckt(list);
+                YgFont_SetSize(0xC, 0xC);
+                YgFont_SetDefaultColor(0xFF000000);
+                YgFont_PrintLine64((x + (0x31 - (YgFont_GetStrWidth(num) >> 6)) / 2) << 6, (y + 0x29) << 6, 0xA00, num);
+                list = YgFont_GetEhPckt();
             }
         }
         if (uid > 0) {
-            name = card_get_name(uid);
-            font_text_set(list);
-            font_set_size(0xC, 0xC);
-            font_set_color(0xFF000000);
-            font_draw_text((x + 4) << 6, (y + 0x5F) << 6, 0xA00, name);
-            list = font_text_clear();
-            switch (card_get_attribute_icon(uid)) {
+            name = CARD_GetCardName(uid);
+            YgFont_SetEhPckt(list);
+            YgFont_SetSize(0xC, 0xC);
+            YgFont_SetDefaultColor(0xFF000000);
+            YgFont_PrintLine64((x + 4) << 6, (y + 0x5F) << 6, 0xA00, name);
+            list = YgFont_GetEhPckt();
+            switch (CARD_GetFrame(uid)) {
             case 0:
             case 1:
             case 2:
             case 3:
                 gim = dd_gim_get(0x40006);
                 if (gim != 0)
-                    list = gim_set_texture(list, gim);
-                list = draw_set_offsets(dl_ambient_color(list, 0xFFFFFFFF), 8, 8, 8, 8);
-                list = draw_sprite(list, x + 6, y + 0x6E, 0, 0, 0x53, 0, 0);
-                list = draw_sprite(list, x + 6, y + 0x7B, 0, 9, 0x53, 0, 0);
-                atk = card_get_atk_q(uid);
-                def = card_get_def_q(uid);
-                lv = card_get_level(uid);
+                    list = EhGimPckt_SetTextureSimple(list, gim);
+                list = EhPckt_GuSpriteMode(EhPckt_GuAmbientColor(list, 0xFFFFFFFF), 8, 8, 8, 8);
+                list = EhPckt_GuDrawSprite(list, x + 6, y + 0x6E, 0, 0, 0x53, 0, 0);
+                list = EhPckt_GuDrawSprite(list, x + 6, y + 0x7B, 0, 9, 0x53, 0, 0);
+                atk = CARD_GetAtk2(uid);
+                def = CARD_GetDef2(uid);
+                lv = CARD_GetLevel(uid);
                 if (atk == 0xFFFF)
                     atk = -1;
                 if (def == 0xFFFF)
                     def = -1;
                 list = dd_sel_draw_number(list, x + 0xF, y + 0x6C, atk);
                 list = dd_sel_draw_number(list, x + 0xF, y + 0x79, def);
-                list = cardlist_draw_stars(dl_ambient_color(list, 0xFFFFFFFF), x + 6, y + 0x86, lv, 0xFF000000);
-                list = dl_ambient_color(list, 0xFFFFFFFF);
+                list = YgSys_CardDetail_Raw_DrawMonsterLevel(EhPckt_GuAmbientColor(list, 0xFFFFFFFF), x + 6, y + 0x86, lv, 0xFF000000);
+                list = EhPckt_GuAmbientColor(list, 0xFFFFFFFF);
                 break;
             case 7:
             case 8:
-                list = dl_ambient_color(list, 0xFFFFFFFF);
-                if (card_get_prop5_hi(uid) == 0) {
-                    list = card_draw_frame_special(list, x + 0x10, y + 0x6C, card_get_attribute(uid));
+                list = EhPckt_GuAmbientColor(list, 0xFFFFFFFF);
+                if (CARD_GetIcon(uid) == 0) {
+                    list = YgSys_CardDetail_Raw_DrawCardKindIcon(list, x + 0x10, y + 0x6C, CARD_GetKind(uid));
                 } else {
-                    list = card_draw_frame_special(list, x + 6, y + 0x6C, card_get_attribute(uid));
-                    list = cardlist_draw_icon(list, x + 0x19, y + 0x6C, card_get_attribute(uid), card_get_prop5_hi(uid));
+                    list = YgSys_CardDetail_Raw_DrawCardKindIcon(list, x + 6, y + 0x6C, CARD_GetKind(uid));
+                    list = YgSys_CardDetail_Raw_DrawCardIcon2(list, x + 0x19, y + 0x6C, CARD_GetKind(uid), CARD_GetIcon(uid));
                 }
                 break;
             }
@@ -543,34 +543,34 @@ void *dd_sel_draw_after(void *dl, int x0, int y0, int w0, int h0)
     MenuItemDef *d = &s->list.def;
     unsigned int *list;
     int x = d->x + d->pad_l + 4;       /* left edge of the list + 4 */
-    int y = menu_cursor_y(&s->list.menu, d);
+    int y = ygBasicWindow_GetWndStringBottom(&s->list.menu, d);
     int cx = d->w - 9;
     unsigned short *t = dd_text(0x2D);
     void *gim;
     int px, bw, pos, size, tw, n, bx, by;
 
-    font_text_set(dl);
-    font_set_size(0xC, 0xC);
-    font_set_color(0xFF000000);
-    font_draw_text((x + 4) << 6, (y + 2) << 6, 0x3C40, t);
-    list = font_text_clear();
-    px = font_get_cursor_x() >> 6;
+    YgFont_SetEhPckt(dl);
+    YgFont_SetSize(0xC, 0xC);
+    YgFont_SetDefaultColor(0xFF000000);
+    YgFont_PrintLine64((x + 4) << 6, (y + 2) << 6, 0x3C40, t);
+    list = YgFont_GetEhPckt();
+    px = YgFont_GetNextDrawXPos() >> 6;
     gim = dd_gim_get(0x40005);
     if (gim != 0)
-        list = gim_set_texture(list, gim);
-    list = dl_ambient_color(list, 0xFFFFFFFF);
+        list = EhGimPckt_SetTextureSimple(list, gim);
+    list = EhPckt_GuAmbientColor(list, 0xFFFFFFFF);
     list = dd_sel_draw_key(list, px + 0xC, y - 1, s->key);
     list = dd_sel_draw_dir(list, px + 0x1F, y - 1, s->dir);
     if (s->filter != 0) {
         t = dd_text(0x42);
-        font_text_set(list);
-        font_draw_text((px + 0x35) << 6, (y + 2) << 6, (0x1E0 - (px + 0x35)) << 6, t);
-        list = font_text_clear();
-        px = font_get_cursor_x() >> 6;
+        YgFont_SetEhPckt(list);
+        YgFont_PrintLine64((px + 0x35) << 6, (y + 2) << 6, (0x1E0 - (px + 0x35)) << 6, t);
+        list = YgFont_GetEhPckt();
+        px = YgFont_GetNextDrawXPos() >> 6;
         gim = dd_gim_get(0x40006);
         if (gim != 0)
-            list = gim_set_texture(list, gim);
-        list = dl_ambient_color(list, 0xFFFFFFFF);
+            list = EhGimPckt_SetTextureSimple(list, gim);
+        list = EhPckt_GuAmbientColor(list, 0xFFFFFFFF);
         list = dd_sel_draw_filter_icon(list, px + 0xC, y - 1, s->filter);
     }
     n = s->list.count;
@@ -588,31 +588,31 @@ void *dd_sel_draw_after(void *dl, int x0, int y0, int w0, int h0)
         size = s->list.rows * bw / n;
     gim = dd_gim_get(0x40004);
     if (gim != 0)
-        list = gim_set_texture(list, gim);
-    list = card_draw_glow(list, bx, by, 1, gfx_get_state()[1], pos > 0);
+        list = EhGimPckt_SetTextureSimple(list, gim);
+    list = YgSys_CardDetail_Raw_DrawScrollArray_H(list, bx, by, 1, EhGe_GetInfo()[1], pos > 0);
     bx += 10;
-    list = cardlist_draw_bar(list, bx, by, bw, pos, size);
+    list = YgSys_CardDetail_Raw_DrawScrollBar_H(list, bx, by, bw, pos, size);
     bx += bw;
-    list = card_draw_glow(list, bx, by, 0, gfx_get_state()[1], s->list.scroll < s->list.count - s->list.rows);
+    list = YgSys_CardDetail_Raw_DrawScrollArray_H(list, bx, by, 0, EhGe_GetInfo()[1], s->list.scroll < s->list.count - s->list.rows);
     cx = x + cx / 2;
     {
         int ty = y + 0xAE;
-        font_set_size(0xC, 0xC);
+        YgFont_SetSize(0xC, 0xC);
         if (s->min == 0 && s->max == 0)
             t = dd_text(0x31);
         else
             t = dd_text(0x16);
-        tw = (font_measure_text(t) >> 6) + 2;
-        list = menu_draw_button(list, &s->list, cx - 0x1E, ty - 6, 0, s->done != 0);
-        font_set_size(0xC, 0xC);
+        tw = (YgFont_GetStrWidth(t) >> 6) + 2;
+        list = YgSelWnd_DrawButton(list, &s->list, cx - 0x1E, ty - 6, 0, s->done != 0);
+        YgFont_SetSize(0xC, 0xC);
         if (dd_sel_can_accept() != 0)
-            font_set_color(0xFF000000);
+            YgFont_SetDefaultColor(0xFF000000);
         else
-            font_set_color(0xFF808080);
-        font_text_set(list);
-        font_draw_text((cx - tw / 2) << 6, (ty + 1) << 6, tw << 6, t);
+            YgFont_SetDefaultColor(0xFF808080);
+        YgFont_SetEhPckt(list);
+        YgFont_PrintLine64((cx - tw / 2) << 6, (ty + 1) << 6, tw << 6, t);
     }
-    return font_text_clear();
+    return YgFont_GetEhPckt();
 }
 
 void dd_sel_show(int i)
@@ -636,16 +636,16 @@ void dd_sel_toggle(int i)
             if (k < n - 1)
                 memcpy(&s->picked[k], &s->picked[k + 1], (n - k - 1) * 4);
             s->n_picked--;
-            se_play(0x6214);
+            YgSys_SndPlaySE(0x6214);
             return;
         }
     }
     if (n >= s->max) {
-        se_play(0x6215);
+        YgSys_SndPlaySE(0x6215);
     } else {
         s->picked[n] = id;
         s->n_picked++;
-        se_play(0x6213);
+        YgSys_SndPlaySE(0x6213);
         if (s->n_picked >= s->max) {
             s->done = 1;
             s->list.no_cancel = 0;
@@ -659,14 +659,14 @@ void dd_sel_unpick(int i)
 
     if (dd_sel.n_picked == 0) {
         if (s->list.cancel_blocked) {
-            se_play(0x6215);
+            YgSys_SndPlaySE(0x6215);
             return;
         }
-        menu_finish(&s->list);
-        se_play(0x6214);
+        YgSelWnd_ReqestCloseAnim(&s->list);
+        YgSys_SndPlaySE(0x6214);
     } else {
         s->n_picked--;
-        se_play(0x6214);
+        YgSys_SndPlaySE(0x6214);
     }
 }
 
@@ -688,23 +688,23 @@ unsigned int *dd_sel_draw_number(unsigned int *list, int x, int y, int v)
 {
     short q[2];
 
-    font_text_set(list);
-    font_set_size(10, 0xC);
+    YgFont_SetEhPckt(list);
+    YgFont_SetSize(10, 0xC);
     if (v < 0) {
         *(DdQ *)q = *(DdQ *)dd_sel_qmark;
-        font_draw_text(x << 6, y << 6, (0x1E0 - x) << 6, (unsigned short *)q);
+        YgFont_PrintLine64(x << 6, y << 6, (0x1E0 - x) << 6, (unsigned short *)q);
     } else {
         x += 0x15;
         v = ALLEGREX_MIN(ALLEGREX_MAX(v, 0), 9999);
         do {
             char d[4] = { 0 };
             d[0] = v % 10 + '0';
-            font_draw_text(x << 6, y << 6, (0x1E0 - x) << 6, (unsigned short *)d);
+            YgFont_PrintLine64(x << 6, y << 6, (0x1E0 - x) << 6, (unsigned short *)d);
             v /= 10;
             x -= 7;
         } while (v > 0);
     }
-    return font_text_clear();
+    return YgFont_GetEhPckt();
 }
 
 typedef struct DdSelIconTab {
@@ -736,9 +736,9 @@ unsigned int *dd_sel_draw_icon(unsigned int *list, int x, int y, int icon)
     void *gim = dd_gim_get(0x40005);
 
     if (gim != 0)
-        list = gim_set_texture(list, gim);
-    list = draw_set_offsets(list, 0x10, 0x10, 0x10, 0x10);
-    return draw_sprite(list, x, y, 0, (icon % 8) << 4, (icon / 8) << 4, 0, 0);
+        list = EhGimPckt_SetTextureSimple(list, gim);
+    list = EhPckt_GuSpriteMode(list, 0x10, 0x10, 0x10, 0x10);
+    return EhPckt_GuDrawSprite(list, x, y, 0, (icon % 8) << 4, (icon / 8) << 4, 0, 0);
 }
 
 
@@ -756,26 +756,26 @@ void dd_sel_open_sort(void)
     w->draw_item = (MenuDrawItemFn)dd_sel_sort_draw_item;
     w->item_h = 0x11;
     w->item_w = 0x11;
-    menu_open(w);
+    YgSelWnd_Init(w);
     d->x = 0xF0;
     d->y = 0x32;
     memcpy(dd_sel.saved, dd_sel.order, dd_sel.n << 2);
     dd_sel.n_saved = dd_sel.n;
     dd_sel.dir_saved = dd_sel.dir;
     dd_sel.key_saved = dd_sel.key;
-    se_play(0x6216);
+    YgSys_SndPlaySE(0x6216);
 }
 
 void dd_sel_sub_reset(void)
 {
-    menu_reset(&dd_sel.sub);
+    YgSelWnd_Term(&dd_sel.sub);
 }
 
 int dd_sel_sort_update(void)
 {
     MenuWidget *w = &dd_sel.sub;
     DdSel *s = &dd_sel;
-    int r = menu_update(w);
+    int r = YgSelWnd_Cont(w);
     unsigned int *pad;
     int k;
     int changed;
@@ -783,12 +783,12 @@ int dd_sel_sort_update(void)
     if (r == -1) {
         changed = 0;
         pad = dd_pad();
-        if (menu_item_is_open(&w->menu, &w->def) == 0)
+        if (ygBasicWindow_IsFinishAnim(&w->menu, &w->def) == 0)
             return 0;
         if (pad[1] & 0x50) {
             changed = 1;
             s->dir = !s->dir;
-            se_play(0x6212);
+            YgSys_SndPlaySE(0x6212);
         }
         k = w->scroll + w->cursor;
         if (s->key != k) {
@@ -820,12 +820,12 @@ void *dd_sel_sub_draw(void *list)
 void *dd_sel_sort_draw_item(void *dl, int i, int x, int y)
 {
     DdSel *s = &dd_sel;
-    unsigned int *list = dl_ambient_color(dl, 0xFFFFFFFF);
+    unsigned int *list = EhPckt_GuAmbientColor(dl, 0xFFFFFFFF);
     void *gim = dd_gim_get(0x40005);
     int k;
 
     if (gim != 0)
-        list = gim_set_texture(list, gim);
+        list = EhGimPckt_SetTextureSimple(list, gim);
     i = (unsigned short)i;
     list = dd_sel_draw_key(list, x, y, i);
     if (i == s->sub.scroll + s->sub.cursor) {
@@ -839,24 +839,24 @@ void *dd_sel_sort_draw_item(void *dl, int i, int x, int y)
         r[7] = (float)(y + 0x2B);
         r[9] = r[0];
         r[10] = r[7];
-        list = dl_ambient_color(list, 0xFF808080);
+        list = EhPckt_GuAmbientColor(list, 0xFF808080);
         list = dd_wline_sprite(list, 0, &r[0], &r[6]);
         list = dd_wline_draw(list, 0, 4, r, 1);
         gim = dd_gim_get(0x40005);
         if (gim != 0)
-            list = gim_set_texture(list, gim);
+            list = EhGimPckt_SetTextureSimple(list, gim);
         list = dd_sel_draw_dir(list, (int)r[0], (int)r[1], !s->dir);
         for (k = 0; k < 12; k += 3) {
             r[k] -= 4.0f;
             r[k + 1] -= 4.0f;
         }
-        list = dl_ambient_color(list, 0x80FFFFFF);
+        list = EhPckt_GuAmbientColor(list, 0x80FFFFFF);
         list = dd_wline_sprite(list, 0, &r[0], &r[6]);
-        list = dl_ambient_color(list, 0xFFFFFFFF);
+        list = EhPckt_GuAmbientColor(list, 0xFFFFFFFF);
         list = dd_wline_draw(list, 0, 4, r, 1);
         gim = dd_gim_get(0x40005);
         if (gim != 0)
-            list = gim_set_texture(list, gim);
+            list = EhGimPckt_SetTextureSimple(list, gim);
         list = dd_sel_draw_dir(list, (int)r[0], (int)r[1], s->dir);
     }
     return list;
@@ -864,15 +864,15 @@ void *dd_sel_sort_draw_item(void *dl, int i, int x, int y)
 
 unsigned int *dd_sel_draw_key(unsigned int *list, int x, int y, int key)
 {
-    list = draw_set_offsets(list, 0x11, 0x11, 0x11, 0x11);
-    return draw_sprite(list, x, y, 0, dd_sel_key_uv[key].u, dd_sel_key_uv[key].v, 0, 0);
+    list = EhPckt_GuSpriteMode(list, 0x11, 0x11, 0x11, 0x11);
+    return EhPckt_GuDrawSprite(list, x, y, 0, dd_sel_key_uv[key].u, dd_sel_key_uv[key].v, 0, 0);
 }
 
 unsigned int *dd_sel_draw_dir(unsigned int *list, int x, int y, int dir)
 {
     dir = dir != 0;
-    list = draw_set_offsets(list, 0x11, 0x11, 0x11, 0x11);
-    return draw_sprite(list, x, y, 0, dd_sel_dir_uv[dir].u, dd_sel_dir_uv[dir].v, 0, 0);
+    list = EhPckt_GuSpriteMode(list, 0x11, 0x11, 0x11, 0x11);
+    return EhPckt_GuDrawSprite(list, x, y, 0, dd_sel_dir_uv[dir].u, dd_sel_dir_uv[dir].v, 0, 0);
 }
 
 typedef struct DdSelKey {
@@ -918,43 +918,43 @@ int dd_sel_key_of(int i, int id, int key)
     case 0:
         return s->reverse ? 0x200 - i : i;
     case 1:
-        return card_get_sort(id);
+        return CARD_GetNameSort(id);
     case 2:
-        return card_get_attribute_icon(id);
+        return CARD_GetFrame(id);
     case 9:
-        return card_get_limit(id);
+        return CARD_GetLimitation(id);
     }
-    switch (card_get_attribute_icon(id)) {
+    switch (CARD_GetFrame(id)) {
     case 7:
         if (key != 8)
             break;
-        return dd_sel_trap_order[card_get_prop5_hi(id)];
+        return dd_sel_trap_order[CARD_GetIcon(id)];
     case 8:
         if (key != 8)
             break;
-        return dd_sel_spell_order[card_get_prop5_hi(id)];
+        return dd_sel_spell_order[CARD_GetIcon(id)];
     default:
         switch (key) {
         case 3:
-            return 0xFFFF - card_get_level(id);
+            return 0xFFFF - CARD_GetLevel(id);
         case 4:
-            a = card_get_atk(id);
+            a = CARD_GetAtk(id);
             if (a == 0xFFFF)
                 a = 0x10000;
             else
                 a = 0xFFFF - a;
             return a;
         case 5:
-            a = card_get_def(id);
+            a = CARD_GetDef(id);
             if (a == 0xFFFF)
                 a = 0x10000;
             else
                 a = 0xFFFF - a;
             return a;
         case 6:
-            return card_get_type(id);
+            return CARD_GetType(id);
         case 7:
-            return card_get_kind(id);
+            return CARD_GetAttr(id);
         }
     }
     return 0xFFFF7FFF;
@@ -1038,24 +1038,24 @@ void dd_sel_open_opts(void)
     w->rows = dd_sel.n_opts;
     w->item_w = dd_sel.opts_w + 0x12;
     w->item_h = 0x11;
-    menu_open(w);
+    YgSelWnd_Init(w);
     d->tab = 1;
     d->tab_x = d->w / 2;
     d->x = ld->x + ld->w / 2 - d->w / 2;
     d->y = ld->y + ld->h - 0x1E - d->h;
-    se_play(0x6216);
+    YgSys_SndPlaySE(0x6216);
 }
 
 void dd_sel_sub_reset2(void)
 {
-    menu_reset(&dd_sel.sub);
+    YgSelWnd_Term(&dd_sel.sub);
 }
 
 /* 0 open, 1 closed, 2 sort, 3 filter */
 int dd_sel_opts_update(void)
 {
     DdSel *s = &dd_sel;
-    int r = menu_update(&dd_sel.sub);
+    int r = YgSelWnd_Cont(&dd_sel.sub);
     int ret;
 
     if (r == -1)
@@ -1095,19 +1095,19 @@ void *dd_sel_sub_draw2(void *list)
 void *dd_sel_opts_draw_item(void *dl, int i, int x, int y)
 {
     DdSelOpt *o = &dd_sel_opts[dd_sel.opts[(unsigned short)i]];
-    unsigned int *list = dl_ambient_color(dl, 0xFFFFFFFF);
+    unsigned int *list = EhPckt_GuAmbientColor(dl, 0xFFFFFFFF);
     unsigned short *t;
 
-    list = dl_set_tex_filter(list, 0, 1);
-    list = gim_set_texture(list, dd_gim_get(0x40005));
-    list = draw_set_offsets(list, 0xD, 0xD, 0xD, 0xD);
-    list = draw_sprite(list, x, y + 1, 0, o->u, o->v, 0, 0);
-    font_set_size(0xC, 0xC);
+    list = EhPckt_GuTexFilter(list, 0, 1);
+    list = EhGimPckt_SetTextureSimple(list, dd_gim_get(0x40005));
+    list = EhPckt_GuSpriteMode(list, 0xD, 0xD, 0xD, 0xD);
+    list = EhPckt_GuDrawSprite(list, x, y + 1, 0, o->u, o->v, 0, 0);
+    YgFont_SetSize(0xC, 0xC);
     t = dd_text(o->text);
-    font_text_set(list);
-    font_set_color(0xFF000000);
-    font_draw_text((x + 0xF) << 6, (y + 1) << 6, (0x1E0 - (x + 0xF)) << 6, t);
-    return font_text_clear();
+    YgFont_SetEhPckt(list);
+    YgFont_SetDefaultColor(0xFF000000);
+    YgFont_PrintLine64((x + 0xF) << 6, (y + 1) << 6, (0x1E0 - (x + 0xF)) << 6, t);
+    return YgFont_GetEhPckt();
 }
 
 /* entries of the options window: card info (when the card is known), sort, filter, ... */
@@ -1133,9 +1133,9 @@ void dd_sel_build_opts(void)
         s->opts[n++] = 4;
     s->n_opts = n;
     s->opts_w = 0;
-    font_set_size(0xC, 0xC);
+    YgFont_SetSize(0xC, 0xC);
     for (n = 0; n < s->n_opts; n++) {
-        w = font_measure_text(dd_text(dd_sel_opts[s->opts[n]].text)) >> 6;
+        w = YgFont_GetStrWidth(dd_text(dd_sel_opts[s->opts[n]].text)) >> 6;
         if (w > s->opts_w)
             s->opts_w = w;
     }
@@ -1155,7 +1155,7 @@ int dd_sel_filter(int *out, int n, int filter)
     want = dd_sel_filter_icon[filter];
     k = 0;
     for (i = 0; i < n; i++) {
-        int a = card_get_attribute_icon(s->ids[i]);
+        int a = CARD_GetFrame(s->ids[i]);
         if (a == want) {
             out[k] = i;
             k++;
@@ -1179,19 +1179,19 @@ void dd_sel_open_filter(void)
     w->draw_item = (MenuDrawItemFn)dd_sel_filter_draw_item;
     w->item_h = 0x11;
     w->item_w = 0x11;
-    menu_open(w);
+    YgSelWnd_Init(w);
     d->x = 0xF0;
     d->y = 0x32;
     memcpy(dd_sel.saved, dd_sel.order, dd_sel.n << 2);
     dd_sel.filter_saved = dd_sel.filter;
-    se_play(0x6216);
+    YgSys_SndPlaySE(0x6216);
 }
 
 int dd_sel_filter_update(void)
 {
     MenuWidget *w = &dd_sel.sub;
     DdSel *s = &dd_sel;
-    int r = menu_update(w);
+    int r = YgSelWnd_Cont(w);
     int f;
     int changed;
 
@@ -1239,15 +1239,15 @@ void *dd_sel_filter_draw_item(void *dl, int i, int x, int y)
 {
     void *gim;
 
-    dl = dl_ambient_color(dl, 0xFFFFFFFF);
+    dl = EhPckt_GuAmbientColor(dl, 0xFFFFFFFF);
     gim = dd_gim_get(0x40006);
     if (gim != 0)
-        dl = gim_set_texture(dl, gim);
+        dl = EhGimPckt_SetTextureSimple(dl, gim);
     return dd_sel_draw_filter_icon(dl, x, y, (unsigned short)i);
 }
 
 unsigned int *dd_sel_draw_filter_icon(unsigned int *list, int x, int y, int f)
 {
-    list = draw_set_offsets(list, 0x11, 0x11, 0x11, 0x11);
-    return draw_sprite(list, x, y, 0, dd_sel_filter_uv[f].u, dd_sel_filter_uv[f].v, 0, 0);
+    list = EhPckt_GuSpriteMode(list, 0x11, 0x11, 0x11, 0x11);
+    return EhPckt_GuDrawSprite(list, x, y, 0, dd_sel_filter_uv[f].u, dd_sel_filter_uv[f].v, 0, 0);
 }

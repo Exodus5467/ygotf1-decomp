@@ -11,8 +11,8 @@ void fld_player_loaded_b(int *file, FieldChr *c);
 void fld_fx_free(int fx);                      /* 0x088271DC */
 int fld_fx_attach(FieldChr *c, int kind, int b);      /* 0x08827144 */
 void fld_cell_mark(int cx, int cz, int v);     /* 0x0881CE28 */
-PadState *pad_get(void);
-int region_get(void);
+PadState *EhPad_Get(void);
+int YgSys_GetSaleZone(void);
 void fld_dir_vec(Vec3 *out, int i);
 float fld_stick_axis(int v);
 #ifdef __MWERKS__
@@ -23,8 +23,8 @@ void fld_chr_collide(Vec3 *out, Vec3 *vel, Vec3 *pos, float r);
 #endif
 void fld_npc_near(FieldNpc **out, int *n, FieldNpc *p, float r);
 int fld_dir_nearest(Vec3 *v);
-Vec3 *vec3_cross_nw(Vec3 *out, Vec3 *a, Vec3 *b);
-Vec3 *vec3_zero(Vec3 *out);
+Vec3 *sceVfpuVector3OuterProduct(Vec3 *out, Vec3 *a, Vec3 *b);
+Vec3 *sceVfpuVector3PositiveZero(Vec3 *out);
 
 void fld_player_init(void)
 {
@@ -74,7 +74,7 @@ void fld_player_update(void)
         }
         if (c->run != 0) {
             fld_player_mark_cells(0);
-            vec3_add(&c->pos, &c->pos, &c->vel);
+            sceVfpuVector3Add(&c->pos, &c->pos, &c->vel);
             fld_player_mark_cells(1);
             fld_player_input();
             fld_player_move();
@@ -95,7 +95,7 @@ void fld_player_update(void)
     if (p->busy != 0)
         fld_player_seek();
     fld_player_mark_cells(0);
-    vec3_add(&c->pos, &c->pos, &c->vel);
+    sceVfpuVector3Add(&c->pos, &c->pos, &c->vel);
     fld_player_mark_cells(1);
     fld_chr_update(c);
     ev = fld_bg_event(fld_bg_id(), ((volatile Vec3 *)&c->pos)->x / 0.5f, c->pos.z / 0.5f);
@@ -269,7 +269,7 @@ void fld_player_input(void)
     float m[9];
     Vec3 u;
     Vec3 w;
-    unsigned int b = pad_get()->b.down;
+    unsigned int b = EhPad_Get()->b.down;
 
     if ((b & 0x20) && (b & 0x40)) {
         c->anim = 1;
@@ -344,24 +344,24 @@ void fld_player_input(void)
             c->vel = t;
         }
     } else {
-        c->vel.x = fld_stick_axis(pad_get()->b.analog_x);
+        c->vel.x = fld_stick_axis(EhPad_Get()->b.analog_x);
         c->vel.y = 0.0f;
-        c->vel.z = fld_stick_axis(pad_get()->b.analog_y);
+        c->vel.z = fld_stick_axis(EhPad_Get()->b.analog_y);
         if (fld_vec3_len(&c->vel) >= 0.5f) {
             float best = 2.0f;
             int i;
             float d;
 
-            mat3_identity(m);
-            mat3_rot_y(m, m, 0.7853982f);
-            mat3_transform_vec3(&c->vel, m, &c->vel);
-            vec3_normalize(&c->vel, &c->vel);
+            sceVfpuMatrix3Unit(m);
+            sceVfpuMatrix3RotY(m, m, 0.7853982f);
+            sceVfpuMatrix3Transform(&c->vel, m, &c->vel);
+            sceVfpuVector3Normalize(&c->vel, &c->vel);
             for (i = 0; i < 8; i++) {
                 Vec3 t;
 
                 fld_dir_vec(&t, i);
                 u = *(Vec3 *)&t;
-                vec3_sub(&w, &u, &c->vel);
+                sceVfpuVector3Sub(&w, &u, &c->vel);
                 d = fld_vec3_len(&w);
                 if (d < best) {
                     best = d;
@@ -398,20 +398,20 @@ void fld_player_move(void)
 
     fld_map_get();
     flag = 0;
-    if (region_get() != 0)
+    if (YgSys_GetSaleZone() != 0)
         mask = 0x2000;
     else
         mask = 0x4000;
-    if (pad_get()->b.down & mask)
+    if (EhPad_Get()->b.down & mask)
         c->run = 1;
     else
         c->run = 0;
-    if (pad_get()->b.down & mask)
+    if (EhPad_Get()->b.down & mask)
         flag = 1;
-    vec3_normalize(&v, &c->vel);
+    sceVfpuVector3Normalize(&v, &c->vel);
     vec3_scale(&v, &v, 0.1f);
     fld_chr_collide(&v, &v, &c->pos, 0.1f, flag);
-    vec3_normalize(&v, &v);
+    sceVfpuVector3Normalize(&v, &v);
     vec3_scale(&v, &v, 0.1f);
     if (c->anim == 1 && fld_vec3_len(&v) > 0.0f)
         c->dir = fld_dir_nearest(&v);
@@ -423,30 +423,30 @@ void fld_player_move(void)
         Vec3 tmp = { 0.0f, -1.0f, 0.0f };
         down = *(Vec3 *)&tmp;
     }
-    vec3_normalize(&v, &v);
+    sceVfpuVector3Normalize(&v, &v);
     vec3_scale(&v, &v, 0.1f);
     fld_npc_near(near, &n, (FieldNpc *)c, 0.45f);
     for (i = 0; i < n; i++) {
-        vec3_sub(&to, &near[i]->m.c.pos, &c->pos);
-        if (vec3_dot(&to, &v) < 0.0f)
+        sceVfpuVector3Sub(&to, &near[i]->m.c.pos, &c->pos);
+        if (sceVfpuVector3InnerProduct(&to, &v) < 0.0f)
             continue;
         if (i > 0) {
             memset(&v, 0, sizeof(v));
             break;
         }
-        mat3_identity(m);
-        mat3_rot_y(m, m, 1.5707964f);
-        mat3_transform_vec3(&side, m, &v);
-        k = vec3_dot(&to, &side);
+        sceVfpuMatrix3Unit(m);
+        sceVfpuMatrix3RotY(m, m, 1.5707964f);
+        sceVfpuMatrix3Transform(&side, m, &v);
+        k = sceVfpuVector3InnerProduct(&to, &side);
         if (k > 0.0f)
-            vec3_cross_nw(&t, &down, &to);
+            sceVfpuVector3OuterProduct(&t, &down, &to);
         else if (k < 0.0f)
-            vec3_cross_nw(&t, &up, &to);
+            sceVfpuVector3OuterProduct(&t, &up, &to);
         else
-            vec3_zero(&t);
-        vec3_dot(&t, &v);
+            sceVfpuVector3PositiveZero(&t);
+        sceVfpuVector3InnerProduct(&t, &v);
         vec3_scale(&t, &t, 0.1f);
-        vec3_add(&q, &c->pos, &t);
+        sceVfpuVector3Add(&q, &c->pos, &t);
         fld_chr_collide(&v, &t, &q, 0.1f, flag);
     }
     if (fld_vec3_len(&v) <= 0.01f)
@@ -475,14 +475,14 @@ void fld_player_seek(void)
     }
     to.x = 0.25f + 0.5f * ((volatile int *)field_player.padac)[0];
     to.z = 0.25f + 0.5f * field_player.padac[1];
-    vec3_sub(&d, &to, &c->pos);
+    sceVfpuVector3Sub(&d, &to, &c->pos);
     d.y = 0.0f;
     if (fld_vec3_len(&d) <= 0.1f) {
         p->busy = 0;
         v = d;
     } else {
         v = d;
-        vec3_normalize(&v, &v);
+        sceVfpuVector3Normalize(&v, &v);
         vec3_scale(&v, &v, 0.1f);
     }
     c->vel = v;

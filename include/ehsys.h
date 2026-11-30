@@ -22,18 +22,18 @@ typedef struct PadCtrl {    /* SceCtrlData */
     unsigned char rsrv[6];
 } PadCtrl;
 
-typedef struct PadState {   /* pad_state 0x08905534 */
+typedef struct PadState {   /* lEhPad_epl 0x08905534 */
     PadBits b;
     PadCtrl last;           /* +0x28 last sample, reused when reading fails */
     int dir_count;          /* +0x38 */
     int ignore_hold;        /* +0x3C when set, HOLD centers the stick */
 } PadState;
 
-PadState *pad_get(void);
-int pad_init(void);
-int pad_update(void);
+PadState *EhPad_Get(void);
+int EhPad_Init(void);
+int EhPad_VSync(void);
 
-/* sys_init configuration block (BOOT main passes 0x088EE288) */
+/* EhSys_Init configuration block (BOOT main passes 0x088EE288) */
 typedef struct HeapSpec {
     void *addr;
     unsigned int size;
@@ -43,21 +43,21 @@ typedef struct SysInitCfg {
     const char **dirs;    /* +0x00 ehfile directory table */
     int modmgr_arg1;      /* +0x04 replaces -1 in the static module table */
     int modmgr_arg2;      /* +0x08 replaces -2 */
-    HeapSpec dl_heap;     /* +0x0C display-list heap */
+    HeapSpec lEhMain_PacketArea;     /* +0x0C display-list heap */
     int gfx_mode;         /* +0x14 */
     int fps;              /* +0x18 30 or 60 */
 } SysInitCfg;
 
-/* display/engine parameters, zeroed and defaulted by sys_config_init (0x0890565C, 0x5C bytes) */
+/* display/engine parameters, zeroed and defaulted by Eh_sceGuWorkInit (0x0890565C, 0x5C bytes) */
 typedef struct SysConf {
     int width, height;                /* +0x00 480x272 */
     int scissor_x, scissor_y;         /* +0x08 */
     int scissor_w, scissor_h;         /* +0x10 */
     int scissor_on;                   /* +0x18 */
-    int tfunc;                        /* +0x1C texture function (dl_tex_func) */
+    int tfunc;                        /* +0x1C texture function (EhPckt_GuTexFunc) */
     int tfunc_comp;                   /* +0x20 = 1 (rgba) */
-    int tfunc_double;                 /* +0x24 color doubling (dl_enable 21) */
-    int tex_map;                      /* +0x28 dl_tex_map_mode */
+    int tfunc_double;                 /* +0x24 color doubling (EhPckt_GuEnable 21) */
+    int tex_map;                      /* +0x28 EhPckt_GuTexMapMode */
     int tex_proj;                     /* +0x2C */
     unsigned int clear_depth;         /* +0x30 */
     unsigned int clear_color;         /* +0x34 */
@@ -65,8 +65,8 @@ typedef struct SysConf {
     int tex_psm;                      /* +0x3C */
     int near_z;                       /* +0x40 50000 */
     int far_z;                        /* +0x44 10000 */
-    unsigned int *prim;               /* +0x48 vertex count to patch (dl_prim_begin) */
-    int sprite_size[4];               /* +0x4C 16,16,16,16 (draw_set_offsets) */
+    unsigned int *prim;               /* +0x48 vertex count to patch (EhPckt_GuBeginObject) */
+    int sprite_size[4];               /* +0x4C 16,16,16,16 (EhPckt_GuSpriteMode) */
 } SysConf;
 
 typedef struct SysState {
@@ -85,7 +85,7 @@ typedef struct EhscriptCtx {
     int dir;                 /* +0x00 ehfile dir index of gmodule/ */
     char name[32];           /* +0x04 next module name (+".prx") or "staticmodule" */
     char prev_name[32];      /* +0x24 */
-    int (*main_fn)(void);    /* +0x44 registered by the scene (ehscript_register) */
+    int (*main_fn)(void);    /* +0x44 registered by the scene (EhScript_RegisterScript) */
     int (*exit_fn)(void);    /* +0x48 */
     void *data;              /* +0x4C */
     int module_id;           /* +0x50 */
@@ -95,32 +95,32 @@ typedef struct EhscriptCtx {
     int main_thread;         /* +0x60 -1 while main is not sleeping on us */
 } EhscriptCtx;
 
-extern SysConf sys_conf;
-extern EhscriptCtx ehscript_ctx;
-extern SysStateStack sys_state;
+extern SysConf EhSceGuWork;
+extern EhscriptCtx lEhScript_esl;
+extern SysStateStack lEhSys_esl;
 
-void sys_config_init(void);
-int sys_init(SysInitCfg *cfg);
-int sys_frame_end(void);
-int sys_state_update(void);
-int sys_state_set_callbacks(int id, int (*update)(void), int (*exit)(void));
-int sys_state_push(int id, int (*update)(void), int (*exit)(void));
-int sys_state_pop(void);
-int sys_state_get_id(void);
-int (*sys_state_get_update(void))(void);
+void Eh_sceGuWorkInit(void);
+int EhSys_Init(SysInitCfg *cfg);
+int EhSys_VSync(void);
+int EhSys_MainProc(void);
+int EhSys_ChangeMode(int id, int (*update)(void), int (*exit)(void));
+int EhSys_PushMode(int id, int (*update)(void), int (*exit)(void));
+int EhSys_PopMode(void);
+int EhSys_GetMode(void);
+int (*EhSys_GetProc(void))(void);
 
-int ehscript_start(const char *name, int dir, void (*static_fn)(void));
-int ehscript_yield_to(void);
-int ehscript_register(int (*main_fn)(void), int (*exit_fn)(void), void *data);
-int ehscript_set_module(const char *name);
-int ehscript_set_static(void (*fn)(void));
-void ehscript_wake_main(void);   /* sceKernelWakeupThread(main): hands the frame back to BOOT's main loop */
-void sys_frame_wait(void);       /* called by scenes once per frame */
+int EhScript_Init(const char *name, int dir, void (*static_fn)(void));
+int EhScript_Process(void);
+int EhScript_RegisterScript(int (*main_fn)(void), int (*exit_fn)(void), void *data);
+int EhScript_SetNextScript(const char *name);
+int EhScript_SetNextScriptStatic(void (*fn)(void));
+void EhScript_BlockScript(void);   /* sceKernelWakeupThread(main): hands the frame back to BOOT's main loop */
+void blkVSync(void);       /* called by scenes once per frame */
 
-int gfx_init(int mode, int fps);
-int gfx_frame_end(void);
-int dl_init(HeapSpec *heap);
-int dl_submit(void);
-void vram_init(void);
+int EhGe_Init(int mode, int fps);
+int EhGe_Flip(void);
+int EhPckt_Init(HeapSpec *heap);
+int EhPckt_Exec(void);
+void EhGimMng_Init(void);
 
 #endif

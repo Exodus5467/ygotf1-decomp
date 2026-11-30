@@ -36,7 +36,7 @@ int duel_eff_fd2dc(DuelAct *a)
         unsigned int q = t & 0xFF;
         unsigned int qz = (unsigned char)((t & 0xFFFF) >> 8);
 
-        if (duel_0884E440(a, q, qz) != 0 && card_is_attribute9(duel.players[q & 1].field[qz].card.id) == 0 &&
+        if (duel_0884E440(a, q, qz) != 0 && CARD_IsThisToken(duel.players[q & 1].field[qz].card.id) == 0 &&
             a->id != field_get_card(q, qz)) {
             int id;
 

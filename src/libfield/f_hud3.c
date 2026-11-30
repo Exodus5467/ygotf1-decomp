@@ -14,9 +14,9 @@ extern Vec2 field_box_pos;                     /* 0x0883C860 */
 extern Vec2 field_box_from;                    /* 0x0883C868 */
 extern Vec2 field_box_to;                      /* 0x0883C870 */
 
-void *dl_ambient_color(void *list, unsigned int color);
+void *EhPckt_GuAmbientColor(void *list, unsigned int color);
 FieldStory *fld_story_get(void);
-void *dl_set_tex_filter(void *list, int min, int mag);
+void *EhPckt_GuTexFilter(void *list, int min, int mag);
 void *fld_draw_cell1(void *list, int x, int y, int u, int v, int w, int h);
 void *fld_clock_hands(void *list, int x, int y, int z, int h, int m);
 void *fld_day_icon(void *list, int n, int x, int y, int z);
@@ -40,24 +40,24 @@ void *fld_hud_clock_draw_a(void *list)
     const int *p;
     char buf[256];
 
-    list = dl_ambient_color(list, 0xFFFFFFFF);
-    list = dl_set_tex_filter(list, 0, 0);
+    list = EhPckt_GuAmbientColor(list, 0xFFFFFFFF);
+    list = EhPckt_GuTexFilter(list, 0, 0);
     list = fld_hud_clock_face(list, 5, 30, 38);
     if (field_hud.blink_kind != 1 || h->blink_on == 0 || h->blink == 0) {
         for (i = 0, c = field_clock_cells, p = field_clock_pos[0]; i < 2; i++, c++, p += 2) {
-            list = gim_set_texture(list, (&h->gim0)[c->gim]);
+            list = EhGimPckt_SetTextureSimple(list, (&h->gim0)[c->gim]);
             list = fld_draw_cell1(list, s->pos.x + (float)p[0], s->pos.y + (float)p[1], c->u, c->v, c->w, c->h);
         }
         if (st->w[0] != 0) {
             sprintf(buf, str_d, *(int *)st->w[0]);
-            list = gim_set_texture(list, (&h->gim0)[field_clock_cells[2].gim]);
+            list = EhGimPckt_SetTextureSimple(list, (&h->gim0)[field_clock_cells[2].gim]);
             list = fld_digits(list, buf, s->pos.x + (float)field_clock_pos[2][0],
                               s->pos.y + (float)field_clock_pos[2][1], 0, field_clock_cells[2].u,
                               field_clock_cells[2].v, field_clock_cells[2].w, field_clock_cells[2].h, -4, 1.0f);
         }
         if (st->w[1] != 0) {
             sprintf(buf, str_d, *(int *)st->w[1]);
-            list = gim_set_texture(list, (&h->gim0)[field_clock_cells[2].gim]);
+            list = EhGimPckt_SetTextureSimple(list, (&h->gim0)[field_clock_cells[2].gim]);
             list = fld_digits(list, buf, s->pos.x + (float)field_clock_pos[2][0] + 38.0f,
                               s->pos.y + (float)field_clock_pos[2][1], 0, field_clock_cells[2].u,
                               field_clock_cells[2].v, field_clock_cells[2].w, field_clock_cells[2].h, -4, 1.0f);
@@ -86,11 +86,11 @@ void *fld_hud_clock_draw_b(void *list)
     const FieldHudCell *c;
     int d;
 
-    list = dl_ambient_color(list, 0xFFFFFFFF);
-    list = dl_set_tex_filter(list, 0, 0);
+    list = EhPckt_GuAmbientColor(list, 0xFFFFFFFF);
+    list = EhPckt_GuTexFilter(list, 0, 0);
     list = fld_hud_clock_face(list, -20, 18, 24);
     if (field_hud.blink_kind != 1 || h->blink_on == 0 || h->blink == 0) {
-        list = gim_set_texture(list, h->gim1);
+        list = EhGimPckt_SetTextureSimple(list, h->gim1);
         if (st->w[0] != 0)
             list = fld_draw_cell1(list, 31.0f + s->pos.x, 3.0f + s->pos.y, uv.uv[m][0], uv.uv[m][1], w.w[m], 16);
         if (st->w[1] != 0) {
@@ -133,12 +133,12 @@ void *fld_hud_clock_face(void *list, int dx1, int dx2, int dx3)
     FieldHudSlide *s = &field_hud.clock;
     FieldStory *st = fld_story_get();
 
-    list = gim_set_texture(list, field_hud.gim0);
+    list = EhGimPckt_SetTextureSimple(list, field_hud.gim0);
     list = fld_draw_cell1(list, s->pos.x + (float)dx1, s->pos.y, 0, 0x58, 0xC0, 0x16);
     list = fld_draw_cell1(list, s->pos.x + (float)dx2, s->pos.y + 21.0f, 0x1C, 0x6E, 0xA4, 0x12);
     if (field_hud.blink_kind != 2 || h->blink_on == 0 || h->blink == 0) {
         if (st->w[2] != 0) {
-            list = gim_set_texture(list, h->gim1);
+            list = EhGimPckt_SetTextureSimple(list, h->gim1);
             list = fld_day_icon(list, *(int *)st->w[2], s->pos.x + (float)dx3, s->pos.y + 22.0f, 0);
         }
     }
@@ -162,7 +162,7 @@ void *fld_hud_clock_time(void *list)
     int hx;
     char buf[256];
 
-    switch (region_get()) {
+    switch (YgSys_GetSaleZone()) {
     case 1:
     default:
         cx = 66;
@@ -175,7 +175,7 @@ void *fld_hud_clock_time(void *list)
         hx = 78;
         break;
     }
-    list = gim_set_texture(list, h->gim0);
+    list = EhGimPckt_SetTextureSimple(list, h->gim0);
     list = fld_draw_cell1(list, s->pos.x + (float)cx, 40.0f + s->pos.y, 81, 0, 6, 16);
     if (st->w[3] != 0)
         list = fld_digit(list, s->pos.x + (float)ax, 40.0f + s->pos.y, 0, 27, 0, 27, 16,
@@ -198,9 +198,9 @@ void *fld_hud_clock_mark(void *list)
     FieldHudSlide *s = &field_hud.clock;
     FieldStory *st = fld_story_get();
 
-    list = dl_ambient_color(list, 0xFFFFFFFF);
-    list = dl_set_tex_filter(list, 0, 0);
-    list = gim_set_texture(list, field_hud.gim0);
+    list = EhPckt_GuAmbientColor(list, 0xFFFFFFFF);
+    list = EhPckt_GuTexFilter(list, 0, 0);
+    list = EhGimPckt_SetTextureSimple(list, field_hud.gim0);
     list = fld_draw_cell1(list, s->pos.x + 79.0f, s->pos.y, 0, 0x20, 0x2A, 0x2A);
     return fld_clock_hands(list, s->pos.x + 97.0f, s->pos.y + 1.0f, 0, *(int *)st->w[3], *(int *)st->w[4]);
 }
@@ -259,14 +259,14 @@ void *fld_hud_day_draw(void *list)
 
     if (s->state == 0)
         return list;
-    list = dl_ambient_color(list, 0xFFFFFFFF);
-    list = dl_set_tex_filter(list, 0, 0);
-    list = gim_set_texture(list, h->gim1);
-    p = &field_day_pos[cfg_get_language()];
+    list = EhPckt_GuAmbientColor(list, 0xFFFFFFFF);
+    list = EhPckt_GuTexFilter(list, 0, 0);
+    list = EhGimPckt_SetTextureSimple(list, h->gim1);
+    p = &field_day_pos[YgSys_GetLang()];
     list = fld_draw_cell1(list, s->pos.x + (float)p->x, s->pos.y + (float)p->y, p->u, p->v, p->w, p->h);
     if (st->w[5] != 0) {
         sprintf(buf, str_d, *(int *)st->w[5]);
-        list = gim_set_texture(list, (&h->gim0)[field_day_digits.gim]);
+        list = EhGimPckt_SetTextureSimple(list, (&h->gim0)[field_day_digits.gim]);
         list = fld_digits(list, buf, s->pos.x + (float)p->dx, s->pos.y + (float)p->dy, 0, field_day_digits.u,
                           field_day_digits.v, field_day_digits.w, field_day_digits.h, -1, 1.0f);
     }
@@ -322,21 +322,21 @@ void *fld_hud_date_draw(void *list)
         return list;
     sprintf(buf, str_d, ALLEGREX_MIN(ALLEGREX_MAX(n, 0), 999));
     w = strlen(buf) * 10;
-    list = dl_ambient_color(list, 0xFFFFFFFF);
-    list = dl_set_tex_filter(list, 0, 0);
-    list = gim_set_texture(list, h->gim0);
+    list = EhPckt_GuAmbientColor(list, 0xFFFFFFFF);
+    list = EhPckt_GuTexFilter(list, 0, 0);
+    list = EhGimPckt_SetTextureSimple(list, h->gim0);
     list = fld_draw_cell1(list, s->pos.x - (float)w, -14.0f + s->pos.y, 0x7E, 0x20, 0x11, 0x1D);
-    list = gim_set_texture(list, gim);
+    list = EhGimPckt_SetTextureSimple(list, gim);
     if (st != 0 && st->w[15] != 0)
         list = fld_digits(list, buf, 18.0f + s->pos.x, -1.0f + s->pos.y, 0, 0x57, 0, 0xC, 0x10, -2, 1.0f);
-    font_text_set(list);
-    font_set_size(15, 15);
-    font_set_flag4(1);
-    font_set_color(0xFFFFFFFF);
-    text = table_get_entry(fld_gim_get(5), 0x18);
+    YgFont_SetEhPckt(list);
+    YgFont_SetSize(15, 15);
+    YgFont_SetShadowFlg(1);
+    YgFont_SetDefaultColor(0xFFFFFFFF);
+    text = YgSys_GetStrFromResource(fld_gim_get(5), 0x18);
     x = 15.0f + s->pos.x - (float)w;
-    font_draw_text(x << 6, (int)s->pos.y << 6, (480 - x) << 6, text);
-    return font_text_clear();
+    YgFont_PrintLine64(x << 6, (int)s->pos.y << 6, (480 - x) << 6, text);
+    return YgFont_GetEhPckt();
 }
 
 void fld_hud_move_update(void)
@@ -385,15 +385,15 @@ void *fld_hud_move_draw(void *list)
     switch (m->on) {
     case 1:
     case 2:
-        list = dl_set_tex_filter(list, 0, 0);
-        list = gim_set_texture(list, h->gim0);
+        list = EhPckt_GuTexFilter(list, 0, 0);
+        list = EhGimPckt_SetTextureSimple(list, h->gim0);
         if (m->arg < 0)
             off = (float)(field_move_minus.w - 2) * m->s;
         else
             off = 0.0f;
-        list = draw_set_offsets(list, 17, 29, 17, 29);
-        list = draw_sprite(list, -10.0f + (m->pos.x - 8.5f) - (float)(int)off, m->pos.y - 14.5f, 0, 126, 32, 0, 0);
-        list = gim_set_texture(list, gim);
+        list = EhPckt_GuSpriteMode(list, 17, 29, 17, 29);
+        list = EhPckt_GuDrawSprite(list, -10.0f + (m->pos.x - 8.5f) - (float)(int)off, m->pos.y - 14.5f, 0, 126, 32, 0, 0);
+        list = EhGimPckt_SetTextureSimple(list, gim);
         if (m->arg < 0) {
             sprintf(buf, str_d, -m->arg);
             list = fld_digit(list, m->pos.x - (float)(field_move_minus.w - 2) * m->s,
@@ -473,8 +473,8 @@ void *fld_hud_panel_draw(void *list)
 
     if (s->state == 0)
         return list;
-    list = dl_ambient_color(list, 0xFFFFFFFF);
-    list = dl_set_tex_filter(list, 0, 0);
+    list = EhPckt_GuAmbientColor(list, 0xFFFFFFFF);
+    list = EhPckt_GuTexFilter(list, 0, 0);
     for (i = 0, c = field_panel_cells, p = field_panel_pos[0]; i < 2; i++, c++, p += 2) {
         if (i == 1) {
             if (h->phase != 0)
@@ -482,12 +482,12 @@ void *fld_hud_panel_draw(void *list)
             if (st->w[8] != 0 && *(int *)st->w[8] <= 0)
                 continue;
         }
-        list = gim_set_texture(list, (&h->gim0)[c->gim]);
+        list = EhGimPckt_SetTextureSimple(list, (&h->gim0)[c->gim]);
         list = fld_draw_cell1(list, s->pos.x + (float)p[0], s->pos.y + (float)p[1], c->u, c->v, c->w, c->h);
     }
     if (h->phase == 0 && st->w[8] != 0 && *(int *)st->w[8] > 0) {
         sprintf(buf, str_d, *(int *)st->w[8]);
-        list = gim_set_texture(list, (&h->gim0)[field_panel_cells[2].gim]);
+        list = EhGimPckt_SetTextureSimple(list, (&h->gim0)[field_panel_cells[2].gim]);
         list = fld_digits(list, buf, s->pos.x + (float)field_panel_pos[2][0], s->pos.y + (float)field_panel_pos[2][1],
                           0, field_panel_cells[2].u, field_panel_cells[2].v, field_panel_cells[2].w,
                           field_panel_cells[2].h, -1, 1.0f);
@@ -519,7 +519,7 @@ void fld_hud_box_init(void)
     d->title_font_size = 14;
     d->style = 0;
     d->title = 0;
-    menu_add_item(&field_hud.menu, d);
+    ygBasicWindow_Create(&field_hud.menu, d);
     b->state = 0;
     {
         Vec2 t = field_box_pos;

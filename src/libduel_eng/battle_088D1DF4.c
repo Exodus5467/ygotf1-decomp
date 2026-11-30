@@ -96,7 +96,7 @@ int duel_088D1F1C(DuelAct *a, int i)
     }
     if (id != 0) {
         unsigned int f = 2;
-        int grave = !((duel_088DFCC8(uid) != 0 ^ 1) || card_is_attribute9(id) != 0);
+        int grave = !((duel_088DFCC8(uid) != 0 ^ 1) || CARD_IsThisToken(id) != 0);
         int opp = a->player != q;
         struct DuelActX1 x = { 0 };
         if (id == 0x16F8 && duel_spec_act_ok(&duel_special.act[duel_special.player[0] ^ i]) != 0) {
@@ -117,7 +117,7 @@ int duel_088D1F1C(DuelAct *a, int i)
         duel_cmd((q ? 0x8000 : 0) | 0x31, (z & 0xFF) | 0xFF00, (unsigned char)((opp & 0xF) | (x.s_b23 & 0xF) << 4) << 8 | x.s_zone2,
                  x.s_uid);
         duel_088CC8EC(*(struct DuelActX *)&x, &s->card, 0, 0);
-        if (card_is_attribute9(id) == 0) {
+        if (CARD_IsThisToken(id) == 0) {
             duel_088AFD5C(0x1B, *(struct DuelActX *)&x);
         }
         if (grave) {
@@ -152,7 +152,7 @@ int duel_088D2288(DuelAct *a, int i, unsigned int f)
         }
     }
     if (id != 0) {
-        if (card_is_attribute9(id) != 0) {
+        if (CARD_IsThisToken(id) != 0) {
             duel_cmd((q ? 0x8000 : 0) | 0x31, (z & 0xFF) | 0xFF00, 0x10, uid);
         } else {
             if (a->player != q) {
@@ -184,7 +184,7 @@ int duel_088D2468(int i)
     uid = CARD_UID(s->card);
     if (id != 0) {
         f = 0;
-        grave = !((duel_088DFCC8(uid) != 0 ^ 1) || card_is_attribute9(id) != 0);
+        grave = !((duel_088DFCC8(uid) != 0 ^ 1) || CARD_IsThisToken(id) != 0);
         {
             unsigned char *d = (unsigned char *)&x;
             int n = 4;
@@ -209,7 +209,7 @@ int duel_088D2468(int i)
         x.s_zone2 = grave ? 0xE : 0xF;
         duel_cmd((q ? 0x8000 : 0) | 0x46, z, x.s_zone2, x.s_uid);
         duel_088CC8EC(*(struct DuelActX *)&x, &s->card, 0, 0);
-        if (card_is_attribute9(id) == 0) {
+        if (CARD_IsThisToken(id) == 0) {
             duel_088AFD5C(0x1B, *(struct DuelActX *)&x);
         }
         if (grave) {
@@ -239,7 +239,7 @@ int duel_088D2760(DuelAct *a, int i)
         return 0;
     }
     if (id != 0) {
-        if (card_is_attribute9(id) != 0) {
+        if (CARD_IsThisToken(id) != 0) {
             duel_cmd((q ? 0x8000 : 0) | 0x31, (z & 0xFF) | 0xFF00, 0x10, uid);
         } else {
             unsigned int o = s->card.owner;

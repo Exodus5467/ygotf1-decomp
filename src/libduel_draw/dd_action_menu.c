@@ -16,7 +16,7 @@ typedef struct DdActMenu {             /* 0x08C582B8, 0x9C */
     int act[32];                       /* +0x08 rows of dd_act_tab */
     int text_w;                        /* +0x88 widest action name */
     MenuWidget *w;                     /* +0x8C */
-    int sel;                           /* +0x90 menu_update's answer */
+    int sel;                           /* +0x90 YgSelWnd_Cont's answer */
     unsigned int bits;                 /* +0x94 actions allowed (bit = DdActIcon.act), 0x2000 card shown */
     int card;                          /* +0x98 */
 } DdActMenu;
@@ -74,7 +74,7 @@ int dd_loc_visible(DdLoc loc);
 void dd_info_select_uid(int uid);
 void dd_act(int player, int zone, int idx, int act);
 int dd_is_tag_duel(void);
-int card_is_monster(int id);
+int CARD_IsMonster(int id);
 void *dd_card_texture(void *list, int id);
 unsigned short *dd_text(int id);
 void *dd_gim_get(int id);
@@ -90,10 +90,10 @@ void dd_slot_xform(float *pos, float *rot, DdLoc at);
 void dd_slot_xform(float *pos, float *rot, DdPos at);
 #define dd_slot_xform(pos, rot, at) dd_slot_xform(pos, rot, *(DdPos *)&(at)) /* port: DdLoc and DdPos are the same 16 bits */
 #endif
-float *mat4_transform_vec4(float *out, float *m, float *v);
-unsigned int *dl_set_tex_filter(unsigned int *list, int min, int mag);
-int font_draw_wtext_ex(int x, int y, int w, int h, unsigned short *text, int max_glyphs);
-unsigned int font_measure_wtext2(int w, int h, unsigned short *text);
+float *sceVfpuMatrix4Transform(float *out, float *m, float *v);
+unsigned int *EhPckt_GuTexFilter(unsigned int *list, int min, int mag);
+int YgFont_PrintBox64(int x, int y, int w, int h, unsigned short *text, int max_glyphs);
+unsigned int YgFont_GetStrBoxSize(int w, int h, unsigned short *text);
 void func_08825824(unsigned short *title, unsigned short *text, int kind, void (*setup)(MenuWidget *w, int open));
 int func_08825728(void);
 void func_088259E4(void *(*fn)(void *dl));
@@ -153,7 +153,7 @@ void func_08820F88(DdLocSrc *src)
         return;
     }
     if (m->n == 0) {
-        se_play(0x6215);
+        YgSys_SndPlaySE(0x6215);
         return;
     }
     for (i = 0; i < m->n; i++) {
@@ -162,7 +162,7 @@ void func_08820F88(DdLocSrc *src)
     }
     if (i == m->n && m->act[0] == 11) {
         func_088218CC(loc, m->act[0]);
-        se_play(0x6213);
+        YgSys_SndPlaySE(0x6213);
         return;
     }
     func_08825824(0, 0, 0x20, func_0882136C);
@@ -173,7 +173,7 @@ void func_08820F88(DdLocSrc *src)
     func_088259E4(func_0882192C);
     func_08825A08(func_08821BAC);
     func_08825B7C(1);
-    se_play(0x6216);
+    YgSys_SndPlaySE(0x6216);
     switch (loc.zone) {
     case 14:
         loc.idx = dv_n_grave(loc.player) - 1;
@@ -210,9 +210,9 @@ unsigned int *func_088212C4(unsigned int *dl, int x, int y, int act)
 {
     DdActIcon *row = &dd_act_tab[act];
 
-    dl = gim_set_texture(dl, dd_gim_get(0x40005));
-    dl = draw_set_offsets(dl, 13, 13, 13, 13);
-    return draw_sprite(dl, x, y, 0, row->u, row->v, 0, 0);
+    dl = EhGimPckt_SetTextureSimple(dl, dd_gim_get(0x40005));
+    dl = EhPckt_GuSpriteMode(dl, 13, 13, 13, 13);
+    return EhPckt_GuDrawSprite(dl, x, y, 0, row->u, row->v, 0, 0);
 }
 
 /* window setup: a row per action; after the layout, sized to the widest name */
@@ -261,7 +261,7 @@ void func_08821460(void)
     dd_act_menu.bits = bits;
     n = 0;
     maxw = 0;
-    font_set_size(12, 12);
+    YgFont_SetSize(12, 12);
     i = 0;
     row = dd_act_tab;
     for (; i < 15 && n <= 32; row++, i++) {
@@ -271,7 +271,7 @@ void func_08821460(void)
         }
     }
     for (bits = 0; bits < n; bits++) {
-        w = font_measure_text(func_08821C90(dd_act_tab[m->act[bits]].text)) >> 6;
+        w = YgFont_GetStrWidth(func_08821C90(dd_act_tab[m->act[bits]].text)) >> 6;
         if (maxw < w)
             maxw = w;
     }
@@ -301,17 +301,17 @@ void func_088215A0(void)
         pos = *(FxVec4 *)&o->pos;
         rot = *(FxVec4 *)&o->rot;
     }
-    mtx_set_mode(2);
-    mtx_get34(proj.m);
-    mtx_set_mode(1);
-    mtx_get34(view.m);
-    mtx_set_mode(0);
-    mtx_get34(model.m);
-    mat4_mul(mvp.m, view.m, proj.m);
-    mat4_mul(mvp.m, model.m, mvp.m);
-    mtx_set_mode(2);
+    EhGum_MatrixMode(2);
+    EhGum_StoreMatrix(proj.m);
+    EhGum_MatrixMode(1);
+    EhGum_StoreMatrix(view.m);
+    EhGum_MatrixMode(0);
+    EhGum_StoreMatrix(model.m);
+    sceVfpuMatrix4Mul(mvp.m, view.m, proj.m);
+    sceVfpuMatrix4Mul(mvp.m, model.m, mvp.m);
+    EhGum_MatrixMode(2);
     pos.w = 1.0f;
-    mat4_transform_vec4(&scr.x, mvp.m, &pos.x);
+    sceVfpuMatrix4Transform(&scr.x, mvp.m, &pos.x);
     scr.x = 480.0f * scr.x / scr.w;
     scr.y = -272.0f * scr.y / scr.w;
     scr.x += 2122.0f;
@@ -372,15 +372,15 @@ unsigned int *func_08821954(unsigned int *dl, unsigned short i, int x, int y)
     DdActIcon *row = &dd_act_tab[*a];
     unsigned short *text;
 
-    dl = dl_ambient_color(dl, 0xFFFFFFFF);
-    dl = dl_set_tex_filter(dl, 0, 1);
+    dl = EhPckt_GuAmbientColor(dl, 0xFFFFFFFF);
+    dl = EhPckt_GuTexFilter(dl, 0, 1);
     dl = func_088212C4(dl, x, y + 1, *a);
-    font_set_size(12, 12);
+    YgFont_SetSize(12, 12);
     text = func_08821C90(row->text);
-    font_text_set(dl);
-    font_set_color(0xFF000000);
-    font_draw_text((x + 15) << 6, (y + 1) << 6, (480 - (x + 15)) << 6, text);
-    return font_text_clear();
+    YgFont_SetEhPckt(dl);
+    YgFont_SetDefaultColor(0xFF000000);
+    YgFont_PrintLine64((x + 15) << 6, (y + 1) << 6, (480 - (x + 15)) << 6, text);
+    return YgFont_GetEhPckt();
 }
 
 /* allowed actions of a location; a visible card also becomes the detail card */
@@ -437,10 +437,10 @@ int func_08821BAC(void)
                     break;
                 }
             }
-            menu_set_cursor(m->w, k);
-            se_play(0x6213);
+            YgSelWnd_DecideSelect(m->w, k);
+            YgSys_SndPlaySE(0x6213);
         }
-        m->sel = menu_update(m->w);
+        m->sel = YgSelWnd_Cont(m->w);
     }
     if (!func_08825728())
         return 1;
@@ -454,7 +454,7 @@ unsigned short *func_08821C90(int text)
 
     if (text == 0x41 && (m->bits & 0xC0) != 0xC0)
         text = 3;
-    if (text == 0x40 && card_is_monster(m->card) == 0 && (m->bits & 0xC0) != 0xC0)
+    if (text == 0x40 && CARD_IsMonster(m->card) == 0 && (m->bits & 0xC0) != 0xC0)
         text = 3;
     return dd_text(text);
 }
@@ -470,7 +470,7 @@ void func_08821D20(unsigned short *text, unsigned int mask)
     func_088259FC(func_08821F70);
     func_088259E4(func_08821FA0);
     func_088259F0(func_08821F38);
-    se_play(0x6216);
+    YgSys_SndPlaySE(0x6216);
 }
 
 void func_08821DBC(MenuWidget *w, int open)
@@ -500,11 +500,11 @@ void func_08821DBC(MenuWidget *w, int open)
         w->cursor_h = 40;
         p->w = w;
     } else {
-        font_set_size(w->def.font_size, w->def.font_size);
+        YgFont_SetSize(w->def.font_size, w->def.font_size);
         for (i = 0; i < 5; i++) {
             t = dd_text(i + 14);
             if (t)
-                font_measure_text(t);  /* the width is not kept (tw stays 0) */
+                YgFont_GetStrWidth(t);  /* the width is not kept (tw stays 0) */
         }
         tw = 0;
         tw += w->def.pad_l + w->def.pad_r + 8;
@@ -546,25 +546,25 @@ unsigned int *func_08821FA8(unsigned int *dl, unsigned short i, int x, int y)
     int u;
     unsigned int on = p->mask & (1 << i);
 
-    dl = dl_ambient_color(dl, 0xFFFFFFFF);
-    dl = dl_set_tex_filter(dl, 0, 1);
+    dl = EhPckt_GuAmbientColor(dl, 0xFFFFFFFF);
+    dl = EhPckt_GuTexFilter(dl, 0, 1);
     gim = dd_gim_get(0x40025);
     if (gim)
-        dl = gim_set_texture(dl, gim);
+        dl = EhGimPckt_SetTextureSimple(dl, gim);
     u = i * 20;
     if (on)
         v = 0;
     else
         v = 32;
-    dl = draw_set_offsets(dl, 20, 32, 20, 32);
-    dl = draw_sprite(dl, sx, sy, 0, u, v, 0, 0);
+    dl = EhPckt_GuSpriteMode(dl, 20, 32, 20, 32);
+    dl = EhPckt_GuDrawSprite(dl, sx, sy, 0, u, v, 0, 0);
     if (i > 0) {
         if (i - 1 == p->w->initial)
-            blink = *(unsigned int *)gfx_get_state() / 15 & 1;
+            blink = *(unsigned int *)EhGe_GetInfo() / 15 & 1;
         else
             blink = 1;
-        dl = draw_set_offsets(dl, 7, 11, 7, 11);
-        dl = draw_sprite(dl, x - 3, y + 15, 0, 120, blink << 5, 0, 0);
+        dl = EhPckt_GuSpriteMode(dl, 7, 11, 7, 11);
+        dl = EhPckt_GuDrawSprite(dl, x - 3, y + 15, 0, 120, blink << 5, 0, 0);
     }
     return dl;
 }
@@ -578,7 +578,7 @@ void func_0882214C(unsigned short *text)
     dd_mode_push(4);
     dd_mode_set_flag(0x31);
     func_088259FC(func_08822240);
-    se_play(0x621A);
+    YgSys_SndPlaySE(0x621A);
 }
 
 void func_088221C4(MenuWidget *w, int open)
@@ -617,7 +617,7 @@ void func_08822240(void)
 }
 
 /* the cards of the chain in a row under the text ("..." when they don't fit); a MenuWidget draw_before callback:
-   it returns the list (v0 of the last call on both exits: dl_enable, or font_text_clear at 0x088224E8) */
+   it returns the list (v0 of the last call on both exits: EhPckt_GuEnable, or YgFont_GetEhPckt at 0x088224E8) */
 unsigned int *func_0882228C(unsigned int *dl)
 {
     DdChainSel *c = &dd_chain_sel;
@@ -635,28 +635,28 @@ unsigned int *func_0882228C(unsigned int *dl)
         n = fit;
         more = 1;
     }
-    dl = dl_enable(dl, 9);
-    dl = dl_ambient_color(dl, 0xFFFFFFFF);
-    dl = dl_disable(dl, 4);
+    dl = EhPckt_GuEnable(dl, 9);
+    dl = EhPckt_GuAmbientColor(dl, 0xFFFFFFFF);
+    dl = EhPckt_GuDisable(dl, 4);
     if (more)
         cnt = n - 1;
     else
         cnt = n;
     for (i = 0; i < cnt; i++) {
         dl = dd_card_texture(dl, dv_list_id(c->uid[i]));
-        dl = draw_set_offsets(dl, 64, 64, 20, 30);
-        dl = draw_sprite(dl, 1.0f + ((float)cx + 22.0f * ((float)i - (float)n / 2.0f)), by - 15, 0, 0, 0, 0, 0);
+        dl = EhPckt_GuSpriteMode(dl, 64, 64, 20, 30);
+        dl = EhPckt_GuDrawSprite(dl, 1.0f + ((float)cx + 22.0f * ((float)i - (float)n / 2.0f)), by - 15, 0, 0, 0, 0, 0);
     }
-    dl = dl_enable(dl, 4);
+    dl = EhPckt_GuEnable(dl, 4);
     if (more) {
         unsigned short dots[4] = { 0x30FB, 0x30FB, 0x30FB, 0 };
 
         x = 1.0f + ((float)cx + 22.0f * ((float)i - (float)n / 2.0f));
-        font_text_set(dl);
-        font_set_size(6, 12);
-        font_set_color(0xFF000000);
-        font_draw_text(x << 6, (by - 6) << 6, (480 - x) << 6, dots);
-        dl = font_text_clear();
+        YgFont_SetEhPckt(dl);
+        YgFont_SetSize(6, 12);
+        YgFont_SetDefaultColor(0xFF000000);
+        YgFont_PrintLine64(x << 6, (by - 6) << 6, (480 - x) << 6, dots);
+        dl = YgFont_GetEhPckt();
     }
     return dl;
 }
@@ -717,7 +717,7 @@ void func_088226C0(unsigned short *text, int with_no, int def_no)
     dd_mode_push(4);
     dd_mode_set_flag(0x31);
     func_088259FC(func_088227EC);
-    se_play(0x621A);
+    YgSys_SndPlaySE(0x621A);
 }
 
 void func_08822740(MenuWidget *w, int open)
@@ -764,7 +764,7 @@ void func_08822838(unsigned short *text, unsigned short card, int flag)
     dd_mode_push(4);
     dd_mode_set_flag(0x31);
     func_088259FC(func_088228F0);
-    se_play(0x621A);
+    YgSys_SndPlaySE(0x621A);
 }
 
 void func_088228B8(MenuWidget *w, int open)
@@ -806,23 +806,23 @@ unsigned int *func_08822914(unsigned int *dl, unsigned short i, int x, int y)
         th = 31;
         msg = 24;
     }
-    dl = dl_ambient_color(dl, 0xFFFFFFFF);
-    dl = dl_set_tex_filter(dl, 0, 1);
+    dl = EhPckt_GuAmbientColor(dl, 0xFFFFFFFF);
+    dl = EhPckt_GuTexFilter(dl, 0, 1);
     dl = dd_card_texture(dl, (i != 0 && dd_sel_flag == 0) ? 0 : dd_sel_card);
-    dl = draw_set_offsets(dl, 64, 64, tw, th);
-    dl = draw_sprite(dl, x + dx, y + 12 + dy, 0, 0, 0, 0, flip);
-    flags = font_get_flags();
-    font_text_set(dl);
-    font_set_size(12, 12);
-    if (cfg_get_language())
-        font_set_flag8(1);
+    dl = EhPckt_GuSpriteMode(dl, 64, 64, tw, th);
+    dl = EhPckt_GuDrawSprite(dl, x + dx, y + 12 + dy, 0, 0, 0, 0, flip);
+    flags = YgFont_GetDrawOption();
+    YgFont_SetEhPckt(dl);
+    YgFont_SetSize(12, 12);
+    if (YgSys_GetLang())
+        YgFont_SetWordSeparateFlg(1);
     text = dd_text(msg);
-    m = font_measure_wtext2(0x1400, 0x600, text);
+    m = YgFont_GetStrBoxSize(0x1400, 0x600, text);
     dx = 40 - (int)(m >> 22) / 2;
     dy = -(int)((m & 0xFFFF) >> 6) / 2;
-    font_set_color(0xFF000000);
-    font_draw_wtext_ex((x + dx) << 6, (y + 74 + dy) << 6, 0x1400, 0x600, text, -1);
-    dl = font_text_clear();
-    font_set_flags(flags);
+    YgFont_SetDefaultColor(0xFF000000);
+    YgFont_PrintBox64((x + dx) << 6, (y + 74 + dy) << 6, 0x1400, 0x600, text, -1);
+    dl = YgFont_GetEhPckt();
+    YgFont_SetDrawOption(flags);
     return dl;
 }

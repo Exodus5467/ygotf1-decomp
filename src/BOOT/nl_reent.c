@@ -1,7 +1,7 @@
 // @cc gcc -D__DYNAMIC_REENT__ -Iinclude/newlib-1.12.0/libc/include -Iinclude/newlib-1.12.0/libc/reent -fno-common
 /* newlib 1.12.0 libc/reent/reent.c as the Sony SDK modified it (cleanup_glue, a stream-buffer helper, _reclaim_reent,
    _wrapup_reent), compiled by the SDK's GCC (tools/psp_gcc.sh; docs/build.md, "Trilha GCC"). cleanup_glue and _wrapup_reent
-   are include/newlib-1.12.0/libc/reent/reent.c, unchanged. Sony's object also has libc_free_stream_bufs (frees the __SMBF
+   are include/newlib-1.12.0/libc/reent/reent.c, unchanged. Sony's object also has reclaim_smbf (frees the __SMBF
    buffers of the reent's streams, the _fwalk loop) and a _reclaim_reent that first gives the dtoa/mprec Bigints back
    (_result, the _p5s chain, through _Bfree) and calls the helper after __cleanup; both are written below in upstream's
    style (rodada 38; upstream's _reclaim_reent is compiled under another name, weak and never linked). All four match byte
@@ -24,7 +24,7 @@ void _Bfree _PARAMS ((struct _reent *, struct _Bigint *));
 
 /* Sony: the malloc'ed buffers (__SMBF) of ptr's streams */
 static void
-_DEFUN (libc_free_stream_bufs, (ptr),
+_DEFUN (reclaim_smbf, (ptr),
      struct _reent *ptr)
 {
   register FILE *fp;
@@ -100,7 +100,7 @@ _DEFUN (_reclaim_reent, (ptr),
 	  /* cleanup won't reclaim memory 'coz usually it's run
 	     before the program exits, and who wants to wait for that? */
 	  ptr->__cleanup (ptr);
-	  libc_free_stream_bufs (ptr);
+	  reclaim_smbf (ptr);
 
 	  if (ptr->__sglue._next)
 	    cleanup_glue (ptr, ptr->__sglue._next);

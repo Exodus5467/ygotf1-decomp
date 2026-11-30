@@ -6,19 +6,19 @@
    and the per-attribute counters. */
 #include "libdeck_tutorial.h"
 
-int deck_card_free_count_a(unsigned short id);
-int deck_count(int which);
-unsigned short deck_get_card(int which, int i);
-int partner_count_get(void);
-unsigned short partner_id_get(int i);
-int partner_state_get(int i);
-int card_get_limit(int id);
-int card_get_attribute_icon(int id);
-int card_get_flag31(int id);
-int card_same_name(int a, int b);
-int inv_get_count(unsigned short id);
-void *heap_alloc(void *h, int n);
-int heap_set_level(void *h, void *p);
+int YgSys_HowManyTheCardInTrunk(unsigned short id);
+int YgSys_GetDeckCount(int which);
+unsigned short YgSys_GetCardInDeck(int which, int i);
+int YgSys_GetRentalCount(void);
+unsigned short YgSys_GetRentalCard(int i);
+int YgSys_GetRentalTo(int i);
+int CARD_GetLimitation(int id);
+int CARD_GetFrame(int id);
+int CARD_GetCardExistFlag(int id);
+int CARD_IsThisSameCard(int a, int b);
+int YgSys_GetTrunk(unsigned short id);
+void *EhHeap_Alloc(void *h, int n);
+int EhHeap_Free(void *h, void *p);
 void *memset(void *, int, unsigned int);
 
 unsigned short dt_sort_key(unsigned short id, void *tab);
@@ -52,8 +52,8 @@ void dt_list_alloc(DtList *l, unsigned short tab)
     unsigned short n = dt_list_caps[tab];
 
     if (n > 0) {
-        l->ents = heap_alloc(dts.heap, n * 6);
-        l->order = heap_alloc(dts.heap, n << 1);
+        l->ents = EhHeap_Alloc(dts.heap, n * 6);
+        l->order = EhHeap_Alloc(dts.heap, n << 1);
     }
 }
 
@@ -68,8 +68,8 @@ unsigned short dt_list_build_owned(DtList *l)
     dts.n_owned = 0;
     id = 0xFA7;
     do {
-        c = deck_card_free_count_a(id);
-        if (card_get_flag31(id) && c > 0) {
+        c = YgSys_HowManyTheCardInTrunk(id);
+        if (CARD_GetCardExistFlag(id) && c > 0) {
             unsigned short key = dt_sort_key(id, dt_eres_get(0x8031));
             e = &l->ents[n];
             e->id = id;
@@ -80,7 +80,7 @@ unsigned short dt_list_build_owned(DtList *l)
             l->order[n] = n;
             n++;
         }
-        if (inv_get_count(id) > 0)
+        if (YgSys_GetTrunk(id) > 0)
             dts.n_owned++;
         id++;
     } while (id < 0x1B2E);
@@ -90,7 +90,7 @@ unsigned short dt_list_build_owned(DtList *l)
 #define DK_LIST_BUILD_DECK(name, which)                                              \
 unsigned short name(DtList *l)                                                        \
 {                                                                                     \
-    unsigned short n = deck_count(which);                                             \
+    unsigned short n = YgSys_GetDeckCount(which);                                             \
     int i;                                                                            \
     int k;                                                                            \
     int j;                                                                            \
@@ -99,7 +99,7 @@ unsigned short name(DtList *l)                                                  
     DtEnt *e;                                                                         \
                                                                                       \
     for (i = 0; i < n; i++) {                                                         \
-        id = deck_get_card(which, i);                                                 \
+        id = YgSys_GetCardInDeck(which, i);                                                 \
         key = dt_sort_key(id, dt_eres_get(0x8031));                               \
         e = &l->ents[i];                                                              \
         e->id = id;                                                                   \
@@ -109,10 +109,10 @@ unsigned short name(DtList *l)                                                  
         e->fixed = 0;                                                                 \
         l->order[i] = i;                                                              \
     }                                                                                 \
-    k = partner_count_get();                                                          \
+    k = YgSys_GetRentalCount();                                                          \
     for (i = 0; i < k; i++) {                                                         \
-        if (partner_state_get(i) == which) {                                          \
-            id = partner_id_get(i);                                                   \
+        if (YgSys_GetRentalTo(i) == which) {                                          \
+            id = YgSys_GetRentalCard(i);                                                   \
             for (j = n - 1; j >= 0; j--) {                                            \
                 e = &l->ents[j];                                                      \
                 if (e->id == id && !e->fixed) {                                       \
@@ -133,7 +133,7 @@ DK_LIST_BUILD_DECK(dt_list_build_deck3, 3)
 /* the partner's rental cards that are not in one of the three decks */
 unsigned short dt_list_build_rented(DtList *l)
 {
-    int total = partner_count_get();
+    int total = YgSys_GetRentalCount();
     int n = 0;
     int i;
     unsigned short id;
@@ -141,13 +141,13 @@ unsigned short dt_list_build_rented(DtList *l)
     DtEnt *e;
 
     for (i = 0; i < total; i++) {
-        switch (partner_state_get(i)) {
+        switch (YgSys_GetRentalTo(i)) {
         case 1:
         case 2:
         case 3:
             break;
         default:
-            id = partner_id_get(i);
+            id = YgSys_GetRentalCard(i);
             key = dt_sort_key(id, dt_eres_get(0x8031));
             e = &l->ents[n];
             e->id = id;
@@ -167,8 +167,8 @@ void dt_list_copy(DtList *dst, DtList *src, int alloc)
 {
     if (alloc) {
         if (dst->order != 0)
-            heap_set_level(dts.heap, dst->order);
-        dst->order = heap_alloc(dts.heap, 0x28);
+            EhHeap_Free(dts.heap, dst->order);
+        dst->order = EhHeap_Alloc(dts.heap, 0x28);
     }
     dst->ents = src->ents;
     dst->n = src->n;
@@ -183,11 +183,11 @@ void dt_lists_free(void)
 
     for (i = 0, l = dts.list; i < 6; i++, l++) {
         if (l->order != 0) {
-            heap_set_level(dts.heap, l->order);
+            EhHeap_Free(dts.heap, l->order);
             l->order = 0;
         }
         if (i != 4 && l->ents != 0) {
-            heap_set_level(dts.heap, l->ents);
+            EhHeap_Free(dts.heap, l->ents);
             l->ents = 0;
         }
     }
@@ -217,7 +217,7 @@ int dt_list_count_id(DtList *l, unsigned short id, int same_name)
         e = &l->ents[i];
         if (e->id == id)
             c = (unsigned short)(c + e->count);
-        else if (same_name && card_same_name(id, e->id))
+        else if (same_name && CARD_IsThisSameCard(id, e->id))
             c = (unsigned short)(c + e->count);
     }
     return c;
@@ -252,17 +252,17 @@ unsigned short dt_deck_count_forbidden(void)
 
     l = &dts.list[0];
     for (i = 0; i < l->n; i++) {
-        if (card_get_limit(l->ents[i].id) == 0)
+        if (CARD_GetLimitation(l->ents[i].id) == 0)
             n++;
     }
     l = &dts.list[2];
     for (i = 0; i < l->n; i++) {
-        if (card_get_limit(l->ents[i].id) == 0)
+        if (CARD_GetLimitation(l->ents[i].id) == 0)
             n++;
     }
     l = &dts.list[1];
     for (i = 0; i < l->n; i++) {
-        if (card_get_limit(l->ents[i].id) == 0)
+        if (CARD_GetLimitation(l->ents[i].id) == 0)
             n++;
     }
     return n;
@@ -392,7 +392,7 @@ void dt_list_order_insert(DtList *l, int i, int pos)
     int k;
     unsigned short v;
 
-    tmp = heap_alloc(dts.heap, (l->count + 1) * 2);
+    tmp = EhHeap_Alloc(dts.heap, (l->count + 1) * 2);
     n = 0;
     keep = 0;
     done = 0;
@@ -418,7 +418,7 @@ void dt_list_order_insert(DtList *l, int i, int pos)
         tmp[n++] = i;
     memcpy(l->order, tmp, n << 1);
     l->count = n;
-    heap_set_level(dts.heap, tmp);
+    EhHeap_Free(dts.heap, tmp);
 }
 
 /* cards of the deck per attribute icon; the side deck counted in slot 3 */
@@ -430,7 +430,7 @@ void dt_attr_count_update(void)
 
     memset(dts.n_type, 0, sizeof(dts.n_type));
     for (i = 0; i < l->n; i++) {
-        k = dt_kind_icon(card_get_attribute_icon(l->ents[i].id));
+        k = dt_kind_icon(CARD_GetFrame(l->ents[i].id));
         if (k >= 0)
             dts.n_type[k]++;
     }

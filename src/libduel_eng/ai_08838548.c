@@ -49,7 +49,7 @@ void duel_088C4448(unsigned int, int, int);
 void duel_088C87A8(unsigned int p, int z, unsigned short id, unsigned short a, unsigned short b);
 int duel_slot_has_effect(unsigned int p, int z, int id);
 int duel_count_monsters_fn(unsigned int p, int (*fn)(int id));
-int card_is_in_group_1a6f(int id);
+int CARD_IsNamedEHero(int id);
 int duel_slot_ref_immune(unsigned int p, int z, int opp);
 void duel_088C44E4(unsigned int p, int id);
 void duel_088C89BC(unsigned int p, int z, int id, int c);
@@ -207,7 +207,7 @@ int duel_08838A84(unsigned int p)
             }
         }
         f = 0;
-        if (duel_slot_has_effect(o, 0xB, 0x195F) && duel_count_monsters_fn(o, card_is_in_group_1a6f) &&
+        if (duel_slot_has_effect(o, 0xB, 0x195F) && duel_count_monsters_fn(o, CARD_IsNamedEHero) &&
             !duel_slot_ref_immune(p, duel_atk_zone, 1)) {
             duel_088C44E4(o, 0x195F);
             duel_088C89BC(o, 0xB, 0x195F, 0);

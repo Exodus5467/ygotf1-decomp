@@ -118,15 +118,15 @@ void fld_sys_init(void)
     int b;
 
     memset(&field_sys, 0, sizeof(FieldSys));
-    dl_set_list(view_init(dl_select_layer(0, 0)));
-    model_set_allocator(fld_alloc, fld_free);
+    EhPckt_Close(tgDraw_Init(EhPckt_Open(0, 0)));
+    tgModel_SetAllocFunc(fld_alloc, fld_free);
     for (i = 0; i < 33; i++) {
         FieldCmd *c = &field_cmds[i];
         c->busy = 0;
     }
     fld_ctx_init();
     fld_res_init();
-    efs_set_heap(fld_heap_get());
+    EfScrSys_Init2(fld_heap_get());
     fld_sys_init_all();
     a = 0x39;
     b = 0x39;
@@ -173,26 +173,26 @@ int fld_sys_draw(void)
 
     if (field_sys.active) {
         if (s->fading) {
-            dl = dl_select_layer(6, 0);
-            dl = dl_disable(dl, 1);
-            if (fade_apply(&dl)) {
+            dl = EhPckt_Open(6, 0);
+            dl = EhPckt_GuDisable(dl, 1);
+            if (YgFade_Draw(&dl)) {
                 if (s->fade_out == 0)
                     s->drawing = 0;
                 s->fading = 0;
             }
-            dl_set_list(dl);
+            EhPckt_Close(dl);
         }
         if (s->drawing) {
-            dl = dl_select_layer(4, 0);
+            dl = EhPckt_Open(4, 0);
             fmsg_draw(&dl);
-            dl_set_list(dl);
+            EhPckt_Close(dl);
             fcam_begin();
             fbm_draw();
             fld_bg_draw();
             fld_items_draw();
-            dl = dl_select_layer(3, 0);
+            dl = EhPckt_Open(3, 0);
             dl = fmoney_draw(dl);
-            dl_set_list(dl);
+            EhPckt_Close(dl);
             fld_scene_draw();
             fpic_draw();
             fld_bu_draw();
@@ -213,7 +213,7 @@ int fld_sys_term(void)
         field_term0 = 1;
     }
     if (field_term1 == 0) {
-        efs_term();
+        EfScrSys_Term();
         field_term1 = 1;
     }
     if (field_term2 == 0) {
@@ -229,7 +229,7 @@ int fld_sys_term(void)
             return 0;
         field_term4 = 1;
     }
-    model_set_allocator(0, 0);
+    tgModel_SetAllocFunc(0, 0);
     field_term0 = 0;
     field_term1 = 0;
     field_term2 = 0;
@@ -365,9 +365,9 @@ void fld_cmd_fade(FieldFadeCmd *f)
 
     field_sys.fading = 1;
     if (f->out)
-        fade_start(1, field_fade_colors[f->color], f->frames);
+        YgFade_FadeIn(1, field_fade_colors[f->color], f->frames);
     else
-        fade_start_in(1, field_fade_colors[f->color], f->frames);
+        YgFade_FadeOut(1, field_fade_colors[f->color], f->frames);
     s->fade_out = f->out;
     if (f->out)
         s->drawing = 1;

@@ -101,7 +101,7 @@ int duel_08815E90(unsigned int p, unsigned int mask)
     for (i = 0; i < n; i++) {
         t = z[i];
         if (duel.players[p & 1].field[t].flags >> 1 & 1) {
-            switch (card_get_prop5_hi(duel.players[p & 1].field[t].card.id)) {
+            switch (CARD_GetIcon(duel.players[p & 1].field[t].card.id)) {
             case 2:
             case 3:
             case 4:
@@ -278,8 +278,8 @@ int duel_0881657C(unsigned int p, unsigned int mask, int strong)
         case 0x1874:
             for (k = 0; k < duel.players[p & 1].n_hand; k++) {
                 id = duel.players[p & 1].hand[k].id;
-                if ((int)card_get_level(id) >= 7 && card_attribute_icon_in_2_3(id) == 0 &&
-                    card_get_kind(id) == card_get_kind(field_get_card(p, t))) {
+                if ((int)CARD_GetLevel(id) >= 7 && CARD_IsThisSpecialSummonMonster(id) == 0 &&
+                    CARD_GetAttr(id) == CARD_GetAttr(field_get_card(p, t))) {
                     return t;
                 }
             }
@@ -352,10 +352,10 @@ int duel_08816A74(unsigned int p, int (*fn)(), int a, int keep)
             continue;
         }
         id = duel.players[p & 1].hand[i].id;
-        if ((int)card_get_level(id) > 4 && card_attribute_icon_in_2_3(id) == 0) {
+        if ((int)CARD_GetLevel(id) > 4 && CARD_IsThisSpecialSummonMonster(id) == 0) {
             if (big >= 0) {
-                lv = card_get_level(id);
-                if ((int)card_get_level(duel.players[p & 1].hand[big].id) < lv) {
+                lv = CARD_GetLevel(id);
+                if ((int)CARD_GetLevel(duel.players[p & 1].hand[big].id) < lv) {
                     big = i;
                 }
             } else {
@@ -380,7 +380,7 @@ int duel_08816A74(unsigned int p, int (*fn)(), int a, int keep)
             }
             break;
         }
-        if (duel_08806730(p, 1, id) == 0 && card_get_limit(id) == 3) {
+        if (duel_08806730(p, 1, id) == 0 && CARD_GetLimitation(id) == 3) {
             if (lim3 < 0 || duel_rand(2) != 0) {
                 lim3 = i;
             }
@@ -449,7 +449,7 @@ int duel_08816EA4(unsigned int p, int z)
     if (duel.players[p & 1].field[z].faceup != 0 && id == 0x118A) {
         return 3;
     }
-    if (card_is_attribute9(id) != 0) {
+    if (CARD_IsThisToken(id) != 0) {
         return 2;
     }
     return duel_088071E8(id) != 0;
@@ -459,7 +459,7 @@ int duel_08816F48(unsigned int p, int z)
 {
     int r = 0;
 
-    if (card_get_special_group(duel.players[p & 1].field[z].card.id) != 0 && !duel.players[p & 1].field[z].faceup != 0) {
+    if (CARD_IsThisReverseMonster(duel.players[p & 1].field[z].card.id) != 0 && !duel.players[p & 1].field[z].faceup != 0) {
         r = 1;
     }
     return r;
@@ -469,7 +469,7 @@ int duel_08816FE4(unsigned int p, int z)
 {
     int r = 0;
 
-    if (card_get_special_group(duel.players[p & 1].field[z].card.id) != 0 && duel.players[p & 1].field[z].faceup != 0) {
+    if (CARD_IsThisReverseMonster(duel.players[p & 1].field[z].card.id) != 0 && duel.players[p & 1].field[z].faceup != 0) {
         r = 1;
     }
     return r;
@@ -479,7 +479,7 @@ int duel_08817078(unsigned int p, int z)
 {
     int id = duel.players[p & 1].field[z].card.id;
 
-    return (int)card_get_level(id) > 4 || card_attribute_icon_in_2_3(id) != 0;
+    return (int)CARD_GetLevel(id) > 4 || CARD_IsThisSpecialSummonMonster(id) != 0;
 }
 
 /* Score of the monster at (p, z) as target of the attacking monster. */
@@ -522,8 +522,8 @@ int duel_08817220(unsigned int p, int z)
     int out[2];
     int *to;
 
-    if (card_is_in_group_198c(id) != 0) {
-        to = out - 1 + card_id_remap_1a6c(id, out);
+    if (CARD_IsNamedLevel(id) != 0) {
+        to = out - 1 + CARD_IsTextedMonster(id, out);
         if (id < *to && (duel_hand_find_name(p, *to) >= 0 || (int)duel_d_find_name(p, *to) >= 0)) {
             return *to;
         }
@@ -562,7 +562,7 @@ int duel_0881739C(unsigned int p, int z)
     if (duel.players[p & 1].field[z].card.id == 0x17DE) {
         return 20000;
     }
-    return 10000 - card_get_atk(duel.players[p & 1].field[z].card.id);
+    return 10000 - CARD_GetAtk(duel.players[p & 1].field[z].card.id);
 }
 
 int duel_08817408(unsigned int p, int z)
@@ -873,7 +873,7 @@ int duel_08817598(DuelAct *a_, DuelAct *b, int id)
             if (IN_MASK(a->player, k)) {
                 f = duel.players[a->player & 1].field[k].flags;
                 if ((f >> 22 & 1) + (f >> 23 & 1) != 0 &&
-                    card_attribute_icon_in_2_3(duel.players[a->player & 1].field[k].card.id) == 0) {
+                    CARD_IsThisSpecialSummonMonster(duel.players[a->player & 1].field[k].card.id) == 0) {
                     m |= 1 << (k + a->player * 16);
                 }
             }
@@ -1084,7 +1084,7 @@ void duel_08818C34(unsigned int p, int id, int (*fn)(DuelAct *a, unsigned int p,
             for (z = 0, b = p << 4; z < 5; b++, z++) {
                 if ((mask & 1 << b) &&
                     (duel.players[p & 1].field[z].flags >> 22 & 1) + (duel.players[p & 1].field[z].flags >> 23 & 1) != 0 &&
-                    (int)card_get_level(duel.players[p & 1].field[z].card.id) < 5) {
+                    (int)CARD_GetLevel(duel.players[p & 1].field[z].card.id) < 5) {
                     duel_08835F34(p, z, 0, 0xB);
                     return;
                 }
@@ -1100,7 +1100,7 @@ void duel_08818C34(unsigned int p, int id, int (*fn)(DuelAct *a, unsigned int p,
             break;
         case 0x15A3:
             for (b = 0, q = p << 4; b < 5; q++, b++) {
-                if ((mask & 1 << q) && card_attribute_icon_is3(duel.players[p & 1].field[b].card.id) == 0) {
+                if ((mask & 1 << q) && CARD_IsThisFusionMonster(duel.players[p & 1].field[b].card.id) == 0) {
                     duel_08835F34(p, b, 0, 0xB);
                     return;
                 }
@@ -1407,7 +1407,7 @@ void duel_0881956C(unsigned int p, int id, int (*fn)(unsigned int q, int z, int 
     case 0x198D:
         for (z = 0; z < duel.players[p & 1].n_hand; z++) {
             c = duel.players[p & 1].hand[z].id;
-            if (duel_08806730(p, 1, c) == 0 && card_get_limit(c) >= 3 && duel_0880AA04(c, 0) == 0) {
+            if (duel_08806730(p, 1, c) == 0 && CARD_GetLimitation(c) >= 3 && duel_0880AA04(c, 0) == 0) {
                 duel_08835F34(p, 0xB, z, 0xB);
                 return;
             }
@@ -1473,7 +1473,7 @@ void duel_08819B94(unsigned int p)
         }
     }
     for (i = 0; i < duel.players[p & 1].n_hand; i++) {
-        if (card_get_special_group(duel.players[p & 1].hand[i].id) != 0) {
+        if (CARD_IsThisReverseMonster(duel.players[p & 1].hand[i].id) != 0) {
             f = duel_08827D98(p, CARD_UID(duel.players[p & 1].hand[i]));
             if (f & 0x40) {
                 duel_08835F34(p, 0xB, i, 6);
@@ -1483,7 +1483,7 @@ void duel_08819B94(unsigned int p)
     }
     for (i = 0; i < duel.players[p & 1].n_hand; i++) {
         id2 = duel.players[p & 1].hand[i].id;
-        if ((int)card_get_level(id2) >= 5) {
+        if ((int)CARD_GetLevel(id2) >= 5) {
             f = duel_08827D98(p, CARD_UID(duel.players[p & 1].hand[i]));
             if (f != 0) {
                 r = duel_08805D18(p, id2, 0, 0);
@@ -1500,7 +1500,7 @@ void duel_08819B94(unsigned int p)
     }
     for (i = 0; i < duel.players[p & 1].n_hand; i++) {
         id3 = duel.players[p & 1].hand[i].id;
-        if (card_is_monster(id3) != 0) {
+        if (CARD_IsMonster(id3) != 0) {
             f = duel_08827D98(p, CARD_UID(duel.players[p & 1].hand[i]));
             if (f != 0) {
                 r = duel_08805D18(p, id3, 0, 0);

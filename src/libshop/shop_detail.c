@@ -19,16 +19,16 @@ typedef struct ShopLineVtx {    /* colored vertex of the separator line, 12 byte
 
 extern ShopDetail *shop_detail;
 
-int menu_update(MenuWidget *w);
-void menu_finish(MenuWidget *w);
-void menu_open(MenuWidget *w);
-void menu_reset(MenuWidget *w);
+int YgSelWnd_Cont(MenuWidget *w);
+void YgSelWnd_ReqestCloseAnim(MenuWidget *w);
+void YgSelWnd_Init(MenuWidget *w);
+void YgSelWnd_Term(MenuWidget *w);
 void menu_draw(void **dl, MenuWidget *w);
-void *menu_draw_cursor(void *dl, MenuWidget *w, int x, int y, int cw, int ch);
-int inv_get_flag7(unsigned short id);
-void inv_set_flag7(unsigned short id, int on);
-void *dl_alloc_inline(unsigned int **list, int bytes);
-unsigned int *dl_draw_array(unsigned int *list, int prim, unsigned int vtype, int count, void *indices, void *vertices);
+void *YgSelWnd_DrawSelectCsr(void *dl, MenuWidget *w, int x, int y, int cw, int ch);
+int YgSys_IsVisible(unsigned short id);
+void YgSys_SetVisible(unsigned short id, int on);
+void *EhPckt_GuGetMemory(unsigned int **list, int bytes);
+unsigned int *EhPckt_GuDrawArray(unsigned int *list, int prim, unsigned int vtype, int count, void *indices, void *vertices);
 void *shop_ui_draw_card_pict(void *list, int x, int y, int shadow, unsigned int color, UiEnt *e, void *gim, void *gim_alt, UiIdList *alt);
 void shop_sort_open(void);
 
@@ -44,12 +44,12 @@ void shop_card_detail(ShopItem *it)
     MenuWidget *w;
     MenuItemDef *d;
 
-    shop_detail = heap_alloc(shop.heap, sizeof(ShopDetail));
+    shop_detail = EhHeap_Alloc(shop.heap, sizeof(ShopDetail));
     if (shop_detail == 0)
         return;
     memset(shop_detail, 0, sizeof(ShopDetail));
     shop_detail->item = it;
-    shop_detail->menu = heap_alloc(shop.heap, sizeof(MenuWidget));
+    shop_detail->menu = EhHeap_Alloc(shop.heap, sizeof(MenuWidget));
     w = shop_detail->menu;
     if (w == 0)
         return;
@@ -67,7 +67,7 @@ void shop_card_detail(ShopItem *it)
     d->pad_b = 2;
     d->show_title = 1;
     d->auto_title = 1;
-    d->title = table_get_entry(shop_str_get(0xC001), 6);
+    d->title = YgSys_GetStrFromResource(shop_str_get(0xC001), 6);
     d->style2 = 2;
     d->title_font_size = 12;
     d->title_color = -1;
@@ -81,7 +81,7 @@ void shop_card_detail(ShopItem *it)
     w->item_w = 0xD4;
     w->item_h = 0x13;
     w->draw_all = (MenuDrawRectFn)shop_detail_draw_all;
-    menu_open(w);
+    YgSelWnd_Init(w);
     if (d->w < 0xD4)
         d->w = 0xD4;
     d->h += 4;
@@ -109,19 +109,19 @@ unsigned int *shop_detail_draw(unsigned int *list)
 
 void shop_detail_close(void)
 {
-    menu_reset(shop_detail->menu);
+    YgSelWnd_Term(shop_detail->menu);
     if (shop_detail->menu) {
-        heap_set_level(shop.heap, shop_detail->menu);
+        EhHeap_Free(shop.heap, shop_detail->menu);
         shop_detail->menu = 0;
     }
-    heap_set_level(shop.heap, shop_detail);
+    EhHeap_Free(shop.heap, shop_detail);
     shop_detail = 0;
 }
 
 /* 0 card info, 1 mark/unmark, cancel or 2 help */
 void shop_detail_menu(void)
 {
-    int r = menu_update(shop_detail->menu);
+    int r = YgSelWnd_Cont(shop_detail->menu);
     unsigned short id;
 
     if (r == -1)
@@ -129,7 +129,7 @@ void shop_detail_menu(void)
     switch (r) {
     case -2:
     case 2:
-        menu_finish(shop_detail->menu);
+        YgSelWnd_ReqestCloseAnim(shop_detail->menu);
         shop_detail->step = 1;
         return;
     }
@@ -142,10 +142,10 @@ void shop_detail_menu(void)
         break;
     case 1:
         id = shop_detail->item->id;
-        if (inv_get_flag7(id))
-            inv_set_flag7(id, 0);
+        if (YgSys_IsVisible(id))
+            YgSys_SetVisible(id, 0);
         else
-            inv_set_flag7(id, 1);
+            YgSys_SetVisible(id, 1);
         shop_detail->menu->cancelled = shop_detail->menu->accepted = 0;
         break;
     }
@@ -154,7 +154,7 @@ void shop_detail_menu(void)
 /* waits for the window to close; help or back to the list */
 int shop_detail_wait(void)
 {
-    int r = menu_update(shop_detail->menu);
+    int r = YgSelWnd_Cont(shop_detail->menu);
 
     if (shop_detail->menu->state == 5)
         return 0;
@@ -162,7 +162,7 @@ int shop_detail_wait(void)
     switch (r) {
     case 2:
         shop_sort_open();
-        se_play(0x6216);
+        YgSys_SndPlaySE(0x6216);
         break;
     default:
         shop.state = 9;
@@ -188,10 +188,10 @@ unsigned int *shop_detail_line(unsigned int *list, ShopLineVtx *v, int x, int y,
             p->color = 0xFFA9D7E9;
         }
     }
-    list = dl_disable(list, 9);
-    list = dl_draw_array(list, 1, 0x80011C, 2, 0, v);
-    list = dl_draw_array(list, 1, 0x80011C, 2, 0, v + 2);
-    return dl_enable(list, 9);
+    list = EhPckt_GuDisable(list, 9);
+    list = EhPckt_GuDrawArray(list, 1, 0x80011C, 2, 0, v);
+    list = EhPckt_GuDrawArray(list, 1, 0x80011C, 2, 0, v + 2);
+    return EhPckt_GuEnable(list, 9);
 }
 
 /* window content: card picture, cursor, the three lines */
@@ -219,12 +219,12 @@ unsigned int *shop_detail_draw_all(unsigned int *list, int x, int y)
             break;
         }
         if (w->cursor == i)
-            list = menu_draw_cursor(list, w, w->item_x + (x + dx), y + w->item_y, w->cursor_w - dx, w->cursor_h);
+            list = YgSelWnd_DrawSelectCsr(list, w, w->item_x + (x + dx), y + w->item_y, w->cursor_w - dx, w->cursor_h);
         list = shop_detail_label(list, i, x + dx, y);
         y += w->item_h;
         switch (i) {
         case 1: {
-            ShopLineVtx *v = dl_alloc_inline(&list, 0x30);
+            ShopLineVtx *v = EhPckt_GuGetMemory(&list, 0x30);
             list = shop_detail_line(list, v, x, y + 1, w->item_w);
             y += 4;
             break;

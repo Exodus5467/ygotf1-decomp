@@ -22,7 +22,7 @@ void dd_cards_reset(void)
     c->e[dd_cards.n].id = 0;
     dd_cards.n++;
     for (id = 4000; id < 7000; id++) {
-        if (card_is_attribute9(id)) {
+        if (CARD_IsThisToken(id)) {
             c->e[c->n].id = id;
             c->n++;
         }
@@ -73,7 +73,7 @@ int dd_cards_ready_m(void)
     int i = 0;
     int ok = 1;
 
-    if (!cip_is_loaded(dd_cards.cip_m))
+    if (!YgSysCIP_IsCreated(dd_cards.cip_m))
         return 0;
     for (; i < c->n; i++)
         ok &= dd_card_ready_m(i, 0);
@@ -87,7 +87,7 @@ int dd_cards_ready_h(void)
     int i;
     int ok = 1;
 
-    if (!cip_is_loaded(dd_cards.cip_h))
+    if (!YgSysCIP_IsCreated(dd_cards.cip_h))
         return 0;
     for (i = 0; i < c->n; i++)
         ok &= dd_card_ready_h(i, 0);
@@ -127,7 +127,7 @@ void *dd_bg_get(int id)
     b->buf = buf;
     b->used = 1;
     sprintf(path, "duel/bg/fmagic%04d.ehp", b->id);
-    ehfile_read_async_alias(3, path, buf, 0x80000, (int (*)(void *, int))dd_bg_loaded, (void *)slot);
+    EhFile_NbRead(3, path, buf, 0x80000, (int (*)(void *, int))dd_bg_loaded, (void *)slot);
     return 0;
 }
 
@@ -159,7 +159,7 @@ int dd_bg_filelist(int id, int *a, int *b, int *c, int *d)
     void *pack = dd_bg_get(id);
 
     if (pack) {
-        fl = ehp_find(pack, "filelist-ptrs.txt", 0);
+        fl = EhFolder_SearchFile(pack, "filelist-ptrs.txt", 0);
         if (fl) {
             *a = fl[0];
             *b = fl[1];
@@ -233,14 +233,14 @@ void dd_cutin_load(void)
         if (s->loaded == 0) {
             if (s->req == 0) {
                 name = dd_cutin_name(s->id, s->sub);
-                if (charmap_lookup(s->id, 0) >= 0)
+                if (YgSys_GetChrPatternID(s->id, 0) >= 0)
                     s->faces = 1;
                 else if (s->id == 0x12 && s->sub != 0)
                     s->faces = 1;
                 else
                     s->faces = 0;
                 s->req = 1;
-                ehfile_read_async_alias(4, name, s->buf, 0x168000, (int (*)(void *, int))dd_cutin_loaded, s);
+                EhFile_NbRead(4, name, s->buf, 0x168000, (int (*)(void *, int))dd_cutin_loaded, s);
             }
         }
     }
@@ -338,8 +338,8 @@ int dd_card_ready_m(int i, int unused)
 
     if (e->id == 0)
         return 1;
-    hi = inv_get_hi(e->id);
-    return cip_get_image(list, c->cip_m, (unsigned int)e->id, hi, 0) != list;
+    hi = YgSys_GetCardOffset(e->id);
+    return YgSysCIP_SetCardTexture(list, c->cip_m, (unsigned int)e->id, hi, 0) != list;
 }
 
 /* 1 when the large image of cache entry i is loaded */
@@ -353,8 +353,8 @@ int dd_card_ready_h(int i, int unused)
 
     if (e->id == 0)
         return 1;
-    hi = inv_get_hi(e->id);
-    return cip_get_image(list, c->cip_h, (unsigned int)e->id, hi, 0) != list;
+    hi = YgSys_GetCardOffset(e->id);
+    return YgSysCIP_SetCardTexture(list, c->cip_h, (unsigned int)e->id, hi, 0) != list;
 }
 
 /* read callback of a background; retries with fmagic0000 when the file is too big */
@@ -369,11 +369,11 @@ int dd_bg_loaded(int slot, int size)
         return 0;
     }
     if (size >= 0x80000) {
-        ehfile_read_async_alias(3, "duel/bg/fmagic0000.ehp", bg->buf[slot], 0x80000,
+        EhFile_NbRead(3, "duel/bg/fmagic0000.ehp", bg->buf[slot], 0x80000,
                                 (int (*)(void *, int))dd_bg_loaded, (void *)slot);
         return 1;
     }
-    ehp_mount(0, bg->buf[slot]);
+    EhFolder_CreateFromMemory(0, bg->buf[slot]);
     b->loaded = 1;
     b->busy = 0;
     if (b->release) {
@@ -391,8 +391,8 @@ int dd_bg_loaded(int slot, int size)
 void dd_cards_init(void)
 {
     memset(&dd_cards, 0, sizeof(DdCards));
-    dd_cards.cip_h = cip_open_h(dd_cards.buf_h, 0x1D2000, 0);
-    dd_cards.cip_m = cip_open_m(dd_cards.buf_m, 0xEC000, 0);
+    dd_cards.cip_h = YgSysCIP_CreateHandle(dd_cards.buf_h, 0x1D2000, 0);
+    dd_cards.cip_m = YgSysCIP_CreateMiddleHandle(dd_cards.buf_m, 0xEC000, 0);
 }
 
 /* closes the CIP readers (waiting for them) and clears the cache */
@@ -401,9 +401,9 @@ void dd_cards_term(void)
     DdCards *c = &dd_cards;
 
     if (c->cip_h) {
-        cip_close(c->cip_h);
-        while (!cip_is_idle(c->cip_h))
-            sys_frame_wait();
+        YgSysCIP_DestroyHandle(c->cip_h);
+        while (!YgSysCIP_IsDestroyed(c->cip_h))
+            blkVSync();
     }
     memset(c, 0, sizeof(DdCards));
 }
@@ -413,7 +413,7 @@ int dd_pack_loaded(DdPack *p, int size)
 {
     if (size < 0)
         return 0;
-    ehp_mount(0, p->buf);
+    EhFolder_CreateFromMemory(0, p->buf);
     p->loading = 0;
     return 1;
 }
@@ -456,7 +456,7 @@ const char *dd_cutin_name(int id, int sub)
     case 13:
         return "cutin_tania01.ehp";
     case 14:
-        if (region_get() == 0)
+        if (YgSys_GetSaleZone() == 0)
             return "cutin_zaloog01.ehp";
         return "cutin_zaloog01_a.ehp";
     case 15:
@@ -467,7 +467,7 @@ const char *dd_cutin_name(int id, int sub)
         return "cutin_amunael01.ehp";
     case 18:
         if (sub == 0) {
-            if (region_get() == 0)
+            if (YgSys_GetSaleZone() == 0)
                 return "cutin_kagemaru02.ehp";
             return "cutin_kagemaru02_a.ehp";
         }
@@ -511,8 +511,8 @@ const char *dd_cutin_name(int id, int sub)
     case 40:
         return "cutin_fubuki_drk01.ehp";
     }
-    n = charmap_lookup(id, 0);
-    charmap_lookup2(n, &pos);
+    n = YgSys_GetChrPatternID(id, 0);
+    YgSys_GetChrComponent(n, &pos);
     switch (n) {
     case 1000:
         return "cutin_da_teacher01.ehp";
@@ -568,7 +568,7 @@ int dd_cutin_loaded(DdCutinSlot *s, int size)
 {
     if (size <= 0)
         return 0;
-    ehp_mount(0, s->buf);
+    EhFolder_CreateFromMemory(0, s->buf);
     s->loaded = 1;
     s->req = 0;
     return 1;
@@ -587,10 +587,10 @@ void dd_cutin_faces_load(DdCutinSlot *s)
     const char *kind;
     int voice;
 
-    buf = ehp_find(s->buf, "texture_#10500.txt", 0);
+    buf = EhFolder_SearchFile(s->buf, "texture_#10500.txt", 0);
     if (buf) {
-        n = charmap_lookup(s->id, 0);
-        charmap_lookup2(n, &pos);
+        n = YgSys_GetChrPatternID(s->id, 0);
+        YgSys_GetChrComponent(n, &pos);
         strcpy(path, "cutin_da_faces/");
         switch (pos.b) {
         case 0:
@@ -613,14 +613,14 @@ void dd_cutin_faces_load(DdCutinSlot *s)
         sprintf(path + strlen(path), "%02d", pos.c + 1);
         strcat(path, ".gim");
         s->faces_req = 1;
-        ehfile_read_async_alias(4, path, buf, 0x10500, (int (*)(void *, int))dd_cutin_faces_loaded, s);
+        EhFile_NbRead(4, path, buf, 0x10500, (int (*)(void *, int))dd_cutin_faces_loaded, s);
     }
-    buf = ehp_find(s->buf, "voice_#10000.txt", 0);
+    buf = EhFolder_SearchFile(s->buf, "voice_#10000.txt", 0);
     if (buf) {
         if (s->id == 0x12) {
             strcpy(path, "cutin_kagemaru03msg.ehp");
         } else {
-            voice = charmap_lookup3(s->id);
+            voice = YgSys_GetChrVoiceKind(s->id);
             if (n < 0x15E)
                 voice += 0x32;
             else if (n < 0x1C2)
@@ -632,7 +632,7 @@ void dd_cutin_faces_load(DdCutinSlot *s)
             sprintf(path, "zakov%02d.ehp", voice);
         }
         s->voice_req = 1;
-        ehfile_read_async_alias(4, path, buf, 0x10000, (int (*)(void *, int))dd_cutin_voice_loaded, s);
+        EhFile_NbRead(4, path, buf, 0x10000, (int (*)(void *, int))dd_cutin_voice_loaded, s);
     }
     s->faces = 0;
 }
@@ -651,7 +651,7 @@ int dd_cutin_voice_loaded(DdCutinSlot *s, int size)
 {
     if (size <= 0)
         return 0;
-    ehp_mount(0, ehp_find(s->buf, "voice_#10000.txt", 0));
+    EhFolder_CreateFromMemory(0, EhFolder_SearchFile(s->buf, "voice_#10000.txt", 0));
     s->voice_req = 0;
     return 1;
 }

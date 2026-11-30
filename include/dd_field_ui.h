@@ -13,61 +13,61 @@
 #include "allegrex.h"
 #include "libduel_draw.h"
 
-unsigned int *gfx_set_draw_target(unsigned int *list, int base, int fbp, int w, int h, int psm);
-unsigned int *gfx_set_default_target(unsigned int *list);
-unsigned int *card_draw(unsigned int *list, int x, int y, int id);
-unsigned int *dl_enable(unsigned int *list, int state);
-unsigned int *dl_disable(unsigned int *list, int state);
-unsigned int *dl_tex_flush(unsigned int *list);
-unsigned int *dl_tex_func(unsigned int *list, int func, int comp);
-unsigned int *dl_tex_mode(unsigned int *list, int psm, int maxmips, int a2, int swizzle);
-unsigned int *dl_tex_image(unsigned int *list, int mip, int w, int h, int tbw, void *addr);
+unsigned int *EhGe_StartRenderBuffer(unsigned int *list, int base, int fbp, int w, int h, int psm);
+unsigned int *EhGe_FinishRenderBuffer(unsigned int *list);
+unsigned int *YgSys_CardDetail_DrawSimpleFace(unsigned int *list, int x, int y, int id);
+unsigned int *EhPckt_GuEnable(unsigned int *list, int state);
+unsigned int *EhPckt_GuDisable(unsigned int *list, int state);
+unsigned int *EhPckt_GuTexFlush(unsigned int *list);
+unsigned int *EhPckt_GuTexFunc(unsigned int *list, int func, int comp);
+unsigned int *EhPckt_GuTexMode(unsigned int *list, int psm, int maxmips, int a2, int swizzle);
+unsigned int *EhPckt_GuTexImage(unsigned int *list, int mip, int w, int h, int tbw, void *addr);
 unsigned int *dl_tex_offset(float u, float v, unsigned int *list);
 unsigned int *dl_tex_scale(float u, float v, unsigned int *list);
-unsigned int *dl_tex_wrap(unsigned int *list, int u, int v);
-unsigned int *dl_tex_env_color(unsigned int *list, unsigned int color);
-unsigned int *gim_set_texture_frame(unsigned int *list, void *gim, int frame);
+unsigned int *EhPckt_GuTexWrap(unsigned int *list, int u, int v);
+unsigned int *EhPckt_GuTexEnvColor(unsigned int *list, unsigned int color);
+unsigned int *EhGimPckt_SetTextureFrame(unsigned int *list, void *gim, int frame);
 int strcmp(const char *a, const char *b);
-int charmap_lookup(int id, int a1);
-int snd_channel_get_u32(int ch);
-int bgm_query(int h, int what);
-unsigned int *gfx_get_state(void);
-unsigned int *dl_select_layer(int layer, int *size);
-int dl_get_layer(void);
-int dl_set_list(unsigned int *list);
-void mtx_set_mode(int mode);
-void mtx_push(void);
-void mtx_pop(void);
-void mtx_identity(void);
-void mtx_translate(float *v);
-void mtx_mult(float *m);
-void mtx_get34(float *m);
-float *quat_to_mat4(float *out, float *q);
-void mat4_mul(float *r, float *a, float *b);
-void model_draw(void *mdl, void *draw);
-void *model_hook(void *mdl, int which, void *fn);
-float vec4_distance_xyz(float *a, float *b);
-unsigned int *dl_alpha_test(unsigned int *list, int func, int ref, int mask);
-unsigned int *dl_depth_mask(unsigned int *list, int mask);
-unsigned int *draw_set_offsets(unsigned int *list, int tw, int th, int w, int h);
-unsigned int *draw_sprite(unsigned int *list, int x, int y, int z, int u, int v, int flip_uv, int flip_xy);
-unsigned int *gim_set_texture(unsigned int *list, void *gim);
-unsigned int *dl_blend_func(unsigned int *list, int op, int src, int dst, unsigned int srcfix, unsigned int dstfix);
-unsigned int *dl_ambient_color(unsigned int *list, unsigned int color);
-void se_play(int id);
-unsigned int *gfx_begin_2d(unsigned int *list);
-unsigned int *gfx_end_2d(unsigned int *list);
-int ehf_get_frame_count(void *e);
-int ehf_get_cur_frame(void *e);
-unsigned int *ehf_draw(unsigned int *list, void *e, void *opts);
-int ehf_get_data_ptr(void *e);
-void ehf_get_size(void *e, int *target, int *limit);
-int ehf_set_frame_alias(void *e, int frame);
-int ehf_set_anim(void *e, int target, int limit);
-void req_flag_set(int i);
-int cfg_get_bits_1_3_4(void);
-int cfg_get_language(void);
-int sysvar_get_a98(void);
+int YgSys_GetChrPatternID(int id, int a1);
+int YgSys_SndGetDuelVoice_PlayingID(int ch);
+int YgSys_SndGetWaveVolumeVoice(int h, int what);
+unsigned int *EhGe_GetInfo(void);
+unsigned int *EhPckt_Open(int layer, int *size);
+int EhPckt_GetCurType(void);
+int EhPckt_Close(unsigned int *list);
+void EhGum_MatrixMode(int mode);
+void EhGum_PushMatrix(void);
+void EhGum_PopMatrix(void);
+void EhGum_LoadIdentity(void);
+void EhGum_Translate(float *v);
+void EhGum_MultMatrix(float *m);
+void EhGum_StoreMatrix(float *m);
+float *sceVfpuQuaternionToMatrix(float *out, float *q);
+void sceVfpuMatrix4Mul(float *r, float *a, float *b);
+void tgModel_Draw(void *mdl, void *draw);
+void *tgModel_SetUserCallBack(void *mdl, int which, void *fn);
+float sceVfpuVector4DistanceXYZ(float *a, float *b);
+unsigned int *EhPckt_GuAlphaFunc(unsigned int *list, int func, int ref, int mask);
+unsigned int *EhPckt_GuDepthMask(unsigned int *list, int mask);
+unsigned int *EhPckt_GuSpriteMode(unsigned int *list, int tw, int th, int w, int h);
+unsigned int *EhPckt_GuDrawSprite(unsigned int *list, int x, int y, int z, int u, int v, int flip_uv, int flip_xy);
+unsigned int *EhGimPckt_SetTextureSimple(unsigned int *list, void *gim);
+unsigned int *EhPckt_GuBlendFunc(unsigned int *list, int op, int src, int dst, unsigned int srcfix, unsigned int dstfix);
+unsigned int *EhPckt_GuAmbientColor(unsigned int *list, unsigned int color);
+void YgSys_SndPlaySE(int id);
+unsigned int *EhfDraw_SetupViewPre(unsigned int *list);
+unsigned int *EhfDraw_SetupViewPost(unsigned int *list);
+int EhfDraw_GetCurrentFrame(void *e);
+int EhfDraw_GetFrameMarker(void *e);
+unsigned int *EhfDraw_DrawParam(unsigned int *list, void *e, void *opts);
+int EhfDraw_GetLastFrame(void *e);
+void EhfDraw_GetLoopRange(void *e, int *target, int *limit);
+int EhfDraw_SetCurrentFrame(void *e, int frame);
+int EhfDraw_SetLoopRange(void *e, int target, int limit);
+void YgSys_xDuel_SetBusy(int i);
+int YgSys_GetDuelActionSpeed(void);
+int YgSys_GetLang(void);
+int YgSys_IsNetActive(void);
 
 /* cross-file calls of this range */
 void dd_cursor_set(int player, int zone, int idx, int save);
@@ -78,12 +78,12 @@ void dd_cutin_play(DdCutinDesc *d);
 void dd_ev_reset(int player);
 void dd_ev_slot_set(int i, int a, int b, int c);
 void dd_ev_8817670(int v);
-unsigned short *dlg_get_text(int id);
-unsigned short region_pick_value(int flag);
-unsigned int cfg_get_flag(int which);
-int card_get_atk(int id);
-int card_get_def(int id);
-int card_is_attribute9(int id);
+unsigned short *DIALOG_GetDialogText(int id);
+unsigned short YgSys_GetAssignButton(int flag);
+unsigned int YgSys_IsDuelOption(int which);
+int CARD_GetAtk(int id);
+int CARD_GetDef(int id);
+int CARD_IsThisToken(int id);
 
 /* message window (dd_msg_win.c): one MenuWidget shared by the duel's questions and choices */
 typedef struct DdMsgWin {              /* 0x08C58A40, 0x144 */
@@ -92,7 +92,7 @@ typedef struct DdMsgWin {              /* 0x08C58A40, 0x144 */
     void *(*draw_hook)(void *dl);      /* +0x124 drawing before the window */
     void (*on_move)(MenuWidget *w, int old, int cur); /* +0x128 the cursor moved */
     int (*update)(void);               /* +0x12C replaces the menu update */
-    int result;                        /* +0x130 menu_update's last answer */
+    int result;                        /* +0x130 YgSelWnd_Cont's last answer */
     unsigned short *title;             /* +0x134 heap copies of the texts */
     unsigned short *text;              /* +0x138 */
     int x13c;                          /* +0x13C */

@@ -348,7 +348,7 @@ done:
         return 0;
     fld_cmd_start(8, &arg);
     while (!fld_cmd_poll(8, &res))
-        sys_frame_wait();
+        blkVSync();
     return 1;
 }
 
@@ -363,7 +363,7 @@ int st_fld_partner(int chr)
     if (fld_cmd_start(0xB, arg) == 0)
         return 0;
     while (!fld_cmd_poll(0xB, &res))
-        sys_frame_wait();
+        blkVSync();
     return 1;
 }
 
@@ -384,7 +384,7 @@ int st_fld_events(void)
     arg.list = buf;
     fld_cmd_start(6, &arg);
     while (!fld_cmd_poll(6, &res))
-        sys_frame_wait();
+        blkVSync();
     return 1;
 }
 
@@ -405,7 +405,7 @@ int st_fld_pickups(void)
     arg.list = buf;
     fld_cmd_start(7, &arg);
     while (!fld_cmd_poll(7, &res))
-        sys_frame_wait();
+        blkVSync();
     return 1;
 }
 
@@ -418,7 +418,7 @@ void st_fld_night(void)
     arg = st_sv_alt();
     fld_cmd_start(1, &arg);
     while (!fld_cmd_poll(1, &res))
-        sys_frame_wait();
+        blkVSync();
 }
 
 /* room links: where each character can be met and the doors open today (fld command 2) */
@@ -496,7 +496,7 @@ void st_fld_links(void)
         arg.ndoors = 20;
     fld_cmd_start(2, &arg);
     while (!fld_cmd_poll(2, &res))
-        sys_frame_wait();
+        blkVSync();
 }
 
 /* starts the fade-in of the field (fld command 0x1F), with the pending event when on */
@@ -547,5 +547,5 @@ void st_fld_fade_out_wait(void)
 {
     st_fld_fade_out();
     while (!st_fld_fade_out_done())
-        sys_frame_wait();
+        blkVSync();
 }

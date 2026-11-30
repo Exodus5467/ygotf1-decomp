@@ -8,57 +8,57 @@
 #include "ehsys.h"
 #include "game.h"
 
-unsigned short *table_get_entry(void *table, int i);
-void *ehp_find(void *pack, const char *name, int flags);
-void recipe_load(int n, RecipeData *out);
-void *heap_alloc(void *heap, int size);
-void heap_set_level(void *heap, void *p);
-int sysflag_test(unsigned int bit);
-void sysflag_set(unsigned int bit);
-int sysflag_get2(int id);
-void sysflag_set2(int id, int value);
-int deck_slot_get_level(int i);
-static void sort_u16_desc(unsigned short *a, int n);
-static int state_noop_update(void);
-static int state_noop_exit(void);
-void cfg_set_byte0_bits0_2(int v);
+unsigned short *YgSys_GetStrFromResource(void *table, int i);
+void *EhFolder_SearchFile(void *pack, const char *name, int flags);
+void YgSys_Recipe_Id2Deck(int n, RecipeData *out);
+void *EhHeap_Alloc(void *heap, int size);
+void EhHeap_Free(void *heap, void *p);
+int YgSys_IsExtra(unsigned int bit);
+void YgSys_SetExtra(unsigned int bit);
+int YgSys_GetBoxStatus(int id);
+void YgSys_SetBoxStatus(int id, int value);
+int YgSys_GetNpcPairStatus(int i);
+static void lYgSys_wbSort(unsigned short *a, int n);
+static int lYgSys_LoadingProc(void);
+static int lYgSys_LoadingTerm(void);
+void YgSys_SetLang(int v);
 
 /* Enters a stage: records (which, v) in deck_cur, resets the flag records and tracks the max stage. */
-void sysflag_apply(unsigned int which, unsigned short v)
+void YgSys_InitChapter(unsigned int which, unsigned short v)
 {
-    SysSave *s = sysstate_get();
-    DeckCur *cur = deck_cur_get();
+    SysSave *s = YgSys_GetPersonalInfoPtr();
+    DeckCur *cur = YgSys_GetChapterPtr();
 
     cur->bit0 = 0;
     cur->which = which;
     cur->val = v;
-    sysflag_recs_init();
+    lYgSys_ResetAllPackStock();
     if (which == 1) {
-        if (sysflag_get2(2) == 2)
-            sysflag_set2(2, 1);
-        if (sysflag_get2(5) == 2)
-            sysflag_set2(5, 1);
+        if (YgSys_GetBoxStatus(2) == 2)
+            YgSys_SetBoxStatus(2, 1);
+        if (YgSys_GetBoxStatus(5) == 2)
+            YgSys_SetBoxStatus(5, 1);
     }
     if (s->unk97e8 < (int)which)
         s->unk97e8 = which;
 }
 
-void deck_cur_get_u16_0(short *out)
+void YgSys_GetChapter(short *out)
 {
-    *out = *(short *)deck_cur_get();
+    *out = *(short *)YgSys_GetChapterPtr();
 }
 
-void deck_cur_set_bit0(void)
+void YgSys_SetContinueChapter(void)
 {
-    DeckCur *c = deck_cur_get();
+    DeckCur *c = YgSys_GetChapterPtr();
     c->bit0 = 1;
 }
 
-unsigned short *chara_get_name(int i, int j)
+unsigned short *YgSys_GetChrNameFromID(int i, int j)
 {
     char name[32];
 
-    switch (cfg_get_language()) {
+    switch (YgSys_GetLang()) {
     case 0:
         strcpy(name, "chr_name_j.bin");
         break;
@@ -80,10 +80,10 @@ unsigned short *chara_get_name(int i, int j)
     default:
         return 0;
     }
-    return table_get_entry(ehp_find(pack_chr_name, name, 0), i + j * 2);
+    return YgSys_GetStrFromResource(EhFolder_SearchFile(_binary_cname_bin, name, 0), i + j * 2);
 }
 
-int value_to_tier(int v)
+int YgSys_GetNpcType(int v)
 {
     if (v >= 2) {
         if (v < 9)
@@ -97,46 +97,46 @@ int value_to_tier(int v)
 }
 
 /* Raises character `i`'s deck level to `n` and awards the related flags. */
-void deck_slot_set_level(int i, int n)
+void YgSys_SetNpcPairStatus(int i, int n)
 {
-    DeckSlot *d = &deck_slots_get()[i];
+    DeckSlot *d = &YgSys_GetUnlockNpcPtr()[i];
     int c;
     int k;
 
     if (n < 4) {
         if (d->level < n)
             d->level = n;
-        if (sysflag_get2(0x19) == 0) {
+        if (YgSys_GetBoxStatus(0x19) == 0) {
             n = 0;
             for (i = 2; i < 0x98; i++) {
-                if (deck_slot_get_level(i) == 3)
+                if (YgSys_GetNpcPairStatus(i) == 3)
                     n++;
             }
             if (n >= 5)
-                sysflag_set2(0x19, 2);
+                YgSys_SetBoxStatus(0x19, 2);
         }
         c = 0;
         for (k = 2; k < 9; k++) {
-            if (deck_slot_get_level(k) == 3)
+            if (YgSys_GetNpcPairStatus(k) == 3)
                 c++;
         }
-        if (sysflag_test(7) == 0 && c >= 1)
-            sysflag_set(7);
-        if (sysflag_test(8) == 0 && c >= 2)
-            sysflag_set(8);
-        if (sysflag_test(0) == 0 && c >= 7)
-            sysflag_set(0);
+        if (YgSys_IsExtra(7) == 0 && c >= 1)
+            YgSys_SetExtra(7);
+        if (YgSys_IsExtra(8) == 0 && c >= 2)
+            YgSys_SetExtra(8);
+        if (YgSys_IsExtra(0) == 0 && c >= 7)
+            YgSys_SetExtra(0);
     }
 }
 
-int deck_slot_get_level(int i)
+int YgSys_GetNpcPairStatus(int i)
 {
-    return deck_slots_get()[i].level;
+    return YgSys_GetUnlockNpcPtr()[i].level;
 }
 
-void deck_slot_add_card(int i, unsigned int id)
+void YgSys_AddNpcRecipe(int i, unsigned int id)
 {
-    DeckSlot *d = &deck_slots_get()[i];
+    DeckSlot *d = &YgSys_GetUnlockNpcPtr()[i];
     int n = d->count;
     int k;
 
@@ -150,19 +150,19 @@ void deck_slot_add_card(int i, unsigned int id)
     }
 }
 
-DeckSlot *deck_slot_get(int i)
+DeckSlot *YgSys_GetUnlockNpcInfo(int i)
 {
-    return &deck_slots_get()[i];
+    return &YgSys_GetUnlockNpcPtr()[i];
 }
 
-unsigned short deck_slot_get_value(int i)
+unsigned short YgSys_GetTrust(int i)
 {
-    return deck_slots_get()[i].value;
+    return YgSys_GetUnlockNpcPtr()[i].value;
 }
 
-void deck_slot_set_value(int i, int v)
+void YgSys_SetTrust(int i, int v)
 {
-    DeckSlot *d = &deck_slots_get()[i];
+    DeckSlot *d = &YgSys_GetUnlockNpcPtr()[i];
 
     if (v < 0)
         d->value = 0;
@@ -172,9 +172,9 @@ void deck_slot_set_value(int i, int v)
         d->value = v;
 }
 
-void deck_slot_add_value(int i, int delta)
+void YgSys_UpdateTrust(int i, int delta)
 {
-    DeckSlot *d = &deck_slots_get()[i];
+    DeckSlot *d = &YgSys_GetUnlockNpcPtr()[i];
 
     int v = d->value + delta;
 
@@ -187,9 +187,9 @@ void deck_slot_add_value(int i, int delta)
     }
 }
 
-int deck_find_best_slot(void)
+int YgSys_GetTrustMaxNPC(void)
 {
-    DeckSlot *d = deck_slots_get();
+    DeckSlot *d = YgSys_GetUnlockNpcPtr();
     int i, best = 2, bestv = 0;
 
     for (i = 2; i < 0x98; i++) {
@@ -201,9 +201,9 @@ int deck_find_best_slot(void)
     return best;
 }
 
-void deck_name_set(int i, unsigned short c)
+void YgSys_ReciveRecipeFromNpc(int i, unsigned short c)
 {
-    DeckName *r = &deck_names_get()[i];
+    DeckName *r = &YgSys_GetFixRecipePtr()[i];
 
     if (r->set == 0) {
         r->set = 1;
@@ -211,12 +211,12 @@ void deck_name_set(int i, unsigned short c)
     }
 }
 
-DeckName *deck_name_get(int i)
+DeckName *YgSys_GetFixRecipeInfo(int i)
 {
-    return &deck_names_get()[i];
+    return &YgSys_GetFixRecipePtr()[i];
 }
 
-static void sort_u16_desc(unsigned short *a, int n)
+static void lYgSys_wbSort(unsigned short *a, int n)
 {
     int i, j;
     unsigned short t;
@@ -233,33 +233,33 @@ static void sort_u16_desc(unsigned short *a, int n)
 }
 
 /* Nonzero when the current deck has the same main and side cards as recipe `n`. */
-int deck_equals_recipe(int n)
+int YgSys_IsFollowsRecipe(int n)
 {
     int equal = 0;
     RecipeData *a;
     RecipeData *b = 0;
     unsigned int i;
 
-    a = heap_alloc(g_game.heap, sizeof(RecipeData));
+    a = EhHeap_Alloc(gYgSys.heap, sizeof(RecipeData));
     if (a != 0) {
         memset(a, 0, sizeof(RecipeData));
-        b = heap_alloc(g_game.heap, sizeof(RecipeData));
+        b = EhHeap_Alloc(gYgSys.heap, sizeof(RecipeData));
         if (b != 0) {
             memset(b, 0, sizeof(RecipeData));
-            recipe_load(n, a);
-            if (a->n_main == deck_count(1) && a->n_side == deck_count(3)) {
+            YgSys_Recipe_Id2Deck(n, a);
+            if (a->n_main == YgSys_GetDeckCount(1) && a->n_side == YgSys_GetDeckCount(3)) {
                 for (i = 0; i < a->n_main; i++)
-                    b->main_ids[i] = deck_get_card(1, i);
+                    b->main_ids[i] = YgSys_GetCardInDeck(1, i);
                 for (i = 0; i < a->n_side; i++)
-                    b->side_ids[i] = deck_get_card(3, i);
-                sort_u16_desc(a->main_ids, a->n_main);
-                sort_u16_desc(b->main_ids, a->n_main);
+                    b->side_ids[i] = YgSys_GetCardInDeck(3, i);
+                lYgSys_wbSort(a->main_ids, a->n_main);
+                lYgSys_wbSort(b->main_ids, a->n_main);
                 for (i = 0; i < a->n_main; i++) {
                     if (a->main_ids[i] != b->main_ids[i])
                         goto done;
                 }
-                sort_u16_desc(a->side_ids, a->n_side);
-                sort_u16_desc(b->side_ids, a->n_side);
+                lYgSys_wbSort(a->side_ids, a->n_side);
+                lYgSys_wbSort(b->side_ids, a->n_side);
                 for (i = 0; i < a->n_side; i++) {
                     if (a->side_ids[i] != b->side_ids[i])
                         goto done;
@@ -270,52 +270,52 @@ int deck_equals_recipe(int n)
     }
 done:
     if (a != 0)
-        heap_set_level(g_game.heap, a);
+        EhHeap_Free(gYgSys.heap, a);
     if (b != 0)
-        heap_set_level(g_game.heap, b);
+        EhHeap_Free(gYgSys.heap, b);
     return equal;
 }
 
-SaveRec *sysstate_rec_get(int i)
+SaveRec *YgSys_GetUserRecipePtr(int i)
 {
-    return &sysstate_get()->recs[i];
+    return &YgSys_GetPersonalInfoPtr()->recs[i];
 }
 
-void req_flags_clear(void)
+void YgSys_xDuel_ResetBusyALL(void)
 {
-    memset(g_game.req_flags, 0, sizeof g_game.req_flags);
+    memset(gYgSys.req_flags, 0, sizeof gYgSys.req_flags);
 }
 
-void req_flag_set(int i)
+void YgSys_xDuel_SetBusy(int i)
 {
-    g_game.req_flags[i] = 1;
+    gYgSys.req_flags[i] = 1;
 }
 
-int req_flag_get(int i)
+int YgSys_xDuel_IsBusy(int i)
 {
-    return g_game.req_flags[i];
+    return gYgSys.req_flags[i];
 }
 
-int req_flags_any(void)
+int YgSys_xDuel_IsBusyALL(void)
 {
     int i = 0;
 
     do {
-        if (req_flag_get(i++))
+        if (YgSys_xDuel_IsBusy(i++))
             return 1;
     } while (i <= 0x4A);
     return 0;
 }
 
-unsigned char sysstate_get_byte_97d0(int i)
+unsigned char YgSys_GetTutorialStatus(int i)
 {
-    unsigned char *p = (unsigned char *)sysstate_get();
+    unsigned char *p = (unsigned char *)YgSys_GetPersonalInfoPtr();
     return p[i + (int)&((SysSave *)0)->byte_97d0];
 }
 
-void sysstate_max_byte_97d0(int i, unsigned char v)
+void YgSys_SetTutorialStatus(int i, unsigned char v)
 {
-    SysSave *s = sysstate_get();
+    SysSave *s = YgSys_GetPersonalInfoPtr();
 
     if (i < 0x18) {
         if (s->byte_97d0[i] < v)
@@ -323,20 +323,20 @@ void sysstate_max_byte_97d0(int i, unsigned char v)
     }
 }
 
-void sys_state_set_default_callbacks(void)
+void YgSys_LoadingStart(void)
 {
-    sys_state_set_callbacks(0, state_noop_update, state_noop_exit);
+    EhSys_ChangeMode(0, lYgSys_LoadingProc, lYgSys_LoadingTerm);
 }
 
-static int state_noop_update(void)
-{
-}
-
-static int state_noop_exit(void)
+static int lYgSys_LoadingProc(void)
 {
 }
 
-int region_get(void)
+static int lYgSys_LoadingTerm(void)
+{
+}
+
+int YgSys_GetSaleZone(void)
 {
 #ifdef REGION_JP
     return 0; /* JP build */
@@ -345,57 +345,57 @@ int region_get(void)
 #endif
 }
 
-unsigned short region_pick_value(int flag)
+unsigned short YgSys_GetAssignButton(int flag)
 {
     unsigned short v[2] = { 0x2000, 0x4000 };
     unsigned int idx = 0;
 
-    if (region_get())
+    if (YgSys_GetSaleZone())
         idx ^= 1;
     if (flag == 1)
         idx ^= 1;
     return v[idx];
 }
 
-int cfg_get_language(void)
+int YgSys_GetLang(void)
 {
-    return cfg_get()->lang;
+    return YgSys_GetOption()->lang;
 }
 
-void lang_apply(void)
+void YgSys_SetDefaultLang(void)
 {
-    switch (region_get()) {
+    switch (YgSys_GetSaleZone()) {
     case 0:
-        cfg_set_byte0_bits0_2(0);
+        YgSys_SetLang(0);
         break;
     case 1:
     case 6:
-        cfg_set_byte0_bits0_2(1);
+        YgSys_SetLang(1);
         break;
     case 2:
-        cfg_set_byte0_bits0_2(2);
+        YgSys_SetLang(2);
         break;
     case 3:
-        cfg_set_byte0_bits0_2(3);
+        YgSys_SetLang(3);
         break;
     case 4:
-        cfg_set_byte0_bits0_2(4);
+        YgSys_SetLang(4);
         break;
     case 5:
-        cfg_set_byte0_bits0_2(5);
+        YgSys_SetLang(5);
         break;
     }
 }
 
-void cfg_set_byte0_bits0_2(int v)
+void YgSys_SetLang(int v)
 {
-    SysConfig *c = cfg_get();
+    SysConfig *c = YgSys_GetOption();
     c->lang = v & 7;
 }
 
-int region_to_lang_group(void)
+int YgSys_GetParentalLevel(void)
 {
-    switch (region_get()) {
+    switch (YgSys_GetSaleZone()) {
     case 0:
         return 1;
     case 1:
@@ -411,11 +411,11 @@ int region_to_lang_group(void)
     }
 }
 
-unsigned short *sysmsg_get(int i)
+unsigned short *YgSys_GetSysMessage(int i)
 {
     char name[32];
 
-    switch (cfg_get_language()) {
+    switch (YgSys_GetLang()) {
     case 0:
         strcpy(name, "sysmsg_j.bin");
         break;
@@ -437,5 +437,5 @@ unsigned short *sysmsg_get(int i)
     default:
         return 0;
     }
-    return table_get_entry(ehp_find(pack_sysmsg, name, 0), i);
+    return YgSys_GetStrFromResource(EhFolder_SearchFile(_binary_sysmsg_bin, name, 0), i);
 }

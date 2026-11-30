@@ -1,5 +1,5 @@
 /* CIP / CPM card image archives (card/cardh_<l>.cip, card/cardm_<l>.cip): fixed-size slots of
-   `chunks` x 0x800 bytes read on demand through ehfile_read_async into a caller-supplied buffer that
+   `chunks` x 0x800 bytes read on demand through EhFile_NbReadPartially into a caller-supplied buffer that
    holds the Cip header, the id table and the slot ring. See docs/formats.md. */
 #ifndef CIP_H
 #define CIP_H
@@ -27,7 +27,7 @@ typedef struct Cip {
     int bufsize;                       /* +0x84 bytes available from this struct on */
     char ready : 1;                    /* +0x88 header and table loaded */
     char busy : 1;                     /* a slot read is in flight */
-    char prefetch : 1;                 /* read the whole file sequentially (cip_prefetch) */
+    char prefetch : 1;                 /* read the whole file sequentially (lCIP_AllReadStart) */
     char closed : 1;
     char pad88 : 4;
     unsigned char pad89[3];
@@ -43,13 +43,13 @@ typedef struct Cip {
 } Cip;                                 /* 0xDC */
 
 /* The handle is the caller's buffer (a Cip followed by the file data); the exported API takes void *. */
-void *cip_open_h(void *handle, int bufsize, int prefetch);
-void *cip_open_m(void *handle, int bufsize, int prefetch);
-int cip_is_loaded(Cip *c);
-void cip_close(Cip *c);
-int cip_is_idle(Cip *c);
-unsigned int cip_read_card(void *handle, int id, int variant);
-unsigned int *cip_get_image(unsigned int *list, void *handle, int id, int variant, int *loaded_out);
-int cip_query(void *handle, int id, int variant);
+void *YgSysCIP_CreateHandle(void *handle, int bufsize, int prefetch);
+void *YgSysCIP_CreateMiddleHandle(void *handle, int bufsize, int prefetch);
+int YgSysCIP_IsCreated(Cip *c);
+void YgSysCIP_DestroyHandle(Cip *c);
+int YgSysCIP_IsDestroyed(Cip *c);
+unsigned int YgSysCIP_GetGimImage(void *handle, int id, int variant);
+unsigned int *YgSysCIP_SetCardTexture(unsigned int *list, void *handle, int id, int variant, int *loaded_out);
+int YgSysCIP_GetCardStatus(void *handle, int id, int variant);
 
 #endif

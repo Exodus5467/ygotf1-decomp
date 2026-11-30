@@ -130,7 +130,7 @@ void tpanel_list_init(TPanel *p, void *heap)
     MenuWidget *w = &p->mw;
     MenuItemDef *d = &w->def;
 
-    menu_reset(w);
+    YgSelWnd_Term(w);
     memset(w, 0, sizeof(*w));
     d->visible = 1;
     d->style = 0;
@@ -275,10 +275,10 @@ void *ttab_draw(void *list, TTab *t, unsigned short i, int a, int sel)
         }
         list = tmenu_gfx_setup(list, 0);
         if (sel)
-            list = dl_color(list, t->color);
+            list = EhPckt_GuColor(list, t->color);
         else
-            list = dl_color(list, t->color_off);
-        list = gim_set_texture(list, ehp_find(title_pack(), title_sprite_gim(title_sprites2, 16), 0));
+            list = EhPckt_GuColor(list, t->color_off);
+        list = EhGimPckt_SetTextureSimple(list, EhFolder_SearchFile(title_pack(), title_sprite_gim(title_sprites2, 16), 0));
         for (j = 0; j < 3; j++) {
             short v, x, y, h, u, pw, w;
 
@@ -303,8 +303,8 @@ void *ttab_draw(void *list, TTab *t, unsigned short i, int a, int sel)
             }
             x += t->x;
             y += t->y;
-            list = draw_set_offsets(list, s.tw, s.th, pw, h);
-            list = draw_sprite(list, x, y, 0, u, v, s.a, s.b);
+            list = EhPckt_GuSpriteMode(list, s.tw, s.th, pw, h);
+            list = EhPckt_GuDrawSprite(list, x, y, 0, u, v, s.a, s.b);
         }
         if (t->draw)
             list = ((void *(*)(void *, unsigned short, int, int, int, int))t->draw)(list, i, t->x, t->y, t->w, t->h);
@@ -393,7 +393,7 @@ int tpanel_update(TPanel *p)
     TBox *b = &p->box;
     MenuWidget *w = &p->mw;
     int last = 0;
-    unsigned int trig = pad_get()->b.trig;
+    unsigned int trig = EhPad_Get()->b.trig;
     int r;
 
     if (trig)
@@ -408,7 +408,7 @@ int tpanel_update(TPanel *p)
             p->cur--;
     }
     if (p->f2) {
-        r = menu_update(w);
+        r = YgSelWnd_Cont(w);
         b->pos = w->scroll + w->cursor;
         b->cursor = w->cursor;
     }
@@ -562,8 +562,8 @@ void *tframe(void *list, unsigned int color, int x, int y, int w, int h, TFrameK
         ch = 0;
     y2 = y1 + ch;
     list = tmenu_gfx_setup(list, 0);
-    list = dl_color(list, color);
-    list = gim_set_texture(list, ehp_find(title_pack(), title_sprite_gim(title_sprites2, kind), 0));
+    list = EhPckt_GuColor(list, color);
+    list = EhGimPckt_SetTextureSimple(list, EhFolder_SearchFile(title_pack(), title_sprite_gim(title_sprites2, kind), 0));
     for (pass = 0; pass < passes; pass++) {
         if (pass != 0 && kind == 102)
             dv = pass << 5;
@@ -625,8 +625,8 @@ void *tframe(void *list, unsigned int color, int x, int y, int w, int h, TFrameK
                 py = y2;
                 break;
             }
-            list = draw_set_offsets(list, tw, th, pw, ph);
-            list = draw_sprite(list, px, py, 0, u, v, s.a, s.b);
+            list = EhPckt_GuSpriteMode(list, tw, th, pw, ph);
+            list = EhPckt_GuDrawSprite(list, px, py, 0, u, v, s.a, s.b);
         }
     }
     return list;
@@ -643,16 +643,16 @@ void *tframe_tab(void *list, unsigned int color, short x, short y)
     short u, v, a, b, th, tw;
 
     list = tmenu_gfx_setup(list, 0);
-    list = dl_color(list, color);
-    list = gim_set_texture(list, ehp_find(title_pack(), title_sprite_gim(title_sprites2, 30), 0));
+    list = EhPckt_GuColor(list, color);
+    list = EhGimPckt_SetTextureSimple(list, EhFolder_SearchFile(title_pack(), title_sprite_gim(title_sprites2, 30), 0));
     u = title_sprites2[39].u;
     v = title_sprites2[39].v;
     a = title_sprites2[39].a;
     b = title_sprites2[39].b;
     th = title_sprites2[39].th;
     tw = title_sprites2[39].tw;
-    list = draw_set_offsets(list, tw, th, tw, th);
-    return draw_sprite(list, x, y, 0, u, v, a, b);
+    list = EhPckt_GuSpriteMode(list, tw, th, tw, th);
+    return EhPckt_GuDrawSprite(list, x, y, 0, u, v, a, b);
 }
 
 /* scrollbar thumb of a box: position and length */
@@ -726,8 +726,8 @@ void *tscroll_draw(void *list, unsigned int color, int x, int y, int h, int pos,
         tl = 0;
     ty2 = ty + tl;
     list = tmenu_gfx_setup(list, 0);
-    list = dl_color(list, color);
-    list = gim_set_texture(list, ehp_find(title_pack(), title_sprite_gim(title_sprites2, 49), 0));
+    list = EhPckt_GuColor(list, color);
+    list = EhGimPckt_SetTextureSimple(list, EhFolder_SearchFile(title_pack(), title_sprite_gim(title_sprites2, 49), 0));
     for (i = 53; i <= 58; i++) {
         s = title_sprites2[i];
         u = s.u;
@@ -760,8 +760,8 @@ void *tscroll_draw(void *list, unsigned int color, int x, int y, int h, int pos,
             py = ty2;
             break;
         }
-        list = draw_set_offsets(list, tw, s.th, tw, ph);
-        list = draw_sprite(list, px, py, 0, u, v, s.a, s.b);
+        list = EhPckt_GuSpriteMode(list, tw, s.th, tw, ph);
+        list = EhPckt_GuDrawSprite(list, px, py, 0, u, v, s.a, s.b);
     }
     for (i = 49; i <= 52; i++) {
         t = title_sprites2[i];
@@ -789,12 +789,12 @@ void *tscroll_draw(void *list, unsigned int color, int x, int y, int h, int pos,
             break;
         }
         if ((unsigned int)(i - 51) < 2)
-            list = dl_color(list, (unsigned char)(0xFF - title_get_ticks() % 16 * 0xFF / 15) << 24 | 0xFFFFFF);
+            list = EhPckt_GuColor(list, (unsigned char)(0xFF - title_get_ticks() % 16 * 0xFF / 15) << 24 | 0xFFFFFF);
         else
-            list = dl_color(list, color);
+            list = EhPckt_GuColor(list, color);
         if (show) {
-            list = draw_set_offsets(list, tw, sh, tw, sh);
-            list = draw_sprite(list, px, py, 0, u, v, t.a, t.b);
+            list = EhPckt_GuSpriteMode(list, tw, sh, tw, sh);
+            list = EhPckt_GuDrawSprite(list, px, py, 0, u, v, t.a, t.b);
         }
     }
     return list;
@@ -992,9 +992,9 @@ void *tbox_help(void *list, int id, int file)
     b->cursor = 0;
     b->text = title_text(id, file);
     b->draw = 0;
-    font_set_size(12, 12);
-    font_set_color(0xFF004040);
-    font_set_flag4(1);
+    YgFont_SetSize(12, 12);
+    YgFont_SetDefaultColor(0xFF004040);
+    YgFont_SetShadowFlg(1);
     return tbox_draw(list, b);
 }
 

@@ -6,15 +6,15 @@
    up/down is held (tpad_accel). */
 #include "libtitle.h"
 #ifndef __MWERKS__ /* port: the original calls these without a prototype; one here changes the mwcc object */
-unsigned short recipe_get_id(int i);
+unsigned short YgSys_Recipe_GetLevel(int i);
 #endif
-void recipe_load(int n, RecipeData *out);
-int deck_validate(RecipeData *deck, int with_side);
+void YgSys_Recipe_Id2Deck(int n, RecipeData *out);
+int YgSys_Recipe_DoUseDuel(RecipeData *deck, int with_side);
 
 void tpt_set(short i, int kind, int type2, int src, int deck);
 void tpt_set_all(short i, int kind, int type2, int src, int deck, void *name, void *deckname);
-unsigned short *chara_get_name(int set, int id);
-unsigned short *recipe_get_name(int n);
+unsigned short *YgSys_GetChrNameFromID(int set, int id);
+unsigned short *YgSys_Recipe_GetNameFromID(int n);
 void *title_text_frame(void *list, int x, int y, int w, unsigned short *text, int align);
 void *tnum_draw(void *list, short x, short y, int n, int step, unsigned short digits, int zeros);
 #ifdef __MWERKS__
@@ -26,12 +26,12 @@ void *tnum_draw_spr(void *list, short x, short y, unsigned int n, short digits);
 void tscroll_calc2(short *pos, short *len, int count, int n, int top, int sel, int x, short y, short h);
 void *tscroll_draw(void *list, unsigned int color, int x, int y, int h, int pos, int len);
 void *tframe_cursor(void *list, unsigned int color, int x, int y, int w, int h);
-void font_set_flag4(int on);
-unsigned int pad_get_repeat(void);
-void pad_set_repeat(int delay, int rate);
-void pad_set_repeat_from_fps(void);
+void YgFont_SetShadowFlg(int on);
+unsigned int EhPad_GetRepCount(void);
+void EhPad_SetRepCount(int delay, int rate);
+void EhPad_SetRepCountDefault(void);
 int tdl_seat_of(int sub, int i);
-DeckName *deck_name_get(int i);
+DeckName *YgSys_GetFixRecipeInfo(int i);
 
 void tdl_decks_build(int type);
 int tdl_deck_check(RecipeData *r);
@@ -117,10 +117,10 @@ void tdl_decks_build(int type)
         skip = 0;
         n = 0;
         for (i = 1; i < 0x15F; i++) {
-            dn = deck_name_get(i);
-            if (recipe_get_id(i) != 0) {
+            dn = YgSys_GetFixRecipeInfo(i);
+            if (YgSys_Recipe_GetLevel(i) != 0) {
                 if (dn->set) {
-                    recipe_load(i, &rec);
+                    YgSys_Recipe_Id2Deck(i, &rec);
                     e->recipe[n].ok = tdl_deck_check(&rec);
                     e->recipe[n].num = i - skip;
                     e->recipe[n].id = i;
@@ -134,11 +134,11 @@ void tdl_decks_build(int type)
         }
         for (i = 0; i < 51; i++) {
             if (i == 0) {
-                deck_copy_out(&own);
+                YgSys_CopyDeck(&own);
                 e->saved[i].ok = tdl_deck_check(&own);
                 e->saved[i].id = i;
             } else {
-                sr = sysstate_rec_get(i - 1);
+                sr = YgSys_GetUserRecipePtr(i - 1);
                 if (sr->used) {
                     e->saved[i].ok = tdl_deck_check(&sr->recipe);
                     e->saved[i].id = i;
@@ -153,14 +153,14 @@ void tdl_decks_build(int type)
         t->u874 = 51;
         t->u879 = 6;
     } else {
-        ds = deck_slot_get(type);
+        ds = YgSys_GetUnlockNpcInfo(type);
         cnt = ds->count;
         if (cnt > 6)
             cnt = 6;
         n = 0;
         for (i = 0; i < cnt; i++) {
             id = ds->cards[i];
-            if (recipe_get_id(id) != 0) {
+            if (YgSys_Recipe_GetLevel(id) != 0) {
                 e->recipe[n].id = id;
                 e->recipe[n].ok = 1;
                 e->recipe[n].num = i + 1;
@@ -177,7 +177,7 @@ int tdl_deck_check(RecipeData *r)
 {
     RecipeData d = *r;
 
-    return deck_validate(&d, 0);
+    return YgSys_Recipe_DoUseDuel(&d, 0);
 }
 
 int tdl_deck_default(int id)
@@ -282,7 +282,7 @@ int tdl_deck_set(int seat, int type, int list, int pos)
 void tpad_accel(int on)
 {
     TExtList *e = &title.duel.tail.ext;
-    unsigned int down = pad_get()->b.down;
+    unsigned int down = EhPad_Get()->b.down;
     int rate;
 
     if (e->accel_keys & down) {
@@ -292,7 +292,7 @@ void tpad_accel(int on)
             e->accel_t++;
         rate -= e->accel_t / 30;
         if (rate > 0)
-            pad_set_repeat((unsigned short)(pad_get_repeat() >> 16), rate);
+            EhPad_SetRepCount((unsigned short)(EhPad_GetRepCount() >> 16), rate);
     } else {
         if (e->accel_keys != 0)
             on = 0;
@@ -301,7 +301,7 @@ void tpad_accel(int on)
     if (on == 0) {
         e->accel_keys = 0;
         e->accel_t = 0;
-        pad_set_repeat_from_fps();
+        EhPad_SetRepCountDefault();
     }
 }
 
@@ -314,7 +314,7 @@ int tdl_deck_input(int type, int *dk, int *deck)
     int rmax = 0;
     int rowmax = 0;
     int moved = 0;
-    PadState *pad = pad_get();
+    PadState *pad = EhPad_Get();
     unsigned int trig = pad->b.trig;
     unsigned int rep = pad->b.rep;
     int list;
@@ -325,7 +325,7 @@ int tdl_deck_input(int type, int *dk, int *deck)
         last = t->u86d - 1;
     if (last != 0) {
         if ((trig & 0x20) || (trig & 0x200) || (trig & 0x8000)) {
-            se_play(0x621B);
+            YgSys_SndPlaySE(0x621B);
             e->pos[t->u86c] = t->arg;
             moved = 1;
             e->row[t->u86c] = t->u878;
@@ -335,7 +335,7 @@ int tdl_deck_input(int type, int *dk, int *deck)
                 t->u86c = 0;
             title_ehf_anim(4, 0, q->u004 + t->u86c, 0);
         } else if ((trig & 0x80) || (trig & 0x100)) {
-            se_play(0x621B);
+            YgSys_SndPlaySE(0x621B);
             e->pos[t->u86c] = t->arg;
             moved = 1;
             e->row[t->u86c] = t->u878;
@@ -371,7 +371,7 @@ int tdl_deck_input(int type, int *dk, int *deck)
     if ((trig & 0x40) || (rep & 0x40)) {
         if (t->arg < rmax) {
             t->arg++;
-            se_play(0x6212);
+            YgSys_SndPlaySE(0x6212);
             if (t->u878 < rowmax)
                 t->u878++;
             else
@@ -379,12 +379,12 @@ int tdl_deck_input(int type, int *dk, int *deck)
         } else if (trig & 0x40) {
             t->arg = 0;
             t->u878 = 0;
-            se_play(0x6212);
+            YgSys_SndPlaySE(0x6212);
         }
     } else if ((trig & 0x10) || (rep & 0x10)) {
         if (t->arg != 0) {
             t->arg--;
-            se_play(0x6212);
+            YgSys_SndPlaySE(0x6212);
             if (t->u878 != 0)
                 t->u878--;
             else
@@ -392,10 +392,10 @@ int tdl_deck_input(int type, int *dk, int *deck)
         } else if (trig & 0x10) {
             t->arg = rmax;
             t->u878 = rowmax;
-            se_play(0x6212);
+            YgSys_SndPlaySE(0x6212);
         }
     }
-    if (trig & region_pick_value(0)) {
+    if (trig & YgSys_GetAssignButton(0)) {
         tpad_accel(0);
         if (t->u874 != 0) {
             switch (type) {
@@ -410,17 +410,17 @@ int tdl_deck_input(int type, int *dk, int *deck)
             if (dk != 0)
                 *dk = list;
             if (deck != 0 && tdl_deck_get(type, list, t->arg, &got) != 0) {
-                se_play(0x6213);
+                YgSys_SndPlaySE(0x6213);
                 *deck = got;
                 return t->arg;
             }
-            se_play(0x6215);
+            YgSys_SndPlaySE(0x6215);
         } else {
-            se_play(0x6215);
+            YgSys_SndPlaySE(0x6215);
         }
-    } else if (trig & region_pick_value(1)) {
+    } else if (trig & YgSys_GetAssignButton(1)) {
         tpad_accel(0);
-        se_play(0x6214);
+        YgSys_SndPlaySE(0x6214);
         return -2;
     }
     return -1;
@@ -488,7 +488,7 @@ void *tdl_deck_item(void *list, int i, int x, int y)
         switch (t->u86c) {
         case 0:
             if (i == 0) {
-                deck_name_copy_out(name);
+                YgSys_GetDeckName(name);
                 own = 1;
             } else {
                 rec = i - 1;
@@ -522,58 +522,58 @@ void *tdl_deck_item(void *list, int i, int x, int y)
             color = 0xFF0070FF;
             break;
         }
-        list = dl_ambient_color(list, amb);
-        list = draw_set_offsets(list, 0, 0, 0x84, 0x1D);
-        list = draw_sprite(list, x, y, 0, 0, 0, 0, 0);
+        list = EhPckt_GuAmbientColor(list, amb);
+        list = EhPckt_GuSpriteMode(list, 0, 0, 0x84, 0x1D);
+        list = EhPckt_GuDrawSprite(list, x, y, 0, 0, 0, 0, 0);
     }
     if (own) {
-        font_set_size(12, 12);
-        font_set_color(color);
-        font_set_flag4(1);
+        YgFont_SetSize(12, 12);
+        YgFont_SetDefaultColor(color);
+        YgFont_SetShadowFlg(1);
         list = title_sprite(list, 1, 0x73, 0xAA, 0x38);
         list = title_text_frame(list, x + 16, y + 3, 0x6F, name, 2);
     } else if (saved) {
-        sr = sysstate_rec_get(rec);
+        sr = YgSys_GetUserRecipePtr(rec);
         if (sr->used) {
-            font_set_size(12, 12);
-            font_set_color(color);
-            font_set_flag4(1);
+            YgFont_SetSize(12, 12);
+            YgFont_SetDefaultColor(color);
+            YgFont_SetShadowFlg(1);
             if (i != 0)
                 list = title_text_frame(list, x + 16, y + 3, 0x6F, sr->name, 2);
-            font_set_size(10, 10);
-            font_set_color(color);
-            font_set_flag4(1);
+            YgFont_SetSize(10, 10);
+            YgFont_SetDefaultColor(color);
+            YgFont_SetShadowFlg(1);
             if (has_rec)
                 list = tdl_deck_record(list, x + 16, y + 16, (unsigned short *)sr->unk44);
         } else {
             unsigned short nodata[12] = { '-', ' ', 'N', 'O', ' ', 'D', 'A', 'T', 'A', ' ', '-', 0 };
 
-            font_set_size(12, 12);
-            font_set_color(color);
-            font_set_flag4(1);
+            YgFont_SetSize(12, 12);
+            YgFont_SetDefaultColor(color);
+            YgFont_SetShadowFlg(1);
             list = title_text_frame(list, x + 16, y + 3, 0x6F, nodata, 2);
         }
     } else if (file) {
-        font_set_size(12, 12);
-        font_set_color(color);
-        font_set_flag4(1);
+        YgFont_SetSize(12, 12);
+        YgFont_SetDefaultColor(color);
+        YgFont_SetShadowFlg(1);
         list = title_text_frame(list, x + 16, y + 3, 0x6F, e->rec[i].name, 2);
     } else {
-        text = recipe_get_name(id);
-        font_set_size(12, 12);
-        font_set_color(color);
-        font_set_flag4(1);
+        text = YgSys_Recipe_GetNameFromID(id);
+        YgFont_SetSize(12, 12);
+        YgFont_SetDefaultColor(color);
+        YgFont_SetShadowFlg(1);
         list = title_text_frame(list, x + 16, y + 3, 0x6F, text, 2);
         if (chara != 0) {
-            font_text_set(list);
-            font_set_size(10, 10);
-            font_set_color(color);
-            font_set_flag4(1);
-            text = chara_get_name(0, chara);
-            if (font_measure_text(text) >> 6 > 0x5C)
-                text = chara_get_name(1, chara);
-            font_draw_wtext((x + 0x15) * 64, (y + 0x10) * 64, 0x1700, text);
-            list = font_text_clear();
+            YgFont_SetEhPckt(list);
+            YgFont_SetSize(10, 10);
+            YgFont_SetDefaultColor(color);
+            YgFont_SetShadowFlg(1);
+            text = YgSys_GetChrNameFromID(0, chara);
+            if (YgFont_GetStrWidth(text) >> 6 > 0x5C)
+                text = YgSys_GetChrNameFromID(1, chara);
+            YgFont_PrintLineFit64((x + 0x15) * 64, (y + 0x10) * 64, 0x1700, text);
+            list = YgFont_GetEhPckt();
         }
         list = tnum_draw_spr(list, x, y + 0x11, e->recipe[i].num, 3, -1);
     }
@@ -586,20 +586,20 @@ void *tdl_deck_record(void *list, int x, int y, unsigned short *v)
 {
     unsigned short sep[2] = { '/', 0 };
 
-    font_set_size(9, 10);
+    YgFont_SetSize(9, 10);
     list = tnum_draw(list, x + 12, y, v[0] % 100, 6, 2, 1);
-    font_text_set(list);
-    font_draw_text((x + 12) * 64, y * 64, 0x280, sep);
-    list = font_text_clear();
+    YgFont_SetEhPckt(list);
+    YgFont_PrintLine64((x + 12) * 64, y * 64, 0x280, sep);
+    list = YgFont_GetEhPckt();
     list = tnum_draw(list, x + 0x1C, y, v[1], 6, 2, 1);
-    font_text_set(list);
-    font_draw_text((x + 0x1C) * 64, y * 64, 0x280, sep);
-    list = font_text_clear();
+    YgFont_SetEhPckt(list);
+    YgFont_PrintLine64((x + 0x1C) * 64, y * 64, 0x280, sep);
+    list = YgFont_GetEhPckt();
     list = tnum_draw(list, x + 0x2C, y, v[2], 6, 2, 1);
     list = tnum_draw(list, x + 0x3C, y, v[3], 6, 2, 1);
     sep[0] = ':';
-    font_text_set(list);
-    font_draw_text((x + 0x3D) * 64, (y - 1) * 64, 0x280, sep);
-    list = font_text_clear();
+    YgFont_SetEhPckt(list);
+    YgFont_PrintLine64((x + 0x3D) * 64, (y - 1) * 64, 0x280, sep);
+    list = YgFont_GetEhPckt();
     return tnum_draw(list, x + 0x4E, y, v[4], 6, 2, 1);
 }

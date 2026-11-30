@@ -97,44 +97,44 @@ typedef struct EfsMgr {               /* 0x088FA040 */
 } EfsMgr;
 
 extern EfsMgr efs;
-extern EfsCmdDef efs_cmd_table[];      /* 0x088ED4D0 */
-extern char efs_heap_hdr[];            /* 0x088FA030 */
+extern EfsCmdDef gEfScrSys_aet[];      /* 0x088ED4D0 */
+extern char lEfScrSys_abMemArea_Static[];            /* 0x088FA030 */
 
-int ehp_add_handler(char *ext, void *fn);
-void *heap_create(void *mem, int size);
-int heap_free_block(void *heap);
-void *heap_alloc(void *heap, int size);
-void heap_set_level(void *heap, void *p);
-void heap_stats(void *heap, int *used, int *freed);
-void mtx_push(void);
+int EhFolder_RegistTriggerFunction(char *ext, void *fn);
+void *EhHeap_Create(void *mem, int size);
+int EhHeap_Destroy(void *heap);
+void *EhHeap_Alloc(void *heap, int size);
+void EhHeap_Free(void *heap, void *p);
+void EhHeap_GetMemoryInfo(void *heap, int *used, int *freed);
+void EhGum_PushMatrix(void);
 
-int efs_load(int load, EfsFile *f, int size, void *pack);
-int efs_stub_init(void);
-int efs_inst_init(EfsInst *inst, EfsRef *r, char *fmt, void *args);
-int efs_set_args(void **dst, char *fmt, int *src);
-unsigned int efs_run(EfsMem *mem, EfsNode *node, EfsCmd *cmd, int phase);
-void efs_resolve(EfsCmd *cmd, EfsNode *node);
-void *efs_cmd_lookup(unsigned int id);
-int efs_find(EfsRef *out, char *name);
-int efs_inst_free(EfsInst *inst);
+int lEfScrSys_LoadEfsFile(int load, EfsFile *f, int size, void *pack);
+int lEfScrSys_Dbg_CheckFuncTable(void);
+int lEfScrSys_SubCreate(EfsInst *inst, EfsRef *r, char *fmt, void *args);
+int lEfScrSys_SetRootParam(void **dst, char *fmt, int *src);
+unsigned int lEfScrSys_RecursiveDispatcher(EfsMem *mem, EfsNode *node, EfsCmd *cmd, int phase);
+void lEfScrSys_RecursiveBind(EfsCmd *cmd, EfsNode *node);
+void *lEfScrSys_SearchFunction(unsigned int id);
+int EfScrSys_PrepareEffect(EfsRef *out, char *name);
+int EfScrSys_Destroy(EfsInst *inst);
 
-int efs_init(void)
+int EfScrSys_RegistToEhsys(void)
 {
-    ehp_add_handler(".efs", efs_load);
-    efs_stub_init();
+    EhFolder_RegistTriggerFunction(".efs", lEfScrSys_LoadEfsFile);
+    lEfScrSys_Dbg_CheckFuncTable();
     sceKernelChangeCurrentThreadAttr(0, 0x4000);
     return 1;
 }
 
-int efs_heap_init(void)
+int EfScrSys_Init(void)
 {
     EfsMgr *e = &efs;
     memset(e, 0, 0x91A0);
-    e->heap = heap_create(efs_heap_hdr, 0x10);
+    e->heap = EhHeap_Create(lEfScrSys_abMemArea_Static, 0x10);
     return 1;
 }
 
-int efs_set_heap(void *heap)
+int EfScrSys_Init2(void *heap)
 {
     EfsMgr *e = &efs;
     memset(e, 0, 0x91A0);
@@ -143,7 +143,7 @@ int efs_set_heap(void *heap)
     return 1;
 }
 
-int efs_term(void)
+int EfScrSys_Term(void)
 {
     int i;
 
@@ -151,18 +151,18 @@ int efs_term(void)
         EfsInst *inst = &efs.insts[i];
 
         if (inst->mem != 0) {
-            efs_inst_free(inst);
+            EfScrSys_Destroy(inst);
         }
     }
     if (efs.heap != 0 && efs.heap_ext == 0) {
-        heap_free_block(efs.heap);
+        EhHeap_Destroy(efs.heap);
     }
     memset(&efs, 0, 0x91A0);
     return 1;
 }
 
 /* Runs every instance for the frame; an instance that set efs.kill is freed. */
-int efs_update(void)
+int EfScrSys_Draw(void)
 {
     EfsMgr *e = &efs;
 
@@ -170,18 +170,18 @@ int efs_update(void)
         EfsInst *inst;
         int last;
 
-        mtx_set_mode(2);
-        mtx_push();
-        mtx_identity();
+        EhGum_MatrixMode(2);
+        EhGum_PushMatrix();
+        EhGum_LoadIdentity();
         inst = e->list;
         last = 0;
         do {
             e->kill = 0;
             e->hold = 0;
             if (inst->root->h.b.argc > 0 && inst->argq != 0) {
-                efs_set_args(&inst->root->a.p[0], (char *)inst->mem + inst->argq * 16, inst->mem);
+                lEfScrSys_SetRootParam(&inst->root->a.p[0], (char *)inst->mem + inst->argq * 16, inst->mem);
             }
-            efs_run((EfsMem *)((char *)inst->mem + inst->memoff * 16), &inst->node, inst->root->child, 5);
+            lEfScrSys_RecursiveDispatcher((EfsMem *)((char *)inst->mem + inst->memoff * 16), &inst->node, inst->root->child, 5);
             if (e->hold == 0) {
                 float t = inst->node.time + 1.0f;
 
@@ -197,17 +197,17 @@ int efs_update(void)
             }
             e->cur = inst->next;
             if (efs.kill != 0) {
-                efs_inst_free(inst);
+                EfScrSys_Destroy(inst);
             }
         inst = e->cur;
         } while (!last && e->list != 0);
-        mtx_pop();
+        EhGum_PopMatrix();
     }
     return 1;
 }
 
-/* New instance of the root `name` (arguments as for efs_set_args), linked at the end of the list. */
-EfsInst *efs_start(char *name, char *fmt, void *args)
+/* New instance of the root `name` (arguments as for lEfScrSys_SetRootParam), linked at the end of the list. */
+EfsInst *EfScrSys_Create(char *name, char *fmt, void *args)
 {
     int i;
     EfsInst *inst;
@@ -222,13 +222,13 @@ EfsInst *efs_start(char *name, char *fmt, void *args)
 found:
     inst = &efs.insts[i];
     memset(inst, 0, 0x30);
-    if (efs_find(&r, name) == 0) {
+    if (EfScrSys_PrepareEffect(&r, name) == 0) {
         return 0;
     }
     if (fmt == 0) {
         fmt = "";
     }
-    if (efs_inst_init(inst, &r, fmt, args) < 0) {
+    if (lEfScrSys_SubCreate(inst, &r, fmt, args) < 0) {
         return 0;
     }
     if (efs.list == 0) {
@@ -244,15 +244,15 @@ found:
     return inst;
 }
 
-int efs_inst_free(EfsInst *inst)
+int EfScrSys_Destroy(EfsInst *inst)
 {
     EfsMgr *e = &efs;
 
     if (inst == 0 || inst->mem == 0) {
         return 1;
     }
-    efs_run((EfsMem *)((char *)inst->mem + inst->memoff * 16), &inst->node, inst->root->child, 4);
-    heap_set_level(inst->heap, inst->mem);
+    lEfScrSys_RecursiveDispatcher((EfsMem *)((char *)inst->mem + inst->memoff * 16), &inst->node, inst->root->child, 4);
+    EhHeap_Free(inst->heap, inst->mem);
     inst->root = 0;
     inst->mem = 0;
     if (inst == e->cur) {
@@ -284,7 +284,7 @@ int efs_inst_free(EfsInst *inst)
 }
 
 /* Sends message `phase` (with argument words a, b) to the commands of the instance. */
-int efs_send(void *h, int phase, int a, int b)
+int EfScrSys_SendEvent(void *h, int phase, int a, int b)
 {
     EfsInst *inst;
     EfsNode n;
@@ -303,18 +303,18 @@ int efs_send(void *h, int phase, int a, int b)
     n.inst = inst;
     efs.kill = 0;
     if (inst->root->h.b.argc > 0 && inst->argq != 0) {
-        efs_set_args(&inst->root->a.p[0], (char *)inst->mem + inst->argq * 16, inst->mem);
+        lEfScrSys_SetRootParam(&inst->root->a.p[0], (char *)inst->mem + inst->argq * 16, inst->mem);
     }
-    efs_run((EfsMem *)((char *)inst->mem + inst->memoff * 16), &n, inst->root->child, phase);
+    lEfScrSys_RecursiveDispatcher((EfsMem *)((char *)inst->mem + inst->memoff * 16), &n, inst->root->child, phase);
     if (efs.kill != 0) {
-        efs_inst_free(inst);
+        EfScrSys_Destroy(inst);
     }
     efs.kill = kill;
     return 1;
 }
 
 /* Root `name` in the loaded files (binary search in each file's sorted table). */
-int efs_find(EfsRef *out, char *name)
+int EfScrSys_PrepareEffect(EfsRef *out, char *name)
 {
     int i;
 
@@ -350,7 +350,7 @@ int efs_find(EfsRef *out, char *name)
 }
 
 /* Calls fn(name, arg) for every root of the loaded files. */
-void efs_foreach(void (*fn)(char *name, void *arg), void *arg)
+void EfScrSys_EnumEffects(void (*fn)(char *name, void *arg), void *arg)
 {
     int i;
 
@@ -372,7 +372,7 @@ void efs_foreach(void (*fn)(char *name, void *arg), void *arg)
     }
 }
 
-int efs_heap_used(void)
+int EfScrSys_GetUsedWorkSize(void)
 {
     int used;
     EfsMgr *e = &efs;
@@ -380,15 +380,15 @@ int efs_heap_used(void)
     if (efs.heap == 0) {
         return 0;
     }
-    heap_stats(e->heap, &used, 0);
+    EhHeap_GetMemoryInfo(e->heap, &used, 0);
     return used;
 }
 
 /* Replaces handlers of the command table: {id, fn} pairs up to id -1 or a null fn. */
-void efs_cmds_override(EfsCmdDef *d)
+void EfScrSys_ReplaceFuncs(EfsCmdDef *d)
 {
     EfsMgr *e = &efs;
-    efs_cmd_lookup(1);
+    lEfScrSys_SearchFunction(1);
     for (; d->id != -1 && d->fn != 0; d++) {
         int id = d->id;
         int lo = -1;
@@ -396,11 +396,11 @@ void efs_cmds_override(EfsCmdDef *d)
         int mid = (hi - 1) / 2;
 
         while (lo < mid && mid < hi) {
-            if (id == efs_cmd_table[mid].id) {
-                efs_cmd_table[mid].fn = d->fn;
+            if (id == gEfScrSys_aet[mid].id) {
+                gEfScrSys_aet[mid].fn = d->fn;
                 break;
             }
-            if (id < efs_cmd_table[mid].id) {
+            if (id < gEfScrSys_aet[mid].id) {
                 hi = mid;
             } else {
                 lo = mid;
@@ -410,13 +410,13 @@ void efs_cmds_override(EfsCmdDef *d)
     }
 }
 
-void efs_set_kill(void)
+void EfsNode_Request_DestroyMyself(void)
 {
     EfsMgr *e = &efs;
     e->kill = 1;
 }
 
-void efs_set_hold(void)
+void EfsNode_Request_NoFrameStep(void)
 {
     EfsMgr *e = &efs;
     e->hold = 1;
@@ -424,7 +424,7 @@ void efs_set_hold(void)
 
 /* 1: instance of the root named by arg0, with argument format arg1 and words from arg2. The instance
    comes in as void * and is copied to a local (the original gives it the last $s). */
-int efs_cmd_inst(void *in, EfsNode *node, EfsCmd *cmd, int phase)
+int Efs_EfScrCreate(void *in, EfsNode *node, EfsCmd *cmd, int phase)
 {
     EfsRef r;
     EfsInst *inst = in;
@@ -433,7 +433,7 @@ int efs_cmd_inst(void *in, EfsNode *node, EfsCmd *cmd, int phase)
     case 0: {
         void **a = cmd->a.p;
 
-        if (efs_find(&r, a[0]) == 0) {
+        if (EfScrSys_PrepareEffect(&r, a[0]) == 0) {
             a[0] = 0;
             return 0;
         }
@@ -454,15 +454,15 @@ int efs_cmd_inst(void *in, EfsNode *node, EfsCmd *cmd, int phase)
         r.file = node->inst->file;
         r.cmd = a[0];
         if (cmd->h.b.argc < 3) {
-            efs_inst_init(inst, &r, 0, 0);
+            lEfScrSys_SubCreate(inst, &r, 0, 0);
             return 0x30;
         }
-        efs_inst_init(inst, &r, a[1], &a[2]);
+        lEfScrSys_SubCreate(inst, &r, a[1], &a[2]);
         return 0x30;
     }
     case 4:
         if (inst->root != 0) {
-            efs_inst_free(inst);
+            EfScrSys_Destroy(inst);
         }
         return 0;
     case 5:
@@ -471,22 +471,22 @@ int efs_cmd_inst(void *in, EfsNode *node, EfsCmd *cmd, int phase)
             return 0;
         }
         if (inst->root->h.b.argc > 0) {
-            efs_set_args(&inst->root->a.p[0], cmd->a.p[1], (int *)&cmd->a.p[2]);
+            lEfScrSys_SetRootParam(&inst->root->a.p[0], cmd->a.p[1], (int *)&cmd->a.p[2]);
         }
-        efs_run((EfsMem *)((char *)inst->mem + inst->memoff * 16), node, inst->root->child, phase);
+        lEfScrSys_RecursiveDispatcher((EfsMem *)((char *)inst->mem + inst->memoff * 16), node, inst->root->child, phase);
         return 0;
     }
 }
 
 /* 2: runs the commands of the existing instance of the root named by arg0. */
-int efs_cmd_ref(EfsInst **p, EfsNode *node, EfsCmd *cmd, int phase)
+int Efs_EfScrLink(EfsInst **p, EfsNode *node, EfsCmd *cmd, int phase)
 {
     switch (phase) {
     case 0: {
         void **a = cmd->a.p;
         EfsRef r;
 
-        if (efs_find(&r, a[0]) == 0) {
+        if (EfScrSys_PrepareEffect(&r, a[0]) == 0) {
             a[0] = 0;
             return 0;
         }
@@ -510,28 +510,28 @@ int efs_cmd_ref(EfsInst **p, EfsNode *node, EfsCmd *cmd, int phase)
         EfsNode n = *node;
 
         if ((*p)->root->h.b.argc > 0) {
-            efs_set_args(&(*p)->root->a.p[0], cmd->a.p[1], (int *)&cmd->a.p[2]);
+            lEfScrSys_SetRootParam(&(*p)->root->a.p[0], cmd->a.p[1], (int *)&cmd->a.p[2]);
         }
         n.msg = 0;
-        efs_run((EfsMem *)((char *)(*p)->mem + (*p)->memoff * 16), &n, (*p)->root->child, phase);
+        lEfScrSys_RecursiveDispatcher((EfsMem *)((char *)(*p)->mem + (*p)->memoff * 16), &n, (*p)->root->child, phase);
         return 0;
     }
     default:
         if ((*p)->root->h.b.argc > 0) {
-            efs_set_args(&(*p)->root->a.p[0], cmd->a.p[1], (int *)&cmd->a.p[2]);
+            lEfScrSys_SetRootParam(&(*p)->root->a.p[0], cmd->a.p[1], (int *)&cmd->a.p[2]);
         }
-        efs_run((EfsMem *)((char *)(*p)->mem + (*p)->memoff * 16), node, (*p)->root->child, phase);
+        lEfScrSys_RecursiveDispatcher((EfsMem *)((char *)(*p)->mem + (*p)->memoff * 16), node, (*p)->root->child, phase);
         return 0;
     }
 }
 
 /* 3: ends the instance at frame arg0 (< 0: at once). */
-int efs_cmd_end(void *mem, EfsNode *node, EfsCmd *cmd, int phase)
+int Efs_EfScrExit(void *mem, EfsNode *node, EfsCmd *cmd, int phase)
 {
     switch (phase) {
     case 5:
         if (cmd->a.i[0] < 0 || cmd->a.i[0] == node->frame) {
-            efs_set_kill();
+            EfsNode_Request_DestroyMyself();
         }
         return 0;
     }
@@ -540,7 +540,7 @@ int efs_cmd_end(void *mem, EfsNode *node, EfsCmd *cmd, int phase)
 
 /* .efs handler: relocates the file, registers it and binds its commands; unloading frees its
    instances. */
-int efs_load(int load, EfsFile *f, int size, void *pack)
+int lEfScrSys_LoadEfsFile(int load, EfsFile *f, int size, void *pack)
 {
     int i;
 
@@ -608,7 +608,7 @@ int efs_load(int load, EfsFile *f, int size, void *pack)
         fake.file = f;
         for (p = (unsigned int *)((char *)f + f->tab); p < end; p++) {
             fake.root = (EfsCmd *)*p;
-            efs_resolve(fake.root->child, &fake.node);
+            lEfScrSys_RecursiveBind(fake.root->child, &fake.node);
         }
         return 1;
     }
@@ -620,7 +620,7 @@ int efs_load(int load, EfsFile *f, int size, void *pack)
                 EfsInst *inst = &efs.insts[k];
 
                 if (inst->mem != 0 && inst->file == f) {
-                    efs_inst_free(inst);
+                    EfScrSys_Destroy(inst);
                 }
             }
             efs.files[i] = 0;
@@ -632,7 +632,7 @@ int efs_load(int load, EfsFile *f, int size, void *pack)
 
 /* Copies argument words from src into the places the root's argument pointers name, by format:
    M matrix, V/I vector, S/F/N word inline; lower case: pointer to it. Returns the words used. */
-int efs_set_args(void **dst, char *fmt, int *src)
+int lEfScrSys_SetRootParam(void **dst, char *fmt, int *src)
 {
     int n = 0;
 
@@ -700,7 +700,7 @@ static inline int efs_cmd_ok(EfsCmd *cmd)
 /* Runs a command list with its memory: phase 1 returns the memory size, 2 lays it out, 4 frees,
    5 draws (handler flags: 1 skip children, 2 pop the matrix, 8 pop the projection too, 0x80000000
    call again with 6 after the children); other phases are messages for node->msg. */
-unsigned int efs_run(EfsMem *mem, EfsNode *node, EfsCmd *cmd, int phase)
+unsigned int lEfScrSys_RecursiveDispatcher(EfsMem *mem, EfsNode *node, EfsCmd *cmd, int phase)
 {
     EfsMem *m = mem;
     EfsNode n;
@@ -722,7 +722,7 @@ unsigned int efs_run(EfsMem *mem, EfsNode *node, EfsCmd *cmd, int phase)
             }
             size = (size + 0xF) & ~0xF;
             if (cmd->child != 0) {
-                int r = efs_run(0, &n, cmd->child, 1);
+                int r = lEfScrSys_RecursiveDispatcher(0, &n, cmd->child, 1);
 
                 if (r < 0) {
                     return -1;
@@ -749,7 +749,7 @@ unsigned int efs_run(EfsMem *mem, EfsNode *node, EfsCmd *cmd, int phase)
             size = (size + (r & 0x7FFFFFFF) + 0xF) & ~0xF;
             if (cmd->child != 0) {
                 m->child = (EfsMem *)((char *)mem + size);
-                size = (size + efs_run(m->child, &n, cmd->child, 2) + 0xF) & ~0xF;
+                size = (size + lEfScrSys_RecursiveDispatcher(m->child, &n, cmd->child, 2) + 0xF) & ~0xF;
             } else {
                 m->child = 0;
             }
@@ -769,7 +769,7 @@ unsigned int efs_run(EfsMem *mem, EfsNode *node, EfsCmd *cmd, int phase)
         for (;;) {
             n = *node;
             if (cmd->child != 0) {
-                efs_run(m->child, &n, cmd->child, phase);
+                lEfScrSys_RecursiveDispatcher(m->child, &n, cmd->child, phase);
             }
             cmd->fn(m->data, (EhfNode *)&n, cmd, phase);
             cmd = cmd->next;
@@ -785,15 +785,15 @@ unsigned int efs_run(EfsMem *mem, EfsNode *node, EfsCmd *cmd, int phase)
             n = *node;
             r = cmd->fn(m->data, (EhfNode *)&n, cmd, phase);
             if (cmd->child != 0 && !(r & 1)) {
-                efs_run(m->child, &n, cmd->child, phase);
+                lEfScrSys_RecursiveDispatcher(m->child, &n, cmd->child, phase);
             }
             if (r & 2) {
-                mtx_pop();
+                EhGum_PopMatrix();
             }
             if (r & 8) {
-                mtx_set_mode(1);
-                mtx_pop();
-                mtx_set_mode(2);
+                EhGum_MatrixMode(1);
+                EhGum_PopMatrix();
+                EhGum_MatrixMode(2);
             }
             if (r & 0x80000000) {
                 cmd->fn(m->data, (EhfNode *)&n, cmd, 6);
@@ -814,7 +814,7 @@ unsigned int efs_run(EfsMem *mem, EfsNode *node, EfsCmd *cmd, int phase)
                 r = cmd->fn(m->data, (EhfNode *)&n2, cmd, phase);
             }
             if (cmd->child != 0 && !(r & 1)) {
-                efs_run(m->child, &n2, cmd->child, phase);
+                lEfScrSys_RecursiveDispatcher(m->child, &n2, cmd->child, phase);
             }
             if (r & 0x80000000) {
                 cmd->fn(m->data, (EhfNode *)&n2, cmd, 7);
@@ -829,7 +829,7 @@ unsigned int efs_run(EfsMem *mem, EfsNode *node, EfsCmd *cmd, int phase)
 }
 
 /* Instance memory: argument words and format kept after the commands' memory when given. */
-int efs_inst_init(EfsInst *inst, EfsRef *r, char *fmt, void *args)
+int lEfScrSys_SubCreate(EfsInst *inst, EfsRef *r, char *fmt, void *args)
 {
     int size;
     int total;
@@ -842,11 +842,11 @@ int efs_inst_init(EfsInst *inst, EfsRef *r, char *fmt, void *args)
     inst->node.inst = inst;
     inst->node.msg = 1;
     if (fmt != 0 && args != 0) {
-        n = efs_set_args(&inst->root->a.p[0], fmt, args);
+        n = lEfScrSys_SetRootParam(&inst->root->a.p[0], fmt, args);
     } else {
         n = 0;
     }
-    size = efs_run(0, &inst->node, inst->root->child, 1);
+    size = lEfScrSys_RecursiveDispatcher(0, &inst->node, inst->root->child, 1);
     if (size < 0) {
         return -1;
     }
@@ -854,7 +854,7 @@ int efs_inst_init(EfsInst *inst, EfsRef *r, char *fmt, void *args)
     if (fmt != 0) {
         total += (strlen(fmt) + 0x10) & ~0xF;
     }
-    inst->mem = heap_alloc(efs.heap, total);
+    inst->mem = EhHeap_Alloc(efs.heap, total);
     inst->heap = efs.heap;
     inst->nargs = n;
     if (inst->mem == 0) {
@@ -866,33 +866,33 @@ int efs_inst_init(EfsInst *inst, EfsRef *r, char *fmt, void *args)
         inst->memoff = inst->argq + (((strlen(fmt) + 0x10) & ~0xF) >> 4);
         memcpy(inst->mem, args, inst->nargs << 2);
         strcpy((char *)inst->mem + inst->argq * 16, fmt);
-        efs_set_args(&inst->root->a.p[0], (char *)inst->mem + inst->argq * 16, inst->mem);
+        lEfScrSys_SetRootParam(&inst->root->a.p[0], (char *)inst->mem + inst->argq * 16, inst->mem);
     } else {
         inst->argq = 0;
         inst->memoff = 0;
     }
-    efs_run((EfsMem *)((char *)inst->mem + inst->memoff * 16), &inst->node, inst->root->child, 2);
+    lEfScrSys_RecursiveDispatcher((EfsMem *)((char *)inst->mem + inst->memoff * 16), &inst->node, inst->root->child, 2);
     r->cmd->next = (EfsCmd *)inst;
     return size;
 }
 
 /* Binds every command of the list to its handler and lets it see the file (phase 0). */
-void efs_resolve(EfsCmd *cmd, EfsNode *node)
+void lEfScrSys_RecursiveBind(EfsCmd *cmd, EfsNode *node)
 {
     for (; cmd != 0; cmd = cmd->next) {
-        cmd->fn = efs_cmd_lookup(cmd->h.id & 0xFFFFFF);
+        cmd->fn = lEfScrSys_SearchFunction(cmd->h.id & 0xFFFFFF);
         cmd->fn(0, (EhfNode *)node, cmd, 0);
         if (cmd->child != 0) {
-            efs_resolve(cmd->child, node);
+            lEfScrSys_RecursiveBind(cmd->child, node);
         }
     }
 }
 
-int efs_cmd_cmp(const void *a, const void *b);
-unsigned int efs_cmd_none(void *mem, EhfNode *node, EfsCmd *cmd, int phase);
+int lEfScrSys_CompareFuncID(const void *a, const void *b);
+unsigned int lEfs_NullNode(void *mem, EhfNode *node, EfsCmd *cmd, int phase);
 
 /* Handler of a command id (the table is sorted on first use). */
-void *efs_cmd_lookup(unsigned int id)
+void *lEfScrSys_SearchFunction(unsigned int id)
 {
     EfsMgr *e = &efs;
     int lo;
@@ -903,36 +903,36 @@ void *efs_cmd_lookup(unsigned int id)
         int n = 0;
 
         e->cmds_sorted = 1;
-        while (efs_cmd_table[n].fn != 0) {
+        while (gEfScrSys_aet[n].fn != 0) {
             n++;
         }
         e->ncmds = n;
-        qsort(efs_cmd_table, n, 8, efs_cmd_cmp);
+        qsort(gEfScrSys_aet, n, 8, lEfScrSys_CompareFuncID);
     }
     lo = -1;
     hi = e->ncmds;
     mid = (hi - 1) / 2;
     while (lo < mid && mid < hi) {
-        if (id == efs_cmd_table[mid].id) {
-            return efs_cmd_table[mid].fn;
+        if (id == gEfScrSys_aet[mid].id) {
+            return gEfScrSys_aet[mid].fn;
         }
-        if (id < efs_cmd_table[mid].id) {
+        if (id < gEfScrSys_aet[mid].id) {
             hi = mid;
         } else {
             lo = mid;
         }
         mid = (lo + hi) / 2;
     }
-    return efs_cmd_none;
+    return lEfs_NullNode;
 }
 
-int efs_cmd_cmp(const void *a, const void *b)
+int lEfScrSys_CompareFuncID(const void *a, const void *b)
 {
     return ((EfsCmdDef *)a)->id - ((EfsCmdDef *)b)->id;
 }
 
 /* Unknown commands: skip their children when drawing. */
-unsigned int efs_cmd_none(void *mem, EhfNode *node, EfsCmd *cmd, int phase)
+unsigned int lEfs_NullNode(void *mem, EhfNode *node, EfsCmd *cmd, int phase)
 {
     switch (phase) {
     case 5:
@@ -941,7 +941,7 @@ unsigned int efs_cmd_none(void *mem, EhfNode *node, EfsCmd *cmd, int phase)
     return 0;
 }
 
-int efs_stub_init(void)
+int lEfScrSys_Dbg_CheckFuncTable(void)
 {
     return 1;
 }

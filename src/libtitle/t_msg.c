@@ -33,7 +33,7 @@ void tmsg_reset(int x, int unused, int size, int a, int style)
 
     tmsg.nlines = 0;
     tmsg.text = 0;
-    tmsg.speed = cfg_get_byte0_bits4_5();
+    tmsg.speed = YgSys_GetMessageSpeed();
     tmsg.u0ec = a;
     tmsg.style = style;
     memset(tmsg.line, 0, sizeof(tmsg.line));
@@ -52,7 +52,7 @@ void tmsg_reset(int x, int unused, int size, int a, int style)
     tmsg.fx = f;
     tmsg.fy = 300.0f;
     tmsg.def.x = x;
-    if (region_get() == 0) {
+    if (YgSys_GetSaleZone() == 0) {
         m->nlines = 2;
         m->wide = 1;
     } else {
@@ -68,7 +68,7 @@ void tmsg_reset(int x, int unused, int size, int a, int style)
 void tmsg_free(void)
 {
     tmsg.u15c = 0;
-    menu_free_items(&tmsg.menu);
+    ygBasicWindow_Term(&tmsg.menu);
     memset(&tmsg, 0, sizeof(tmsg));
 }
 
@@ -108,7 +108,7 @@ void tmsg_create(void)
 {
     MenuItemDef *const d = &tmsg.def;
 
-    menu_init(&tmsg.menu, tmsg.heap);
+    ygBasicWindow_Init(&tmsg.menu, tmsg.heap);
     memset(d, 0, sizeof(*d));
     d->visible = 1;
     d->auto_title = 1;
@@ -130,7 +130,7 @@ void tmsg_create(void)
     d->pad_l = 4;
     d->title_font_size = tmsg.size;
     d->pad_r = 20;
-    menu_add_item(&tmsg.menu, d);
+    ygBasicWindow_Create(&tmsg.menu, d);
     tmsg_reset(tmsg.x, tmsg.w0, tmsg.size, tmsg.u0ec, tmsg.style);
 }
 
@@ -145,7 +145,7 @@ void tmsg_layout(void)
     int x, y, w, h;
 
 
-    switch (region_get()) {
+    switch (YgSys_GetSaleZone()) {
     case 0:
     case 1:
         gap = 1;
@@ -156,16 +156,16 @@ void tmsg_layout(void)
     }
     m->u13c = 0;
     m->pos = 0;
-    menu_item_rect(&m->menu, d, &x, &y, &w, &h);
+    ygBasicWindow_GetWndStringRect(&m->menu, d, &x, &y, &w, &h);
     m->w = w;
-    lh = font_line_height() >> 6;
+    lh = YgFont_GetStrHeight() >> 6;
     for (i = 0; i < m->nlines; i++) {
         m->line[i].x = x;
         m->line[i].y = y + i * lh;
         m->line[i].u08 = 0;
         m->line[i].h = lh;
         m->line[i].start = 0;
-        if (region_get())
+        if (YgSys_GetSaleZone())
             m->line[i].y += i * gap;
     }
     tmsg_font_end(flags);
@@ -181,7 +181,7 @@ void tmsg_place(void)
     int i;
     int gap;
 
-    switch (region_get()) {
+    switch (YgSys_GetSaleZone()) {
     case 0:
     case 1:
         gap = 1;
@@ -192,12 +192,12 @@ void tmsg_place(void)
     }
     m->def.x = m->fx;
     m->def.y = m->fy;
-    menu_item_rect(&m->menu, d, &x, &y, &w, &h);
-    lh = (font_line_height() >> 6) + 1;
+    ygBasicWindow_GetWndStringRect(&m->menu, d, &x, &y, &w, &h);
+    lh = (YgFont_GetStrHeight() >> 6) + 1;
     for (i = 0; i < m->nlines; i++) {
         m->line[i].x = x;
         m->line[i].y = y + i * lh;
-        if (region_get())
+        if (YgSys_GetSaleZone())
             m->line[i].y += i * gap;
     }
     tmsg_font_end(flags);
@@ -208,10 +208,10 @@ unsigned short tmsg_font_begin(void)
 {
     TMsgWin *const m = &tmsg;
     MenuItemDef *const d = &tmsg.def;
-    unsigned short flags = font_get_flags();
+    unsigned short flags = YgFont_GetDrawOption();
     int gap;
 
-    switch (region_get()) {
+    switch (YgSys_GetSaleZone()) {
     case 0:
     case 1:
         gap = 1;
@@ -220,25 +220,25 @@ unsigned short tmsg_font_begin(void)
         gap = 3;
         break;
     }
-    if (region_get() == 0) {
-        font_set_flag1(1);
-        font_set_flag8000(m->wide);
+    if (YgSys_GetSaleZone() == 0) {
+        YgFont_SetJpnTabooFlg(1);
+        YgFont_SetRubyCharFlg(m->wide);
     } else {
-        font_set_flag8(1);
-        font_set_flag8000(0);
+        YgFont_SetWordSeparateFlg(1);
+        YgFont_SetRubyCharFlg(0);
     }
-    font_set_flag2(1);
-    font_set_size(d->font_size, d->font_size);
-    font_set_flag4(d->font_flag4);
-    font_set_color(d->text_color);
-    font_set_line_extra(gap << 6);
+    YgFont_SetChColorFlg(1);
+    YgFont_SetSize(d->font_size, d->font_size);
+    YgFont_SetShadowFlg(d->font_flag4);
+    YgFont_SetDefaultColor(d->text_color);
+    YgFont_SetLinePitch(gap << 6);
     return flags;
 }
 
 void tmsg_font_end(unsigned short flags)
 {
-    font_set_flags(flags);
-    font_set_line_extra(0);
+    YgFont_SetDrawOption(flags);
+    YgFont_SetLinePitch(0);
 }
 
 /* how many characters of the text fit on each line from the current position */
@@ -254,14 +254,14 @@ void tmsg_paginate(void)
     if (tmsg.text == 0)
         return;
     flags = tmsg_font_begin();
-    font_set_color(0);
+    YgFont_SetDefaultColor(0);
     for (i = 0, pos = m->pos; i < m->nlines; i++) {
         m->line[i].start = pos;
         l = &m->line[i];
-        l->count = font_draw_wtext_ex(m->line[i].x << 6, m->line[i].y << 6, m->w << 6,
+        l->count = YgFont_PrintBox64(m->line[i].x << 6, m->line[i].y << 6, m->w << 6,
                                       (m->line[i].h + 2) << 6, m->text + pos, -1);
         end = pos + l->count;
-        if (end < wcslen(m->text) && m->text[end] == ' ')
+        if (end < YgSys_wcslen(m->text) && m->text[end] == ' ')
             l->count++;
         pos += l->count;
     }

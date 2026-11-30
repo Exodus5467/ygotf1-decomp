@@ -21,7 +21,7 @@ typedef struct FontCmd {               /* FontCtx.cmds[], one per glyph or state
     int a, b, c;
 } FontCmd;
 
-typedef struct FontCtx {               /* 0x51C54 bytes, in .bss; font_ctx_ptr points to it */
+typedef struct FontCtx {               /* 0x51C54 bytes, in .bss; lYgFont_pefl points to it */
     unsigned char atlas[0x20000];      /* 0x00000 glyph texture, 16 x 16 cells of 32 x 32 4bpp */
     GlyphSlot slots[256];              /* 0x20000 */
     GlyphIndex index[256];             /* 0x20800 */
@@ -101,8 +101,8 @@ typedef struct FontLayout {            /* 0x48, text layout state passed to font
 #define FONT_ALT_CHAR 0x25A1
 #define WC_IS_BREAK(c) ((c) == 1)
 #endif
-extern FontCtx *font_ctx_ptr;
-extern unsigned int font_color_table[15];
+extern FontCtx *lYgFont_pefl;
+extern unsigned int s_dwCharColorList[15];
 
 /* sceFont (libfont.prx) */
 typedef struct FontNewLibParams {
@@ -155,7 +155,7 @@ int sceFontOpen(int lib, int index, int mode, unsigned int *err);
 int sceFontGetFontInfo(int font, SceFontInfo *info);
 int sceFontSetAltCharacterCode(int lib, unsigned short code);
 #ifdef __MWERKS__
-/* the game's header passed the u16 `code` through without andi 0xFFFF (font_glyph_cache) */
+/* the game's header passed the u16 `code` through without andi 0xFFFF (lYgFont_GetAndSetCharCodeInChache) */
 int sceFontGetCharInfo(int font, unsigned short code, SceFontCharInfo *info);
 int sceFontGetCharGlyphImage(int font, unsigned short code, SceFontGlyphImage *img);
 #else
@@ -164,76 +164,76 @@ int sceFontGetCharGlyphImage(int font, unsigned int code, SceFontGlyphImage *img
 #endif
 
 /* font.c */
-int font_init(void *fs);
-void font_mbs_reset(void);
-int font_mbs_to_wcs(unsigned short *dst, unsigned int n, const char *src);
-int font_set_layer(char layer);
-unsigned int font_draw_wtext_simple(int x, int y, int x0, int xmax, unsigned short *text);
-int font_glyph_find(unsigned short code);
-void font_dl_begin(int layer);
-void font_dl_end(void);
-void font_glyph_quad(int x, int y, int slot);
-void font_set_size(int w, int h);
-void font_get_size(unsigned char *w, unsigned char *h);
-unsigned int font_set_color(unsigned int c);
-unsigned int font_get_color(void);
-int font_measure_text(unsigned short *text);
-int font_line_height(void);
-unsigned int font_glyph_cache(SceFontGlyphImage *img, unsigned short code);
-int wc_break_class(unsigned short c);
-int wc_no_line_start(unsigned short c);
-int wc_no_line_end(unsigned short c);
-int u16_bsearch(unsigned short c, const unsigned short *table, int n);
+int YgFont_Init(void *fs);
+void YgFont_InitConvert(void);
+int YgFont_ConvertSJIStoUTF16(unsigned short *dst, unsigned int n, const char *src);
+int YgFont_SetPckt(char layer);
+unsigned int YgFont_RectPrintRaw64(int x, int y, int x0, int xmax, unsigned short *text);
+int lYgFont_SearchCharCode(unsigned short code);
+void lYgFont_PreDraw(int layer);
+void lYgFont_PostDraw(void);
+void lYgFont_DrawOneChara(int x, int y, int slot);
+void YgFont_SetSize(int w, int h);
+void YgFont_GetSize(unsigned char *w, unsigned char *h);
+unsigned int YgFont_SetDefaultColor(unsigned int c);
+unsigned int YgFont_GetDefaultColor(void);
+int YgFont_GetStrWidth(unsigned short *text);
+int YgFont_GetStrHeight(void);
+unsigned int lYgFont_GetAndSetCharCodeInChache(SceFontGlyphImage *img, unsigned short code);
+int lYgFont_ThisCodeSeparate(unsigned short c);
+int lYgFont_IsThisRequireToBeTop(unsigned short c);
+int lYgFont_IsThisRequireToBeBottom(unsigned short c);
+int lYgFont_BinarySearch(unsigned short c, const unsigned short *table, int n);
 /* font_flags.c */
-void font_set_flags(unsigned short flags);
-unsigned short font_get_flags(void);
-void font_set_flag1(int on);
-int font_get_flag1(void);
-void font_set_flag2(int on);
-int font_get_flag2(void);
-void font_set_flag4(int on);
-int font_get_flag4(void);
-void font_set_flag8(int on);
-int font_get_flag8(void);
-void font_set_flag4000(int on);
-int font_get_flag4000(void);
-void font_set_flag8000(int on);
-int font_get_flag8000(void);
-void font_set_line_extra(int v);
-int font_get_line_extra(void);
-void font_text_set(void *list);
-void *font_text_clear(void);
-void font_text_flush(void);
+void YgFont_SetDrawOption(unsigned short flags);
+unsigned short YgFont_GetDrawOption(void);
+void YgFont_SetJpnTabooFlg(int on);
+int YgFont_GetJpnTabooFlg(void);
+void YgFont_SetChColorFlg(int on);
+int YgFont_GetChColorFlg(void);
+void YgFont_SetShadowFlg(int on);
+int YgFont_GetShadowFlg(void);
+void YgFont_SetWordSeparateFlg(int on);
+int YgFont_GetWordSeparateFlg(void);
+void YgFont_SetMatrixFontFlg(int on);
+int YgFont_GetMatrixFontFlg(void);
+void YgFont_SetRubyCharFlg(int on);
+int YgFont_GetRubyCharFlg(void);
+void YgFont_SetLinePitch(int v);
+int YgFont_GetLinePitch(void);
+void YgFont_SetEhPckt(void *list);
+void *YgFont_GetEhPckt(void);
+void YgFont_CloseEhPckt(void);
 /* font_text.c */
-int font_draw_text(int x, int y, int w, unsigned short *text);
-int font_draw_wtext_ex(int x, int y, int w, int h, unsigned short *text, int max_glyphs);
-int font_layout_wtext(FontCtx *f, FontLayout *st, unsigned short *text, int wrap);
-int font_draw_wtext(int x, int y, int w, unsigned short *text);
-int font_measure_wtext(int w, unsigned short *text);
-unsigned int font_measure_wtext2(int w, int h, unsigned short *text);
-int font_wtext_lines(int w, unsigned short *text);
-int font_layout_text(FontCtx *f, FontLayout *st, unsigned short *text, int wrap);
+int YgFont_PrintLine64(int x, int y, int w, unsigned short *text);
+int YgFont_PrintBox64(int x, int y, int w, int h, unsigned short *text, int max_glyphs);
+int lYgFont_PrintLine64Local(FontCtx *f, FontLayout *st, unsigned short *text, int wrap);
+int YgFont_PrintLineFit64(int x, int y, int w, unsigned short *text);
+int YgFont_GetFontSizeFit64(int w, unsigned short *text);
+unsigned int YgFont_GetStrBoxSize(int w, int h, unsigned short *text);
+int YgFont_GetStrBoxHeight(int w, unsigned short *text);
+int lYgFont_GetStrSizeLocal(FontCtx *f, FontLayout *st, unsigned short *text, int wrap);
 /* font_tags.c */
-unsigned short wtext_next_char(FontCtx *f, unsigned short *p, int in_ruby);
-int font_word_width(FontCtx *f, FontLayout *st, SceFontGlyphImage *img, unsigned short *p, int wrap);
-int font_run_width(FontCtx *f, FontLayout *st, SceFontGlyphImage *img, unsigned short *p);
-unsigned short *font_parse_tag(FontCtx *f, FontLayout *st, FontCmd *cmd, unsigned short *p);
-unsigned short *font_ruby_measure(FontCtx *f, unsigned short *p, unsigned short *pad, unsigned short *w, unsigned short *total, unsigned short *last);
-void *font_dl_glyph_header(void *dl, unsigned int color);
-unsigned int font_shadow_color(unsigned int c);
-unsigned short *font_ruby_layout(FontCtx *f, FontLayout *st, unsigned short *p);
-unsigned short *font_ruby_skip(FontCtx *f, FontLayout *st, unsigned short *p);
-void font_layout_end(FontCtx *f, FontLayout *st);
-void *font_flush_quads(void **dl, void *verts, int n);
-int font_get_cursor_x(void);
-int font_get_cursor_y(void);
-void font_rubi_quad(int x, int y, int code);
-void wtext_strip_tags(unsigned short *dst, unsigned short *src);
-void wtext_strip_tags2(unsigned short *dst, unsigned short *src);
-int wtext_count_tags(unsigned short *src);
-unsigned int font_sample_glyph_size(void);
-void font_scratch_reset(void);
-void *font_alloc_cb(void *data, unsigned int size);
-void font_free_cb(void *data, void *p);
+unsigned short lYgFont_GetNextChar(FontCtx *f, unsigned short *p, int in_ruby);
+int lYgFont_GetNextStringNoTaboo(FontCtx *f, FontLayout *st, SceFontGlyphImage *img, unsigned short *p, int wrap);
+int lYgFont_GetWordWidth(FontCtx *f, FontLayout *st, SceFontGlyphImage *img, unsigned short *p);
+unsigned short *lYgFont_GetCommand(FontCtx *f, FontLayout *st, FontCmd *cmd, unsigned short *p);
+unsigned short *lYgFont_SetRubyStrOffset(FontCtx *f, unsigned short *p, unsigned short *pad, unsigned short *w, unsigned short *total, unsigned short *last);
+void *lYgFont_DrawSetting(void *dl, unsigned int color);
+unsigned int lYgFont_CalcShadowColor(unsigned int c);
+unsigned short *lYgFont_PrintRuby(FontCtx *f, FontLayout *st, unsigned short *p);
+unsigned short *lYgFont_GetRubyStrWidth(FontCtx *f, FontLayout *st, unsigned short *p);
+void lYgFont_OpBufFlash(FontCtx *f, FontLayout *st);
+void *lYgFont_DrawAndGetCharArray(void **dl, void *verts, int n);
+int YgFont_GetNextDrawXPos(void);
+int YgFont_GetNextDrawYPos(void);
+void lYgFont_DrawOneRubyChara(int x, int y, int code);
+void YgFont_DelRubyFromText(unsigned short *dst, unsigned short *src);
+void YgFont_GetRubyFromText(unsigned short *dst, unsigned short *src);
+int YgFont_GetCharNumOnDrawScreen(unsigned short *src);
+unsigned int YgFont_GetRepresentFontSize(void);
+void lYgFont_InitIMMS(void);
+void *lYgFont_Alloc(void *data, unsigned int size);
+void lYgFont_Free(void *data, void *p);
 
 #endif

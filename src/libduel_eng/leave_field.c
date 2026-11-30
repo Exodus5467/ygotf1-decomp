@@ -233,7 +233,7 @@ void duel_088CC8EC(struct DuelActX1 x, DuelSlot *s, int cause, unsigned int f)
         trig = !s->faceup && destroyed && to_grave;
         break;
     case 0x1A7D:
-        trig = !s->faceup && destroyed && to_grave && by_opp && !card_is_monster(cause);
+        trig = !s->faceup && destroyed && to_grave && by_opp && !CARD_IsMonster(cause);
         break;
     case 0x18D7:
         if (s->faceup == 0 && destroyed && !(SLOT_AT(p, z)->flags >> 5 & 1)) {
@@ -324,7 +324,7 @@ void duel_088CC8EC(struct DuelActX1 x, DuelSlot *s, int cause, unsigned int f)
     }
 
     /* monsters destroyed and sent to the graveyard: field spells 0x169F and 0x187F, and 0x1971 */
-    if (!special && destroyed && to_grave && z < 5 && card_is_monster(id) && card_is_in_group_1911(id)) {
+    if (!special && destroyed && to_grave && z < 5 && CARD_IsMonster(id) && CARD_IsNamedDemon(id)) {
         for (q = 0; q < 2; q++) {
             if (duel_slot_e8170(q, 10, 0x169F)) {
                 c = &SLOT_AT(q, 10)->card;
@@ -333,7 +333,7 @@ void duel_088CC8EC(struct DuelActX1 x, DuelSlot *s, int cause, unsigned int f)
             }
         }
     }
-    if (destroyed && to_grave && z < 5 && card_attribute_icon_is3(id)) {
+    if (destroyed && to_grave && z < 5 && CARD_IsThisFusionMonster(id)) {
         if (!special) {
             for (q = 0; q < 2; q++) {
                 if (duel_slot_e8170(q, 10, 0x187F)) {
@@ -357,7 +357,7 @@ void duel_088CC8EC(struct DuelActX1 x, DuelSlot *s, int cause, unsigned int f)
     if (special && to_grave && duel_find_effect_card(1 - p, 0x18D1, -1)) {
         duel_card_foreach_effect(s, duel_088CC820, &x);
     }
-    if (special && to_grave && card_is_in_group_1a5c(id)) {
+    if (special && to_grave && CARD_IsNamedRoid(id)) {
         int j;
 
         for (j = 0; j <= 4; j++) {
@@ -380,7 +380,7 @@ void duel_088CC8EC(struct DuelActX1 x, DuelSlot *s, int cause, unsigned int f)
     if (id == 0x18AA && destroyed && (int)duel_d_find_name(p, 0x1445) >= 0) {
         duel_0884F30C(TRIG_P(p) | TRIG_K(kind) | 0x501445, 0, *(unsigned int *)&x);
     }
-    if (card_get_type(id) == 0xB && destroyed && to_grave) {   /* 0x18EC in graveyard and hand */
+    if (CARD_GetType(id) == 0xB && destroyed && to_grave) {   /* 0x18EC in graveyard and hand */
         int j;
 
         for (j = duel.players[p & 1].n_grave - 1; j >= 0; j--) {
@@ -396,7 +396,7 @@ void duel_088CC8EC(struct DuelActX1 x, DuelSlot *s, int cause, unsigned int f)
             }
         }
     }
-    if (card_get_type(id) == 9 && to_grave) {
+    if (CARD_GetType(id) == 9 && to_grave) {
         for (n = 0; n <= 4; n++) {
             if (duel_slot_e8170(owner, n, 0x1A8D)) {
                 duel_088C7E68(owner, n, 4, 1);
@@ -460,7 +460,7 @@ void duel_088CC8EC(struct DuelActX1 x, DuelSlot *s, int cause, unsigned int f)
         }
         break;
     case 0x17DE:
-        if (ok && keep && to_grave && card_get_type(cause) == 0x16 && card_get_prop5_hi(cause) == 4) {
+        if (ok && keep && to_grave && CARD_GetType(cause) == 0x16 && CARD_GetIcon(cause) == 4) {
             n = owner == duel_turn_player ? (duel_phase != 0) << 1 : 1;
             duel_088C77D4(owner, id, (n & 0xF) << 4 | 1, uid);
         }
@@ -527,7 +527,7 @@ void duel_088CC8EC(struct DuelActX1 x, DuelSlot *s, int cause, unsigned int f)
             duel_088C77D4(p, 0x14E2, 2, 0);
         }
     }
-    if (special && to_grave && card_is_in_group_1a6x(id)) {
+    if (special && to_grave && CARD_IsNamedDHero(id)) {
         for (i = 0; i <= 4; i++) {
             if (i != z && duel_slot_e8170(p, i, 0x1A03)) {
                 n = owner == duel_turn_player ? 2 : 1;
@@ -535,9 +535,9 @@ void duel_088CC8EC(struct DuelActX1 x, DuelSlot *s, int cause, unsigned int f)
             }
         }
     }
-    if (x.s_zone2 == 0xB && z < 5 && card_is_attribute9(id) == 0) {   /* back to the hand */
+    if (x.s_zone2 == 0xB && z < 5 && CARD_IsThisToken(id) == 0) {   /* back to the hand */
         duel_088C05B0(0x142C);
-        if ((x.s_b17) && card_is_attribute7(id)) {
+        if ((x.s_b17) && CARD_IsThisSpiritMonster(id)) {
             duel_088C05B0(0x151A);
         }
         duel_088C02A4(0x18B2, 1 << (owner << 3));
@@ -579,7 +579,7 @@ int duel_act_hits_slot(DuelAct *a, unsigned int p, int z, int kind, int check)
         duel_find_effect_card(p, 0x1683, -1)) {
         return 0;
     }
-    if (a->b4_4 && check && p == 1 - (a->player ^ a->opp) && z >= 5 && card_get_type(id) == 0x17) {
+    if (a->b4_4 && check && p == 1 - (a->player ^ a->opp) && z >= 5 && CARD_GetType(id) == 0x17) {
         if (id != 0x1258 || !(SLOT_AT(p, z)->flags >> 2 & 1)) {
             return 0;
         }
@@ -618,11 +618,11 @@ void duel_leave_mark(unsigned int p, int z, unsigned int f, int cause, int opp)
     DuelEffect *ef;
     int i;
 
-    if (card_get_type(cause) == 0x16) {
+    if (CARD_GetType(cause) == 0x16) {
         if (duel_slot_immune(p, z, opp)) {
             return;
         }
-    } else if (card_get_type(cause) == 0x17) {
+    } else if (CARD_GetType(cause) == 0x17) {
         if (duel_slot_ref_immune(p, z, opp)) {
             return;
         }
@@ -645,7 +645,7 @@ void duel_leave_mark(unsigned int p, int z, unsigned int f, int cause, int opp)
         if (!(f & 8) && destroy) {
             for (q = 0; q < 2; q++) {
                 for (i = 0; i < 5; i++) {
-                    if (SLOT_ACTIVE(SLOT_AT(q, i)) && card_is_attribute6(field_get_card(q, i))) {
+                    if (SLOT_ACTIVE(SLOT_AT(q, i)) && CARD_IsThisToonMonster(field_get_card(q, i))) {
                         duel_leave_mark(q, i, 2, 0, q != p);
                     }
                 }
@@ -746,7 +746,7 @@ void duel_leave_mark(unsigned int p, int z, unsigned int f, int cause, int opp)
         if (z >= 5 && SLOT_ACTIVE(SLOT_AT(p, z))) {
             for (q = 0; q < 2; q++) {
                 for (i = 0; i < 5; i++) {
-                    if (SLOT_AT(q, i)->faceup != 0 && card_is_attribute7(SLOT_AT(q, i)->card.id)) {
+                    if (SLOT_AT(q, i)->faceup != 0 && CARD_IsThisSpiritMonster(SLOT_AT(q, i)->card.id)) {
                         duel_leave_mark(q, i, 0, 0x150E, q != p);
                     }
                 }
@@ -822,7 +822,7 @@ void duel_088CFBA4(DuelSlot *s, unsigned int p, int z, unsigned int f)
             for (q = 0; q < 2; q++) {
                 v = duel_turn_player ^ q;
                 for (i = 0; i < 5; i++) {
-                    if (SLOT_ACTIVE(SLOT_AT(v, i)) && card_is_attribute6(field_get_card(v, i))) {
+                    if (SLOT_ACTIVE(SLOT_AT(v, i)) && CARD_IsThisToonMonster(field_get_card(v, i))) {
                         duel_send_card(v, i, 0xE, (v != p ? 1 : 0) + 2, id);
                     }
                 }
@@ -944,7 +944,7 @@ void duel_088CFBA4(DuelSlot *s, unsigned int p, int z, unsigned int f)
             for (q = 0; q < 2; q++) {
                 v = duel_turn_player ^ q;
                 for (i = 0; i < 5; i++) {
-                    if (SLOT_AT(v, i)->faceup != 0 && card_is_attribute7(SLOT_AT(v, i)->card.id)) {
+                    if (SLOT_AT(v, i)->faceup != 0 && CARD_IsThisSpiritMonster(SLOT_AT(v, i)->card.id)) {
                         duel_send_card(v, i, 0xB, v != p, 0x150E);
                     }
                 }
@@ -1019,11 +1019,11 @@ int duel_send_card(unsigned int p, int z, int dest, int f, int cause)
     struct DuelActX1 x;
 
     if (!(f & 0x10000)) {
-        if (card_get_type(cause) == 0x16) {
+        if (CARD_GetType(cause) == 0x16) {
             if (duel_slot_immune(p, z, (f & 1) > 0)) {
                 return 0;
             }
-        } else if (card_get_type(cause) == 0x17 && duel_slot_ref_immune(p, z, (f & 1) > 0)) {
+        } else if (CARD_GetType(cause) == 0x17 && duel_slot_ref_immune(p, z, (f & 1) > 0)) {
             return 0;
         }
     }
@@ -1046,7 +1046,7 @@ int duel_send_card(unsigned int p, int z, int dest, int f, int cause)
             keep = !(f & 8);
             to_grave = dest == 0xE;
             if (to_grave) {
-                to_grave = !card_is_attribute9(id);
+                to_grave = !CARD_IsThisToken(id);
             }
             destroyed = (f & 2) != 0;
             {
@@ -1061,7 +1061,7 @@ int duel_send_card(unsigned int p, int z, int dest, int f, int cause)
                 if (duel.unk1f60 & 1) {
                     dest = 0xF;
                 }
-                if ((duel.unk1f60 & 2) && card_is_monster(id)) {
+                if ((duel.unk1f60 & 2) && CARD_IsMonster(id)) {
                     dest = 0xF;
                 }
                 if ((duel.unk1f60 & 4) && (uid & 1) == 0) {
@@ -1078,7 +1078,7 @@ int duel_send_card(unsigned int p, int z, int dest, int f, int cause)
                 dest = 0xF;
                 to_grave = 0;
             }
-            if (card_get_prop5_hi(cause) == 6 && duel_count_active(0x19DA)) {
+            if (CARD_GetIcon(cause) == 6 && duel_count_active(0x19DA)) {
                 dest = 0xD;
                 to_grave = 0;
             }
@@ -1100,7 +1100,7 @@ int duel_send_card(unsigned int p, int z, int dest, int f, int cause)
                 v = (f & 0x40000) > 0;
                 duel_cmd((p ? 0x8000 : 0) | 0x3D, (unsigned char)p | (unsigned char)z << 8,
                          (dest & 0xFF) << 8 | ((p ^ v) & 0xFF), 0);
-            } else if (card_is_attribute9(id)) {
+            } else if (CARD_IsThisToken(id)) {
                 duel_cmd((p ? 0x8000 : 0) | 0x31, z, 0x10, x.s_uid);
             } else if (dest == 0xF) {
                 duel_cmd((p ? 0x8000 : 0) | 0x33, z & 0xFF, f, x.s_uid);
@@ -1125,7 +1125,7 @@ int duel_send_card(unsigned int p, int z, int dest, int f, int cause)
             }
             if (dest > 10) {
                 duel_088CC8EC(x, s, cause, f | (cause != 0 ? 0x80000 : 0));
-                if (card_is_attribute9(id) == 0) {
+                if (CARD_IsThisToken(id) == 0) {
                     duel_088AFD5C(0x1B, *(struct DuelActX *)&x);
                 }
             }
@@ -1188,7 +1188,7 @@ unsigned int duel_act_apply(DuelAct *a, unsigned int mask, int kind, unsigned in
             for (z = 0; z <= 10; z++) {
                 bit = 1 << (z + p * 16);
                 if (hit & bit) {
-                    dest = card_attribute_icon_is3(SLOT_AT(p, z)->card.id) && (kind == 0xB || kind == 0xD) ? 0xC : kind;
+                    dest = CARD_IsThisFusionMonster(SLOT_AT(p, z)->card.id) && (kind == 0xB || kind == 0xD) ? 0xC : kind;
                     duel.zone_off &= ~bit;
                     duel_send_card(p, z, dest, flags + (p != (a->player ^ a->opp)) + 0x10000, a->id);
                 }

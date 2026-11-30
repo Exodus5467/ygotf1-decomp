@@ -128,7 +128,7 @@ void duel_088CA4E8(unsigned int p, DuelCard *c, int a, int z, int b, int d)
         if (opp && !d && b && c->owner == p) {
             duel_088C050C(p, 0x17A4);
         }
-        if (card_get_type(c->id) == 9) {
+        if (CARD_GetType(c->id) == 9) {
             for (f = 0; f <= 4; f++) {
                 if (duel_slot_e8170(c->owner, f, 0x1A8D)) {
                     duel_088C7E68(c->owner, f, 4, 1);
@@ -142,7 +142,7 @@ void duel_088CA4E8(unsigned int p, DuelCard *c, int a, int z, int b, int d)
             duel_088C01F8(1 - p, 0x1306, 1);
         }
         duel_088C1884(p);
-        if (d != 2 && card_get_type(c->id) == 1) {
+        if (d != 2 && CARD_GetType(c->id) == 1) {
             duel_088C77D4(p, 0x14E2, 2, 0);
         }
     }
@@ -178,10 +178,10 @@ void duel_088CABF4(unsigned int p, int i, int x)
     int z = 0xE;
 
     if (x != 0 && duel_count_active(0x19DA) != 0) {
-        z = card_attribute_icon_is3(duel.players[p & 1].hand[i].id) ? 0xC : 0xD;
+        z = CARD_IsThisFusionMonster(duel.players[p & 1].hand[i].id) ? 0xC : 0xD;
     }
     duel_088CA4E8(p, &duel.players[p & 1].hand[i], 0x1000, z, 0, 0);
-    if (card_get_type(duel.players[p & 1].hand[i].id) == 1) {
+    if (CARD_GetType(duel.players[p & 1].hand[i].id) == 1) {
         duel_088C77D4(p, 0x14E2, 2, 0);
     }
 }

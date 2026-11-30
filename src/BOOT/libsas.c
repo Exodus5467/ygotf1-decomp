@@ -10,7 +10,7 @@
    checked wrappers before setting the init flag, so that loop does nothing. Outside the PSP build
    the C is used with its own state and the __sceSas* calls come from the platform layer. */
 
-int snd_sas_open(int grain);
+int sceSasInitWithGrain(int grain);
 
 #if !defined(__MWERKS__) || defined(NON_MATCHING)
 int __sceSasInit(void *core, int grain, int max_voices, int out_mode, int freq);
@@ -34,9 +34,9 @@ int __sceSasRevVON(void *core, int dry, int wet);
 int __sceSasRevEVOL(void *core, int l, int r);
 int __sceSasRevType(void *core, int type);
 int __sceSasRevParam(void *core, int delay, int feedback);
-int snd_voice_set_pitch(int voice, int pitch);
-int snd_voice_set_simple_adsr(int voice, int adsr1, int adsr2);
-int snd_voice_set_volume(int voice, int l, int r, int el, int er);
+int sceSasSetPitch(int voice, int pitch);
+int sceSasSetSimpleADSR(int voice, int adsr1, int adsr2);
+int sceSasSetVolume(int voice, int l, int r, int el, int er);
 
 #if defined(__MWERKS__) || defined(__mips__) /* PSP (mwcc and the SDK's GCC, libsas_gcc.c): the original objects */
 extern int D_08C1D900;                 /* initialised flag */
@@ -52,7 +52,7 @@ static unsigned int sas_core_buf[0x390] __attribute__((aligned(64)));
 #define SAS_NOT_INIT ((int)0x80420100)
 
 /* sceSasCore: mixes one grain into out (64-byte aligned) */
-int snd_sas_core(void *out)
+int sceSasCore(void *out)
 {
     if (!sas_ready) {
         return SAS_NOT_INIT;
@@ -67,7 +67,7 @@ int snd_sas_core(void *out)
 }
 
 /* sceSasCoreWithMix: mixes one grain onto the samples already in inout */
-int snd_sas_core_mix(void *inout, int l, int r)
+int sceSasCoreWithMix(void *inout, int l, int r)
 {
     if (!sas_ready) {
         return SAS_NOT_INIT;
@@ -82,7 +82,7 @@ int snd_sas_core_mix(void *inout, int l, int r)
 }
 
 /* sceSasInit: 32 voices at 44.1 kHz */
-int snd_sas_open(int grain)
+int sceSasInitWithGrain(int grain)
 {
     int r;
     int v;
@@ -95,28 +95,28 @@ int snd_sas_open(int grain)
         return r;
     }
     for (v = 0; v < 32; v++) {
-        snd_voice_set_pitch(v, 0x1000);
-        snd_voice_set_simple_adsr(v, 0xF, 0x5FC0);
-        snd_voice_set_volume(v, 0, 0, 0, 0);
+        sceSasSetPitch(v, 0x1000);
+        sceSasSetSimpleADSR(v, 0xF, 0x5FC0);
+        sceSasSetVolume(v, 0, 0, 0, 0);
     }
     sas_ready = 1;
     return 0;
 }
 
 /* sceSasSetKeyOn */
-int snd_voice_key_on(int voice)
+int sceSasSetKeyOn(int voice)
 {
     return sas_ready ? __sceSasSetKeyOn(sas_core, voice) : SAS_NOT_INIT;
 }
 
 /* sceSasSetKeyOff */
-int snd_voice_key_off(int voice)
+int sceSasSetKeyOff(int voice)
 {
     return sas_ready ? __sceSasSetKeyOff(sas_core, voice) : SAS_NOT_INIT;
 }
 
 /* pause or resume one voice */
-int snd_voice_set_pause(unsigned int voice, int pause)
+int sceSasSetPause(unsigned int voice, int pause)
 {
     if (!sas_ready) {
         return SAS_NOT_INIT;
@@ -128,25 +128,25 @@ int snd_voice_set_pause(unsigned int voice, int pause)
 }
 
 /* sceSasSetPause: pause or resume the voices in mask */
-int snd_sas_set_pause(unsigned int mask, int pause)
+int sceSasSetPauseMulti(unsigned int mask, int pause)
 {
     return sas_ready ? __sceSasSetPause(sas_core, mask, pause) : SAS_NOT_INIT;
 }
 
 /* sceSasGetPauseFlag: mask of the paused voices */
-int snd_sas_get_pause_flag(void)
+int sceSasGetPauseFlag(void)
 {
     return sas_ready ? __sceSasGetPauseFlag(sas_core) : 0;
 }
 
 /* sceSasSetVolume */
-int snd_voice_set_volume(int voice, int l, int r, int el, int er)
+int sceSasSetVolume(int voice, int l, int r, int el, int er)
 {
     return sas_ready ? __sceSasSetVolume(sas_core, voice, l, r, el, er) : SAS_NOT_INIT;
 }
 
 /* sceSasSetPitch: pitch 0 is rejected */
-int snd_voice_set_pitch(int voice, int pitch)
+int sceSasSetPitch(int voice, int pitch)
 {
     if (!sas_ready) {
         return SAS_NOT_INIT;
@@ -158,73 +158,73 @@ int snd_voice_set_pitch(int voice, int pitch)
 }
 
 /* sceSasSetVoice: VAG data, size, loop flag */
-int snd_voice_set_vag(int voice, const void *vag, int size, int loop)
+int sceSasSetVoice(int voice, const void *vag, int size, int loop)
 {
     return sas_ready ? __sceSasSetVoice(sas_core, voice, vag, size, loop) : SAS_NOT_INIT;
 }
 
 /* sceSasSetNoise */
-int snd_voice_set_noise(int voice, int freq)
+int sceSasSetNoise(int voice, int freq)
 {
     return sas_ready ? __sceSasSetNoise(sas_core, voice, freq) : SAS_NOT_INIT;
 }
 
 /* sceSasSetADSR */
-int snd_voice_set_adsr(int voice, int flag, int a, int d, int s, int r)
+int sceSasSetADSR(int voice, int flag, int a, int d, int s, int r)
 {
     return sas_ready ? __sceSasSetADSR(sas_core, voice, flag, a, d, s, r) : SAS_NOT_INIT;
 }
 
 /* sceSasSetADSRmode */
-int snd_voice_set_curve(int voice, int flag, int a, int d, int s, int r)
+int sceSasSetADSRmode(int voice, int flag, int a, int d, int s, int r)
 {
     return sas_ready ? __sceSasSetADSRmode(sas_core, voice, flag, a, d, s, r) : SAS_NOT_INIT;
 }
 
 /* sceSasSetSL: sustain level */
-int snd_voice_set_sl(int voice, int level)
+int sceSasSetSL(int voice, int level)
 {
     return sas_ready ? __sceSasSetSL(sas_core, voice, level) : SAS_NOT_INIT;
 }
 
 /* sceSasSetSimpleADSR */
-int snd_voice_set_simple_adsr(int voice, int adsr1, int adsr2)
+int sceSasSetSimpleADSR(int voice, int adsr1, int adsr2)
 {
     return sas_ready ? __sceSasSetSimpleADSR(sas_core, voice, adsr1, adsr2) : SAS_NOT_INIT;
 }
 
 /* sceSasGetEndFlag: mask of the voices that finished */
-int snd_sas_end_flags(void)
+int sceSasGetEndFlag(void)
 {
     return sas_ready ? __sceSasGetEndFlag(sas_core) : 0;
 }
 
 /* sceSasGetEnvelopeHeight */
-int snd_voice_get_envelope(int voice)
+int sceSasGetEnvelope(int voice)
 {
     return sas_ready ? __sceSasGetEnvelopeHeight(sas_core, voice) : SAS_NOT_INIT;
 }
 
 /* sceSasRevVON: dry / wet switches */
-int snd_fx_set_wet_on(int dry, int wet)
+int sceSasSetEffect(int dry, int wet)
 {
     return sas_ready ? __sceSasRevVON(sas_core, dry, wet) : SAS_NOT_INIT;
 }
 
 /* sceSasRevEVOL: effect volume */
-int snd_fx_set_dry(int l, int r)
+int sceSasSetEffectVolume(int l, int r)
 {
     return sas_ready ? __sceSasRevEVOL(sas_core, l, r) : SAS_NOT_INIT;
 }
 
 /* sceSasRevType */
-int snd_fx_set_type(int type)
+int sceSasSetEffectType(int type)
 {
     return sas_ready ? __sceSasRevType(sas_core, type) : SAS_NOT_INIT;
 }
 
 /* sceSasRevParam: delay and feedback */
-int snd_fx_set_param(int delay, int feedback)
+int sceSasSetEffectParam(int delay, int feedback)
 {
     return sas_ready ? __sceSasRevParam(sas_core, delay, feedback) : SAS_NOT_INIT;
 }
@@ -232,17 +232,17 @@ int snd_fx_set_param(int delay, int feedback)
 
 /* sceSasInit with the default grain of 256 samples */
 #ifndef __MWERKS__ /* PSP: libsas_gcc.c */
-int snd_sas_open_default(void)
+int sceSasInit(void)
 {
-    return snd_sas_open(0x100);
+    return sceSasInitWithGrain(0x100);
 }
 #else
-int snd_sas_open_default(void);
+int sceSasInit(void);
 #endif
 
 #if !defined(__MWERKS__) || defined(NON_MATCHING) /* GCC: the init flag through a split lui/lo */
 /* sceSasExit */
-int snd_sas_close(void)
+int sceSasExit(void)
 {
     if (sas_ready != 1) {
         return SAS_NOT_INIT;

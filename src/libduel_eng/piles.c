@@ -68,7 +68,7 @@ int duel_special_get_id(DuelSlot *s)
 
 int duel_field_same_name(unsigned int p, int z, int id)
 {
-    return card_same_name(field_get_card(p, z), id);
+    return CARD_IsThisSameCard(field_get_card(p, z), id);
 }
 
 /* Put card c on top of the deck of player p (index 0). */
@@ -113,7 +113,7 @@ int duel_d_find_name(unsigned int p, int id)
 
     p &= 1;
     for (i = 0; i < (unsigned int)duel.players[p].n_d; i++) {
-        if (card_same_name(duel.players[p].zone_d[i].id, id)) {
+        if (CARD_IsThisSameCard(duel.players[p].zone_d[i].id, id)) {
             return i;
         }
     }
@@ -126,7 +126,7 @@ unsigned int duel_c_find_name(unsigned int p, int id)
 
     p &= 1;
     for (i = 0; i < (unsigned int)duel.players[p].n_18; i++) {
-        if (card_same_name(duel.players[p].zone_c[i].id, id)) {
+        if (CARD_IsThisSameCard(duel.players[p].zone_c[i].id, id)) {
             return i;
         }
     }
@@ -200,7 +200,7 @@ int duel_d_count_monsters(unsigned int p)
 
     p &= 1;
     for (i = 0, n = 0; i < (unsigned int)duel.players[p].n_d; i++) {
-        if (card_is_monster(duel.players[p].zone_d[i].id)) {
+        if (CARD_IsMonster(duel.players[p].zone_d[i].id)) {
             n++;
         }
     }
@@ -214,7 +214,7 @@ int duel_d_count_type(unsigned int p, int type)
 
     p &= 1;
     for (n = 0, i = 0; i < (unsigned int)duel.players[p].n_d; i++) {
-        if (type == card_get_type(duel.players[p].zone_d[i].id)) {
+        if (type == CARD_GetType(duel.players[p].zone_d[i].id)) {
             n++;
         }
     }
@@ -228,7 +228,7 @@ int duel_d_count_name(unsigned int p, unsigned short id)
 
     p &= 1;
     for (n = 0, i = 0; i < (unsigned int)duel.players[p].n_d; i++) {
-        if (card_same_name(duel.players[p].zone_d[i].id, id)) {
+        if (CARD_IsThisSameCard(duel.players[p].zone_d[i].id, id)) {
             n++;
         }
     }
@@ -242,7 +242,7 @@ int duel_c_count_name(unsigned int p, unsigned short id)
 
     p &= 1;
     for (n = 0, i = 0; i < (unsigned int)duel.players[p].n_18; i++) {
-        if (card_same_name(duel.players[p].zone_c[i].id, id)) {
+        if (CARD_IsThisSameCard(duel.players[p].zone_c[i].id, id)) {
             n++;
         }
     }

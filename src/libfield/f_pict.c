@@ -3,8 +3,8 @@
    pool, faded in and out over 15 frames; the id -2 fades a black screen instead. */
 #include "libfield.h"
 
-void *gim_set_texture(void *list, void *gim);
-void *dl_ambient_color(void *list, unsigned int color);
+void *EhGimPckt_SetTextureSimple(void *list, void *gim);
+void *EhPckt_GuAmbientColor(void *list, unsigned int color);
 void *fld_dl_clear(void *list, int z, unsigned int color);
 unsigned int fld_color_lerp(float t, unsigned int a, unsigned int b);
 void fld_req_cancel_all(void);
@@ -68,24 +68,24 @@ void fpic_draw(void)
     int x;
 
     if (field_pict.state != 0) {
-        list = dl_select_layer(3, 0);
+        list = EhPckt_Open(3, 0);
         if (p->fade_only != 0) {
             list = fld_dl_clear(list, 0, p->color & 0xFF000000);
         } else {
-            list = dl_ambient_color(list, p->color);
-            list = gim_set_texture(list, p->gim);
-            list = draw_set_offsets(list, 0x40, 0x100, 0x40, 0x100);
+            list = EhPckt_GuAmbientColor(list, p->color);
+            list = EhGimPckt_SetTextureSimple(list, p->gim);
+            list = EhPckt_GuSpriteMode(list, 0x40, 0x100, 0x40, 0x100);
             for (i = 0, x = 0; i < 7; i++, x += 0x40)
-                list = draw_sprite(list, x, 0, 0, x, 0, 0, 0);
-            list = draw_set_offsets(list, 0x20, 0x100, 0x20, 0x100);
-            list = draw_sprite(list, 0x1C0, 0, 0, 0x1C0, 0, 0, 0);
-            list = draw_set_offsets(list, 0x10, 0x100, 0x100, 0x10);
-            list = draw_sprite(list, 0, 0x100, 0, 0x1E0, 0, 0, 3);
-            list = draw_set_offsets(list, 0x10, 0x100, 0x100, 0x10);
-            list = draw_sprite(list, 0x100, 0x100, 0, 0x1F0, 0, 0, 3);
-            list = dl_disable(list, 2);
+                list = EhPckt_GuDrawSprite(list, x, 0, 0, x, 0, 0, 0);
+            list = EhPckt_GuSpriteMode(list, 0x20, 0x100, 0x20, 0x100);
+            list = EhPckt_GuDrawSprite(list, 0x1C0, 0, 0, 0x1C0, 0, 0, 0);
+            list = EhPckt_GuSpriteMode(list, 0x10, 0x100, 0x100, 0x10);
+            list = EhPckt_GuDrawSprite(list, 0, 0x100, 0, 0x1E0, 0, 0, 3);
+            list = EhPckt_GuSpriteMode(list, 0x10, 0x100, 0x100, 0x10);
+            list = EhPckt_GuDrawSprite(list, 0x100, 0x100, 0, 0x1F0, 0, 0, 3);
+            list = EhPckt_GuDisable(list, 2);
         }
-        dl_set_list(list);
+        EhPckt_Close(list);
     }
 }
 

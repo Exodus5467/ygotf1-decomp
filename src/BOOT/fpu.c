@@ -43,14 +43,14 @@ static unsigned int fpu_fcr31;
 
 /* FPU control/status register 31 */
 #ifdef __MWERKS__
-unsigned int fpu_get_fcr31(void);
+unsigned int sceFpuGetFCR31(void);
 #elif !defined(__mips__)
-unsigned int fpu_get_fcr31(void)
+unsigned int sceFpuGetFCR31(void)
 {
     return fpu_fcr31;
 }
 #else
-unsigned int fpu_get_fcr31(void)
+unsigned int sceFpuGetFCR31(void)
 {
     unsigned int r;
 
@@ -67,9 +67,9 @@ unsigned int fpu_get_fcr31(void)
 
 /* sets FCR31 (cleared first), returns the old value */
 #ifdef __MWERKS__
-unsigned int fpu_set_fcr31(unsigned int v);
+unsigned int sceFpuSetFCR31(unsigned int v);
 #elif !defined(__mips__)
-unsigned int fpu_set_fcr31(unsigned int v)
+unsigned int sceFpuSetFCR31(unsigned int v)
 {
     unsigned int old = fpu_fcr31;
 
@@ -77,7 +77,7 @@ unsigned int fpu_set_fcr31(unsigned int v)
     return old;
 }
 #else
-unsigned int fpu_set_fcr31(unsigned int v)
+unsigned int sceFpuSetFCR31(unsigned int v)
 {
     unsigned int r;
 
@@ -97,24 +97,24 @@ unsigned int fpu_set_fcr31(unsigned int v)
 
 /* sceFpuAbs */
 #ifndef __MWERKS__ /* PSP: fpu_gcc.c */
-float fpu_abs(float x)
+float sceFpuAbs(float x)
 {
     return fabsf(x);
 }
 #else
-float fpu_abs(float x);
+float sceFpuAbs(float x);
 #endif
 
 /* sceFpuCeil (ceil.w.s) */
 #ifdef __MWERKS__
-int ceil_to_int(float x);
+int sceFpuCeil(float x);
 #elif !defined(__mips__)
-int ceil_to_int(float x)
+int sceFpuCeil(float x)
 {
     return (int)ceilf(x);
 }
 #else
-int ceil_to_int(float x)
+int sceFpuCeil(float x)
 {
     int r;
 
@@ -133,14 +133,14 @@ int ceil_to_int(float x)
 
 /* sceFpuFloor (floor.w.s) */
 #ifdef __MWERKS__
-int floor_to_int(float x);
+int sceFpuFloor(float x);
 #elif !defined(__mips__)
-int floor_to_int(float x)
+int sceFpuFloor(float x)
 {
     return (int)floorf(x);
 }
 #else
-int floor_to_int(float x)
+int sceFpuFloor(float x)
 {
     int r;
 
@@ -159,44 +159,44 @@ int floor_to_int(float x)
 
 /* sceFpuMax */
 #ifndef __MWERKS__ /* PSP: fpu_gcc.c */
-float fpu_max(float a, float b)
+float sceFpuMax(float a, float b)
 {
     return b < a ? a : b;
 }
 #else
-float fpu_max(float a, float b);
+float sceFpuMax(float a, float b);
 #endif
 
 /* sceFpuMin */
 #ifndef __MWERKS__ /* PSP: fpu_gcc.c */
-float fpu_min(float a, float b)
+float sceFpuMin(float a, float b)
 {
     return a < b ? a : b;
 }
 #else
-float fpu_min(float a, float b);
+float sceFpuMin(float a, float b);
 #endif
 
 /* sceFpuNeg */
 #ifndef __MWERKS__ /* PSP: fpu_gcc.c */
-float fpu_neg(float x)
+float sceFpuNeg(float x)
 {
     return -x;
 }
 #else
-float fpu_neg(float x);
+float sceFpuNeg(float x);
 #endif
 
 /* sceFpuRound (round.w.s: nearest, ties to even) */
 #ifdef __MWERKS__
-int fpu_round(float x);
+int sceFpuRound(float x);
 #elif !defined(__mips__)
-int fpu_round(float x)
+int sceFpuRound(float x)
 {
     return (int)rintf(x);
 }
 #else
-int fpu_round(float x)
+int sceFpuRound(float x)
 {
     int r;
 
@@ -215,24 +215,24 @@ int fpu_round(float x)
 
 /* sceFpuRsqrt */
 #ifndef __MWERKS__ /* PSP: fpu_gcc.c */
-float fpu_rsqrt(float x)
+float sceFpuRsqrt(float x)
 {
     return 1.0f / sqrtf(x);
 }
 #else
-float fpu_rsqrt(float x);
+float sceFpuRsqrt(float x);
 #endif
 
 /* sceFpuSqrt */
 #ifdef __MWERKS__
-float sqrtf_fpu(float x);
+float sceFpuSqrt(float x);
 #elif !defined(__mips__)
-float sqrtf_fpu(float x)
+float sceFpuSqrt(float x)
 {
     return sqrtf(x);
 }
 #else
-float sqrtf_fpu(float x)
+float sceFpuSqrt(float x)
 {
     return __builtin_sqrtf(x);
 }
@@ -240,24 +240,24 @@ float sqrtf_fpu(float x)
 
 /* sceFpuTrunc */
 #ifndef __MWERKS__ /* PSP: fpu_gcc.c */
-int fpu_trunc(float x)
+int sceFpuTrunc(float x)
 {
     return (int)x;
 }
 #else
-int fpu_trunc(float x);
+int sceFpuTrunc(float x);
 #endif
 
 /* sceFpuFmod: a - trunc(a / b) * b */
 #ifdef __MWERKS__
-float fpu_fmod(float a, float b);
+float sceFpuFmod(float a, float b);
 #elif !defined(__mips__)
-float fpu_fmod(float a, float b)
+float sceFpuFmod(float a, float b)
 {
     return a - (float)(int)(a / b) * b;
 }
 #else
-float fpu_fmod(float a, float b)
+float sceFpuFmod(float a, float b)
 {
     float r;
 
@@ -278,14 +278,14 @@ float fpu_fmod(float a, float b)
 
 /* sceFpuFrac: x - trunc(x) */
 #ifdef __MWERKS__
-float fpu_frac(float x);
+float sceFpuFrac(float x);
 #elif !defined(__mips__)
-float fpu_frac(float x)
+float sceFpuFrac(float x)
 {
     return x - (float)(int)x;
 }
 #else
-float fpu_frac(float x)
+float sceFpuFrac(float x)
 {
     float r;
 
@@ -304,7 +304,7 @@ float fpu_frac(float x)
 
 /* sceFpuReinterpretFloat */
 #ifndef __MWERKS__ /* PSP: fpu_gcc.c */
-float fpu_reinterpret_float(unsigned int u)
+float sceFpuReinterpretFloat(unsigned int u)
 {
     union { unsigned int u; float f; } v;
 
@@ -312,12 +312,12 @@ float fpu_reinterpret_float(unsigned int u)
     return v.f;
 }
 #else
-float fpu_reinterpret_float(unsigned int u);
+float sceFpuReinterpretFloat(unsigned int u);
 #endif
 
 /* sceFpuReinterpretUint */
 #ifndef __MWERKS__ /* PSP: fpu_gcc.c */
-unsigned int fpu_reinterpret_uint(float f)
+unsigned int sceFpuReinterpretUint(float f)
 {
     union { unsigned int u; float f; } v;
 
@@ -325,19 +325,19 @@ unsigned int fpu_reinterpret_uint(float f)
     return v.u;
 }
 #else
-unsigned int fpu_reinterpret_uint(float f);
+unsigned int sceFpuReinterpretUint(float f);
 #endif
 
 /* sceFpuIsEqual */
 #ifdef __MWERKS__
-int fpu_is_equal(float a, float b);
+int sceFpuIsEqual(float a, float b);
 #elif !defined(__mips__)
-int fpu_is_equal(float a, float b)
+int sceFpuIsEqual(float a, float b)
 {
     return a == b;
 }
 #else
-int fpu_is_equal(float a, float b)
+int sceFpuIsEqual(float a, float b)
 {
     int r;
 
@@ -358,16 +358,16 @@ int fpu_is_equal(float a, float b)
 
 /* sceFpuSignFloat: +-1.0, +-0.0 for zero and denormals */
 #ifdef __MWERKS__
-float fpu_sign_float(float x);
+float sceFpuSignFloat(float x);
 #elif !defined(__mips__)
-float fpu_sign_float(float x)
+float sceFpuSignFloat(float x)
 {
     unsigned int u = BITS(x);
 
     return FLOAT((u >> 23 & 0xFF) ? ((u & 0x80000000) | 0x3F800000) : (u & 0x80000000));
 }
 #else
-float fpu_sign_float(float x)
+float sceFpuSignFloat(float x)
 {
     float r;
 
@@ -393,16 +393,16 @@ float fpu_sign_float(float x)
 
 /* sceFpuSignInt: +-1, 0 for zero and denormals */
 #ifdef __MWERKS__
-int fpu_sign_int(float x);
+int sceFpuSignInt(float x);
 #elif !defined(__mips__)
-int fpu_sign_int(float x)
+int sceFpuSignInt(float x)
 {
     unsigned int u = BITS(x);
 
     return (u & 0x7F800000) ? ((int)u >> 30 | 1) : 0;
 }
 #else
-int fpu_sign_int(float x)
+int sceFpuSignInt(float x)
 {
     int r;
 
@@ -424,23 +424,23 @@ int fpu_sign_int(float x)
 #endif
 
 #ifndef __MWERKS__ /* PSP: fpu_gcc.c */
-float fpu_positive_zero(void)
+float sceFpuPositiveZero(void)
 {
     return FLOAT(0);
 }
 #else
-float fpu_positive_zero(void);
+float sceFpuPositiveZero(void);
 #endif
 
 #ifdef __MWERKS__
-float fpu_negative_zero(void);
+float sceFpuNegativeZero(void);
 #elif !defined(__mips__)
-float fpu_negative_zero(void)
+float sceFpuNegativeZero(void)
 {
     return FLOAT(0x80000000);
 }
 #else
-float fpu_negative_zero(void)
+float sceFpuNegativeZero(void)
 {
     float r;
 
@@ -459,16 +459,16 @@ float fpu_negative_zero(void)
 
 /* sceFpuIsZero: +-1 (the sign) for +-0.0, else 0 */
 #ifdef __MWERKS__
-int fpu_is_zero(float x);
+int sceFpuIsZero(float x);
 #elif !defined(__mips__)
-int fpu_is_zero(float x)
+int sceFpuIsZero(float x)
 {
     unsigned int u = BITS(x);
 
     return (u << 1) ? 0 : ((int)u >> 30 | 1);
 }
 #else
-int fpu_is_zero(float x)
+int sceFpuIsZero(float x)
 {
     int r;
 
@@ -489,14 +489,14 @@ int fpu_is_zero(float x)
 #endif
 
 #ifdef __MWERKS__
-int fpu_is_positive_zero(float x);
+int sceFpuIsPositiveZero(float x);
 #elif !defined(__mips__)
-int fpu_is_positive_zero(float x)
+int sceFpuIsPositiveZero(float x)
 {
     return BITS(x) == 0;
 }
 #else
-int fpu_is_positive_zero(float x)
+int sceFpuIsPositiveZero(float x)
 {
     int r;
 
@@ -513,14 +513,14 @@ int fpu_is_positive_zero(float x)
 #endif
 
 #ifdef __MWERKS__
-int fpu_is_negative_zero(float x);
+int sceFpuIsNegativeZero(float x);
 #elif !defined(__mips__)
-int fpu_is_negative_zero(float x)
+int sceFpuIsNegativeZero(float x)
 {
     return BITS(x) == 0x80000000;
 }
 #else
-int fpu_is_negative_zero(float x)
+int sceFpuIsNegativeZero(float x)
 {
     int r;
 
@@ -541,16 +541,16 @@ int fpu_is_negative_zero(float x)
 
 /* +-1 (the sign) for a denormal, else 0 */
 #ifdef __MWERKS__
-int fpu_is_denormal(float x);
+int sceFpuIsDenormal(float x);
 #elif !defined(__mips__)
-int fpu_is_denormal(float x)
+int sceFpuIsDenormal(float x)
 {
     unsigned int u = BITS(x);
 
     return ((u & 0x7F800000) || !(u << 9)) ? 0 : ((int)(u | 0x7F800000) >> 30);
 }
 #else
-int fpu_is_denormal(float x)
+int sceFpuIsDenormal(float x)
 {
     int r;
 
@@ -575,16 +575,16 @@ int fpu_is_denormal(float x)
 
 /* +-1 (the sign) when the exponent is 0, else 0 */
 #ifdef __MWERKS__
-int fpu_is_zero_or_denormal(float x);
+int sceFpuIsZeroOrDenormal(float x);
 #elif !defined(__mips__)
-int fpu_is_zero_or_denormal(float x)
+int sceFpuIsZeroOrDenormal(float x)
 {
     unsigned int u = BITS(x);
 
     return (u & 0x7F800000) ? 0 : ((int)(u | 0x7F800000) >> 30);
 }
 #else
-int fpu_is_zero_or_denormal(float x)
+int sceFpuIsZeroOrDenormal(float x)
 {
     int r;
 
@@ -606,14 +606,14 @@ int fpu_is_zero_or_denormal(float x)
 #endif
 
 #ifdef __MWERKS__
-float fpu_positive_inf(void);
+float sceFpuPositiveInf(void);
 #elif !defined(__mips__)
-float fpu_positive_inf(void)
+float sceFpuPositiveInf(void)
 {
     return FLOAT(0x7F800000);
 }
 #else
-float fpu_positive_inf(void)
+float sceFpuPositiveInf(void)
 {
     float r;
 
@@ -631,14 +631,14 @@ float fpu_positive_inf(void)
 #endif
 
 #ifdef __MWERKS__
-float fpu_negative_inf(void);
+float sceFpuNegativeInf(void);
 #elif !defined(__mips__)
-float fpu_negative_inf(void)
+float sceFpuNegativeInf(void)
 {
     return FLOAT(0xFF800000);
 }
 #else
-float fpu_negative_inf(void)
+float sceFpuNegativeInf(void)
 {
     float r;
 
@@ -657,16 +657,16 @@ float fpu_negative_inf(void)
 
 /* +-1 (the sign) for an infinity, else 0 */
 #ifdef __MWERKS__
-int fpu_is_inf(float x);
+int sceFpuIsInf(float x);
 #elif !defined(__mips__)
-int fpu_is_inf(float x)
+int sceFpuIsInf(float x)
 {
     unsigned int u = BITS(x);
 
     return ((u << 9) || ((u << 1) >> 24) < 255) ? 0 : ((int)u >> 30 | 1);
 }
 #else
-int fpu_is_inf(float x)
+int sceFpuIsInf(float x)
 {
     int r;
 
@@ -691,14 +691,14 @@ int fpu_is_inf(float x)
 #endif
 
 #ifdef __MWERKS__
-float fpu_positive_snan(void);
+float sceFpuPositiveNaN(void);
 #elif !defined(__mips__)
-float fpu_positive_snan(void)
+float sceFpuPositiveNaN(void)
 {
     return FLOAT(0x7F800001);
 }
 #else
-float fpu_positive_snan(void)
+float sceFpuPositiveNaN(void)
 {
     float r;
 
@@ -717,14 +717,14 @@ float fpu_positive_snan(void)
 #endif
 
 #ifdef __MWERKS__
-float fpu_negative_snan(void);
+float sceFpuNegativeNaN(void);
 #elif !defined(__mips__)
-float fpu_negative_snan(void)
+float sceFpuNegativeNaN(void)
 {
     return FLOAT(0xFF800001);
 }
 #else
-float fpu_negative_snan(void)
+float sceFpuNegativeNaN(void)
 {
     float r;
 
@@ -744,14 +744,14 @@ float fpu_negative_snan(void)
 
 /* positive quiet NaN */
 #ifdef __MWERKS__
-float nanf_value(void);
+float sceFpuPositiveQNaN(void);
 #elif !defined(__mips__)
-float nanf_value(void)
+float sceFpuPositiveQNaN(void)
 {
     return FLOAT(0x7FC00000);
 }
 #else
-float nanf_value(void)
+float sceFpuPositiveQNaN(void)
 {
     float r;
 
@@ -769,14 +769,14 @@ float nanf_value(void)
 #endif
 
 #ifdef __MWERKS__
-float fpu_negative_qnan(void);
+float sceFpuNegativeQNaN(void);
 #elif !defined(__mips__)
-float fpu_negative_qnan(void)
+float sceFpuNegativeQNaN(void)
 {
     return FLOAT(0xFFC00000);
 }
 #else
-float fpu_negative_qnan(void)
+float sceFpuNegativeQNaN(void)
 {
     float r;
 
@@ -795,16 +795,16 @@ float fpu_negative_qnan(void)
 
 /* signalling NaN with the low 22 bits of payload (1 if they are 0) */
 #ifdef __MWERKS__
-float fpu_positive_nan_payload(unsigned int payload);
+float sceFpuPositiveSNaN(unsigned int payload);
 #elif !defined(__mips__)
-float fpu_positive_nan_payload(unsigned int payload)
+float sceFpuPositiveSNaN(unsigned int payload)
 {
     unsigned int m = payload & 0x3FFFFF;
 
     return FLOAT(0x7F800000 | (m ? m : 1));
 }
 #else
-float fpu_positive_nan_payload(unsigned int payload)
+float sceFpuPositiveSNaN(unsigned int payload)
 {
     float r;
 
@@ -826,16 +826,16 @@ float fpu_positive_nan_payload(unsigned int payload)
 #endif
 
 #ifdef __MWERKS__
-float fpu_negative_nan_payload(unsigned int payload);
+float sceFpuNegativeSNaN(unsigned int payload);
 #elif !defined(__mips__)
-float fpu_negative_nan_payload(unsigned int payload)
+float sceFpuNegativeSNaN(unsigned int payload)
 {
     unsigned int m = payload & 0x3FFFFF;
 
     return FLOAT(0xFF800000 | (m ? m : 1));
 }
 #else
-float fpu_negative_nan_payload(unsigned int payload)
+float sceFpuNegativeSNaN(unsigned int payload)
 {
     float r;
 
@@ -858,16 +858,16 @@ float fpu_negative_nan_payload(unsigned int payload)
 
 /* sign and fraction bits of a NaN, 0 for anything else */
 #ifdef __MWERKS__
-unsigned int fpu_nan_payload(float x);
+unsigned int sceFpuIsNaN(float x);
 #elif !defined(__mips__)
-unsigned int fpu_nan_payload(float x)
+unsigned int sceFpuIsNaN(float x)
 {
     unsigned int u = BITS(x);
 
     return (!(u << 9) || ((u << 1) >> 24) < 255) ? 0 : (u & 0x807FFFFF);
 }
 #else
-unsigned int fpu_nan_payload(float x)
+unsigned int sceFpuIsNaN(float x)
 {
     unsigned int r;
 

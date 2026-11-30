@@ -52,18 +52,18 @@ typedef struct HelpGuide {             /* 0x08C5B898, 0xD0: button guide */
 extern HelpScene help_scene;
 extern HelpGuide help_guide;
 
-void *syspack_get(void);
-void *ehp_find(void *pack, const char *name, int *size);
-int fade_is_done(void);
-void fade_start(unsigned char type, unsigned int color, unsigned short frames);
-void fade_start_in(unsigned char type, unsigned int color, unsigned short frames);
-int fade_apply(void **list);
-int heap_set_level(void *h, void *p);
-void *heap_alloc(void *h, int n);
-int ehfile_get_size(int dir, const char *name);
-int ehfile_read_async_alias(int dir, const char *name, void *buf, int size, int (*cb)(void *, int), void *arg);
-int font_draw_wtext(int x, int y, int w, unsigned short *text);
-int cfg_get_language(void);
+void *YgSys_GetResourceHandle(void);
+void *EhFolder_SearchFile(void *pack, const char *name, int *size);
+int YgFade_IsFadeFinish(void);
+void YgFade_FadeIn(unsigned char type, unsigned int color, unsigned short frames);
+void YgFade_FadeOut(unsigned char type, unsigned int color, unsigned short frames);
+int YgFade_Draw(void **list);
+int EhHeap_Free(void *h, void *p);
+void *EhHeap_Alloc(void *h, int n);
+int EhFile_GetFileSize(int dir, const char *name);
+int EhFile_NbRead(int dir, const char *name, void *buf, int size, int (*cb)(void *, int), void *arg);
+int YgFont_PrintLineFit64(int x, int y, int w, unsigned short *text);
+int YgSys_GetLang(void);
 int sprintf(char *, const char *, ...);
 void *ui_rect(void *dl, int x, int y, int w, int h, unsigned int color);
 void *ui_sprite(void *dl, int x, int y, int u, int v, int w, int h);
@@ -182,7 +182,7 @@ void hscene_init(int category, void *heap, void *frame_gim, void *texts, void *p
     h->category = category;
     h->heap = heap;
     h->frame_gim = frame_gim;
-    h->parts_gim = ehp_find(syspack_get(), help_window_gim, 0);
+    h->parts_gim = EhFolder_SearchFile(YgSys_GetResourceHandle(), help_window_gim, 0);
     h->texts = texts;
     h->pack = pack;
     h->state = 0;
@@ -220,7 +220,7 @@ void hscene_init(int category, void *heap, void *frame_gim, void *texts, void *p
         break;
     }
     d = &h->def;
-    menu_init(&h->menu, heap);
+    ygBasicWindow_Init(&h->menu, heap);
     memset(d, 0, sizeof(*d));
     d->visible = 1;
     d->w = 480;
@@ -229,14 +229,14 @@ void hscene_init(int category, void *heap, void *frame_gim, void *texts, void *p
     d->style = 0;
     d->x = 0;
     d->y = 0;
-    menu_add_item(&h->menu, d);
+    ygBasicWindow_Create(&h->menu, d);
     help_init(h->heap, h->frame_gim, h->parts_gim, h->texts, h->pack, h->first + 1, h->last - 1, hscene_index_from_cat(h->category));
     hscene_load_index(h->category, 0);
     hscene_load_text(h->category, 0);
     hguide_init(h->heap, h->frame_gim, h->pack);
     help_set_active(0);
     hidx_set_active(0);
-    fade_start(1, 0xFF000000, 16);
+    YgFade_FadeIn(1, 0xFF000000, 16);
 }
 
 /* 1 when the screen is over */
@@ -254,7 +254,7 @@ int hscene_update(void)
     htext_update();
     switch (h->state) {
     default:
-        if (fade_is_done())
+        if (YgFade_IsFadeFinish())
             h->state = 1;
         break;
     case 1:
@@ -272,7 +272,7 @@ int hscene_update(void)
             h->focus = 1;
             break;
         case 3:
-            fade_start_in(1, 0xFF000000, 16);
+            YgFade_FadeOut(1, 0xFF000000, 16);
             h->state = 2;
             break;
         }
@@ -308,7 +308,7 @@ int hscene_update(void)
         }
         break;
     case 2:
-        if (fade_is_done())
+        if (YgFade_IsFadeFinish())
             h->state = 3;
         break;
     case 3:
@@ -324,7 +324,7 @@ int hscene_update(void)
         hscene_image_want();
         if (h->image_want != h->image_req && h->focus == 1) {
             if (h->image) {
-                heap_set_level(h->heap, h->image);
+                EhHeap_Free(h->heap, h->image);
                 h->image = 0;
             }
             htext_set_image(0);
@@ -332,10 +332,10 @@ int hscene_update(void)
                 int size;
 
                 sprintf(path, help_path_fmt, help_dir, h->images[h->image_want]);
-                size = ehfile_get_size(3, path);
-                h->image = heap_alloc(h->heap, size);
+                size = EhFile_GetFileSize(3, path);
+                h->image = EhHeap_Alloc(h->heap, size);
                 h->image_loading = h->image_want;
-                ehfile_read_async_alias(3, path, h->image, size, (int (*)(void *, int))hscene_image_done, &h->image_loading);
+                EhFile_NbRead(3, path, h->image, size, (int (*)(void *, int))hscene_image_done, &h->image_loading);
                 h->image_req = -1;
             } else {
                 h->image_req = -2;
@@ -356,7 +356,7 @@ void *hscene_draw(void *dl)
         dl = ui_rect(dl, 3, 30, 473, 238, 0x80000000);
     dl = hguide_draw(dl, s->focus == 0);
     dl = help_draw(dl);
-    fade_apply(&dl);
+    YgFade_Draw(&dl);
     return dl;
 }
 
@@ -373,10 +373,10 @@ int hscene_term(void)
         hidx_term();
         htext_term();
         hguide_term();
-        menu_free_items(&s->menu);
+        ygBasicWindow_Term(&s->menu);
         hscene_font_reset();
         if (s->image != 0) {
-            heap_set_level(s->heap, s->image);
+            EhHeap_Free(s->heap, s->image);
             s->image = 0;
         }
         memset(&help_scene, 0, sizeof(help_scene));
@@ -390,7 +390,7 @@ int hscene_input(void)
 {
     HelpScene *s = &help_scene;
     int r = 0;
-    PadState *pad = pad_get();
+    PadState *pad = EhPad_Get();
     unsigned int trig = pad->b.trig;
 
     if (trig & 8)
@@ -399,7 +399,7 @@ int hscene_input(void)
     case 0:
         break;
     case 1:
-        if (trig & (unsigned short)region_pick_value(1))
+        if (trig & (unsigned short)YgSys_GetAssignButton(1))
             r = 3;
         else if (trig & 0x1000)
             r = 1;
@@ -427,9 +427,9 @@ void hscene_load_text(int category, int reset)
     int i = first + help_scene.text_base + help_scene.idx_cursor;
 
     if (reset != 0)
-        htext_set(table_get_entry(s->texts, i));
+        htext_set(YgSys_GetStrFromResource(s->texts, i));
     else
-        htext_init(s->heap, s->frame_gim, s->parts_gim, table_get_entry(s->texts, i));
+        htext_init(s->heap, s->frame_gim, s->parts_gim, YgSys_GetStrFromResource(s->texts, i));
     hscene_image_want();
 }
 
@@ -442,35 +442,35 @@ void hscene_image_want(void)
 
 void *hscene_draw_top(void *dl)
 {
-    menu_layout(&dl, &help_scene.menu);
+    ygBasicWindow_Draw(&dl, &help_scene.menu);
     dl = ui_rect(dl, 3, 3, 473, 26, 0xFFA0CEDF);
     dl = ui_rect(dl, 3, 29, 473, 1, 0xFF48A3BE);
-    dl = dl_ambient_color(dl, 0xFFFFFFFF);
-    dl = dl_enable(dl, 9);
-    dl = gim_set_texture(dl, help_scene.frame_gim);
+    dl = EhPckt_GuAmbientColor(dl, 0xFFFFFFFF);
+    dl = EhPckt_GuEnable(dl, 9);
+    dl = EhGimPckt_SetTextureSimple(dl, help_scene.frame_gim);
     dl = ui_sprite(dl, 10, 10, 32, 0, 9, 14);
     hscene_top_font();
-    font_text_set(dl);
-    font_draw_wtext(0x580, 0x280, 0xD40, table_get_entry(help_scene.pack, 1));
-    dl = font_text_clear();
+    YgFont_SetEhPckt(dl);
+    YgFont_PrintLineFit64(0x580, 0x280, 0xD40, YgSys_GetStrFromResource(help_scene.pack, 1));
+    dl = YgFont_GetEhPckt();
     return dl;
 }
 
 void hscene_top_font(void)
 {
-    if (region_get() == 0)
-        font_set_flag1(1);
+    if (YgSys_GetSaleZone() == 0)
+        YgFont_SetJpnTabooFlg(1);
     else
-        font_set_flag8(1);
-    font_set_flag8000(0);
-    font_set_flag4(1);
-    font_set_size(15, 15);
-    font_set_color(0xFF000000);
+        YgFont_SetWordSeparateFlg(1);
+    YgFont_SetRubyCharFlg(0);
+    YgFont_SetShadowFlg(1);
+    YgFont_SetSize(15, 15);
+    YgFont_SetDefaultColor(0xFF000000);
 }
 
 void hscene_font_reset(void)
 {
-    font_set_flag8000(0);
+    YgFont_SetRubyCharFlg(0);
 }
 
 /* read callback of the picture */
@@ -484,7 +484,7 @@ int hscene_image_done(int *want, int size)
             s->image_req = *want;
         } else {
             if (s->image != 0) {
-                heap_set_level(s->heap, s->image);
+                EhHeap_Free(s->heap, s->image);
                 s->image = 0;
             }
             htext_set_image(0);
@@ -530,7 +530,7 @@ void hguide_init(void *heap, void *frame_gim, void *pack)
     help_guide.frame_gim = frame_gim;
     help_guide.pack = pack;
     d = &help_guide.def;
-    menu_init(&help_guide.menu, heap);
+    ygBasicWindow_Init(&help_guide.menu, heap);
     memset(d, 0, sizeof(*d));
     d->visible = 1;
     d->x = 5;
@@ -539,7 +539,7 @@ void hguide_init(void *heap, void *frame_gim, void *pack)
     d->h = 30;
     d->color = 0xFFFFFFFF;
     d->style = 0;
-    menu_add_item(&help_guide.menu, d);
+    ygBasicWindow_Create(&help_guide.menu, d);
 }
 
 
@@ -551,7 +551,7 @@ void *hguide_draw(void *dl, int index_only)
     int w0, w1, w2, w3;
     unsigned short *t;
 
-    switch (cfg_get_language()) {
+    switch (YgSys_GetLang()) {
     case 0:
     default:
         w0 = 480;
@@ -608,48 +608,48 @@ void *hguide_draw(void *dl, int index_only)
         w3 = 101;
         break;
     }
-    menu_layout(&dl, &b->menu);
-    dl = dl_ambient_color(dl, 0xFFFFFFFF);
-    dl = dl_enable(dl, 9);
-    dl = gim_set_texture(dl, b->frame_gim);
+    ygBasicWindow_Draw(&dl, &b->menu);
+    dl = EhPckt_GuAmbientColor(dl, 0xFFFFFFFF);
+    dl = EhPckt_GuEnable(dl, 9);
+    dl = EhGimPckt_SetTextureSimple(dl, b->frame_gim);
     dl = ui_sprite(dl, 13, 244, 0, 16, 9, 19);
     dl = ui_sprite(dl, dx1 + 109, 244, 13, 16, 15, 19);
     if (!index_only)
         dl = ui_sprite(dl, dx2 + 215, 244, 46, 35, 18, 18);
     dl = ui_sprite(dl, dx3 + 315, 250, 0, 35, 26, 11);
     hguide_font();
-    font_text_set(dl);
-    t = table_get_entry(b->pack, 5);
-    font_draw_wtext(0x600, ((region_get() ? 5 : 0) + 242) << 6, w0 << 6, t);
-    t = table_get_entry(b->pack, 6);
-    font_draw_wtext((dx1 + 125) << 6, ((region_get() ? 5 : 0) + 242) << 6, w1 << 6, t);
+    YgFont_SetEhPckt(dl);
+    t = YgSys_GetStrFromResource(b->pack, 5);
+    YgFont_PrintLineFit64(0x600, ((YgSys_GetSaleZone() ? 5 : 0) + 242) << 6, w0 << 6, t);
+    t = YgSys_GetStrFromResource(b->pack, 6);
+    YgFont_PrintLineFit64((dx1 + 125) << 6, ((YgSys_GetSaleZone() ? 5 : 0) + 242) << 6, w1 << 6, t);
     if (!index_only) {
-        t = table_get_entry(b->pack, 7);
-        font_draw_wtext((dx2 + 235) << 6, ((region_get() ? 5 : 0) + 242) << 6, w2 << 6, t);
+        t = YgSys_GetStrFromResource(b->pack, 7);
+        YgFont_PrintLineFit64((dx2 + 235) << 6, ((YgSys_GetSaleZone() ? 5 : 0) + 242) << 6, w2 << 6, t);
     }
-    t = table_get_entry(b->pack, 8);
-    font_draw_wtext((dx3 + 345) << 6, ((region_get() ? 5 : 0) + 242) << 6, w3 << 6, t);
-    dl = font_text_clear();
+    t = YgSys_GetStrFromResource(b->pack, 8);
+    YgFont_PrintLineFit64((dx3 + 345) << 6, ((YgSys_GetSaleZone() ? 5 : 0) + 242) << 6, w3 << 6, t);
+    dl = YgFont_GetEhPckt();
     return dl;
 }
 
 void hguide_term(void)
 {
-    menu_free_items(&help_guide.menu);
+    ygBasicWindow_Term(&help_guide.menu);
     memset(&help_guide, 0, sizeof(help_guide));
 }
 
 void hguide_font(void)
 {
-    if (region_get() == 0) {
-        font_set_flag1(1);
-        font_set_flag8000(1);
+    if (YgSys_GetSaleZone() == 0) {
+        YgFont_SetJpnTabooFlg(1);
+        YgFont_SetRubyCharFlg(1);
     } else {
-        font_set_flag8(1);
-        font_set_flag8000(0);
+        YgFont_SetWordSeparateFlg(1);
+        YgFont_SetRubyCharFlg(0);
     }
-    font_set_flag4(1);
-    font_set_flag2(1);
-    font_set_size(14, 14);
-    font_set_color(0xFF000000);
+    YgFont_SetShadowFlg(1);
+    YgFont_SetChColorFlg(1);
+    YgFont_SetSize(14, 14);
+    YgFont_SetDefaultColor(0xFF000000);
 }

@@ -8,9 +8,9 @@
 #include "game.h"
 #include "card_db.h"
 
-DeckName *deck_name_get(int i);
-void extdata_open(void *heap);
-void pad_set_repeat_from_fps(void);
+DeckName *YgSys_GetFixRecipeInfo(int i);
+void YgSysDLFile_LoadInit(void *heap);
+void EhPad_SetRepCountDefault(void);
 void rv_build_list(RecipeData *d, RvRecipe *r);
 void rv_counter_step(void);
 int rv_name_update(void);
@@ -24,7 +24,7 @@ void rv_input_recipe(void);
 void rv_input_menu(void);
 int recipe_viewer_release(void);
 
-int module_start(void)
+int _start(void)
 {
     return 0;
 }
@@ -48,26 +48,26 @@ void recipe_viewer_init(int mode, RvParams *p)
     if (rv.heap == 0) {
         rv.fpl = sceKernelCreateFpl("", 2, 0, 0x400000, 1, 0);
         sceKernelAllocateFpl(rv.fpl, &rv.fpl_mem, 0);
-        rv.heap = heap_create(rv.fpl_mem, 0x400000);
+        rv.heap = EhHeap_Create(rv.fpl_mem, 0x400000);
     }
     n = 0;
     rv.n_recipes = 0;
     for (i = 1; i < 351; i++) {
-        DeckName *d = deck_name_get(i);
-        if (recipe_get_id(i)) {
+        DeckName *d = YgSys_GetFixRecipeInfo(i);
+        if (YgSys_Recipe_GetLevel(i)) {
             n++;
             if (d->set) {
                 RvRecipe *r = &rv.recipes[rv.n_recipes++];
                 r->index = i;
                 r->number = n;
                 r->kind = d->val;
-                recipe_load(i, &rd);
+                YgSys_Recipe_Id2Deck(i, &rd);
                 rv_build_list(&rd, r);
             }
         }
     }
     for (i = 0; i < 50; i++) {
-        SaveRec *s = sysstate_rec_get(i);
+        SaveRec *s = YgSys_GetUserRecipePtr(i);
         RvRecipe *r = &rv.decks[i];
         memset(r, 0, sizeof(*r));
         if (s->used) {
@@ -77,22 +77,22 @@ void recipe_viewer_init(int mode, RvParams *p)
     }
     rvres_init();
     if (mode == 0) {
-        snd_cmd_fefb();
-        bgm_fade(330);
+        YgSys_SndUnLoadPackAll();
+        YgSys_SndLoadPack(330);
     }
-    font_set_flag4(1);
-    font_set_flag2(1);
-    if (cfg_get_language() == 0) {
-        font_set_flag1(1);
-        font_set_flag8(0);
+    YgFont_SetShadowFlg(1);
+    YgFont_SetChColorFlg(1);
+    if (YgSys_GetLang() == 0) {
+        YgFont_SetJpnTabooFlg(1);
+        YgFont_SetWordSeparateFlg(0);
     } else {
-        font_set_flag1(0);
-        font_set_flag8(1);
+        YgFont_SetJpnTabooFlg(0);
+        YgFont_SetWordSeparateFlg(1);
     }
     if (rv.mode == 1)
         rv.state = 1;
     else
-        extdata_open(rv.heap);
+        YgSysDLFile_LoadInit(rv.heap);
 }
 
 /* 0x0880A520: export; -1 while running, -2 on cancel, else the selection */
@@ -107,10 +107,10 @@ int recipe_viewer_update(void)
     rv_counter_step();
     if (rv.osk) {
         if (rv_name_update()) {
-            fade_start_in(1, 0xFF000000, 16);
+            YgFade_FadeOut(1, 0xFF000000, 16);
             rv.state = 6;
             if (rv.mode == 0)
-                bgm_cmd(600);
+                YgSys_SndStopBGMAll_FadeOut(600);
         }
         return -1;
     }
@@ -127,11 +127,11 @@ int recipe_viewer_update(void)
         rv_set_tab_anim();
         rv_select();
         rv.state = 2;
-        fade_start(1, 0xFF000000, 16);
-        bgm_play(6);
+        YgFade_FadeIn(1, 0xFF000000, 16);
+        YgSys_SndPlayBGM(6);
         break;
     case 2:
-        if (fade_is_done())
+        if (YgFade_IsFadeFinish())
             rv.state = 3;
         break;
     case 3:
@@ -144,7 +144,7 @@ int recipe_viewer_update(void)
         rv_input_menu();
         break;
     case 6:
-        if (fade_is_done())
+        if (YgFade_IsFadeFinish())
             rv.state = 7;
         break;
     case 7:
@@ -176,8 +176,8 @@ int recipe_viewer_release(void)
     case 0:
         switch (rv.mode) {
         default:
-            cardlist_clear();
-            cip_close(rv.cip);
+            YgSys_CardDetail_Term();
+            YgSysCIP_DestroyHandle(rv.cip);
             rv.step++;
             break;
         case 2:
@@ -187,7 +187,7 @@ int recipe_viewer_release(void)
         }
         break;
     case 1:
-        if (cip_is_idle(rv.cip))
+        if (YgSysCIP_IsDestroyed(rv.cip))
             rv.step++;
         break;
     case 2:
@@ -200,14 +200,14 @@ int recipe_viewer_release(void)
             break;
         }
         if (rv.ext) {
-            heap_set_level(rv.heap, rv.ext);
+            EhHeap_Free(rv.heap, rv.ext);
             rv.ext = 0;
         }
         if (rv.fpl > 0) {
             sceKernelFreeFpl(rv.fpl, rv.fpl_mem);
             sceKernelDeleteFpl(rv.fpl);
         }
-        pad_set_repeat_from_fps();
+        EhPad_SetRepCountDefault();
         return 1;
     }
     return 0;

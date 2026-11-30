@@ -121,7 +121,7 @@ int duel_can_attack_target(unsigned int p, int z, unsigned int q, int i, int arg
         case 0x1755:
         case 0x1756:
         case 0x1863:
-            if (duel_count_type_skip(q, card_get_type(tid), i)) {
+            if (duel_count_type_skip(q, CARD_GetType(tid), i)) {
                 return 0;
             }
             break;
@@ -143,13 +143,13 @@ int duel_can_attack_target(unsigned int p, int z, unsigned int q, int i, int arg
             }
             break;
         }
-        if (card_is_in_group_160f(tid) && tid != 0x160F && duel_find_effect_card(q, 0x160F, -1)) {
+        if (CARD_IsNamedAmazoness(tid) && tid != 0x160F && duel_find_effect_card(q, 0x160F, -1)) {
             return 0;
         }
-        if (card_is_in_group_1911(tid) && tid != 0x168C && duel_find_effect_card(q, 0x168C, -1)) {
+        if (CARD_IsNamedDemon(tid) && tid != 0x168C && duel_find_effect_card(q, 0x168C, -1)) {
             return 0;
         }
-        if (card_is_in_group_18a4(tid) && tid != 0x18A0 && duel_find_effect_card(q, 0x18A0, -1)) {
+        if (CARD_IsNamedMachiners(tid) && tid != 0x18A0 && duel_find_effect_card(q, 0x18A0, -1)) {
             return 0;
         }
         if (duel_slot_e1390(q, i, 0x1980, 1 - p) && (int)(ref & 2) <= 0 && duel_field_atk(p, z) >= 1900) {
@@ -165,7 +165,7 @@ int duel_can_attack_target(unsigned int p, int z, unsigned int q, int i, int arg
             case 0x12A5:
             case 0x154A:
                 if (duel_has_faceup_attr6(q)) {
-                    if (duel.players[q & 1].field[i].faceup == 0 || card_is_attribute6(duel.players[q & 1].field[i].card.id) == 0) {
+                    if (duel.players[q & 1].field[i].faceup == 0 || CARD_IsThisToonMonster(duel.players[q & 1].field[i].card.id) == 0) {
                         return 0;
                     }
                 }
@@ -211,7 +211,7 @@ int duel_can_attack_target(unsigned int p, int z, unsigned int q, int i, int arg
                 }
                 break;
             }
-            if (tid != 0x1A1E && card_is_in_group_183f(tid) && duel_find_effect_card(q, 0x1A1E, i)) {
+            if (tid != 0x1A1E && CARD_IsNamedHarpie(tid) && duel_find_effect_card(q, 0x1A1E, i)) {
                 return 0;
             }
             if (tid != 0x1A56 && duel_find_effect_card(q, 0x1A56, i)) {

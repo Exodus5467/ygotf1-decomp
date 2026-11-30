@@ -58,7 +58,7 @@ void dd_info_disable(int off);
 void dd_mode_push(int m);
 void dd_mode_set_card(int card);
 void dd_mode_set_flag(int f);
-int region_get(void);
+int YgSys_GetSaleZone(void);
 int dd_fx_lpjump_start_move(DdScrPos *pos, int value, unsigned int r, unsigned int g, unsigned int b, unsigned int a, DdScrPos *to, void (*term)(int *), void *arg);
 int dd_fx_coinfly_start(int side, int height, void (*term)(int *), void *arg);
 int dd_fx_coin_start(int count, int *result, void (*term)(DdTask *), void *arg);
@@ -75,13 +75,13 @@ void dd_slot_xform(float *pos, float *rot, short at);
 #else
 void dd_slot_xform(float *pos, float *rot, DdPos at); /* the definition's; DdLoc arguments go as the same 16 bits */
 #endif
-float asinf_vfpu(float x);
-float atan2f_vfpu(float y, float x);
-float fmaxf_vfpu(float a, float b);
-float fminf_vfpu(float a, float b);
-float *mat4_identity(float *out);
-float *mat4_translate(float *out, float *m, float *v);
-float *quat_mul(float *out, float *a, float *b);
+float sceVfpuScalarAsin(float x);
+float sceVfpuScalarAtan2(float y, float x);
+float sceVfpuScalarMax(float a, float b);
+float sceVfpuScalarMin(float a, float b);
+float *sceVfpuMatrix4Unit(float *out);
+float *sceVfpuMatrix4Transfer(float *out, float *m, float *v);
+float *sceVfpuQuaternionMul(float *out, float *a, float *b);
 void func_088202A0(int *p);
 void func_088202E4(float dt, DdTask *t, void *arg);
 void func_08820344(int player);
@@ -146,7 +146,7 @@ void func_088202E4(float dt, DdTask *t, void *arg)
     int player = (int)t->arg;
 
     if (dd_cobjs_busy() != 0 || dd_cobjs_idle() == 0) {
-        req_flag_set(0x13);
+        YgSys_xDuel_SetBusy(0x13);
     } else {
         func_08820344(player);
         dd_task_remove_cur();
@@ -175,7 +175,7 @@ void func_08820344(int player)
         t.update = func_088202E4;
         t.arg = (void *)player;
         dd_task_add(&t);
-        req_flag_set(0x13);
+        YgSys_xDuel_SetBusy(0x13);
     }
 }
 
@@ -202,7 +202,7 @@ void func_088204BC(int player, int value)
 /* wait task: ends when the condition reaches the wanted value */
 void func_08820524(float dt, DdTask *t, DdWait *w)
 {
-    req_flag_set(w->flag);
+    YgSys_xDuel_SetBusy(w->flag);
     if ((w->want != 0 && w->cond() != 0) || (w->want == 0 && w->cond() == 0))
         dd_task_remove_cur();
 }
@@ -220,7 +220,7 @@ void func_0882059C(int flag, int (*cond)(void), int want)
 
     if ((want != 0 && cond() != 0) || (want == 0 && cond() == 0))
         return;
-    req_flag_set(flag);
+    YgSys_xDuel_SetBusy(flag);
     w = dd_alloc(sizeof(DdWait));
     memset(w, 0, sizeof(DdWait));
     w->flag = flag;
@@ -245,13 +245,13 @@ void func_088206D4(int n, int mode)
     DdTask *t;
 
     if (mode != 0) {
-        if (sysvar_get_a98() == 0 && cfg_get_flag(0) != 0 && n == 4) {
+        if (YgSys_IsNetActive() == 0 && YgSys_IsDuelOption(0) != 0 && n == 4) {
             dd_mode_set_card(0x1468);
             dd_mode_push(11);
         }
     } else {
         t = dd_flag_task(0x3B);
-        dd_orbs_start(n + 1, region_get() == 0, dd_flag_task_done, t);
+        dd_orbs_start(n + 1, YgSys_GetSaleZone() == 0, dd_flag_task_done, t);
     }
 }
 
@@ -259,7 +259,7 @@ void func_08820770(float dt, DdTask *t, int h)
 {
     if (dd_ring_done(h) != 0)
         dd_task_remove_cur();
-    req_flag_set(0x3C);
+    YgSys_xDuel_SetBusy(0x3C);
 }
 
 /* the ring, with a task raising flag 0x3C until it ends */
@@ -281,7 +281,7 @@ void func_08820808(float dt, DdTask *t, int h)
 {
     if (dd_fx_ringglow_done(h) != 0)
         dd_task_remove_cur();
-    req_flag_set(0x39);
+    YgSys_xDuel_SetBusy(0x39);
 }
 
 /* the ring glow lasts one second (game speed), then waits for its end */
@@ -291,7 +291,7 @@ void func_08820840(float dt, DdTask *t, int h)
         dd_task_pause(h);
         t->update = (void (*)(float, DdTask *, void *))func_08820808;
     }
-    req_flag_set(0x39);
+    YgSys_xDuel_SetBusy(0x39);
 }
 
 /* ring glow at the centre of the screen */
@@ -311,7 +311,7 @@ void func_088208B0(void)
     t.draw = 0;
     t.leave = 0;
     dd_task_add(&t);
-    req_flag_set(0x39);
+    YgSys_xDuel_SetBusy(0x39);
 }
 
 int func_0882092C(void)
@@ -339,14 +339,14 @@ void func_08820988(float *out, float *m)
 {
     float s;
 
-    s = asinf_vfpu(-fminf_vfpu(fmaxf_vfpu(m[2], -1.0f), 1.0f));
+    s = sceVfpuScalarAsin(-sceVfpuScalarMin(sceVfpuScalarMax(m[2], -1.0f), 1.0f));
     out[1] = s;
     if ((s >= 1.5393804f && s <= 1.6022123f) || (s >= -1.6022123f && s <= -1.5393804f)) {
         out[0] = 0.0f;
-        out[2] = -atan2f_vfpu(m[4], m[5]);
+        out[2] = -sceVfpuScalarAtan2(m[4], m[5]);
     } else {
-        out[0] = atan2f_vfpu(m[6], m[10]);
-        out[2] = atan2f_vfpu(m[1], m[0]);
+        out[0] = sceVfpuScalarAtan2(m[6], m[10]);
+        out[2] = sceVfpuScalarAtan2(m[1], m[0]);
     }
     out[3] = 0.0f;
 }
@@ -372,7 +372,7 @@ void func_08820A8C(float *out, float *q, int back)
         else
             a = 0.0f;
     } else {
-        a = asinf_vfpu(s);
+        a = sceVfpuScalarAsin(s);
     }
     out[1] = a;
     zz = q[2] * z2;
@@ -386,14 +386,14 @@ void func_08820A8C(float *out, float *q, int back)
             wx = q[3] * x2;
             if (xy + wz == 0.0f)
                 wz = 1.1754944e-38f;
-            out[0] = atan2f_vfpu(yz + wx, 1.0f - (xx + yy));
-            out[2] = atan2f_vfpu(xy + wz, 1.0f - (yy + zz));
+            out[0] = sceVfpuScalarAtan2(yz + wx, 1.0f - (xx + yy));
+            out[2] = sceVfpuScalarAtan2(xy + wz, 1.0f - (yy + zz));
         } else {
-            out[0] = -atan2f_vfpu(xy - wz, 1.0f - (xx + zz));
+            out[0] = -sceVfpuScalarAtan2(xy - wz, 1.0f - (xx + zz));
             out[2] = 0.0f;
         }
     } else {
-        out[0] = atan2f_vfpu(xy - wz, 1.0f - (xx + zz));
+        out[0] = sceVfpuScalarAtan2(xy - wz, 1.0f - (xx + zz));
         out[2] = 0.0f;
     }
 }
@@ -421,7 +421,7 @@ void func_08820CC0(float *pos, float *rot, DdLoc at)
     {
         FxVec4 flip = { 0.0f, 0.0f, 1.0f, 0.0f };
 
-        quat_mul(rot, rot, &flip.x);
+        sceVfpuQuaternionMul(rot, rot, &flip.x);
     }
 }
 
@@ -434,10 +434,10 @@ int func_08820D40(DdCobj *o)
 
     if (o->x94 == -1 && o->x90 == -1)
         return 0;
-    mat4_identity(m);
-    quat_to_mat4(r, &o->rot.x);
-    mat4_mul(m, r, m);
-    mat4_translate(m, m, &o->pos.x);
+    sceVfpuMatrix4Unit(m);
+    sceVfpuQuaternionToMatrix(r, &o->rot.x);
+    sceVfpuMatrix4Mul(m, r, m);
+    sceVfpuMatrix4Transfer(m, m, &o->pos.x);
     func_08820A8C(e, &o->rot.x, o->pos.z < 0.0f);
     if (o->x94 != -1)
         dd_fx_spin_move(o->x94, &o->pos.x, e, (float)dd_glow_kind);

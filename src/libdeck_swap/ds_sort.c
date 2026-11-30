@@ -23,7 +23,7 @@ void ds_list_sort(DsList *l, unsigned short sort, unsigned short dir)
     unsigned short id;
 
     n = l->count;
-    k = heap_alloc(ds.heap, n << 3);
+    k = EhHeap_Alloc(ds.heap, n << 3);
     for (i = 0; i < n; i++) {
         id = l->order[i];
         k[i].idx = id;
@@ -37,7 +37,7 @@ void ds_list_sort(DsList *l, unsigned short sort, unsigned short dir)
     for (i = 0; i < n; i++)
         l->order[i] = k[i].idx;
     if (k != 0)
-        heap_set_level(ds.heap, k);
+        EhHeap_Free(ds.heap, k);
     l->sort = sort;
     l->dir = dir;
 }
@@ -88,7 +88,7 @@ int ds_cmp_down(const void *pa, const void *pb)
     return 0;
 }
 
-/* order of the spell and trap icons (card_get_prop5_hi) under the "type" key */
+/* order of the spell and trap icons (CARD_GetIcon) under the "type" key */
 unsigned char ds_spell_order[8] = { 9, 9, 2, 1, 4, 0, 3, 0 };
 unsigned char ds_trap_order[8] = { 0x13, 0x0A, 0x13, 0x13, 0x0B, 0x13, 0x13, 0 };
 
@@ -99,41 +99,41 @@ int ds_sort_key_value(DsEnt *e, unsigned short sort)
 
     switch (sort) {
     case 1:
-        return card_get_sort(e->id);
+        return CARD_GetNameSort(e->id);
     case 2:
-        v = card_get_attribute_icon(e->id);
+        v = CARD_GetFrame(e->id);
         break;
     case 9:
-        v = card_get_limit(e->id);
+        v = CARD_GetLimitation(e->id);
         break;
     default:
-        switch (card_get_attribute_icon(e->id)) {
+        switch (CARD_GetFrame(e->id)) {
         case 7:
             if (sort == 8)
-                return ds_spell_order[card_get_prop5_hi(e->id)];
+                return ds_spell_order[CARD_GetIcon(e->id)];
             break;
         case 8:
             if (sort != 8)
                 break;
-            return ds_trap_order[card_get_prop5_hi(e->id)];
+            return ds_trap_order[CARD_GetIcon(e->id)];
         default:
             switch (sort) {
             case 3:
-                return 0xFFFF - card_get_level(e->id);
+                return 0xFFFF - CARD_GetLevel(e->id);
             case 4:
-                v = card_get_atk_q(e->id);
+                v = CARD_GetAtk2(e->id);
                 if (v == 0xFFFF)
                     return 0x10000;
                 return 0xFFFF - v;
             case 5:
-                v = card_get_def_q(e->id);
+                v = CARD_GetDef2(e->id);
                 if (v == 0xFFFF)
                     return 0x10000;
                 return 0xFFFF - v;
             case 6:
-                return card_get_type(e->id);
+                return CARD_GetType(e->id);
             case 7:
-                return card_get_kind(e->id);
+                return CARD_GetAttr(e->id);
             }
             break;
         }
@@ -150,20 +150,20 @@ int ds_sort_value(DsEnt *e, unsigned short sort)
 
     switch (sort) {
     case 1:
-        return card_get_sort_position(e->id);
+        return CARD_WhereThisCardInTopCharKind(e->id);
     case 2:
-        v = card_get_attribute_icon(e->id);
+        v = CARD_GetFrame(e->id);
         break;
     case 9:
-        v = card_get_limit(e->id);
+        v = CARD_GetLimitation(e->id);
         break;
     default:
-        switch (card_get_attribute_icon(e->id)) {
+        switch (CARD_GetFrame(e->id)) {
         case 7:
         case 8:
             switch (sort) {
             case 8:
-                v = card_get_prop5_hi(e->id);
+                v = CARD_GetIcon(e->id);
                 v = v == 0 ? 7 : v;
                 break;
             default:
@@ -173,21 +173,21 @@ int ds_sort_value(DsEnt *e, unsigned short sort)
         default:
             switch (sort) {
             case 3:
-                v = card_get_level(e->id);
+                v = CARD_GetLevel(e->id);
                 break;
             case 4:
-                v = card_get_atk_q(e->id);
+                v = CARD_GetAtk2(e->id);
                 v = v == 0xFFFF ? -1 : v;
                 break;
             case 5:
-                v = card_get_def_q(e->id);
+                v = CARD_GetDef2(e->id);
                 v = v == 0xFFFF ? -1 : v;
                 break;
             case 6:
-                v = card_get_type(e->id);
+                v = CARD_GetType(e->id);
                 break;
             case 7:
-                v = card_get_kind(e->id);
+                v = CARD_GetAttr(e->id);
                 break;
             default:
             none:

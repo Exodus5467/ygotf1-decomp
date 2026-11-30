@@ -90,7 +90,7 @@ int fld_map_walkable(int cx, int cz, int flag)
 
 Vec3 *fld_map_cells(void);
 int fld_bg_id(void);
-void vec3_cross_nw(Vec3 *out, Vec3 *a, Vec3 *b);
+void sceVfpuVector3OuterProduct(Vec3 *out, Vec3 *a, Vec3 *b);
 
 /* height of the ground at (x, z) into p->y: the plane of the triangle of the height grid under the
    point (the cell is split on its diagonal); the stairs of the hostel use the next column */
@@ -134,10 +134,10 @@ void fld_map_height(Vec3 *p, float x, float z)
         b = v[cx + 1 + (cz + 1) * m->vw];
         c = v[cx + 1 + cz * m->vw];
     }
-    vec3_sub(&e1, &b, &a);
-    vec3_sub(&e2, &c, &a);
-    vec3_cross_nw(&n, &e1, &e2);
-    p->y = (vec3_dot(&n, &a) - p->x * n.x - p->z * n.z) / n.y;
+    sceVfpuVector3Sub(&e1, &b, &a);
+    sceVfpuVector3Sub(&e2, &c, &a);
+    sceVfpuVector3OuterProduct(&n, &e1, &e2);
+    p->y = (sceVfpuVector3InnerProduct(&n, &a) - p->x * n.x - p->z * n.z) / n.y;
 }
 
 void fld_pos_set(Vec3 *p, int cx, int cz)

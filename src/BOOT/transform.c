@@ -11,7 +11,7 @@ typedef struct Vec4 {
     float x, y, z, w;
 } Vec4;
 
-extern Vec4 spline_work[64];          /* 0x08905110: gamma[32], then delta[32] */
+extern Vec4 lEhMath_SplineWork[64];          /* 0x08905110: gamma[32], then delta[32] */
 
 /* Diagonal and numerator of the tridiagonal system (one pair per solver), copied into the loop locals. */
 Vec4 spline_four = { 4.0f, 4.0f, 4.0f, 0.0f };
@@ -19,13 +19,13 @@ Vec4 spline_one = { 1.0f, 1.0f, 1.0f, 0.0f };
 Vec4 spline_ring_four = { 4.0f, 4.0f, 4.0f, 0.0f };
 Vec4 spline_ring_one = { 1.0f, 1.0f, 1.0f, 0.0f };
 
-void vec3_zero(Vec4 *v);
-void vec4_zero(Vec4 *v);
-Vec4 *vec3_add_w(Vec4 *out, Vec4 *a, Vec4 *b);
-Vec4 *vec3_sub_w(Vec4 *out, Vec4 *a, Vec4 *b);
-Vec4 *vec3_mul_w(Vec4 *out, Vec4 *a, Vec4 *b);
-Vec4 *vec3_div_w(Vec4 *out, Vec4 *a, Vec4 *b);
-Vec4 *vec3_scale_w(Vec4 *out, Vec4 *a, float s);
+void sceVfpuVector3PositiveZero(Vec4 *v);
+void sceVfpuVector4PositiveZero(Vec4 *v);
+Vec4 *sceVfpuVector4AddXYZ(Vec4 *out, Vec4 *a, Vec4 *b);
+Vec4 *sceVfpuVector4SubXYZ(Vec4 *out, Vec4 *a, Vec4 *b);
+Vec4 *sceVfpuVector4MulXYZ(Vec4 *out, Vec4 *a, Vec4 *b);
+Vec4 *sceVfpuVector4DivXYZ(Vec4 *out, Vec4 *a, Vec4 *b);
+Vec4 *sceVfpuVector4ScaleXYZ(Vec4 *out, Vec4 *a, float s);
 #ifdef __MWERKS__
 Vec4 *vec3_lerp_w(float t, Vec4 *out, Vec4 *a, Vec4 *b);
 #else
@@ -35,23 +35,23 @@ Vec4 *vec3_lerp_w(Vec4 *out, Vec4 *a, Vec4 *b, float t);
 
 /* Second-derivative terms `d` of the spline through the `n` keys `p`. Returns n (0 when n < 0). The
    byte-offset forms of the work-buffer addresses give the original's separate induction pointers. */
-int spline_init(Vec4 *d, Vec4 *p, int n)
+int EhMath_Spline_Prepare(Vec4 *d, Vec4 *p, int n)
 {
     Vec4 v;
     Vec4 t;
     Vec4 b;
-    Vec4 *w = spline_work;
+    Vec4 *w = lEhMath_SplineWork;
     int i;
 
     if (n < 3) {
         switch (n) {
         case 1:
-            vec3_zero(d);
+            sceVfpuVector3PositiveZero(d);
             d[0].w = 1.0f;
             return 1;
         case 2:
-            vec3_zero(d);
-            vec3_zero(d + 1);
+            sceVfpuVector3PositiveZero(d);
+            sceVfpuVector3PositiveZero(d + 1);
             d[0].w = 1.0f;
             d[1].w = 1.0f;
             return 2;
@@ -59,36 +59,36 @@ int spline_init(Vec4 *d, Vec4 *p, int n)
             return 0;
         }
     }
-    vec4_zero(&w[0]);
-    vec4_zero(&w[32]);
+    sceVfpuVector4PositiveZero(&w[0]);
+    sceVfpuVector4PositiveZero(&w[32]);
     for (i = 1; i < n - 1; i++) {
         Vec4 four = spline_four;
 
-        vec3_sub_w(&t, &four, &w[i - 1]);
+        sceVfpuVector4SubXYZ(&t, &four, &w[i - 1]);
         {
             Vec4 one = spline_one;
 
-            vec3_div_w(&w[i], &one, &t);
+            sceVfpuVector4DivXYZ(&w[i], &one, &t);
         }
-        vec3_scale_w(&v, &p[i], 2.0f);
-        vec3_sub_w(&v, &p[i + 1], &v);
-        vec3_add_w(&v, &v, &p[i - 1]);
-        vec3_scale_w(&v, &v, 3.0f);
-        vec3_sub_w(&v, &v, (Vec4 *)((char *)w + ((i - 1) << 4) + 512));
-        vec3_mul_w(&w[i] + 32, &v, (Vec4 *)((char *)w + (i << 4)));
+        sceVfpuVector4ScaleXYZ(&v, &p[i], 2.0f);
+        sceVfpuVector4SubXYZ(&v, &p[i + 1], &v);
+        sceVfpuVector4AddXYZ(&v, &v, &p[i - 1]);
+        sceVfpuVector4ScaleXYZ(&v, &v, 3.0f);
+        sceVfpuVector4SubXYZ(&v, &v, (Vec4 *)((char *)w + ((i - 1) << 4) + 512));
+        sceVfpuVector4MulXYZ(&w[i] + 32, &v, (Vec4 *)((char *)w + (i << 4)));
     }
-    vec4_zero(&d[n - 1]);
+    sceVfpuVector4PositiveZero(&d[n - 1]);
     d[n - 1].w = 1.0f;
     for (i = n - 2; i >= 0; i--) {
-        vec3_mul_w(&b, &w[i], &d[i + 1]);
-        vec3_sub_w(&d[i], (Vec4 *)((char *)w + (i << 4) + 512), &b);
+        sceVfpuVector4MulXYZ(&b, &w[i], &d[i + 1]);
+        sceVfpuVector4SubXYZ(&d[i], (Vec4 *)((char *)w + (i << 4) + 512), &b);
         d[i].w = 1.0f;
     }
     return n;
 }
 
 /* Point of the spline at key index `t` (clamped to the last segment). */
-void spline_eval(float t, Vec4 *out, Vec4 *p, Vec4 *d, int n)
+void EhMath_Spline_Interp(float t, Vec4 *out, Vec4 *p, Vec4 *d, int n)
 {
     Vec4 c;
     Vec4 b;
@@ -107,7 +107,7 @@ void spline_eval(float t, Vec4 *out, Vec4 *p, Vec4 *d, int n)
             out->w = 1.0f;
             break;
         default:
-            vec4_zero(out);
+            sceVfpuVector4PositiveZero(out);
             out->w = 1.0f;
             break;
         }
@@ -115,31 +115,31 @@ void spline_eval(float t, Vec4 *out, Vec4 *p, Vec4 *d, int n)
         k = ALLEGREX_MIN((int)t, n - 1);
         f = t - k;
         f2 = f * f;
-        vec3_scale_w(&c, &d[k], 2.0f);
-        vec3_add_w(&c, &c, &d[k + 1]);
-        vec3_scale_w(&c, &c, 1.0f / 3.0f);
-        vec3_sub_w(&c, &p[k + 1], &c);
-        vec3_sub_w(&b, &c, &p[k]);
-        vec3_sub_w(&c, &d[k + 1], &d[k]);
-        vec3_scale_w(&a, &c, 1.0f / 3.0f);
-        vec3_scale_w(&b, &b, f);
-        vec3_scale_w(&c, &d[k], f2);
-        vec3_scale_w(&a, &a, f2 * f);
-        vec3_add_w(out, &p[k], &b);
-        vec3_add_w(out, out, &c);
-        vec3_add_w(out, out, &a);
+        sceVfpuVector4ScaleXYZ(&c, &d[k], 2.0f);
+        sceVfpuVector4AddXYZ(&c, &c, &d[k + 1]);
+        sceVfpuVector4ScaleXYZ(&c, &c, 1.0f / 3.0f);
+        sceVfpuVector4SubXYZ(&c, &p[k + 1], &c);
+        sceVfpuVector4SubXYZ(&b, &c, &p[k]);
+        sceVfpuVector4SubXYZ(&c, &d[k + 1], &d[k]);
+        sceVfpuVector4ScaleXYZ(&a, &c, 1.0f / 3.0f);
+        sceVfpuVector4ScaleXYZ(&b, &b, f);
+        sceVfpuVector4ScaleXYZ(&c, &d[k], f2);
+        sceVfpuVector4ScaleXYZ(&a, &a, f2 * f);
+        sceVfpuVector4AddXYZ(out, &p[k], &b);
+        sceVfpuVector4AddXYZ(out, out, &c);
+        sceVfpuVector4AddXYZ(out, out, &a);
         out->w = 1.0f;
     }
 }
 
-/* spline_init over `n` keys of a ring of `ring`, starting at key `start`. The byte-offset forms of the
+/* EhMath_Spline_Prepare over `n` keys of a ring of `ring`, starting at key `start`. The byte-offset forms of the
    work-buffer addresses keep mwcc from sharing w + i*16 between the calls, as the original does. */
-int spline_init_ring(Vec4 *d, Vec4 *p, int start, int ring, int n)
+int EhMath_Spline_Prepare_RingBuffer(Vec4 *d, Vec4 *p, int start, int ring, int n)
 {
     Vec4 v;
     Vec4 t;
     Vec4 b;
-    Vec4 *w = spline_work;
+    Vec4 *w = lEhMath_SplineWork;
     int i;
     int k;
     int prev;
@@ -150,13 +150,13 @@ int spline_init_ring(Vec4 *d, Vec4 *p, int start, int ring, int n)
     if (n < 3) {
         switch (n) {
         case 1:
-            vec3_zero(&d[start]);
+            sceVfpuVector3PositiveZero(&d[start]);
             d[start].w = 1.0f;
             return 1;
         case 2:
             k = (start + 1) % ring;
-            vec3_zero(&d[start]);
-            vec3_zero(&d[k]);
+            sceVfpuVector3PositiveZero(&d[start]);
+            sceVfpuVector3PositiveZero(&d[k]);
             d[start].w = 1.0f;
             d[k].w = 1.0f;
             return 2;
@@ -167,8 +167,8 @@ int spline_init_ring(Vec4 *d, Vec4 *p, int start, int ring, int n)
     {
         Vec4 *ws = &w[start];
 
-        vec4_zero(ws);
-        vec4_zero(ws + 32);
+        sceVfpuVector4PositiveZero(ws);
+        sceVfpuVector4PositiveZero(ws + 32);
     }
     for (i = 1; i < n - 1; i++) {
         k = start + i;
@@ -179,36 +179,36 @@ int spline_init_ring(Vec4 *d, Vec4 *p, int start, int ring, int n)
             Vec4 four;
 
             four = spline_ring_four;
-            vec3_sub_w(&t, &four, &w[prev]);
+            sceVfpuVector4SubXYZ(&t, &four, &w[prev]);
         }
         {
             Vec4 one;
 
             one = spline_ring_one;
-            vec3_div_w(&w[cur], &one, &t);
+            sceVfpuVector4DivXYZ(&w[cur], &one, &t);
         }
-        vec3_scale_w(&v, &p[cur], 2.0f);
-        vec3_sub_w(&v, &p[next], &v);
-        vec3_add_w(&v, &v, &p[prev]);
-        vec3_scale_w(&v, &v, 3.0f);
-        vec3_sub_w(&v, &v, (Vec4 *)((char *)w + (prev << 4) + 512));
-        vec3_mul_w(&w[cur] + 32, &v, (Vec4 *)((char *)w + (cur << 4)));
+        sceVfpuVector4ScaleXYZ(&v, &p[cur], 2.0f);
+        sceVfpuVector4SubXYZ(&v, &p[next], &v);
+        sceVfpuVector4AddXYZ(&v, &v, &p[prev]);
+        sceVfpuVector4ScaleXYZ(&v, &v, 3.0f);
+        sceVfpuVector4SubXYZ(&v, &v, (Vec4 *)((char *)w + (prev << 4) + 512));
+        sceVfpuVector4MulXYZ(&w[cur] + 32, &v, (Vec4 *)((char *)w + (cur << 4)));
     }
     k = (start + ring + n - 1) % ring;
-    vec4_zero(&d[k]);
+    sceVfpuVector4PositiveZero(&d[k]);
     d[k].w = 1.0f;
     for (i = n - 2; i >= 0; i--) {
         cur = (start + i) % ring;
         next = (start + i + 1) % ring;
-        vec3_mul_w(&b, &w[cur], &d[next]);
-        vec3_sub_w(&d[cur], (Vec4 *)((char *)w + (cur << 4) + 512), &b);
+        sceVfpuVector4MulXYZ(&b, &w[cur], &d[next]);
+        sceVfpuVector4SubXYZ(&d[cur], (Vec4 *)((char *)w + (cur << 4) + 512), &b);
         d[cur].w = 1.0f;
     }
     return n;
 }
 
-/* spline_eval over a ring of `ring` keys starting at `start`. */
-void spline_eval_ring(float t, Vec4 *out, Vec4 *p, Vec4 *d, int start, int ring, int n)
+/* EhMath_Spline_Interp over a ring of `ring` keys starting at `start`. */
+void EhMath_Spline_Interp_RingBuffer(float t, Vec4 *out, Vec4 *p, Vec4 *d, int start, int ring, int n)
 {
     Vec4 c;
     Vec4 b;
@@ -230,7 +230,7 @@ void spline_eval_ring(float t, Vec4 *out, Vec4 *p, Vec4 *d, int start, int ring,
             out->w = 1.0f;
             break;
         default:
-            vec4_zero(out);
+            sceVfpuVector4PositiveZero(out);
             out->w = 1.0f;
             break;
         }
@@ -240,19 +240,19 @@ void spline_eval_ring(float t, Vec4 *out, Vec4 *p, Vec4 *d, int start, int ring,
         f = t - k;
         f2 = f * f;
         ring = (start + k) % ring;
-        vec3_scale_w(&c, &d[ring], 2.0f);
-        vec3_add_w(&c, &c, &d[k1]);
-        vec3_scale_w(&c, &c, 1.0f / 3.0f);
-        vec3_sub_w(&c, &p[k1], &c);
-        vec3_sub_w(&b, &c, &p[ring]);
-        vec3_sub_w(&c, &d[k1], &d[ring]);
-        vec3_scale_w(&a, &c, 1.0f / 3.0f);
-        vec3_scale_w(&b, &b, f);
-        vec3_scale_w(&c, &d[ring], f2);
-        vec3_scale_w(&a, &a, f2 * f);
-        vec3_add_w(out, &p[ring], &b);
-        vec3_add_w(out, out, &c);
-        vec3_add_w(out, out, &a);
+        sceVfpuVector4ScaleXYZ(&c, &d[ring], 2.0f);
+        sceVfpuVector4AddXYZ(&c, &c, &d[k1]);
+        sceVfpuVector4ScaleXYZ(&c, &c, 1.0f / 3.0f);
+        sceVfpuVector4SubXYZ(&c, &p[k1], &c);
+        sceVfpuVector4SubXYZ(&b, &c, &p[ring]);
+        sceVfpuVector4SubXYZ(&c, &d[k1], &d[ring]);
+        sceVfpuVector4ScaleXYZ(&a, &c, 1.0f / 3.0f);
+        sceVfpuVector4ScaleXYZ(&b, &b, f);
+        sceVfpuVector4ScaleXYZ(&c, &d[ring], f2);
+        sceVfpuVector4ScaleXYZ(&a, &a, f2 * f);
+        sceVfpuVector4AddXYZ(out, &p[ring], &b);
+        sceVfpuVector4AddXYZ(out, out, &c);
+        sceVfpuVector4AddXYZ(out, out, &a);
         out->w = 1.0f;
     }
 }

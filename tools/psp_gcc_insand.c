@@ -23,14 +23,14 @@
 
    Fourth change (rodada 42): GCSE's jump bypassing (bypass_block) does not redirect a predecessor edge whose source
    block has several predecessors and holds only the constant set and its jump (`retval = 0; goto test` shared by
-   the `return 0`s of an inlined function). ccc_encode_sjis keeps the 0/1 result of the inlined sceCccIsValidJIS in v0
-   and tests it, as the original; the bypasses of ccc_encode_utf16, ccc_decode_sjis, _vfprintf_r and __svfscanf_r
+   the `return 0`s of an inlined function). sceCccEncodeSJIS keeps the 0/1 result of the inlined sceCccIsValidJIS in v0
+   and tests it, as the original; the bypasses of sceCccEncodeUTF16, sceCccDecodeSJIS, _vfprintf_r and __svfscanf_r
    (source blocks with one predecessor, or with more work) stay. The edges are taken out of the block's predecessor
    list for the call and put back in their order. PSP_GCC_BYPASS=0 turns it off.
 
    Fifth change (rodada 42): in a basic block reached from a jump table, the later revision's regrename does not
    reuse a register that is live on entry to the block unless it is also live on entry to the function (an incoming
-   argument): sceGuFinishId keeps `fid` (a3) out of the case 0 block, gu_ctx_light_color reuses its arguments a1/a3.
+   argument): sceGuFinishId keeps `fid` (a3) out of the case 0 block, sceGupLightColor reuses its arguments a1/a3.
    Fitted on the GCC files of BOOT (no other rule found without regressions); emulated by dropping, before
    regrename_optimize, the REG_DEAD notes of those registers in those blocks up to their first set, so they stay
    in regrename's live set for the whole block (regrename rebuilds the notes at its end). PSP_GCC_RRTJ=0 turns it off.

@@ -12,7 +12,7 @@ extern DuelRitual duel_rituals[];       /* 0x0891291C */
 
 int duel_card_e5b88(int id, int kind);
 int duel_card_protected(int id, int uid);
-int card_is_monster(int id);
+int CARD_IsMonster(int id);
 int duel_list_card_level(unsigned int p, int i);
 int duel_tributable(unsigned int p, unsigned int q, int z);
 int duel_slot_immune(unsigned int p, int z, int opp);
@@ -61,7 +61,7 @@ int duel_088B167C(unsigned int p, unsigned int id)
     for (k = 0; k < duel.players[p & 1].n_hand; k++) {
         unsigned int c = duel.players[p & 1].hand[k].id;
 
-        if (card_is_monster(c)) {
+        if (CARD_IsMonster(c)) {
             if (c == id) {
                 id = -1;
             } else {
@@ -117,7 +117,7 @@ int duel_088B1854(DuelAct *a, unsigned int p, int z, unsigned int i)
         if (a->w[1] == 0 && duel_pick_monster_zone((int)a->player) < 0) {
             return 0;
         }
-        if (!card_is_monster(id)) {
+        if (!CARD_IsMonster(id)) {
             return 0;
         }
         if (id == monster && duel_hand_count_name(p, id) < 2) {
@@ -172,7 +172,7 @@ int duel_088B1854(DuelAct *a, unsigned int p, int z, unsigned int i)
         if (z == 0xB && i == q) {
             continue;
         }
-        if (!card_is_monster(id)) {
+        if (!CARD_IsMonster(id)) {
             continue;
         }
         if (id == monster) {

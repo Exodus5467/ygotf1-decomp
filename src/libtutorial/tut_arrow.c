@@ -75,7 +75,7 @@ void tut_sprites_init(void)
     tut_sprites_reset();
     memset(tut_marker_unk, 0, 0x2C);
     memset(tut_markers, 0, 0x1C);
-    gim = ehp_find(tut_pack, "tuto_duel01.gim", 0);
+    gim = EhFolder_SearchFile(tut_pack, "tuto_duel01.gim", 0);
     for (i = 0, m = tut_markers; i < 13; i++, m++) {
         switch (i) {
         case 0:
@@ -118,14 +118,14 @@ void tut_sprites_draw(void)
     int i;
     TutMarker *m;
 
-    font_set_flag4(1);
-    font_set_flag2(1);
-    if (cfg_get_language() == 0) {
-        font_set_flag1(1);
-        font_set_flag8(0);
+    YgFont_SetShadowFlg(1);
+    YgFont_SetChColorFlg(1);
+    if (YgSys_GetLang() == 0) {
+        YgFont_SetJpnTabooFlg(1);
+        YgFont_SetWordSeparateFlg(0);
     } else {
-        font_set_flag1(0);
-        font_set_flag8(1);
+        YgFont_SetJpnTabooFlg(0);
+        YgFont_SetWordSeparateFlg(1);
     }
     tut_spr_set_list(tut_dl_reset2(tut_hl_draw(tut_spr_begin())));
     for (i = 0, m = tut_markers; i < 13; i++, m++) {

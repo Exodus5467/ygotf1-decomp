@@ -5,7 +5,7 @@
    the panes' scroll into their lists, and the undo history of moves. */
 #include "libdeck.h"
 
-typedef struct DkCardListCfg {         /* BOOT cardlist_init */
+typedef struct DkCardListCfg {         /* BOOT YgSys_CardDetail_Init */
     void *gim;
     void *digits_gim;
     void *frame_ehf;
@@ -30,10 +30,10 @@ typedef struct DkBlock {               /* dk_blk 0x095D2330 (= dk_lists), 0x3D4 
 
 extern DkBlock dk_blk;
 
-void cardlist_init(void *cfg);
-unsigned short *card_get_desc(int id);
-int font_measure_text(unsigned short *text);
-int partner_count_get(void);
+void YgSys_CardDetail_Init(void *cfg);
+unsigned short *CARD_GetCardDesc(int id);
+int YgFont_GetStrWidth(unsigned short *text);
+int YgSys_GetRentalCount(void);
 
 void dk_bg_anim_update(void);
 void dk_layout_scroll(unsigned short keep, int count, unsigned short view, unsigned short total, unsigned short *top, unsigned short *cx, unsigned short *cy);
@@ -50,7 +50,7 @@ void dk_cardlist_setup(void)
     cfg.attr_gim = dk_res_get(0x8011);
     cfg.kind_gim = dk_res_get(0x8010);
     cfg.cip = dk_cip;
-    cardlist_init(&cfg);
+    YgSys_CardDetail_Init(&cfg);
     dk_info_update();
 }
 
@@ -102,8 +102,8 @@ void dk_info_update(void)
     dkv.cursor.id = id;
     dkv.cursor.key = e->key;
     dkv.cursor.ent = e;
-    font_set_size(12, 12);
-    m = font_measure_text(card_get_desc(id)) - 0x4F40;
+    YgFont_SetSize(12, 12);
+    m = YgFont_GetStrWidth(CARD_GetCardDesc(id)) - 0x4F40;
     dkv.scroll_pos = 0;
     if (m <= 0)
         dkv.scroll_max = 0;
@@ -151,7 +151,7 @@ void dk_select_tab(unsigned short side, unsigned short tab, unsigned short how)
         break;
     }
     if (dkv.mode > 1) {
-        if (side == 1 && sel == 2 && partner_count_get() <= 0) {
+        if (side == 1 && sel == 2 && YgSys_GetRentalCount() <= 0) {
             if (how == 0)
                 sel = 1;
             else
@@ -165,7 +165,7 @@ void dk_select_tab(unsigned short side, unsigned short tab, unsigned short how)
                 else
                     sel = 5;
             }
-            if (sel == 5 && partner_count_get() <= 0) {
+            if (sel == 5 && YgSys_GetRentalCount() <= 0) {
                 if (how == 0)
                     sel = 3;
                 else
@@ -203,7 +203,7 @@ unsigned short *dk_list_name(unsigned short tab)
 {
     if (tab >= 6)
         return (unsigned short *)L"";
-    return table_get_entry(dk_res_get(0x8033), dk_list_name_ids[tab]);
+    return YgSys_GetStrFromResource(dk_res_get(0x8033), dk_list_name_ids[tab]);
 }
 
 /* clamps a pane's scroll (top, cx, cy) to total entries in a view of view & 0xFF columns and

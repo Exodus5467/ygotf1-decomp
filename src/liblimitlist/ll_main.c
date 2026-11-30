@@ -5,7 +5,7 @@
    load -> fade in -> list -> menu / card info -> fade out -> release state machine. */
 #include "liblimitlist.h"
 
-int module_start(void)
+int _start(void)
 {
     return 0;
 }
@@ -18,24 +18,24 @@ void limitlist_init(int mode, void *heap)
     if (heap == 0) {
         ll.fpl = sceKernelCreateFpl("", 2, 0, 0x500000, 1, 0);
         sceKernelAllocateFpl(ll.fpl, &ll.fpl_mem, 0);
-        ll.heap = heap_create(ll.fpl_mem, 0x500000);
+        ll.heap = EhHeap_Create(ll.fpl_mem, 0x500000);
     } else {
         ll.heap = heap;
     }
     sceKernelChangeCurrentThreadAttr(0, 0x4000);
     llres_init();
-    if (!(bgm_get_status(6) & 1)) {
-        snd_cmd_fefb();
-        bgm_fade(330);
+    if (!(YgSys_SndGetPlayingInfo(6) & 1)) {
+        YgSys_SndUnLoadPackAll();
+        YgSys_SndLoadPack(330);
     }
-    font_set_flag4(1);
-    font_set_flag2(1);
-    if (cfg_get_language() == 0) {
-        font_set_flag1(1);
-        font_set_flag8(0);
+    YgFont_SetShadowFlg(1);
+    YgFont_SetChColorFlg(1);
+    if (YgSys_GetLang() == 0) {
+        YgFont_SetJpnTabooFlg(1);
+        YgFont_SetWordSeparateFlg(0);
     } else {
-        font_set_flag1(0);
-        font_set_flag8(1);
+        YgFont_SetJpnTabooFlg(0);
+        YgFont_SetWordSeparateFlg(1);
     }
 }
 
@@ -47,13 +47,13 @@ int limitlist_update(void)
         if (llres_poll()) {
             ll_build();
             ll.state = 1;
-            fade_start(1, 0xFF000000, 16);
-            gfx_overlay_enable(0);
-            bgm_play(6);
+            YgFade_FadeIn(1, 0xFF000000, 16);
+            YgSys_SetLoading(0);
+            YgSys_SndPlayBGM(6);
         }
         break;
     case 1:
-        if (fade_is_done())
+        if (YgFade_IsFadeFinish())
             ll.state = 2;
         break;
     case 2:
@@ -67,7 +67,7 @@ int limitlist_update(void)
         ll_menu_update();
         break;
     case 6:
-        if (fade_is_done())
+        if (YgFade_IsFadeFinish())
             ll.state = 7;
         break;
     case 7:
@@ -85,13 +85,13 @@ int limitlist_release(void)
     case 0:
         ll_free_lists();
         llres_free();
-        cardlist_clear();
+        YgSys_CardDetail_Term();
         if (ll.cip)
-            cip_close(ll.cip);
+            YgSysCIP_DestroyHandle(ll.cip);
         ll.release++;
         break;
     case 1:
-        if (cip_is_idle(ll.cip))
+        if (YgSysCIP_IsDestroyed(ll.cip))
             ll.release++;
         break;
     case 2:

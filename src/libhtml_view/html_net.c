@@ -4,7 +4,7 @@
 #include "psp.h"
 #include "ehsys.h"
 
-void scene_pop_to(int scene, int arg);
+void YgSys_ModeShift_Return(int scene, int arg);
 int sceNetInit(int poolsize, int calloutprio, int calloutstack, int netintrprio, int netintrstack);
 int sceNetTerm(void);
 int sceNetInetInit(void);
@@ -36,7 +36,7 @@ void html_exit(void);
 
 int module_entry(void)
 {
-    ehscript_register((int (*)(void))html_main, (int (*)(void))html_exit, html_scene_data);
+    EhScript_RegisterScript((int (*)(void))html_main, (int (*)(void))html_exit, html_scene_data);
     return 0;
 }
 
@@ -48,9 +48,9 @@ void html_main(void)
         if (html_step() != 0) {
             break;
         }
-        sys_frame_wait();
+        blkVSync();
     }
-    scene_pop_to(14, 0);
+    YgSys_ModeShift_Return(14, 0);
 }
 
 void html_exit(void)

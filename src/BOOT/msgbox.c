@@ -2,7 +2,7 @@
 // @asm 0x0886C904-0x0886C9FC
 /* In-game message box: a centred window with UCS-2 text, either plain (closes on demand,
    type 0) or with buttons through the menu widget (type 1 OK, type 2 YES/NO). One box at a
-   time; msgbox_update returns 1 while it is open, then 2 closed, 3 yes/ok, 4 no, 5 other. */
+   time; YgSys_SysMsg_Draw returns 1 while it is open, then 2 closed, 3 yes/ok, 4 no, 5 other. */
 #include "psp.h"
 #include "libc.h"
 #include "ehsys.h"
@@ -16,103 +16,103 @@ typedef struct MsgBox {                /* 0x1E8 */
     MenuWidget widget;                 /* +0x0C8 */
 } MsgBox;
 
-extern int msgbox_active;              /* 0x08E34A00 */
+extern int g_bActive;              /* 0x08E34A00 */
 extern MsgBox msgbox;                  /* 0x08E34A04 */
 
-void *dl_select_layer(int layer, int flags);
-void dl_set_list(void *dl);
-int region_get(void);
-void font_set_flag1(int v);
-void font_set_flag8(int v);
-void se_play(int id);
+void *EhPckt_Open(int layer, int flags);
+void EhPckt_Close(void *dl);
+int YgSys_GetSaleZone(void);
+void YgFont_SetJpnTabooFlg(int v);
+void YgFont_SetWordSeparateFlg(int v);
+void YgSys_SndPlaySE(int id);
 
-int msgbox_kind(int type);
-void msgbox_open_plain(void *heap, unsigned short *text);
-void msgbox_open_buttons(void *heap, unsigned short *text, int buttons, int initial);
-int msgbox_update_plain(void **dl);
-int msgbox_update_buttons(void **dl);
+int lYgSys_SysMsg_WndTypeToWndValue(int type);
+void lYgSys_SysMsg_CreateBasicWindow(void *heap, unsigned short *text);
+void lYgSys_SysMsg_CreateSelWindow(void *heap, unsigned short *text, int buttons, int initial);
+int lYgSys_SysMsg_DrawBasicWindow(void **dl);
+int lYgSys_SysMsg_DrawSelWindow(void **dl);
 
 #ifdef NON_MATCHING /* 2 palavras (rodada 42): o original faz `li v0,2; beql s2,v0` no teste do tipo; com `type != 2` o
    mwcc junta esse 2 com o 2 do 4º argumento em a3 (36 palavras). `type - 2 != 0` mais `init = flag != 1 ? 2 : 3;`
    num comando à parte deixa tudo igual menos o teste (`addiu v0,s2,-2; beqzl v0`). Sem efeito no 2 do teste: 2U,
    2L, (short), helpers inline do teste e do valor, switch em todas as ordens de case, `two` local, enum, tipos. */
-int msgbox_open(unsigned short *text, void *heap, int type, int flag)
+int YgSys_SysMsg_Init(unsigned short *text, void *heap, int type, int flag)
 {
     MsgBox *m = &msgbox;
     int init;
 
-    if (msgbox_active != 0) {
+    if (g_bActive != 0) {
         return 0;
     }
     memset(m, 0, 0x1E8);
-    m->kind = msgbox_kind(type);
+    m->kind = lYgSys_SysMsg_WndTypeToWndValue(type);
     if (type - 2 != 0) {
         if (type != 1) {
-            msgbox_open_plain(heap, text);
+            lYgSys_SysMsg_CreateBasicWindow(heap, text);
         } else {
-            msgbox_open_buttons(heap, text, 1, 0);
+            lYgSys_SysMsg_CreateSelWindow(heap, text, 1, 0);
         }
     } else {
         init = flag != 1 ? 2 : 3;
-        msgbox_open_buttons(heap, text, 3, init);
+        lYgSys_SysMsg_CreateSelWindow(heap, text, 3, init);
     }
-    msgbox_active = 1;
-    se_play(0x621A);
+    g_bActive = 1;
+    YgSys_SndPlaySE(0x621A);
     return 1;
 }
 #endif
 
 /* `dl` 0: draw into a list of layer 4 of our own. */
-int msgbox_update(void **dl)
+int YgSys_SysMsg_Draw(void **dl)
 {
     MsgBox *m = &msgbox;
     int r;
     int mine = 0;
     void *own = 0;
 
-    if (msgbox_active == 0) {
+    if (g_bActive == 0) {
         return 0;
     }
     if (dl == 0) {
-        own = dl_select_layer(4, 0);
+        own = EhPckt_Open(4, 0);
         dl = &own;
         mine = 1;
     }
     if (m->kind != 1) {
-        r = msgbox_update_plain(dl);
+        r = lYgSys_SysMsg_DrawBasicWindow(dl);
     } else {
-        r = msgbox_update_buttons(dl);
+        r = lYgSys_SysMsg_DrawSelWindow(dl);
     }
     if (mine) {
-        dl_set_list(own);
+        EhPckt_Close(own);
     }
     return r;
 }
 
 /* Starts closing a plain box (button boxes close themselves). */
-int msgbox_close(void)
+int YgSys_SysMsg_FinishRequest(void)
 {
     MsgBox *m = &msgbox;
 
     int r = 0;
 
     if (m->kind != 1) {
-        menu_item_close(&m->menu, &m->def);
+        ygBasicWindow_ReqestCloseAnim(&m->menu, &m->def);
         r = 1;
     }
     return r;
 }
 
-int msgbox_kind(int type)
+int lYgSys_SysMsg_WndTypeToWndValue(int type)
 {
     switch (type) { default: return 0; case 1: return 1; case 2: return 1; }
 }
 
-void msgbox_open_plain(void *heap, unsigned short *text)
+void lYgSys_SysMsg_CreateBasicWindow(void *heap, unsigned short *text)
 {
     MenuItemDef *d = &msgbox.def;
 
-    menu_init(&msgbox.menu, heap);
+    ygBasicWindow_Init(&msgbox.menu, heap);
     memset(d, 0, 0x78);
     d->visible = 1;
     d->font_flag4 = 1;
@@ -132,39 +132,39 @@ void msgbox_open_plain(void *heap, unsigned short *text)
     d->x = 0;
     d->y = 0;
     d->text = text;
-    menu_add_item(&msgbox.menu, d);
-    menu_item_open(&msgbox.menu, d);
+    ygBasicWindow_Create(&msgbox.menu, d);
+    ygBasicWindow_ReqestOpenAnim(&msgbox.menu, d);
     d->x = 240.0f - d->w * 0.5f;
     d->y = 136.0f - d->h * 0.5f;
 }
 
-int msgbox_update_plain(void **dl)
+int lYgSys_SysMsg_DrawBasicWindow(void **dl)
 {
     MsgBox *m = &msgbox;
     MenuItemDef *d = &msgbox.def;
     int r = 1;
 
-    switch (region_get()) {
+    switch (YgSys_GetSaleZone()) {
     case 1:
     default:
-        font_set_flag8(1);
+        YgFont_SetWordSeparateFlg(1);
         break;
     case 0:
-        font_set_flag1(1);
+        YgFont_SetJpnTabooFlg(1);
         break;
     }
-    menu_layout(dl, &m->menu);
-    if (menu_item_state(&m->menu, d) != 2) {
-        if (menu_item_is_open(&m->menu, d) != 0) {
+    ygBasicWindow_Draw(dl, &m->menu);
+    if (ygBasicWindow_GetWndState(&m->menu, d) != 2) {
+        if (ygBasicWindow_IsFinishAnim(&m->menu, d) != 0) {
             r = 2;
-            menu_free_items(&m->menu);
-            msgbox_active = 0;
+            ygBasicWindow_Term(&m->menu);
+            g_bActive = 0;
         }
     }
     return r;
 }
 
-void msgbox_open_buttons(void *heap, unsigned short *text, int buttons, int initial)
+void lYgSys_SysMsg_CreateSelWindow(void *heap, unsigned short *text, int buttons, int initial)
 {
     MenuWidget *w = &msgbox.widget;
     MenuItemDef *d = &msgbox.widget.def;
@@ -193,21 +193,21 @@ void msgbox_open_buttons(void *heap, unsigned short *text, int buttons, int init
     d->pad_b = 0;
     d->text = text;
     w->heap = heap;
-    menu_open(w);
+    YgSelWnd_Init(w);
     d->x = 240.0f - d->w * 0.5f;
     d->y = 136.0f - d->h * 0.5f;
 }
 
-int msgbox_update_buttons(void **dl)
+int lYgSys_SysMsg_DrawSelWindow(void **dl)
 {
     MenuWidget *w = &msgbox.widget;
     MsgBox *m = &msgbox;
     int r = 1;
-    int res = menu_update(w);
+    int res = YgSelWnd_Cont(w);
 
     if (res != -1) {
-        menu_reset(w);
-        msgbox_active = 0;
+        YgSelWnd_Term(w);
+        g_bActive = 0;
         switch (res) {
         case 1:
         default:

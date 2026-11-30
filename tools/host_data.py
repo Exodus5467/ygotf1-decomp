@@ -229,7 +229,7 @@ def generate(module, cdefs=None, funcs=None, need=()):
     for k, (nm, addr, size, b, align) in enumerate(data):
         out.append("\t.bss" if b is None else "\t.data")
         # keep the PSP address phase (mod 4096): the game checks alignments the ELF layout gave for free
-        # (snd_sas_core refuses a mix buffer that is not 64-byte aligned, port step 6)
+        # (sceSasCore refuses a mix buffer that is not 64-byte aligned, port step 6)
         out.append("\t.balign 4096")
         out.append(f"\t.skip {addr & 0xFFF}")
         end = addr + size

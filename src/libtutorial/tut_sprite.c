@@ -45,22 +45,22 @@ extern int tut_arrow_ids_a[5];   /* 0x08812F10 */
 extern int tut_marker_unk[11];   /* 0x08812F24 */
 extern TutMarker tut_markers[13];
 
-unsigned short *sysmsg_get(int i);
-void *gim_set_texture(void *list, void *g);
-void *draw_set_offsets(void *list, int tw, int th, int w, int h);
-void *draw_sprite(void *list, int x, int y, int z, int u, int v, int flip_uv, int flip_xy);
-void *dl_enable(void *list, int state);
-void *dl_disable(void *list, int state);
-void *dl_color(void *list, unsigned int color);
-void *dl_ambient_color(void *list, unsigned int color);
-void *dl_set_tex_filter(void *list, int min, int mag);
-void *dl_blend_func(void *list, int op, int src, int dst, unsigned int srcfix, unsigned int dstfix);
-void *dl_clear_color(void *list, unsigned int color);
-void *dl_clear_stencil(void *list, unsigned int s);
-void *dl_clear_depth(void *list, unsigned int z);
-void *dl_clear(void *list, unsigned int flags);
-void *dl_stencil_func(void *list, int func, int ref, int mask);
-void *dl_stencil_op(void *list, int fail, int zfail, int zpass);
+unsigned short *YgSys_GetSysMessage(int i);
+void *EhGimPckt_SetTextureSimple(void *list, void *g);
+void *EhPckt_GuSpriteMode(void *list, int tw, int th, int w, int h);
+void *EhPckt_GuDrawSprite(void *list, int x, int y, int z, int u, int v, int flip_uv, int flip_xy);
+void *EhPckt_GuEnable(void *list, int state);
+void *EhPckt_GuDisable(void *list, int state);
+void *EhPckt_GuColor(void *list, unsigned int color);
+void *EhPckt_GuAmbientColor(void *list, unsigned int color);
+void *EhPckt_GuTexFilter(void *list, int min, int mag);
+void *EhPckt_GuBlendFunc(void *list, int op, int src, int dst, unsigned int srcfix, unsigned int dstfix);
+void *EhPckt_GuClearColor(void *list, unsigned int color);
+void *EhPckt_GuClearDepth(void *list, unsigned int s);
+void *EhPckt_GuClearStencil(void *list, unsigned int z);
+void *EhPckt_GuClear(void *list, unsigned int flags);
+void *EhPckt_GuStencilOp(void *list, int func, int ref, int mask);
+void *EhPckt_GuStencilFunc(void *list, int fail, int zfail, int zpass);
 
 void *tut_dl_reset(void *list);
 void *tut_draw_tex_ex(void *list, int tex, int u, int v, int w, int h, int x, int y, int sw, int sh,
@@ -78,8 +78,8 @@ void *tut_draw_tex_ex(void *list, int tex, int u, int v, int w, int h, int x, in
                       unsigned int color, int a, int b)
 {
     list = tut_dl_reset(list);
-    list = dl_color(list, color);
-    list = gim_set_texture(list, tut_tex[tex]);
+    list = EhPckt_GuColor(list, color);
+    list = EhGimPckt_SetTextureSimple(list, tut_tex[tex]);
     return tut_quad_ex(list, u, v, w, h, x, y, sw, sh, a, b);
 }
 
@@ -102,7 +102,7 @@ void tut_pause_open(void)
     d->text_color = 0xFF000000;
     d->style = 0;
     d->pad_b = 0;
-    d->text = sysmsg_get(0x18);
+    d->text = YgSys_GetSysMessage(0x18);
     d->open_anim = 2;
     d->close_anim = 2;
     w->heap = tut_heap_get();
@@ -111,7 +111,7 @@ void tut_pause_open(void)
     w->buttons = 3;
     w->cancel_resets = 1;
     w->button = 3;
-    menu_open(w);
+    YgSelWnd_Init(w);
     d->x = (0x1E0 - d->w) / 2;
     d->y = (0x110 - d->h) / 2;
     tut.quit_open = 1;
@@ -121,11 +121,11 @@ void tut_pause_open(void)
 
 void *tut_spr_draw(TutSprite *s, void *list, int flip)
 {
-    list = gim_set_texture(list, s->gim);
-    list = draw_set_offsets(list, s->tw, s->th, s->w, s->h);
+    list = EhGimPckt_SetTextureSimple(list, s->gim);
+    list = EhPckt_GuSpriteMode(list, s->tw, s->th, s->w, s->h);
     if (flip > 3)
         flip = 0;
-    return draw_sprite(list, s->x, s->y, s->z, s->u, s->v, flip, 0);
+    return EhPckt_GuDrawSprite(list, s->x, s->y, s->z, s->u, s->v, flip, 0);
 }
 
 TutSprite *tut_spr_get(int i)
@@ -181,7 +181,7 @@ void tut_sprites_reset(void)
 
     memset(&tut_spr, 0, 0x604);
     memset(tut_hl_tgt, 0, 0xC);
-    tut_tex[3] = ehp_find(pack, "tuto_duel01.gim", 0);
+    tut_tex[3] = EhFolder_SearchFile(pack, "tuto_duel01.gim", 0);
 }
 
 void tut_sprites_term(void)
@@ -190,19 +190,19 @@ void tut_sprites_term(void)
 
 void *tut_spr_begin(void)
 {
-    void *list = dl_select_layer(8, 0);
+    void *list = EhPckt_Open(8, 0);
 
-    list = dl_disable(list, 0);
-    list = dl_disable(list, 3);
-    list = dl_disable(list, 1);
-    list = dl_disable(list, 10);
-    list = dl_disable(list, 2);
-    list = dl_enable(list, 9);
-    list = dl_enable(list, 4);
-    list = dl_blend_func(list, 0, 2, 3, 0, 0);
-    list = dl_color(list, 0xFFFFFFFF);
-    list = dl_set_tex_filter(list, 0, 0);
-    return tut_spr.list = dl_ambient_color(list, 0xFFFFFFFF);
+    list = EhPckt_GuDisable(list, 0);
+    list = EhPckt_GuDisable(list, 3);
+    list = EhPckt_GuDisable(list, 1);
+    list = EhPckt_GuDisable(list, 10);
+    list = EhPckt_GuDisable(list, 2);
+    list = EhPckt_GuEnable(list, 9);
+    list = EhPckt_GuEnable(list, 4);
+    list = EhPckt_GuBlendFunc(list, 0, 2, 3, 0, 0);
+    list = EhPckt_GuColor(list, 0xFFFFFFFF);
+    list = EhPckt_GuTexFilter(list, 0, 0);
+    return tut_spr.list = EhPckt_GuAmbientColor(list, 0xFFFFFFFF);
 }
 
 void tut_spr_set_list(void *list)
@@ -217,63 +217,63 @@ void *tut_spr_get_list(void)
 
 void tut_spr_end(void *list)
 {
-    dl_set_list(list);
+    EhPckt_Close(list);
     tut_spr.list = 0;
 }
 
 /* textured, alpha-blended 2D state */
 void *tut_dl_reset(void *list)
 {
-    list = dl_clear_color(list, 0);
-    list = dl_clear_stencil(list, 0);
-    list = dl_clear_depth(list, 0);
-    list = dl_disable(list, 0);
-    list = dl_disable(list, 3);
-    list = dl_disable(list, 1);
-    list = dl_disable(list, 10);
-    list = dl_disable(list, 2);
-    list = dl_enable(list, 9);
-    list = dl_enable(list, 4);
-    list = dl_blend_func(list, 0, 2, 3, 0, 0);
-    list = dl_color(list, 0xFFFFFFFF);
-    list = dl_set_tex_filter(list, 0, 0);
-    return dl_ambient_color(list, 0xFFFFFFFF);
+    list = EhPckt_GuClearColor(list, 0);
+    list = EhPckt_GuClearDepth(list, 0);
+    list = EhPckt_GuClearStencil(list, 0);
+    list = EhPckt_GuDisable(list, 0);
+    list = EhPckt_GuDisable(list, 3);
+    list = EhPckt_GuDisable(list, 1);
+    list = EhPckt_GuDisable(list, 10);
+    list = EhPckt_GuDisable(list, 2);
+    list = EhPckt_GuEnable(list, 9);
+    list = EhPckt_GuEnable(list, 4);
+    list = EhPckt_GuBlendFunc(list, 0, 2, 3, 0, 0);
+    list = EhPckt_GuColor(list, 0xFFFFFFFF);
+    list = EhPckt_GuTexFilter(list, 0, 0);
+    return EhPckt_GuAmbientColor(list, 0xFFFFFFFF);
 }
 
 void *tut_dl_reset2(void *list)
 {
-    list = dl_clear_color(list, 0);
-    list = dl_clear_stencil(list, 0);
-    list = dl_clear_depth(list, 0);
-    list = dl_disable(list, 0);
-    list = dl_disable(list, 3);
-    list = dl_disable(list, 1);
-    list = dl_disable(list, 10);
-    list = dl_disable(list, 2);
-    list = dl_enable(list, 9);
-    list = dl_enable(list, 4);
-    list = dl_blend_func(list, 0, 2, 3, 0, 0);
-    list = dl_color(list, 0xFFFFFFFF);
-    list = dl_set_tex_filter(list, 0, 0);
-    return dl_ambient_color(list, 0xFFFFFFFF);
+    list = EhPckt_GuClearColor(list, 0);
+    list = EhPckt_GuClearDepth(list, 0);
+    list = EhPckt_GuClearStencil(list, 0);
+    list = EhPckt_GuDisable(list, 0);
+    list = EhPckt_GuDisable(list, 3);
+    list = EhPckt_GuDisable(list, 1);
+    list = EhPckt_GuDisable(list, 10);
+    list = EhPckt_GuDisable(list, 2);
+    list = EhPckt_GuEnable(list, 9);
+    list = EhPckt_GuEnable(list, 4);
+    list = EhPckt_GuBlendFunc(list, 0, 2, 3, 0, 0);
+    list = EhPckt_GuColor(list, 0xFFFFFFFF);
+    list = EhPckt_GuTexFilter(list, 0, 0);
+    return EhPckt_GuAmbientColor(list, 0xFFFFFFFF);
 }
 
 /* untextured dark shade */
 void *tut_dl_shade(void *list)
 {
-    list = dl_clear_color(list, 0);
-    list = dl_clear_stencil(list, 0);
-    list = dl_clear_depth(list, 0);
-    list = dl_disable(list, 0);
-    list = dl_disable(list, 3);
-    list = dl_disable(list, 1);
-    list = dl_disable(list, 10);
-    list = dl_disable(list, 2);
-    list = dl_disable(list, 9);
-    list = dl_enable(list, 4);
-    list = dl_blend_func(list, 0, 2, 3, 0, 0);
-    list = dl_color(list, 0xD0000000);
-    return dl_set_tex_filter(list, 0, 0);
+    list = EhPckt_GuClearColor(list, 0);
+    list = EhPckt_GuClearDepth(list, 0);
+    list = EhPckt_GuClearStencil(list, 0);
+    list = EhPckt_GuDisable(list, 0);
+    list = EhPckt_GuDisable(list, 3);
+    list = EhPckt_GuDisable(list, 1);
+    list = EhPckt_GuDisable(list, 10);
+    list = EhPckt_GuDisable(list, 2);
+    list = EhPckt_GuDisable(list, 9);
+    list = EhPckt_GuEnable(list, 4);
+    list = EhPckt_GuBlendFunc(list, 0, 2, 3, 0, 0);
+    list = EhPckt_GuColor(list, 0xD0000000);
+    return EhPckt_GuTexFilter(list, 0, 0);
 }
 
 void *tut_quad(void *list, int x, int y, int w, int h, int u, int v, int tw, int th)
@@ -283,8 +283,8 @@ void *tut_quad(void *list, int x, int y, int w, int h, int u, int v, int tw, int
 
 void *tut_quad_ex(void *list, int x, int y, int w, int h, int u, int v, int tw, int th, int fu, int fx)
 {
-    list = draw_set_offsets(list, tw, th, w, h);
-    return draw_sprite(list, x, y, 0, u, v, fu, fx);
+    list = EhPckt_GuSpriteMode(list, tw, th, w, h);
+    return EhPckt_GuDrawSprite(list, x, y, 0, u, v, fu, fx);
 }
 
 /* the highlighted rectangles are cut out of a dark full-screen shade through the stencil */
@@ -293,29 +293,29 @@ void *tut_hl_render(void *list)
     TutHl *a = &tut_hl_cur[0];
     TutHl *b = &tut_hl_cur[1];
 
-    list = dl_clear_depth(list, 0);
-    list = dl_clear(list, 2);
-    list = dl_disable(list, 9);
-    list = dl_disable(list, 0);
-    list = dl_enable(list, 4);
-    list = dl_enable(list, 3);
-    list = dl_stencil_func(list, 0, 4, 4);
-    list = dl_stencil_op(list, 1, 0, 0xFF);
-    list = dl_blend_func(list, 0, 2, 3, 0, 0);
-    list = dl_color(list, 0);
+    list = EhPckt_GuClearStencil(list, 0);
+    list = EhPckt_GuClear(list, 2);
+    list = EhPckt_GuDisable(list, 9);
+    list = EhPckt_GuDisable(list, 0);
+    list = EhPckt_GuEnable(list, 4);
+    list = EhPckt_GuEnable(list, 3);
+    list = EhPckt_GuStencilOp(list, 0, 4, 4);
+    list = EhPckt_GuStencilFunc(list, 1, 0, 0xFF);
+    list = EhPckt_GuBlendFunc(list, 0, 2, 3, 0, 0);
+    list = EhPckt_GuColor(list, 0);
     if (tut_hl_cur[0].state != 0)
         list = tut_quad(list, a->x0, a->y0, a->x1, a->y1, 0, 0, 0, 0);
     if (b->state != 0)
         list = tut_quad(list, b->x0, b->y0, b->x1, b->y1, 0, 0, 0, 0);
-    list = dl_stencil_op(list, 3, 1, 0xFF);
+    list = EhPckt_GuStencilFunc(list, 3, 1, 0xFF);
     if (a->state != 0 || b->state != 0) {
-        list = dl_color(list, 0xC0000000);
-        list = draw_set_offsets(list, 0, 0, 0x1E0, 0x110);
-        list = draw_sprite(list, 0, 0, 0, 0, 0, 0, 0);
+        list = EhPckt_GuColor(list, 0xC0000000);
+        list = EhPckt_GuSpriteMode(list, 0, 0, 0x1E0, 0x110);
+        list = EhPckt_GuDrawSprite(list, 0, 0, 0, 0, 0, 0, 0);
     }
-    list = dl_clear_depth(list, 0);
-    list = dl_clear(list, 2);
-    return dl_disable(list, 3);
+    list = EhPckt_GuClearStencil(list, 0);
+    list = EhPckt_GuClear(list, 2);
+    return EhPckt_GuDisable(list, 3);
 }
 
 void tut_hl_clear(int i)
@@ -362,7 +362,7 @@ void *tut_hl_draw(void *list)
 {
     tut_hl_update();
     list = tut_dl_shade(list);
-    list = gim_set_texture(list, tut_tex[3]);
+    list = EhGimPckt_SetTextureSimple(list, tut_tex[3]);
     return tut_hl_render(list);
 }
 

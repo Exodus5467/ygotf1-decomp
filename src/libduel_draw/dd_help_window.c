@@ -85,8 +85,8 @@ void help_reset(int first, int last, int initial)
     l->active = 1;
     l->cursor = initial;
     l->result = 0;
-    menu_free_items(&help_win.menu);
-    menu_init(&help_win.menu, help_win.heap);
+    ygBasicWindow_Term(&help_win.menu);
+    ygBasicWindow_Init(&help_win.menu, help_win.heap);
     memset(d, 0, sizeof(*d));
     d->visible = 1;
     d->open_anim = 1;
@@ -97,7 +97,7 @@ void help_reset(int first, int last, int initial)
     d->h = 208;
     d->color = 0xFFFFFFFF;
     d->style = 0;
-    menu_add_item(&help_win.menu, d);
+    ygBasicWindow_Create(&help_win.menu, d);
 }
 
 void help_update(void)
@@ -112,12 +112,12 @@ void help_update(void)
     case 7:
         break;
     case 1:
-        menu_item_open(&w->menu, d);
+        ygBasicWindow_ReqestOpenAnim(&w->menu, d);
         w->state = 2;
-        se_play(0x6216);
+        YgSys_SndPlaySE(0x6216);
         break;
     case 2:
-        if (menu_item_is_open(&w->menu, d)) {
+        if (ygBasicWindow_IsFinishAnim(&w->menu, d)) {
             l->active = 0;
             w->state = 3;
         }
@@ -143,11 +143,11 @@ void help_update(void)
             w->state = 5;
         break;
     case 5:
-        menu_item_close(&w->menu, d);
+        ygBasicWindow_ReqestCloseAnim(&w->menu, d);
         w->state = 6;
         break;
     case 6:
-        if (menu_item_is_open(&w->menu, d))
+        if (ygBasicWindow_IsFinishAnim(&w->menu, d))
             w->state = 7;
         break;
     }
@@ -159,21 +159,21 @@ void *help_draw(void *dl)
     unsigned short *text;
 
     dl = list_draw(dl, l);
-    dl = dl_ambient_color(dl, 0xFFFFFFFF);
-    dl = dl_enable(dl, 9);
-    dl = gim_set_texture(dl, help_win.frame_gim);
+    dl = EhPckt_GuAmbientColor(dl, 0xFFFFFFFF);
+    dl = EhPckt_GuEnable(dl, 9);
+    dl = EhGimPckt_SetTextureSimple(dl, help_win.frame_gim);
     dl = ui_nine_patch(dl, 75, 4, 22, 10, 5, 5, 401, 24, 2, 2);
     help_font_white();
-    font_text_set(dl);
-    text = table_get_entry(help_win.texts, l->cursor + help_win.first);
-    font_draw_text(80 << 6, (region_get() == 0 ? 6 : 10) << 6, 400 << 6, text);
-    return font_text_clear();
+    YgFont_SetEhPckt(dl);
+    text = YgSys_GetStrFromResource(help_win.texts, l->cursor + help_win.first);
+    YgFont_PrintLine64(80 << 6, (YgSys_GetSaleZone() == 0 ? 6 : 10) << 6, 400 << 6, text);
+    return YgFont_GetEhPckt();
 }
 
 void help_term(void)
 {
     list_term(&help_win.list);
-    menu_free_items(&help_win.menu);
+    ygBasicWindow_Term(&help_win.menu);
     memset(&help_win, 0, sizeof(help_win));
 }
 
@@ -216,7 +216,7 @@ void *help_draw_bg(void *dl, int x, int y, int w, int h)
 {
     DdList *l = &help_win.list;
 
-    menu_layout(&dl, &help_win.menu);
+    ygBasicWindow_Draw(&dl, &help_win.menu);
     dl = help_scrollbar(dl, 465, 30, 208, l->scroll, l->total);
     return dl;
 }
@@ -234,15 +234,15 @@ void *help_draw_item(void *dl, int i, int x, int y, int w, int h)
     unsigned short *text;
 
     IF_HIDDEN_RETURN(dl);
-    dl = dl_ambient_color(dl, 0xFFFFFFFF);
-    dl = dl_enable(dl, 9);
-    dl = gim_set_texture(dl, hw->frame_gim);
-    dl = ui_sprite(dl, x + 3, y + (region_get() == 0 ? 6 : 0), 42, 0, 16, 16);
+    dl = EhPckt_GuAmbientColor(dl, 0xFFFFFFFF);
+    dl = EhPckt_GuEnable(dl, 9);
+    dl = EhGimPckt_SetTextureSimple(dl, hw->frame_gim);
+    dl = ui_sprite(dl, x + 3, y + (YgSys_GetSaleZone() == 0 ? 6 : 0), 42, 0, 16, 16);
     help_font_black();
-    font_text_set(dl);
-    text = table_get_entry(hw->texts, i + hw->first);
-    font_draw_wtext_ex((x + 21) << 6, y << 6, (w - 19) << 6, h << 6, text, -1);
-    return font_text_clear();
+    YgFont_SetEhPckt(dl);
+    text = YgSys_GetStrFromResource(hw->texts, i + hw->first);
+    YgFont_PrintBox64((x + 21) << 6, y << 6, (w - 19) << 6, h << 6, text, -1);
+    return YgFont_GetEhPckt();
 }
 
 void *help_draw_item_bg(void *dl, int i, int x, int y, int w, int h)
@@ -260,9 +260,9 @@ void *help_draw_cursor(void *dl, int x, int y, int w, int h)
 
     IF_HIDDEN_RETURN(dl);
     if (hw->state == 4)
-        dl = ui_panel_flash(dl, hw->parts_gim, x, y, w, h, 0, *gfx_get_state());
+        dl = ui_panel_flash(dl, hw->parts_gim, x, y, w, h, 0, *EhGe_GetInfo());
     else if (l->active)
-        dl = ui_panel_pulse(dl, hw->parts_gim, x, y, w, h, 0, *gfx_get_state());
+        dl = ui_panel_pulse(dl, hw->parts_gim, x, y, w, h, 0, *EhGe_GetInfo());
     else
         dl = ui_panel(dl, hw->parts_gim, x, y, w, h, 0);
     return dl;
@@ -279,38 +279,38 @@ void *help_scrollbar(void *dl, int x, int y, int h, int total, int scroll)
 
 int help_item_h(int i, int w)
 {
-    unsigned short *text = table_get_entry(help_win.texts, i + help_win.first);
+    unsigned short *text = YgSys_GetStrFromResource(help_win.texts, i + help_win.first);
 
-    table_get_entry(help_win.pack, 2);
+    YgSys_GetStrFromResource(help_win.pack, 2);
     help_font_black();
-    return ceilf_vfpu((float)font_wtext_lines((w - 19) << 6, text) / 64.0f);
+    return sceVfpuScalarCeil((float)YgFont_GetStrBoxHeight((w - 19) << 6, text) / 64.0f);
 }
 
 void help_font_flags(void)
 {
-    if (region_get() == 0) {
-        font_set_flag1(1);
-        font_set_flag8000(1);
+    if (YgSys_GetSaleZone() == 0) {
+        YgFont_SetJpnTabooFlg(1);
+        YgFont_SetRubyCharFlg(1);
     } else {
-        font_set_flag8(1);
-        font_set_flag8000(0);
+        YgFont_SetWordSeparateFlg(1);
+        YgFont_SetRubyCharFlg(0);
     }
-    font_set_flag4(1);
-    font_set_flag2(1);
+    YgFont_SetShadowFlg(1);
+    YgFont_SetChColorFlg(1);
 }
 
 void help_font_white(void)
 {
     help_font_flags();
-    font_set_size(14, 14);
-    font_set_color(0xFFFFFFFF);
+    YgFont_SetSize(14, 14);
+    YgFont_SetDefaultColor(0xFFFFFFFF);
 }
 
 void help_font_black(void)
 {
     help_font_flags();
-    font_set_size(14, 14);
-    font_set_color(0xFF000000);
+    YgFont_SetSize(14, 14);
+    YgFont_SetDefaultColor(0xFF000000);
 }
 
 void list_reset(DdList *l)
@@ -372,8 +372,8 @@ void *list_draw(void *dl, DdList *l)
                 cw = 480 - l->x;
             if (cy + ch > 272)
                 ch = 272 - l->y;
-            dl = dl_scissor(dl, cx, cy, cw, ch);
-            dl = dl_enable(dl, 2);
+            dl = EhPckt_GuScissor(dl, cx, cy, cw, ch);
+            dl = EhPckt_GuEnable(dl, 2);
         }
         for (i = 0; i < l->count; i++) {
             y = l->scroll + (sum + (l->y + l->pad_t));
@@ -386,7 +386,7 @@ void *list_draw(void *dl, DdList *l)
                 dl = l->draw_item(d2, i, l->x + l->pad_l, y, w, h);
             }
         }
-        dl = dl_disable(dl, 2);
+        dl = EhPckt_GuDisable(dl, 2);
     }
     return dl;
 }

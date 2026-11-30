@@ -29,7 +29,7 @@ int duel_field_level(unsigned int p, int z)
     if (id == 0) {
         return 0;
     }
-    lvl = card_get_level(id);
+    lvl = CARD_GetLevel(id);
     if (z >= 5) {
         return lvl;
     }
@@ -87,7 +87,7 @@ int duel_field_level(unsigned int p, int z)
             int cid = duel.players[player & 1].field[zone].card.id;
 
             if (cid != 0 && !(duel.players[player & 1].field[zone].flags >> 5 & 1)) {
-                if (card_get_type((unsigned short)cid) == 0x17) {
+                if (CARD_GetType((unsigned short)cid) == 0x17) {
                     if ((int)(ref & ((p != player) + 1)) > 0) {
                         break;
                     }
@@ -140,7 +140,7 @@ unsigned int duel_field_type_ex(unsigned int p, int z, int skip)
     if (id == 0) {
         return 0;
     }
-    type = card_get_type(id);
+    type = CARD_GetType(id);
     if (z >= 5) {
         return type & 0xFFFF;
     }
@@ -226,7 +226,7 @@ unsigned int duel_field_type_ex(unsigned int p, int z, int skip)
                 best < duel.players[q & 1].field[zone].unk4 && skip != duel.players[q & 1].field[zone].unk4) {
                 int cid = duel.players[q & 1].field[zone].card.id;
 
-                if (card_get_type((unsigned short)cid) == 0x17) {
+                if (CARD_GetType((unsigned short)cid) == 0x17) {
                     if ((int)(ref & ((p != q) + 1)) > 0) {
                         break;
                     }
@@ -246,7 +246,7 @@ unsigned int duel_field_type_ex(unsigned int p, int z, int skip)
     return type & 0xFFFF;
 }
 
-/* Effective kind (card_get_kind) of monster z of player p, with the stamp of the card that set it. */
+/* Effective kind (CARD_GetAttr) of monster z of player p, with the stamp of the card that set it. */
 int duel_field_kind_ex(unsigned int p, int z, unsigned int *stamp)
 {
     int i;
@@ -264,7 +264,7 @@ int duel_field_kind_ex(unsigned int p, int z, unsigned int *stamp)
     if (id == 0) {
         return 0;
     }
-    kind = card_get_kind(id);
+    kind = CARD_GetAttr(id);
     if (z >= 5) {
         return kind;
     }
@@ -338,7 +338,7 @@ int duel_field_kind_ex(unsigned int p, int z, unsigned int *stamp)
                 best < duel.players[q & 1].field[zone].unk4) {
                 int cid = duel.players[q & 1].field[zone].card.id;
 
-                if (card_get_type((unsigned short)cid) == 0x17) {
+                if (CARD_GetType((unsigned short)cid) == 0x17) {
                     if ((int)(ref & ((p != q) + 1)) > 0) {
                         break;
                     }

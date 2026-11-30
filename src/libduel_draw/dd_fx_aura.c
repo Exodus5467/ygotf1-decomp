@@ -5,20 +5,20 @@
    (lens_aP8A.gim) on bone 40/41 started by the animation events 8-10 of the character. */
 #include "libduel_draw.h"
 
-void *dl_select_layer(int layer, unsigned int *size);
-int dl_set_list(void *list);
-void *dl_ambient_light(void *list, unsigned int color);
-void *draw_array(void *list, int prim, int vtype, int count, void *indices, void *verts);
-void mtx_set_mode(int mode);
-void mtx_push(void);
-void mtx_pop(void);
-void mtx_load(FxMat4 *m);
-void mtx_translate(FxVec3 *v);
-void mtx_rotate_x(float a);
-void mtx_rotate_y(float a);
-FxMat4 *mat4_translate(FxMat4 *out, FxMat4 *m, FxVec4 *v);
-FxVec4 *mat4_transform_vec4(FxVec4 *out, FxMat4 *m, FxVec4 *v);
-FxVec3 *vec3_set(FxVec3 *out, float x, float y, float z);
+void *EhPckt_Open(int layer, unsigned int *size);
+int EhPckt_Close(void *list);
+void *EhPckt_GuAmbient(void *list, unsigned int color);
+void *EhGumPckt_DrawArray(void *list, int prim, int vtype, int count, void *indices, void *verts);
+void EhGum_MatrixMode(int mode);
+void EhGum_PushMatrix(void);
+void EhGum_PopMatrix(void);
+void EhGum_LoadMatrix(FxMat4 *m);
+void EhGum_Translate(FxVec3 *v);
+void EhGum_RotateX(float a);
+void EhGum_RotateY(float a);
+FxMat4 *sceVfpuMatrix4Transfer(FxMat4 *out, FxMat4 *m, FxVec4 *v);
+FxVec4 *sceVfpuMatrix4Transform(FxVec4 *out, FxMat4 *m, FxVec4 *v);
+FxVec3 *sceVfpuVector3Set(FxVec3 *out, float x, float y, float z);
 float sinf(float x);
 float cosf(float x);
 
@@ -123,19 +123,19 @@ int dd_fx_aura_halo(int phase, DdFxHalo *w, DdFxArg *arg)
                 w->blue[j + 1].z = r * cosf(ang);
             }
         }
-        list = dl_select_layer(7, 0);
+        list = EhPckt_Open(7, 0);
         list = dd_tex_enable(list, 0, 1, 1, 0, 1, 1, 1);
         list = dd_depth_enable(list, 1, 1);
-        mtx_set_mode(2);
-        mtx_push();
-        mtx_load(&w->mtx);
-        list = dl_ambient_light(list, (unsigned int)(w->alpha * (255.0f * (sinf((float)w->frame * 0.08726647f) * 0.2f + 0.8f))) << 24 | 0xFFFFFF);
+        EhGum_MatrixMode(2);
+        EhGum_PushMatrix();
+        EhGum_LoadMatrix(&w->mtx);
+        list = EhPckt_GuAmbient(list, (unsigned int)(w->alpha * (255.0f * (sinf((float)w->frame * 0.08726647f) * 0.2f + 0.8f))) << 24 | 0xFFFFFF);
         list = dd_blend_enable(list, 1, 2, 2, 10, 0, 0xFFFFFFFF);
-        list = draw_array(list, 5, 0x19C, 18, 0, w->yellow);
+        list = EhGumPckt_DrawArray(list, 5, 0x19C, 18, 0, w->yellow);
         list = dd_blend_enable(list, 1, 0, 6, 10, 0, 0xFFFFFFFF);
-        list = draw_array(list, 5, 0x19C, 18, 0, w->blue);
-        mtx_pop();
-        dl_set_list(list);
+        list = EhGumPckt_DrawArray(list, 5, 0x19C, 18, 0, w->blue);
+        EhGum_PopMatrix();
+        EhPckt_Close(list);
         dd_mtx_pop_all();
         if (dd_chara_get_08813FBC() == 1)
             w->alpha = 1.0f;
@@ -208,8 +208,8 @@ int dd_fx_aura_circle(int phase, DdFxCircle *w, DdFxArg *arg)
         FxVec4 up = { 0.0f, 1.0f, 0.0f, 1.0f };
 
         dd_mtx_strip(&rot, &w->mtx);
-        mat4_transform_vec4(&up, &rot, &up);
-        mat4_translate(&w->mtx, &w->mtx, &up);
+        sceVfpuMatrix4Transform(&up, &rot, &up);
+        sceVfpuMatrix4Transfer(&w->mtx, &w->mtx, &up);
     }
     in = dd_ease_lin(w->t, 4) * 0.5f + 0.5f;
     k = dd_ease_cos(w->t, 16, 1);
@@ -227,22 +227,22 @@ int dd_fx_aura_circle(int phase, DdFxCircle *w, DdFxArg *arg)
         w->ring[4].x = -r; w->ring[4].y = 0.09555846f; w->ring[4].z = -r;
         w->ring[5] = w->ring[1];
     }
-    list = dl_select_layer(7, 0);
+    list = EhPckt_Open(7, 0);
     list = dd_tex_enable(list, 1, 1, 1, 0, 1, 1, 1);
     list = dd_depth_enable(list, 1, 1);
     list = dd_blend_enable(list, 1, 0, 6, 10, 0, 0xFFFFFFFF);
     list = dd_tex_pack(list, 3);
-    mtx_set_mode(2);
-    mtx_push();
-    mtx_load(&w->mtx);
+    EhGum_MatrixMode(2);
+    EhGum_PushMatrix();
+    EhGum_LoadMatrix(&w->mtx);
     c = (unsigned int)(in * 255.0f * k) << 24 | 0xFFFFFF;
-    list = dl_ambient_light(list, c);
-    mtx_push();
-    mtx_rotate_y((float)w->t * 0.017453292f);
-    list = draw_array(list, 5, 0x19F, 6, 0, w->ring);
-    mtx_pop();
-    mtx_pop();
-    dl_set_list(list);
+    list = EhPckt_GuAmbient(list, c);
+    EhGum_PushMatrix();
+    EhGum_RotateY((float)w->t * 0.017453292f);
+    list = EhGumPckt_DrawArray(list, 5, 0x19F, 6, 0, w->ring);
+    EhGum_PopMatrix();
+    EhGum_PopMatrix();
+    EhPckt_Close(list);
     if (phase == 1) {
         r = 6.0f;
         z1 = 14.4000006f;
@@ -260,30 +260,30 @@ int dd_fx_aura_circle(int phase, DdFxCircle *w, DdFxArg *arg)
         w->blade[5].u = 0.0f; w->blade[5].v = 0.0f; w->blade[5].color = 0xAAFF;
         w->blade[5].x = -r; w->blade[5].y = 0.0f; w->blade[5].z = -z1;
     }
-    list = dl_select_layer(7, 0);
+    list = EhPckt_Open(7, 0);
     list = dd_tex_enable(list, 1, 1, 1, 0, 1, 1, 1);
     list = dd_depth_enable(list, 1, 1);
     list = dd_blend_enable(list, 1, 0, 2, 10, 0, 0xFFFFFFFF);
     list = dd_tex_pack(list, 3);
-    mtx_set_mode(2);
-    mtx_push();
-    mtx_load(&w->mtx);
-    list = dl_ambient_light(list, c);
+    EhGum_MatrixMode(2);
+    EhGum_PushMatrix();
+    EhGum_LoadMatrix(&w->mtx);
+    list = EhPckt_GuAmbient(list, c);
     for (i = 0; i < 24; i++) {
         q = i % 4;
         ang = (float)(i / 4) * 6.2831855f / 6.0f + -0.08726647f + (float)q * 0.62831855f / 4.0f +
               ((float)(3 - q) * 0.0017453294f + 0.008726646f) * (float)w->t;
         d = ((float)q * 0.7f / 3.0f + 0.3f) * -4.777923f;
-        vec3_set(&p, d * sinf(ang), 0.09555846f, d * cosf(ang));
-        mtx_push();
-        mtx_translate(&p);
-        mtx_rotate_y(ang);
-        mtx_rotate_x(0.34906587f);
-        list = draw_array(list, 5, 0x19F, 6, 0, w->blade);
-        mtx_pop();
+        sceVfpuVector3Set(&p, d * sinf(ang), 0.09555846f, d * cosf(ang));
+        EhGum_PushMatrix();
+        EhGum_Translate(&p);
+        EhGum_RotateY(ang);
+        EhGum_RotateX(0.34906587f);
+        list = EhGumPckt_DrawArray(list, 5, 0x19F, 6, 0, w->blade);
+        EhGum_PopMatrix();
     }
-    mtx_pop();
-    dl_set_list(list);
+    EhGum_PopMatrix();
+    EhPckt_Close(list);
     dd_mtx_pop_all();
     w->frame++;
     if (run == 1 && w->t < 16)

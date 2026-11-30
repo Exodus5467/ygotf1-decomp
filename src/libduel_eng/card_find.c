@@ -190,7 +190,7 @@ DuelCard *duel_card_by_uid(int uid)
 
 unsigned int duel_card_b14(DuelCard *c)
 {
-    if (card_attribute_icon_in_2_3(c->id) != 0) {
+    if (CARD_IsThisSpecialSummonMonster(c->id) != 0) {
         return c->b14;
     }
     return 1;
@@ -199,7 +199,7 @@ unsigned int duel_card_b14(DuelCard *c)
 /* Value kept in the link field by cards of group 0x1909. */
 unsigned short duel_slot_value_1909(unsigned int p, int z)
 {
-    if (card_is_in_group_1909(field_get_card(p, z)) != 0) {
+    if (CARD_IsThisTurnCountShowCard(field_get_card(p, z)) != 0) {
         switch (field_get_card(p, z)) {
         case 0x14AC:
             if (z > 4) {
@@ -233,7 +233,7 @@ unsigned int duel_slot_min_1130(unsigned int p, int z)
 
 int duel_slot_e68a0(unsigned int p, int z)
 {
-    if (card_get_group_value_1983(field_get_card(p, z)) != 0) {
+    if (CARD_GetMagicCounterCapacity(field_get_card(p, z)) != 0) {
         return duel.players[p & 1].field[z].link;
     }
     return 0;
@@ -241,7 +241,7 @@ int duel_slot_e68a0(unsigned int p, int z)
 
 unsigned int duel_slot_link_1a0c(unsigned int p, int z)
 {
-    if (card_is_in_group_1a0c(field_get_card(p, z)) != 0) {
+    if (CARD_IsThisCounterUseCard(field_get_card(p, z)) != 0) {
         return duel.players[p & 1].field[z].link;
     }
     return 0;

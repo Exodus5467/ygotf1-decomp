@@ -5,16 +5,16 @@
 #include "libduel_draw.h"
 
 void *memcpy(void *, const void *, unsigned int);
-void *dl_select_layer(int layer, unsigned int *size);
-int dl_set_list(void *list);
-void *dl_ambient_light(void *list, unsigned int color);
-void *draw_array(void *list, int prim, int vtype, int count, void *indices, void *verts);
-void mtx_set_mode(int mode);
-void mtx_push(void);
-void mtx_pop(void);
-void mtx_identity(void);
-void mtx_translate(FxVec3 *v);
-void mtx_mult(FxMat4 *m);
+void *EhPckt_Open(int layer, unsigned int *size);
+int EhPckt_Close(void *list);
+void *EhPckt_GuAmbient(void *list, unsigned int color);
+void *EhGumPckt_DrawArray(void *list, int prim, int vtype, int count, void *indices, void *verts);
+void EhGum_MatrixMode(int mode);
+void EhGum_PushMatrix(void);
+void EhGum_PopMatrix(void);
+void EhGum_LoadIdentity(void);
+void EhGum_Translate(FxVec3 *v);
+void EhGum_MultMatrix(FxMat4 *m);
 
 float dd_ease_lin_inv(int t, int len);
 float dd_ease_lin_out(int t, int len, int end);
@@ -94,7 +94,7 @@ int dd_fx_eyes_update(int phase, DdFxEyes *w)
         w->screen[0][3].color = 0; w->screen[0][3].x = 480; w->screen[0][3].y = 272; w->screen[0][3].z = 0;
         memcpy(w->screen[1], w->screen[0], sizeof(w->screen[0]));
     }
-    list = dl_select_layer(7, 0);
+    list = EhPckt_Open(7, 0);
     list = dd_tex_enable(list, 0, 1, 1, 0, 0, 1, 1);
     list = dd_depth_enable(list, 0, 1);
     list = dd_blend_enable(list, 1, 2, 2, 10, 0, 0xFFFFFFFF);
@@ -106,8 +106,8 @@ int dd_fx_eyes_update(int phase, DdFxEyes *w)
     r->screen[0][1].color = c;
     r->screen[0][2].color = c;
     r->screen[0][3].color = ib << 24 | 0xFFFFFF;
-    list = draw_array(list, 4, 0x80011C, 4, 0, r->screen[0]);
-    dl_set_list(list);
+    list = EhGumPckt_DrawArray(list, 4, 0x80011C, 4, 0, r->screen[0]);
+    EhPckt_Close(list);
     S = 10.0f;
     if (phase == 1) {
         w->flare[0].u = 0.5f; w->flare[0].v = 0.5f; w->flare[0].color = 0xC8FF00FF;
@@ -122,25 +122,25 @@ int dd_fx_eyes_update(int phase, DdFxEyes *w)
         w->flare[4].x = -S; w->flare[4].y = -S; w->flare[4].z = 0.0f;
         w->flare[5] = w->flare[1];
     }
-    list = dl_select_layer(7, 0);
+    list = EhPckt_Open(7, 0);
     list = dd_tex_enable(list, 1, 1, 1, 0, 1, 1, 1);
     list = dd_depth_enable(list, 0, 1);
     list = dd_blend_enable(list, 1, 0, 2, 10, 0, 0xFFFFFFFF);
     list = dd_tex_pack(list, 3);
-    mtx_set_mode(2);
-    mtx_push();
-    mtx_identity();
+    EhGum_MatrixMode(2);
+    EhGum_PushMatrix();
+    EhGum_LoadIdentity();
     a = dd_ease_sin(w->t, 20, 1) * 255.0f;
-    list = dl_ambient_light(list, (unsigned int)(a * dd_ease_cos_out(w->t, 40, 60, 1)) << 24 | 0xFFFFFF);
+    list = EhPckt_GuAmbient(list, (unsigned int)(a * dd_ease_cos_out(w->t, 40, 60, 1)) << 24 | 0xFFFFFF);
     for (j = 0; j < 2; j++) {
-        mtx_push();
-        mtx_translate(&eye[j]);
-        mtx_mult(&cam);
-        list = draw_array(list, 5, 0x19F, 6, 0, w->flare);
-        mtx_pop();
+        EhGum_PushMatrix();
+        EhGum_Translate(&eye[j]);
+        EhGum_MultMatrix(&cam);
+        list = EhGumPckt_DrawArray(list, 5, 0x19F, 6, 0, w->flare);
+        EhGum_PopMatrix();
     }
-    mtx_pop();
-    dl_set_list(list);
+    EhGum_PopMatrix();
+    EhPckt_Close(list);
     dd_mtx_pop_all();
     w->frame++;
     if (run == 1)

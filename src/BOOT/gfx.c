@@ -2,7 +2,7 @@
 // @data 0x088ED9CC-0x088EDFC4
 /* Graphics frame: GE/libgu initialization, end of frame (vsync with a 30 fps cap, flip callback,
    swap), draw targets, screenshots to host0: as BMP or TGA, and the GE state tracker: every
-   command pushed through dl_push1 is recorded so that the default state list (one word per GE
+   command pushed through EhGe_SetReg1 is recorded so that the default state list (one word per GE
    command, enqueued at the end of the frame) can restore it. */
 #include "psp.h"
 #include "libc.h"
@@ -33,8 +33,8 @@ typedef struct BmpInfo {               /* 0x08904908 */
     int important;
 } BmpInfo;
 
-extern GfxState gfx_state;             /* 0x08905084 */
-extern GfxFlip gfx_flip;               /* 0x0890508C */
+extern GfxState lEhGe_gi;             /* 0x08905084 */
+extern GfxFlip lEhGe_egl;               /* 0x0890508C */
 extern int gfx_last_vcount;            /* 0x089048F0 */
 extern int gfx_bmp_count;              /* 0x089048F4 */
 extern unsigned short gfx_bmp_file[8]; /* 0x089048F8 */
@@ -42,12 +42,12 @@ extern BmpInfo gfx_bmp_info;           /* 0x08904908 */
 extern unsigned int gfx_bmp_list[0x40]; /* 0x08904940 */
 extern int gfx_tga_count;              /* 0x08904A40 */
 extern unsigned int gfx_tga_list[0x40]; /* 0x08904A80 */
-extern int dl_saved_n;                 /* 0x08904B80 */
-extern unsigned int dl_saved[0x100];   /* 0x08904B84 */
-extern unsigned char dl_dirty[0x100];  /* 0x08904F84 0xFF never restored, 1 changed this frame */
-extern unsigned int gu_init_list[];    /* 0x08874FE8 */
-extern unsigned int gfx_fbp_cmd[2];    /* 0x0887535C */
-extern unsigned int gfx_fbw_cmd[2];    /* 0x08875364 */
+extern int lEhGe_RecoverIndex;                 /* 0x08904B80 */
+extern unsigned int lEhGe_RecoverTable[0x100];   /* 0x08904B84 */
+extern unsigned char lEhGe_ChangeFlag[0x100];  /* 0x08904F84 0xFF never restored, 1 changed this frame */
+extern unsigned int lEhGe_InitParam[];    /* 0x08874FE8 */
+extern unsigned int lEhGe_RecoverFBP[2];    /* 0x0887535C */
+extern unsigned int lEhGe_RecoverFBW[2];    /* 0x08875364 */
 
 void sceGuInit(void);
 void sceGuStart(int cid, void *list, int size);
@@ -59,19 +59,19 @@ void *sceGuSetCallback(int signal, void (*cb)(int));
 void gu_DrawBuffer(int psm, void *fbp, int fbw);
 void sceGuDispBuffer(int w, int h, void *fbp, int fbw);
 void sceGuDrawBufferList(int psm, void *fbp, int fbw);
-void gu_DepthBuffer(void *zbp, int zbw);
-void gu_Disable(int state);
-void gu_Enable(int state);
-void gu_Offset(int x, int y);
-void gu_Viewport(int cx, int cy, int w, int h);
-void gu_DepthRange(int near, int far);
-void gu_Scissor(int x, int y, int w, int h);
-void gu_DepthFunc(int f);
-void gu_FrontFace(int f);
-void gu_set_color_mask(int m);
-void gu_set_param_50(int v);
-void gu_set_param_4c(int v);
-void gu_set_param_494(int v);
+void sceGuDepthBuffer(void *zbp, int zbw);
+void sceGuDisable(int state);
+void sceGuEnable(int state);
+void sceGuOffset(int x, int y);
+void sceGuViewport(int cx, int cy, int w, int h);
+void sceGuDepthRange(int near, int far);
+void sceGuScissor(int x, int y, int w, int h);
+void sceGuDepthFunc(int f);
+void sceGuFrontFace(int f);
+void sceGuClearColor(int m);
+void sceGuClearDepth(int v);
+void sceGuClearStencil(int v);
+void sceGuClear(int v);
 void sceGuCopyImage(int psm, int sx, int sy, int w, int h, int srcw, void *src, int dx, int dy, int destw, void *dest);
 void sceGuDebugFlush(void);
 int sceGeEdramSetAddrTranslation(int width);
@@ -81,20 +81,20 @@ int sceDisplayGetAccumulatedHcount(void);
 int sceDisplayGetVcount(void);
 int sceDisplayWaitVblankStartCB(void);
 int snprintf(char *buf, int size, const char *fmt, ...);
-void *dl_get_layer(void);
-void dl_set_list(void *p);
-void *dl_select_layer(void *layer, unsigned int *size);
-void dl_set_cur_list_base(void *p);
-void *dl_get_cur_list_base(void);
+void *EhPckt_GetCurType(void);
+void EhPckt_Close(void *p);
+void *EhPckt_Open(void *layer, unsigned int *size);
+void EhPckt_SetPtr(void *p);
+void *EhPckt_GetPtr(void);
 
-void dl_state_init(void);
-void dl_state_reset(void);
+void EhGe_InitRegs(void);
+void lEhGe_AllRecoverAndClear(void);
 #ifdef __MWERKS__
-void gfx_draw_target(unsigned int *list, int psm, void *fbp, unsigned int zbp, unsigned int fbw);
-#else /* port: these three are void for mwcc, but their callers use the list that dl_select_layer leaves in $v0 */
-unsigned int *gfx_draw_target(unsigned int *list, int psm, void *fbp, unsigned int zbp, unsigned int fbw);
+void lEhGe_ChangeDrawDepthBuffer(unsigned int *list, int psm, void *fbp, unsigned int zbp, unsigned int fbw);
+#else /* port: these three are void for mwcc, but their callers use the list that EhPckt_Open leaves in $v0 */
+unsigned int *lEhGe_ChangeDrawDepthBuffer(unsigned int *list, int psm, void *fbp, unsigned int zbp, unsigned int fbw);
 #endif
-void gfx_finish_cb(int arg);
+void EhGe_FinishCallback(int arg);
 
 char gfx_host_dir[] = "host0:./";
 char gfx_bmp_fmt[] = "cg%06d.bmp";
@@ -103,7 +103,7 @@ char gfx_tga_footer[28] = "\0\0\0\0\0\0\0\0TRUEVISION-XFILE.";
 char gfx_tga_fmt[] = "cg%06d.tga";
 
 /* Default GE state: one command per opcode (index = opcode), then the framebuffer setup. */
-unsigned int gfx_ge_defaults[359] = {
+unsigned int lEhGe_RecoverParam[359] = {
     0x00000000, 0x00000000, 0x00000000, 0x00000000, 0x00000000, 0x00000000,
     0x00000000, 0x00000000, 0x00000000, 0x00000000, 0x00000000, 0x00000000,
     0x00000000, 0x00000000, 0x00000000, 0x00000000, 0x00000000, 0x00000000,
@@ -167,51 +167,51 @@ unsigned int gfx_ge_defaults[359] = {
 };
 int gfx_fb_offset[2] = { 0x88000, 0 };
 
-int gfx_init(void *arg, int fps)
+int EhGe_Init(void *arg, int fps)
 {
     unsigned int list[0x100];
 
-    gfx_state.frame = 0;
-    gfx_state.fps = fps;
+    lEhGe_gi.frame = 0;
+    lEhGe_gi.fps = fps;
     sceGuInit();
     sceGeEdramSetAddrTranslation(0x800);
-    dl_state_init();
+    EhGe_InitRegs();
     sceGuStart(0, list, sizeof(list));
     gu_DrawBuffer(3, 0, 0x200);
     sceGuDispBuffer(480, 272, (void *)0x88000, 0x200);
-    gu_DepthBuffer((void *)0x110000, 0x200);
-    gu_Disable(6);
-    gu_Offset(0x710, 0x778);
-    gu_Viewport(0x800, 0x800, 480, 272);
-    gu_DepthRange(50000, 10000);
-    gu_Disable(4);
-    gu_Scissor(0, 0, 480, 272);
-    gu_Enable(2);
-    gu_DepthFunc(7);
-    gu_Enable(1);
-    gu_FrontFace(1);
-    gu_set_color_mask(0);
-    gu_set_param_50(0);
-    gu_set_param_4c(0);
-    gu_set_param_494(7);
+    sceGuDepthBuffer((void *)0x110000, 0x200);
+    sceGuDisable(6);
+    sceGuOffset(0x710, 0x778);
+    sceGuViewport(0x800, 0x800, 480, 272);
+    sceGuDepthRange(50000, 10000);
+    sceGuDisable(4);
+    sceGuScissor(0, 0, 480, 272);
+    sceGuEnable(2);
+    sceGuDepthFunc(7);
+    sceGuEnable(1);
+    sceGuFrontFace(1);
+    sceGuClearColor(0);
+    sceGuClearDepth(0);
+    sceGuClearStencil(0);
+    sceGuClear(7);
     sceGuFinish();
     sceGuSync(0, 0);
     sceGuDisplay(1);
-    sceGuSetCallback(4, gfx_finish_cb);
+    sceGuSetCallback(4, EhGe_FinishCallback);
     return 1;
 }
 
 /* Waits for the GE and the vblank (twice at 30 fps when the last flip was less than 2 vblanks
    ago), then flips. */
-int gfx_frame_end(void)
+int EhGe_Flip(void)
 {
-    GfxFlip *fl = &gfx_flip;
+    GfxFlip *fl = &lEhGe_egl;
     int h;
 
     sceDisplayGetAccumulatedHcount();
     sceGuSync(0, 0);
     sceGuDebugFlush();
-    if (gfx_state.fps == 30) {
+    if (lEhGe_gi.fps == 30) {
         if (sceDisplayGetVcount() - gfx_last_vcount < 2) {
             sceDisplayWaitVblankStartCB();
         }
@@ -225,31 +225,31 @@ int gfx_frame_end(void)
     fl->hcount = h;
     sceGuSwapBuffers();
     sceGuSync(0, 0);
-    gfx_state.frame++;
-    dl_state_reset();
+    lEhGe_gi.frame++;
+    lEhGe_AllRecoverAndClear();
     return 1;
 }
 
-void gfx_finish_cb(int arg)
+void EhGe_FinishCallback(int arg)
 {
-    gfx_flip.hcount_finish = sceDisplayGetAccumulatedHcount();
+    lEhGe_egl.hcount_finish = sceDisplayGetAccumulatedHcount();
 }
 
-GfxState *gfx_get_state(void)
+GfxState *EhGe_GetInfo(void)
 {
-    return &gfx_state;
+    return &lEhGe_gi;
 }
 
-void gfx_set_fps(int fps)
+void EhGe_SetFrameRate(int fps)
 {
-    gfx_state.fps = fps;
+    lEhGe_gi.fps = fps;
 }
 
 /* fbp -1: the depth buffer area; -2: right after the w x h buffer at `base`. */
 #ifdef __MWERKS__
-void gfx_set_draw_target(unsigned int *list, int base, unsigned int fbp, int w, int h, int psm)
+void EhGe_StartRenderBuffer(unsigned int *list, int base, unsigned int fbp, int w, int h, int psm)
 #else
-unsigned int *gfx_set_draw_target(unsigned int *list, int base, unsigned int fbp, int w, int h, int psm)
+unsigned int *EhGe_StartRenderBuffer(unsigned int *list, int base, unsigned int fbp, int w, int h, int psm)
 #endif
 {
     if (fbp == 0xFFFFFFFF) {
@@ -263,22 +263,22 @@ unsigned int *gfx_set_draw_target(unsigned int *list, int base, unsigned int fbp
         fbp = fbp + 0x7FFF & 0xFFFF8000;
     }
 #ifdef __MWERKS__
-    gfx_draw_target(list, psm, (void *)base, fbp, w);
+    lEhGe_ChangeDrawDepthBuffer(list, psm, (void *)base, fbp, w);
 #else
-    return gfx_draw_target(list, psm, (void *)base, fbp, w);
+    return lEhGe_ChangeDrawDepthBuffer(list, psm, (void *)base, fbp, w);
 #endif
 }
 
 #ifdef __MWERKS__
-void gfx_set_default_target(unsigned int *list)
+void EhGe_FinishRenderBuffer(unsigned int *list)
 #else
-unsigned int *gfx_set_default_target(unsigned int *list)
+unsigned int *EhGe_FinishRenderBuffer(unsigned int *list)
 #endif
 {
 #ifndef __MWERKS__
     return
 #endif
-    gfx_draw_target(list, 3, (gfx_get_state()->frame & 1) ? (void *)0 : (void *)0x88000, 0x110000, 0x200);
+    lEhGe_ChangeDrawDepthBuffer(list, 3, (EhGe_GetInfo()->frame & 1) ? (void *)0 : (void *)0x88000, 0x110000, 0x200);
 }
 
 /* Next free index of host0:./<fmt>: doubling search, then bisection. */
@@ -339,7 +339,7 @@ unsigned int *gfx_set_default_target(unsigned int *list)
     } while (0)
 
 /* Screenshot of the displayed buffer as host0:./cgNNNNNN.bmp (`buf`: 0x5FA00 bytes of work). */
-void gfx_save_bmp(unsigned int buf)
+void EhGe_WriteScreenshotBmp(unsigned int buf)
 {
     char *name;
     unsigned char *p;
@@ -374,7 +374,7 @@ void gfx_save_bmp(unsigned int buf)
     gfx_bmp_info.important = 0;
     sceIoWrite(fd, gfx_bmp_file, 0xE);
     sceIoWrite(fd, &gfx_bmp_info, 0x28);
-    fb = (gfx_get_state()->frame & 1) ? 0x88000 : 0;
+    fb = (EhGe_GetInfo()->frame & 1) ? 0x88000 : 0;
     sceKernelDcacheWritebackInvalidateAll();
     sceGuStart(0, gfx_bmp_list, 0x100);
     sceGuCopyImage(3, 0, 0, 480, 272, 0x200, (void *)((int)sceGeEdramGetAddr() + fb), 0, 0, 480, p);
@@ -386,7 +386,7 @@ void gfx_save_bmp(unsigned int buf)
 }
 
 /* Same as a TGA (uncompressed true color, top-down, with the TRUEVISION footer). */
-void gfx_save_tga(unsigned int buf)
+void EhGe_WriteScreenshotTga(unsigned int buf)
 {
     char *name;
     unsigned char *p;
@@ -402,7 +402,7 @@ void gfx_save_tga(unsigned int buf)
     }
     p = (unsigned char *)(buf & ~0xF);
     sceIoWrite(fd, gfx_tga_header, 0x12);
-    fb = (gfx_get_state()->frame & 1) ? 0x88000 : 0;
+    fb = (EhGe_GetInfo()->frame & 1) ? 0x88000 : 0;
     sceKernelDcacheWritebackInvalidateAll();
     sceGuStart(0, gfx_tga_list, 0x100);
     sceGuCopyImage(3, 0, 0, 480, 272, 0x200, (void *)((int)sceGeEdramGetAddr() + fb), 0, 0, 480, p);
@@ -416,9 +416,9 @@ void gfx_save_tga(unsigned int buf)
 
 /* Emits FBP/FBW for the depth buffer, then a sub-list with the draw buffer. */
 #ifdef __MWERKS__
-void gfx_draw_target(unsigned int *list, int psm, void *fbp, unsigned int zbp, unsigned int fbw)
+void lEhGe_ChangeDrawDepthBuffer(unsigned int *list, int psm, void *fbp, unsigned int zbp, unsigned int fbw)
 #else
-unsigned int *gfx_draw_target(unsigned int *list, int psm, void *fbp, unsigned int zbp, unsigned int fbw)
+unsigned int *lEhGe_ChangeDrawDepthBuffer(unsigned int *list, int psm, void *fbp, unsigned int zbp, unsigned int fbw)
 #endif
 {
     void *layer;
@@ -427,44 +427,44 @@ unsigned int *gfx_draw_target(unsigned int *list, int psm, void *fbp, unsigned i
 
     list[0] = (zbp & 0xFFFFFF) | 0x9E000000;
     list[1] = ((int)zbp >> 24 & 0xFF) << 16 | 0x9F000000 | fbw;
-    layer = dl_get_layer();
-    dl_set_list(list + 2);
-    dl_set_cur_list_base(layer = dl_select_layer(layer, &size));
+    layer = EhPckt_GetCurType();
+    EhPckt_Close(list + 2);
+    EhPckt_SetPtr(layer = EhPckt_Open(layer, &size));
     sceGuStart(2, layer, size);
     sceGuDrawBufferList(psm, fbp, fbw);
-    layer = dl_get_layer();
-    list = dl_get_cur_list_base();
+    layer = EhPckt_GetCurType();
+    list = EhPckt_GetPtr();
     n = sceGuFinish();
-    dl_set_list((char *)list + n - 8);
+    EhPckt_Close((char *)list + n - 8);
 #ifdef __MWERKS__
-    dl_select_layer(layer, 0);
+    EhPckt_Open(layer, 0);
 #else
-    return dl_select_layer(layer, 0);
+    return EhPckt_Open(layer, 0);
 #endif
 }
 
-void dl_state_init(void)
+void EhGe_InitRegs(void)
 {
     int i;
 
-    sceGeListSync(sceGeListEnQueue(gu_init_list, 0, -1, 0), 0);
+    sceGeListSync(sceGeListEnQueue(lEhGe_InitParam, 0, -1, 0), 0);
     for (i = 0; i < 0x100; i++) {
-        if (gfx_ge_defaults[i] != 0) {
-            dl_dirty[i] = 0;
+        if (lEhGe_RecoverParam[i] != 0) {
+            lEhGe_ChangeFlag[i] = 0;
         } else {
-            dl_dirty[i] = 0xFF;
+            lEhGe_ChangeFlag[i] = 0xFF;
         }
     }
-    dl_saved_n = 0;
+    lEhGe_RecoverIndex = 0;
 }
 
 /* Pushes a GE command, remembering the default of its opcode the first time in the frame. */
-unsigned int *dl_push1(unsigned int *list, unsigned int cmd)
+unsigned int *EhGe_SetReg1(unsigned int *list, unsigned int cmd)
 {
-    if (dl_dirty[cmd >> 24] == 0) {
-        dl_dirty[cmd >> 24] = 1;
-        dl_saved[dl_saved_n] = gfx_ge_defaults[cmd >> 24];
-        dl_saved_n++;
+    if (lEhGe_ChangeFlag[cmd >> 24] == 0) {
+        lEhGe_ChangeFlag[cmd >> 24] = 1;
+        lEhGe_RecoverTable[lEhGe_RecoverIndex] = lEhGe_RecoverParam[cmd >> 24];
+        lEhGe_RecoverIndex++;
         *list = cmd;
     } else {
         *list = cmd;
@@ -472,55 +472,55 @@ unsigned int *dl_push1(unsigned int *list, unsigned int cmd)
     return list + 1;
 }
 
-unsigned int *dl_push(unsigned int *list, unsigned int *words, int n)
+unsigned int *EhGe_SetRegs(unsigned int *list, unsigned int *words, int n)
 {
     int i;
 
     for (i = 0; i < n; i++) {
-        list = dl_push1(list, words[i]);
+        list = EhGe_SetReg1(list, words[i]);
     }
     return list;
 }
 
 /* Appends the saved defaults (restoring the state changed since the last flush). */
-char *dl_state_flush(char *list)
+char *EhGe_Recover(char *list)
 {
-    int n = dl_saved_n;
+    int n = lEhGe_RecoverIndex;
     int i;
 
-    dl_saved_n = 0;
+    lEhGe_RecoverIndex = 0;
     for (i = 0; i < n; i++) {
-        dl_dirty[dl_saved[i] >> 24] = 0;
+        lEhGe_ChangeFlag[lEhGe_RecoverTable[i] >> 24] = 0;
     }
-    memcpy(list, dl_saved, n * 4);
+    memcpy(list, lEhGe_RecoverTable, n * 4);
     return list + n * 4;
 }
 
-void dl_state_reset(void)
+void lEhGe_AllRecoverAndClear(void)
 {
-    unsigned int fr = gfx_state.frame;
-    unsigned int *u = (unsigned int *)ALLEGREX_UNCACHED((unsigned int)gfx_ge_defaults);
+    unsigned int fr = lEhGe_gi.frame;
+    unsigned int *u = (unsigned int *)ALLEGREX_UNCACHED((unsigned int)lEhGe_RecoverParam);
     int b = (fr & 1) * 4;
     int i = 0;
     unsigned char *f;
 
-    u[0x9C] = *(unsigned int *)((char *)gfx_fbp_cmd + b);
-    u[0x9D] = *(unsigned int *)((char *)gfx_fbw_cmd + b);
-    dl_saved_n = 0;
-    f = dl_dirty;
+    u[0x9C] = *(unsigned int *)((char *)lEhGe_RecoverFBP + b);
+    u[0x9D] = *(unsigned int *)((char *)lEhGe_RecoverFBW + b);
+    lEhGe_RecoverIndex = 0;
+    f = lEhGe_ChangeFlag;
     for (; i < 0x100; i++) {
         if (*f != 0xFF) {
             *f = 0;
         }
         f++;
     }
-    sceGeListSync(sceGeListEnQueue(gfx_ge_defaults, 0, -1, 0), 0);
+    sceGeListSync(sceGeListEnQueue(lEhGe_RecoverParam, 0, -1, 0), 0);
 }
 
 /* Copies the displayed frame (or `src`) to `dst` (default: the displayed frame). */
-void gfx_copy_frame(void *dst, void *src)
+void EhGe_GetAndPutScreenShot(void *dst, void *src)
 {
-    unsigned int b = gfx_state.frame & 1;
+    unsigned int b = lEhGe_gi.frame & 1;
     void *fb = (void *)(gfx_fb_offset[b] + (int)sceGeEdramGetAddr());
 
     if (src == 0) {
@@ -532,10 +532,10 @@ void gfx_copy_frame(void *dst, void *src)
     sceGuCopyImage(3, 0, 0, 480, 272, 0x200, src, 0, 0, 0x200, dst);
 }
 
-void *gfx_set_flip_cb(void (*cb)(void))
+void *EhGe_SetEORFunc(void (*cb)(void))
 {
-    void *old = gfx_flip.on_flip;
+    void *old = lEhGe_egl.on_flip;
 
-    gfx_flip.on_flip = cb;
+    lEhGe_egl.on_flip = cb;
     return old;
 }

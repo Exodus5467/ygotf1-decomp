@@ -3,9 +3,9 @@
    grows over `len` frames after `delay` frames, with the sound 0x6225 when it starts. */
 #include "libduel_draw.h"
 
-void *dl_enable(void *list, int state);
-void *dl_disable(void *list, int state);
-void *dl_ambient_light(void *list, unsigned int color);
+void *EhPckt_GuEnable(void *list, int state);
+void *EhPckt_GuDisable(void *list, int state);
+void *EhPckt_GuAmbient(void *list, unsigned int color);
 float dd_ease_lin(int t, int len);
 int dd_cue_se(int se, int t, int at, unsigned int *flags, unsigned int bit);
 void *dd_blend_enable(void *list, int on, int op, int src, int dst, unsigned int fixa, unsigned int fixb);
@@ -43,17 +43,17 @@ int dd_fx_fade_cb(void **plist, int a, int layer, int b, int pass)
         f = &dd_fx_fade;
         if (pass == 0) {
             alpha = dd_ease_lin(f->t, f->len) * 255.0f;
-            list = dl_enable(list, 10);
-            list = dl_disable(list, 11);
-            list = dl_disable(list, 12);
-            list = dl_disable(list, 13);
-            list = dl_disable(list, 14);
-            list = dl_ambient_light(list, alpha << 24 | 0xFFFFFF);
+            list = EhPckt_GuEnable(list, 10);
+            list = EhPckt_GuDisable(list, 11);
+            list = EhPckt_GuDisable(list, 12);
+            list = EhPckt_GuDisable(list, 13);
+            list = EhPckt_GuDisable(list, 14);
+            list = EhPckt_GuAmbient(list, alpha << 24 | 0xFFFFFF);
             list = dd_blend_enable(list, 1, 0, 2, 3, 0, 0xFFFFFFFF);
             dd_cue_se(0x6225, f->wait, f->delay, &f->se, 1);
         } else {
-            list = dl_disable(list, 10);
-            list = dl_ambient_light(list, 0xFFFFFFFF);
+            list = EhPckt_GuDisable(list, 10);
+            list = EhPckt_GuAmbient(list, 0xFFFFFFFF);
             list = dd_blend_enable(list, 0, 0, 2, 3, 0, 0xFFFFFFFF);
             if (f->wait < f->delay)
                 f->wait++;

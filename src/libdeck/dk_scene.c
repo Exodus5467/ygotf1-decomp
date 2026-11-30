@@ -7,19 +7,19 @@
    callback that keeps the id of a sub-screen module loaded asynchronously. */
 #include "libdeck.h"
 
-unsigned char sysstate_get_byte_97d0(int i);
-void sysstate_max_byte_97d0(int i, unsigned char v);
-int cfg_is_mode1(void);
-int deck_card_free_count_a(unsigned short id);
-void cardinfo_open(int id, void *gim, void *bg);
-int cardinfo_update(void);
-void cardinfo_set_lists(void *gim, void *names, void *list);
-int cardinfo_has_alt_pict(void);
-int fade_is_done(void);
-int ehfile_request_module(int dir, const char *name, int (*cb)(void *, int), void *arg);
+unsigned char YgSys_GetTutorialStatus(int i);
+void YgSys_SetTutorialStatus(int i, unsigned char v);
+int YgSys_IsTutolial(void);
+int YgSys_HowManyTheCardInTrunk(unsigned short id);
+void YgSys_PerfectDetail_Init(int id, void *gim, void *bg);
+int YgSys_PerfectDetail_Main(void);
+void YgSys_PerfectDetail_SetViewOCGPackList(void *gim, void *names, void *list);
+int YgSys_PerfectDetail_SetPictChange(void);
+int YgFade_IsFadeFinish(void);
+int EhFile_NbReadModule(int dir, const char *name, int (*cb)(void *, int), void *arg);
 int sceKernelStartModule(int modid, unsigned int argsize, void *argp, int *status, void *option);
-void cip_close(Cip *c);
-int cip_is_idle(Cip *c);
+void YgSysCIP_DestroyHandle(Cip *c);
+int YgSysCIP_IsDestroyed(Cip *c);
 void recipe_viewer_init(int op, void *cfg);
 int recipe_viewer_update(void);
 void dt_init(int lesson, void *cfg);
@@ -84,70 +84,70 @@ void dk_check_rewards(void)
 
     if (dk_scene_arg != 1)
         return;
-    if (sysstate_get_byte_97d0(0) != 2) {
-        sysstate_max_byte_97d0(0, 2);
+    if (YgSys_GetTutorialStatus(0) != 2) {
+        YgSys_SetTutorialStatus(0, 2);
         dk_flags.lo = 0;
-        if (cfg_is_mode1()) {
+        if (YgSys_IsTutolial()) {
             dk_popup_open(7, dk_flags.lo);
-            se_play(0x621A);
+            YgSys_SndPlaySE(0x621A);
             return;
         }
     }
-    if (sysstate_get_byte_97d0(1) != 2) {
+    if (YgSys_GetTutorialStatus(1) != 2) {
         for (id = 4007; id < 6958; id++) {
-            if (card_get_flag31(id) && deck_card_free_count_a(id) > 0 && card_attribute_icon_is3(id)) {
-                sysstate_max_byte_97d0(1, 2);
+            if (CARD_GetCardExistFlag(id) && YgSys_HowManyTheCardInTrunk(id) > 0 && CARD_IsThisFusionMonster(id)) {
+                YgSys_SetTutorialStatus(1, 2);
                 dk_flags.lo = 1;
-                if (cfg_is_mode1()) {
+                if (YgSys_IsTutolial()) {
                     dk_popup_open(7, dk_flags.lo);
-                    se_play(0x621A);
+                    YgSys_SndPlaySE(0x621A);
                     return;
                 }
                 break;
             }
         }
     }
-    if (sysstate_get_byte_97d0(2) != 2 && sysstate_get_byte_97d0(2) == 1) {
-        sysstate_max_byte_97d0(2, 2);
+    if (YgSys_GetTutorialStatus(2) != 2 && YgSys_GetTutorialStatus(2) == 1) {
+        YgSys_SetTutorialStatus(2, 2);
         dk_flags.lo = 2;
-        if (cfg_is_mode1()) {
+        if (YgSys_IsTutolial()) {
             dk_popup_open(7, dk_flags.lo);
-            se_play(0x621A);
+            YgSys_SndPlaySE(0x621A);
             return;
         }
     }
-    if (sysstate_get_byte_97d0(3) != 2) {
+    if (YgSys_GetTutorialStatus(3) != 2) {
         int n = 0;
         int i;
 
         for (i = 4007; i < 6958; i++) {
-            if (card_get_flag31(i))
-                n += deck_card_free_count_a(i);
+            if (CARD_GetCardExistFlag(i))
+                n += YgSys_HowManyTheCardInTrunk(i);
         }
         if (n >= 150) {
-            sysstate_max_byte_97d0(3, 2);
+            YgSys_SetTutorialStatus(3, 2);
             dk_flags.lo = 3;
-            if (cfg_is_mode1()) {
+            if (YgSys_IsTutolial()) {
                 dk_popup_open(7, dk_flags.lo);
-                se_play(0x621A);
+                YgSys_SndPlaySE(0x621A);
                 return;
             }
         }
     }
-    if (sysstate_get_byte_97d0(4) != 2) {
+    if (YgSys_GetTutorialStatus(4) != 2) {
         int i;
         int n = 0;
 
         for (i = 4007; i < 6958; i++) {
-            if (card_get_flag31(i))
-                n += deck_card_free_count_a(i);
+            if (CARD_GetCardExistFlag(i))
+                n += YgSys_HowManyTheCardInTrunk(i);
         }
         if (n >= 300) {
-            sysstate_max_byte_97d0(4, 2);
+            YgSys_SetTutorialStatus(4, 2);
             dk_flags.lo = 4;
-            if (cfg_is_mode1()) {
+            if (YgSys_IsTutolial()) {
                 dk_popup_open(7, dk_flags.lo);
-                se_play(0x621A);
+                YgSys_SndPlaySE(0x621A);
             }
         }
     }
@@ -199,26 +199,26 @@ void dk_info_run(void)
 
     switch (dk_substep) {
     case 0:
-        fade_start_in(1, 0xFF000000, 16);
+        YgFade_FadeOut(1, 0xFF000000, 16);
         dk_substep++;
     case 1:
-        if (fade_is_done() == 0)
+        if (YgFade_IsFadeFinish() == 0)
             return;
         e = dk_cur_entry(dkv.side);
-        cardinfo_open(e->id, dk_res_get(0x800C), dk_res_get(0x8012));
-        cardinfo_set_lists(dk_res_get(0x8015), dk_res_get(0x8036), dk_res_get(0x8037));
-        cardinfo_has_alt_pict();
+        YgSys_PerfectDetail_Init(e->id, dk_res_get(0x800C), dk_res_get(0x8012));
+        YgSys_PerfectDetail_SetViewOCGPackList(dk_res_get(0x8015), dk_res_get(0x8036), dk_res_get(0x8037));
+        YgSys_PerfectDetail_SetPictChange();
         dkv.info = 1;
         dk_substep++;
         return;
     case 2:
-        if (cardinfo_update() == 0)
+        if (YgSys_PerfectDetail_Main() == 0)
             return;
         dkv.info = 0;
-        fade_start(1, 0xFF000000, 16);
+        YgFade_FadeIn(1, 0xFF000000, 16);
         dk_substep++;
     case 3:
-        if (fade_is_done()) {
+        if (YgFade_IsFadeFinish()) {
             dk_substep = 0;
             dk_flags.info = 0;
         }
@@ -233,11 +233,11 @@ void dk_help_run(void)
 {
     switch (dk_substep) {
     case 0:
-        se_play(0x6217);
-        fade_start_in(1, 0xFF000000, 16);
+        YgSys_SndPlaySE(0x6217);
+        YgFade_FadeOut(1, 0xFF000000, 16);
         dk_substep++;
     case 1:
-        if (fade_is_done() == 0)
+        if (YgFade_IsFadeFinish() == 0)
             return;
         if (dk_help_page == 0xFF)
             dk_help_init(13, dk_heap, dk_res_get(0x8014), dk_res_get(0x8034), dk_res_get(0x8035));
@@ -254,10 +254,10 @@ void dk_help_run(void)
         if (dk_help_close() == 0)
             return;
         dkv.help = 0;
-        fade_start(1, 0xFF000000, 16);
+        YgFade_FadeIn(1, 0xFF000000, 16);
         dk_substep++;
     case 4:
-        if (fade_is_done()) {
+        if (YgFade_IsFadeFinish()) {
             dk_substep = 0;
             dk_help_page = 0;
         }
@@ -276,17 +276,17 @@ void dk_recipe_run(void)
 
     switch (dk_substep) {
     case 0:
-        fade_start_in(1, 0xFF000000, 16);
+        YgFade_FadeOut(1, 0xFF000000, 16);
         dk_substep++;
     case 1:
-        if (fade_is_done())
+        if (YgFade_IsFadeFinish())
             dk_substep++;
         break;
     case 2:
         if (dk_module == 0) {
-            gfx_overlay_enable(1);
+            YgSys_SetLoading(1);
             dkv.loading = 1;
-            if (ehfile_request_module(2, "librecipe_viewer.prx", (int (*)(void *, int))dk_module_loaded, &dk_module) == 0)
+            if (EhFile_NbReadModule(2, "librecipe_viewer.prx", (int (*)(void *, int))dk_module_loaded, &dk_module) == 0)
                 break;
             dk_substep++;
             break;
@@ -309,7 +309,7 @@ void dk_recipe_run(void)
         cfg.load = dk_deck_load;
         recipe_viewer_init(dk_flags.deck_op, &cfg);
         dkv.recipe = 1;
-        gfx_overlay_enable(0);
+        YgSys_SetLoading(0);
         dkv.loading = 0;
         dk_substep++;
         break;
@@ -321,11 +321,11 @@ void dk_recipe_run(void)
             if (dk_flags.deck_op != 1 && dk_flags.deck_op == 2)
                 dk_action_reopen(dk_cur_entry(dkv.side));
         }
-        fade_start(1, 0xFF000000, 16);
+        YgFade_FadeIn(1, 0xFF000000, 16);
         dkv.recipe = 0;
         dk_substep++;
     case 6:
-        if (fade_is_done()) {
+        if (YgFade_IsFadeFinish()) {
             dk_substep = 0;
             dk_flags.deck_op = 0;
         }
@@ -342,20 +342,20 @@ void dk_tutorial_run(void)
 
     switch (dk_substep) {
     case 0:
-        fade_start_in(1, 0xFF000000, 16);
+        YgFade_FadeOut(1, 0xFF000000, 16);
         dk_substep++;
         break;
     case 1:
-        if (fade_is_done())
+        if (YgFade_IsFadeFinish())
             dk_substep++;
         break;
     case 2:
         if (dk_cip != 0)
-            cip_close(dk_cip);
+            YgSysCIP_DestroyHandle(dk_cip);
         if (dk_tut_module == 0) {
-            gfx_overlay_enable(1);
+            YgSys_SetLoading(1);
             dkv.loading = 1;
-            if (ehfile_request_module(2, "libdeck_tutorial.prx", (int (*)(void *, int))dk_module_loaded, &dk_tut_module) == 0)
+            if (EhFile_NbReadModule(2, "libdeck_tutorial.prx", (int (*)(void *, int))dk_module_loaded, &dk_tut_module) == 0)
                 break;
         }
         dk_substep++;
@@ -368,11 +368,11 @@ void dk_tutorial_run(void)
         dk_substep++;
         break;
     case 4:
-        if (cip_is_idle(dk_cip) == 0)
+        if (YgSysCIP_IsDestroyed(dk_cip) == 0)
             break;
         dk_cip = 0;
         if (dk_cip_mem != 0) {
-            heap_set_level(dk_heap, dk_cip_mem);
+            EhHeap_Free(dk_heap, dk_cip_mem);
             dk_cip_mem = 0;
         }
         cfg.heap = dk_heap;
@@ -397,10 +397,10 @@ void dk_tutorial_run(void)
         dk_cardlist_setup();
         dk_bg_anim_update();
         dkv.loading = 0;
-        fade_start(1, 0xFF000000, 16);
+        YgFade_FadeIn(1, 0xFF000000, 16);
         dk_substep++;
     case 7:
-        if (fade_is_done()) {
+        if (YgFade_IsFadeFinish()) {
             dk_substep = 0;
             dk_flags.b7 = 0;
             dk_check_rewards();
@@ -409,7 +409,7 @@ void dk_tutorial_run(void)
     }
 }
 
-/* ehfile_request_module callback: keeps the module id */
+/* EhFile_NbReadModule callback: keeps the module id */
 int dk_module_loaded(int *slot, int id)
 {
     int loaded = id > 0;

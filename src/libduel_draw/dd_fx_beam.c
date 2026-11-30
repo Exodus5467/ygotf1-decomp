@@ -4,21 +4,21 @@
    circle around the source. */
 #include "libduel_draw.h"
 
-void *dl_select_layer(int layer, unsigned int *size);
-int dl_set_list(void *list);
-void *dl_ambient_light(void *list, unsigned int color);
+void *EhPckt_Open(int layer, unsigned int *size);
+int EhPckt_Close(void *list);
+void *EhPckt_GuAmbient(void *list, unsigned int color);
 void *dl_tex_offset(float u, float v, void *list);
 void *dl_tex_scale(float u, float v, void *list);
-void *dl_depth_range_i(void *list, int bias);
-void *draw_array(void *list, int prim, int vtype, int count, void *indices, void *verts);
-void mtx_set_mode(int mode);
-void mtx_push(void);
-void mtx_pop(void);
-void mtx_identity(void);
-void mtx_translate(FxVec3 *v);
-void mtx_mult(FxMat4 *m);
-void mtx_rotate_z(float a);
-FxVec3 *vec3_set(FxVec3 *out, float x, float y, float z);
+void *EhPckt_GuDepthOffset(void *list, int bias);
+void *EhGumPckt_DrawArray(void *list, int prim, int vtype, int count, void *indices, void *verts);
+void EhGum_MatrixMode(int mode);
+void EhGum_PushMatrix(void);
+void EhGum_PopMatrix(void);
+void EhGum_LoadIdentity(void);
+void EhGum_Translate(FxVec3 *v);
+void EhGum_MultMatrix(FxMat4 *m);
+void EhGum_RotateZ(float a);
+FxVec3 *sceVfpuVector3Set(FxVec3 *out, float x, float y, float z);
 float sinf(float x);
 float cosf(float x);
 
@@ -41,11 +41,11 @@ typedef struct RandSeed {              /* BOOT rand3_seeds entry, 12 bytes */
     unsigned int lcg;
     unsigned int b, c;
 } RandSeed;
-extern int rand3_slot;                 /* BOOT variable imports, 0 in the relocated ELF */
+extern int gEhMath_nRandIndex;                 /* BOOT variable imports, 0 in the relocated ELF */
 extern RandSeed rand3_seeds[];
 
-#define RAND15() (rand3_seeds[rand3_slot].lcg *= 0x41C64E6D, rand3_seeds[rand3_slot].lcg += 0x3039, \
-                  (int)(rand3_seeds[rand3_slot].lcg >> 16 & 0x7FFF))
+#define RAND15() (rand3_seeds[gEhMath_nRandIndex].lcg *= 0x41C64E6D, rand3_seeds[gEhMath_nRandIndex].lcg += 0x3039, \
+                  (int)(rand3_seeds[gEhMath_nRandIndex].lcg >> 16 & 0x7FFF))
 #define RANDF() (RAND15() / 32767.0f)
 #define RANDSIGN() ((float)(RAND15() % 2 * 2 - 1))
 
@@ -185,10 +185,10 @@ int dd_fx_beam_update(int phase, DdFxBeam *w)
         else
             w->cur = 0;
     }
-    list = dl_select_layer(1, 0);
-    mtx_set_mode(2);
-    mtx_push();
-    mtx_identity();
+    list = EhPckt_Open(1, 0);
+    EhGum_MatrixMode(2);
+    EhGum_PushMatrix();
+    EhGum_LoadIdentity();
     for (j = 0; j < 1; j++) {
         b = &w->beam[j];
         if (!(b->flags & 1) != 1) {
@@ -203,43 +203,43 @@ int dd_fx_beam_update(int phase, DdFxBeam *w)
             list = dd_blend_enable(list, 1, 0, 2, 10, 0, 0xFFFFFFFF);
             list = dd_tex_pack(list, 29);
             c = c << 24 | 0xFFFFFF;
-            list = dl_ambient_light(list, c);
+            list = EhPckt_GuAmbient(list, c);
             for (i2 = 0; i2 < n; i2++) {
                 if (i2 == n - 1)
                     b->v[buf][i2][1].color = 0xFFFFFF;
                 else
                     b->v[buf][i2][1].color = 0x40FFFFFF;
             }
-            mtx_push();
+            EhGum_PushMatrix();
             dd_translate3(0.0f, 4.25f, 0.0f);
             for (k = 0; k < 12; k++) {
                 l = &b->layer[k];
                 list = dl_tex_offset(l->u + RANDF(), 0.0f, list);
                 list = dl_tex_scale(l->su, l->sv, list);
                 for (k2 = 0; k2 < 2; k2++)
-                    list = draw_array(list, 4, 0x99F, n * 2, w->idx, &b->v[buf][0][k2]);
+                    list = EhGumPckt_DrawArray(list, 4, 0x99F, n * 2, w->idx, &b->v[buf][0][k2]);
             }
-            mtx_pop();
+            EhGum_PopMatrix();
             if (n == 17) {
                 list = dd_depth_enable(list, 1, 1);
                 list = dd_tex_enable(list, 1, 1, 1, 0, 1, 1, 1);
                 list = dd_blend_enable(list, 1, 0, 2, 10, 0, 0xFFFFFFFF);
                 list = dd_tex_pack(list, 3);
-                list = dl_ambient_light(list, c);
-                list = dl_depth_range_i(list, 2000);
-                mtx_push();
+                list = EhPckt_GuAmbient(list, c);
+                list = EhPckt_GuDepthOffset(list, 2000);
+                EhGum_PushMatrix();
                 dd_translate3(0.0f, 1.75f, 0.0f);
-                mtx_mult(&cam);
+                EhGum_MultMatrix(&cam);
                 for (i2 = 0; i2 < 8; i2++) {
                     s = RANDF() * 0.5f + 0.5f;
-                    mtx_push();
-                    mtx_rotate_z(RANDF() * 6.2831855f);
+                    EhGum_PushMatrix();
+                    EhGum_RotateZ(RANDF() * 6.2831855f);
                     dd_scale3(s, s, 0.0f);
-                    list = draw_array(list, 5, 0x19F, 6, 0, w->flash);
-                    mtx_pop();
+                    list = EhGumPckt_DrawArray(list, 5, 0x19F, 6, 0, w->flash);
+                    EhGum_PopMatrix();
                 }
-                mtx_pop();
-                list = dl_depth_range_i(list, 0);
+                EhGum_PopMatrix();
+                list = EhPckt_GuDepthOffset(list, 0);
             }
             if (b->t < 599)
                 b->t++;
@@ -247,8 +247,8 @@ int dd_fx_beam_update(int phase, DdFxBeam *w)
                 b->flags &= ~1;
         }
     }
-    mtx_pop();
-    dl_set_list(list);
+    EhGum_PopMatrix();
+    EhPckt_Close(list);
     if (phase == 1) {
         r = 0.7f;
         w->glow_v[0].u = 0.5f; w->glow_v[0].v = 0.5f; w->glow_v[0].color = 0xC80064FF;
@@ -273,44 +273,44 @@ int dd_fx_beam_update(int phase, DdFxBeam *w)
             g->p.u = RANDF();
             g->p.angle = ang;
             q = &g->p;
-            vec3_set(&q->pos, cosf(ang) * 2.0f, sinf(ang), 0.0f);
+            sceVfpuVector3Set(&q->pos, cosf(ang) * 2.0f, sinf(ang), 0.0f);
             if (w->glow_cur < 3)
                 w->glow_cur++;
             else
                 w->glow_cur = 0;
         }
     }
-    list = dl_select_layer(1, 0);
+    list = EhPckt_Open(1, 0);
     list = dd_tex_enable(list, 1, 1, 1, 0, 0, 0, 0);
     list = dd_depth_enable(list, 1, 1);
     list = dd_blend_enable(list, 1, 0, 2, 10, 0, 0xFFFFFFFF);
     list = dd_tex_pack(list, 29);
-    mtx_set_mode(2);
-    mtx_push();
-    mtx_identity();
+    EhGum_MatrixMode(2);
+    EhGum_PushMatrix();
+    EhGum_LoadIdentity();
     dd_translate3(0.6f, 2.6f, -5.0f);
     for (j = 0; j < 4; j++) {
         g = &w->glow[j];
         if (!(g->flags & 1) != 1) {
             s = dd_ease_sin(g->t, 12, 1) * 0.1f + 0.9f;
-            list = dl_ambient_light(list, (unsigned int)(dd_ease_lin(g->t, 4) * 255.0f *
+            list = EhPckt_GuAmbient(list, (unsigned int)(dd_ease_lin(g->t, 4) * 255.0f *
                                                          dd_ease_cos(g->t - 4, 8, 1)) << 24 | 0xFFFFFF);
             q = &g->p;
             list = dl_tex_offset(g->p.u + RANDF(), 0.0f, list);
-            mtx_push();
-            mtx_translate(&q->pos);
-            mtx_rotate_z(q->angle);
+            EhGum_PushMatrix();
+            EhGum_Translate(&q->pos);
+            EhGum_RotateZ(q->angle);
             dd_scale3(s, s, 0.0f);
-            list = draw_array(list, 5, 0x19F, 6, 0, w->glow_v);
-            mtx_pop();
+            list = EhGumPckt_DrawArray(list, 5, 0x19F, 6, 0, w->glow_v);
+            EhGum_PopMatrix();
             if (g->t < 11)
                 g->t++;
             else
                 g->flags &= ~1;
         }
     }
-    mtx_pop();
-    dl_set_list(list);
+    EhGum_PopMatrix();
+    EhPckt_Close(list);
     dd_mtx_pop_all();
     w->parity++;
     w->frame++;

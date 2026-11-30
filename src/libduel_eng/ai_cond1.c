@@ -102,7 +102,7 @@ int duel_ai_0881C1AC(DuelAct *a, int b)
 
 int duel_ai_0881C2D0(DuelAct *a, int b)
 {
-    if (duel_count_monsters_fn(a->player, card_is_in_group_1911) != 0) {
+    if (duel_count_monsters_fn(a->player, CARD_IsNamedDemon) != 0) {
         return duel_ai_0881C1AC(a, b);
     }
     return 0;
@@ -135,8 +135,8 @@ int duel_ai_0881C3B0(DuelAct *a)
         c = duel_0884C7CC();
         id = c->id;
         duel_08809FC4(1 - a->player, &x, &y, 0);
-        if (card_get_atk(id) > 1700 && card_get_atk(id) > MAX(x, y) ||
-            card_get_attribute_icon(id) != 0 && card_get_special_group(id) == 0) {
+        if (CARD_GetAtk(id) > 1700 && CARD_GetAtk(id) > MAX(x, y) ||
+            CARD_GetFrame(id) != 0 && CARD_IsThisReverseMonster(id) == 0) {
             if (c->owner != a->player && duel_088070A8(id) != 0) {
                 return 0;
             }
@@ -148,7 +148,7 @@ int duel_ai_0881C3B0(DuelAct *a)
 
 int duel_ai_0881C4DC(DuelAct *a)
 {
-    if (duel_08809B50(a->player, a->id, 0) >= 0 && card_get_def(duel_0884C7CC()->id) > 0x708) {
+    if (duel_08809B50(a->player, a->id, 0) >= 0 && CARD_GetDef(duel_0884C7CC()->id) > 0x708) {
         return 1;
     }
     return 0;
@@ -166,19 +166,19 @@ int duel_ai_0881C538(DuelAct *a)
         switch (a->id) {
         case 0x14F7:
         case 0x1880:
-            v = card_get_def(id);
+            v = CARD_GetDef(id);
             break;
         case 0x1536:
         case 0x1881:
-            v = MAX(card_get_atk(id), card_get_def(id));
+            v = MAX(CARD_GetAtk(id), CARD_GetDef(id));
             break;
         default:
-            v = card_get_atk(id);
+            v = CARD_GetAtk(id);
             break;
         }
         duel_08809FC4(1 - a->player, &x, &y, 0);
         if (v > 1700 && v > MAX(x, y) ||
-            v > 1000 && card_get_attribute_icon(id) != 0 && card_get_special_group(id) == 0) {
+            v > 1000 && CARD_GetFrame(id) != 0 && CARD_IsThisReverseMonster(id) == 0) {
             return 1;
         }
     }
@@ -194,13 +194,13 @@ int duel_ai_0881C6D4(DuelAct *a)
 
     if (duel_08809B50(1 - a->player, a->id, 0) >= 0) {
         id = duel_0884C7CC()->id;
-        v = MAX(card_get_atk(id), card_get_def(id));
+        v = MAX(CARD_GetAtk(id), CARD_GetDef(id));
     }
     if (duel_08809B50(a->player, a->id, 0) >= 0) {
         id = duel_0884C7CC()->id;
         duel_08809FC4(1 - a->player, &x, &y, 0);
         v = MAX(v, MAX(x, y));
-        if (card_get_atk(id) > 1700 && v <= card_get_def(id) || card_get_attribute_icon(id) == 1) {
+        if (CARD_GetAtk(id) > 1700 && v <= CARD_GetDef(id) || CARD_GetFrame(id) == 1) {
             return 1;
         }
     }
@@ -237,7 +237,7 @@ int duel_ai_0881C8F4(DuelAct *a)
         e = duel_ai_summons;
         do {
             t.id = e->id;
-            if (card_get_type(t.id) == 0x16 && duel_grave_count_id(1 - a->player, t.id) != 0 &&
+            if (CARD_GetType(t.id) == 0x16 && duel_grave_count_id(1 - a->player, t.id) != 0 &&
                 e->cond(&t, 0) != 0 && duel_08869ACC(&t, 0) != 0) {
                 duel_w_08913D08 = t.id;
                 return 1;

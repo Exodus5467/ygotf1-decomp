@@ -6,7 +6,7 @@
    and its current values on the field (ATK/DEF, counters, field spell bonuses). */
 #include "dd_d1.h"
 
-typedef struct CardListCfg {           /* BOOT cardlist_init */
+typedef struct CardListCfg {           /* BOOT YgSys_CardDetail_Init */
     void *gim;
     void *digits_gim;
     void *frame_ehf;
@@ -18,11 +18,11 @@ typedef struct CardListCfg {           /* BOOT cardlist_init */
     void *frame_view;
 } CardListCfg;
 
-int ehf_get_u32_1c(void *f);
-void cardlist_init(CardListCfg *cfg);
-void cardlist_clear(void);
-void *cardlist_draw_at(void *list, int x, int y, DdInfoView *v);
-void *cardlist_draw_pair_at(void *list, int x, int y, DdInfoView *a, DdInfoView *b);
+int EhfDraw_GetWorkSize(void *f);
+void YgSys_CardDetail_Init(CardListCfg *cfg);
+void YgSys_CardDetail_Term(void);
+void *YgSys_CardDetail_Draw_WithPosition(void *list, int x, int y, DdInfoView *v);
+void *YgSys_CardDetail_Draw2_WithPosition(void *list, int x, int y, DdInfoView *a, DdInfoView *b);
 
 /* other ranges of libduel_draw */
 void *dd_cards_cip_h(void);
@@ -69,8 +69,8 @@ void dd_info_init(void)
     cfg.cil_gim = dd_gim_get(0x40001);
     cfg.icon_gim = dd_gim_get(0x4001E);
     cfg.cip = dd_cards_cip_h();
-    dd_info.frame_buf = cfg.frame_view = dd_alloc(ehf_get_u32_1c(cfg.frame_ehf));
-    cardlist_init(&cfg);
+    dd_info.frame_buf = cfg.frame_view = dd_alloc(EhfDraw_GetWorkSize(cfg.frame_ehf));
+    YgSys_CardDetail_Init(&cfg);
     dd_info_select(-1);
 }
 
@@ -78,7 +78,7 @@ void dd_info_term(void)
 {
     DdInfo *in = &dd_info;
 
-    cardlist_clear();
+    YgSys_CardDetail_Term();
     if (in->frame_buf) {
         dd_free(in->frame_buf);
         in->frame_buf = 0;
@@ -89,21 +89,21 @@ void dd_info_term(void)
 void dd_info_draw(void)
 {
     DdInfo *in = &dd_info;
-    void *list = dl_disable(dl_select_layer(6, 0), 1);
+    void *list = EhPckt_GuDisable(EhPckt_Open(6, 0), 1);
 
     switch (in->state) {
     case 0:
     case 1:
     case 2:
-        list = cardlist_draw_at(list, in->x, 0, &in->view[0]);
+        list = YgSys_CardDetail_Draw_WithPosition(list, in->x, 0, &in->view[0]);
         break;
     case 3:
     case 4:
     case 5:
-        list = cardlist_draw_pair_at(list, in->x, 0, &in->view[0], &in->view[1]);
+        list = YgSys_CardDetail_Draw2_WithPosition(list, in->x, 0, &in->view[0], &in->view[1]);
         break;
     }
-    dl_set_list(dl_enable(list, 1));
+    EhPckt_Close(EhPckt_GuEnable(list, 1));
 }
 
 /* opens the pair while the player browses the field, slides the panel */
@@ -327,13 +327,13 @@ void dd_info_stats(DdInfoView *v)
             }
             if (dv_zone_faceup(uid, zone, 0) && zone >= 0 && zone < 11) {
                 st.extra[1] = dv_slot_value_1909(uid, zone);
-                if (card_is_in_group_1909(id))
+                if (CARD_IsThisTurnCountShowCard(id))
                     mask |= 0x200;
                 st.extra[0] = dv_slot_e68a0(uid, zone);
-                if (card_get_group_value_1983(id))
+                if (CARD_GetMagicCounterCapacity(id))
                     mask |= 0x100;
                 st.extra[2] = dv_slot_link_1a0c(uid, zone);
-                if (card_is_in_group_1a0c(id))
+                if (CARD_IsThisCounterUseCard(id))
                     mask |= 0x400;
                 if ((st.extra[3] = dv_slot_counter_1a90(uid, zone)) > 0)
                     mask |= 0x800;
@@ -395,18 +395,18 @@ void dd_info_set_card(DdInfoView *v, int id)
     v->uid = 0;
     v->card = id;
     v->id = id;
-    v->variant = inv_get_hi(id);
+    v->variant = YgSys_GetCardOffset(id);
     v->vram = 0x160000;
     if (id == -1)
         return;
-    v->cur.attr = card_get_attribute(id);
-    v->cur.attr_icon = card_get_attribute_icon(id);
-    v->cur.atk = card_get_atk_q(id) == 0xFFFF ? -1 : card_get_atk_q(id);
-    v->cur.def = card_get_def_q(id) == 0xFFFF ? -1 : card_get_def_q(id);
-    v->cur.type = card_get_type(id);
-    v->cur.kind = card_get_kind(id);
-    v->cur.level = card_get_level(id);
-    v->cur.prop5 = card_get_prop5_hi(id);
+    v->cur.attr = CARD_GetKind(id);
+    v->cur.attr_icon = CARD_GetFrame(id);
+    v->cur.atk = CARD_GetAtk2(id) == 0xFFFF ? -1 : CARD_GetAtk2(id);
+    v->cur.def = CARD_GetDef2(id) == 0xFFFF ? -1 : CARD_GetDef2(id);
+    v->cur.type = CARD_GetType(id);
+    v->cur.kind = CARD_GetAttr(id);
+    v->cur.level = CARD_GetLevel(id);
+    v->cur.prop5 = CARD_GetIcon(id);
     v->show_mask = 0;
     v->desc_scroll = 0;
     v->desc_max = 0;
@@ -416,16 +416,16 @@ void dd_info_set_uid(DdInfoView *v, int uid)
 {
     v->uid = uid;
     v->id = v->card = dv_list_id(uid);
-    v->variant = inv_get_hi(v->card);
+    v->variant = YgSys_GetCardOffset(v->card);
     v->vram = 0x160000;
-    v->cur.attr = card_get_attribute(v->card);
-    v->cur.attr_icon = card_get_attribute_icon(v->card);
-    v->cur.atk = card_get_atk_q(v->card) == 0xFFFF ? -1 : card_get_atk_q(v->card);
-    v->cur.def = card_get_def_q(v->card) == 0xFFFF ? -1 : card_get_def_q(v->card);
-    v->cur.type = card_get_type(v->card);
-    v->cur.kind = card_get_kind(v->card);
-    v->cur.level = card_get_level(v->card);
-    v->cur.prop5 = card_get_prop5_hi(v->card);
+    v->cur.attr = CARD_GetKind(v->card);
+    v->cur.attr_icon = CARD_GetFrame(v->card);
+    v->cur.atk = CARD_GetAtk2(v->card) == 0xFFFF ? -1 : CARD_GetAtk2(v->card);
+    v->cur.def = CARD_GetDef2(v->card) == 0xFFFF ? -1 : CARD_GetDef2(v->card);
+    v->cur.type = CARD_GetType(v->card);
+    v->cur.kind = CARD_GetAttr(v->card);
+    v->cur.level = CARD_GetLevel(v->card);
+    v->cur.prop5 = CARD_GetIcon(v->card);
     v->show_mask = 0;
     v->desc_scroll = 0;
     v->desc_max = 0;

@@ -16,7 +16,7 @@ void tlist_init(int selected, void *heap)
     if (heap == 0) {
         tl.fpl = sceKernelCreateFpl("", 2, 0, 0x200000, 1, 0);
         sceKernelAllocateFpl(tl.fpl, &tl.fpl_mem, 0);
-        tl.heap = heap_create(tl.fpl_mem, 0x200000);
+        tl.heap = EhHeap_Create(tl.fpl_mem, 0x200000);
     } else {
         tl.heap = heap;
     }
@@ -27,18 +27,18 @@ void tlist_init(int selected, void *heap)
     else
         tl.selected = 8;
     if (tl.selected >= 8) {
-        snd_cmd_fefb();
-        bgm_fade(330);
+        YgSys_SndUnLoadPackAll();
+        YgSys_SndLoadPack(330);
     }
-    font_set_flag4(1);
-    font_set_flag2(1);
-    font_set_line_extra(0);
-    if (cfg_get_language() == 0) {
-        font_set_flag1(1);
-        font_set_flag8(0);
+    YgFont_SetShadowFlg(1);
+    YgFont_SetChColorFlg(1);
+    YgFont_SetLinePitch(0);
+    if (YgSys_GetLang() == 0) {
+        YgFont_SetJpnTabooFlg(1);
+        YgFont_SetWordSeparateFlg(0);
     } else {
-        font_set_flag1(0);
-        font_set_flag8(1);
+        YgFont_SetJpnTabooFlg(0);
+        YgFont_SetWordSeparateFlg(1);
     }
 }
 
@@ -50,20 +50,20 @@ int tlist_update(void)
         if (tlres_poll()) {
             tlist_build();
             tl.state = 1;
-            fade_start(1, 0xFF000000, 16);
-            gfx_overlay_enable(0);
-            bgm_play(6);
+            YgFade_FadeIn(1, 0xFF000000, 16);
+            YgSys_SetLoading(0);
+            YgSys_SndPlayBGM(6);
         }
         break;
     case 1:
-        if (fade_is_done())
+        if (YgFade_IsFadeFinish())
             tl.state = 2;
         break;
     case 2:
         tlist_input();
         break;
     case 3:
-        if (fade_is_done())
+        if (YgFade_IsFadeFinish())
             tl.state = 4;
         break;
     case 4:

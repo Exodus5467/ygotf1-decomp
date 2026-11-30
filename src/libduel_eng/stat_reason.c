@@ -50,7 +50,7 @@ int duel_effect_reason(DuelStats *st, unsigned int p, int z, unsigned int q, int
                 case 0xFF9:
                     return 5;
                 default:
-                    if (card_get_prop5_hi(duel.players[player & 1].field[zone].card.id) == 4) {
+                    if (CARD_GetIcon(duel.players[player & 1].field[zone].card.id) == 4) {
                         return 2;
                     }
                     return 6;

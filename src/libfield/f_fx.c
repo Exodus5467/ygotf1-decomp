@@ -5,12 +5,12 @@
    its character, with an animated icon (exclamation, sweat, notes...) or a sprite given by the caller. */
 #include "libfield.h"
 
-float rsqrtf(float x);
-void mtx_load(Mat4 *m);
-void vec4_scale(FieldVec4 *out, Vec4 *v, float s);
-void mat4_transform_vec4(FieldVec4 *out, Mat4 *m, FieldVec4 *v);
-float cosf_vfpu(float x);
-FieldCamera *camera_get(void);
+float sceVfpuScalarRsqrt(float x);
+void EhGum_LoadMatrix(Mat4 *m);
+void sceVfpuVector4Scale(FieldVec4 *out, Vec4 *v, float s);
+void sceVfpuMatrix4Transform(FieldVec4 *out, Mat4 *m, FieldVec4 *v);
+float sceVfpuScalarCos(float x);
+FieldCamera *tgCamera_GetCamera(void);
 int fld_cell_special(int x, int z);
 
 void *fld_fx_submit(void *list, Mat4 *m, FieldVtx *v);
@@ -68,8 +68,8 @@ void fld_sprites_add(FieldFx *fx)
 
     if (fx != 0 && fx->active != 0) {
         pos = &fx->chr->pos;
-        mat4_identity(&m);
-        mat4_identity(&m2);
+        sceVfpuMatrix4Unit(&m);
+        sceVfpuMatrix4Unit(&m2);
         m.m[12] = pos->x;
         m.m[13] = pos->y + 1.25f;
         m.m[14] = pos->z;
@@ -112,7 +112,7 @@ void *fld_fx_draw(void *list, FieldFx *fx)
         color = fx->def->color;
     else
         color = 0xFFFFFFFF;
-    list = gim_set_texture_frame(list, gim, 0);
+    list = EhGimPckt_SetTextureFrame(list, gim, 0);
     if (fx->def != 0) {
         uv = field_fx_bubble[fx->def->bubble];
         step = &field_fx_anim[fx->kind].f[fx->step];
@@ -121,17 +121,17 @@ void *fld_fx_draw(void *list, FieldFx *fx)
         uv = field_fx_bubble[kind->bubble];
         step = &field_fx_anim[fx->kind].f[fx->step];
     }
-    v = dl_alloc_inline(&list, 0x60);
+    v = EhPckt_GuGetMemory(&list, 0x60);
     fld_fx_quad(v, 256, 128, uv[0], uv[1], 44, 36, color, 0.0f, 0.5625f);
     list = fld_fx_submit(list, &fx->mtx, v);
-    cam = camera_get();
+    cam = tgCamera_GetCamera();
     shown = 0;
-    mat4_identity(&t);
-    vec4_scale(&off, &cam->dir, 0.1f);
+    sceVfpuMatrix4Unit(&t);
+    sceVfpuVector4Scale(&off, &cam->dir, 0.1f);
     off.w = 1.0f;
-    mat4_translate(&t, &t, (Vec4 *)&off);
-    mat4_mul(&m, &fx->mtx, &t);
-    v = dl_alloc_inline(&list, 0x60);
+    sceVfpuMatrix4Transfer(&t, &t, (Vec4 *)&off);
+    sceVfpuMatrix4Mul(&m, &fx->mtx, &t);
+    v = EhPckt_GuGetMemory(&list, 0x60);
     {
         float origin[4] = { 0.0f, 0.0f, 0.0f, 1.0f };
 
@@ -141,7 +141,7 @@ void *fld_fx_draw(void *list, FieldFx *fx)
         if (fx->def->gim != 0) {
             fld_fx_quad(v, fx->def->tw, fx->def->th, fx->def->u, fx->def->v, fx->def->w, fx->def->h,
                         color, 0.0f, 0.5625f);
-            list = gim_set_texture_frame(list, fx->def->gim, 0);
+            list = EhGimPckt_SetTextureFrame(list, fx->def->gim, 0);
             shown = 1;
             off.x = fx->def->x / 64.0f;
             off.y = fx->def->y / 64.0f;
@@ -157,13 +157,13 @@ void *fld_fx_draw(void *list, FieldFx *fx)
         rot.m[12] = 0.0f;
         rot.m[13] = 0.0f;
         rot.m[14] = 0.0f;
-        mat4_transform_vec4(&off, &rot, &off);
-        off.x -= off.z * cosf_vfpu(0.2617994f);
-        off.y -= off.z * cosf_vfpu(0.2617994f);
+        sceVfpuMatrix4Transform(&off, &rot, &off);
+        off.x -= off.z * sceVfpuScalarCos(0.2617994f);
+        off.y -= off.z * sceVfpuScalarCos(0.2617994f);
         off.z = 0.0f;
-        mat4_identity(&t);
-        mat4_translate(&t, &t, (Vec4 *)&off);
-        mat4_mul(&m, &m, &t);
+        sceVfpuMatrix4Unit(&t);
+        sceVfpuMatrix4Transfer(&t, &t, (Vec4 *)&off);
+        sceVfpuMatrix4Mul(&m, &m, &t);
         list = fld_fx_submit(list, &m, v);
     }
     return list;
@@ -201,21 +201,21 @@ int fld_fx_kind(FieldFx *fx)
 /* draws a quad of 4 vertices with the matrix m moved a little in front of the character */
 void *fld_fx_submit(void *list, Mat4 *m, FieldVtx *v)
 {
-    mtx_set_mode(2);
-    mtx_push();
-    mtx_identity();
+    EhGum_MatrixMode(2);
+    EhGum_PushMatrix();
+    EhGum_LoadIdentity();
     {
         Vec4 off = { 0.21f, 0.0f, 0.21f, 0.0f };
         Mat4 r;
         Mat4 t;
 
-        mat4_identity(&t);
-        mat4_translate(&t, &t, (Vec4 *)&off);
-        mat4_mul(&r, &t, m);
-        mtx_load(&r);
+        sceVfpuMatrix4Unit(&t);
+        sceVfpuMatrix4Transfer(&t, &t, (Vec4 *)&off);
+        sceVfpuMatrix4Mul(&r, &t, m);
+        EhGum_LoadMatrix(&r);
     }
-    list = draw_array(list, 4, 0x19F, 4, 0, v);
-    mtx_pop();
+    list = EhGumPckt_DrawArray(list, 4, 0x19F, 4, 0, v);
+    EhGum_PopMatrix();
     return list;
 }
 
@@ -225,9 +225,9 @@ void fld_fx_quad(FieldVtx *v, int tw, int th, int u, int vv, int w, int h, unsig
                  float x, float y)
 {
     float sw = (float)w / 64.0f;
-    float dy = sw * rsqrtf(2.0f);
+    float dy = sw * sceVfpuScalarRsqrt(2.0f);
     float y1 = y - (float)h / 64.0f * 1.2f;
-    float x1 = x + sw * sqrtf_vfpu(2.0f);
+    float x1 = x + sw * sceVfpuScalarSqrt(2.0f);
 
     v[0].u = (float)(u + w) / (float)tw;
     v[0].v = (float)vv / (float)th;

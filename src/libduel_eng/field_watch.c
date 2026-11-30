@@ -17,7 +17,7 @@ unsigned short duel_slot_src_of(unsigned int p, int z, int id, int active);
 int duel_find_effect_card(unsigned int p, int id, int z);
 unsigned short duel_slot_src_of_pos(unsigned int p, int z, int id, unsigned int pos);
 void duel_field_stats(unsigned int p, int z, DuelStats *st);
-unsigned int card_get_type(int);
+unsigned int CARD_GetType(int);
 void duel_088CBAA4(unsigned int, int, int);
 void duel_088C7E68(unsigned int, int, int, int);
 void duel_088C87A8(unsigned int p, int z, unsigned short id, unsigned short a, unsigned short b);
@@ -84,7 +84,7 @@ int duel_088C8094(unsigned int p, int z)
                 continue;
             }
             id = duel.players[q & 1].field[sz].card.id;
-            if ((ef->kind >= 10 || ef->kind_hi) && sz >= 5 && card_get_type(id) != 0x17) {
+            if ((ef->kind >= 10 || ef->kind_hi) && sz >= 5 && CARD_GetType(id) != 0x17) {
                 if (by1660 != 0xFFFF && by1660 != src) {
                     duel_088CBAA4(q, sz, CARD_UID(duel.players[q & 1].field[sz].card));
                     duel_088C7E68(q, sz, 6, 1);
@@ -108,7 +108,7 @@ int duel_088C8094(unsigned int p, int z)
                 switch (field_get_card(p, z)) {
                 case 0x14C4:
                 case 0x14C7:
-                    if ((ef->kind >= 10 || ef->kind_hi) && sz >= 5 && card_get_type(id) != 0x17) {
+                    if ((ef->kind >= 10 || ef->kind_hi) && sz >= 5 && CARD_GetType(id) != 0x17) {
                         duel_088CBAA4(q, sz, CARD_UID(duel.players[q & 1].field[sz].card));
                         duel_088C7E68(q, sz, 6, 1);
                         duel_088D1438(q, sz, p != q, field_get_card(p, z));
@@ -117,7 +117,7 @@ int duel_088C8094(unsigned int p, int z)
                     break;
                 case 0x14D5:
                 case 0x14DA:
-                    if ((ef->kind >= 10 || ef->kind_hi) && sz >= 5 && card_get_type(id) == 0x17) {
+                    if ((ef->kind >= 10 || ef->kind_hi) && sz >= 5 && CARD_GetType(id) == 0x17) {
                         duel_088CBAA4(q, sz, CARD_UID(duel.players[q & 1].field[sz].card));
                         duel_088C7E68(q, sz, 6, 1);
                         duel_088D1438(q, sz, p != q, 0x14DA);

@@ -26,8 +26,8 @@ void func_08823328(int (*done)(void));
 typedef struct DdPanel { int f0, f4; unsigned char mode; } DdPanel;
 DdPanel *func_08823310(void);       /* current panel */
 int func_088232E0(void);
-unsigned short region_pick_value(int flag);
-void se_play(int id);
+unsigned short YgSys_GetAssignButton(int flag);
+void YgSys_SndPlaySE(int id);
 
 void browse_open(void *panel);
 int browse_is_closed(void);
@@ -72,14 +72,14 @@ void browse_update(void)
             dd_cursor_move(0x40);
         else if (pad->held & 0x20)
             dd_cursor_move(0x20);
-        if ((pad->trig & region_pick_value(1)) || (pad->trig & 0x8000))
+        if ((pad->trig & YgSys_GetAssignButton(1)) || (pad->trig & 0x8000))
             browse_close();
         break;
     case 2:
         if (browse_panel_done()) {
             browse_state = 0;
             dd_mode_pop();
-            se_play(0x621A);
+            YgSys_SndPlaySE(0x621A);
         }
         break;
     }

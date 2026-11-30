@@ -18,10 +18,10 @@ typedef struct DdFxFlipUp {            /* 0x6C */
     DdTexVert quad[4];                 /* +0x1C */
 } DdFxFlipUp;
 
-void mtx_get34(float *m);
-float *mat4_identity(float *out);
-float *mat4_mul(float *out, float *a, float *b);
-float *mat4_transform_vec4(FxVec4 *out, float *m, FxVec4 *v);
+void EhGum_StoreMatrix(float *m);
+float *sceVfpuMatrix4Unit(float *out);
+float *sceVfpuMatrix4Mul(float *out, float *a, float *b);
+float *sceVfpuMatrix4Transform(FxVec4 *out, float *m, FxVec4 *v);
 void dd_cam_begin(int layer, int ox, int oy, float fovy, float aspect, float near, float far, float *eye, float *target, float *up);
 void dd_cam_end(int layer);
 
@@ -76,14 +76,14 @@ int dd_fx_flipup_update(int state, DdFxFlipUp *fx)
         v = c;
         hw = 54.0f;
         hh = 77.0f;
-        mtx_set_mode(0);
-        mtx_get34(proj);
-        mtx_set_mode(1);
-        mtx_get34(view);
-        mat4_identity(model);
-        mat4_mul(m, view, model);
-        mat4_mul(m, proj, m);
-        mat4_transform_vec4(&v, m, &v);
+        EhGum_MatrixMode(0);
+        EhGum_StoreMatrix(proj);
+        EhGum_MatrixMode(1);
+        EhGum_StoreMatrix(view);
+        sceVfpuMatrix4Unit(model);
+        sceVfpuMatrix4Mul(m, view, model);
+        sceVfpuMatrix4Mul(m, proj, m);
+        sceVfpuMatrix4Transform(&v, m, &v);
         v.x = 240.0f * v.x / v.w;
         v.y = 136.0f * v.y / v.w;
         hh /= v.y;
@@ -110,22 +110,22 @@ int dd_fx_flipup_update(int state, DdFxFlipUp *fx)
         fx->quad[3].y = 0.0f;
         fx->quad[3].z = 0.0f;
     }
-    list = dl_select_layer(6, 0);
-    list = dl_enable(list, 5);
+    list = EhPckt_Open(6, 0);
+    list = EhPckt_GuEnable(list, 5);
     list = dd_depth_enable(list, 0, 1);
     list = dd_tex_card(list, fx->card, 0);
     list = dd_tex_enable(list, 1, 1, 1, 0, 0, 1, 1);
     list = dd_blend_enable(list, 1, 0, 2, 3, 0, 0xFFFFFFFF);
-    list = dl_color(list, 0xFFFFFFFF);
-    mtx_set_mode(2);
-    mtx_push();
-    mtx_identity();
-    list = dl_ambient_light(list, ((unsigned int)(255.0f * e * f) << 24) | 0xFFFFFF);
-    mtx_rotate_x(1.5707964f - 1.5707964f * e);
-    list = draw_array(list, 4, 0x183, 4, 0, fx->quad);
-    mtx_pop();
-    list = dl_disable(list, 5);
-    dl_set_list(list);
+    list = EhPckt_GuColor(list, 0xFFFFFFFF);
+    EhGum_MatrixMode(2);
+    EhGum_PushMatrix();
+    EhGum_LoadIdentity();
+    list = EhPckt_GuAmbient(list, ((unsigned int)(255.0f * e * f) << 24) | 0xFFFFFF);
+    EhGum_RotateX(1.5707964f - 1.5707964f * e);
+    list = EhGumPckt_DrawArray(list, 4, 0x183, 4, 0, fx->quad);
+    EhGum_PopMatrix();
+    list = EhPckt_GuDisable(list, 5);
+    EhPckt_Close(list);
     dd_cam_end(6);
     if (!dd_task_flag_test(fx->id, 1)) {
         fx->in += step;

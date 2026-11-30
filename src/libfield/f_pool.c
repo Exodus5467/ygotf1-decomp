@@ -123,7 +123,7 @@ int fld_load_size(int kind, int id)
         break;
     }
     sprintf(path, str_path_fmt, d->dir, d->names[i]);
-    return ehfile_get_size(3, path);
+    return EhFile_GetFileSize(3, path);
 }
 
 void fld_load_chr(int id, int n, void (*cb)(), void *arg)
@@ -247,8 +247,8 @@ void fld_req_cancel_all(void)
 
 void fld_req_init(void)
 {
-    int region = region_get();
-    int lang = cfg_get_language();
+    int region = YgSys_GetSaleZone();
+    int lang = YgSys_GetLang();
     unsigned int i;
     FieldResEnt *e;
     FieldGim *g;
@@ -316,7 +316,7 @@ int fld_req_step(void *pack, int n)
     if (n > 0) {
         cur = r->q.head;
         if (pack)
-            ehp_mount(0, pack);
+            EhFolder_CreateFromMemory(0, pack);
         cur->step++;
         q->busy = 0;
         return 1;

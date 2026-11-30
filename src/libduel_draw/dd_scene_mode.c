@@ -110,9 +110,9 @@ DdModeDef dd_modes[13] = {
 DdVec4 dd_cam_up __attribute__((aligned(16))) = { 0.0f, 1.0f, 0.0f, 0.0f };
 DdVec4 dd_cam_fwd __attribute__((aligned(16))) = { 0.0f, 0.0f, -1.0f, 0.0f };
 
-void *heap_alloc(void *h, int n);
-int heap_set_level(void *h, void *p);
-int req_flag_get(int i);
+void *EhHeap_Alloc(void *h, int n);
+int EhHeap_Free(void *h, void *p);
+int YgSys_xDuel_IsBusy(int i);
 int dd_scene_flags(int a, int b);
 int dd_08806BC4(void);
 int dd_is_tag_duel(void);
@@ -156,30 +156,30 @@ void func_08825588(void);
 void *dd_gim_get(int id);
 void *dd_bin_get(int id);
 void dd_movie_show(int card, int a, int b);
-void *table_get_entry(void *pack, int i);
-int fade_is_done(void);
-void fade_start(int type, unsigned int color, int frames);
-void fade_start_in(int type, unsigned int color, int frames);
-int fade_apply(unsigned int **list);
-int cardinfo_update(void);
-int cardinfo_open(unsigned short card_id, void *window_gim, void *bg_gim);
-void cardinfo_set_layer(unsigned short layer);
-void cardinfo_set_lists(void *list_gim, void *text_pack, void *index);
-void cardinfo_draw(void);
-int cardinfo_is_active(void);
-void cardinfo_close(void);
-unsigned int *dl_clear_color(unsigned int *list, unsigned int color);
-unsigned int *dl_clear_depth(unsigned int *list, unsigned int z);
-unsigned int *dl_clear_stencil(unsigned int *list, unsigned int s);
-unsigned int *dl_clear(unsigned int *list, unsigned int flags);
+void *YgSys_GetStrFromResource(void *pack, int i);
+int YgFade_IsFadeFinish(void);
+void YgFade_FadeIn(int type, unsigned int color, int frames);
+void YgFade_FadeOut(int type, unsigned int color, int frames);
+int YgFade_Draw(unsigned int **list);
+int YgSys_PerfectDetail_Main(void);
+int YgSys_PerfectDetail_Init(unsigned short card_id, void *window_gim, void *bg_gim);
+void YgSys_PerfectDetail_SetPcktID(unsigned short layer);
+void YgSys_PerfectDetail_SetViewOCGPackList(void *list_gim, void *text_pack, void *index);
+void YgSys_PerfectDetail_Draw(void);
+int YgSys_PerfectDetail_IsDrawNormal(void);
+void YgSys_PerfectDetail_RequestClose(void);
+unsigned int *EhPckt_GuClearColor(unsigned int *list, unsigned int color);
+unsigned int *EhPckt_GuClearStencil(unsigned int *list, unsigned int z);
+unsigned int *EhPckt_GuClearDepth(unsigned int *list, unsigned int s);
+unsigned int *EhPckt_GuClear(unsigned int *list, unsigned int flags);
 float keyframe_eval(void *tr, float t);
 float atanf(float x);
-void anim_eval_track(float *out, void *a, void *tr, float t);
-float *mat4_transform_xyz(float *out, float *m, DdVec4 *v);
-float *vec3_add_w(float *out, float *a, float *b);
-void mtx_perspective(float fovy, float aspect, float near, float far);
-void camera_set(float *pos, float *target, float *up);
-void camera_load_view(void);
+void tgChanQuat_Evaluate(float *out, void *a, void *tr, float t);
+float *sceVfpuMatrix4TransformXYZ(float *out, float *m, DdVec4 *v);
+float *sceVfpuVector4AddXYZ(float *out, float *a, float *b);
+void EhGum_Perspective(float fovy, float aspect, float near, float far);
+void tgCamera_SetParams(float *pos, float *target, float *up);
+void tgCamera_SetCurMatrix(void);
 void dd_view_x10_set(int a);
 void dv_08835F34(int player, int zone, int idx, int act);
 unsigned int *dd_field_camera0(unsigned int *list, void *tms, float t);
@@ -210,12 +210,12 @@ void dd_heap_clear(void)
 
 void *dd_alloc(int n)
 {
-    return heap_alloc(dd_heap_main, n);
+    return EhHeap_Alloc(dd_heap_main, n);
 }
 
 int dd_free(void *p)
 {
-    return heap_set_level(dd_heap_main, p);
+    return EhHeap_Free(dd_heap_main, p);
 }
 
 /* export: the scene heap (in asm: an unnamed export cannot sit between C functions of a file
@@ -229,12 +229,12 @@ void *dd_heap_get(void)
 
 void *dd_alloc_sub(int n)
 {
-    return heap_alloc(dd_heap_sub, n);
+    return EhHeap_Alloc(dd_heap_sub, n);
 }
 
 int dd_free_sub(void *p)
 {
-    return heap_set_level(dd_heap_sub, p);
+    return EhHeap_Free(dd_heap_sub, p);
 }
 
 void dd_mode_init(void)
@@ -272,7 +272,7 @@ void dd_mode_push(int m)
 {
     DdModeDef *t = dd_modes;
 
-    req_flag_get(0);
+    YgSys_xDuel_IsBusy(0);
     dd_mode.stack[dd_mode.depth] = *(DdModeEnt *)&dd_mode;
     dd_mode.depth++;
     dd_mode.mode = m;
@@ -301,7 +301,7 @@ unsigned int *dd_mode_draw(unsigned int *list)
     if (dd_mode.entering == 0 && t[s->mode].draw != 0)
         list = t[s->mode].draw(list);
     if (s->flag >= 0)
-        req_flag_set(s->flag);
+        YgSys_xDuel_SetBusy(s->flag);
     return list;
 }
 
@@ -318,14 +318,14 @@ void dd_mode_update(void)
 {
     DdModeStack *s = &dd_mode;
     DdModeDef *t = dd_modes;
-    int *pad = (int *)pad_get();
+    int *pad = (int *)EhPad_Get();
 
     if (pad[5] > 0x9E)
         dd_info_scroll((pad[5] - 0x9E) * 4);
     if (pad[5] < 0x62)
         dd_info_scroll((pad[5] - 0x62) * 4);
     if (dd_is_tag_duel() == 0 && (pad[1] & 8) && hl_open() != 0)
-        se_play(0x6217);
+        YgSys_SndPlaySE(0x6217);
     if (s->entering == 0 && t[s->mode].update != 0)
         t[s->mode].update();
     if (s->entering != 0 && dd_mode_busy() != 0)
@@ -346,8 +346,8 @@ int dd_mode_cancel(void)
             func_088257B8();
         break;
     case 5:
-        if (cardinfo_is_active() != 0)
-            cardinfo_close();
+        if (YgSys_PerfectDetail_IsDrawNormal() != 0)
+            YgSys_PerfectDetail_RequestClose();
         break;
     case 7:
         if (browse_active() != 0)
@@ -389,7 +389,7 @@ void dd_mode_set_flag(int f)
 {
     dd_mode.flag = f;
     if (f >= 0)
-        req_flag_set(f);
+        YgSys_xDuel_SetBusy(f);
 }
 
 int dd_mode_get_flag(void)
@@ -412,20 +412,20 @@ void dd_m1_enter(void)
 unsigned int *dd_m1_draw(unsigned int *list)
 {
     unsigned int *pad = dd_pad();
-    int layer = dl_get_layer();
+    int layer = EhPckt_GetCurType();
 
-    dl_set_list(list);
+    EhPckt_Close(list);
     if (dd_08806BC4() == 0 && (pad[0] & 0x100) && dv_turn_side() == dv_player_is2() &&
         dv_is_type0(dv_player_is2()) != 0 && dd_is_tag_duel() == 0) {
         guide_draw();
         if (dd_hand_hint == 0) {
             dd_hand_hint = 1;
-            se_play(0x621A);
+            YgSys_SndPlaySE(0x621A);
         }
     } else {
         dd_hand_hint = 0;
     }
-    return dl_select_layer(layer, 0);
+    return EhPckt_Open(layer, 0);
 }
 
 void dd_m1_update(void)
@@ -444,7 +444,7 @@ void dd_m1_update(void)
 
     if (pad[1] & 1)
         dd_scene_flags(0x80, !dd_scene_flags(0x80, -1));
-    if ((pad[0] & (region_pick_value(1) & 0xFFFF)) == 0 && (pad[2] & (region_pick_value(1) & 0xFFFF)) == 0)
+    if ((pad[0] & (YgSys_GetAssignButton(1) & 0xFFFF)) == 0 && (pad[2] & (YgSys_GetAssignButton(1) & 0xFFFF)) == 0)
         s->cancel_armed = 1;
     if (dd_08806BC4() == 2)
         return;
@@ -463,16 +463,16 @@ void dd_m1_update(void)
         k = pad[1];
         if (k & 0x10) {
             dd_cursor_set(1, 7, 0, 0);
-            se_play(0x6212);
+            YgSys_SndPlaySE(0x6212);
         } else if (k & 0x40) {
             dd_cursor_set(0, 7, 0, 0);
-            se_play(0x6212);
+            YgSys_SndPlaySE(0x6212);
         } else if (k & 0x80) {
             dd_cursor_set(0, 0xA, 0, 0);
-            se_play(0x6212);
+            YgSys_SndPlaySE(0x6212);
         } else if (k & 0x20) {
             dd_cursor_set(1, 0xA, 0, 0);
-            se_play(0x6212);
+            YgSys_SndPlaySE(0x6212);
         }
     }
     if (pad[3] & 0x200)
@@ -502,22 +502,22 @@ void dd_m1_update(void)
         }
         return;
     }
-    if (pad[1] & ((region_pick_value(1) & 0xFFFF) | 0x200)) {
+    if (pad[1] & ((YgSys_GetAssignButton(1) & 0xFFFF) | 0x200)) {
         if (dv_08835AEC(0, 0xD, 0) & 0x1000) {
-            se_play(0x6213);
+            YgSys_SndPlaySE(0x6213);
             dd_act(0, 0xD, 0, 0xC);
             s->cancel_armed = 0;
             return;
         }
         if (dv_08835AEC(1, 0xD, 0) & 0x1000) {
-            se_play(0x6213);
+            YgSys_SndPlaySE(0x6213);
             dd_act(1, 0xD, 0, 0xC);
             s->cancel_armed = 0;
             return;
         }
     }
     k = pad[1];
-    if (k & (region_pick_value(0) & 0xFFFF)) {
+    if (k & (YgSys_GetAssignButton(0) & 0xFFFF)) {
         memset(&arg2, 0, sizeof(arg2));
         arg2.get = dd_cursor_get;
         func_08820F88(&arg2);
@@ -536,7 +536,7 @@ void dd_m1_update(void)
         arg.card = card;
         popup_open(&arg);
         s->cancel_armed = 0;
-    } else if ((pad[2] & (region_pick_value(1) & 0xFFFF)) && s->cancel_armed != 0) {
+    } else if ((pad[2] & (YgSys_GetAssignButton(1) & 0xFFFF)) && s->cancel_armed != 0) {
         dv_08836028();
         s->cancel_armed = 0;
     }
@@ -574,7 +574,7 @@ void dd_m2_update(void)
     }
     if (dd_sel_busy() != 0)
         return;
-    if (pad[0] & (region_pick_value(1) & 0xFFFF))
+    if (pad[0] & (YgSys_GetAssignButton(1) & 0xFFFF))
         return;
     dd_mode_pop();
     if (s->sel_cb != 0)
@@ -653,40 +653,40 @@ void dd_mode_set_card(int card)
 void dd_m5_enter(void)
 {
     dd_mode.phase = 0;
-    fade_start_in(1, 0xFF000000, 0x10);
+    YgFade_FadeOut(1, 0xFF000000, 0x10);
 }
 
 unsigned int *dd_m5_draw(unsigned int *list)
 {
     DdModeStack *s = &dd_mode;
-    int layer = dl_get_layer();
+    int layer = EhPckt_GetCurType();
 
-    dl_set_list(list);
+    EhPckt_Close(list);
     switch (dd_mode.phase) {
     case 0:
     case 2:
         if (s->depth > 0) {
-            list = dl_select_layer(layer, 0);
+            list = EhPckt_Open(layer, 0);
             list = dd_mode_draw_one(list, s->stack[s->depth - 1].mode);
-            dl_set_list(list);
+            EhPckt_Close(list);
         }
-        list = dl_select_layer(9, 0);
-        list = dl_disable(list, 1);
-        fade_apply(&list);
-        list = dl_enable(list, 1);
-        dl_set_list(list);
+        list = EhPckt_Open(9, 0);
+        list = EhPckt_GuDisable(list, 1);
+        YgFade_Draw(&list);
+        list = EhPckt_GuEnable(list, 1);
+        EhPckt_Close(list);
         break;
     case 1:
-        list = dl_select_layer(4, 0);
-        list = dl_clear_color(list, 0xFF000000);
-        list = dl_clear_depth(list, 0);
-        list = dl_clear_stencil(list, 0);
-        list = dl_clear(list, 0x17);
-        dl_set_list(list);
-        cardinfo_draw();
+        list = EhPckt_Open(4, 0);
+        list = EhPckt_GuClearColor(list, 0xFF000000);
+        list = EhPckt_GuClearStencil(list, 0);
+        list = EhPckt_GuClearDepth(list, 0);
+        list = EhPckt_GuClear(list, 0x17);
+        EhPckt_Close(list);
+        YgSys_PerfectDetail_Draw();
         break;
     }
-    list = dl_select_layer(layer, 0);
+    list = EhPckt_Open(layer, 0);
     return list;
 }
 
@@ -699,23 +699,23 @@ void dd_m5_update(void)
 
     switch (dd_mode.phase) {
     case 0:
-        if (fade_is_done() != 0) {
+        if (YgFade_IsFadeFinish() != 0) {
             dd_scene_flags(7, 0);
             s->phase = 1;
             gim = dd_gim_get(0x4001B);
-            cardinfo_open(s->card, gim, dd_gim_get(0x4001C));
-            cardinfo_set_layer(8);
+            YgSys_PerfectDetail_Init(s->card, gim, dd_gim_get(0x4001C));
+            YgSys_PerfectDetail_SetPcktID(8);
             pack = dd_bin_get(0x80024);
-            cardinfo_set_lists(dd_gim_get(0x40024), pack[1], pack[0]);
+            YgSys_PerfectDetail_SetViewOCGPackList(dd_gim_get(0x40024), pack[1], pack[0]);
         }
         break;
     case 2:
-        if (fade_is_done() != 0)
+        if (YgFade_IsFadeFinish() != 0)
             dd_mode_pop();
         break;
     case 1:
         if (dd_input_on() != 0)
-            done = cardinfo_update();
+            done = YgSys_PerfectDetail_Main();
         if (done != 0)
             dd_m5_close();
         break;
@@ -731,19 +731,19 @@ void dd_m5_close(void)
 {
     dd_scene_flags(7, 1);
     dd_mode.phase = 2;
-    fade_start(1, 0xFF000000, 0x10);
+    YgFade_FadeIn(1, 0xFF000000, 0x10);
 }
 
 /* mode 11: the card zoom */
 unsigned int *dd_m10_draw(unsigned int *list)
 {
     int card = dd_mode.card;
-    int layer = dl_get_layer();
+    int layer = EhPckt_GetCurType();
 
-    dl_set_list(list);
+    EhPckt_Close(list);
     dd_movie_show(card, 0, 3);
     dd_mode_pop();
-    return dl_select_layer(layer, 0);
+    return EhPckt_Open(layer, 0);
 }
 
 /* a text of the scene's message pack (by language) */
@@ -752,10 +752,10 @@ unsigned short *dd_text(int id)
     static void *dd_msg_pack;
 
     if (dd_msg_pack == 0 || dd_msg_loaded == 0) {
-        dd_msg_pack = dd_bin_get(cfg_get_language() + 0x8000D);
+        dd_msg_pack = dd_bin_get(YgSys_GetLang() + 0x8000D);
         dd_msg_loaded = 1;
     }
-    return table_get_entry(dd_msg_pack, id);
+    return YgSys_GetStrFromResource(dd_msg_pack, id);
 }
 
 /* camera of an animation at time t (position, target, fov, near/far keyed) */
@@ -785,18 +785,18 @@ int dd_camera_from_anim(void *a, float t)
     pos[0] = keyframe_eval(keys, t);
     pos[1] = keyframe_eval(keys + 2, t);
     pos[2] = keyframe_eval(keys + 4, t);
-    anim_eval_track(rot, anim, (void *)(anim[4] + idx[1] * 8), t);
-    quat_to_mat4(m, rot);
-    mat4_transform_xyz(up, m, &dd_cam_up);
-    mat4_transform_xyz(fwd, m, &dd_cam_fwd);
-    vec3_add_w(target, pos, fwd);
-    mtx_set_mode(0);
-    mtx_identity();
-    mtx_perspective(fovy, 1.7647059f, near, far);
-    mtx_set_mode(1);
-    mtx_identity();
-    camera_set(pos, target, up);
-    camera_load_view();
+    tgChanQuat_Evaluate(rot, anim, (void *)(anim[4] + idx[1] * 8), t);
+    sceVfpuQuaternionToMatrix(m, rot);
+    sceVfpuMatrix4TransformXYZ(up, m, &dd_cam_up);
+    sceVfpuMatrix4TransformXYZ(fwd, m, &dd_cam_fwd);
+    sceVfpuVector4AddXYZ(target, pos, fwd);
+    EhGum_MatrixMode(0);
+    EhGum_LoadIdentity();
+    EhGum_Perspective(fovy, 1.7647059f, near, far);
+    EhGum_MatrixMode(1);
+    EhGum_LoadIdentity();
+    tgCamera_SetParams(pos, target, up);
+    tgCamera_SetCurMatrix();
     return 1;
 }
 
@@ -812,7 +812,7 @@ unsigned int *dd_pad(void)
         memset(dd_pad_none, 0, sizeof(dd_pad_none));
         return dd_pad_none;
     }
-    return (unsigned int *)pad_get();
+    return (unsigned int *)EhPad_Get();
 }
 
 void dd_input_set(int on)
@@ -846,7 +846,7 @@ int dd_int_cmp(const void *a, const void *b)
 
 void dd_menu3_reset(void)
 {
-    menu_reset(&dd_menu3);
+    YgSelWnd_Term(&dd_menu3);
 }
 
 unsigned int *dd_menu3_draw(unsigned int *list)

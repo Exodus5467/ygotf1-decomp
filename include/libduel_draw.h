@@ -68,7 +68,7 @@ typedef struct DdCharMgr {             /* 0x08C5AC00, 0x620 */
     DdCharSlot slot[4];                /* +0x20 */
 } DdCharMgr;
 
-typedef struct DdCharInfo {            /* BOOT charmap_lookup2 */
+typedef struct DdCharInfo {            /* BOOT YgSys_GetChrComponent */
     unsigned char a;
     unsigned char kind;
     unsigned char c : 4;
@@ -86,7 +86,7 @@ typedef struct DdRyusen {              /* 0x08C5B220: ehf of speed lines behind 
     int t;                             /* +0x18 fade step, 10 steps */
 } DdRyusen;
 
-typedef struct DdEhfOpts {             /* BOOT ehf_draw options, 0x60 */
+typedef struct DdEhfOpts {             /* BOOT EhfDraw_DrawParam options, 0x60 */
     int time;                          /* +0x00 */
     void *tex_cb;
     void *tex_arg;
@@ -443,7 +443,7 @@ typedef struct ChrModel {              /* character model instance (partial) */
     unsigned int f178;                 /* 0x178 */
 } ChrModel;
 
-typedef struct DdCharPos {             /* BOOT charmap_lookup2 output */
+typedef struct DdCharPos {             /* BOOT YgSys_GetChrComponent output */
     unsigned char kind;
     unsigned char sub;
     unsigned char c;
@@ -670,7 +670,7 @@ typedef struct DdField {               /* 0x08C3D260, 0x220 */
 } DdField;
 
 typedef struct DdCardStats {           /* BOOT CardStats, 0x3C */
-    int attr;                          /* card_get_attribute: 0xD/0xE spell/trap */
+    int attr;                          /* CARD_GetKind: 0xD/0xE spell/trap */
     int attr_icon;
     int atk;                           /* -1 = "?" */
     int def;
@@ -860,7 +860,7 @@ typedef struct DdChrMgr {              /* 0x08C544A0, 400 */
     DdChr chr;
 } DdChrMgr;
 
-typedef struct DdModelUpd {            /* BOOT model_update argument with a bone callback */
+typedef struct DdModelUpd {            /* BOOT tgModel_Animate argument with a bone callback */
     float dt;
     void *cb;
     int chr;

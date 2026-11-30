@@ -16,7 +16,7 @@ void title_ehf_anim(int i, int mode, int from, int to);
 /* loads EHF layer i of the title pack and starts its animation */
 void title_ehf_load(int i, int mode, int from, int to)
 {
-    void *e = ehp_find(title_pack(), title_ehf_names[i], 0);
+    void *e = EhFolder_SearchFile(title_pack(), title_ehf_names[i], 0);
 
     TITLE_EHF(i) = e;
 
@@ -32,13 +32,13 @@ void title_ehf_anim(int i, int mode, int from, int to)
         return;
     switch (mode) {
     case 0:
-        ehf_set_anim(e, from, from + 1);
+        EhfDraw_SetLoopRange(e, from, from + 1);
         break;
     case 1:
-        ehf_set_anim(e, from, to + 1);
+        EhfDraw_SetLoopRange(e, from, to + 1);
         break;
     case 2:
-        ehf_set_anim(e, from, to + 1);
+        EhfDraw_SetLoopRange(e, from, to + 1);
         break;
     }
 }
@@ -48,7 +48,7 @@ int title_ehf_frame(int i)
     void *e = TITLE_EHF(i);
 
     if (e != 0)
-        return ehf_get_frame_count(e);
+        return EhfDraw_GetCurrentFrame(e);
     return -1;
 
 }
@@ -60,9 +60,9 @@ void *title_ehf_draw(void *list, int i)
 
     if (*e != 0) {
         memset(opts, 0, sizeof(opts));
-        opts[0] = *gfx_get_state();
-        list = gfx_begin_2d(list);
-        list = gfx_end_2d(ehf_draw(list, *e, opts));
+        opts[0] = *EhGe_GetInfo();
+        list = EhfDraw_SetupViewPre(list);
+        list = EhfDraw_SetupViewPost(EhfDraw_DrawParam(list, *e, opts));
     }
     return list;
 }
@@ -223,14 +223,14 @@ void title_module_stop(void)
 /* waits for the sounds to stop and loads the title banks */
 void title_sound_reset(int keep)
 {
-    snd_cmd_fefb_0();
-    while (snd_count_bgm() + snd_count_se() != 0)
-        sys_frame_wait();
-    snd_cmd_fefb();
-    bgm_fade(330);
+    YgSys_SndStopAll();
+    while (YgSys_SndGetPlayingNumBGM() + YgSys_SndGetPlayingNumSE() != 0)
+        blkVSync();
+    YgSys_SndUnLoadPackAll();
+    YgSys_SndLoadPack(330);
     if (keep == 0) {
-        bgm_fade(327);
-        bgm_fade(337);
+        YgSys_SndLoadPack(327);
+        YgSys_SndLoadPack(337);
     }
 }
 
@@ -240,7 +240,7 @@ int title_any_deck(void)
     int i;
 
     for (i = 2; i < 152; i++) {
-        if (deck_slot_get(i)->count > 0)
+        if (YgSys_GetUnlockNpcInfo(i)->count > 0)
             return 1;
     }
     return 0;
@@ -248,23 +248,23 @@ int title_any_deck(void)
 
 int title_flag8(void)
 {
-    return sysflag_test(8) != 0;
+    return YgSys_IsExtra(8) != 0;
 }
 
 void *title_msg_text(void *list, int x, int y, int w, int file, int id)
 {
     return title_text_left(list, x, y, w,
-                           table_get_entry(ehp_find(title_pack(), title_res_name(file), 0), id));
+                           YgSys_GetStrFromResource(EhFolder_SearchFile(title_pack(), title_res_name(file), 0), id));
 }
 
 /* text of a message table and where it starts when centered in w */
 void title_msg_center(int x, int w, int file, int id, unsigned short **text, int *tx, int *tw)
 {
-    unsigned short *s = table_get_entry(ehp_find(title_pack(), title_res_name(file), 0), id);
+    unsigned short *s = YgSys_GetStrFromResource(EhFolder_SearchFile(title_pack(), title_res_name(file), 0), id);
     int n;
 
     *text = s;
-    n = font_measure_text(s) >> 6;
+    n = YgFont_GetStrWidth(s) >> 6;
     *tx = x + (w - n) / 2;
     *tw = n;
 }
@@ -272,16 +272,16 @@ void title_msg_center(int x, int w, int file, int id, unsigned short **text, int
 void *title_msg_font(void *list, int x, int y, int w, int file, int id, int align, int fw, int fh,
                      unsigned int color)
 {
-    font_set_size(fw, fh);
-    font_set_color(color);
-    font_set_flag4(1);
+    YgFont_SetSize(fw, fh);
+    YgFont_SetDefaultColor(color);
+    YgFont_SetShadowFlg(1);
     return title_msg_draw(list, x, y, w, file, id, align);
 }
 
 void *title_msg_draw(void *list, int x, int y, int w, int file, int id, int align)
 {
     return title_text_draw(list, x, y, w, 0,
-                           table_get_entry(ehp_find(title_pack(), title_res_name(file), 0), id), align);
+                           YgSys_GetStrFromResource(EhFolder_SearchFile(title_pack(), title_res_name(file), 0), id), align);
 }
 
 /* align: 0 left, 1 centered, 2 wide, 3 wide centered if it fits, 4 boxed */
@@ -292,11 +292,11 @@ void *title_text_draw(void *list, int x, int y, int w, int a, unsigned short *te
 
     switch (align) {
     case 1:
-        tw = font_measure_text(text) >> 6;
+        tw = YgFont_GetStrWidth(text) >> 6;
         x += (w - tw) / 2;
         break;
     case 3:
-        n = font_measure_text(text) >> 6;
+        n = YgFont_GetStrWidth(text) >> 6;
         if (n < w) {
             tw = n;
             x += (w - n) / 2;
@@ -325,14 +325,14 @@ void title_story_start(int kind, int chr)
     short v[2];
     int set = kind;
 
-    deck_cur_get_u16_0(v);
+    YgSys_GetChapter(v);
     *(short *)&f = v[0];
     if (kind == 0 && f.b0)
         kind = f.kind;
     if (chr == 0)
         chr = f.chara;
-    deck_slot_set_level(chr, deck_slot_get_level(chr));
+    YgSys_SetNpcPairStatus(chr, YgSys_GetNpcPairStatus(chr));
     if (set != 0)
-        sysflag_apply(kind, chr);
+        YgSys_InitChapter(kind, chr);
     title_scene_push(2, 0);
 }

@@ -197,7 +197,7 @@ int duel_eff_fd058(DuelAct *a)
     case 0x7F: {
         int z;
         unsigned int i = duel_w_0891968C;
-        int atk = card_get_atk_q(duel.players[(1 - a->player) & 1].hand[i].id);
+        int atk = CARD_GetAtk2(duel.players[(1 - a->player) & 1].hand[i].id);
 
         if (atk != 0xFFFF) {
             for (z = 0; z <= 4; z++) {

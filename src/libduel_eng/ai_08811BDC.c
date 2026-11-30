@@ -16,13 +16,13 @@ int duel_0880A0B4(unsigned int p);
 int duel_hand_count_level(unsigned int p, int lvl);
 int duel_count_monsters(unsigned int p);
 int duel_count_name(unsigned int p, int id);
-int card_get_special_group(int);
-int card_get_level(int);
-int card_get_atk(int);
-int card_attribute_icon_is3(int);
-int card_attribute_icon_in_2_3(int id);
-int card_is_in_group_1a6f(int id);
-int card_is_in_group_1a6x(int id);
+int CARD_IsThisReverseMonster(int);
+int CARD_GetLevel(int);
+int CARD_GetAtk(int);
+int CARD_IsThisFusionMonster(int);
+int CARD_IsThisSpecialSummonMonster(int id);
+int CARD_IsNamedEHero(int id);
+int CARD_IsNamedDHero(int id);
 int duel_count_monsters_fn(unsigned int p, int (*fn)(int id));
 void duel_08809B50(unsigned int p, unsigned short id, unsigned short a);
 DuelCard *duel_0884C7CC(void);
@@ -86,7 +86,7 @@ int duel_08811BDC(DuelAct *a, DuelAct *b)
         case 0x171A:
             if (ap == 1 - a->player) {
                 id = duel.players[ap & 1].field[az].card.id;
-                if (card_get_level(id) >= 5 || card_attribute_icon_in_2_3(id) != 0) {
+                if (CARD_GetLevel(id) >= 5 || CARD_IsThisSpecialSummonMonster(id) != 0) {
                     return 1;
                 }
                 if (direct && atk >= duel.players[pl & 1].lp) {
@@ -115,7 +115,7 @@ int duel_08811BDC(DuelAct *a, DuelAct *b)
                     if (duel.players[tp & 1].field[tz].faceup == 0) {
                         return 0;
                     }
-                    if (card_get_special_group(duel.players[tp & 1].field[tz].card.id) != 0) {
+                    if (CARD_IsThisReverseMonster(duel.players[tp & 1].field[tz].card.id) != 0) {
                         return 1;
                     }
                     return 0;
@@ -183,13 +183,13 @@ int duel_08811BDC(DuelAct *a, DuelAct *b)
             return 0;
         case 0x13FE:
             if (ap == 1 - pl) {
-                if (card_attribute_icon_is3(duel.players[ap & 1].field[az].card.id) != 0) {
+                if (CARD_IsThisFusionMonster(duel.players[ap & 1].field[az].card.id) != 0) {
                     return 1;
                 }
             }
             return 0;
         case 0x195F:
-            if (duel_count_monsters_fn(pl, card_is_in_group_1a6f) == 0) {
+            if (duel_count_monsters_fn(pl, CARD_IsNamedEHero) == 0) {
                 return 0;
             }
         case 0x12C4:
@@ -292,7 +292,7 @@ int duel_08811BDC(DuelAct *a, DuelAct *b)
                         return 1;
                     }
                     duel_08809B50(pl, a->id, 0);
-                    if (card_get_atk(duel_0884C7CC()->id) >= atk) {
+                    if (CARD_GetAtk(duel_0884C7CC()->id) >= atk) {
                         return 1;
                     }
                 }
@@ -317,7 +317,7 @@ int duel_08811BDC(DuelAct *a, DuelAct *b)
                     if (duel_088BFFD8(pl, a->id, 0) < 2) {
                         return 0;
                     }
-                    if (card_get_special_group(id) != 0) {
+                    if (CARD_IsThisReverseMonster(id) != 0) {
                         return duel.players[tp & 1].field[tz].faceup;
                     }
                     if (atk >= tv) {
@@ -485,7 +485,7 @@ int duel_08812DBC(DuelAct *a)
             up = duel_grave_count_monsters(pl) * 100;
             break;
         case 0x14EB: /* minus half the ATK of the target */
-            up = -card_get_atk(duel.players[tp & 1].field[tz].card.id) / 2;
+            up = -CARD_GetAtk(duel.players[tp & 1].field[tz].card.id) / 2;
             break;
         case 0x14BE:
             up = -duel.players[pl & 1].lp;
@@ -563,10 +563,10 @@ int duel_08812DBC(DuelAct *a)
             }
             break;
         case 0x1A60:
-            if (pl == tp && card_is_in_group_1a6x(field_get_card(tp, tz)) != 0) {
+            if (pl == tp && CARD_IsNamedDHero(field_get_card(tp, tz)) != 0) {
                 up = 800;
             }
-            if (pl != tp && card_is_in_group_1a6x(field_get_card(ap, az)) != 0) {
+            if (pl != tp && CARD_IsNamedDHero(field_get_card(ap, az)) != 0) {
                 up = 800;
             }
             break;

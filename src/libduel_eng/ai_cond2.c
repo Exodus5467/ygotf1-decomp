@@ -242,7 +242,7 @@ int duel_ai_0881A61C(DuelAct *a)
     for (z = 0; z <= 4; z++) {
         if (duel_0884E3E4(a, a->player, z) != 0 &&
             (duel.players[a->player & 1].field[z].flags >> 22 & 1) + (duel.players[a->player & 1].field[z].flags >> 23 & 1) != 0 &&
-            card_attribute_icon_in_2_3(duel.players[a->player & 1].field[z].card.id) == 0) {
+            CARD_IsThisSpecialSummonMonster(duel.players[a->player & 1].field[z].card.id) == 0) {
             return 1;
         }
     }
@@ -256,7 +256,7 @@ int duel_ai_0881A6F8(DuelAct *a)
     for (z = 0; z <= 4; z++) {
         if (duel_0884E3E4(a, a->player, z) != 0 &&
             (duel.players[a->player & 1].field[z].flags >> 22 & 1) + (duel.players[a->player & 1].field[z].flags >> 23 & 1) != 0 &&
-            (int)card_get_level(duel.players[a->player & 1].field[z].card.id) <= 4) {
+            (int)CARD_GetLevel(duel.players[a->player & 1].field[z].card.id) <= 4) {
             return 1;
         }
     }
@@ -337,7 +337,7 @@ int duel_ai_0881AB94(DuelAct *a, int b)
     i = 0;
     if (duel.players[a->player & 1].n_hand != 0) {
         do {
-            r = !card_is_attribute6(duel.players[a->player & 1].hand[i].id);
+            r = !CARD_IsThisToonMonster(duel.players[a->player & 1].hand[i].id);
             if (!r) {
                 return 1;
             }
@@ -395,7 +395,7 @@ int duel_ai_0881AE54(DuelAct *a, int b)
 
 int duel_ai_0881AEB4(DuelAct *a)
 {
-    if (duel_count_monsters_fn(a->player, card_is_attribute7) != 0) {
+    if (duel_count_monsters_fn(a->player, CARD_IsThisSpiritMonster) != 0) {
         return !(duel_0886CD24(a, a->player) < 2);
     }
     return 0;
@@ -435,7 +435,7 @@ int duel_ai_0881B06C(DuelAct *a)
     int z;
 
     for (z = 0; z < 5; z++) {
-        if (card_get_special_group(duel.players[a->player & 1].field[z].card.id) != 0 &&
+        if (CARD_IsThisReverseMonster(duel.players[a->player & 1].field[z].card.id) != 0 &&
             duel.players[a->player & 1].field[z].faceup == 0) {
             return 1;
         }
@@ -555,7 +555,7 @@ int duel_ai_0881B55C(DuelAct *a)
         do {
             unsigned int id = duel.players[a->player & 1].hand[i].id;
 
-            if (card_is_monster(id) != 0 && card_is_in_group_16a3(id) != 0) {
+            if (CARD_IsMonster(id) != 0 && CARD_IsNamedDarkScorpion(id) != 0) {
                 return 1;
             }
             i++;
@@ -571,7 +571,7 @@ int duel_ai_0881B674(DuelAct *a)
 
 int duel_ai_0881B6A0(DuelAct *a, int b)
 {
-    if (duel_count_monsters_fn(a->player, card_is_attribute0) == 0) {
+    if (duel_count_monsters_fn(a->player, CARD_IsThisNormalMonster) == 0) {
         return 0;
     }
     if (duel_08809F2C(a->player) < 1) {
@@ -704,7 +704,7 @@ int duel_ai_0881BB3C(DuelAct *a, int b)
         if (duel.players[a->player & 1].n_hand != 0) do {
             unsigned int id = duel.players[a->player & 1].hand[i].id;
 
-            if (card_is_monster(id) != 0 && card_attribute_icon_in_2_3(id) == 0 &&
+            if (CARD_IsMonster(id) != 0 && CARD_IsThisSpecialSummonMonster(id) == 0 &&
                 duel_count_free_monster_zones(a->player) != 0) {
                 int lv = duel_list_card_level(a->player, CARD_UID(duel.players[a->player & 1].hand[i]));
 
@@ -758,7 +758,7 @@ int duel_ai_0881BDB4(DuelAct *a)
                 unsigned int id = duel.players[a->player & 1].hand[i].id;
 
                 if (i != k) {
-                if (card_is_monster(id) != 0 && card_attribute_icon_in_2_3(id) == 0 &&
+                if (CARD_IsMonster(id) != 0 && CARD_IsThisSpecialSummonMonster(id) == 0 &&
                     duel_count_free_monster_zones(a->player) != 0) {
                     int lv = duel_list_card_level(a->player, CARD_UID(duel.players[a->player & 1].hand[i]));
 
@@ -789,7 +789,7 @@ int duel_ai_0881BF94(DuelAct *a)
             do {
                 unsigned int id = duel.players[a->player & 1].hand[i].id;
 
-                if (card_is_monster(id) != 0 && card_attribute_icon_in_2_3(id) == 0 &&
+                if (CARD_IsMonster(id) != 0 && CARD_IsThisSpecialSummonMonster(id) == 0 &&
                     duel_list_card_level(a->player, CARD_UID(duel.players[a->player & 1].hand[i])) >= 7) {
                     return 1;
                 }

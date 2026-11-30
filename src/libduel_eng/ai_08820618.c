@@ -30,7 +30,7 @@ int duel_ai_0882054C(DuelAct *a);
 void duel_08835F34(unsigned int p, int z, int i, int d);
 int duel_hand_find_name(unsigned int p, int id);
 int duel_0880AFC4(unsigned int p);
-int card_is_monster(int id);
+int CARD_IsMonster(int id);
 int duel_count_monsters(unsigned int p);
 int duel_count_name(unsigned int p, int id);
 int duel_hand_count_name(unsigned int p, unsigned short id);
@@ -49,11 +49,11 @@ void duel_088367A8(unsigned int p, int b, int id, int uid);
 int duel_find_effect_card(unsigned int p, int id, int z);
 int duel_count_free_st_zones(unsigned int p);
 int duel_df664(unsigned int p);
-int card_get_prop5_hi(int);
+int CARD_GetIcon(int);
 int duel_card_e59b0(int id);
 int duel_can_pay(unsigned int p, int id);
 int duel_0880A934(unsigned int p, unsigned short id);
-unsigned int card_get_type(int);
+unsigned int CARD_GetType(int);
 void duel_msg_send(unsigned short cmd, int arg, void *data, int len);
 int duel_08853660(void);
 int duel_d_find_name(unsigned int, int);
@@ -135,7 +135,7 @@ int duel_08820948(unsigned int p, int b)
         n = &pl->n_hand;
         do {
             id = pl->hand[i].id;
-            if (card_is_monster(id) != 0) {
+            if (CARD_IsMonster(id) != 0) {
                 ok = 1;
                 switch (id) {
                 case 0x18B4:
@@ -304,7 +304,7 @@ int duel_08821094(unsigned int p)
     DuelAiCard *e = duel_ai_monster_cards;
 
     for (i = 0; i < 0x103; e++, i++) {
-        if (card_is_monster(e->id) != 0 && duel_08814EC8(p, &duel_ai_monster_cards[i], 0) != 0) {
+        if (CARD_IsMonster(e->id) != 0 && duel_08814EC8(p, &duel_ai_monster_cards[i], 0) != 0) {
             return 1;
         }
     }
@@ -498,11 +498,11 @@ int duel_08821888(unsigned int p)
             m = &pl->n_hand;
             do {
                 id = pl->hand[i].id;
-                if (card_is_monster(id) == 0 && duel_can_pay(p, id) != 0 && duel_0880A934(p, id) != 0 &&
+                if (CARD_IsMonster(id) == 0 && duel_can_pay(p, id) != 0 && duel_0880A934(p, id) != 0 &&
                     duel_card_e59b0(id) == 0) {
                     ok = 1;
-                    if (card_get_type(id) == 0x16) {
-                        ok = card_get_prop5_hi(id) == 5;
+                    if (CARD_GetType(id) == 0x16) {
+                        ok = CARD_GetIcon(id) == 5;
                         if (!ok) {
                             ok = duel_count_active(0x49C) != 0;
                         }
@@ -707,8 +707,8 @@ void duel_088C44E4(unsigned int p, int id);
 void duel_088D1B20(unsigned int p, unsigned int mask);
 void duel_088CC178(unsigned int p, int z, unsigned int v);
 void duel_088C87A8(unsigned int p, int z, unsigned short id, unsigned short a, unsigned short b);
-int card_is_in_group_1a2f(int);
-int card_get_kind(int id);
+int CARD_IsNamedBattery(int);
+int CARD_GetAttr(int id);
 int duel_field_attr_is(unsigned int p, int z, int attr);
 int duel_field_base_atk(unsigned int p, int z);
 void duel_field_stats(unsigned int p, int z, DuelStats *st);
@@ -834,7 +834,7 @@ int duel_ai_atk_08822000(void)
             }
             break;
         case 0x1A1D:
-            if (a->n != 0 && card_is_in_group_1a2f(duel.list[a->uids[0]].id) != 0) {
+            if (a->n != 0 && CARD_IsNamedBattery(duel.list[a->uids[0]].id) != 0) {
                 duel_088CC178(a->player, a->zone, duel.list[a->uids[0]].id * 10);
             }
             break;
@@ -851,7 +851,7 @@ int duel_ai_atk_08822000(void)
         case 0x1A30:
             if (a->n != 0) {
                 k = a->locs[0];
-                if (duel_field_attr_is(k & 0xFF, (unsigned char)((k & 0xFFFF) >> 8), card_get_kind(id)) != 0) {
+                if (duel_field_attr_is(k & 0xFF, (unsigned char)((k & 0xFFFF) >> 8), CARD_GetAttr(id)) != 0) {
                     duel_088CC178(a->player, a->zone, 1);
                 }
             }
@@ -891,7 +891,7 @@ int duel_ai_atk_08822000(void)
             id2 = duel.list[a->uids[i]].id;
             switch (id2) {
             case 0x14BA:
-                if (a->player != (a->locs[i] & 0xFF) || card_get_type(a->id) != card_get_type(id2)) {
+                if (a->player != (a->locs[i] & 0xFF) || CARD_GetType(a->id) != CARD_GetType(id2)) {
                     break;
                 }
             case 0x14F3: {
@@ -983,9 +983,9 @@ int duel_ai_atk_08822000(void)
 
 extern unsigned char duel_b_08914A2F;
 
-int card_is_attribute6(int id);
-int card_attribute_icon_in_2_3(int id);
-int card_get_special_group(int);
+int CARD_IsThisToonMonster(int id);
+int CARD_IsThisSpecialSummonMonster(int id);
+int CARD_IsThisReverseMonster(int);
 int duel_field_level(unsigned int p, int z);
 void duel_088C448C(int p, int a);
 void duel_088D1438(unsigned int p, int z, int a, int b);
@@ -1027,7 +1027,7 @@ int duel_ai_atk_088230CC(void)
         return 0;
     case 1:
         f = 0;
-        if (card_is_attribute6(a->id) != 0 && card_attribute_icon_in_2_3(a->id) != 0) {
+        if (CARD_IsThisToonMonster(a->id) != 0 && CARD_IsThisSpecialSummonMonster(a->id) != 0) {
             f = 1;
         }
         duel_cmd((a->player ? 0x8000 : 0) | 0x2C, a->id, a->zone, f + 1);
@@ -1103,7 +1103,7 @@ int duel_ai_atk_088230CC(void)
                               ev.uid, *(unsigned int *)&ev);
                 break;
             }
-            if (card_get_special_group(a->id) != 0) {
+            if (CARD_IsThisReverseMonster(a->id) != 0) {
                 int e = *(int *)&ev;
 
                 code = (unsigned short)a->id | ((a->player << 31 & 0x80000000 | 0xE200000) | a->zone << 16 & 0x1F0000);
@@ -1124,7 +1124,7 @@ extern unsigned int duel_w_089149F0;
 extern unsigned int duel_w_08914A00;
 
 int duel_no_1a1b(unsigned int p);
-int card_is_attribute9(int);
+int CARD_IsThisToken(int);
 void duel_088C77D4(unsigned int p, unsigned short id, unsigned short a, unsigned short b);
 int duel_field_atk(unsigned int p, int z);
 void duel_088328C8(unsigned int p, unsigned short a, unsigned int x, unsigned int y);
@@ -1188,7 +1188,7 @@ int duel_ai_sum_088239EC(void)
         duel_ai_atk_step++;
         return 0;
     case 2:
-        if (card_is_attribute9(a->id) != 0) {
+        if (CARD_IsThisToken(a->id) != 0) {
             duel_cmd((a->player ? 0x8000 : 0) | 0x48, (unsigned char)(a->b5 | a->kind << 1 | a->zone << 4) << 8, a->id, 0);
         } else {
             if (a->id == 0x1578) {
@@ -1359,7 +1359,7 @@ int duel_ai_sum_088239EC(void)
     }
 }
 
-int card_is_group_c(int id);
+int CARD_IsSelfSpecialSummonMonster(int id);
 void duel_088C78E0(unsigned int p);
 
 /* Steps of a special summon [?]: targets, then the summon steps of duel_ai_sum_088239EC. */
@@ -1415,7 +1415,7 @@ int duel_ai_atk_08824798(void)
             duel_088CC178(a->player, a->zone, duel_atk_rec.locs[0] * 700);
             break;
         }
-        if (card_is_group_c(a->id) != 0) {
+        if (CARD_IsSelfSpecialSummonMonster(a->id) != 0) {
             duel_ai_atk_step = 3;
         } else {
             duel_ai_atk_step = 8;
@@ -1463,7 +1463,7 @@ int duel_088C4730(unsigned int, int, int, int);
 void duel_088C7CF0(void);
 void duel_088C89BC(unsigned int p, int z, int id, int c);
 void duel_msg_send3(unsigned short cmd, unsigned short a, unsigned short b, unsigned short c);
-int card_same_name(int id, int id2);
+int CARD_IsThisSameCard(int id, int id2);
 
 #define DUEL_EV2(q, z, kind, id) ((unsigned int)(z) << 16 & 0x1F0000 | (((unsigned int)(q) << 31 & 0x80000000) | ((kind) << 25 & 0x7E000000) | 0x200000) | ((id) & 0xFFFF))
 
@@ -1552,7 +1552,7 @@ int duel_ai_atk_update(void)
                 kind = a->b5 ? 6 : 9;
                 break;
             case 2:
-                if (card_is_attribute6(id) != 0 && card_attribute_icon_in_2_3(id) != 0) {
+                if (CARD_IsThisToonMonster(id) != 0 && CARD_IsThisSpecialSummonMonster(id) != 0) {
                     kind = 8;
                 } else {
                     kind = 7;
@@ -1608,7 +1608,7 @@ int duel_ai_atk_update(void)
                     for (k = 0; k < 2; k++) {
                         q = duel_turn_player ^ k;
                         if (duel_slot_e8170(q, 10, 0x183F) != 0 &&
-                            (card_same_name(a->id, 0xFE4) != 0 || card_same_name(a->id, 0xFE5) != 0)) {
+                            (CARD_IsThisSameCard(a->id, 0xFE4) != 0 || CARD_IsThisSameCard(a->id, 0xFE5) != 0)) {
                             duel_0884F30C(((unsigned int)q << 31 & 0x80000000) | (kind << 25 & 0x7E000000) | ((q != a->player) << 24 & 0x1000000) | 0x2A183F,
                                           CARD_UID(duel.players[q & 1].field[10].card), *(unsigned int *)&ev);
                         }
@@ -1780,7 +1780,7 @@ void duel_08826000(unsigned int p, int z)
     duel_atk_rec.id = id;
     duel_atk_rec.mode = 2;
     duel_h_08914A18 = 2;
-    if (card_is_attribute6(id) != 0) {
+    if (CARD_IsThisToonMonster(id) != 0) {
         duel_h_08914A18 = 4;
     }
     duel_h_08914A1A = 0;

@@ -7,12 +7,12 @@
 
 void fld_chr_model_quads(int which, FieldVtx *q, int dir, int anim, int frame);
 void fld_chr_sprite_quad(int which, FieldVtx *q, FieldChr *c);
-void *gim_set_texture_sub(void *list, void *gim, int a, int b, int c, int frame);
+void *EhGimPckt_SetTextureFrameLevel(void *list, void *gim, int a, int b, int c, int frame);
 void *fld_fx_draw(void *list, void *fx);
 void fld_ortho_begin(void);
 void fld_ortho_end(void);
-FieldCamera *camera_get(void);
-void mat4_transform_vec4(Vec4 *out, Mat4 *m, Vec4 *v);
+FieldCamera *tgCamera_GetCamera(void);
+void sceVfpuMatrix4Transform(Vec4 *out, Mat4 *m, Vec4 *v);
 void fld_sprite_quad(float x, FieldVtx *q, int tw, int th, int u, int v, int w, int h, float y,
                      unsigned int color);
 
@@ -42,24 +42,24 @@ void *fld_chr_draw_model(void *list, FieldChr *c)
     }
     if (tex == 0)
         return list;
-    list = gim_set_texture_frame(list, (void *)tex, 0);
-    list = dl_enable(list, 1);
-    mtx_set_mode(2);
-    mtx_push();
-    mtx_identity();
-    q = dl_alloc_inline(&list, sizeof(FieldVtx) * 4);
+    list = EhGimPckt_SetTextureFrame(list, (void *)tex, 0);
+    list = EhPckt_GuEnable(list, 1);
+    EhGum_MatrixMode(2);
+    EhGum_PushMatrix();
+    EhGum_LoadIdentity();
+    q = EhPckt_GuGetMemory(&list, sizeof(FieldVtx) * 4);
     fld_chr_model_quads(1, q, c->dir, *(volatile int *)&c->anim, c->frame);
-    mtx_load((Mat4 *)c->shadow);
-    list = draw_array(list, 4, 0x19F, 4, 0, q);
-    q = dl_alloc_inline(&list, sizeof(FieldVtx) * 4);
+    EhGum_LoadMatrix((Mat4 *)c->shadow);
+    list = EhGumPckt_DrawArray(list, 4, 0x19F, 4, 0, q);
+    q = EhPckt_GuGetMemory(&list, sizeof(FieldVtx) * 4);
     fld_chr_model_quads(0, q, c->dir, *(volatile int *)&c->anim, c->frame);
     m = *(Mat4 *)c->shadow;
-    mat4_identity(&t);
-    mat4_translate(&t, &t, (Vec4 *)&g->light);
-    mat4_mul(&m, &t, (Mat4 *)c->shadow);
-    mtx_load(&m);
-    list = draw_array(list, 4, 0x19F, 4, 0, q);
-    mtx_pop();
+    sceVfpuMatrix4Unit(&t);
+    sceVfpuMatrix4Transfer(&t, &t, (Vec4 *)&g->light);
+    sceVfpuMatrix4Mul(&m, &t, (Mat4 *)c->shadow);
+    EhGum_LoadMatrix(&m);
+    list = EhGumPckt_DrawArray(list, 4, 0x19F, 4, 0, q);
+    EhGum_PopMatrix();
     if (c->fx != 0)
         list = fld_fx_draw(list, (void *)c->fx);
     return list;
@@ -170,7 +170,7 @@ void *fld_chr_draw_sprite(void *list, FieldChr *c)
     int frame;
     int pframe;
 
-    if (charmap_lookup2(c->id, &p) != 0) {
+    if (YgSys_GetChrComponent(c->id, &p) != 0) {
         switch (p.b) {
         case 0:         /* one body: the tests of 3 and 2 stay, 3 takes the likely copy, 2 branches to the body */
         case 2:
@@ -187,18 +187,18 @@ void *fld_chr_draw_sprite(void *list, FieldChr *c)
         frame = 0;
         pframe = 0;
     }
-    list = dl_enable(list, 1);
-    q = dl_alloc_inline(&list, sizeof(FieldVtx) * 4);
+    list = EhPckt_GuEnable(list, 1);
+    q = EhPckt_GuGetMemory(&list, sizeof(FieldVtx) * 4);
     fld_chr_sprite_quad(1, q, c);
     fld_ortho_begin();
-    list = gim_set_texture_sub(list, (void *)c->tex[1], 0, 0, 0, frame);
-    list = draw_array(list, 4, 0x19F, 4, 0, q);
+    list = EhGimPckt_SetTextureFrameLevel(list, (void *)c->tex[1], 0, 0, 0, frame);
+    list = EhGumPckt_DrawArray(list, 4, 0x19F, 4, 0, q);
     fld_ortho_end();
-    q = dl_alloc_inline(&list, sizeof(FieldVtx) * 4);
+    q = EhPckt_GuGetMemory(&list, sizeof(FieldVtx) * 4);
     fld_chr_sprite_quad(0, q, c);
     fld_ortho_begin();
-    list = gim_set_texture_sub(list, (void *)c->tex[0], 0, 0, 0, pframe);
-    list = draw_array(list, 4, 0x19F, 4, 0, q);
+    list = EhGimPckt_SetTextureFrameLevel(list, (void *)c->tex[0], 0, 0, 0, pframe);
+    list = EhGumPckt_DrawArray(list, 4, 0x19F, 4, 0, q);
     fld_ortho_end();
     if (c->fx != 0)
         list = fld_fx_draw(list, (void *)c->fx);
@@ -209,9 +209,9 @@ extern int field_chr_sprite_cells[5][7][2];     /* 0x08834C14 sheet cell (u, v) 
 extern signed char field_chr_sprite_dy[][5][7]; /* 0x08834D30 vertical offset by size, facing and frame */
 int fld_chr_group(int id);
 int fld_chr_size(int id);
-void mtx_get34(Mat4 *m);
-void mat4_scale(Mat4 *out, Mat4 *m, float s);
-void mat4_transform_vec4(Vec4 *out, Mat4 *m, Vec4 *v);
+void EhGum_StoreMatrix(Mat4 *m);
+void sceVfpuMatrix4Scale(Mat4 *out, Mat4 *m, float s);
+void sceVfpuMatrix4Transform(Vec4 *out, Mat4 *m, Vec4 *v);
 
 /* the quad of a sprite character (which 1 the body sheet, 0 the head sheet) at the screen position
    of its matrix: the cell by facing (five columns, mirrored for the left facings) and frame */
@@ -236,7 +236,7 @@ void fld_chr_sprite_quad(int which, FieldVtx *q, FieldChr *c)
     Mat4 model __attribute__((aligned(16)));
     Mat4 m __attribute__((aligned(16)));
 
-    camera_get();
+    tgCamera_GetCamera();
     switch (dir) {
     case 1:
         col = 0;
@@ -300,27 +300,27 @@ void fld_chr_sprite_quad(int which, FieldVtx *q, FieldChr *c)
         }
         break;
     }
-    mtx_set_mode(0);
-    mtx_get34(&proj);
-    mtx_set_mode(1);
-    mtx_get34(&view);
-    mtx_set_mode(2);
-    mtx_get34(&model);
-    mat4_scale(&proj, &proj, 64.0f);
-    mat4_identity(&m);
-    mat4_mul(&m, &m, &view);
-    mat4_mul(&m, &m, (Mat4 *)c->shadow);
-    mat4_mul(&m, &m, &proj);
+    EhGum_MatrixMode(0);
+    EhGum_StoreMatrix(&proj);
+    EhGum_MatrixMode(1);
+    EhGum_StoreMatrix(&view);
+    EhGum_MatrixMode(2);
+    EhGum_StoreMatrix(&model);
+    sceVfpuMatrix4Scale(&proj, &proj, 64.0f);
+    sceVfpuMatrix4Unit(&m);
+    sceVfpuMatrix4Mul(&m, &m, &view);
+    sceVfpuMatrix4Mul(&m, &m, (Mat4 *)c->shadow);
+    sceVfpuMatrix4Mul(&m, &m, &proj);
     a.w = 1.0f;
     a.x = 0.0f;
     a.y = 0.0f;
     a.z = 0.0f;
-    mat4_transform_vec4(&a, &m, &a);
+    sceVfpuMatrix4Transform(&a, &m, &a);
     b.y = 1.25f;
     b.w = 1.0f;
     b.x = 0.0f;
     b.z = 0.0f;
-    mat4_transform_vec4(&b, &m, &b);
+    sceVfpuMatrix4Transform(&b, &m, &b);
     switch (which) {
     case 0:
         q[0].u = (u + 51) / 512.0f;
@@ -383,26 +383,26 @@ void fld_chr_sprite_quad(int which, FieldVtx *q, FieldChr *c)
 
 void fld_ortho_begin(void)
 {
-    mtx_set_mode(0);
-    mtx_push();
-    mtx_identity();
-    mtx_ortho(-240.0f, 240.0f, -136.0f, 136.0f, -10000.0f, 10000.0f);
-    mtx_set_mode(1);
-    mtx_push();
-    mtx_identity();
-    mtx_set_mode(2);
-    mtx_push();
-    mtx_identity();
+    EhGum_MatrixMode(0);
+    EhGum_PushMatrix();
+    EhGum_LoadIdentity();
+    EhGum_Ortho(-240.0f, 240.0f, -136.0f, 136.0f, -10000.0f, 10000.0f);
+    EhGum_MatrixMode(1);
+    EhGum_PushMatrix();
+    EhGum_LoadIdentity();
+    EhGum_MatrixMode(2);
+    EhGum_PushMatrix();
+    EhGum_LoadIdentity();
 }
 
 void fld_ortho_end(void)
 {
-    mtx_set_mode(2);
-    mtx_pop();
-    mtx_set_mode(1);
-    mtx_pop();
-    mtx_set_mode(0);
-    mtx_pop();
+    EhGum_MatrixMode(2);
+    EhGum_PopMatrix();
+    EhGum_MatrixMode(1);
+    EhGum_PopMatrix();
+    EhGum_MatrixMode(0);
+    EhGum_PopMatrix();
 }
 
 /* flat sprite (frame % 6 of tex[0]) at the character matrix, raised by 1.078 and moved by
@@ -410,7 +410,7 @@ void fld_ortho_end(void)
 void *fld_chr_draw_flat(void *list, FieldChr *c)
 {
     int f = c->frame % 6;
-    FieldVtx *q = dl_alloc_inline(&list, sizeof(FieldVtx) * 4);
+    FieldVtx *q = EhPckt_GuGetMemory(&list, sizeof(FieldVtx) * 4);
     Mat4 m __attribute__((aligned(16)));
     Mat4 t __attribute__((aligned(16)));
     Vec4 p;
@@ -418,9 +418,9 @@ void *fld_chr_draw_flat(void *list, FieldChr *c)
 
     fld_sprite_quad(0.0f, q, 512, 512, field_chr_flat_cells[f][0], field_chr_flat_cells[f][1], 256, 170,
                     0.0f, 0xFFFFFFFF);
-    mtx_set_mode(2);
-    mtx_push();
-    mtx_identity();
+    EhGum_MatrixMode(2);
+    EhGum_PushMatrix();
+    EhGum_LoadIdentity();
     {
         char *d = (char *)&p;
         int n = 16;
@@ -430,11 +430,11 @@ void *fld_chr_draw_flat(void *list, FieldChr *c)
                 *d++ = 0;
             } while (--n);
     }
-    rot = *(Mat4 *)camera_get()->rot;
+    rot = *(Mat4 *)tgCamera_GetCamera()->rot;
     p.y = 1.078125f;
-    mat4_identity(&t);
-    mat4_translate(&t, &t, &p);
-    mat4_mul(&m, &t, (Mat4 *)c->shadow);
+    sceVfpuMatrix4Unit(&t);
+    sceVfpuMatrix4Transfer(&t, &t, &p);
+    sceVfpuMatrix4Mul(&m, &t, (Mat4 *)c->shadow);
     {
         Vec4 tmp = field_chr_flat_ofs;
 
@@ -443,12 +443,12 @@ void *fld_chr_draw_flat(void *list, FieldChr *c)
         rot.m[14] = 0.0f;
         p = *(Vec4 *)&tmp;
     }
-    mat4_transform_vec4(&p, &rot, &p);
-    mat4_translate(&m, &m, &p);
-    mtx_load(&m);
-    list = gim_set_texture(list, (void *)c->tex[0]);
-    list = draw_array(list, 4, 0x19F, 4, 0, q);
-    mtx_pop();
+    sceVfpuMatrix4Transform(&p, &rot, &p);
+    sceVfpuMatrix4Transfer(&m, &m, &p);
+    EhGum_LoadMatrix(&m);
+    list = EhGimPckt_SetTextureSimple(list, (void *)c->tex[0]);
+    list = EhGumPckt_DrawArray(list, 4, 0x19F, 4, 0, q);
+    EhGum_PopMatrix();
     return list;
 }
 
@@ -523,7 +523,7 @@ int fld_chr_tex(int id)
     CharmapPos p;
     int r;
 
-    if (charmap_lookup2(id, &p) != 0) {
+    if (YgSys_GetChrComponent(id, &p) != 0) {
         switch (p.b) {
         case 0:
         case 1:
@@ -548,7 +548,7 @@ int fld_chr_size(int id)
     CharmapPos p;
     int r;
 
-    if (charmap_lookup2(id, &p) != 0) {
+    if (YgSys_GetChrComponent(id, &p) != 0) {
         switch (p.b) {
         case 1:
             r = 0;
@@ -574,7 +574,7 @@ int fld_chr_group(int id)
     CharmapPos p;
     int r;
 
-    if (charmap_lookup2(id, &p) != 0) {
+    if (YgSys_GetChrComponent(id, &p) != 0) {
         switch (p.a) {
         default:
         case 0:

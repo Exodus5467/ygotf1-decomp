@@ -24,7 +24,7 @@ int duel_0884ACD8(unsigned int p, int msg);
 void duel_cmd(unsigned short cmd, unsigned short a, unsigned short b, unsigned short c);
 void duel_088AFD5C(int kind, unsigned int a);
 int field_get_card(unsigned int, int);
-int card_is_monster(int id);
+int CARD_IsMonster(int id);
 void duel_088C4448(unsigned int, int, int);
 int duel_count_tributable_except(unsigned int p, unsigned short src);
 int duel_08845070(int);
@@ -34,7 +34,7 @@ int duel_count_active(int id);
 void duel_088C4564(unsigned int p, int n);
 int duel_slot_e12e0(unsigned int p, int z, int id, unsigned int q);
 int duel_08809F2C(unsigned int p);
-unsigned short *card_get_name(int id);
+unsigned short *CARD_GetCardName(int id);
 void duel_wfmt_s();
 void duel_wfmt_d();
 int duel_0884AD18(int msg);
@@ -145,7 +145,7 @@ int duel_088451E8(void)
                 }
                 id = field_get_card(q, z);
                 r = 0;
-                if (card_is_monster(id)) {
+                if (CARD_IsMonster(id)) {
                     if (z >= 5) {
                         continue;
                     }
@@ -208,7 +208,7 @@ int duel_088451E8(void)
             }
             uid = field_get_card(p, z);
             r = 0;
-            if (card_is_monster(uid)) {
+            if (CARD_IsMonster(uid)) {
                 if (z >= 5) {
                     continue;
                 }
@@ -268,7 +268,7 @@ int duel_088451E8(void)
                 duel_w_08919624 = 0;
             }
         } else {
-            duel_wfmt_s(txt1, 0xE8, card_get_name(id));
+            duel_wfmt_s(txt1, 0xE8, CARD_GetCardName(id));
             duel_wfmt_d(txt2, txt1, duel_08845070(id));
             duel_0884AD18((int)txt2);
         }
@@ -289,7 +289,7 @@ int duel_088451E8(void)
             duel_w_08919600++;
             return 0;
         }
-        duel_wfmt_s(txt120, 0xE9, card_get_name(field_get_card(p, duel_w_08919608)));
+        duel_wfmt_s(txt120, 0xE9, CARD_GetCardName(field_get_card(p, duel_w_08919608)));
         duel_0884AD18((int)txt120);
         duel_w_08919600++;
         return 0;
@@ -319,7 +319,7 @@ int duel_088451E8(void)
             duel_w_08919600++;
             return 0;
         }
-        duel_wfmt_s(txt130, 0xDB, card_get_name(field_get_card(q, duel_w_08919608)));
+        duel_wfmt_s(txt130, 0xDB, CARD_GetCardName(field_get_card(q, duel_w_08919608)));
         duel_0884AD18((int)txt130);
         duel_w_08919600++;
         return 0;

@@ -3,8 +3,8 @@
 // @rodata 0x0887539C-0x0887544C
 /* GE display lists: a double-buffered heap with a jump table of 16 layers at the start of each
    half (a layer's list is spliced in by a JUMP from the previous one), and one function per GE
-   state or primitive that builds the command words on the stack and appends them with dl_push
-   (which records the default of each opcode for dl_state_flush). */
+   state or primitive that builds the command words on the stack and appends them with EhGe_SetRegs
+   (which records the default of each opcode for EhGe_Recover). */
 #include "psp.h"
 #include "libc.h"
 #include "ehsys.h"
@@ -32,44 +32,44 @@ extern DlState dl;                     /* 0x089055F4 */
 #define ADDR(op, p) (((unsigned int)(p) & 0xFFFFFF) | (op))
 #define FBITS(f) (*(unsigned int *)&(f) >> 8)
 
-unsigned int *dl_push(unsigned int *list, unsigned int *words, int n);
-unsigned int *dl_push1(unsigned int *list, unsigned int cmd);
+unsigned int *EhGe_SetRegs(unsigned int *list, unsigned int *words, int n);
+unsigned int *EhGe_SetReg1(unsigned int *list, unsigned int cmd);
 int sceGuSendList(int mode, void *list, int a2, int a3, void *arg);
 void sceGuStart(int cid, void *list, int size);
 int sceGuFinish(void);
-void ehf_prim_reset(void);
+void Efs_Prim_LocalInit(void);
 void sceKernelDcacheWritebackInvalidateAll(void);
 
-int dl_layers_reset(int half);
-int dl_layers_link(void);
+int lEhPckt_InitPacket(int half);
+int lEhPckt_FinishPacket(void);
 
-void dl_set_mode(int mode)
+void EhPad_SetPowerHold(int mode)
 {
     dl_mode = mode;
 }
 
-int dl_init(HeapSpec *h)
+int EhPckt_Init(HeapSpec *h)
 {
     dl.heap = ALLEGREX_UNCACHED((unsigned int)h->addr);
     dl.size = h->size;
-    dl_layers_reset(0);
+    lEhPckt_InitPacket(0);
     dl.sent = 0;
-    sys_config_init();
+    Eh_sceGuWorkInit();
     return 1;
 }
 
-int dl_submit(void)
+int EhPckt_Exec(void)
 {
-    dl_layers_link();
+    lEhPckt_FinishPacket();
     dl.sent = dl.buf;
     sceGuSendList(0, dl.buf, 0, 4, dl_send_arg);
-    dl_layers_reset(dl.half == 0);
+    lEhPckt_InitPacket(dl.half == 0);
     return 1;
 }
 
 /* Starts half `half` of the heap: empty layers, FINISH/END after the jump table, and the list of
    layer 0 opened right after it. */
-int dl_layers_reset(int half)
+int lEhPckt_InitPacket(int half)
 {
     DlState *const d = &dl;
     unsigned int *j;
@@ -97,13 +97,13 @@ int dl_layers_reset(int half)
     d->lists[0] = p + (((unsigned int)sceGuFinish() >> 2) - 2);
     d->half = half;
     d->cur = 0;
-    ehf_prim_reset();
+    Efs_Prim_LocalInit();
     return 1;
 }
 
 /* Before sending: the END of the current layer becomes the frame size, and every jump-table
    entry jumps over the layers that were never opened. */
-int dl_layers_link(void)
+int lEhPckt_FinishPacket(void)
 {
     DlState *const d = &dl;
     unsigned int *e;
@@ -138,7 +138,7 @@ int dl_layers_link(void)
 
 /* Switches to layer `layer`: the current one is closed with a JUMP back into the chain and the new
    one resumes where it stopped (or starts at the jump table). Returns where to write. */
-unsigned int *dl_select_layer(int layer, int *size)
+unsigned int *EhPckt_Open(int layer, int *size)
 {
     DlState *const d = &dl;
     unsigned int *p;
@@ -166,25 +166,25 @@ unsigned int *dl_select_layer(int layer, int *size)
     return p;
 }
 
-int dl_set_list(unsigned int *list)
+int EhPckt_Close(unsigned int *list)
 {
     dl.flag = 0;
     dl.lists[dl.cur] = list;
     return 1;
 }
 
-void dl_set_cur_list_base(void *p)
+void EhPckt_SetPtr(void *p)
 {
     dl.cur_list_base = p;
 }
 
-void *dl_get_cur_list_base(void)
+void *EhPckt_GetPtr(void)
 {
     return dl.cur_list_base;
 }
 
 /* Pads with zeros to a 64-byte boundary. */
-unsigned int *dl_align64(unsigned int *list)
+unsigned int *EhPckt_Align64(unsigned int *list)
 {
     while ((unsigned int)list & 0x3F) {
         *list++ = 0;
@@ -192,21 +192,21 @@ unsigned int *dl_align64(unsigned int *list)
     return list;
 }
 
-int dl_get_layer(void)
+int EhPckt_GetCurType(void)
 {
     return dl.cur;
 }
 
-int dl_get_flag(void)
+int EhPckt_Dbg_GetIsOpened(void)
 {
     return dl.flag;
 }
 
 /* Reserves `bytes` inside the list (jumped over) and moves *list past them. */
 #ifdef __MWERKS__
-void dl_alloc_inline(unsigned int **list, int bytes)
-#else /* port: the callers use the reserved bytes, the result of dl_push that mwcc leaves in $v0 */
-unsigned int *dl_alloc_inline(unsigned int **list, int bytes)
+void EhPckt_GuGetMemory(unsigned int **list, int bytes)
+#else /* port: the callers use the reserved bytes, the result of EhGe_SetRegs that mwcc leaves in $v0 */
+unsigned int *EhPckt_GuGetMemory(unsigned int **list, int bytes)
 #endif
 {
     unsigned int *l = *list;
@@ -216,10 +216,10 @@ unsigned int *dl_alloc_inline(unsigned int **list, int bytes)
     cmd[0] = (((unsigned int)end & 0xFF000000) >> 24 & 0xF) << 16 | 0x10000000;
     cmd[1] = ADDR(0x08000000, end);
 #ifdef __MWERKS__
-    dl_push(l, cmd, 2);
+    EhGe_SetRegs(l, cmd, 2);
     *list = end;
 #else
-    l = dl_push(l, cmd, 2);
+    l = EhGe_SetRegs(l, cmd, 2);
     *list = end;
     return l;
 #endif
@@ -227,9 +227,9 @@ unsigned int *dl_alloc_inline(unsigned int **list, int bytes)
 
 /* Forma que bate (rodada 33, busca conjunta de forma x ordem das instruções): sx antes de sy, a borda direita
    num temporário próprio (`right`) e o -1 de x numa instrução separada, y numa expressão só. */
-unsigned int *dl_enable(unsigned int *list, int state)
+unsigned int *EhPckt_GuEnable(unsigned int *list, int state)
 {
-    SysConf *c = &sys_conf;
+    SysConf *c = &EhSceGuWork;
     unsigned int cmd[4] = { 0 };
     int op = 0;
     unsigned int y;
@@ -259,7 +259,7 @@ unsigned int *dl_enable(unsigned int *list, int state)
         cmd[1] = y | 0xD5000000 | x;
         cmd[2] = 0x15000000;
         cmd[3] = y | 0x16000000 | x;
-        list = dl_push(list, cmd, 4);
+        list = EhGe_SetRegs(list, cmd, 4);
         c->scissor_on = 1;
         break;
     case 3:
@@ -318,20 +318,20 @@ unsigned int *dl_enable(unsigned int *list, int state)
         break;
     case 21:
         cmd[0] = c->tfunc_comp << 8 | 0xC9010000 | c->tfunc;
-        list = dl_push(list, cmd, 1);
+        list = EhGe_SetRegs(list, cmd, 1);
         c->tfunc_double = 1;
         break;
     }
     if (op != 0) {
         cmd[0] = op << 24 | 1;
-        list = dl_push(list, cmd, 1);
+        list = EhGe_SetRegs(list, cmd, 1);
     }
     return list;
 }
 
-unsigned int *dl_disable(unsigned int *list, int state)
+unsigned int *EhPckt_GuDisable(unsigned int *list, int state)
 {
-    SysConf *c = &sys_conf;
+    SysConf *c = &EhSceGuWork;
     unsigned int cmd[4] = { 0 };
     unsigned int x;
     int op = 0;
@@ -351,7 +351,7 @@ unsigned int *dl_disable(unsigned int *list, int state)
         cmd[1] = y | 0xD5000000 | x;
         cmd[2] = 0x15000000;
         cmd[3] = y | 0x16000000 | x;
-        list = dl_push(list, cmd, 4);
+        list = EhGe_SetRegs(list, cmd, 4);
         c->scissor_on = 0;
         break;
     case 3:
@@ -410,19 +410,19 @@ unsigned int *dl_disable(unsigned int *list, int state)
         break;
     case 21:
         cmd[0] = c->tfunc_comp << 8 | 0xC9000000 | c->tfunc;
-        list = dl_push(list, cmd, 1);
+        list = EhGe_SetRegs(list, cmd, 1);
         c->tfunc_double = 0;
         break;
     }
     if (op != 0) {
         cmd[0] = op << 24;
-        list = dl_push(list, cmd, 1);
+        list = EhGe_SetRegs(list, cmd, 1);
     }
     return list;
 }
 
 /* VTYPE, the index buffer when the vertex type has one, the vertex buffer and PRIM. */
-unsigned int *dl_draw_array(unsigned int *list, int prim, unsigned int vtype, int count, void *indices, void *vertices)
+unsigned int *EhPckt_GuDrawArray(unsigned int *list, int prim, unsigned int vtype, int count, void *indices, void *vertices)
 {
     unsigned int cmd[6] = { 0 };
     int n;
@@ -436,11 +436,11 @@ unsigned int *dl_draw_array(unsigned int *list, int prim, unsigned int vtype, in
     cmd[n++] = BASE(vertices);
     cmd[n++] = ADDR(0x01000000, vertices);
     cmd[n++] = prim << 16 | 0x04000000 | count;
-    return dl_push(list, cmd, n);
+    return EhGe_SetRegs(list, cmd, n);
 }
 
 /* Same with `times` PRIM commands over consecutive vertices. */
-unsigned int *dl_draw_array_n(unsigned int *list, int prim, unsigned int vtype, int count, int times, void *indices, void *vertices)
+unsigned int *EhPckt_GuDrawArrayN(unsigned int *list, int prim, unsigned int vtype, int count, int times, void *indices, void *vertices)
 {
     unsigned int cmd[5] = { 0 };
     int n;
@@ -455,15 +455,15 @@ unsigned int *dl_draw_array_n(unsigned int *list, int prim, unsigned int vtype, 
     }
     cmd[n++] = BASE(vertices);
     cmd[n++] = ADDR(0x01000000, vertices);
-    p = dl_push(list, cmd, n);
+    p = EhGe_SetRegs(list, cmd, n);
     for (i = 0; i < times; i++) {
-        p = dl_push1(p, prim << 16 | 0x04000000 | count);
+        p = EhGe_SetReg1(p, prim << 16 | 0x04000000 | count);
     }
     return p;
 }
 
 /* Bezier patch (BEZIER). */
-unsigned int *dl_draw_bezier(unsigned int *list, unsigned int vtype, int ucount, int vcount, void *indices, void *vertices)
+unsigned int *EhPckt_GuDrawBezier(unsigned int *list, unsigned int vtype, int ucount, int vcount, void *indices, void *vertices)
 {
     unsigned int cmd[6] = { 0 };
     int n;
@@ -477,11 +477,11 @@ unsigned int *dl_draw_bezier(unsigned int *list, unsigned int vtype, int ucount,
     cmd[n++] = BASE(vertices);
     cmd[n++] = ADDR(0x01000000, vertices);
     cmd[n++] = vcount << 8 | 0x05000000 | ucount;
-    return dl_push(list, cmd, n);
+    return EhGe_SetRegs(list, cmd, n);
 }
 
 /* Spline surface (SPLINE). */
-unsigned int *dl_draw_spline(unsigned int *list, unsigned int vtype, int ucount, int vcount, int uedge, int vedge, void *indices, void *vertices)
+unsigned int *EhPckt_GuDrawSpline(unsigned int *list, unsigned int vtype, int ucount, int vcount, int uedge, int vedge, void *indices, void *vertices)
 {
     unsigned int cmd[6] = { 0 };
     int n;
@@ -495,18 +495,18 @@ unsigned int *dl_draw_spline(unsigned int *list, unsigned int vtype, int ucount,
     cmd[n++] = BASE(vertices);
     cmd[n++] = ADDR(0x01000000, vertices);
     cmd[n++] = ucount | (vcount << 8 | (vedge << 18 | 0x06000000 | uedge << 16));
-    return dl_push(list, cmd, n);
+    return EhGe_SetRegs(list, cmd, n);
 }
 
-unsigned int *dl_patch_divide(unsigned int *list, int u, int v)
+unsigned int *EhPckt_GuPatchDivide(unsigned int *list, int u, int v)
 {
     unsigned int cmd[1] = { 0 };
 
     cmd[0] = v << 8 | 0x36000000 | u;
-    return dl_push(list, cmd, 1);
+    return EhGe_SetRegs(list, cmd, 1);
 }
 
-unsigned int *dl_patch_prim(unsigned int *list, int prim)
+unsigned int *EhPckt_GuPatchPrim(unsigned int *list, int prim)
 {
     unsigned int cmd[1] = { 0 };
 
@@ -517,7 +517,7 @@ unsigned int *dl_patch_prim(unsigned int *list, int prim)
     } else {
         cmd[0] = 0x37000000;
     }
-    return dl_push(list, cmd, 1);
+    return EhGe_SetRegs(list, cmd, 1);
 }
 
 typedef struct SpriteVtx {
@@ -527,8 +527,8 @@ typedef struct SpriteVtx {
 
 /* One sprite (two vertices inlined after a JUMP), the texture rectangle mirrored by flip_uv
    (1 u, 2 v, 3 both) and the screen rectangle by flip_xy (1 y, 2 both, 3 x); sizes come from
-   draw_set_offsets. */
-unsigned int *draw_sprite(unsigned int *list, int x, int y, int z, int u, int v, int flip_uv, int flip_xy)
+   EhPckt_GuSpriteMode. */
+unsigned int *EhPckt_GuDrawSprite(unsigned int *list, int x, int y, int z, int u, int v, int flip_uv, int flip_xy)
 {
     SpriteVtx vt[2];
     unsigned int cmd[11] = { 0 };
@@ -537,12 +537,12 @@ unsigned int *draw_sprite(unsigned int *list, int x, int y, int z, int u, int v,
 
     vt[0].u = u;
     vt[0].v = v;
-    vt[1].u = u + sys_conf.sprite_size[0];
-    vt[1].v = v + sys_conf.sprite_size[1];
+    vt[1].u = u + EhSceGuWork.sprite_size[0];
+    vt[1].v = v + EhSceGuWork.sprite_size[1];
     vt[0].x = x;
     vt[0].y = y;
-    vt[1].x = x + sys_conf.sprite_size[2];
-    vt[1].y = y + sys_conf.sprite_size[3];
+    vt[1].x = x + EhSceGuWork.sprite_size[2];
+    vt[1].y = y + EhSceGuWork.sprite_size[3];
     vt[0].z = z;
     vt[1].z = z;
     if (flip_uv == 0) {
@@ -586,22 +586,22 @@ unsigned int *draw_sprite(unsigned int *list, int x, int y, int z, int u, int v,
     cmd[8] = BASE((char *)list + 8);
     cmd[9] = ADDR(0x01000000, (char *)list + 8);
     cmd[10] = 0x04060002;
-    return dl_push(list, cmd, 11);
+    return EhGe_SetRegs(list, cmd, 11);
 }
 
-unsigned int *draw_set_offsets(unsigned int *list, int tw, int th, int w, int h)
+unsigned int *EhPckt_GuSpriteMode(unsigned int *list, int tw, int th, int w, int h)
 {
-    sys_conf.sprite_size[0] = tw;
-    sys_conf.sprite_size[1] = th;
-    sys_conf.sprite_size[2] = w;
-    sys_conf.sprite_size[3] = h;
+    EhSceGuWork.sprite_size[0] = tw;
+    EhSceGuWork.sprite_size[1] = th;
+    EhSceGuWork.sprite_size[2] = w;
+    EhSceGuWork.sprite_size[3] = h;
     return list;
 }
 
-/* Opens a primitive whose vertex count is patched by dl_prim_end. */
-unsigned int *dl_prim_begin(unsigned int *list, unsigned int vtype, int prim, void *indices, void *vertices)
+/* Opens a primitive whose vertex count is patched by EhPckt_GuEndObject. */
+unsigned int *EhPckt_GuBeginObject(unsigned int *list, unsigned int vtype, int prim, void *indices, void *vertices)
 {
-    SysConf *c = &sys_conf;
+    SysConf *c = &EhSceGuWork;
     unsigned int cmd[8] = { 0 };
     int n = 0;
     unsigned int ib = vtype >> 11 & 3;
@@ -617,21 +617,21 @@ unsigned int *dl_prim_begin(unsigned int *list, unsigned int vtype, int prim, vo
     c->prim = &cmd[n++];
     *c->prim = 0x10000000;
     cmd[n++] = 0x09000000;
-    return dl_push(list, cmd, n);
+    return EhGe_SetRegs(list, cmd, n);
 }
 
-unsigned int *dl_prim_end(unsigned int *list)
+unsigned int *EhPckt_GuEndObject(unsigned int *list)
 {
-    unsigned int *p = sys_conf.prim;
+    unsigned int *p = EhSceGuWork.prim;
 
     p[0] = ((unsigned int)list >> 24 & 0xF) << 16 | 0x10000000;
     p[1] = ADDR(0x09000000, list);
-    sys_conf.prim = 0;
+    EhSceGuWork.prim = 0;
     return list;
 }
 
 /* Bone matrix `index` (BOFS + 12 BONE). */
-unsigned int *dl_bone_matrix(unsigned int *list, int index, float *m)
+unsigned int *EhPckt_GuBoneMatrix(unsigned int *list, int index, float *m)
 {
     unsigned int cmd[14] = { 0xFF000000 };
     unsigned int *u = (unsigned int *)m;
@@ -649,19 +649,19 @@ unsigned int *dl_bone_matrix(unsigned int *list, int index, float *m)
     cmd[11] = (u[12] >> 8 & 0xFFFFFF) | 0x2B000000;
     cmd[12] = (u[13] >> 8 & 0xFFFFFF) | 0x2B000000;
     cmd[13] = (u[14] >> 8 & 0xFFFFFF) | 0x2B000000;
-    return dl_push(list, cmd, 14);
+    return EhGe_SetRegs(list, cmd, 14);
 }
 
-unsigned int *dl_morph_weight(float w, unsigned int *list, int index)
+unsigned int *EhPckt_GuMorphWeight(float w, unsigned int *list, int index)
 {
     unsigned int cmd[2] = { 0xFF000000 };
 
     cmd[1] = (index + 0x2C) << 24 | (*(unsigned int *)&w >> 8 & 0xFFFFFF);
-    return dl_push(list, cmd, 2);
+    return EhGe_SetRegs(list, cmd, 2);
 }
 
 /* Loads a matrix straight into the list: 0 projection (4x4), 1 world, 2 view, 3 texture (4x3). */
-unsigned int *dl_set_matrix(unsigned int *list, int type, float *m)
+unsigned int *EhPckt_GuSetMatrix(unsigned int *list, int type, float *m)
 {
     unsigned int *u = (unsigned int *)m;
     unsigned int *p;
@@ -714,7 +714,7 @@ unsigned int *dl_set_matrix(unsigned int *list, int type, float *m)
 }
 
 /* Depth range (sceGuDepthRange): viewport Z scale/center and the min/max Z clamp. */
-unsigned int *dl_depth_range(unsigned int *list, int near, int far)
+unsigned int *EhPckt_GuDepthRange(unsigned int *list, int near, int far)
 {
     unsigned int cmd[4] = { 0 };
     float center;
@@ -730,20 +730,20 @@ unsigned int *dl_depth_range(unsigned int *list, int near, int far)
     cmd[1] = (FBITS(center) & 0xFFFFFF) | 0x47000000;
     cmd[2] = ADDR(0xD6000000, ALLEGREX_MIN(near, far));
     cmd[3] = ADDR(0xD7000000, ALLEGREX_MAX(near, far));
-    list = dl_push(list, cmd, 4);
-    sys_conf.near_z = near;
-    sys_conf.far_z = far;
+    list = EhGe_SetRegs(list, cmd, 4);
+    EhSceGuWork.near_z = near;
+    EhSceGuWork.far_z = far;
     return list;
 }
 
 /* Same range with the center moved by `bias`. */
-unsigned int *dl_depth_range_i(unsigned int *list, int bias)
+unsigned int *EhPckt_GuDepthOffset(unsigned int *list, int bias)
 {
     unsigned int cmd[4] = { 0 };
     float center;
     float scale;
-    int near = sys_conf.near_z;
-    int far = sys_conf.far_z;
+    int near = EhSceGuWork.near_z;
+    int far = EhSceGuWork.far_z;
     int sum;
     int half;
 
@@ -756,10 +756,10 @@ unsigned int *dl_depth_range_i(unsigned int *list, int bias)
     cmd[1] = (FBITS(center) & 0xFFFFFF) | 0x47000000;
     cmd[2] = ADDR(0xD6000000, ALLEGREX_MIN(near, far));
     cmd[3] = ADDR(0xD7000000, ALLEGREX_MAX(near, far));
-    return dl_push(list, cmd, 4);
+    return EhGe_SetRegs(list, cmd, 4);
 }
 
-unsigned int *dl_viewport(unsigned int *list, int cx, int cy, int w, int h)
+unsigned int *EhPckt_GuViewport(unsigned int *list, int cx, int cy, int w, int h)
 {
     float x = cx;
     float y = cy;
@@ -771,20 +771,20 @@ unsigned int *dl_viewport(unsigned int *list, int cx, int cy, int w, int h)
     cmd[1] = FBITS(sy) | 0x43000000;
     cmd[2] = FBITS(x) | 0x45000000;
     cmd[3] = FBITS(y) | 0x46000000;
-    return dl_push(list, cmd, 4);
+    return EhGe_SetRegs(list, cmd, 4);
 }
 
-unsigned int *dl_offset(unsigned int *list, int x, int y)
+unsigned int *EhPckt_GuOffset(unsigned int *list, int x, int y)
 {
     unsigned int cmd[2] = { 0 };
 
     cmd[0] = x << 4 | 0x4C000000;
     cmd[1] = y << 4 | 0x4D000000;
-    return dl_push(list, cmd, 2);
+    return EhGe_SetRegs(list, cmd, 2);
 }
 
 /* Material ambient (with alpha), diffuse and specular from one color. */
-unsigned int *dl_color(unsigned int *list, unsigned int color)
+unsigned int *EhPckt_GuColor(unsigned int *list, unsigned int color)
 {
     unsigned int cmd[4] = { 0 };
     unsigned int rgb = color & 0xFFFFFF;
@@ -793,11 +793,11 @@ unsigned int *dl_color(unsigned int *list, unsigned int color)
     cmd[1] = color >> 24 | 0x58000000;
     cmd[2] = rgb | 0x56000000;
     cmd[3] = rgb | 0x57000000;
-    return dl_push(list, cmd, 4);
+    return EhGe_SetRegs(list, cmd, 4);
 }
 
 /* Light `n`: position/direction and type (sceGuLight). */
-unsigned int *dl_light(unsigned int *list, int n, int type, int comp, float *pos)
+unsigned int *EhPckt_GuLight(unsigned int *list, int n, int type, int comp, float *pos)
 {
     unsigned int cmd[4] = { 0 };
     unsigned int *u = (unsigned int *)pos;
@@ -820,11 +820,11 @@ unsigned int *dl_light(unsigned int *list, int n, int type, int comp, float *pos
         break;
     }
     cmd[3] |= type << 8 | c;
-    return dl_push(list, cmd, 4);
+    return EhGe_SetRegs(list, cmd, 4);
 }
 
 /* Light `n` ambient (1), diffuse (2) or specular (4) color (sceGuLightColor). */
-unsigned int *dl_light_color(unsigned int *list, int n, int comp, unsigned int color)
+unsigned int *EhPckt_GuLightColor(unsigned int *list, int n, int comp, unsigned int color)
 {
     unsigned int cmd[1] = { 0 };
     int op;
@@ -842,11 +842,11 @@ unsigned int *dl_light_color(unsigned int *list, int n, int comp, unsigned int c
         break;
     }
     cmd[0] |= op << 24;
-    return dl_push(list, cmd, 1);
+    return EhGe_SetRegs(list, cmd, 1);
 }
 
 /* Light `n` spot direction, exponent and cutoff (sceGuLightSpot). */
-unsigned int *dl_light_spot(float exponent, float cutoff, unsigned int *list, int n, float *dir)
+unsigned int *EhPckt_GuLightSpot(float exponent, float cutoff, unsigned int *list, int n, float *dir)
 {
     unsigned int cmd[5] = { 0 };
     unsigned int *u = (unsigned int *)dir;
@@ -886,11 +886,11 @@ unsigned int *dl_light_spot(float exponent, float cutoff, unsigned int *list, in
         cmd[4] |= 0x7A000000;
         break;
     }
-    return dl_push(list, cmd, 5);
+    return EhGe_SetRegs(list, cmd, 5);
 }
 
 /* Light `n` attenuation (sceGuLightAtt). */
-unsigned int *dl_light_att(float a, float b, float c, unsigned int *list, int n)
+unsigned int *EhPckt_GuLightAtt(float a, float b, float c, unsigned int *list, int n)
 {
     unsigned int cmd[3] = { 0 };
 
@@ -898,33 +898,33 @@ unsigned int *dl_light_att(float a, float b, float c, unsigned int *list, int n)
     cmd[0] = FBITS(a) | (n + 0x7B) << 24;
     cmd[1] = FBITS(b) | (n + 0x7C) << 24;
     cmd[2] = FBITS(c) | (n + 0x7D) << 24;
-    return dl_push(list, cmd, 3);
+    return EhGe_SetRegs(list, cmd, 3);
 }
 
-unsigned int *dl_light_mode(unsigned int *list, int mode)
+unsigned int *EhPckt_GuLightMode(unsigned int *list, int mode)
 {
     unsigned int cmd[1] = { 0 };
 
     cmd[0] = mode | 0x5E000000;
-    return dl_push(list, cmd, 1);
+    return EhGe_SetRegs(list, cmd, 1);
 }
 
-unsigned int *dl_ambient_light(unsigned int *list, unsigned int color)
+unsigned int *EhPckt_GuAmbient(unsigned int *list, unsigned int color)
 {
     unsigned int cmd[2] = { 0 };
 
     cmd[0] = color & 0xFFFFFF | 0x5C000000;
     cmd[1] = color >> 24 | 0x5D000000;
-    return dl_push(list, cmd, 2);
+    return EhGe_SetRegs(list, cmd, 2);
 }
 
-unsigned int *dl_ambient_color(unsigned int *list, unsigned int color)
+unsigned int *EhPckt_GuAmbientColor(unsigned int *list, unsigned int color)
 {
     unsigned int cmd[2] = { 0 };
 
     cmd[0] = color & 0xFFFFFF | 0x55000000;
     cmd[1] = color >> 24 | 0x58000000;
-    return dl_push(list, cmd, 2);
+    return EhGe_SetRegs(list, cmd, 2);
 }
 
 unsigned int *dl_specular_power(float p, unsigned int *list)
@@ -932,11 +932,11 @@ unsigned int *dl_specular_power(float p, unsigned int *list)
     unsigned int cmd[1] = { 0 };
 
     cmd[0] = FBITS(p) | 0x5B000000;
-    return dl_push(list, cmd, 1);
+    return EhGe_SetRegs(list, cmd, 1);
 }
 
 /* Material ambient (1, with alpha), diffuse (2) or specular (4) color (sceGuMaterial). */
-unsigned int *dl_material(unsigned int *list, int comp, unsigned int color)
+unsigned int *EhPckt_GuMaterial(unsigned int *list, int comp, unsigned int color)
 {
     unsigned int cmd[2] = { 0 };
     int n;
@@ -958,10 +958,10 @@ unsigned int *dl_material(unsigned int *list, int comp, unsigned int color)
         cmd[0] = rgb | 0x57000000;
         break;
     }
-    return dl_push(list, cmd, n);
+    return EhGe_SetRegs(list, cmd, n);
 }
 
-unsigned int *dl_material_colors(unsigned int *list, unsigned int emissive, unsigned int ambient, unsigned int diffuse, unsigned int specular)
+unsigned int *EhPckt_GuModelColor(unsigned int *list, unsigned int emissive, unsigned int ambient, unsigned int diffuse, unsigned int specular)
 {
     unsigned int cmd[4] = { 0 };
 
@@ -969,36 +969,36 @@ unsigned int *dl_material_colors(unsigned int *list, unsigned int emissive, unsi
     cmd[1] = diffuse & 0xFFFFFF | 0x56000000;
     cmd[2] = ambient & 0xFFFFFF | 0x55000000;
     cmd[3] = specular & 0xFFFFFF | 0x57000000;
-    return dl_push(list, cmd, 4);
+    return EhGe_SetRegs(list, cmd, 4);
 }
 
-unsigned int *dl_color_material(unsigned int *list, int comps)
+unsigned int *EhPckt_GuColorMaterial(unsigned int *list, int comps)
 {
     unsigned int cmd[1] = { 0 };
 
     cmd[0] = comps | 0x53000000;
-    return dl_push(list, cmd, 1);
+    return EhGe_SetRegs(list, cmd, 1);
 }
 
-unsigned int *dl_shade_model(unsigned int *list, int mode)
+unsigned int *EhPckt_GuShadeModel(unsigned int *list, int mode)
 {
     unsigned int cmd[1] = { 0 };
 
     cmd[0] = mode | 0x50000000;
-    return dl_push(list, cmd, 1);
+    return EhGe_SetRegs(list, cmd, 1);
 }
 
 /* Front face (sceGuFrontFace: 0x9B gets 1 for counter-clockwise). */
-unsigned int *dl_front_face(unsigned int *list, int cw)
+unsigned int *EhPckt_GuFrontFace(unsigned int *list, int cw)
 {
     unsigned int cmd[1] = { 0 };
 
     cmd[0] = !cw | 0x9B000000;
-    return dl_push(list, cmd, 1);
+    return EhGe_SetRegs(list, cmd, 1);
 }
 
 /* Texture image of mip level `mip`: address, buffer width, log2 of the size, TFLUSH. */
-unsigned int *dl_tex_image(unsigned int *list, int mip, int w, int h, int tbw, void *addr)
+unsigned int *EhPckt_GuTexImage(unsigned int *list, int mip, int w, int h, int tbw, void *addr)
 {
     unsigned int cmd[4] = { 0 };
     int lw;
@@ -1025,83 +1025,83 @@ unsigned int *dl_tex_image(unsigned int *list, int mip, int w, int h, int tbw, v
     cmd[1] |= (mip + 0xA8) << 24;
     cmd[2] &= 0xFFFFFF;
     cmd[2] |= (mip + 0xB8) << 24;
-    return dl_push(list, cmd, 4);
+    return EhGe_SetRegs(list, cmd, 4);
 }
 
-unsigned int *dl_tex_mode(unsigned int *list, int psm, int maxmips, int a2, int swizzle)
+unsigned int *EhPckt_GuTexMode(unsigned int *list, int psm, int maxmips, int a2, int swizzle)
 {
     unsigned int cmd[3] = { 0, 0, 0xCB000000 };
 
     cmd[0] = swizzle | (maxmips << 16 | 0xC2000000 | a2 << 8);
     cmd[1] = psm | 0xC3000000;
-    list = dl_push(list, cmd, 3);
-    sys_conf.tex_psm = psm;
+    list = EhGe_SetRegs(list, cmd, 3);
+    EhSceGuWork.tex_psm = psm;
     return list;
 }
 
-unsigned int *dl_set_tex_filter(unsigned int *list, int min, int mag)
+unsigned int *EhPckt_GuTexFilter(unsigned int *list, int min, int mag)
 {
     unsigned int cmd[1] = { 0 };
 
     cmd[0] = mag << 8 | 0xC6000000 | min;
-    return dl_push(list, cmd, 1);
+    return EhGe_SetRegs(list, cmd, 1);
 }
 
-unsigned int *dl_tex_func(unsigned int *list, int func, int comp)
+unsigned int *EhPckt_GuTexFunc(unsigned int *list, int func, int comp)
 {
     unsigned int cmd[1] = { 0 };
 
-    cmd[0] = func | (sys_conf.tfunc_double << 16 | 0xC9000000 | comp << 8);
-    list = dl_push(list, cmd, 1);
-    sys_conf.tfunc = func;
-    sys_conf.tfunc_comp = comp;
+    cmd[0] = func | (EhSceGuWork.tfunc_double << 16 | 0xC9000000 | comp << 8);
+    list = EhGe_SetRegs(list, cmd, 1);
+    EhSceGuWork.tfunc = func;
+    EhSceGuWork.tfunc_comp = comp;
     return list;
 }
 
-unsigned int *dl_tex_wrap(unsigned int *list, int u, int v)
+unsigned int *EhPckt_GuTexWrap(unsigned int *list, int u, int v)
 {
     unsigned int cmd[1] = { 0 };
 
     cmd[0] = v << 8 | 0xC7000000 | u;
-    return dl_push(list, cmd, 1);
+    return EhGe_SetRegs(list, cmd, 1);
 }
 
 /* Mipmap level mode and bias (sceGuTexLevelMode). */
-unsigned int *dl_tex_level_mode(float bias, unsigned int *list, int mode)
+unsigned int *EhPckt_GuTexLevelMode(float bias, unsigned int *list, int mode)
 {
     unsigned int cmd[1] = { 0 };
 
     cmd[0] = (int)(bias * 16.0f) << 16 | 0xC8000000 | mode;
-    return dl_push(list, cmd, 1);
+    return EhGe_SetRegs(list, cmd, 1);
 }
 
 /* Texture LOD slope (sceGuTexSlope). */
-unsigned int *dl_tex_slope(float f, unsigned int *list)
+unsigned int *EhPckt_GuTexSlope(float f, unsigned int *list)
 {
     unsigned int cmd[1] = { 0 };
 
     cmd[0] = FBITS(f) | 0xD0000000;
-    return dl_push(list, cmd, 1);
+    return EhGe_SetRegs(list, cmd, 1);
 }
 
-unsigned int *dl_tex_map_mode(unsigned int *list, int mode, int a, int b)
+unsigned int *EhPckt_GuTexMapMode(unsigned int *list, int mode, int a, int b)
 {
     unsigned int cmd[2] = { 0 };
 
-    cmd[0] = sys_conf.tex_proj << 8 | 0xC0000000 | mode;
+    cmd[0] = EhSceGuWork.tex_proj << 8 | 0xC0000000 | mode;
     cmd[1] = b << 8 | 0xC1000000 | a;
-    list = dl_push(list, cmd, 2);
-    sys_conf.tex_map = mode;
+    list = EhGe_SetRegs(list, cmd, 2);
+    EhSceGuWork.tex_map = mode;
     return list;
 }
 
-unsigned int *dl_tex_proj_map_mode(unsigned int *list, int mode)
+unsigned int *EhPckt_GuTexProjMapMode(unsigned int *list, int mode)
 {
     unsigned int cmd[1] = { 0 };
 
-    cmd[0] = mode << 8 | 0xC0000000 | sys_conf.tex_map;
-    list = dl_push(list, cmd, 1);
-    sys_conf.tex_proj = mode;
+    cmd[0] = mode << 8 | 0xC0000000 | EhSceGuWork.tex_map;
+    list = EhGe_SetRegs(list, cmd, 1);
+    EhSceGuWork.tex_proj = mode;
     return list;
 }
 
@@ -1111,7 +1111,7 @@ unsigned int *dl_tex_offset(float u, float v, unsigned int *list)
 
     cmd[0] = FBITS(u) | 0x4A000000;
     cmd[1] = FBITS(v) | 0x4B000000;
-    return dl_push(list, cmd, 2);
+    return EhGe_SetRegs(list, cmd, 2);
 }
 
 unsigned int *dl_tex_scale(float u, float v, unsigned int *list)
@@ -1120,54 +1120,54 @@ unsigned int *dl_tex_scale(float u, float v, unsigned int *list)
 
     cmd[0] = FBITS(u) | 0x48000000;
     cmd[1] = FBITS(v) | 0x49000000;
-    return dl_push(list, cmd, 2);
+    return EhGe_SetRegs(list, cmd, 2);
 }
 
-unsigned int *dl_tex_env_color(unsigned int *list, unsigned int slope)
+unsigned int *EhPckt_GuTexEnvColor(unsigned int *list, unsigned int slope)
 {
     unsigned int cmd[1] = { 0 };
 
     cmd[0] = slope & 0xFFFFFF | 0xCA000000;
-    return dl_push(list, cmd, 1);
+    return EhGe_SetRegs(list, cmd, 1);
 }
 
 /* TSYNC */
-unsigned int *dl_tex_sync(unsigned int *list)
+unsigned int *EhPckt_GuTexSync(unsigned int *list)
 {
     unsigned int cmd[1] = { 0xCC000000 };
 
-    return dl_push(list, cmd, 1);
+    return EhGe_SetRegs(list, cmd, 1);
 }
 
 /* TFLUSH */
-unsigned int *dl_tex_flush(unsigned int *list)
+unsigned int *EhPckt_GuTexFlush(unsigned int *list)
 {
     unsigned int cmd[1] = { 0xCB000000 };
 
-    return dl_push(list, cmd, 1);
+    return EhGe_SetRegs(list, cmd, 1);
 }
 
 /* CLUT address and load of `n` blocks of 8 entries (sceGuClutLoad). */
-unsigned int *dl_clut_load(unsigned int *list, int n, void *clut)
+unsigned int *EhPckt_GuClutLoad(unsigned int *list, int n, void *clut)
 {
     unsigned int cmd[3] = { 0 };
 
     cmd[0] = ADDR(0xB0000000, clut);
     cmd[1] = ((unsigned int)clut >> 24 & 0xFF) << 16 | 0xB1000000;
     cmd[2] = n | 0xC4000000;
-    return dl_push(list, cmd, 3);
+    return EhGe_SetRegs(list, cmd, 3);
 }
 
-unsigned int *dl_clut_mode(unsigned int *list, int psm, int shift, int mask, int start)
+unsigned int *EhPckt_GuClutMode(unsigned int *list, int psm, int shift, int mask, int start)
 {
     unsigned int cmd[1] = { 0 };
 
     cmd[0] = psm | (shift << 2 | (start << 16 | 0xC5000000 | mask << 8));
-    return dl_push(list, cmd, 1);
+    return EhGe_SetRegs(list, cmd, 1);
 }
 
 /* Fog (sceGuFog): far, 1 / (far - near), color. */
-unsigned int *dl_fog(float near, float far, unsigned int *list, unsigned int color)
+unsigned int *EhPckt_GuFog(float near, float far, unsigned int *list, unsigned int color)
 {
     unsigned int cmd[3] = { 0 };
     float d;
@@ -1176,11 +1176,11 @@ unsigned int *dl_fog(float near, float far, unsigned int *list, unsigned int col
     cmd[0] = color & 0xFFFFFF | 0xCF000000;
     cmd[1] = FBITS(far) | 0xCD000000;
     cmd[2] = FBITS(d) | 0xCE000000;
-    return dl_push(list, cmd, 3);
+    return EhGe_SetRegs(list, cmd, 3);
 }
 
-/* Scissor and region; only emitted while the scissor test is on (dl_enable 2 applies it). */
-unsigned int *dl_scissor(unsigned int *list, int x, int y, int w, int h)
+/* Scissor and region; only emitted while the scissor test is on (EhPckt_GuEnable 2 applies it). */
+unsigned int *EhPckt_GuScissor(unsigned int *list, int x, int y, int w, int h)
 {
     unsigned int cmd[4] = { 0 };
     unsigned int y1;
@@ -1192,79 +1192,79 @@ unsigned int *dl_scissor(unsigned int *list, int x, int y, int w, int h)
     cmd[1] = y1 | 0xD5000000 | x1;
     cmd[2] = y << 10 | 0x15000000 | x;
     cmd[3] = y1 | 0x16000000 | x1;
-    sys_conf.scissor_x = x;
-    sys_conf.scissor_y = y;
-    sys_conf.scissor_w = w;
-    sys_conf.scissor_h = h;
-    if (sys_conf.scissor_on != 0) {
-        list = dl_push(list, cmd, 4);
+    EhSceGuWork.scissor_x = x;
+    EhSceGuWork.scissor_y = y;
+    EhSceGuWork.scissor_w = w;
+    EhSceGuWork.scissor_h = h;
+    if (EhSceGuWork.scissor_on != 0) {
+        list = EhGe_SetRegs(list, cmd, 4);
     }
     return list;
 }
 
 /* Color test function, reference and mask (sceGuColorFunc). */
-unsigned int *dl_color_func(unsigned int *list, int func, unsigned int color, unsigned int mask)
+unsigned int *EhPckt_GuColorFunc(unsigned int *list, int func, unsigned int color, unsigned int mask)
 {
     unsigned int cmd[3] = { 0 };
 
     cmd[0] = func | 0xD8000000;
     cmd[1] = color & 0xFFFFFF | 0xD9000000;
     cmd[2] = mask & 0xFFFFFF | 0xDA000000;
-    return dl_push(list, cmd, 3);
+    return EhGe_SetRegs(list, cmd, 3);
 }
 
-unsigned int *dl_alpha_test(unsigned int *list, int func, int ref, int mask)
+unsigned int *EhPckt_GuAlphaFunc(unsigned int *list, int func, int ref, int mask)
 {
     unsigned int cmd[1] = { 0 };
 
     cmd[0] = func | (mask << 16 | 0xDB000000 | ref << 8);
-    return dl_push(list, cmd, 1);
+    return EhGe_SetRegs(list, cmd, 1);
 }
 
-unsigned int *dl_stencil_op(unsigned int *list, int fail, int zfail, int zpass)
+unsigned int *EhPckt_GuStencilFunc(unsigned int *list, int fail, int zfail, int zpass)
 {
     unsigned int cmd[1] = { 0 };
 
     cmd[0] = fail | (zpass << 16 | 0xDC000000 | zfail << 8);
-    return dl_push(list, cmd, 1);
+    return EhGe_SetRegs(list, cmd, 1);
 }
 
-unsigned int *dl_stencil_func(unsigned int *list, int func, int ref, int mask)
+unsigned int *EhPckt_GuStencilOp(unsigned int *list, int func, int ref, int mask)
 {
     unsigned int cmd[1] = { 0 };
 
     cmd[0] = func | (mask << 16 | 0xDD000000 | ref << 8);
-    return dl_push(list, cmd, 1);
+    return EhGe_SetRegs(list, cmd, 1);
 }
 
-unsigned int *dl_depth_func(unsigned int *list, int func)
+unsigned int *EhPckt_GuDepthFunc(unsigned int *list, int func)
 {
     unsigned int cmd[1] = { 0 };
 
     cmd[0] = func | 0xDE000000;
-    return dl_push(list, cmd, 1);
+    return EhGe_SetRegs(list, cmd, 1);
 }
 
-unsigned int *dl_depth_mask(unsigned int *list, int mask)
+unsigned int *EhPckt_GuDepthMask(unsigned int *list, int mask)
 {
     unsigned int cmd[1] = { 0 };
 
     cmd[0] = mask | 0xE7000000;
-    return dl_push(list, cmd, 1);
+    return EhGe_SetRegs(list, cmd, 1);
 }
 
-unsigned int *dl_blend_func(unsigned int *list, int op, int src, int dst, unsigned int srcfix, unsigned int dstfix)
+unsigned int *EhPckt_GuBlendFunc(unsigned int *list, int op, int src, int dst, unsigned int srcfix, unsigned int dstfix)
 {
     unsigned int cmd[3] = { 0 };
 
     cmd[0] = src | (op << 8 | 0xDF000000 | dst << 4);
     cmd[1] = srcfix & 0xFFFFFF | 0xE0000000;
     cmd[2] = dstfix & 0xFFFFFF | 0xE1000000;
-    return dl_push(list, cmd, 3);
+    return EhGe_SetRegs(list, cmd, 3);
 }
 
 /* 4x4 dither matrix (sceGuSetDither). */
-unsigned int *dl_dither(unsigned int *list, int *m)
+unsigned int *EhPckt_GuSetDither(unsigned int *list, int *m)
 {
     unsigned int cmd[4] = { 0 };
 
@@ -1272,49 +1272,49 @@ unsigned int *dl_dither(unsigned int *list, int *m)
     cmd[1] = m[4] & 0xF | ((m[5] & 0xF) << 4 | ((m[7] & 0xF) << 12 | 0xE3000000 | (m[6] & 0xF) << 8));
     cmd[2] = m[8] & 0xF | ((m[9] & 0xF) << 4 | ((m[11] & 0xF) << 12 | 0xE4000000 | (m[10] & 0xF) << 8));
     cmd[3] = m[12] & 0xF | ((m[13] & 0xF) << 4 | ((m[15] & 0xF) << 12 | 0xE5000000 | (m[14] & 0xF) << 8));
-    return dl_push(list, cmd, 4);
+    return EhGe_SetRegs(list, cmd, 4);
 }
 
-unsigned int *dl_logic_op(unsigned int *list, int op)
+unsigned int *EhPckt_GuLogicalOp(unsigned int *list, int op)
 {
     unsigned int cmd[1] = { 0 };
 
     cmd[0] = op | 0xE6000000;
-    return dl_push(list, cmd, 1);
+    return EhGe_SetRegs(list, cmd, 1);
 }
 
-unsigned int *dl_pixel_mask(unsigned int *list, unsigned int mask)
+unsigned int *EhPckt_GuPixelMask(unsigned int *list, unsigned int mask)
 {
     unsigned int cmd[2] = { 0 };
 
     cmd[0] = mask & 0xFFFFFF | 0xE8000000;
     cmd[1] = mask >> 24 | 0xE9000000;
-    return dl_push(list, cmd, 2);
+    return EhGe_SetRegs(list, cmd, 2);
 }
 
-unsigned int *dl_clear_color(unsigned int *list, unsigned int color)
+unsigned int *EhPckt_GuClearColor(unsigned int *list, unsigned int color)
 {
-    sys_conf.clear_color = color;
+    EhSceGuWork.clear_color = color;
     return list;
 }
 
-unsigned int *dl_clear_stencil(unsigned int *list, unsigned int s)
+unsigned int *EhPckt_GuClearDepth(unsigned int *list, unsigned int s)
 {
-    sys_conf.clear_stencil = s;
+    EhSceGuWork.clear_stencil = s;
     return list;
 }
 
-unsigned int *dl_clear_depth(unsigned int *list, unsigned int z)
+unsigned int *EhPckt_GuClearStencil(unsigned int *list, unsigned int z)
 {
-    sys_conf.clear_depth = z;
+    EhSceGuWork.clear_depth = z;
     return list;
 }
 
 /* Clears with sprites in clear mode (sceGuClear): one full-screen sprite, or 8 strips of 64
    pixels with the fast flag (0x10). */
-unsigned int *dl_clear(unsigned int *list, unsigned int flags)
+unsigned int *EhPckt_GuClear(unsigned int *list, unsigned int flags)
 {
-    SysConf *c = &sys_conf;
+    SysConf *c = &EhSceGuWork;
     int nv = 2;
     unsigned int cmd[64];
     int j;
@@ -1358,11 +1358,11 @@ unsigned int *dl_clear(unsigned int *list, unsigned int flags)
     cmd[nv * 3 + 5] = (unsigned int)(list + 2) & 0xFFFFFF | 0x01000000;
     cmd[nv * 3 + 6] = nv | 0x04060000;
     cmd[nv * 3 + 7] = 0xD3000000;
-    return dl_push(list, cmd, nv * 3 + 8);
+    return EhGe_SetRegs(list, cmd, nv * 3 + 8);
 }
 
 /* Block transfer (sceGuCopyImage). */
-unsigned int *dl_copy_image(unsigned int *list, int psm, int sx, int sy, int w, int h, int srcw, void *src, int dx, int dy, int dstw, void *dst)
+unsigned int *EhPckt_GuCopyImage(unsigned int *list, int psm, int sx, int sy, int w, int h, int srcw, void *src, int dx, int dy, int dstw, void *dst)
 {
     unsigned int cmd[8] = { 0 };
 
@@ -1374,5 +1374,5 @@ unsigned int *dl_copy_image(unsigned int *list, int psm, int sx, int sy, int w, 
     cmd[5] = dy << 10 | 0xEC000000 | dx;
     cmd[6] = (h - 1) << 10 | 0xEE000000 | w - 1;
     cmd[7] = (psm == 3) | 0xEA000000;
-    return dl_push(list, cmd, 8);
+    return EhGe_SetRegs(list, cmd, 8);
 }

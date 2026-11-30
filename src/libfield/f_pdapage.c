@@ -65,9 +65,9 @@ void *pda_draw_status(void *list, int x, int y)
         if (cards > 999)
             cards = 999;
     }
-    list = gim_set_texture(list, gim);
-    list = dl_ambient_color(list, 0xFFFFFFFF);
-    list = dl_set_tex_filter(list, 0, 0);
+    list = EhGimPckt_SetTextureSimple(list, gim);
+    list = EhPckt_GuAmbientColor(list, 0xFFFFFFFF);
+    list = EhPckt_GuTexFilter(list, 0, 0);
     fy = y + 0x13;
     list = pda_draw_frame(list, x + 3, fy, 0x25, 0x25, 0x580047);
     list = pda_draw_frame(list, x + 0x29, fy, 0xB1, 0x25, 0x580047);
@@ -77,16 +77,16 @@ void *pda_draw_status(void *list, int x, int y)
     list = pda_draw_frame(list, x + 3, fy + 0xB5, 0xD7, 0x16, 0x580047);
     if (cards >= 0)
         list = pda_draw_frame(list, x + 3, fy + 0xCC, 0xD7, 0x28, 0x580047);
-    list = gim_set_texture(list, gim);
-    list = dl_ambient_color(list, 0xFFFFFFFF);
-    list = dl_set_tex_filter(list, 0, 0);
-    list = draw_set_offsets(list, 0x1E, 0x1E, 0x1E, 0x1E);
-    list = draw_sprite(list, x + 6, y + 0x16, 0, 0x47, 0xB0, 0, 0);
-    if (cfg_get_language()) {
-        list = draw_set_offsets(list, 0x0E, 0x0D, 0x0E, 0x0D);
-        list = draw_sprite(list, x + 0x0D, y + 0xB4, 0, 0xAD, 0x44, 0, 0);
-        list = draw_sprite(list, x + 0x51, y + 0xB4, 0, 0xBB, 0x44, 0, 0);
-        list = draw_sprite(list, x + 0x93, y + 0xB4, 0, 0xC9, 0x44, 0, 0);
+    list = EhGimPckt_SetTextureSimple(list, gim);
+    list = EhPckt_GuAmbientColor(list, 0xFFFFFFFF);
+    list = EhPckt_GuTexFilter(list, 0, 0);
+    list = EhPckt_GuSpriteMode(list, 0x1E, 0x1E, 0x1E, 0x1E);
+    list = EhPckt_GuDrawSprite(list, x + 6, y + 0x16, 0, 0x47, 0xB0, 0, 0);
+    if (YgSys_GetLang()) {
+        list = EhPckt_GuSpriteMode(list, 0x0E, 0x0D, 0x0E, 0x0D);
+        list = EhPckt_GuDrawSprite(list, x + 0x0D, y + 0xB4, 0, 0xAD, 0x44, 0, 0);
+        list = EhPckt_GuDrawSprite(list, x + 0x51, y + 0xB4, 0, 0xBB, 0x44, 0, 0);
+        list = EhPckt_GuDrawSprite(list, x + 0x93, y + 0xB4, 0, 0xC9, 0x44, 0, 0);
     }
     if (cards >= 0) {
         cx = x + 0xAD;
@@ -94,78 +94,78 @@ void *pda_draw_status(void *list, int x, int y)
             cx -= 10;
         if (cards >= 100)
             cx -= 10;
-        list = draw_set_offsets(list, 0x11, 0x1E, 0x11, 0x1E);
-        list = draw_sprite(list, cx, y + 0xE4, 0, 0x100, 0x10, 0, 0);
+        list = EhPckt_GuSpriteMode(list, 0x11, 0x1E, 0x11, 0x1E);
+        list = EhPckt_GuDrawSprite(list, cx, y + 0xE4, 0, 0x100, 0x10, 0, 0);
     }
-    font_text_set(list);
-    font_set_size(0x0D, 0x0D);
-    font_set_color(FONT_BROWN);
+    YgFont_SetEhPckt(list);
+    YgFont_SetSize(0x0D, 0x0D);
+    YgFont_SetDefaultColor(FONT_BROWN);
     ty = y + 0x17;
     /* name */
     {
-        unsigned short *t = table_get_entry(fld_gim_get(5), 0x3E);
+        unsigned short *t = YgSys_GetStrFromResource(fld_gim_get(5), 0x3E);
 
-        font_draw_text((x + 0x2E) << 6, ty << 6, (480 - (x + 0x2E)) << 6, t);
+        YgFont_PrintLine64((x + 0x2E) << 6, ty << 6, (480 - (x + 0x2E)) << 6, t);
     }
-    w = font_measure_text(table_get_entry(fld_gim_get(5), 0x3E));
+    w = YgFont_GetStrWidth(YgSys_GetStrFromResource(fld_gim_get(5), 0x3E));
     {
-        unsigned short *name = sysstate_get_name();
+        unsigned short *name = YgSys_GetUserName();
 
         cx = x + 0x2E + ((w >> 6) + 2);
-        font_draw_text(cx << 6, ty << 6, (480 - cx) << 6, name);
+        YgFont_PrintLine64(cx << 6, ty << 6, (480 - cx) << 6, name);
     }
     /* day */
-    font_draw_text((x + 0x2E) << 6, (ty + 0xF) << 6, (480 - (x + 0x2E)) << 6, table_get_entry(fld_gim_get(5), 0x3F));
-    pda_draw_number(0, x + 0xCF, ty + 0xF, day_next(), 9, 3);
+    YgFont_PrintLine64((x + 0x2E) << 6, (ty + 0xF) << 6, (480 - (x + 0x2E)) << 6, YgSys_GetStrFromResource(fld_gim_get(5), 0x3F));
+    pda_draw_number(0, x + 0xCF, ty + 0xF, YgSys_GetLevel(), 9, 3);
     /* days */
     {
-        unsigned short *t = table_get_entry(fld_gim_get(5), 0x40);
+        unsigned short *t = YgSys_GetStrFromResource(fld_gim_get(5), 0x40);
 
         lw = (480 - (x + 9)) << 6;
         lx = (x + 9) << 6;
-        font_draw_text(lx, (ty + 0x26) << 6, lw, t);
+        YgFont_PrintLine64(lx, (ty + 0x26) << 6, lw, t);
     }
-    pda_draw_number(0, x + 0xB5, ty + 0x35, day_calc(0), 10, 9);
+    pda_draw_number(0, x + 0xB5, ty + 0x35, YgSys_GetExp(0), 10, 9);
     {
-        unsigned short *t = table_get_entry(fld_gim_get(5), 0x41);
+        unsigned short *t = YgSys_GetStrFromResource(fld_gim_get(5), 0x41);
 
         rw = (480 - (x + 0xB9)) << 6;
         rx = (x + 0xB9) << 6;
-        font_draw_text(rx, (ty + 0x35) << 6, rw, t);
+        YgFont_PrintLine64(rx, (ty + 0x35) << 6, rw, t);
     }
-    font_draw_text(lx, (ty + 0x44) << 6, lw, table_get_entry(fld_gim_get(5), 0x42));
-    pda_draw_number(0, x + 0xB5, ty + 0x53, day_calc(2), 10, 9);
-    font_draw_text(rx, (ty + 0x53) << 6, rw, table_get_entry(fld_gim_get(5), 0x41));
-    font_draw_text(lx, (ty + 0x69) << 6, lw, table_get_entry(fld_gim_get(5), 0x43));
-    pda_draw_number(0, x + 0xB5, ty + 0x78, sysstate_get_u32_54(0), 10, 9);
-    font_draw_text(rx, (ty + 0x78) << 6, rw, table_get_entry(fld_gim_get(5), 0x30));
+    YgFont_PrintLine64(lx, (ty + 0x44) << 6, lw, YgSys_GetStrFromResource(fld_gim_get(5), 0x42));
+    pda_draw_number(0, x + 0xB5, ty + 0x53, YgSys_GetExp(2), 10, 9);
+    YgFont_PrintLine64(rx, (ty + 0x53) << 6, rw, YgSys_GetStrFromResource(fld_gim_get(5), 0x41));
+    YgFont_PrintLine64(lx, (ty + 0x69) << 6, lw, YgSys_GetStrFromResource(fld_gim_get(5), 0x43));
+    pda_draw_number(0, x + 0xB5, ty + 0x78, YgSys_GetDuelPoint(0), 10, 9);
+    YgFont_PrintLine64(rx, (ty + 0x78) << 6, rw, YgSys_GetStrFromResource(fld_gim_get(5), 0x30));
     /* duel record */
-    font_draw_text(lx, (ty + 0x8F) << 6, lw, table_get_entry(fld_gim_get(5), 0x44));
-    sysstate2_get_triplet(0, rec);
+    YgFont_PrintLine64(lx, (ty + 0x8F) << 6, lw, YgSys_GetStrFromResource(fld_gim_get(5), 0x44));
+    YgSys_GetVsRecord2(0, rec);
     r0 = rec[0];
     r1 = rec[1];
     r2 = rec[2];
     total = r2 + (r0 + r1);
-    if (cfg_get_language() == 0) {
+    if (YgSys_GetLang() == 0) {
         unsigned short c[2] = { 0 };
 
         pda_draw_number(0, x + 0x3E, ty + 0x9E, r0, 10, 5);
         c[0] = 0x52DD;
         sy = (ty + 0x9E) << 6;
-        font_draw_text((x + 0x40) << 6, sy, (480 - (x + 0x40)) << 6, c);
+        YgFont_PrintLine64((x + 0x40) << 6, sy, (480 - (x + 0x40)) << 6, c);
         pda_draw_number(0, x + 0x82, ty + 0x9E, r1, 10, 5);
         c[0] = 0x6557;
-        font_draw_text((x + 0x84) << 6, sy, (480 - (x + 0x84)) << 6, c);
+        YgFont_PrintLine64((x + 0x84) << 6, sy, (480 - (x + 0x84)) << 6, c);
         pda_draw_number(0, x + 0xC4, ty + 0x9E, r2, 10, 5);
         c[0] = 0x5206;
-        font_draw_text((x + 0xC6) << 6, sy, (480 - (x + 0xC6)) << 6, c);
+        YgFont_PrintLine64((x + 0xC6) << 6, sy, (480 - (x + 0xC6)) << 6, c);
     } else {
         pda_draw_number(0, x + 0x4E, ty + 0x9E, r0, 10, 5);
         pda_draw_number(0, x + 0x92, ty + 0x9E, r1, 10, 5);
         pda_draw_number(0, x + 0xD4, ty + 0x9E, r2, 10, 5);
     }
     /* win rate */
-    font_draw_text(lx, sy = (ty + 0xB5) << 6, lw, table_get_entry(fld_gim_get(5), 0x45));
+    YgFont_PrintLine64(lx, sy = (ty + 0xB5) << 6, lw, YgSys_GetStrFromResource(fld_gim_get(5), 0x45));
     if (r0 == 0) {
         pda_draw_number(0, x + 0xC0, ty + 0xB5, 0, 10, 1);
     } else if (r0 == total) {
@@ -178,23 +178,23 @@ void *pda_draw_status(void *list, int x, int y)
             pct = 1;
         pda_draw_number(0, x + 0xAC, ty + 0xB5, pct / 10, 10, 2);
         d[0] = '.';
-        font_draw_text((x + 0xAE) << 6, sy, 0x200, d);
+        YgFont_PrintLine64((x + 0xAE) << 6, sy, 0x200, d);
         pda_draw_number(0, x + 0xC0, ty + 0xB5, pct % 10, 10, 1);
     }
-    font_draw_text((x + 0xC2) << 6, sy, (480 - (x + 0xC2)) << 6, table_get_entry(fld_gim_get(5), 0x46));
+    YgFont_PrintLine64((x + 0xC2) << 6, sy, (480 - (x + 0xC2)) << 6, YgSys_GetStrFromResource(fld_gim_get(5), 0x46));
     if (cards >= 0) {
         PdaText2 t = *(PdaText2 *)pda_times_text;
 
-        font_draw_text(lx, (ty + 0xCC) << 6, lw, table_get_entry(fld_gim_get(5), 0x47));
+        YgFont_PrintLine64(lx, (ty + 0xCC) << 6, lw, YgSys_GetStrFromResource(fld_gim_get(5), 0x47));
         pda_draw_number(0, x + 0xD2, ty + 0xDD, cards, 10, 3);
         cx = x + 0xBF;
         if (cards >= 10)
             cx -= 10;
         if (cards >= 100)
             cx -= 10;
-        font_draw_text(cx << 6, (ty + 0xDD) << 6, (480 - cx) << 6, t.c);
+        YgFont_PrintLine64(cx << 6, (ty + 0xDD) << 6, (480 - cx) << 6, t.c);
     }
-    return font_text_clear();
+    return YgFont_GetEhPckt();
 }
 
 /* widest value text of the text speed and volume options (pixels) */
@@ -205,15 +205,15 @@ unsigned char pda_opt_value_width(void)
     unsigned int w;
     int i;
 
-    font_set_size(0x0D, 0x0D);
+    YgFont_SetSize(0x0D, 0x0D);
     for (i = 0; i < n; i++) {
-        w = font_measure_text(table_get_entry(fpda_option_msgs(0), pda_speed_names[i])) + 0x40;
+        w = YgFont_GetStrWidth(YgSys_GetStrFromResource(fpda_option_msgs(0), pda_speed_names[i])) + 0x40;
         if (max < w)
             max = w;
     }
     n = fpda_opt_max(5);
     for (i = 0; i < n; i++) {
-        w = font_measure_text(table_get_entry(fpda_option_msgs(0), pda_volume_names[i])) + 0x40;
+        w = YgFont_GetStrWidth(YgSys_GetStrFromResource(fpda_option_msgs(0), pda_volume_names[i])) + 0x40;
         if (max < w)
             max = w;
     }
@@ -228,12 +228,12 @@ unsigned int pda_mail_label_width(void)
     unsigned int w;
     int i;
 
-    font_set_size(0x0C, 0x0C);
-    labels[0] = table_get_entry(fld_gim_get(5), 0x5E);
-    labels[1] = table_get_entry(fld_gim_get(5), 0x5F);
-    labels[2] = table_get_entry(fld_gim_get(5), 0x60);
+    YgFont_SetSize(0x0C, 0x0C);
+    labels[0] = YgSys_GetStrFromResource(fld_gim_get(5), 0x5E);
+    labels[1] = YgSys_GetStrFromResource(fld_gim_get(5), 0x5F);
+    labels[2] = YgSys_GetStrFromResource(fld_gim_get(5), 0x60);
     for (i = 0; i < 3; i++) {
-        w = font_measure_text(labels[i]) + 0x40;
+        w = YgFont_GetStrWidth(labels[i]) + 0x40;
         if (max < w)
             max = w;
     }
@@ -259,25 +259,25 @@ void *pda_draw_options(void *list, int x, int y)
 
     if (gim == 0)
         return list;
-    if (cfg_get_language()) {
+    if (YgSys_GetLang()) {
         shift = -3;
         rows = pda_opt_rows_en;
     }
-    list = gim_set_texture(list, gim);
-    list = dl_ambient_color(list, 0xFFFFFFFF);
-    list = dl_set_tex_filter(list, 0, 0);
+    list = EhGimPckt_SetTextureSimple(list, gim);
+    list = EhPckt_GuAmbientColor(list, 0xFFFFFFFF);
+    list = EhPckt_GuTexFilter(list, 0, 0);
     fy = y + 0x12;
     list = pda_draw_frame(list, x + 3, fy, 0xD8, 0x16, 0x580047);
     list = pda_draw_frame(list, x + 3, fy + 0x17, 0xD8, 0x16, 0x580047);
     list = pda_draw_frame(list, x + 3, fy + 0x2E, 0xD8, 0x50, 0x580047);
     list = pda_draw_frame(list, x + 3, fy + 0x7F, 0xD8, 0x63, 0x580047);
-    list = gim_set_texture(list, gim);
-    list = dl_ambient_color(list, 0xFFFFFFFF);
-    list = dl_set_tex_filter(list, 0, 0);
-    list = draw_set_offsets(list, 1, 1, 0xD2, 0x11);
-    list = draw_sprite(list, x + 5, y + rows[field_pda->cursor] + 2, 0, 0xB4, 0x20, 0, 0);
+    list = EhGimPckt_SetTextureSimple(list, gim);
+    list = EhPckt_GuAmbientColor(list, 0xFFFFFFFF);
+    list = EhPckt_GuTexFilter(list, 0, 0);
+    list = EhPckt_GuSpriteMode(list, 1, 1, 0xD2, 0x11);
+    list = EhPckt_GuDrawSprite(list, x + 5, y + rows[field_pda->cursor] + 2, 0, 0xB4, 0x20, 0, 0);
     list = pda_draw_cursor(list, x + 3, y + rows[field_pda->cursor], 0xD7, 0x16);
-    if (cfg_get_language() == 0)
+    if (YgSys_GetLang() == 0)
         list = pda_draw_gauge(list, x + 100, y + rows[2] + 5, field_pda->opt[2]);
     list = pda_draw_gauge(list, x + 100, y + rows[3] + 5, field_pda->opt[3]);
     list = pda_draw_gauge(list, x + 100, y + rows[4] + 5, field_pda->opt[4]);
@@ -289,76 +289,76 @@ void *pda_draw_options(void *list, int x, int y)
         case 8: {
             int on = field_pda->opt[i] != 0;
 
-            list = draw_set_offsets(list, 0x20, 0x0F, 0x20, 0x0F);
-            list = draw_sprite(list, x + 0x90 + on * 0x24, y + rows[i] + 3, 0, 0x47, 0xA0, 0, 0);
+            list = EhPckt_GuSpriteMode(list, 0x20, 0x0F, 0x20, 0x0F);
+            list = EhPckt_GuDrawSprite(list, x + 0x90 + on * 0x24, y + rows[i] + 3, 0, 0x47, 0xA0, 0, 0);
             break;
         }
         }
     }
-    if ((*gfx_get_state() >> 3) % 3 != 0) {
+    if ((*EhGe_GetInfo() >> 3) % 3 != 0) {
         switch (field_pda->cursor) {
         case 1:
         case 5:
         cur = field_pda->opt[field_pda->cursor];
-        list = draw_set_offsets(list, 8, 0x0C, 8, 0x0C);
+        list = EhPckt_GuSpriteMode(list, 8, 0x0C, 8, 0x0C);
         if (cur > 0)
-            list = draw_sprite(list, x + 0xA3 + shift - (int)((unsigned int)field_pda->opt_w >> 1), y + rows[field_pda->cursor] + 5, 0, 0xB7, 0x30, 0, 0);
+            list = EhPckt_GuDrawSprite(list, x + 0xA3 + shift - (int)((unsigned int)field_pda->opt_w >> 1), y + rows[field_pda->cursor] + 5, 0, 0xB7, 0x30, 0, 0);
         if (cur < fpda_opt_max(field_pda->cursor))
-            list = draw_sprite(list, x + 0xBA + shift + ((unsigned int)field_pda->opt_w >> 1), y + rows[field_pda->cursor] + 5, 0, 0xBF, 0x30, 0, 0);
+            list = EhPckt_GuDrawSprite(list, x + 0xBA + shift + ((unsigned int)field_pda->opt_w >> 1), y + rows[field_pda->cursor] + 5, 0, 0xBF, 0x30, 0, 0);
         }
     }
-    font_text_set(list);
-    font_set_size(0x0D, 0x0D);
-    font_set_color(FONT_BROWN);
+    YgFont_SetEhPckt(list);
+    YgFont_SetSize(0x0D, 0x0D);
+    YgFont_SetDefaultColor(FONT_BROWN);
     {
-        unsigned short *t = table_get_entry(fpda_option_msgs(0), 3);
+        unsigned short *t = YgSys_GetStrFromResource(fpda_option_msgs(0), 3);
 
         tx = (x + 9) << 6;
-        font_draw_text(tx, (y + 0x44) << 6, 0x32C0, t);
+        YgFont_PrintLine64(tx, (y + 0x44) << 6, 0x32C0, t);
     }
-    font_draw_text(tx, (y + 0x95) << 6, 0x32C0, table_get_entry(fpda_option_msgs(0), 7));
+    YgFont_PrintLine64(tx, (y + 0x95) << 6, 0x32C0, YgSys_GetStrFromResource(fpda_option_msgs(0), 7));
     for (i = 0, names = pda_opt_names, vx = x + 0xB2 + shift; i < 9; i++, names++) {
         tx = x + 9;
-        if (cfg_get_language() != 0 && i == 2)
+        if (YgSys_GetLang() != 0 && i == 2)
             continue;
         if (i == field_pda->cursor)
-            font_set_color(0xFFFFFFFF);
+            YgFont_SetDefaultColor(0xFFFFFFFF);
         else
-            font_set_color(FONT_BROWN);
+            YgFont_SetDefaultColor(FONT_BROWN);
         if (i >= 2)
             tx += 7;
         {
-            unsigned short *t = table_get_entry(fpda_option_msgs(0), *names);
+            unsigned short *t = YgSys_GetStrFromResource(fpda_option_msgs(0), *names);
 
-            font_draw_text(tx << 6, (y + rows[i] + 4) << 6, 0x2000, t);
+            YgFont_PrintLine64(tx << 6, (y + rows[i] + 4) << 6, 0x2000, t);
         }
         switch (i) {
         case 0:
         case 6:
         case 7:
         case 8:
-            w = x + 0xA0 - (font_measure_text(table_get_entry(fpda_option_msgs(0), 0x0C)) >> 7);
-            font_draw_text(w << 6, (y + rows[i] + 4) << 6, 0xA00, table_get_entry(fpda_option_msgs(0), 0x0C));
-            w = x + 0xC4 - (font_measure_text(table_get_entry(fpda_option_msgs(0), 0x0D)) >> 7);
-            font_draw_text(w << 6, (y + rows[i] + 4) << 6, 0xA00, table_get_entry(fpda_option_msgs(0), 0x0D));
+            w = x + 0xA0 - (YgFont_GetStrWidth(YgSys_GetStrFromResource(fpda_option_msgs(0), 0x0C)) >> 7);
+            YgFont_PrintLine64(w << 6, (y + rows[i] + 4) << 6, 0xA00, YgSys_GetStrFromResource(fpda_option_msgs(0), 0x0C));
+            w = x + 0xC4 - (YgFont_GetStrWidth(YgSys_GetStrFromResource(fpda_option_msgs(0), 0x0D)) >> 7);
+            YgFont_PrintLine64(w << 6, (y + rows[i] + 4) << 6, 0xA00, YgSys_GetStrFromResource(fpda_option_msgs(0), 0x0D));
             break;
         case 1:
             v = &pda_speed_names[field_pda->opt[i]];
-            font_set_size((unsigned char)font_measure_wtext(0xF00, table_get_entry(fpda_option_msgs(0), *v)), 0x0D);
-            w = vx - (font_measure_text(table_get_entry(fpda_option_msgs(0), *v)) >> 7);
-            font_draw_wtext(w << 6, (y + rows[i] + 4) << 6, 0xF00, table_get_entry(fpda_option_msgs(0), *v));
-            font_set_size(0x0D, 0x0D);
+            YgFont_SetSize((unsigned char)YgFont_GetFontSizeFit64(0xF00, YgSys_GetStrFromResource(fpda_option_msgs(0), *v)), 0x0D);
+            w = vx - (YgFont_GetStrWidth(YgSys_GetStrFromResource(fpda_option_msgs(0), *v)) >> 7);
+            YgFont_PrintLineFit64(w << 6, (y + rows[i] + 4) << 6, 0xF00, YgSys_GetStrFromResource(fpda_option_msgs(0), *v));
+            YgFont_SetSize(0x0D, 0x0D);
             break;
         case 5:
             v = &pda_volume_names[field_pda->opt[i]];
-            font_set_size((unsigned char)font_measure_wtext(0xF00, table_get_entry(fpda_option_msgs(0), *v)), 0x0D);
-            w = vx - (font_measure_text(table_get_entry(fpda_option_msgs(0), *v)) >> 7);
-            font_draw_wtext(w << 6, (y + rows[i] + 4) << 6, 0xF00, table_get_entry(fpda_option_msgs(0), *v));
-            font_set_size(0x0D, 0x0D);
+            YgFont_SetSize((unsigned char)YgFont_GetFontSizeFit64(0xF00, YgSys_GetStrFromResource(fpda_option_msgs(0), *v)), 0x0D);
+            w = vx - (YgFont_GetStrWidth(YgSys_GetStrFromResource(fpda_option_msgs(0), *v)) >> 7);
+            YgFont_PrintLineFit64(w << 6, (y + rows[i] + 4) << 6, 0xF00, YgSys_GetStrFromResource(fpda_option_msgs(0), *v));
+            YgFont_SetSize(0x0D, 0x0D);
             break;
         }
     }
-    return font_text_clear();
+    return YgFont_GetEhPckt();
 }
 
 /* the highlight of the cursor's tab: blinks (bit 1 of wait) while the page is leaving. A helper that
@@ -387,7 +387,7 @@ void *pda_draw_tabs(void *list, int x, int y, int n)
         sliding = 1;
         last = (n - 1) / 2;
     } else {
-        title = table_get_entry(fld_gim_get(5), pda_page_titles[field_pda->cursor]);
+        title = YgSys_GetStrFromResource(fld_gim_get(5), pda_page_titles[field_pda->cursor]);
     }
     list = func_0881FBCC(list, x, y, title);
     for (i = last; i >= 0; i--) {
@@ -401,9 +401,9 @@ void *pda_draw_tabs(void *list, int x, int y, int n)
         }
         if (hl) {
             list = pda_draw_tab(list, PDA_XY(x, y + 0x11 + i * 0x20), PDA_XY(0x16E, i * 0x18 + 0x90), 0xFF,
-                                table_get_entry(fld_gim_get(5), pda_tab_names[i]), 1, 1);
+                                YgSys_GetStrFromResource(fld_gim_get(5), pda_tab_names[i]), 1, 1);
         } else {
-            title = table_get_entry(fld_gim_get(5), pda_tab_names[i]);
+            title = YgSys_GetStrFromResource(fld_gim_get(5), pda_tab_names[i]);
             if (sliding && i == last && n <= (int)(i * 2 + 2u)) {
                 d = i * 2 + 2u - n;
                 if (d != 0) {
@@ -436,23 +436,23 @@ void *pda_draw_calendar(void *list, int x, int y)
 
     if (field_pda->gim == 0)
         return list;
-    list = gim_set_texture(list, field_pda->gim);
-    list = dl_ambient_color(list, 0xFFFFFFFF);
-    list = dl_set_tex_filter(list, 0, 0);
+    list = EhGimPckt_SetTextureSimple(list, field_pda->gim);
+    list = EhPckt_GuAmbientColor(list, 0xFFFFFFFF);
+    list = EhPckt_GuTexFilter(list, 0, 0);
     list = pda_draw_frame(list, x + 3, y + 0x21, 0xD8, 0xE6, 0x580047);
     list = pda_draw_frame(list, x + 9, y + 0xD5, 0xCC, 0x2D, 0x580047);
-    list = draw_set_offsets(list, 0x38, 0x14, 0x38, 0x14);
+    list = EhPckt_GuSpriteMode(list, 0x38, 0x14, 0x38, 0x14);
     for (row = 0; row < 4; row++) {
         u = 0x67;
         v = (row + 1) / 2 * 0x14 + 0x7F;
         if (row != field_pda->month)
             u += 0x38;
-        list = draw_sprite(list, x + 3 + row * 0x36, y + 0x12, 0, u, v, 0, 0);
+        list = EhPckt_GuDrawSprite(list, x + 3 + row * 0x36, y + 0x12, 0, u, v, 0, 0);
     }
-    list = draw_set_offsets(list, 0x1C, 0x0E, 0x1C, 0x0E);
-    list = draw_sprite(list, x + 0x0A, y + 0x25, 0, 0x67, 0x3D, 0, 0);
+    list = EhPckt_GuSpriteMode(list, 0x1C, 0x0E, 0x1C, 0x0E);
+    list = EhPckt_GuDrawSprite(list, x + 0x0A, y + 0x25, 0, 0x67, 0x3D, 0, 0);
     for (row = 1; row < 7; row++)
-        list = draw_sprite(list, x + 0x0A + row * 0x1D, y + 0x25, 0, 0x83, 0x3D, 0, 0);
+        list = EhPckt_GuDrawSprite(list, x + 0x0A + row * 0x1D, y + 0x25, 0, 0x83, 0x3D, 0, 0);
     for (row = 0; row < 6; row++) {
         for (col = 0; col < 7; col++) {
             day = fpda_cal_day(field_pda->month, row, col);
@@ -473,54 +473,54 @@ void *pda_draw_calendar(void *list, int x, int y)
             list = pda_draw_mark(list, PDA_XY(x + 0x14 + col * 0x1D, y + 0x3B + row * 0x1B), kind);
         }
     }
-    list = dl_scissor(list, x + 6, y + 0x17, 0xD1, 10);
-    list = dl_enable(list, 2);
-    font_text_set(list);
-    font_set_size(0x0C, 0x0C);
-    font_set_color(0xFFFFFFFF);
+    list = EhPckt_GuScissor(list, x + 6, y + 0x17, 0xD1, 10);
+    list = EhPckt_GuEnable(list, 2);
+    YgFont_SetEhPckt(list);
+    YgFont_SetSize(0x0C, 0x0C);
+    YgFont_SetDefaultColor(0xFFFFFFFF);
     for (col = 0; col < 4; col++) {
-        unsigned short *t = table_get_entry(fld_gim_get(5), pda_month_names[col]);
+        unsigned short *t = YgSys_GetStrFromResource(fld_gim_get(5), pda_month_names[col]);
 
         tx = x + col * 0x36 + 6;
         ty = y + 0x17;
         if (field_pda->month == col)
             ty--;
-        w = (font_measure_text(t) >> 6) + 1;
+        w = (YgFont_GetStrWidth(t) >> 6) + 1;
         if (w <= 0x30)
             tx += (0x30 - w) / 2;
-        font_draw_wtext(tx << 6, ty << 6, 0xC00, t);
+        YgFont_PrintLineFit64(tx << 6, ty << 6, 0xC00, t);
     }
-    list = font_text_clear();
-    list = dl_disable(list, 2);
-    font_text_set(list);
-    font_set_size(0x0C, 0x0C);
-    font_set_color(0xFFFFFFFF);
+    list = YgFont_GetEhPckt();
+    list = EhPckt_GuDisable(list, 2);
+    YgFont_SetEhPckt(list);
+    YgFont_SetSize(0x0C, 0x0C);
+    YgFont_SetDefaultColor(0xFFFFFFFF);
     for (row = 0, ty = (y + 0x26) << 6; row < 7; row++) {
-        unsigned short *t = table_get_entry(fld_gim_get(5), pda_wday_names[row]);
+        unsigned short *t = YgSys_GetStrFromResource(fld_gim_get(5), pda_wday_names[row]);
         int tx2;
 
         tx2 = x + row * 0x1D + 0x0B;
-        w = (font_measure_text(t) >> 6) + 1;
+        w = (YgFont_GetStrWidth(t) >> 6) + 1;
         if (w <= 0x19)
             tx2 += (0x19 - w) / 2;
-        font_draw_wtext(tx2 << 6, ty, 0x640, t);
+        YgFont_PrintLineFit64(tx2 << 6, ty, 0x640, t);
     }
-    font_set_color(FONT_BROWN);
-    font_set_size(0x0E, 0x0E);
+    YgFont_SetDefaultColor(FONT_BROWN);
+    YgFont_SetSize(0x0E, 0x0E);
     month = field_pda->month;
     row = field_pda->day % 7;
     day = fpda_cal_day(month, field_pda->day / 7, row);
     pda_date_text(date, month, day, row);
     tx = (x + 0x0D) << 6;
-    font_draw_wtext(tx, (y + 0xD9) << 6, 0x3100, date);
-    if (cfg_get_language() == 0)
-        font_set_flag8000(1);
+    YgFont_PrintLineFit64(tx, (y + 0xD9) << 6, 0x3100, date);
+    if (YgSys_GetLang() == 0)
+        YgFont_SetRubyCharFlg(1);
     m = fpda_cal_mark(month, day);
     if (m > 0 && m < 12)
-        font_draw_wtext(tx, (y + 0xE8) << 6, 0x3100, table_get_entry(fpda_event_names(0), m));
-    if (cfg_get_language() == 0)
-        font_set_flag8000(0);
-    return font_text_clear();
+        YgFont_PrintLineFit64(tx, (y + 0xE8) << 6, 0x3100, YgSys_GetStrFromResource(fpda_event_names(0), m));
+    if (YgSys_GetLang() == 0)
+        YgFont_SetRubyCharFlg(0);
+    return YgFont_GetEhPckt();
 }
 
 /* mail list: five mails from the top one, the scroll bar and the cursor */
@@ -560,34 +560,34 @@ void *pda_draw_mail(void *list, int x0, int y0)
 
     if (field_pda->gim == 0)
         return list;
-    list = gim_set_texture(list, field_pda->gim);
-    list = dl_ambient_color(list, 0xFFFFFFFF);
-    list = dl_set_tex_filter(list, 0, 0);
+    list = EhGimPckt_SetTextureSimple(list, field_pda->gim);
+    list = EhPckt_GuAmbientColor(list, 0xFFFFFFFF);
+    list = EhPckt_GuTexFilter(list, 0, 0);
     list = pda_draw_frame(list, x, y, 0xB5, 0xEB, 0x2F00D7);
     list = pda_draw_frame(list, x + 0x29, y + 8, 99, 0x47, 0x2F00D7);
     list = pda_draw_frame(list, x + 6, y + 0x86, 0xA9, 0x5F, 0x580047);
     list = fface_draw(list, field_pda->voice, x + 0x2C, y + 0x0B);
     list = pda_draw_bar(list, x + 0x21, y + 0x52, field_pda->frame, field_pda->frames);
     list = pda_draw_mail_head(list, x + 7, y + 0x5D, 0xA6, &field_pda->mails[field_pda->top + field_pda->sel], 1);
-    list = dl_scissor(list, x + 0x0B, y + 0x8B, 0x9E, 0x54);
-    list = dl_enable(list, 2);
-    font_set_size(0x0E, 0x0E);
-    font_set_color(FONT_BROWN);
-    font_set_line_extra(0x80);
-    if (cfg_get_language() == 0)
-        font_set_flag8000(1);
-    font_text_set(list);
+    list = EhPckt_GuScissor(list, x + 0x0B, y + 0x8B, 0x9E, 0x54);
+    list = EhPckt_GuEnable(list, 2);
+    YgFont_SetSize(0x0E, 0x0E);
+    YgFont_SetDefaultColor(FONT_BROWN);
+    YgFont_SetLinePitch(0x80);
+    if (YgSys_GetLang() == 0)
+        YgFont_SetRubyCharFlg(1);
+    YgFont_SetEhPckt(list);
     ty = ((y + 0x8B) << 6) - field_pda->pos;
     for (i = 0; i < field_pda->n_lines; i++) {
-        font_draw_wtext_ex((x + 0x0B) << 6, ty, 0x2780, field_pda->max + 0x1500, field_pda->lines[i].text, -1);
-        ty = font_get_cursor_y();
+        YgFont_PrintBox64((x + 0x0B) << 6, ty, 0x2780, field_pda->max + 0x1500, field_pda->lines[i].text, -1);
+        ty = YgFont_GetNextDrawYPos();
     }
-    if (cfg_get_language() == 0)
-        font_set_flag8000(0);
-    font_set_line_extra(0);
-    list = font_text_clear();
+    if (YgSys_GetLang() == 0)
+        YgFont_SetRubyCharFlg(0);
+    YgFont_SetLinePitch(0);
+    list = YgFont_GetEhPckt();
     list = pda_draw_mail_mask(list, x + 0x0B, y + 0x8B);
-    return dl_disable(list, 2);
+    return EhPckt_GuDisable(list, 2);
 }
 
 /* a page button: pos and uv pack x | y << 16, alpha 0..255, title 0 = none */
@@ -606,32 +606,32 @@ void *pda_draw_tab(void *list, int pos, int uv, unsigned char alpha, unsigned sh
     if (gim == 0)
         return list;
     if (blink)
-        frame = *gfx_get_state() / 5 % 3;
-    list = gim_set_texture(list, gim);
+        frame = *EhGe_GetInfo() / 5 % 3;
+    list = EhGimPckt_SetTextureSimple(list, gim);
     color = alpha << 24 | 0xFFFFFF;
-    list = dl_ambient_color(list, color);
-    list = dl_set_tex_filter(list, 0, 0);
+    list = EhPckt_GuAmbientColor(list, color);
+    list = EhPckt_GuTexFilter(list, 0, 0);
     u = 0x47;
     if (sel)
         u += 0x40;
-    list = draw_set_offsets(list, 0x28, 0x20, 0x28, 0x20);
-    list = draw_sprite(list, x + 3, y, 0, u, 0x10, 0, 0);
-    list = draw_set_offsets(list, 1, 0x20, 0x98, 0x20);
-    list = draw_sprite(list, x + 0x2B, y, 0, u + 0x28, 0x10, 0, 0);
-    list = draw_set_offsets(list, 0x18, 0x20, 0x18, 0x20);
-    list = draw_sprite(list, x + 0xC3, y, 0, u + 0x28, 0x10, 0, 0);
-    list = draw_set_offsets(list, 0x1E, 0x18, 0x1E, 0x18);
-    list = draw_sprite(list, x + 6, y + 3, 0, iu + frame * 0x1E, iv, 0, 0);
+    list = EhPckt_GuSpriteMode(list, 0x28, 0x20, 0x28, 0x20);
+    list = EhPckt_GuDrawSprite(list, x + 3, y, 0, u, 0x10, 0, 0);
+    list = EhPckt_GuSpriteMode(list, 1, 0x20, 0x98, 0x20);
+    list = EhPckt_GuDrawSprite(list, x + 0x2B, y, 0, u + 0x28, 0x10, 0, 0);
+    list = EhPckt_GuSpriteMode(list, 0x18, 0x20, 0x18, 0x20);
+    list = EhPckt_GuDrawSprite(list, x + 0xC3, y, 0, u + 0x28, 0x10, 0, 0);
+    list = EhPckt_GuSpriteMode(list, 0x1E, 0x18, 0x1E, 0x18);
+    list = EhPckt_GuDrawSprite(list, x + 6, y + 3, 0, iu + frame * 0x1E, iv, 0, 0);
     if (title) {
-        font_text_set(list);
-        font_set_size(0x0E, 0x0E);
+        YgFont_SetEhPckt(list);
+        YgFont_SetSize(0x0E, 0x0E);
         if (sel)
-            font_set_color(color);
+            YgFont_SetDefaultColor(color);
         else
-            font_set_color((alpha & 0xFF) << 24 | 0x492B02);
-        h = (0x1E - (font_line_height() >> 6)) / 2;
-        font_draw_text((x + 0x2D) << 6, (y + h) << 6, (480 - (x + 0x2D)) << 6, title);
-        list = font_text_clear();
+            YgFont_SetDefaultColor((alpha & 0xFF) << 24 | 0x492B02);
+        h = (0x1E - (YgFont_GetStrHeight() >> 6)) / 2;
+        YgFont_PrintLine64((x + 0x2D) << 6, (y + h) << 6, (480 - (x + 0x2D)) << 6, title);
+        list = YgFont_GetEhPckt();
     }
     if (sel)
         list = pda_draw_cursor(list, x + 3, y, 0xD8, 0x1F);
@@ -643,9 +643,9 @@ void *pda_draw_cursor(void *list, int x, int y, int w, int h)
 {
     if (field_pda->gim == 0)
         return list;
-    list = gim_set_texture(list, field_pda->gim);
-    list = dl_ambient_color(list, 0xFFFFFFFF);
-    list = dl_set_tex_filter(list, 0, 0);
+    list = EhGimPckt_SetTextureSimple(list, field_pda->gim);
+    list = EhPckt_GuAmbientColor(list, 0xFFFFFFFF);
+    list = EhPckt_GuTexFilter(list, 0, 0);
     return pda_draw_frame(list, x, y, w, h, 0x1000C7);
 }
 
@@ -658,35 +658,35 @@ void *pda_draw_frame(void *list, int x, int y, int w, int h, int uv)
     int rx;
     int t;
 
-    list = draw_set_offsets(list, 8, 8, 8, 8);
-    list = draw_sprite(list, x, y, 0, u, v, 0, 0);
+    list = EhPckt_GuSpriteMode(list, 8, 8, 8, 8);
+    list = EhPckt_GuDrawSprite(list, x, y, 0, u, v, 0, 0);
     rx = x + w - 8;
-    list = draw_sprite(list, rx, y, 0, u + 8, v, 0, 0);
+    list = EhPckt_GuDrawSprite(list, rx, y, 0, u + 8, v, 0, 0);
     by = y + h - 8;
-    list = draw_sprite(list, x, by, 0, u, v + 8, 0, 0);
-    list = draw_sprite(list, rx, by, 0, u + 8, v + 8, 0, 0);
+    list = EhPckt_GuDrawSprite(list, x, by, 0, u, v + 8, 0, 0);
+    list = EhPckt_GuDrawSprite(list, rx, by, 0, u + 8, v + 8, 0, 0);
     if (w > 0x10) {
         int u8;
 
-        list = draw_set_offsets(list, 1, 8, w - 0x10, 8);
+        list = EhPckt_GuSpriteMode(list, 1, 8, w - 0x10, 8);
         u8 = u + 8;
-        list = draw_sprite(list, x + 8, y, 0, u8, v, 0, 0);
+        list = EhPckt_GuDrawSprite(list, x + 8, y, 0, u8, v, 0, 0);
         t = v + 8;
-        list = draw_sprite(list, x + 8, by, 0, u8, t, 0, 0);
+        list = EhPckt_GuDrawSprite(list, x + 8, by, 0, u8, t, 0, 0);
     }
     if (h > 0x10) {
         int v8;
 
-        list = draw_set_offsets(list, 8, 1, 8, h - 0x10);
+        list = EhPckt_GuSpriteMode(list, 8, 1, 8, h - 0x10);
         v8 = v + 8;
-        list = draw_sprite(list, x, y + 8, 0, u, v8, 0, 0);
+        list = EhPckt_GuDrawSprite(list, x, y + 8, 0, u, v8, 0, 0);
         t = u + 8;
-        list = draw_sprite(list, rx, y + 8, 0, t, v8, 0, 0);
+        list = EhPckt_GuDrawSprite(list, rx, y + 8, 0, t, v8, 0, 0);
     }
-    list = draw_set_offsets(list, 1, 1, w - 0x10, h - 0x10);
+    list = EhPckt_GuSpriteMode(list, 1, 1, w - 0x10, h - 0x10);
     rx = u + 8;
     by = v + 8;
-    return draw_sprite(list, x + 8, y + 8, 0, rx, by, 0, 0);
+    return EhPckt_GuDrawSprite(list, x + 8, y + 8, 0, rx, by, 0, 0);
 }
 
 /* 15-step gauge, level steps lit */
@@ -697,15 +697,15 @@ void *pda_draw_gauge(void *list, int x, int y, int level)
 
     if (field_pda->gim == 0)
         return list;
-    list = gim_set_texture(list, field_pda->gim);
-    list = dl_ambient_color(list, 0xFFFFFFFF);
-    list = dl_set_tex_filter(list, 0, 0);
-    list = draw_set_offsets(list, 7, 0x0C, 7, 0x0C);
+    list = EhGimPckt_SetTextureSimple(list, field_pda->gim);
+    list = EhPckt_GuAmbientColor(list, 0xFFFFFFFF);
+    list = EhPckt_GuTexFilter(list, 0, 0);
+    list = EhPckt_GuSpriteMode(list, 7, 0x0C, 7, 0x0C);
     for (i = 0; i < 15; i++, x += 7) {
         u = 0xD6;
         if (i >= level)
             u += 7;
-        list = draw_sprite(list, x, y, 0, u, 0x44, 0, 0);
+        list = EhPckt_GuDrawSprite(list, x, y, 0, u, 0x44, 0, 0);
     }
     return list;
 }
@@ -720,19 +720,19 @@ void *pda_draw_number(void *list, short x0, short y, unsigned int value, unsigne
 
     x = x0;
     if (list)
-        font_text_set(list);
+        YgFont_SetEhPckt(list);
     for (i = last = digits - 1; i >= 0; i--) {
         int d = value % 10;
         x -= step;
         if (i == last || value != 0) {
             s[0] = d + '0';
-            font_draw_text(x << 6, y << 6, (480 - x) << 6, (unsigned short *)s);
+            YgFont_PrintLine64(x << 6, y << 6, (480 - x) << 6, (unsigned short *)s);
         }
         value /= 10;
         if (value == 0)
             break;
     }
     if (list)
-        list = font_text_clear();
+        list = YgFont_GetEhPckt();
     return list;
 }

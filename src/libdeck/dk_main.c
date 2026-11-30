@@ -6,23 +6,23 @@
 #include "menu.h"
 
 int sceKernelChangeCurrentThreadAttr(unsigned int clear, unsigned int set);
-void scene_get_transition_info(SceneTrans *out);
-void scene_pop_to(unsigned short from, unsigned short arg);
-int sys_state_set_callbacks(int id, int (*update)(void), int (*exit)(void));
-void sys_frame_wait(void);
-int bgm_get_status(int id);
-void snd_cmd_fefb(void);
-void bgm_fade(int x);
-void bgm_cmd(int arg);
-int fade_is_done(void);
-void cardlist_clear(void);
-void heap_free_block(void *h);
+void YgSys_ModeShift_GetLatestInfo(SceneTrans *out);
+void YgSys_ModeShift_Return(unsigned short from, unsigned short arg);
+int EhSys_ChangeMode(int id, int (*update)(void), int (*exit)(void));
+void blkVSync(void);
+int YgSys_SndGetPlayingInfo(int id);
+void YgSys_SndUnLoadPackAll(void);
+void YgSys_SndLoadPack(int x);
+void YgSys_SndStopBGMAll_FadeOut(int arg);
+int YgFade_IsFadeFinish(void);
+void YgSys_CardDetail_Term(void);
+void EhHeap_Destroy(void *h);
 void recipe_viewer_draw(void);
 void dt_draw(void);
-void sysstate_blob_get(void *dst);
-int cfg_get_bits_1_0_2(void);
-void font_set_line_extra(int v);
-void deck_name_copy_out(void *dst);
+void YgSys_GetWordList(void *dst);
+int YgSys_GetDeckMenuType(void);
+void YgFont_SetLinePitch(int v);
+void YgSys_GetDeckName(void *dst);
 
 /* other parts of this module */
 void dk_lists_init(void);
@@ -46,9 +46,9 @@ void dk_main(void);
 void dk_exit(void);
 void dk_draw_exit(void);
 
-int module_start(void)
+int _start(void)
 {
-    ehscript_register((int (*)(void))dk_main, (int (*)(void))dk_exit, dk_scene_data);
+    EhScript_RegisterScript((int (*)(void))dk_main, (int (*)(void))dk_exit, dk_scene_data);
     return 0;
 }
 
@@ -58,53 +58,53 @@ void dk_init(void)
 
     memset(dk_lists, 0, DK_BLK_SIZE);
     memset(&dkv, 0, sizeof(dkv));
-    scene_get_transition_info(&t);
+    YgSys_ModeShift_GetLatestInfo(&t);
     dk_scene_arg = t.arg;
-    dk_heap = heap_create(dk_heap_mem, 0xDAE000);
+    dk_heap = EhHeap_Create(dk_heap_mem, 0xDAE000);
     sceKernelChangeCurrentThreadAttr(0, 0x4000);
-    if (!(bgm_get_status(6) & 1)) {
-        snd_cmd_fefb();
-        bgm_fade(330);
+    if (!(YgSys_SndGetPlayingInfo(6) & 1)) {
+        YgSys_SndUnLoadPackAll();
+        YgSys_SndLoadPack(330);
     }
     dk_res_init();
     while (!dk_res_load())
-        sys_frame_wait();
+        blkVSync();
     dk_setup();
 }
 
 void dk_main(void)
 {
     dk_init();
-    gfx_overlay_enable(0);
-    sys_state_set_callbacks(4, (int (*)(void))dk_draw, (int (*)(void))dk_draw_exit);
-    fade_start(1, 0xFF000000, 16);
-    bgm_play(6);
+    YgSys_SetLoading(0);
+    EhSys_ChangeMode(4, (int (*)(void))dk_draw, (int (*)(void))dk_draw_exit);
+    YgFade_FadeIn(1, 0xFF000000, 16);
+    YgSys_SndPlayBGM(6);
     do {
-        sys_frame_wait();
+        blkVSync();
         dk_update();
-    } while (!dk_input(pad_get()));
-    fade_start_in(1, 0xFF000000, 16);
+    } while (!dk_input(EhPad_Get()));
+    YgFade_FadeOut(1, 0xFF000000, 16);
     if (dk_scene_arg != 2)
-        bgm_cmd(600);
-    while (!fade_is_done())
-        sys_frame_wait();
-    sys_state_set_callbacks(0, 0, 0);
-    gfx_overlay_enable(1);
-    sys_frame_wait();
+        YgSys_SndStopBGMAll_FadeOut(600);
+    while (!YgFade_IsFadeFinish())
+        blkVSync();
+    EhSys_ChangeMode(0, 0, 0);
+    YgSys_SetLoading(1);
+    blkVSync();
     dk_deck_store();
-    sys_frame_wait();
-    scene_pop_to(4, dk_scene_arg);
+    blkVSync();
+    YgSys_ModeShift_Return(4, dk_scene_arg);
 }
 
 void dk_exit(void)
 {
     dk_lists_free();
-    menu_free_items(&dk_menu);
-    cardlist_clear();
+    ygBasicWindow_Term(&dk_menu);
+    YgSys_CardDetail_Term();
     if (dk_cip != 0) {
-        cip_close(dk_cip);
-        while (!cip_is_idle(dk_cip))
-            sys_frame_wait();
+        YgSysCIP_DestroyHandle(dk_cip);
+        while (!YgSysCIP_IsDestroyed(dk_cip))
+            blkVSync();
         dk_cip = 0;
     }
     if (dk_module > 0) {
@@ -112,15 +112,15 @@ void dk_exit(void)
         sceKernelUnloadModule(dk_module);
         dk_module = 0;
     }
-    heap_free_block(dk_heap);
+    EhHeap_Destroy(dk_heap);
 }
 
 void dk_draw(void)
 {
     if (dkv.info) {
-        cardinfo_draw();
+        YgSys_PerfectDetail_Draw();
     } else if (dkv.help) {
-        dl_set_list(dk_help_draw(dl_select_layer(4, 0)));
+        EhPckt_Close(dk_help_draw(EhPckt_Open(4, 0)));
     } else if (dkv.recipe) {
         recipe_viewer_draw();
     } else if (dkv.tutorial) {
@@ -138,23 +138,23 @@ void dk_draw_exit(void)
 void dk_setup(void)
 {
     dk_lists_init();
-    sysstate_blob_get(dk_profile);
+    YgSys_GetWordList(dk_profile);
     dkv.side = 1;
     dkv.pane[0].list = &dk_lists[0];
     dkv.pane[1].list = &dk_lists[3];
-    dk_set_mode(cfg_get_bits_1_0_2());
-    font_set_flag4(1);
-    font_set_flag2(1);
-    if (cfg_get_language() == 0) {
-        font_set_flag1(1);
-        font_set_flag8(0);
+    dk_set_mode(YgSys_GetDeckMenuType());
+    YgFont_SetShadowFlg(1);
+    YgFont_SetChColorFlg(1);
+    if (YgSys_GetLang() == 0) {
+        YgFont_SetJpnTabooFlg(1);
+        YgFont_SetWordSeparateFlg(0);
     } else {
-        font_set_flag1(0);
-        font_set_flag8(1);
+        YgFont_SetJpnTabooFlg(0);
+        YgFont_SetWordSeparateFlg(1);
     }
-    font_set_line_extra(0);
-    menu_init(&dk_menu, dk_heap);
+    YgFont_SetLinePitch(0);
+    ygBasicWindow_Init(&dk_menu, dk_heap);
     dk_cardlist_setup();
-    deck_name_copy_out(dk_deck_name);
+    YgSys_GetDeckName(dk_deck_name);
     dk_check_rewards();
 }

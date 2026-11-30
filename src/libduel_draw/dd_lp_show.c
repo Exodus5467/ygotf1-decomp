@@ -40,8 +40,8 @@ void *dd_lp_frame(void *dl, int x, int y);
 void *dd_lp_end_2d(void *dl);
 int dd_task_remove_cur(void);
 int dd_free(void *p);
-void *dl_select_layer(int layer, unsigned int *size);
-int dl_set_list(void *list);
+void *EhPckt_Open(int layer, unsigned int *size);
+int EhPckt_Close(void *list);
 
 void *lps_back(void *dl, DdLpShow *s);
 void *lps_digits(void *dl, DdLpShow *s, int top);
@@ -50,9 +50,9 @@ void *lps_back_2d(void *dl, DdLpShow *s);
 
 void lps_draw(void *o, DdLpShow *s)
 {
-    void *dl = dl_select_layer(8, 0);
+    void *dl = EhPckt_Open(8, 0);
 
-    if (region_get() == 0) {
+    if (YgSys_GetSaleZone() == 0) {
         dl = dd_lp_begin_2d(dl, s->sx, s->sy);
         dl = dd_lp_frame(dl, s->sx, s->sy);
         dl = lps_back(dl, s);
@@ -66,17 +66,17 @@ void lps_draw(void *o, DdLpShow *s)
         dl = lps_digits(dl, s, 0);
         dl = dd_lp_end_2d(dl);
     }
-    dl_set_list(dl);
+    EhPckt_Close(dl);
 }
 
 void *lps_back(void *dl, DdLpShow *s)
 {
-    dl = dl_blend_func(dl, 0, 2, 3, 0, 0);
-    dl = dl_set_tex_filter(dl, 0, 0);
-    dl = gim_set_texture(dl, dd_lp.nmb02);
-    dl = draw_set_offsets(dl, 43, 17, 43, 17);
-    dl = draw_sprite(dl, s->sx + 15, s->sy + 7, 0, 85, 0, 0, 0);
-    return draw_sprite(dl, s->sx + 15, s->sy + 48, 0, 85, 17, 0, 0);
+    dl = EhPckt_GuBlendFunc(dl, 0, 2, 3, 0, 0);
+    dl = EhPckt_GuTexFilter(dl, 0, 0);
+    dl = EhGimPckt_SetTextureSimple(dl, dd_lp.nmb02);
+    dl = EhPckt_GuSpriteMode(dl, 43, 17, 43, 17);
+    dl = EhPckt_GuDrawSprite(dl, s->sx + 15, s->sy + 7, 0, 85, 0, 0, 0);
+    return EhPckt_GuDrawSprite(dl, s->sx + 15, s->sy + 48, 0, 85, 17, 0, 0);
 }
 
 /* the five characters of one player (top: player 0) */
@@ -97,7 +97,7 @@ void *lps_digits(void *dl, DdLpShow *s, int top)
     int sp0;
     int sp1;
 
-    if (region_get() == 0) {
+    if (YgSys_GetSaleZone() == 0) {
         w0 = 17;
         gh = 24;
         gim = lp->nmb02;
@@ -134,15 +134,15 @@ void *lps_digits(void *dl, DdLpShow *s, int top)
             n1 = 4;
         }
     }
-    dl = dl_blend_func(dl, 0, 2, 3, 0, 0);
-    dl = dl_set_tex_filter(dl, 1, 1);
-    dl = gim_set_texture(dl, gim);
+    dl = EhPckt_GuBlendFunc(dl, 0, 2, 3, 0, 0);
+    dl = EhPckt_GuTexFilter(dl, 1, 1);
+    dl = EhGimPckt_SetTextureSimple(dl, gim);
     for (i = 0; i < 5; i++) {
         if (top != 0) {
-            dl = draw_set_offsets(dl, gw, gh, w0, gh);
+            dl = EhPckt_GuSpriteMode(dl, gw, gh, w0, gh);
             dl = lps_glyph(dl, s->sx + x0 + (w0 - sp0) * (n0 - 1 - i), s->sy + dy1, s->text[0][i]);
         } else {
-            dl = draw_set_offsets(dl, gw, gh, w1, gh);
+            dl = EhPckt_GuSpriteMode(dl, gw, gh, w1, gh);
             dl = lps_glyph(dl, s->sx + x0 + (w1 - sp1) * (n1 - 1 - i), s->sy + dy0, s->text[1][i]);
         }
     }
@@ -156,7 +156,7 @@ void *lps_glyph(void *dl, int x, int y, char c)
     int u, v, d;
     int qu, qv;
 
-    if (region_get() == 0) {
+    if (YgSys_GetSaleZone() == 0) {
         uv = lp_glyph_uv_j;
         qu = 111;
         qv = 40;
@@ -175,16 +175,16 @@ void *lps_glyph(void *dl, int x, int y, char c)
         u = qu;
         v = qv;
     }
-    return draw_sprite(dl, x, y, 0, u, v, 0, 0);
+    return EhPckt_GuDrawSprite(dl, x, y, 0, u, v, 0, 0);
 }
 
 void *lps_back_2d(void *dl, DdLpShow *s)
 {
-    dl = dl_blend_func(dl, 0, 2, 3, 0, 0);
-    dl = dl_set_tex_filter(dl, 0, 0);
-    dl = gim_set_texture(dl, dd_lp.pnl_a01);
-    dl = draw_set_offsets(dl, 184, 122, 184, 122);
-    return draw_sprite(dl, s->sx, s->sy, 0, 0, 122, 0, 0);
+    dl = EhPckt_GuBlendFunc(dl, 0, 2, 3, 0, 0);
+    dl = EhPckt_GuTexFilter(dl, 0, 0);
+    dl = EhGimPckt_SetTextureSimple(dl, dd_lp.pnl_a01);
+    dl = EhPckt_GuSpriteMode(dl, 184, 122, 184, 122);
+    return EhPckt_GuDrawSprite(dl, s->sx, s->sy, 0, 0, 122, 0, 0);
 }
 
 void lps_update(DD_OBJ_DT void *o, DdLpShow *s)

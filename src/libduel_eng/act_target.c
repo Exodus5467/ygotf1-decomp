@@ -72,7 +72,7 @@ int duel_act_can_affect(DuelAct *a, unsigned int p, int z, int arg)
         st = 1;
     }
     if (!st) {
-        if ((card_is_monster(a->id) != 0 ^ 1) == 0) {
+        if ((CARD_IsMonster(a->id) != 0 ^ 1) == 0) {
             not_mon = 0;
         }
     }
@@ -147,14 +147,14 @@ int duel_slot_efb84(unsigned int p, int z)
     if (id == 0x16F8 && SLOT_ACTIVE(&duel.players[p & 1].field[z])) {
         return 0;
     }
-    if (card_is_attribute9(id)) {
+    if (CARD_IsThisToken(id)) {
         return 0;
     }
     f = duel_dfc10();
     if (f & 1) {
         return 0;
     }
-    if ((f & 2) && card_is_monster(id)) {
+    if ((f & 2) && CARD_IsMonster(id)) {
         return 0;
     }
     if ((f & 4) && !duel.players[p & 1].field[z].card.owner) {

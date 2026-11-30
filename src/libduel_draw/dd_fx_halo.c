@@ -135,24 +135,24 @@ int dd_halo_update(int phase, DdHaloFx *d)
         dd_chara_bone_mtx(&d->m, 0x27);
         if (flip == 1) {
             down = dd_halo_down;
-            mat4_copy(&tmp, &d->m);
+            sceVfpuMatrix4Copy(&tmp, &d->m);
             dd_mtx_strip(&tmp, &tmp);
-            mat4_transform_vec4(&down, &tmp, &down);
-            mat4_identity(&tmp);
+            sceVfpuMatrix4Transform(&down, &tmp, &down);
+            sceVfpuMatrix4Unit(&tmp);
             mat4_mul_rot_x(&tmp, &tmp, tilt + 3.1415927f);
-            mat4_mul(&d->m, &d->m, &tmp);
-            mat4_translate(&d->m, &d->m, &down);
-            mat4_translate(&d->m, &d->m, &off);
+            sceVfpuMatrix4Mul(&d->m, &d->m, &tmp);
+            sceVfpuMatrix4Transfer(&d->m, &d->m, &down);
+            sceVfpuMatrix4Transfer(&d->m, &d->m, &off);
         } else {
             node = dd_halo_up;
-            mat4_copy(&rot, &d->m);
+            sceVfpuMatrix4Copy(&rot, &d->m);
             dd_mtx_strip(&rot, &rot);
-            mat4_transform_vec4(&node, &rot, &node);
-            mat4_identity(&rot);
+            sceVfpuMatrix4Transform(&node, &rot, &node);
+            sceVfpuMatrix4Unit(&rot);
             mat4_mul_rot_x(&rot, &rot, tilt + -1.5707964f);
-            mat4_mul(&d->m, &d->m, &rot);
-            mat4_translate(&d->m, &d->m, &node);
-            mat4_translate(&d->m, &d->m, &off);
+            sceVfpuMatrix4Mul(&d->m, &d->m, &rot);
+            sceVfpuMatrix4Transfer(&d->m, &d->m, &node);
+            sceVfpuMatrix4Transfer(&d->m, &d->m, &off);
         }
     }
     dd_cue_se(0x6229, d->grow, d->grow_end, &d->se_done, 1);
@@ -187,33 +187,33 @@ int dd_halo_update(int phase, DdHaloFx *d)
         d->petal[3].z = 0.0f;
     }
     if (d->grow == d->grow_end) {
-        list = dl_select_layer(7, 0);
+        list = EhPckt_Open(7, 0);
         list = dd_tex_enable(list, 1, 1, 1, 0, 1, 1, 1);
         list = dd_depth_enable(list, 0, 1);
         list = dd_blend_enable(list, 1, 0, 2, 10, 0, -1);
         list = dd_tex_pack(list, 3);
-        mtx_set_mode(2);
-        mtx_push();
-        mtx_load(&d->m);
+        EhGum_MatrixMode(2);
+        EhGum_PushMatrix();
+        EhGum_LoadMatrix(&d->m);
         scale.x = dd_halo_scale.x;
         scale.y = dd_halo_scale.y;
         scale.z = dd_halo_scale.z;
         scale.y = in;
         rad = grow * 28.0f;
         radz = grow * 5.0f;
-        list = dl_ambient_light(list, (unsigned int)(in * 255.0f * out) << 24 | 0xFFFFFF);
+        list = EhPckt_GuAmbient(list, (unsigned int)(in * 255.0f * out) << 24 | 0xFFFFFF);
         for (k = 0; k < 16; k++) {
             ang = 6.2831855f * k / 16.0f + d->frame * 0.0034906587f;
-            mtx_push();
+            EhGum_PushMatrix();
             dd_translate3(rad * sinf(ang), 0.0f, radz * cosf(ang));
-            mtx_rotate_y(ang);
-            mtx_rotate_x(0.17453294f);
-            mtx_scale3(&scale);
-            list = draw_array(list, 4, 0x19F, 4, 0, d->petal);
-            mtx_pop();
+            EhGum_RotateY(ang);
+            EhGum_RotateX(0.17453294f);
+            EhGum_Scale(&scale);
+            list = EhGumPckt_DrawArray(list, 4, 0x19F, 4, 0, d->petal);
+            EhGum_PopMatrix();
         }
-        mtx_pop();
-        dl_set_list(list);
+        EhGum_PopMatrix();
+        EhPckt_Close(list);
     }
 
     /* the sparks: 8 frames of a 4 x 2 sheet, anchored at the bottom */
@@ -256,7 +256,7 @@ int dd_halo_update(int phase, DdHaloFx *d)
         for (i = 0; i < 3; i++) {
             ang = DD_RAND(r) / 32767.0f * 6.2831855f;
             ns->frame[i] = DD_RAND(r) % 8;
-            vec4_set(&ns->pos[i], rad * sinf(ang), 0.0f, cosf(ang) * 20.0f, 1.0f);
+            sceVfpuVector4Set(&ns->pos[i], rad * sinf(ang), 0.0f, cosf(ang) * 20.0f, 1.0f);
         }
         if (d->spark_next < 11)
             d->spark_next++;
@@ -264,44 +264,44 @@ int dd_halo_update(int phase, DdHaloFx *d)
             d->spark_next = 0;
     }
     if (d->grow == d->grow_end) {
-        list = dl_select_layer(7, 0);
+        list = EhPckt_Open(7, 0);
         list = dd_tex_enable(list, 1, 1, 1, 0, 0, 1, 1);
         list = dd_depth_enable(list, 0, 1);
         list = dd_blend_enable(list, 1, 0, 2, 10, 0, -1);
         list = dd_tex_pack(list, 14);
-        list = dl_color(list, 0x80FFAA64);
-        mtx_set_mode(2);
-        mtx_push();
-        mtx_identity();
+        list = EhPckt_GuColor(list, 0x80FFAA64);
+        EhGum_MatrixMode(2);
+        EhGum_PushMatrix();
+        EhGum_LoadIdentity();
         axis = dd_halo_axis;
-        vec4_copy(&up, dd_chara_pos());
+        sceVfpuVector4Copy(&up, dd_chara_pos());
         for (i = 0; i < 12; i++) {
             sp = &d->spark[i];
             if (!(sp->flags & 1) == 1)
                 continue;
             sx = 1.0f - dd_ease_sin(sp->t - 4, 8, 2) * 0.7f;
             sy = dd_ease_sin(sp->t - 4, 8, 2) * 0.2f + 1.0f;
-            list = dl_ambient_light(list, (unsigned int)(out * (in * (dd_ease_cos(sp->t, 12, 1) * 255.0f))) << 24
+            list = EhPckt_GuAmbient(list, (unsigned int)(out * (in * (dd_ease_cos(sp->t, 12, 1) * 255.0f))) << 24
                                               | 0xFFFFFF);
             for (j = 0; j < 3; j++) {
                 /* a frame whose y follows the halo axis and whose x faces the camera */
-                mat4_identity(&m);
-                mat4_translate(&m, &m, &sp->pos[j]);
-                mat4_mul(&m, &d->m, &m);
+                sceVfpuMatrix4Unit(&m);
+                sceVfpuMatrix4Transfer(&m, &m, &sp->pos[j]);
+                sceVfpuMatrix4Mul(&m, &d->m, &m);
                 dd_mtx_strip(&mrot, &m);
-                mat4_transform_vec4(&dir, &mrot, &axis);
-                vec3_normalize2(&ndir, &dir);
-                vec3_cross(&side, &ndir, &up);
-                vec3_normalize2(&side, &side);
-                vec3_cross(&back, &side, &ndir);
-                vec3_normalize2(&back, &back);
-                vec4_set(&m.x, side.x * sx, side.y * sx, side.z * sx, 0.0f);
-                vec4_set(&m.y, ndir.x * sy, ndir.y * sy, ndir.z * sy, 0.0f);
-                vec4_set(&m.z, back.x, back.y, back.z, 0.0f);
-                mtx_push();
-                mtx_load(&m);
-                list = draw_array(list, 4, 0x183, 4, 0, d->spark_v[sp->frame[j]]);
-                mtx_pop();
+                sceVfpuMatrix4Transform(&dir, &mrot, &axis);
+                sceVfpuVector4NormalizeXYZ(&ndir, &dir);
+                sceVfpuVector4OuterProductXYZ(&side, &ndir, &up);
+                sceVfpuVector4NormalizeXYZ(&side, &side);
+                sceVfpuVector4OuterProductXYZ(&back, &side, &ndir);
+                sceVfpuVector4NormalizeXYZ(&back, &back);
+                sceVfpuVector4Set(&m.x, side.x * sx, side.y * sx, side.z * sx, 0.0f);
+                sceVfpuVector4Set(&m.y, ndir.x * sy, ndir.y * sy, ndir.z * sy, 0.0f);
+                sceVfpuVector4Set(&m.z, back.x, back.y, back.z, 0.0f);
+                EhGum_PushMatrix();
+                EhGum_LoadMatrix(&m);
+                list = EhGumPckt_DrawArray(list, 4, 0x183, 4, 0, d->spark_v[sp->frame[j]]);
+                EhGum_PopMatrix();
                 sp->pos[j].y += 8.0f;
             }
             if (sp->t < 11)
@@ -309,8 +309,8 @@ int dd_halo_update(int phase, DdHaloFx *d)
             else
                 sp->flags &= ~1;
         }
-        mtx_pop();
-        dl_set_list(list);
+        EhGum_PopMatrix();
+        EhPckt_Close(list);
     }
     dd_proj_restore();
     dd_mtx_pop_all();

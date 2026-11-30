@@ -77,8 +77,8 @@ void duel_088AFEE0(int b)
 }
 
 
-int card_is_monster(int id);
-int card_is_in_group_1a60(int id);
+int CARD_IsMonster(int id);
+int CARD_IsEffectiveMonsterInHand(int id);
 
 int duel_088AFF8C(unsigned int p, int id)
 {
@@ -126,7 +126,7 @@ int duel_088AFF8C(unsigned int p, int id)
             case 0x16E0:
                 return 1;
             }
-            if (card_is_monster(id) && card_is_in_group_1a60(id) == 0) {
+            if (CARD_IsMonster(id) && CARD_IsEffectiveMonsterInHand(id) == 0) {
                 return 1;
             }
             break;
@@ -144,7 +144,7 @@ int duel_088AFF8C(unsigned int p, int id)
             case 0x16E0:
                 return 1;
             }
-            if (card_is_monster(id)) {
+            if (CARD_IsMonster(id)) {
                 return 1;
             }
             break;
@@ -164,7 +164,7 @@ int duel_088AFF8C(unsigned int p, int id)
             case 0x1AA1:
                 return 1;
             }
-            if (card_is_monster(id)) {
+            if (CARD_IsMonster(id)) {
                 return 1;
             }
             break;

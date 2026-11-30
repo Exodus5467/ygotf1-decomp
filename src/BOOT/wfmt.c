@@ -1,5 +1,5 @@
 // @range 0x088420B4-0x088433F0
-/* UCS-2 text formatting: wsprintf (%s %c %d %x %X %f with flags, width, precision and `*`),
+/* UCS-2 text formatting: YgSys_swprintf (%s %c %d %x %X %f with flags, width, precision and `*`),
    number-to-text helpers, Latin-1/Latin Extended-A case mapping, and the indexed string table. */
 #include "psp.h"
 #include "stdarg.h"
@@ -13,16 +13,16 @@ typedef struct TableHdr {              /* "CARD_Indx_"-style string tables */
     unsigned int data_off;             /* base added to each entry offset */
 } TableHdr;
 
-int wcslen(const unsigned short *s);
-void wstr_reverse(unsigned short *s);
-int wfmt_parse_int(const unsigned short *s, int *out);
-int wfmt_int_digits(unsigned short *buf, int v, int width);
-int wfmt_hex_digits(unsigned short *buf, int v, int width, unsigned short alpha);
-int wfmt_float_digits(float f, unsigned short *buf, int prec);
+int YgSys_wcslen(const unsigned short *s);
+void lYgSys_reverse(unsigned short *s);
+int lYgSys_atoi(const unsigned short *s, int *out);
+int lYgSys_itoa(unsigned short *buf, int v, int width);
+int lYgSys_xtoa(unsigned short *buf, int v, int width, unsigned short alpha);
+int lYgSys_ftoa(float f, unsigned short *buf, int prec);
 
-void wstr_reverse(unsigned short *s)
+void lYgSys_reverse(unsigned short *s)
 {
-    int n = wcslen(s);
+    int n = YgSys_wcslen(s);
     int i;
     unsigned short t;
 
@@ -34,7 +34,7 @@ void wstr_reverse(unsigned short *s)
 }
 
 /* Parses an optional '-' and decimal digits into *out; returns the number of characters used. */
-int wfmt_parse_int(const unsigned short *s, int *out)
+int lYgSys_atoi(const unsigned short *s, int *out)
 {
     int neg = 0;
     int n = 0;
@@ -57,7 +57,7 @@ int wfmt_parse_int(const unsigned short *s, int *out)
     return n;
 }
 
-int wfmt_int_digits(unsigned short *buf, int v, int width)
+int lYgSys_itoa(unsigned short *buf, int v, int width)
 {
     int i = 0;
 
@@ -71,12 +71,12 @@ int wfmt_int_digits(unsigned short *buf, int v, int width)
     while (i < width)
         buf[i++] = '0';
     buf[i] = 0;
-    wstr_reverse(buf);
+    lYgSys_reverse(buf);
     return i;
 }
 
 /* Hexadecimal digits of v (sic: the original divides by 15 and 10). */
-int wfmt_hex_digits(unsigned short *buf, int v, int width, unsigned short alpha)
+int lYgSys_xtoa(unsigned short *buf, int v, int width, unsigned short alpha)
 {
     int i = 0;
     int d;
@@ -95,11 +95,11 @@ int wfmt_hex_digits(unsigned short *buf, int v, int width, unsigned short alpha)
     while (i < width)
         buf[i++] = '0';
     buf[i] = 0;
-    wstr_reverse(buf);
+    lYgSys_reverse(buf);
     return i;
 }
 
-int wfmt_float_digits(float f, unsigned short *buf, int prec)
+int lYgSys_ftoa(float f, unsigned short *buf, int prec)
 {
     int i = 0;
     int n = (int)f;
@@ -113,7 +113,7 @@ int wfmt_float_digits(float f, unsigned short *buf, int prec)
         n /= 10;
     } while (n > 0);
     buf[i] = 0;
-    wstr_reverse(buf);
+    lYgSys_reverse(buf);
     buf[i] = '.';
     i++;
     for (k = 0; k < prec; k++) {
@@ -126,16 +126,16 @@ int wfmt_float_digits(float f, unsigned short *buf, int prec)
 }
 
 #ifdef __MWERKS__
-/* Estado da unidade de tradução (docs/matching.md, rodadas 31 e 33): o original compilou wsprintf depois de
+/* Estado da unidade de tradução (docs/matching.md, rodadas 31 e 33): o original compilou YgSys_swprintf depois de
    alguma função com aritmética de double (ou multiplicação de 64 bits) na mesma unidade; sem isso o mwcc dá
-   a2/a3 aos temporários de wsprintf em vez de t0/t1/t2 (276 palavras). Nenhuma função vizinha do binário tem essa
+   a2/a3 aos temporários de YgSys_swprintf em vez de t0/t1/t2 (276 palavras). Nenhuma função vizinha do binário tem essa
    aritmética: era uma função que o linker original descartou (sem referência). Aqui ela vai para `.init`, seção
    que o linker script não coloca para este objeto (cai no /DISCARD/), e por isso não ocupa espaço no módulo. */
 static double wfmt_tu_state(double x, double y) __attribute__((section(".init")));
 static double wfmt_tu_state(double x, double y) { return x * y; }
 #endif
 
-int wsprintf(unsigned short *out, const unsigned short *format, ...)
+int YgSys_swprintf(unsigned short *out, const unsigned short *format, ...)
 {
     unsigned short buf[64];
     int width;
@@ -186,7 +186,7 @@ int wsprintf(unsigned short *out, const unsigned short *format, ...)
                 width = va_arg(ap, int);
                 fmt++;
             } else {
-                fmt += wfmt_parse_int(fmt, &width);
+                fmt += lYgSys_atoi(fmt, &width);
             }
             if (*fmt == '.')
                 fmt++;
@@ -194,7 +194,7 @@ int wsprintf(unsigned short *out, const unsigned short *format, ...)
                 prec = va_arg(ap, int);
                 fmt++;
             } else {
-                fmt += wfmt_parse_int(fmt, &prec);
+                fmt += lYgSys_atoi(fmt, &prec);
             }
             switch (*fmt) {
             case 'd':
@@ -202,12 +202,12 @@ int wsprintf(unsigned short *out, const unsigned short *format, ...)
                 kind = 1;
                 if (v < 0)
                     kind |= 2;
-                len = wfmt_int_digits(buf, v, prec);
+                len = lYgSys_itoa(buf, v, prec);
                 break;
             case 'x':
             case 'X':
                 kind = 1;
-                len = wfmt_hex_digits(buf, va_arg(ap, int), prec, *fmt - 0x17);
+                len = lYgSys_xtoa(buf, va_arg(ap, int), prec, *fmt - 0x17);
                 if (flag == '#') {
                     out[n] = '0';
                     out[n + 1] = *fmt;
@@ -222,7 +222,7 @@ int wsprintf(unsigned short *out, const unsigned short *format, ...)
                     kind = 1;
                     if (f < 0.0f)
                         kind |= 2;
-                    len = wfmt_float_digits(f, buf, prec == 0 ? 6 : prec);
+                    len = lYgSys_ftoa(f, buf, prec == 0 ? 6 : prec);
                 }
                 break;
             case 'c':
@@ -230,7 +230,7 @@ int wsprintf(unsigned short *out, const unsigned short *format, ...)
                 break;
             case 's':
                 s = va_arg(ap, unsigned short *);
-                len = wcslen(s);
+                len = YgSys_wcslen(s);
                 if (prec > 0 && prec < len)
                     len = prec;
                 if (flag != '-') {
@@ -285,7 +285,7 @@ int wsprintf(unsigned short *out, const unsigned short *format, ...)
     return n;
 }
 
-unsigned short *wtext_from_int(int v, unsigned short *out)
+unsigned short *YgSys_itow10(int v, unsigned short *out)
 {
     int i = 0;
     int neg = 0;
@@ -304,11 +304,11 @@ unsigned short *wtext_from_int(int v, unsigned short *out)
         i++;
     }
     out[i] = 0;
-    wstr_reverse(out);
+    lYgSys_reverse(out);
     return out;
 }
 
-int wc_is_upper(unsigned short c)
+int YgSys_isupper(unsigned short c)
 {
     if ((c >= 0x41 && c <= 0x5A) || (c >= 0xC0 && c <= 0xDE))
         return 1;
@@ -317,7 +317,7 @@ int wc_is_upper(unsigned short c)
     return 0;
 }
 
-unsigned short towupper(unsigned short c)
+unsigned short YgSys_toupper(unsigned short c)
 {
     if ((c >= 0x61 && c <= 0x7A) || (c >= 0xE0 && c <= 0xFE))
         return c - 0x20;
@@ -326,7 +326,7 @@ unsigned short towupper(unsigned short c)
     return c;
 }
 
-int wc_is_lower(unsigned short c)
+int YgSys_islower(unsigned short c)
 {
     if ((c >= 0x61 && c <= 0x7A) || (c >= 0xE0 && c <= 0xFE))
         return 1;
@@ -335,7 +335,7 @@ int wc_is_lower(unsigned short c)
     return 0;
 }
 
-unsigned short towlower(unsigned short c)
+unsigned short YgSys_tolower(unsigned short c)
 {
     if ((c >= 0x41 && c <= 0x5A) || (c >= 0xC0 && c <= 0xDE))
         return c + 0x20;
@@ -344,7 +344,7 @@ unsigned short towlower(unsigned short c)
     return c;
 }
 
-unsigned short *table_get_entry(TableHdr *t, unsigned int i)
+unsigned short *YgSys_GetStrFromResource(TableHdr *t, unsigned int i)
 {
     unsigned int *idx;
     char *base;
@@ -358,7 +358,7 @@ unsigned short *table_get_entry(TableHdr *t, unsigned int i)
     return 0;
 }
 
-int text_ret_zero(void)
+int Efs_TestCase(void)
 {
     return 0;
 }

@@ -35,7 +35,7 @@ void func_0882308C(const unsigned short *text)
     DdLoc cur;
 
     if (w->state == 0) {
-        menu_init(&w->menu, dd_heap_get());
+        ygBasicWindow_Init(&w->menu, dd_heap_get());
         w->state = 6;
         w->cond = func_08823650;
         w->x = 0;
@@ -77,15 +77,15 @@ void func_0882308C(const unsigned short *text)
         d->title = 0;
         d->title_font_size = 0;
         d->title_color = 0;
-        menu_add_item(&w->menu, d);
-        menu_item_open(&w->menu, d);
+        ygBasicWindow_Create(&w->menu, d);
+        ygBasicWindow_ReqestOpenAnim(&w->menu, d);
         dd_cursor_get(&cur);
         if (!cur.player)
             w->state = 3;
         else
             w->state = 2;
         dd_cursor_listen(func_088235C4);
-        se_play(0x621A);
+        YgSys_SndPlaySE(0x621A);
     }
 }
 
@@ -99,16 +99,16 @@ void func_08823234(void)
     case 0:
         return;
     case 6:
-        if (menu_item_state(&w->menu, &w->def) == 4)
+        if (ygBasicWindow_GetWndState(&w->menu, &w->def) == 4)
             return;
         break;
     }
     func_08823344();
-    dl = dl_select_layer(8, 0);
-    menu_layout(&dl, &w->menu);
+    dl = EhPckt_Open(8, 0);
+    ygBasicWindow_Draw(&dl, &w->menu);
     if (w->draw)
         dl = w->draw(dl, &w->menu, &w->def);
-    dl_set_list(dl);
+    EhPckt_Close(dl);
 }
 
 /* closed (or still opening) */
@@ -160,7 +160,7 @@ void func_08823344(void)
     int y;
     int x;
 
-    if (menu_item_state(&w->menu, &w->def) == 4) {
+    if (ygBasicWindow_GetWndState(&w->menu, &w->def) == 4) {
         switch (w->state) {
         case 1:
             w->state = 3;
@@ -196,11 +196,11 @@ void func_08823344(void)
     w->def.y = y;
     w->x = x;
     w->def.x = x;
-    if (menu_item_state(&w->menu, &w->def) == 4) {
+    if (ygBasicWindow_GetWndState(&w->menu, &w->def) == 4) {
         switch (w->state) {
         case 2:
         case 3:
-            menu_item_open(&w->menu, &w->def);
+            ygBasicWindow_ReqestOpenAnim(&w->menu, &w->def);
             break;
         }
     }
@@ -210,15 +210,15 @@ void func_08823344(void)
         case 5:
             break;
         case 6:
-            if (menu_item_state(&w->menu, &w->def) == 4) {
-                menu_free_items(&w->menu);
+            if (ygBasicWindow_GetWndState(&w->menu, &w->def) == 4) {
+                ygBasicWindow_Term(&w->menu);
                 dd_cursor_unlisten(func_088235C4);
                 w->state = 0;
             }
             break;
         default:
-            if (menu_item_is_open(&w->menu, &w->def)) {
-                menu_item_close(&w->menu, &w->def);
+            if (ygBasicWindow_IsFinishAnim(&w->menu, &w->def)) {
+                ygBasicWindow_ReqestCloseAnim(&w->menu, &w->def);
                 w->state = 5;
             }
             break;
@@ -227,8 +227,8 @@ void func_08823344(void)
         switch (w->state) {
         case 1:
         case 4:
-            if (menu_item_is_open(&w->menu, &w->def))
-                menu_item_close(&w->menu, &w->def);
+            if (ygBasicWindow_IsFinishAnim(&w->menu, &w->def))
+                ygBasicWindow_ReqestCloseAnim(&w->menu, &w->def);
             break;
         }
     }

@@ -2,7 +2,7 @@
 // @data 0x088EE8C4-0x088EEA58
 // @asm 0x088469E8-0x08846EA0
 /* One translation unit: font.c, font_text.c, font_flags.c and font_tags.c were merged here (round 34) because
-   font_layout_end only matches with font_glyph_vertices as a static function defined earlier in the same file. */
+   lYgFont_OpBufFlash only matches with lYgFont_SetOneCharaArray as a static function defined earlier in the same file. */
 /* Font layer: libfont.prx setup, the 256-slot glyph atlas with LRU replacement, glyph quads,
    size/color state and the UCS-2 line-breaking character classes. Text layout is in font_draw.c. */
 #include "psp.h"
@@ -11,19 +11,19 @@
 #include "stdarg.h"
 #include "font.h"
 
-int ehfile_load_module(void *fs, const char *name);
-int region_get(void);
-void mbs_set_tables(void *a, void *b);
-int mbs_to_wcs(unsigned short *dst, unsigned int n, const char *src);
+int EhFile_ReadModule(void *fs, const char *name);
+int YgSys_GetSaleZone(void);
+void sceCccSetTable(void *a, void *b);
+int sceCccSJIStoUTF16(unsigned short *dst, unsigned int n, const char *src);
 int vsprintf(char *buf, const char *fmt, va_list ap);
-void *dl_select_layer(int layer, unsigned int *size_out);
-void dl_set_list(void *list);
-void *dl_push(void *list, void *words, int n);
-void *dl_push1(void *list, unsigned int word);
-void *font_alloc_cb(void *data, unsigned int size);
-void font_free_cb(void *data, void *p);
-void font_scratch_reset(void);
-int font_layout_text(FontCtx *f, FontLayout *st, unsigned short *text, int wrap);
+void *EhPckt_Open(int layer, unsigned int *size_out);
+void EhPckt_Close(void *list);
+void *EhGe_SetRegs(void *list, void *words, int n);
+void *EhGe_SetReg1(void *list, unsigned int word);
+void *lYgFont_Alloc(void *data, unsigned int size);
+void lYgFont_Free(void *data, void *p);
+void lYgFont_InitIMMS(void);
+int lYgFont_GetStrSizeLocal(FontCtx *f, FontLayout *st, unsigned short *text, int wrap);
 void mem_move(void *dst, void *src, unsigned int n);
 #ifndef REGION_JP
 extern const unsigned char font_half_width[0x2300];
@@ -31,14 +31,14 @@ extern const unsigned char font_half_width[0x2300];
 //   /* .rodata 0x08875760: use font2 for these codes */
 extern FontCtx font_ctx_storage;
 
-unsigned int font_color_table[15] = {
+unsigned int s_dwCharColorList[15] = {
     0x000000, 0x002945, 0x7F9900, 0x6400C4, 0x00EAFF, 0x6600FF, 0xFF8400, 0x0084FF,
     0xA40055, 0x004D0B, 0x0000BB, 0xB00C00, 0x00D957, 0x808080, 0xFFFFFF,
 };
-FontCtx *font_ctx_ptr = &font_ctx_storage;
+FontCtx *lYgFont_pefl = &font_ctx_storage;
 
 /* o modelo de FontNewLibParams (0x088EE904) e "libfont.prx" saem do @data deste arquivo */
-int font_init(void *fs)
+int YgFont_Init(void *fs)
 {
     int status;
     unsigned int err;
@@ -52,14 +52,14 @@ int font_init(void *fs)
     int best;
 #endif
 
-    params = (FontNewLibParams){ 0, 2, 0, font_alloc_cb, font_free_cb, 0, 0, 0, 0, 0, 0 };
-    f = font_ctx_ptr;
+    params = (FontNewLibParams){ 0, 2, 0, lYgFont_Alloc, lYgFont_Free, 0, 0, 0, 0, 0, 0 };
+    f = lYgFont_pefl;
 
-    while ((f->module_id = ehfile_load_module(fs, "libfont.prx")) <= 0)
+    while ((f->module_id = EhFile_ReadModule(fs, "libfont.prx")) <= 0)
         ;
     sceKernelStartModule(f->module_id, 0, 0, &status, 0);
     memset(f, 0, sizeof(FontCtx));
-    font_scratch_reset();
+    lYgFont_InitIMMS();
     f->lib = sceFontNewLib(&params, &err);
 #ifdef REGION_JP
     f->font = sceFontOpen(f->lib, 0, 0, &err);
@@ -72,7 +72,7 @@ int font_init(void *fs)
     style.style = 0;
     best = sceFontFindOptimumFont(f->lib, &style, &err);
     f->font = sceFontOpen(f->lib, 0, 0, &err);
-    switch (region_get()) {
+    switch (YgSys_GetSaleZone()) {
     case 0:
     case 1:
         f->font2 = f->font;
@@ -86,7 +86,7 @@ int font_init(void *fs)
     f->max_glyph_w = info.max_glyph_w_i;
     f->line_h = info.max_glyph_h_i;
     f->baseline = info.max_ascender_i + 0x40;
-    font_mbs_reset();
+    YgFont_InitConvert();
     err = sceFontSetAltCharacterCode(f->lib, FONT_ALT_CHAR);
     f->layer = -1;
     f->count = 0;
@@ -98,28 +98,28 @@ int font_init(void *fs)
     return 1;
 }
 
-void font_mbs_reset(void)
+void YgFont_InitConvert(void)
 {
-    mbs_set_tables(0, 0);
+    sceCccSetTable(0, 0);
 }
 
-int font_mbs_to_wcs(unsigned short *dst, unsigned int n, const char *src)
+int YgFont_ConvertSJIStoUTF16(unsigned short *dst, unsigned int n, const char *src)
 {
-    return mbs_to_wcs(dst, n, src);
+    return sceCccSJIStoUTF16(dst, n, src);
 }
 
-int font_set_layer(char layer)
+int YgFont_SetPckt(char layer)
 {
-    char old = font_ctx_ptr->layer;
+    char old = lYgFont_pefl->layer;
 
-    font_ctx_ptr->layer = layer;
+    lYgFont_pefl->layer = layer;
     return old;
 }
 
 /* Draws tag-free UCS-2 text at (x, y) in 26.6, wrapping at xmax back to x0; returns x << 16 | y. */
-unsigned int font_draw_wtext_simple(int x, int y, int x0, int xmax, unsigned short *text)
+unsigned int YgFont_RectPrintRaw64(int x, int y, int x0, int xmax, unsigned short *text)
 {
-    FontCtx *f = font_ctx_ptr;
+    FontCtx *f = lYgFont_pefl;
     SceFontGlyphImage img;
     unsigned short c;
     int began = 0;
@@ -133,17 +133,17 @@ unsigned int font_draw_wtext_simple(int x, int y, int x0, int xmax, unsigned sho
     img.pad = 0;
     while ((c = *text++) != 0) {
         if (c >= 0x20) {
-            slot = font_glyph_cache(&img, c);
+            slot = lYgFont_GetAndSetCharCodeInChache(&img, c);
             if (!began) {
                 began = 1;
-                font_dl_begin(f->layer);
+                lYgFont_PreDraw(f->layer);
             }
             adv = f->slots[slot].advance * f->size_x / 20;
             if (x + adv > xmax) {
                 y += f->line_h * f->size_y / 20;
                 x = x0;
             }
-            font_glyph_quad(x, y, slot);
+            lYgFont_DrawOneChara(x, y, slot);
             x += adv;
         } else {
             switch (c) {
@@ -155,11 +155,11 @@ unsigned int font_draw_wtext_simple(int x, int y, int x0, int xmax, unsigned sho
         }
     }
     if (began)
-        font_dl_end();
+        lYgFont_PostDraw();
     return (x & 0xFFFF) << 16 | (y & 0xFFFF);
 }
 
-void font_printf(int x, int y, const char *fmt, ...)
+void YgFont_Printf(int x, int y, const char *fmt, ...)
 {
     char buf[1024];
     unsigned short wbuf[1024];
@@ -168,11 +168,11 @@ void font_printf(int x, int y, const char *fmt, ...)
     va_start(ap, fmt);
     vsprintf(buf, fmt, ap);
     memset(wbuf, 0, sizeof wbuf);
-    font_mbs_to_wcs(wbuf, 0x800, buf);
-    font_draw_wtext_simple(x << 6, y << 6, 0, 480 << 6, wbuf);
+    YgFont_ConvertSJIStoUTF16(wbuf, 0x800, buf);
+    YgFont_RectPrintRaw64(x << 6, y << 6, 0, 480 << 6, wbuf);
 }
 
-void font_printf_box(int x, int y, int x0, int xmax, const char *fmt, ...)
+void YgFont_RectPrintf(int x, int y, int x0, int xmax, const char *fmt, ...)
 {
     char buf[1024];
     unsigned short wbuf[1024];
@@ -181,11 +181,11 @@ void font_printf_box(int x, int y, int x0, int xmax, const char *fmt, ...)
     va_start(ap, fmt);
     vsprintf(buf, fmt, ap);
     memset(wbuf, 0, sizeof wbuf);
-    font_mbs_to_wcs(wbuf, 0x800, buf);
-    font_draw_wtext_simple(x << 6, y << 6, x0 << 6, xmax << 6, wbuf);
+    YgFont_ConvertSJIStoUTF16(wbuf, 0x800, buf);
+    YgFont_RectPrintRaw64(x << 6, y << 6, x0 << 6, xmax << 6, wbuf);
 }
 
-void font_printf64(int x, int y, const char *fmt, ...)
+void YgFont_Printf64(int x, int y, const char *fmt, ...)
 {
     char buf[1024];
     unsigned short wbuf[1024];
@@ -194,11 +194,11 @@ void font_printf64(int x, int y, const char *fmt, ...)
     va_start(ap, fmt);
     vsprintf(buf, fmt, ap);
     memset(wbuf, 0, sizeof wbuf);
-    font_mbs_to_wcs(wbuf, 0x800, buf);
-    font_draw_wtext_simple(x, y, 0, 480, wbuf);
+    YgFont_ConvertSJIStoUTF16(wbuf, 0x800, buf);
+    YgFont_RectPrintRaw64(x, y, 0, 480, wbuf);
 }
 
-void font_printf_box64(int x, int y, int x0, int xmax, const char *fmt, ...)
+void YgFont_RectPrintf64(int x, int y, int x0, int xmax, const char *fmt, ...)
 {
     char buf[1024];
     unsigned short wbuf[1024];
@@ -207,14 +207,14 @@ void font_printf_box64(int x, int y, int x0, int xmax, const char *fmt, ...)
     va_start(ap, fmt);
     vsprintf(buf, fmt, ap);
     memset(wbuf, 0, sizeof wbuf);
-    font_mbs_to_wcs(wbuf, 0x800, buf);
-    font_draw_wtext_simple(x, y, x0, xmax, wbuf);
+    YgFont_ConvertSJIStoUTF16(wbuf, 0x800, buf);
+    YgFont_RectPrintRaw64(x, y, x0, xmax, wbuf);
 }
 
 /* Binary search in the sorted index: slot of `code`, or 0x100 + insertion position. */
-int font_glyph_find(unsigned short code)
+int lYgFont_SearchCharCode(unsigned short code)
 {
-    FontCtx *f = font_ctx_ptr;
+    FontCtx *f = lYgFont_pefl;
     int lo = 0;
     int hi = f->count + 1;
     int mid = hi / 2;
@@ -237,17 +237,17 @@ int font_glyph_find(unsigned short code)
     return mid;
 }
 
-void font_dl_begin(int layer)
+void lYgFont_PreDraw(int layer)
 {
-    FontCtx *f = font_ctx_ptr;
+    FontCtx *f = lYgFont_pefl;
 
-    f->dl = dl_select_layer(layer, 0);
-    f->dl = font_dl_glyph_header(f->dl, f->color);
+    f->dl = EhPckt_Open(layer, 0);
+    f->dl = lYgFont_DrawSetting(f->dl, f->color);
 }
 
-void font_dl_end(void)
+void lYgFont_PostDraw(void)
 {
-    dl_set_list(dl_push1(font_ctx_ptr->dl, 0x13000000));
+    EhPckt_Close(EhGe_SetReg1(lYgFont_pefl->dl, 0x13000000));
 }
 
 /* GE commands of one glyph quad: 2 vertices (u16 uv, float xyz) drawn with the atlas texture */
@@ -255,9 +255,9 @@ void font_dl_end(void)
 GlyphCmds glyph_cmds_template = { 0x14000000, 0x0100000C, 0x0800002C, { 0x00010001, 0, 0, 0 }, { 0x00150015, 0, 0, 0 }, 0x04060002 };
 
 /* Emits a 2-vertex textured quad for atlas cell `slot` at (x, y) in 26.6. */
-void font_glyph_quad(int x, int y, int slot)
+void lYgFont_DrawOneChara(int x, int y, int slot)
 {
-    FontCtx *f = font_ctx_ptr;
+    FontCtx *f = lYgFont_pefl;
     int u = (slot % 16) * 32 + 1;
     int v = (slot / 16) * 32 + 1;
     GlyphCmds cmds;
@@ -266,7 +266,7 @@ void font_glyph_quad(int x, int y, int slot)
 
     cmds = *(const GlyphCmds *)&glyph_cmds_template;
     q = (unsigned int *)((char *)f->dl + 12);
-    f->dl = dl_push(f->dl, &cmds, 12);
+    f->dl = EhGe_SetRegs(f->dl, &cmds, 12);
     fx = (float)x * 0.015625f - (float)(f->size_x * 7) / 20.0f;
     fy = (float)y * 0.015625f - (float)(f->size_y * 7) / 20.0f;
     q[0] = (v & 0xFFFF) << 16 | (u & 0xFFFF);
@@ -279,11 +279,11 @@ void font_glyph_quad(int x, int y, int slot)
     ((float *)q)[6] = fy;
 }
 
-/* Same quad written as two 16-byte vertices (u16 uv, float xyz) into v. `static`: font_layout_end (same translation
+/* Same quad written as two 16-byte vertices (u16 uv, float xyz) into v. `static`: lYgFont_OpBufFlash (same translation
    unit) keeps v0 across its calls, which mwcc only does for a static callee whose register use it has seen. */
-static void font_glyph_vertices(short *v, int x, int y, int slot)
+static void lYgFont_SetOneCharaArray(short *v, int x, int y, int slot)
 {
-    FontCtx *f = font_ctx_ptr;
+    FontCtx *f = lYgFont_pefl;
     unsigned short u = (slot % 16) * 32 + 1;
     unsigned short vv = (slot / 16) * 32 + 1;
     float fx, fy;
@@ -302,40 +302,40 @@ static void font_glyph_vertices(short *v, int x, int y, int slot)
     *(int *)(v + 14) = 0;
 }
 
-void font_set_size(int w, int h)
+void YgFont_SetSize(int w, int h)
 {
-    FontCtx *f = font_ctx_ptr;
+    FontCtx *f = lYgFont_pefl;
 
     f->size_x = w;
     f->size_y = h;
 }
 
-void font_get_size(unsigned char *w, unsigned char *h)
+void YgFont_GetSize(unsigned char *w, unsigned char *h)
 {
-    FontCtx *f = font_ctx_ptr;
+    FontCtx *f = lYgFont_pefl;
 
     *w = f->size_x;
     *h = f->size_y;
 }
 
-unsigned int font_set_color(unsigned int c)
+unsigned int YgFont_SetDefaultColor(unsigned int c)
 {
-    FontCtx *f = font_ctx_ptr;
+    FontCtx *f = lYgFont_pefl;
 
     f->color = c;
-    f->color2 = font_shadow_color(c);
+    f->color2 = lYgFont_CalcShadowColor(c);
     return c;
 }
 
-unsigned int font_get_color(void)
+unsigned int YgFont_GetDefaultColor(void)
 {
-    return font_ctx_ptr->color;
+    return lYgFont_pefl->color;
 }
 
 /* Width in 26.6 of a UCS-2 string laid out without limits. */
-int font_measure_text(unsigned short *text)
+int YgFont_GetStrWidth(unsigned short *text)
 {
-    FontCtx *f = font_ctx_ptr;
+    FontCtx *f = lYgFont_pefl;
     FontLayout st;
 
     memset(&st, 0, sizeof st);
@@ -344,12 +344,12 @@ int font_measure_text(unsigned short *text)
     st.size_x = f->size_x;
     st.cur_size_y = f->size_y;
     st.size_y = f->size_y;
-    return font_layout_text(f, &st, text, 0);
+    return lYgFont_GetStrSizeLocal(f, &st, text, 0);
 }
 
-int font_line_height(void)
+int YgFont_GetStrHeight(void)
 {
-    FontCtx *f = font_ctx_ptr;
+    FontCtx *f = lYgFont_pefl;
     int h;
 
     if (f == 0)
@@ -365,14 +365,14 @@ int font_line_height(void)
    when absent; keeps the sorted index and the LRU list up to date. */
 /* Fica em asm (55 palavras): forma igual, só f e font com s1/s5 trocados (e por isso os $s do laço de
    cópia deslocados). `code` é u16 que o original nunca mascara na entrada: os chamadores passam o
-   registrador cru e font_glyph_find/sceFontGetChar* recebem u16 (com `unsigned int` neles o mwcc
+   registrador cru e lYgFont_SearchCharCode/sceFontGetChar* recebem u16 (com `unsigned int` neles o mwcc
    mascarava code uma vez na entrada: 302 palavras). Testados sem efeito na troca: ordem/tipos das
    declarações, font no bloco do if, f vinda de cópia, helpers inline (corpo inteiro, LRU), i = pos,
    pragmas opt_*. */
-unsigned int font_glyph_cache(SceFontGlyphImage *img, unsigned short code)
+unsigned int lYgFont_GetAndSetCharCodeInChache(SceFontGlyphImage *img, unsigned short code)
 {
-    FontCtx *f = font_ctx_ptr;
-    int i = font_glyph_find(code);
+    FontCtx *f = lYgFont_pefl;
+    int i = lYgFont_SearchCharCode(code);
     int font = f->font;
     int slot;
     int pos;
@@ -386,7 +386,7 @@ unsigned int font_glyph_cache(SceFontGlyphImage *img, unsigned short code)
         pos = i - 0x100;
         slot = f->count;
         if (slot == 0x100) {
-            evict = font_glyph_find(f->slots[f->lru_head].code);
+            evict = lYgFont_SearchCharCode(f->slots[f->lru_head].code);
             if (pos < evict) {
                 mem_move(&f->index[pos + 1], &f->index[pos], (evict - pos) * 4);
             } else if (evict < pos) {
@@ -450,7 +450,7 @@ unsigned int font_glyph_cache(SceFontGlyphImage *img, unsigned short code)
 #endif
 
 /* 0: breakable/space, 1: punctuation that may end a line, 2: opening quote, -1: other. */
-int wc_break_class(unsigned short c)
+int lYgFont_ThisCodeSeparate(unsigned short c)
 {
     int r;
 
@@ -493,21 +493,21 @@ unsigned short wc_nostart[47] = {
     0x30A5, 0x30A7, 0x30A9, 0x30C3, 0x30E3, 0x30E5, 0x30E7, 0x30EE, 0x30F5, 0x30F6, 0x30FB, 0x30FC,
     0xFF01, 0xFF05, 0xFF06, 0xFF09, 0xFF0C, 0xFF0D, 0xFF0E, 0xFF0F, 0xFF1A, 0xFF1F, 0xFF5E,
 };
-unsigned short wc_noend[10] = {
+unsigned short s_wLineBottomTaboo[10] = {
     0x0028, 0x005B, 0x007B, 0x2018, 0x201C, 0x300C, 0x300E, 0x3010, 0x3014, 0xFF08,
 };
 
-int wc_no_line_start(unsigned short c)
+int lYgFont_IsThisRequireToBeTop(unsigned short c)
 {
-    return !u16_bsearch(c, wc_nostart, 47);
+    return !lYgFont_BinarySearch(c, wc_nostart, 47);
 }
 
-int wc_no_line_end(unsigned short c)
+int lYgFont_IsThisRequireToBeBottom(unsigned short c)
 {
-    return !u16_bsearch(c, wc_noend, 10);
+    return !lYgFont_BinarySearch(c, s_wLineBottomTaboo, 10);
 }
 
-int u16_bsearch(unsigned short c, const unsigned short *table, int n)
+int lYgFont_BinarySearch(unsigned short c, const unsigned short *table, int n)
 {
     int lo = 0;
     int hi = n - 1;
@@ -526,19 +526,19 @@ int u16_bsearch(unsigned short c, const unsigned short *table, int n)
 }
 
 /* ---- text layout (was font_text.c) ---- */
-/* UCS-2 text layout and drawing. A FontLayout carries the pen; font_layout_wtext consumes one
-   line into FontCtx.cmds (glyphs, size and color changes, ruby) and font_layout_end draws it. */
+/* UCS-2 text layout and drawing. A FontLayout carries the pen; lYgFont_PrintLine64Local consumes one
+   line into FontCtx.cmds (glyphs, size and color changes, ruby) and lYgFont_OpBufFlash draws it. */
 
-int wcslen(const unsigned short *s);
-int wcschr_index(const unsigned short *s, unsigned short c);
-unsigned short towupper(int c);
-int wc_is_lower(int c);
+int YgSys_wcslen(const unsigned short *s);
+int YgSys_wcsfind(const unsigned short *s, unsigned short c);
+unsigned short YgSys_toupper(int c);
+int YgSys_islower(int c);
 
 /* Draws `text` at (x, y) in 26.6 inside width w (26.6), one line, breaking words that do not fit.
    Returns the number of characters consumed. */
-int font_draw_text(int x, int y, int w, unsigned short *text)
+int YgFont_PrintLine64(int x, int y, int w, unsigned short *text)
 {
-    FontCtx *f = font_ctx_ptr;
+    FontCtx *f = lYgFont_pefl;
     unsigned short *p = text;
     int n = 0;
     FontLayout st, saved;
@@ -550,7 +550,7 @@ int font_draw_text(int x, int y, int w, unsigned short *text)
         return 0;
     dl = f->dl;
     if (f->saved_dl == 0)
-        font_dl_begin(f->layer);
+        lYgFont_PreDraw(f->layer);
     else
         f->dl = f->saved_dl;
     memset(&st, 0, sizeof st);
@@ -571,9 +571,9 @@ int font_draw_text(int x, int y, int w, unsigned short *text)
     color = st.color;
     color2 = st.color2;
     memcpy(&saved, &st, sizeof st);
-    r = font_layout_wtext(f, &st, text, 0);
+    r = lYgFont_PrintLine64Local(f, &st, text, 0);
     while (r < 0) {
-        font_layout_end(f, &saved);
+        lYgFont_OpBufFlash(f, &saved);
         p += st.consumed;
         n += st.consumed;
         st.consumed = 0;
@@ -581,12 +581,12 @@ int font_draw_text(int x, int y, int w, unsigned short *text)
             break;
         st.nglyphs = saved.nglyphs;
         memcpy(&saved, &st, sizeof st);
-        r = font_layout_wtext(f, &st, p, 0);
+        r = lYgFont_PrintLine64Local(f, &st, p, 0);
     }
-    font_layout_end(f, &saved);
+    lYgFont_OpBufFlash(f, &saved);
     n += st.consumed;
     if (f->saved_dl == 0) {
-        font_dl_end();
+        lYgFont_PostDraw();
     } else {
         f->saved_dl = f->dl;
         f->dl = dl;
@@ -604,9 +604,9 @@ int font_draw_text(int x, int y, int w, unsigned short *text)
 
 /* Draws word-wrapped text in the w x h box (26.6); at most max_glyphs glyphs (-1 = all).
    Returns the number of characters consumed. */
-int font_draw_wtext_ex(int x, int y, int w, int h, unsigned short *text, int max_glyphs)
+int YgFont_PrintBox64(int x, int y, int w, int h, unsigned short *text, int max_glyphs)
 {
-    FontCtx *f = font_ctx_ptr;
+    FontCtx *f = lYgFont_pefl;
     int bottom = y + h;      /* lowest baseline allowed, 26.6 */
     unsigned short *p = text;
     int n = 0;
@@ -622,7 +622,7 @@ int font_draw_wtext_ex(int x, int y, int w, int h, unsigned short *text, int max
         return 0;
     dl = f->dl;
     if (f->saved_dl == 0)
-        font_dl_begin(f->layer);
+        lYgFont_PreDraw(f->layer);
     else
         f->dl = f->saved_dl;
     memset(&st, 0, sizeof st);
@@ -657,14 +657,14 @@ int font_draw_wtext_ex(int x, int y, int w, int h, unsigned short *text, int max
         more = 1;
         if (step + (st.y + line_h) > bottom)
             more = 0;
-        r = font_layout_wtext(f, &st, p, more);
+        r = lYgFont_PrintLine64Local(f, &st, p, more);
         n += st.consumed;
         p += st.consumed;
         st.consumed = 0;
         if (p == text)
             break;
         if (r < 0) {
-            font_layout_end(f, &saved);
+            lYgFont_OpBufFlash(f, &saved);
             memcpy(&saved, &st, sizeof st);
         } else {
             if (r != 1)
@@ -681,9 +681,9 @@ int font_draw_wtext_ex(int x, int y, int w, int h, unsigned short *text, int max
             st.y += line_h;
         }
     }
-    font_layout_end(f, &saved);
+    lYgFont_OpBufFlash(f, &saved);
     if (f->saved_dl == 0) {
-        font_dl_end();
+        lYgFont_PostDraw();
     } else {
         f->saved_dl = f->dl;
         f->dl = dl;
@@ -702,7 +702,7 @@ int font_draw_wtext_ex(int x, int y, int w, int h, unsigned short *text, int max
 /* Lays out one line of UCS-2 text into f->cmds. Tags: $R...(ruby) $f $F (lower/upper small caps)
    $Cn (color) $$ (literal). Returns 0 at end of text, 1 at a line break (when `wrap`),
    2 when max_glyphs is reached, -1 when the command buffer is full. */
-int font_layout_wtext(FontCtx *f, FontLayout *st, unsigned short *text, int wrap)
+int lYgFont_PrintLine64Local(FontCtx *f, FontLayout *st, unsigned short *text, int wrap)
 {
     SceFontGlyphImage img;
     FontCmd cmd;
@@ -734,7 +734,7 @@ int font_layout_wtext(FontCtx *f, FontLayout *st, unsigned short *text, int wrap
                         *d++ = 0;
                     } while (--k);
             }
-            p = font_parse_tag(f, st, &cmd, p);
+            p = lYgFont_GetCommand(f, st, &cmd, p);
             end = p;
             if ((unsigned short)cmd.kind != 0) {
                 memcpy(&f->cmds[f->ncmds++], &cmd, sizeof cmd);
@@ -756,13 +756,13 @@ int font_layout_wtext(FontCtx *f, FontLayout *st, unsigned short *text, int wrap
                 }
                 f->cmds[f->ncmds].kind = 4;
                 f->ncmds++;
-                p = font_ruby_layout(f, st, p);
+                p = lYgFont_PrintRuby(f, st, p);
                 f->cmds[f->ncmds].kind = 5;
                 f->ncmds++;
                 if (st->ruby_y + 0x1C0 == st->y && st->x < st->ruby_x)
                     st->x = st->ruby_x;
             } else {
-                w = wcschr_index(p, ')');
+                w = YgSys_wcsfind(p, ')');
                 if (w >= 0)
                     p += w + 1;
                 else
@@ -773,8 +773,8 @@ int font_layout_wtext(FontCtx *f, FontLayout *st, unsigned short *text, int wrap
             continue;
         }
         if ((f->flags & 0x4000) || *(unsigned char *)&st->force_upper != 0) {
-            if (wc_is_lower(c)) {
-                n = towupper(c);
+            if (YgSys_islower(c)) {
+                n = YgSys_toupper(c);
                 if (!(st->flags & 0x10)) {
                     sx = st->size_x * 10 / 12;
                     sy = st->size_y * 10 / 12;
@@ -800,26 +800,26 @@ int font_layout_wtext(FontCtx *f, FontLayout *st, unsigned short *text, int wrap
             }
         }
         if (c >= 0x20) {
-            slot = font_glyph_cache(&img, c);
+            slot = lYgFont_GetAndSetCharCodeInChache(&img, c);
             adv = f->slots[slot].advance * st->cur_size_x / 20;
             yoff = st->yoff;
             st->x += pad;
             extra = 0;
             if (f->flags & 1)
-                extra = font_word_width(f, st, &img, p - 1, wrap);
+                extra = lYgFont_GetNextStringNoTaboo(f, st, &img, p - 1, wrap);
             if (f->flags & 8) {
-                w = wc_break_class(c);
+                w = lYgFont_ThisCodeSeparate(c);
                 if (pending) {
-                    extra = font_run_width(f, st, &img, p);
+                    extra = lYgFont_GetWordWidth(f, st, &img, p);
                     pending = 0;
                 } else if (w == 1) {
-                    n = wtext_next_char(f, p, 0);
-                    if (wc_break_class(n) > 0)
-                        extra = font_run_width(f, st, &img, p);
+                    n = lYgFont_GetNextChar(f, p, 0);
+                    if (lYgFont_ThisCodeSeparate(n) > 0)
+                        extra = lYgFont_GetWordWidth(f, st, &img, p);
                     else
                         pending = 1;
                 } else if (w == 0 || w == 2) {
-                    extra = font_run_width(f, st, &img, p);
+                    extra = lYgFont_GetWordWidth(f, st, &img, p);
                 }
             }
             w = st->x + pad + adv + extra;
@@ -869,9 +869,9 @@ out:
 
 
 /* Single-line draw that shrinks the font until the text fits in w (26.6). */
-int font_draw_wtext(int x, int y, int w, unsigned short *text)
+int YgFont_PrintLineFit64(int x, int y, int w, unsigned short *text)
 {
-    FontCtx *f = font_ctx_ptr;
+    FontCtx *f = lYgFont_pefl;
     int k = 1;          /* size step */
     int limit;          /* width to fit, 26.6 */
     int r;
@@ -884,8 +884,8 @@ int font_draw_wtext(int x, int y, int w, unsigned short *text)
         return 0;
     if (text == 0 || *text == 0)
         return 0;
-    font_get_size(&sx, &sy);
-    tw = font_measure_text(text);
+    YgFont_GetSize(&sx, &sy);
+    tw = YgFont_GetStrWidth(text);
     if (tw <= 0)
         return 0;
     flags = f->flags;
@@ -896,8 +896,8 @@ int font_draw_wtext(int x, int y, int w, unsigned short *text)
         for (; tw > limit; k++) {
             if ((int)sx < k + 6)
                 break;
-            font_set_size(sx - k, sy);
-            tw = font_measure_text(text);
+            YgFont_SetSize(sx - k, sy);
+            tw = YgFont_GetStrWidth(text);
         }
     } else {
         if (limit < tw) {
@@ -908,18 +908,18 @@ int font_draw_wtext(int x, int y, int w, unsigned short *text)
                 k++;
             } while (tw * (int)scaled / (int)sx > limit);
         }
-        font_set_size(sx - k + 1, sy);
+        YgFont_SetSize(sx - k + 1, sy);
     }
-    r = font_draw_text(x, y, w, text);
-    font_set_size(sx, sy);
+    r = YgFont_PrintLine64(x, y, w, text);
+    YgFont_SetSize(sx, sy);
     return r;
 }
 
 /* Font width (percent / 5) that makes `text` fit in w (26.6): the current width when it already
    fits, 0 for no text. The font size is restored afterwards. */
-int font_measure_wtext(int w, unsigned short *text)
+int YgFont_GetFontSizeFit64(int w, unsigned short *text)
 {
-    FontCtx *f = font_ctx_ptr;
+    FontCtx *f = lYgFont_pefl;
     unsigned char sx, sy, rx, ry;
     int tw, k;
     unsigned short gw, n;
@@ -928,15 +928,15 @@ int font_measure_wtext(int w, unsigned short *text)
         return 0;
     if (text == 0 || *text == 0)
         return 0;
-    font_get_size(&sx, &sy);
-    tw = font_measure_text(text);
+    YgFont_GetSize(&sx, &sy);
+    tw = YgFont_GetStrWidth(text);
     if (tw <= 0)
         return sx;
     if (tw + 0x40 <= w)
         return sx;
     if (w < tw + 0x40) {
         gw = f->max_glyph_w / 20;
-        n = wcslen(text);
+        n = YgSys_wcslen(text);
         k = (tw + 0x40 - w) / n / gw;
         k = k - 1;
         if ((int)sx < k + 6)
@@ -944,19 +944,19 @@ int font_measure_wtext(int w, unsigned short *text)
         for (; tw + 0x40 > w; k++) {
             if ((int)sx < k + 6)
                 break;
-            font_set_size(sx - k, sy);
-            tw = font_measure_text(text);
+            YgFont_SetSize(sx - k, sy);
+            tw = YgFont_GetStrWidth(text);
         }
     }
-    font_get_size(&rx, &ry);
-    font_set_size(sx, sy);
+    YgFont_GetSize(&rx, &ry);
+    YgFont_SetSize(sx, sy);
     return rx;
 }
 
 /* Lays out `text` word-wrapped in a w x h box without drawing; returns width << 16 | height. */
-unsigned int font_measure_wtext2(int w, int h, unsigned short *text)
+unsigned int YgFont_GetStrBoxSize(int w, int h, unsigned short *text)
 {
-    FontCtx *f = font_ctx_ptr;
+    FontCtx *f = lYgFont_pefl;
     FontLayout st;
     int lw;
     unsigned short *p = text;
@@ -995,7 +995,7 @@ unsigned int font_measure_wtext2(int w, int h, unsigned short *text)
         more = 1;
         if (step + (st.y + line_h) >= h)
             more = 0;
-        lw = font_layout_text(f, &st, p, more);
+        lw = lYgFont_GetStrSizeLocal(f, &st, p, more);
         if (best < lw)
             best = lw;
         p += st.consumed;
@@ -1017,9 +1017,9 @@ unsigned int font_measure_wtext2(int w, int h, unsigned short *text)
 }
 
 /* Height in 26.6 of `text` word-wrapped at width w. */
-int font_wtext_lines(int w, unsigned short *text)
+int YgFont_GetStrBoxHeight(int w, unsigned short *text)
 {
-    FontCtx *f = font_ctx_ptr;
+    FontCtx *f = lYgFont_pefl;
     FontLayout st;
     int lw;
     unsigned short *p = text;
@@ -1054,7 +1054,7 @@ int font_wtext_lines(int w, unsigned short *text)
         st.line_h = line_h;
     }
     for (;;) {
-        lw = font_layout_text(f, &st, p, 1);
+        lw = lYgFont_GetStrSizeLocal(f, &st, p, 1);
         if (best < lw)
             best = lw;
         p += st.consumed;
@@ -1073,9 +1073,9 @@ int font_wtext_lines(int w, unsigned short *text)
     return st.y + step;
 }
 
-/* Measures one line of text with the same rules as font_layout_wtext but emits no commands.
+/* Measures one line of text with the same rules as lYgFont_PrintLine64Local but emits no commands.
    Returns the pen x after the text (26.6). */
-int font_layout_text(FontCtx *f, FontLayout *st, unsigned short *text, int wrap)
+int lYgFont_GetStrSizeLocal(FontCtx *f, FontLayout *st, unsigned short *text, int wrap)
 {
     SceFontGlyphImage img;
     FontCmd cmd;
@@ -1098,7 +1098,7 @@ int font_layout_text(FontCtx *f, FontLayout *st, unsigned short *text, int wrap)
     while ((c = *p++) != 0) {
         pad = 0;
         if (!(st->flags & 0x20) && c == '$') {
-            p = font_parse_tag(f, st, &cmd, p);
+            p = lYgFont_GetCommand(f, st, &cmd, p);
             end = p;
             continue;
         } else {
@@ -1106,11 +1106,11 @@ int font_layout_text(FontCtx *f, FontLayout *st, unsigned short *text, int wrap)
                 pad = st->ruby_pad >> 1;
             if ((st->flags & 2) && c == '(') {
                 if (f->flags & 0x8000) {
-                    p = font_ruby_skip(f, st, p);
+                    p = lYgFont_GetRubyStrWidth(f, st, p);
                     if (st->ruby_y + 0x1C0 == st->y && st->x < st->ruby_x)
                         st->x = st->ruby_x;
                 } else {
-                    w = wcschr_index(p, ')');
+                    w = YgSys_wcsfind(p, ')');
                     if (w >= 0)
                         p += w + 1;
                     else
@@ -1121,8 +1121,8 @@ int font_layout_text(FontCtx *f, FontLayout *st, unsigned short *text, int wrap)
                 continue;
             } else {
                 if ((f->flags & 0x4000) || *(unsigned char *)&st->force_upper != 0) {
-                    if (wc_is_lower(c)) {
-                        n = towupper(c);
+                    if (YgSys_islower(c)) {
+                        n = YgSys_toupper(c);
                         if (!(st->flags & 0x10)) {
                             sx = st->size_x * 10 / 12;
                             sy = st->size_y * 10 / 12;
@@ -1140,25 +1140,25 @@ int font_layout_text(FontCtx *f, FontLayout *st, unsigned short *text, int wrap)
                     }
                 }
                 if (c >= 0x20) {
-                    slot = font_glyph_cache(&img, c);
+                    slot = lYgFont_GetAndSetCharCodeInChache(&img, c);
                     adv = f->slots[slot].advance * st->cur_size_x / 20;
                     st->x += pad;
                     extra = 0;
                     if (f->flags & 1)
-                        extra = font_word_width(f, st, &img, p - 1, wrap);
+                        extra = lYgFont_GetNextStringNoTaboo(f, st, &img, p - 1, wrap);
                     if (f->flags & 8) {
-                        w = wc_break_class(c);
+                        w = lYgFont_ThisCodeSeparate(c);
                         if (pending) {
-                            extra = font_run_width(f, st, &img, p);
+                            extra = lYgFont_GetWordWidth(f, st, &img, p);
                             pending = 0;
                         } else if (w == 1) {
-                            n = wtext_next_char(f, p, 0);
-                            if (wc_break_class(n) > 0)
-                                extra = font_run_width(f, st, &img, p);
+                            n = lYgFont_GetNextChar(f, p, 0);
+                            if (lYgFont_ThisCodeSeparate(n) > 0)
+                                extra = lYgFont_GetWordWidth(f, st, &img, p);
                             else
                                 pending = 1;
                         } else if (w == 0 || w == 2) {
-                            extra = font_run_width(f, st, &img, p);
+                            extra = lYgFont_GetWordWidth(f, st, &img, p);
                         }
                     }
                     w = st->x + pad + adv + extra;
@@ -1193,164 +1193,164 @@ out:
 /* Font layer state accessors: layout flags, extra line spacing, and the display list used
    while a menu item's text is being built. */
 
-void dl_set_list(void *list);
-void *dl_push1(void *list, unsigned int word);
+void EhPckt_Close(void *list);
+void *EhGe_SetReg1(void *list, unsigned int word);
 
-void font_set_flags(unsigned short flags)
+void YgFont_SetDrawOption(unsigned short flags)
 {
-    font_ctx_ptr->flags = flags;
+    lYgFont_pefl->flags = flags;
 }
 
-unsigned short font_get_flags(void)
+unsigned short YgFont_GetDrawOption(void)
 {
-    return font_ctx_ptr->flags;
+    return lYgFont_pefl->flags;
 }
 
-void font_set_flag1(int on)
+void YgFont_SetJpnTabooFlg(int on)
 {
-    FontCtx *f = font_ctx_ptr;
+    FontCtx *f = lYgFont_pefl;
 
     f->flags &= ~1;
     if (on)
         f->flags |= 1;
 }
 
-int font_get_flag1(void)
+int YgFont_GetJpnTabooFlg(void)
 {
-    return (font_ctx_ptr->flags & 1) != 0;
+    return (lYgFont_pefl->flags & 1) != 0;
 }
 
-void font_set_flag2(int on)
+void YgFont_SetChColorFlg(int on)
 {
-    FontCtx *f = font_ctx_ptr;
+    FontCtx *f = lYgFont_pefl;
 
     f->flags &= ~2;
     if (on)
         f->flags |= 2;
 }
 
-int font_get_flag2(void)
+int YgFont_GetChColorFlg(void)
 {
-    return (font_ctx_ptr->flags & 2) != 0;
+    return (lYgFont_pefl->flags & 2) != 0;
 }
 
-void font_set_flag4(int on)
+void YgFont_SetShadowFlg(int on)
 {
-    FontCtx *f = font_ctx_ptr;
+    FontCtx *f = lYgFont_pefl;
 
     f->flags &= ~4;
     if (on)
         f->flags |= 4;
 }
 
-int font_get_flag4(void)
+int YgFont_GetShadowFlg(void)
 {
-    return (font_ctx_ptr->flags & 4) != 0;
+    return (lYgFont_pefl->flags & 4) != 0;
 }
 
-void font_set_flag8(int on)
+void YgFont_SetWordSeparateFlg(int on)
 {
-    FontCtx *f = font_ctx_ptr;
+    FontCtx *f = lYgFont_pefl;
 
     f->flags &= ~8;
     if (on)
         f->flags |= 8;
 }
 
-int font_get_flag8(void)
+int YgFont_GetWordSeparateFlg(void)
 {
-    return (font_ctx_ptr->flags & 8) != 0;
+    return (lYgFont_pefl->flags & 8) != 0;
 }
 
-void font_set_flag4000(int on)
+void YgFont_SetMatrixFontFlg(int on)
 {
-    FontCtx *f = font_ctx_ptr;
+    FontCtx *f = lYgFont_pefl;
 
     f->flags &= ~0x4000;
     if (on)
         f->flags |= 0x4000;
 }
 
-int font_get_flag4000(void)
+int YgFont_GetMatrixFontFlg(void)
 {
-    return (font_ctx_ptr->flags & 0x4000) != 0;
+    return (lYgFont_pefl->flags & 0x4000) != 0;
 }
 
-void font_set_flag8000(int on)
+void YgFont_SetRubyCharFlg(int on)
 {
-    FontCtx *f = font_ctx_ptr;
+    FontCtx *f = lYgFont_pefl;
 
     f->flags &= ~0x8000;
     if (on)
         f->flags |= 0x8000;
 }
 
-int font_get_flag8000(void)
+int YgFont_GetRubyCharFlg(void)
 {
-    return (font_ctx_ptr->flags & 0x8000) != 0;
+    return (lYgFont_pefl->flags & 0x8000) != 0;
 }
 
-void font_set_line_extra(int v)
+void YgFont_SetLinePitch(int v)
 {
-    font_ctx_ptr->unk50c3c = v;
+    lYgFont_pefl->unk50c3c = v;
 }
 
-int font_get_line_extra(void)
+int YgFont_GetLinePitch(void)
 {
-    return font_ctx_ptr->unk50c3c;
+    return lYgFont_pefl->unk50c3c;
 }
 
-/* Redirects glyph output into `list` (a menu item's display list) until font_text_clear. */
-void font_text_set(void *list)
+/* Redirects glyph output into `list` (a menu item's display list) until YgFont_GetEhPckt. */
+void YgFont_SetEhPckt(void *list)
 {
-    FontCtx *f = font_ctx_ptr;
+    FontCtx *f = lYgFont_pefl;
 
     f->saved_dl = list;
-    f->saved_dl = font_dl_glyph_header(list, f->color);
+    f->saved_dl = lYgFont_DrawSetting(list, f->color);
 }
 
-void *font_text_clear(void)
+void *YgFont_GetEhPckt(void)
 {
-    FontCtx *f = font_ctx_ptr;
+    FontCtx *f = lYgFont_pefl;
     void *list = f->saved_dl;
 
     f->saved_dl = 0;
-    return dl_push1(list, 0x13000000);
+    return EhGe_SetReg1(list, 0x13000000);
 }
 
-void font_text_flush(void)
+void YgFont_CloseEhPckt(void)
 {
-    FontCtx *f = font_ctx_ptr;
+    FontCtx *f = lYgFont_pefl;
 
-    dl_set_list(dl_push1(f->saved_dl, 0x13000000));
+    EhPckt_Close(EhGe_SetReg1(f->saved_dl, 0x13000000));
     f->saved_dl = 0;
 }
 
 /* ---- tags and line emission (was font_tags.c) ---- */
 /* Text tags and line emission: $R ruby (furigana over the base text), $C color, $f/$F small
-   capitals, word-break measurement, and font_layout_end which turns FontCtx.cmds into glyph
+   capitals, word-break measurement, and lYgFont_OpBufFlash which turns FontCtx.cmds into glyph
    quads. Also the sceFont allocator callbacks over FontCtx.scratch. */
 
 extern char font_rubi_gim_name[16];
 
-int wcschr_index(const unsigned short *s, unsigned short c);
-unsigned short *wcsncpy(unsigned short *d, const unsigned short *s, unsigned int n);
-unsigned short towupper(int c);
-int wc_is_upper(unsigned short c);
-int cfg_get_language(void);
-unsigned char *syspack_get(void);
-void *ehp_find(void *pack, const char *name, int flags);
-void *dl_alloc_inline(void *list, int bytes);
-void *dl_draw_array(void *list, int prim, int vtype, int count, void *indices, void *verts);
-void *dl_ambient_color(void *list, unsigned int color);
-void *dl_set_tex_filter(void *list, int min, int mag);
-void *dl_push(void *list, void *words, int n);
-void *dl_push1(void *list, unsigned int word);
-void *gim_set_texture(void *list, void *gim);
-extern const unsigned char font_clut[32];           /* .rodata 0x08875740: 16-entry 16-bit palette of the 4bpp atlas */
+int YgSys_wcsfind(const unsigned short *s, unsigned short c);
+unsigned short *YgSys_wcsncpy(unsigned short *d, const unsigned short *s, unsigned int n);
+unsigned short YgSys_toupper(int c);
+int YgSys_isupper(unsigned short c);
+int YgSys_GetLang(void);
+unsigned char *YgSys_GetResourceHandle(void);
+void *EhFolder_SearchFile(void *pack, const char *name, int flags);
+void *EhPckt_GuGetMemory(void *list, int bytes);
+void *EhPckt_GuDrawArray(void *list, int prim, int vtype, int count, void *indices, void *verts);
+void *EhPckt_GuAmbientColor(void *list, unsigned int color);
+void *EhPckt_GuTexFilter(void *list, int min, int mag);
+void *EhGe_SetRegs(void *list, void *words, int n);
+void *EhGe_SetReg1(void *list, unsigned int word);
+void *EhGimPckt_SetTextureSimple(void *list, void *gim);
+extern const unsigned char fontClut[32];           /* .rodata 0x08875740: 16-entry 16-bit palette of the 4bpp atlas */
 
 /* Next printable character after the tags at p; `in_ruby` skips a "(...)" ruby body. */
-unsigned short wtext_next_char(FontCtx *f, unsigned short *p, int in_ruby)
+unsigned short lYgFont_GetNextChar(FontCtx *f, unsigned short *p, int in_ruby)
 {
     unsigned short c = 0;
     unsigned short *q;
@@ -1380,7 +1380,7 @@ unsigned short wtext_next_char(FontCtx *f, unsigned short *p, int in_ruby)
                 break;
             if (c != '(')
                 break;
-            k = wcschr_index(q, ')');
+            k = YgSys_wcsfind(q, ')');
             if (k < 0)
                 break;
             p = q + (k + 1);
@@ -1390,11 +1390,11 @@ done:
     return c;
 }
 
-/* Forma que bate (rodada 33): o resultado de wtext_next_char passa por `ch` (unsigned short) antes de `c`; com
+/* Forma que bate (rodada 33): o resultado de lYgFont_GetNextChar passa por `ch` (unsigned short) antes de `c`; com
    `c` definido direto do jal ele ficava sempre no $s mais baixo, qualquer que fosse a ordem das declarações. */
 /* Width in 26.6 of the word starting at p (up to the next breakable character), including the
    ruby padding, so that a word is not split across lines. */
-int font_word_width(FontCtx *f, FontLayout *st, SceFontGlyphImage *img, unsigned short *p, int wrap)
+int lYgFont_GetNextStringNoTaboo(FontCtx *f, FontLayout *st, SceFontGlyphImage *img, unsigned short *p, int wrap)
 {
     unsigned short pad = 0;
     unsigned short rtotal, rpad, rw;
@@ -1429,7 +1429,7 @@ int font_word_width(FontCtx *f, FontLayout *st, SceFontGlyphImage *img, unsigned
                 case 'R':
                     q++;
                     if (f->flags & 0x8000) {
-                        next = font_ruby_measure(f, q, &pad, &rpad, &rw, &rtotal);
+                        next = lYgFont_SetRubyStrOffset(f, q, &pad, &rpad, &rw, &rtotal);
                         if (wrap != 0) {
                             w += (unsigned int)pad >> 1;
                         } else {
@@ -1448,7 +1448,7 @@ int font_word_width(FontCtx *f, FontLayout *st, SceFontGlyphImage *img, unsigned
             } else {
             glyph:
                 if (in_ruby && c == '(') {
-                    slot = wcschr_index(q, ')');
+                    slot = YgSys_wcsfind(q, ')');
                     if (slot >= 0)
                         q += slot + 1;
                     else
@@ -1456,28 +1456,28 @@ int font_word_width(FontCtx *f, FontLayout *st, SceFontGlyphImage *img, unsigned
                     pad = 0;
                     in_ruby = 0;
                 } else if (in_word) {
-                    slot = font_glyph_cache(img, c);
+                    slot = lYgFont_GetAndSetCharCodeInChache(img, c);
                     w += f->slots[slot].advance * st->cur_size_x / 20;
                     w += pad;
-                    if (wc_no_line_end(c) != 0) {
+                    if (lYgFont_IsThisRequireToBeBottom(c) != 0) {
                         in_word = 0;
                         goto tail;
                     }
-                } else if (wc_no_line_end(c) == 0) {
-                    slot = font_glyph_cache(img, c);
+                } else if (lYgFont_IsThisRequireToBeBottom(c) == 0) {
+                    slot = lYgFont_GetAndSetCharCodeInChache(img, c);
                     if (p != q - 1)
                         w += f->slots[slot].advance * st->cur_size_x / 20;
                     in_word = 1;
                     w += pad;
                 } else {
                 tail:
-                    ch = wtext_next_char(f, q, in_ruby);
+                    ch = lYgFont_GetNextChar(f, q, in_ruby);
                     c = ch;
                     if (!(st->flags & 8))
                         break;
-                    if (wc_no_line_start(c) != 0)
+                    if (lYgFont_IsThisRequireToBeTop(c) != 0)
                         break;
-                    slot = font_glyph_cache(img, c);
+                    slot = lYgFont_GetAndSetCharCodeInChache(img, c);
                     w += f->slots[slot].advance * st->cur_size_x / 20;
                     w += pad;
                 }
@@ -1493,13 +1493,13 @@ static inline void font_fold_case(FontLayout *st, unsigned short *c, unsigned sh
 {
     unsigned int ch = *c;
 
-    if (wc_is_upper(ch) != 0) {
+    if (YgSys_isupper(ch) != 0) {
         if (*flags & 0x10) {
             *sx = st->size_x;
             *flags &= ~0x10;
         }
     } else {
-        unsigned short r = towupper(ch);
+        unsigned short r = YgSys_toupper(ch);
         if (!(*flags & 0x10)) {
             *flags |= 0x10;
             *sx = st->size_x * 10 / 12;
@@ -1509,7 +1509,7 @@ static inline void font_fold_case(FontLayout *st, unsigned short *c, unsigned sh
 }
 
 /* Width in 26.6 of the run of non-breakable characters starting at p. */
-int font_run_width(FontCtx *f, FontLayout *st, SceFontGlyphImage *img, unsigned short *p)
+int lYgFont_GetWordWidth(FontCtx *f, FontLayout *st, SceFontGlyphImage *img, unsigned short *p)
 {
     unsigned short c;
     int upper = (unsigned char)st->force_upper;
@@ -1541,20 +1541,20 @@ int font_run_width(FontCtx *f, FontLayout *st, SceFontGlyphImage *img, unsigned 
             }
             if ((f->flags & 0x4000) || upper != 0)
                 font_fold_case(st, &c, &flags, &sx);
-            cls = wc_break_class(c);
+            cls = lYgFont_ThisCodeSeparate(c);
             if (cls == 0)
                 break;
             if (WC_IS_BREAK(cls)) {
-                t = wtext_next_char(f, p, 0);
+                t = lYgFont_GetNextChar(f, p, 0);
                 if ((f->flags & 0x4000) || upper != 0)
                     font_fold_case(st, &t, &flags, &sx);
-                if (wc_break_class(t) <= 0) {
-                    slot = font_glyph_cache(img, c);
+                if (lYgFont_ThisCodeSeparate(t) <= 0) {
+                    slot = lYgFont_GetAndSetCharCodeInChache(img, c);
                     w += f->slots[slot].advance * sx / 20;
                     break;
                 }
             }
-            slot = font_glyph_cache(img, c);
+            slot = lYgFont_GetAndSetCharCodeInChache(img, c);
             w += f->slots[slot].advance * sx / 20;
         } else {
             break;
@@ -1564,7 +1564,7 @@ int font_run_width(FontCtx *f, FontLayout *st, SceFontGlyphImage *img, unsigned 
 }
 
 /* Handles the character after '$'; fills *cmd for size/color changes. Returns the next position. */
-unsigned short *font_parse_tag(FontCtx *f, FontLayout *st, FontCmd *cmd, unsigned short *p)
+unsigned short *lYgFont_GetCommand(FontCtx *f, FontLayout *st, FontCmd *cmd, unsigned short *p)
 {
     unsigned short *next = p + 1;
     unsigned short dummy2, dummy1;
@@ -1590,9 +1590,9 @@ unsigned short *font_parse_tag(FontCtx *f, FontLayout *st, FontCmd *cmd, unsigne
                 cmd->a = f->color;
                 cmd->b = f->color2;
             } else {
-                color = (f->color & 0xFF000000) | font_color_table[n % 15];
+                color = (f->color & 0xFF000000) | s_dwCharColorList[n % 15];
                 st->color = color;
-                st->color2 = font_shadow_color(color);
+                st->color2 = lYgFont_CalcShadowColor(color);
                 cmd->kind = 3;
                 cmd->a = color;
                 cmd->b = st->color2;
@@ -1616,7 +1616,7 @@ unsigned short *font_parse_tag(FontCtx *f, FontLayout *st, FontCmd *cmd, unsigne
         break;
     case 'R':
         if (f->flags & 0x8000) {
-            font_ruby_measure(f, next, &st->ruby_pad, &st->ruby_w, &dummy1, &dummy2);
+            lYgFont_SetRubyStrOffset(f, next, &st->ruby_pad, &st->ruby_w, &dummy1, &dummy2);
             st->ruby_x = st->x + st->ruby_w / 2u;
             st->ruby_y = st->y - 0x1C0;
         }
@@ -1631,7 +1631,7 @@ unsigned short *font_parse_tag(FontCtx *f, FontLayout *st, FontCmd *cmd, unsigne
 /* Measures a "$Rbase(ruby)" group at p: *pad = extra advance per base character, *w = extra
    width of the ruby beyond the base, *total = width of the wider of the two, *last = last base
    character. Returns the position after ')'. */
-unsigned short *font_ruby_measure(FontCtx *f, unsigned short *p, unsigned short *pad, unsigned short *w, unsigned short *total, unsigned short *last)
+unsigned short *lYgFont_SetRubyStrOffset(FontCtx *f, unsigned short *p, unsigned short *pad, unsigned short *w, unsigned short *total, unsigned short *last)
 {
     unsigned short base[24];
     int n, bw, k, rw;
@@ -1641,17 +1641,17 @@ unsigned short *font_ruby_measure(FontCtx *f, unsigned short *p, unsigned short 
     *total = 0;
     *w = 0;
     *pad = 0;
-    n = wcschr_index(p, '(');
+    n = YgSys_wcsfind(p, '(');
     if (n < 0) {
         return p;
     }
-    wcsncpy(base, p, n);
+    YgSys_wcsncpy(base, p, n);
     if (n > 0)
         *last = base[n - 1];
     base[n] = 0;
-    bw = font_measure_text(base);
+    bw = YgFont_GetStrWidth(base);
     q = p + (n + 1);
-    k = wcschr_index(q, ')');
+    k = YgSys_wcsfind(q, ')');
     if (k <= 0) {
         return p;
     }
@@ -1670,7 +1670,7 @@ unsigned short *font_ruby_measure(FontCtx *f, unsigned short *p, unsigned short 
 }
 
 /* GE state for drawing glyph quads from the atlas: texture (ctx base, 512x256 4bpp), color. */
-void *font_dl_glyph_header(void *dl, unsigned int color)
+void *lYgFont_DrawSetting(void *dl, unsigned int color)
 {
     unsigned int cmds[20] = {
         0x21000001, 0xDF000032, 0x1E000001, 0xC9000100, 0xC7000101, 0xC6000101, 0, 0,
@@ -1678,17 +1678,17 @@ void *font_dl_glyph_header(void *dl, unsigned int color)
         0, 0, 0x10000000, 0x12800182,
     };
 
-    cmds[6] = ((unsigned int)font_ctx_ptr & 0xFFFFFF) | 0xA0000000;
-    cmds[7] = (((unsigned int)font_ctx_ptr >> 24) & 0xFF) << 16 | 0xA8000200;
-    cmds[13] = ((unsigned int)font_clut & 0xFFFFFF) | 0xB0000000;
-    cmds[14] = (((unsigned int)font_clut >> 24) & 0xFF) << 16 | 0xB1000000;
+    cmds[6] = ((unsigned int)lYgFont_pefl & 0xFFFFFF) | 0xA0000000;
+    cmds[7] = (((unsigned int)lYgFont_pefl >> 24) & 0xFF) << 16 | 0xA8000200;
+    cmds[13] = ((unsigned int)fontClut & 0xFFFFFF) | 0xB0000000;
+    cmds[14] = (((unsigned int)fontClut >> 24) & 0xFF) << 16 | 0xB1000000;
     cmds[16] = (color & 0xFFFFFF) | 0x55000000;
     cmds[17] = (color >> 24) | 0x58000000;
-    return dl_push(dl, cmds, 20);
+    return EhGe_SetRegs(dl, cmds, 20);
 }
 
 /* Shadow color for text color c: alpha halved for light colors, quartered for dark ones. */
-unsigned int font_shadow_color(unsigned int c)
+unsigned int lYgFont_CalcShadowColor(unsigned int c)
 {
     unsigned int a = (c >> 24) & 0xFF;
 
@@ -1697,19 +1697,19 @@ unsigned int font_shadow_color(unsigned int c)
     return ((a << 7) / 255) << 24;
 }
 /* Emits the ruby characters of "(...)" at p as glyph commands above the base text. */
-/* K&R local declaration: the original passes the raw c to wc_no_line_start (no unsigned short mask). */
-unsigned short *font_ruby_layout(FontCtx *f, FontLayout *st, unsigned short *p)
+/* K&R local declaration: the original passes the raw c to lYgFont_IsThisRequireToBeTop (no unsigned short mask). */
+unsigned short *lYgFont_PrintRuby(FontCtx *f, FontLayout *st, unsigned short *p)
 {
     int c;
 #ifdef __MWERKS__ /* declaração só para o matching; o port usa o protótipo do arquivo */
-    int wc_no_line_start();
+    int lYgFont_IsThisRequireToBeTop();
 #endif
 
     while ((c = *p++) != ')') {
         if ((unsigned short)c < 0x20)
             break;
         if (st->ruby_x + 0x1C0 > st->ruby_xmax) {
-            if (!(st->flags & 8) || wc_no_line_start(c) != 0) {
+            if (!(st->flags & 8) || lYgFont_IsThisRequireToBeTop(c) != 0) {
                 st->ruby_y += st->line_h;
                 st->ruby_x = st->line_x0 + st->ruby_w / 2u;
             }
@@ -1728,8 +1728,8 @@ unsigned short *font_ruby_layout(FontCtx *f, FontLayout *st, unsigned short *p)
     return p;
 }
 
-/* Same as font_ruby_layout without emitting commands (measurement). */
-unsigned short *font_ruby_skip(FontCtx *f, FontLayout *st, unsigned short *p)
+/* Same as lYgFont_PrintRuby without emitting commands (measurement). */
+unsigned short *lYgFont_GetRubyStrWidth(FontCtx *f, FontLayout *st, unsigned short *p)
 {
     unsigned short c;
 
@@ -1737,7 +1737,7 @@ unsigned short *font_ruby_skip(FontCtx *f, FontLayout *st, unsigned short *p)
         if (c < 0x20)
             break;
         if (st->ruby_x + 0x1C0 > st->ruby_xmax) {
-            if (!(st->flags & 8) || wc_no_line_start(c) != 0) {
+            if (!(st->flags & 8) || lYgFont_IsThisRequireToBeTop(c) != 0) {
                 st->ruby_y += st->line_h;
                 st->ruby_x = st->line_x0 + st->ruby_w / 2u;
             }
@@ -1751,7 +1751,7 @@ unsigned short *font_ruby_skip(FontCtx *f, FontLayout *st, unsigned short *p)
 /* Draws the commands of the current line: shadow pass (flag 4) then the main pass; ruby glyphs
    come from rubi_font00.gim. Resets the command count. The glyph slot is passed as unsigned (c->c is loaded
    before the other arguments). */
-void font_layout_end(FontCtx *f, FontLayout *st)
+void lYgFont_OpBufFlash(FontCtx *f, FontLayout *st)
 {
     unsigned char sx = f->size_x;
     unsigned char sy = f->size_y;
@@ -1762,28 +1762,28 @@ void font_layout_end(FontCtx *f, FontLayout *st)
     unsigned int color;
     FontCmd *c;
 
-    verts = font_flush_quads(&f->dl, 0, 0);
+    verts = lYgFont_DrawAndGetCharArray(&f->dl, 0, 0);
     n = 0;
     if (f->flags & 4) {
         in_ruby = 0;
-        f->dl = dl_ambient_color(f->dl, st->color2);
+        f->dl = EhPckt_GuAmbientColor(f->dl, st->color2);
         for (i = 0; i < f->ncmds; i++) {
             c = &f->cmds[i];
             switch ((unsigned short)c->kind) {
             case 1:
                 if (!in_ruby) {
-                    font_glyph_vertices(verts + n * 16, c->a, c->b + 0x40, (unsigned int)c->c);
-                    font_glyph_vertices(verts + (n + 1) * 16, c->a + 0x40, c->b + 0x40, (unsigned int)c->c);
+                    lYgFont_SetOneCharaArray(verts + n * 16, c->a, c->b + 0x40, (unsigned int)c->c);
+                    lYgFont_SetOneCharaArray(verts + (n + 1) * 16, c->a + 0x40, c->b + 0x40, (unsigned int)c->c);
                     n += 2;
                 }
                 break;
             case 3:
                 if (!in_ruby) {
                     if (n > 0) {
-                        verts = font_flush_quads(&f->dl, verts, n);
+                        verts = lYgFont_DrawAndGetCharArray(&f->dl, verts, n);
                         n = 0;
                     }
-                    f->dl = dl_ambient_color(f->dl, c->b);
+                    f->dl = EhPckt_GuAmbientColor(f->dl, c->b);
                 }
                 break;
             case 4:
@@ -1800,49 +1800,49 @@ void font_layout_end(FontCtx *f, FontLayout *st)
         }
     }
     if (n > 0) {
-        verts = font_flush_quads(&f->dl, verts, n);
+        verts = lYgFont_DrawAndGetCharArray(&f->dl, verts, n);
         n = 0;
     }
     f->size_x = sx;
     f->size_y = sy;
     color = st->color;
     in_ruby = 0;
-    f->dl = dl_ambient_color(f->dl, color);
+    f->dl = EhPckt_GuAmbientColor(f->dl, color);
     for (i = 0; i < f->ncmds; i++) {
         c = &f->cmds[i];
         switch ((unsigned short)c->kind) {
         case 1:
             if (in_ruby) {
-                font_rubi_quad(c->a, c->b, (unsigned short)c->c);
+                lYgFont_DrawOneRubyChara(c->a, c->b, (unsigned short)c->c);
             } else {
-                font_glyph_vertices(&verts[n * 16], c->a, c->b, (unsigned int)c->c);
+                lYgFont_SetOneCharaArray(&verts[n * 16], c->a, c->b, (unsigned int)c->c);
                 n++;
             }
             break;
         case 3:
             if (n > 0) {
-                verts = font_flush_quads(&f->dl, verts, n);
+                verts = lYgFont_DrawAndGetCharArray(&f->dl, verts, n);
                 n = 0;
             }
-            f->dl = dl_ambient_color(f->dl, c->a);
+            f->dl = EhPckt_GuAmbientColor(f->dl, c->a);
             color = c->a;
             break;
         case 4:
             in_ruby = 1;
             if (n > 0) {
-                verts = font_flush_quads(&f->dl, verts, n);
+                verts = lYgFont_DrawAndGetCharArray(&f->dl, verts, n);
                 n = 0;
             }
             if (f->rubi_gim == 0)
-                f->rubi_gim = ehp_find(syspack_get(), font_rubi_gim_name, 0);
-            f->dl = dl_push1(f->dl, 0x13000000);
-            f->dl = gim_set_texture(f->dl, f->rubi_gim);
-            f->dl = dl_set_tex_filter(f->dl, 0, 0);
+                f->rubi_gim = EhFolder_SearchFile(YgSys_GetResourceHandle(), font_rubi_gim_name, 0);
+            f->dl = EhGe_SetReg1(f->dl, 0x13000000);
+            f->dl = EhGimPckt_SetTextureSimple(f->dl, f->rubi_gim);
+            f->dl = EhPckt_GuTexFilter(f->dl, 0, 0);
             break;
         case 5:
             in_ruby = 0;
-            f->dl = font_dl_glyph_header(f->dl, color);
-            verts = font_flush_quads(&f->dl, 0, 0);
+            f->dl = lYgFont_DrawSetting(f->dl, color);
+            verts = lYgFont_DrawAndGetCharArray(&f->dl, 0, 0);
             break;
         case 2:
             f->size_x = c->a;
@@ -1851,35 +1851,35 @@ void font_layout_end(FontCtx *f, FontLayout *st)
         }
     }
     if (n > 0)
-        font_flush_quads(&f->dl, verts, n);
+        lYgFont_DrawAndGetCharArray(&f->dl, verts, n);
     f->ncmds = 0;
 }
 
 /* With n == 0 returns where the next sprite vertices go (after the jump the real call emits);
    with n > 0 reserves the inline vertex memory and emits the draw. Returns *dl + 0x20. */
-void *font_flush_quads(void **dl, void *verts, int n)
+void *lYgFont_DrawAndGetCharArray(void **dl, void *verts, int n)
 {
     if (n * 0x30 > 0) {
-        dl_alloc_inline(dl, n * 0x30);
-        *dl = dl_draw_array(*dl, 6, 0x800182, n * 2, 0, verts);
+        EhPckt_GuGetMemory(dl, n * 0x30);
+        *dl = EhPckt_GuDrawArray(*dl, 6, 0x800182, n * 2, 0, verts);
     }
     return (char *)*dl + 0x20;
 }
 
-int font_get_cursor_x(void)
+int YgFont_GetNextDrawXPos(void)
 {
-    return font_ctx_ptr->cursor_x;
+    return lYgFont_pefl->cursor_x;
 }
 
-int font_get_cursor_y(void)
+int YgFont_GetNextDrawYPos(void)
 {
-    return font_ctx_ptr->cursor_y;
+    return lYgFont_pefl->cursor_y;
 }
 
 /* One 8x8 ruby glyph (kana 0x3041..0x30FF from rubi_font00.gim) at (x, y) in 26.6. */
-void font_rubi_quad(int x, int y, int code)
+void lYgFont_DrawOneRubyChara(int x, int y, int code)
 {
-    FontCtx *f = font_ctx_ptr;
+    FontCtx *f = lYgFont_pefl;
     short v[10];
     unsigned int cmds[11] = { 0 };
     unsigned int base;
@@ -1909,12 +1909,12 @@ void font_rubi_quad(int x, int y, int code)
         cmds[8] = (base >> 24 & 0xF) << 16 | 0x10000000;
         cmds[9] = (base & 0xFFFFFF) | 0x01000000;
         cmds[10] = 0x04060002;
-        f->dl = dl_push(f->dl, cmds, 11);
+        f->dl = EhGe_SetRegs(f->dl, cmds, 11);
     }
 }
 
 /* Copies src to dst dropping "$R" tags and the "(...)" ruby bodies (keeps the base text). */
-void wtext_strip_tags(unsigned short *dst, unsigned short *src)
+void YgFont_DelRubyFromText(unsigned short *dst, unsigned short *src)
 {
     unsigned short c;
     int in_ruby = 0;
@@ -1929,7 +1929,7 @@ void wtext_strip_tags(unsigned short *dst, unsigned short *src)
             }
         }
         if (in_ruby && c == '(') {
-            k = wcschr_index(src, ')');
+            k = YgSys_wcsfind(src, ')');
             src += k + 1;
             in_ruby = 0;
         } else {
@@ -1940,7 +1940,7 @@ void wtext_strip_tags(unsigned short *dst, unsigned short *src)
 }
 
 /* Copies src to dst keeping only the ruby text of "$Rbase(ruby)" groups. */
-void wtext_strip_tags2(unsigned short *dst, unsigned short *src)
+void YgFont_GetRubyFromText(unsigned short *dst, unsigned short *src)
 {
     unsigned short c;
     int in_ruby = 0;
@@ -1950,7 +1950,7 @@ void wtext_strip_tags2(unsigned short *dst, unsigned short *src)
         if (c == '$') {
             c = *src++;
             if (c == 'R') {
-                k = wcschr_index(src, '(');
+                k = YgSys_wcsfind(src, '(');
                 src += k + 1;
                 in_ruby = 1;
                 continue;
@@ -1966,7 +1966,7 @@ void wtext_strip_tags2(unsigned short *dst, unsigned short *src)
 }
 
 /* Number of visible characters in src (tags and ruby bodies excluded). */
-int wtext_count_tags(unsigned short *text)
+int YgFont_GetCharNumOnDrawScreen(unsigned short *text)
 {
     unsigned short c;
     int n = 0;
@@ -1989,7 +1989,7 @@ int wtext_count_tags(unsigned short *text)
             }
         }
         if (in_ruby && c == '(') {
-            k = wcschr_index(src, ')');
+            k = YgSys_wcsfind(src, ')');
             src += k + 1;
             in_ruby = 0;
         } else {
@@ -1999,31 +1999,31 @@ int wtext_count_tags(unsigned short *text)
     return n;
 }
 
-/* Literal of font_layout_end, defined here so that it sits between the template of
-   font_dl_glyph_header and the one of font_sample_glyph_size in .data. */
+/* Literal of lYgFont_OpBufFlash, defined here so that it sits between the template of
+   lYgFont_DrawSetting and the one of YgFont_GetRepresentFontSize in .data. */
 char font_rubi_gim_name[16] = "rubi_font00.gim";
 
 /* Width and height (26.6) of the language's sample glyph: width << 16 | height. */
-unsigned int font_sample_glyph_size(void)
+unsigned int YgFont_GetRepresentFontSize(void)
 {
     unsigned short samples[6][2] = { { 0x3042, 0 }, { 'A', 0 }, { 'A', 0 }, { 'A', 0 }, { 'A', 0 }, { 'A', 0 } };
     unsigned int w;
 
-    w = (unsigned short)font_measure_text(samples[cfg_get_language()]) << 16;
-    return w | (unsigned short)font_line_height();
+    w = (unsigned short)YgFont_GetStrWidth(samples[YgSys_GetLang()]) << 16;
+    return w | (unsigned short)YgFont_GetStrHeight();
 }
 
-void font_scratch_reset(void)
+void lYgFont_InitIMMS(void)
 {
-    FontCtx *f = font_ctx_ptr;
+    FontCtx *f = lYgFont_pefl;
 
     f->scratch_ptr = f->scratch;
 }
 
 /* sceFont allocator: bump pointer in FontCtx.scratch, 4-byte granules. */
-void *font_alloc_cb(void *data, unsigned int size)
+void *lYgFont_Alloc(void *data, unsigned int size)
 {
-    FontCtx *f = font_ctx_ptr;
+    FontCtx *f = lYgFont_pefl;
     unsigned int words;
     unsigned char *p;
 
@@ -2037,9 +2037,9 @@ void *font_alloc_cb(void *data, unsigned int size)
 }
 
 /* sceFont free: rewinds the bump pointer when the block is the last one. */
-void font_free_cb(void *data, void *p)
+void lYgFont_Free(void *data, void *p)
 {
-    FontCtx *f = font_ctx_ptr;
+    FontCtx *f = lYgFont_pefl;
 
     if ((unsigned char *)p > f->scratch_ptr)
         return;

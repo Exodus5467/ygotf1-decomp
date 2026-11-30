@@ -120,8 +120,8 @@ int dd_ripple_update(int phase, DdRippleFx *d)
     if ((type >= 47 && type <= 101) || (type >= 137 && type < 152)) {
         off = dd_ripple_off;
         dd_mtx_strip(&rot, &node);
-        mat4_transform_xyz(&off, &rot, &off);
-        mat4_translate(&node, &node, &off);
+        sceVfpuMatrix4TransformXYZ(&off, &rot, &off);
+        sceVfpuMatrix4Transfer(&node, &node, &off);
     }
     dd_cue_se(0x6229, d->grow, d->grow_end, &d->se_done, 1);
 
@@ -145,23 +145,23 @@ int dd_ripple_update(int phase, DdRippleFx *d)
         }
     }
     if (d->grow == d->grow_end) {
-        list = dl_select_layer(7, 0);
+        list = EhPckt_Open(7, 0);
         list = dd_tex_enable(list, 1, 1, 1, 0, 0, 1, 1);
         list = dd_depth_enable(list, 0, 1);
         list = dd_blend_enable(list, 1, 0, 2, 10, 0, -1);
         list = dd_tex_fb_copy(list);
-        mtx_set_mode(2);
-        mtx_push();
-        mtx_identity();
+        EhGum_MatrixMode(2);
+        EhGum_PushMatrix();
+        EhGum_LoadIdentity();
         dd_translate3(node.w.x, node.w.y, node.w.z);
-        mtx_mult(&bill);
+        EhGum_MultMatrix(&bill);
         dd_mtx_mvp_cam(&vp);
         for (k = 0; k < 34; k++) {
             w = dd_ripple_w;
             w.x = d->fan[k].x;
             w.y = d->fan[k].y;
             w.z = d->fan[k].z;
-            mat4_transform_vec4(&w, &vp, &w);
+            sceVfpuMatrix4Transform(&w, &vp, &w);
             z = (w.y * -136.0f / w.w + 2048.0f - 1912.0f) / 512.0f;
             x = (w.x * 240.0f / w.w + 2048.0f - 1808.0f) / 512.0f;
             d->fan[k].u = x;
@@ -170,14 +170,14 @@ int dd_ripple_update(int phase, DdRippleFx *d)
         memcpy(d->fan_buf[buf], d->fan, sizeof(d->fan));
         for (m = 0; m < 16; m++) {
             sc = m / 16.0f * 1.5f + 1.0f;
-            list = dl_ambient_light(list, (unsigned int)(out * ((1.0f - m / 16.0f) * 255.0f * in)) << 24 | 0xFFFFFF);
-            mtx_push();
+            list = EhPckt_GuAmbient(list, (unsigned int)(out * ((1.0f - m / 16.0f) * 255.0f * in)) << 24 | 0xFFFFFF);
+            EhGum_PushMatrix();
             dd_scale3(sc, sc, 0.0f);
-            list = draw_array(list, 5, 0x19F, 34, 0, d->fan_buf[buf]);
-            mtx_pop();
+            list = EhGumPckt_DrawArray(list, 5, 0x19F, 34, 0, d->fan_buf[buf]);
+            EhGum_PopMatrix();
         }
-        mtx_pop();
-        dl_set_list(list);
+        EhGum_PopMatrix();
+        EhPckt_Close(list);
     }
 
     /* the diamond: three nested outlines, opaque in the middle */
@@ -228,18 +228,18 @@ int dd_ripple_update(int phase, DdRippleFx *d)
         d->dia_idx[9] = 13;
     }
     if (d->grow == d->grow_end) {
-        list = dl_select_layer(7, 0);
+        list = EhPckt_Open(7, 0);
         list = dd_tex_enable(list, 0, 1, 1, 0, 0, 1, 1);
         list = dd_depth_enable(list, 0, 1);
         list = dd_blend_enable(list, 1, 0, 2, 10, 0, -1);
-        mtx_set_mode(2);
-        mtx_push();
-        mtx_load(&node);
-        list = dl_ambient_light(list, (unsigned int)(in * 255.0f * out) << 24 | 0xFFFFFF);
+        EhGum_MatrixMode(2);
+        EhGum_PushMatrix();
+        EhGum_LoadMatrix(&node);
+        list = EhPckt_GuAmbient(list, (unsigned int)(in * 255.0f * out) << 24 | 0xFFFFFF);
         for (i = 0; i < 2; i++)
-            list = draw_array(list, 4, 0x99C, 10, d->dia_idx, &d->dia[0][i]);
-        mtx_pop();
-        dl_set_list(list);
+            list = EhGumPckt_DrawArray(list, 4, 0x99C, 10, d->dia_idx, &d->dia[0][i]);
+        EhGum_PopMatrix();
+        EhPckt_Close(list);
     }
     dd_mtx_pop_all();
     d->frame++;

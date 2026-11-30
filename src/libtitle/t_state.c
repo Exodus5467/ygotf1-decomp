@@ -25,7 +25,7 @@ void title_menu_save_update(void)
 
     switch (title.step) {
     case 0:
-        bgm_cmd(600);
+        YgSys_SndStopBGMAll_FadeOut(600);
         title_goto_fade(0, 0xFFF, 0xFFF);
         t->step++;
         t->next_step = 2;
@@ -33,10 +33,10 @@ void title_menu_save_update(void)
     case 1:
         break;
     case 2:
-        if (msd_open(5, t->heap))
+        if (YgSys_Ms_UtilityInit(5, t->heap))
             t->step++;
     case 3:
-        if (msd_update() != 1)
+        if (YgSys_Ms_UtilityAct() != 1)
             t->step = 4;
         break;
     case 4:
@@ -61,20 +61,20 @@ void title_save_check_update(MenuWidget *unused)
     case 0:
         title_prompt(75, 1, 1);
         t->step = 1;
-        se_play(0x621A);
+        YgSys_SndPlaySE(0x621A);
         break;
     case 1:
         if (w->state < 3) {
-            menu_update(w);
+            YgSelWnd_Cont(w);
         } else {
-            switch (menu_update(w)) {
+            switch (YgSelWnd_Cont(w)) {
             case -2:
             case 3:
-                menu_finish(w);
+                YgSelWnd_ReqestCloseAnim(w);
                 t->step = 2;
                 break;
             case 2:
-                menu_finish(w);
+                YgSelWnd_ReqestCloseAnim(w);
                 t->step = 3;
                 title_goto_fade(1, 0xFFF, 9);
                 break;
@@ -82,7 +82,7 @@ void title_save_check_update(MenuWidget *unused)
         }
         break;
     case 2:
-        menu_update(w);
+        YgSelWnd_Cont(w);
         if (w->state == 6) {
             t->ret_pending = 0;
             title_menu_enter(9, t->ret_menu, 1);
@@ -119,7 +119,7 @@ int title_transition(void)
 
     if (!title.busy && title_fade_state() == 2) {
         tframe_cursor_mode(0);
-        t->fade_state = 0;
+        t->yfl = 0;
         if (t->next_sub != 0xFFF) {
             if (t->next_sub == 0xFFE)
                 t->sub++;
@@ -238,7 +238,7 @@ int title_set_state(int st, int sub)
         title_chara_open();
         break;
     case 31:
-        newgame_init();
+        YgSys_InitPersonalInfo();
         title_scene_push(2, 0);
         return 40;
     case 32:
@@ -259,7 +259,7 @@ int title_set_state(int st, int sub)
         title_load_enter(st);
         break;
     case 37:
-        sysvar_set_a90(1);
+        YgSys_SoftResetDisable(1);
         title_scene_push(14, 0);
         return 40;
     case 38:
@@ -279,8 +279,8 @@ short state;
     title.sub = 0;
     title.step = 0;
     title.step2 = 0;
-    fade_start(1, 0xFF000000, 16);
-    fade_finish();
+    YgFade_FadeIn(1, 0xFF000000, 16);
+    YgFade_DoFadeFinish();
 }
 
 /* state 36: read the save, then the new game or continue prompts */
@@ -315,19 +315,19 @@ void title_newgame_confirm(void)
 {
     Title *const t = &title;
     MenuWidget *const w = &title.win[0];
-    unsigned int press = pad_get()->b.trig;
+    unsigned int press = EhPad_Get()->b.trig;
 
     switch (title.step) {
     case 0:
-        se_play(0x621A);
+        YgSys_SndPlaySE(0x621A);
         title_prompt(73, 2, 0);
         t->step++;
     case 1:
         if (press & 8) {
             t->step = 4;
-            menu_finish(w);
+            YgSelWnd_ReqestCloseAnim(w);
         } else {
-            switch (menu_update(w)) {
+            switch (YgSelWnd_Cont(w)) {
             case -2:
             case 4:
                 t->step = 3;
@@ -341,7 +341,7 @@ void title_newgame_confirm(void)
     case 2:
     case 3:
     case 4:
-        menu_update(w);
+        YgSelWnd_Cont(w);
         if (w->state == 6) {
             if (t->step == 2) {
                 t->step = 0;
@@ -364,18 +364,18 @@ int title_load_data(void)
 
     switch (title.step) {
     case 0:
-        if (msd_open(2, t->heap))
+        if (YgSys_Ms_UtilityInit(2, t->heap))
             t->step++;
         break;
     case 1:
-        if (msd_update() != 1) {
-            card_db_request_load();
+        if (YgSys_Ms_UtilityAct() != 1) {
+            DuelCard_Init();
             t->step++;
         }
         break;
     case 2:
-        if (card_db_load()) {
-            if (sysvar_get_a94()) {
+        if (DuelCard_IsReady()) {
+            if (YgSys_IsGameData()) {
                 t->sub = 2;
                 t->step = 0;
                 return 1;
@@ -396,11 +396,11 @@ int title_save_data(void)
 
     switch (title.step) {
     case 0:
-        if (msd_open(6, t->heap))
+        if (YgSys_Ms_UtilityInit(6, t->heap))
             t->step++;
         break;
     case 1:
-        if (msd_update() != 1)
+        if (YgSys_Ms_UtilityAct() != 1)
             t->step++;
         break;
     case 2:
@@ -418,11 +418,11 @@ void title_load_confirm(void)
 
     switch (title.step) {
     case 0:
-        se_play(0x621A);
+        YgSys_SndPlaySE(0x621A);
         title_prompt(74, 3, 0);
         t->step++;
     case 1:
-        switch (menu_update(w)) {
+        switch (YgSelWnd_Cont(w)) {
         case -2:
         case 3:
         case 1:
@@ -432,7 +432,7 @@ void title_load_confirm(void)
         break;
     case 2:
     case 3:
-        menu_update(w);
+        YgSelWnd_Cont(w);
         if (w->state == 6) {
             t->arg = 5;
             title_set_state(9, 6);

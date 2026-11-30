@@ -110,19 +110,19 @@ void dd_cursor_draw(void)
                 c->lit = 0;
         }
     }
-    list = dl_enable(dl_select_layer(4, 0), 1);
-    mtx_set_mode(2);
-    mtx_push();
-    mtx_identity();
-    mtx_translate(c->pos);
-    quat_to_mat4(m, c->rot);
-    mtx_mult(m);
+    list = EhPckt_GuEnable(EhPckt_Open(4, 0), 1);
+    EhGum_MatrixMode(2);
+    EhGum_PushMatrix();
+    EhGum_LoadIdentity();
+    EhGum_Translate(c->pos);
+    sceVfpuQuaternionToMatrix(m, c->rot);
+    EhGum_MultMatrix(m);
     if (c->locked != 0)
         list = dd_cursor_draw_locked(list);
     else
         list = dd_cursor_draw_normal(list);
-    mtx_pop();
-    dl_set_list(list);
+    EhGum_PopMatrix();
+    EhPckt_Close(list);
 }
 
 /* follows the card under the cursor and notifies the listeners when the location changed */
@@ -333,16 +333,16 @@ unsigned int *dd_cursor_draw_model(unsigned int *list, DdLoc loc, int locked)
         id += 8;
     mdl = dd_model_get(id);
     memset(draw, 0, sizeof(draw));
-    draw[0] = dl_get_layer();
+    draw[0] = EhPckt_GetCurType();
     draw[1] = draw[0];
-    model_hook(mdl, 1, dd_cursor_alpha_hook);
+    tgModel_SetUserCallBack(mdl, 1, dd_cursor_alpha_hook);
     if (locked != 0)
-        model_hook(mdl, 0, dd_cursor_tex_locked);
+        tgModel_SetUserCallBack(mdl, 0, dd_cursor_tex_locked);
     else
-        model_hook(mdl, 0, dd_cursor_tex_normal);
-    dl_set_list(list);
-    model_draw(mdl, draw);
-    return dl_select_layer(draw[0], 0);
+        tgModel_SetUserCallBack(mdl, 0, dd_cursor_tex_normal);
+    EhPckt_Close(list);
+    tgModel_Draw(mdl, draw);
+    return EhPckt_Open(draw[0], 0);
 }
 
 /* registers a listener of the cursor location */
@@ -389,7 +389,7 @@ int dd_cursor_nearest_slot(int player, DdCursor *c)
     for (i = 0; i < 5; i++) {
         l.zone = i + 5;
         dd_slot_xform(pos, rot, l);
-        d = vec4_distance_xyz(pos, c->pos);
+        d = sceVfpuVector4DistanceXYZ(pos, c->pos);
         if (d < best) {
             best = d;
             k = i;
@@ -412,7 +412,7 @@ int dd_cursor_nearest_hand(int player, DdCursor *c)
     for (i = 0; i < n; i++) {
         card = dd_cobj_at(player, 0xB, i);
         if (card != 0) {
-            d = vec4_distance_xyz((float *)(card + 4), c->pos);
+            d = sceVfpuVector4DistanceXYZ((float *)(card + 4), c->pos);
             if (d < best) {
                 best = d;
                 k = i;
@@ -427,9 +427,9 @@ int dd_cursor_alpha_hook(unsigned int **plist, void *mdl, int mesh, int part, in
     unsigned int *list = *plist;
 
     if (after == 0)
-        *plist = dl_alpha_test(dl_enable(list, 0), 6, 0, 0xFF);
+        *plist = EhPckt_GuAlphaFunc(EhPckt_GuEnable(list, 0), 6, 0, 0xFF);
     else
-        *plist = dl_disable(list, 0);
+        *plist = EhPckt_GuDisable(list, 0);
     return 0;
 }
 
@@ -444,14 +444,14 @@ int dd_cursor_tex_locked(unsigned int **plist, int *mdl, int mesh, int part)
         return 0;
     if (strcmp("field_cursor02.iff", m->name) != 0)
         return 0;
-    gim = dd_gim_get((gfx_get_state()[0] >> 2) % 3 + 0x40021);
+    gim = dd_gim_get((EhGe_GetInfo()[0] >> 2) % 3 + 0x40021);
     if (gim == 0)
         return 0;
-    list = dl_enable(*plist, 9);
-    list = gim_set_texture_frame(list, gim, 0);
-    list = dl_tex_func(list, m->func, m->comp);
-    list = dl_tex_env_color(list, m->env);
-    list = dl_tex_wrap(list, m->wrap_u, m->wrap_v);
+    list = EhPckt_GuEnable(*plist, 9);
+    list = EhGimPckt_SetTextureFrame(list, gim, 0);
+    list = EhPckt_GuTexFunc(list, m->func, m->comp);
+    list = EhPckt_GuTexEnvColor(list, m->env);
+    list = EhPckt_GuTexWrap(list, m->wrap_u, m->wrap_v);
     list = dl_tex_offset(m->u, 1.0f - m->v, list);
     *plist = dl_tex_scale(m->su, -m->sv, list);
     return 1;
@@ -479,11 +479,11 @@ int dd_cursor_tex_normal(unsigned int **plist, int *mdl, int mesh, int part)
     gim = dd_gim_get(id);
     if (gim == 0)
         return 0;
-    list = dl_enable(*plist, 9);
-    list = gim_set_texture_frame(list, gim, 0);
-    list = dl_tex_func(list, m->func, m->comp);
-    list = dl_tex_env_color(list, m->env);
-    list = dl_tex_wrap(list, m->wrap_u, m->wrap_v);
+    list = EhPckt_GuEnable(*plist, 9);
+    list = EhGimPckt_SetTextureFrame(list, gim, 0);
+    list = EhPckt_GuTexFunc(list, m->func, m->comp);
+    list = EhPckt_GuTexEnvColor(list, m->env);
+    list = EhPckt_GuTexWrap(list, m->wrap_u, m->wrap_v);
     list = dl_tex_offset(m->u, 1.0f - m->v, list);
     *plist = dl_tex_scale(m->su, -m->sv, list);
     return 1;
@@ -504,11 +504,11 @@ unsigned int *dd_cursor_draw_normal(unsigned int *list)
         list = dd_cursor_draw_arrow(list, c->cur, raised, 3);
     }
     if (dd_08806BC4() == 0) {
-        layer = dl_get_layer();
-        dl_set_list(list);
-        list = dd_cursor_draw_icons(dl_select_layer(5, 0), c->cur);
-        dl_set_list(list);
-        list = dl_select_layer(layer, 0);
+        layer = EhPckt_GetCurType();
+        EhPckt_Close(list);
+        list = dd_cursor_draw_icons(EhPckt_Open(5, 0), c->cur);
+        EhPckt_Close(list);
+        list = EhPckt_Open(layer, 0);
     }
     return list;
 }
@@ -537,8 +537,8 @@ unsigned int *dd_cursor_draw_arrow(unsigned int *list, DdLoc loc, int raised, in
     float sy;
     void *gim;
 
-    mtx_set_mode(2);
-    mtx_push();
+    EhGum_MatrixMode(2);
+    EhGum_PushMatrix();
     k = loc.zone;
     switch ((int)k) {
     case 0xD:
@@ -549,18 +549,18 @@ unsigned int *dd_cursor_draw_arrow(unsigned int *list, DdLoc loc, int raised, in
         float ofs[3] = { 0 };
 
         ofs[1] = dd_stack_y(dd_zone_count(loc.player, (int)k));
-        mtx_translate(ofs);
+        EhGum_Translate(ofs);
     }
     }
-    mtx_set_mode(2);
-    mtx_get34(model);
-    mtx_set_mode(1);
-    mtx_get34(view);
-    mtx_set_mode(0);
-    mtx_get34(proj);
-    mat4_mul(res, view, model);
-    mat4_mul(res, proj, res);
-    mtx_set_mode(2);
+    EhGum_MatrixMode(2);
+    EhGum_StoreMatrix(model);
+    EhGum_MatrixMode(1);
+    EhGum_StoreMatrix(view);
+    EhGum_MatrixMode(0);
+    EhGum_StoreMatrix(proj);
+    sceVfpuMatrix4Mul(res, view, model);
+    sceVfpuMatrix4Mul(res, proj, res);
+    EhGum_MatrixMode(2);
     scr.x = 480.0f * res[12] / res[15];
     scr.y = -272.0f * res[13] / res[15];
     scr.x += 2122.0f;
@@ -569,8 +569,8 @@ unsigned int *dd_cursor_draw_arrow(unsigned int *list, DdLoc loc, int raised, in
     scr.y -= 1912.0f;
     sx = scr.x;
     sy = scr.y;
-    mtx_set_mode(2);
-    mtx_pop();
+    EhGum_MatrixMode(2);
+    EhGum_PopMatrix();
     dx = 0;
     dy = -0xB;
     du = 0;
@@ -585,16 +585,16 @@ unsigned int *dd_cursor_draw_arrow(unsigned int *list, DdLoc loc, int raised, in
         dy = -0x20;
         uv = (DdCurUv *)&uv->u2;
     }
-    if ((1 << blink_bit) & gfx_get_state()[0])
+    if ((1 << blink_bit) & EhGe_GetInfo()[0])
         du = 0x20;
-    list = dl_depth_mask(list, 0);
-    list = dl_alpha_test(dl_enable(list, 0), 6, 0, 0xFF);
+    list = EhPckt_GuDepthMask(list, 0);
+    list = EhPckt_GuAlphaFunc(EhPckt_GuEnable(list, 0), 6, 0, 0xFF);
     gim = dd_gim_get(0x4001D);
     if (gim != 0)
-        list = gim_set_texture(list, gim);
-    list = draw_set_offsets(list, 0x20, 0x20, 0x20, 0x20);
-    list = draw_sprite(list, (int)(sx + (float)dx), (int)(sy + (float)dy), 0x7FFF, uv->u + du, uv->v, 0, 0);
-    return dl_enable(list, 0);
+        list = EhGimPckt_SetTextureSimple(list, gim);
+    list = EhPckt_GuSpriteMode(list, 0x20, 0x20, 0x20, 0x20);
+    list = EhPckt_GuDrawSprite(list, (int)(sx + (float)dx), (int)(sy + (float)dy), 0x7FFF, uv->u + du, uv->v, 0, 0);
+    return EhPckt_GuEnable(list, 0);
 }
 
 /* the icons of the actions possible on the location (up to 13, centered over it) */
@@ -612,9 +612,9 @@ unsigned int *dd_cursor_draw_icons(unsigned int *list, DdLoc loc)
     unsigned int f;
     int n, i, x, y;
 
-    mtx_set_mode(2);
-    mtx_push();
-    mtx_get34(model);
+    EhGum_MatrixMode(2);
+    EhGum_PushMatrix();
+    EhGum_StoreMatrix(model);
     if (model[14] >= 0.0f) {
         if (loc.zone == 0xD) {
             deck = 1;
@@ -633,15 +633,15 @@ unsigned int *dd_cursor_draw_icons(unsigned int *list, DdLoc loc)
 
         *(DdVec3 *)pos = *(DdVec3 *)down;
     }
-    mtx_translate(pos);
-    mtx_set_mode(2);
-    mtx_get34(model);
-    mtx_set_mode(1);
-    mtx_get34(view);
-    mtx_set_mode(0);
-    mtx_get34(proj);
-    mat4_mul(res, view, model);
-    mat4_mul(res, proj, res);
+    EhGum_Translate(pos);
+    EhGum_MatrixMode(2);
+    EhGum_StoreMatrix(model);
+    EhGum_MatrixMode(1);
+    EhGum_StoreMatrix(view);
+    EhGum_MatrixMode(0);
+    EhGum_StoreMatrix(proj);
+    sceVfpuMatrix4Mul(res, view, model);
+    sceVfpuMatrix4Mul(res, proj, res);
     scr.x = 480.0f * res[12] / res[15];
     scr.y = -272.0f * res[13] / res[15];
     scr.x += 2122.0f;
@@ -650,8 +650,8 @@ unsigned int *dd_cursor_draw_icons(unsigned int *list, DdLoc loc)
     scr.y -= 1912.0f;
     sx = scr.x;
     sy = scr.y;
-    mtx_set_mode(2);
-    mtx_pop();
+    EhGum_MatrixMode(2);
+    EhGum_PopMatrix();
     if (deck) {
         sx += -6.0f;
         sy += -33.0f;
@@ -664,16 +664,16 @@ unsigned int *dd_cursor_draw_icons(unsigned int *list, DdLoc loc)
     }
     x = (int)(sx - (float)(n * 14 / 2));
     y = (int)(sy - 13.0f);
-    list = dl_disable(list, 1);
-    list = dl_enable(list, 4);
-    list = dl_enable(list, 9);
-    list = dl_blend_func(list, 0, 2, 3, 0, 0);
-    list = dl_ambient_color(list, 0xFFFFFFFF);
+    list = EhPckt_GuDisable(list, 1);
+    list = EhPckt_GuEnable(list, 4);
+    list = EhPckt_GuEnable(list, 9);
+    list = EhPckt_GuBlendFunc(list, 0, 2, 3, 0, 0);
+    list = EhPckt_GuAmbientColor(list, 0xFFFFFFFF);
     for (i = 0; i < n; i++) {
         list = func_088212C4(list, x, y, icons[i]);
         x += 14;
     }
-    return dl_enable(list, 1);
+    return EhPckt_GuEnable(list, 1);
 }
 
 /* jumps between the hand and the field */
@@ -681,7 +681,7 @@ void dd_cursor_hand_toggle(void)
 {
     DdCursor *c = &dd_cursor;
 
-    se_play(0x6212);
+    YgSys_SndPlaySE(0x6212);
     if (dd_cursor.cur.player == 0 && c->cur.zone == 0xB) {
         c->hand_idx = c->cur.idx;
         if (c->hand_back.player != 0 || c->hand_back.zone != 0xB)
@@ -706,7 +706,7 @@ void dd_cursor_next_target(void)
     int n;
     DdLoc l;
 
-    se_play(0x6212);
+    YgSys_SndPlaySE(0x6212);
     for (player = 0; player < 2; player++) {
         for (zone = 0; zone < 16; zone++) {
             if (zone == 0xB)

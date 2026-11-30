@@ -8,41 +8,41 @@
 
 void *memset(void *, int, unsigned int);
 int memcmp2(const void *a, const void *b, int n);
-void *dl_select_layer(int layer, unsigned int *size);
-int dl_set_list(void *list);
-int dl_get_layer(void);
-void *dl_enable(void *list, int state);
-void *dl_disable(void *list, int state);
-void *dl_ambient_color(void *list, unsigned int color);
-void *dl_tex_func(void *list, int func, int comp);
-void *dl_shade_model(void *list, int mode);
-void *dl_blend_func(void *list, int op, int src, int dst, unsigned int srcfix, unsigned int dstfix);
-void *dl_alloc_inline(void *list, int bytes);
-void *gim_set_texture(void *list, void *gim);
-void *draw_array(void *list, int prim, int vtype, int count, void *indices, void *verts);
-void *ehp_find(void *pack, const char *name, int *size);
-void mtx_set_mode(int mode);
-void mtx_push(void);
-void mtx_pop(void);
-void mtx_identity(void);
-void mtx_load(FxMat4 *m);
-void mtx_get34(FxMat4 *m);
-void mtx_translate(FxVec4 *v);
-void mtx_mult(FxMat4 *m);
-FxMat4 *mat4_identity(FxMat4 *out);
-FxMat4 *mat4_translate(FxMat4 *out, FxMat4 *m, FxVec4 *v);
-void mat4_mul(FxMat4 *r, FxMat4 *a, FxMat4 *b);
-FxMat4 *mat4_inverse_ortho(FxMat4 *out, FxMat4 *m);
-FxMat4 *quat_to_mat4(FxMat4 *out, FxVec4 *q);
-FxVec4 *quat_from_axis_angle(FxVec4 *out, FxVec4 *axis, float angle);
+void *EhPckt_Open(int layer, unsigned int *size);
+int EhPckt_Close(void *list);
+int EhPckt_GetCurType(void);
+void *EhPckt_GuEnable(void *list, int state);
+void *EhPckt_GuDisable(void *list, int state);
+void *EhPckt_GuAmbientColor(void *list, unsigned int color);
+void *EhPckt_GuTexFunc(void *list, int func, int comp);
+void *EhPckt_GuShadeModel(void *list, int mode);
+void *EhPckt_GuBlendFunc(void *list, int op, int src, int dst, unsigned int srcfix, unsigned int dstfix);
+void *EhPckt_GuGetMemory(void *list, int bytes);
+void *EhGimPckt_SetTextureSimple(void *list, void *gim);
+void *EhGumPckt_DrawArray(void *list, int prim, int vtype, int count, void *indices, void *verts);
+void *EhFolder_SearchFile(void *pack, const char *name, int *size);
+void EhGum_MatrixMode(int mode);
+void EhGum_PushMatrix(void);
+void EhGum_PopMatrix(void);
+void EhGum_LoadIdentity(void);
+void EhGum_LoadMatrix(FxMat4 *m);
+void EhGum_StoreMatrix(FxMat4 *m);
+void EhGum_Translate(FxVec4 *v);
+void EhGum_MultMatrix(FxMat4 *m);
+FxMat4 *sceVfpuMatrix4Unit(FxMat4 *out);
+FxMat4 *sceVfpuMatrix4Transfer(FxMat4 *out, FxMat4 *m, FxVec4 *v);
+void sceVfpuMatrix4Mul(FxMat4 *r, FxMat4 *a, FxMat4 *b);
+FxMat4 *sceVfpuMatrix4Inverse(FxMat4 *out, FxMat4 *m);
+FxMat4 *sceVfpuQuaternionToMatrix(FxMat4 *out, FxVec4 *q);
+FxVec4 *sceVfpuQuaternionFromRotate(FxVec4 *out, FxVec4 *axis, float angle);
 FxVec4 *vec4_lerp(FxVec4 *out, FxVec4 *a, FxVec4 *b, float t);
 FxVec3 *vec3_scale(FxVec3 *out, FxVec3 *v, float s);
-FxVec3 *vec3_add(FxVec3 *out, FxVec3 *a, FxVec3 *b);
+FxVec3 *sceVfpuVector3Add(FxVec3 *out, FxVec3 *a, FxVec3 *b);
 float atan2f(float y, float x);
-void model_update(void *m, float *dt);
-void model_draw(void *m, void *c);
-void req_flag_set(int i);
-void se_play(int id);
+void tgModel_Animate(void *m, float *dt);
+void tgModel_Draw(void *m, void *c);
+void YgSys_xDuel_SetBusy(int i);
+void YgSys_SndPlaySE(int id);
 
 void *dd_alloc(int size);
 void dd_free(void *p);
@@ -163,7 +163,7 @@ void dd_mark_move(int player, int zone, int to_player, int to_zone)
     o->time = 0.0f;
     m->dur = 0.5f / dd_speed_get();
     m->from = m->pos;
-    req_flag_set(11);
+    YgSys_xDuel_SetBusy(11);
 }
 
 int dd_mark_is_at(int player, int zone)
@@ -233,29 +233,29 @@ void dd_mark_draw(DdObj *o, DdMarker *m)
     int c[13];
     FxMat4 mtx;
 
-    list = dl_select_layer(4, 0);
+    list = EhPckt_Open(4, 0);
     tex = dd_gim_get(0x40005);
     if (tex != 0)
-        list = gim_set_texture(list, tex);
-    quat_to_mat4(&mtx, &m->rot);
-    mtx_set_mode(2);
-    mtx_push();
-    mtx_identity();
-    mtx_translate(&m->pos);
-    mtx_mult(&mtx);
+        list = EhGimPckt_SetTextureSimple(list, tex);
+    sceVfpuQuaternionToMatrix(&mtx, &m->rot);
+    EhGum_MatrixMode(2);
+    EhGum_PushMatrix();
+    EhGum_LoadIdentity();
+    EhGum_Translate(&m->pos);
+    EhGum_MultMatrix(&mtx);
     model = dd_model_get(0x1001C);
     if (model != 0) {
-        layer = dl_get_layer();
-        dl_set_list(dl_disable(list, 1));
+        layer = EhPckt_GetCurType();
+        EhPckt_Close(EhPckt_GuDisable(list, 1));
         memset(c, 0, sizeof(c));
         c[0] = layer;
         c[1] = layer;
-        model_update(model, 0);
-        model_draw(model, c);
-        list = dl_enable(dl_select_layer(layer, 0), 1);
+        tgModel_Animate(model, 0);
+        tgModel_Draw(model, c);
+        list = EhPckt_GuEnable(EhPckt_Open(layer, 0), 1);
     }
-    mtx_pop();
-    dl_set_list(list);
+    EhGum_PopMatrix();
+    EhPckt_Close(list);
 }
 
 void dd_mark_free(DdObj *o, DdMarker *m)
@@ -278,7 +278,7 @@ void dd_mark_glide(DD_OBJ_DT DdObj *o, DdMarker *m)
         m->pos = m->dest;
     } else {
         vec4_lerp(&m->pos, &m->from, &m->dest, o->time / m->dur);
-        req_flag_set(11);
+        YgSys_xDuel_SetBusy(11);
     }
 }
 
@@ -323,7 +323,7 @@ void dd_mark_aim(DdLoc loc, int unused, int hl)
         rot = *(FxVec4 *)&q;
     } else {
         axis = dd_axis_y;
-        quat_from_axis_angle(&rot, &axis, atan2f(-dx, -dz));
+        sceVfpuQuaternionFromRotate(&rot, &axis, atan2f(-dx, -dz));
     }
     m->rot = rot;
     if (k->arrow != 0 && (memcmp2(&k->arrow_from, &m->at, 2) != 0 || memcmp2(&k->arrow_to, &loc, 2) != 0))
@@ -364,8 +364,8 @@ void dd_arrow_new(FxVec3 *from, FxVec3 *to, unsigned int color)
     a = dd_alloc(sizeof(DdArrow));
     memset(a, 0, sizeof(DdArrow));
     pack = dd_pack_get(0x80001);
-    a->tex_ptcl = ehp_find(pack, "perticle_for_arrow.gim", 0);
-    a->tex_head = ehp_find(pack, "arrow_head.gim", 0);
+    a->tex_ptcl = EhFolder_SearchFile(pack, "perticle_for_arrow.gim", 0);
+    a->tex_head = EhFolder_SearchFile(pack, "arrow_head.gim", 0);
     a->alive = 1;
     a->from = *from;
     a->to = *to;
@@ -407,23 +407,23 @@ void dd_arrow_draw(DdObj *o, DdArrow *a)
     int i;
     FxVtx *v;
 
-    list = dl_select_layer(4, 0);
+    list = EhPckt_Open(4, 0);
     vec3_scale(&up, &up, 500.0f);
     vec3_scale(&down, &down, 500.0f);
-    list = dl_enable(list, 9);
-    list = dl_disable(list, 1);
-    list = dl_disable(list, 10);
-    list = dl_ambient_color(list, 0xFFFFFFFF);
-    list = dl_tex_func(list, 0, 1);
-    list = dl_shade_model(list, 1);
-    list = dl_blend_func(list, 0, 2, 10, 0, 0xFFFFFFFF);
-    list = dl_enable(list, 4);
-    list = gim_set_texture(list, a->tex_ptcl);
+    list = EhPckt_GuEnable(list, 9);
+    list = EhPckt_GuDisable(list, 1);
+    list = EhPckt_GuDisable(list, 10);
+    list = EhPckt_GuAmbientColor(list, 0xFFFFFFFF);
+    list = EhPckt_GuTexFunc(list, 0, 1);
+    list = EhPckt_GuShadeModel(list, 1);
+    list = EhPckt_GuBlendFunc(list, 0, 2, 10, 0, 0xFFFFFFFF);
+    list = EhPckt_GuEnable(list, 4);
+    list = EhGimPckt_SetTextureSimple(list, a->tex_ptcl);
     for (i = 0; i < 64; i++) {
         f = (float)i / 63.0f;
         c = RGB_A(a->color, a->alpha[i]);
         if (i < 60) {
-            v = dl_alloc_inline(&list, sizeof(FxVtx) * 4);
+            v = EhPckt_GuGetMemory(&list, sizeof(FxVtx) * 4);
             v[0].u = 1.0f; v[0].v = 0.0f; v[0].x = 10.0f; v[0].y = 10.0f; v[0].z = 0.0f; v[0].color = c;
             v[1].u = 0.0f; v[1].v = 0.0f; v[1].x = -10.0f; v[1].y = 10.0f; v[1].z = 0.0f; v[1].color = c;
             v[2].u = 1.0f; v[2].v = 1.0f; v[2].x = 10.0f; v[2].y = -10.0f; v[2].z = 0.0f; v[2].color = c;
@@ -432,29 +432,29 @@ void dd_arrow_draw(DdObj *o, DdArrow *a)
             list = dd_billboard(list, &p, v);
         }
     }
-    v = dl_alloc_inline(&list, sizeof(FxVtx) * 4);
+    v = EhPckt_GuGetMemory(&list, sizeof(FxVtx) * 4);
     c0 = RGB_A(a->color, a->alpha[60]);
     c1 = RGB_A(a->color, a->alpha[63]);
     v[0].u = 1.0f; v[0].v = 0.0f; v[0].x = 17.5f; v[0].y = 17.5f; v[0].z = 0.0f; v[0].color = c0;
     v[1].u = 0.0f; v[1].v = 0.0f; v[1].x = -17.5f; v[1].y = 17.5f; v[1].z = 0.0f; v[1].color = c0;
     v[2].u = 1.0f; v[2].v = 1.0f; v[2].x = 17.5f; v[2].y = -17.5f; v[2].z = 0.0f; v[2].color = c1;
     v[3].u = 0.0f; v[3].v = 1.0f; v[3].x = -17.5f; v[3].y = -17.5f; v[3].z = 0.0f; v[3].color = c1;
-    mat4_identity(&m);
+    sceVfpuMatrix4Unit(&m);
     at.x = a->to.x;
     at.y = 17.5f + a->to.y;
     at.z = a->to.z;
     at.w = 1.0f;
-    mat4_identity(&t);
-    mat4_translate(&t, &t, &at);
-    mat4_mul(&m, &m, &t);
-    mtx_set_mode(2);
-    mtx_push();
-    mtx_load(&m);
-    list = gim_set_texture(list, a->tex_head);
-    list = draw_array(list, 4, 0x19F, 4, 0, v);
-    mtx_pop();
-    list = dl_enable(list, 1);
-    dl_set_list(list);
+    sceVfpuMatrix4Unit(&t);
+    sceVfpuMatrix4Transfer(&t, &t, &at);
+    sceVfpuMatrix4Mul(&m, &m, &t);
+    EhGum_MatrixMode(2);
+    EhGum_PushMatrix();
+    EhGum_LoadMatrix(&m);
+    list = EhGimPckt_SetTextureSimple(list, a->tex_head);
+    list = EhGumPckt_DrawArray(list, 4, 0x19F, 4, 0, v);
+    EhGum_PopMatrix();
+    list = EhPckt_GuEnable(list, 1);
+    EhPckt_Close(list);
 }
 
 /* The wave runs 3 particles a frame from the attacker; lit particles fade by 10 a frame and the
@@ -467,7 +467,7 @@ void dd_arrow_update(DD_OBJ_DT DdObj *o, DdArrow *a)
     int lit;
 
     if (a->head == 0 && a->done == 0 && dd_scene_flags(8, -1) == 0 && dd_api_menu_state58() == 0)
-        se_play(0x6242);
+        YgSys_SndPlaySE(0x6242);
     if (a->head >= 63) {
         a->head = 0;
     } else {
@@ -507,21 +507,21 @@ void *dd_billboard(void *list, FxVec3 *pos, FxVtx *v)
     p.x = pos->x;
     p.y = pos->y;
     p.z = pos->z;
-    mat4_identity(&t);
-    mat4_translate(&t, &t, &p);
-    mtx_set_mode(1);
-    mtx_get34(&view);
-    mat4_inverse_ortho(&view, &view);
+    sceVfpuMatrix4Unit(&t);
+    sceVfpuMatrix4Transfer(&t, &t, &p);
+    EhGum_MatrixMode(1);
+    EhGum_StoreMatrix(&view);
+    sceVfpuMatrix4Inverse(&view, &view);
     view.m[15] = 1.0f;
     view.m[12] = 0.0f;
     view.m[13] = 0.0f;
     view.m[14] = 0.0f;
-    mat4_mul(&m, &t, &view);
-    mtx_set_mode(2);
-    mtx_push();
-    mtx_load(&m);
-    list = draw_array(list, 4, 0x19F, 4, 0, v);
-    mtx_pop();
+    sceVfpuMatrix4Mul(&m, &t, &view);
+    EhGum_MatrixMode(2);
+    EhGum_PushMatrix();
+    EhGum_LoadMatrix(&m);
+    list = EhGumPckt_DrawArray(list, 4, 0x19F, 4, 0, v);
+    EhGum_PopMatrix();
     return list;
 }
 
@@ -540,8 +540,8 @@ void dd_hermite(float t, FxVec3 *out, FxVec3 *p0, FxVec3 *m0, FxVec3 *p1, FxVec3
     vec3_scale(&b, m0, u * (t * u));
     vec3_scale(&c, m1, u * (-1.0f * t * t));
     vec3_scale(&d, p1, (3.0f - t2) * (t * t));
-    vec3_add(&r, &a, &b);
-    vec3_add(&r, &r, &c);
-    vec3_add(&r, &r, &d);
+    sceVfpuVector3Add(&r, &a, &b);
+    sceVfpuVector3Add(&r, &r, &c);
+    sceVfpuVector3Add(&r, &r, &d);
     *out = r;
 }

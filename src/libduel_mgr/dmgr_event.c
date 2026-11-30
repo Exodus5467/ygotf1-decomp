@@ -55,28 +55,28 @@ void dd_event_dispatch(int cmd, int a, int b, int c);
 void tut_command(int a, unsigned short b, unsigned short c, unsigned short d);
 
 /* BOOT */
-unsigned int card_get_attribute(int id);
-int card_get_level(int id);
-int card_is_attribute9(int id);
-int card_get_attribute_icon(int id);
-int card_is_monster(int id);
-unsigned int card_get_prop5_hi(int id);
-unsigned int cfg_get_flag(int which);
-void frame_counter_reset(void);
-unsigned int frame_counter_get(void);
-void se_play(int id);
+unsigned int CARD_GetKind(int id);
+int CARD_GetLevel(int id);
+int CARD_IsThisToken(int id);
+int CARD_GetFrame(int id);
+int CARD_IsMonster(int id);
+unsigned int CARD_GetIcon(int id);
+unsigned int YgSys_IsDuelOption(int which);
+void YgSys_InitDuelFrame(void);
+unsigned int YgSys_GetDuelFrame(void);
+void YgSys_SndPlaySE(int id);
 #ifdef __MWERKS__
-void snd_load_data();
+void YgSys_SndSeekPack();
 #else
-void snd_load_data(unsigned int g);
+void YgSys_SndSeekPack(unsigned int g);
 #endif
-int snd_is_muted(void);
-void bgm_play(int id);
-void bgm_fade_out(int x, int ms);
-void stat_event_record(int card_id, int kind);
-int gamestate_slot_snd(int slot, int arg);
-int req_flag_get(int i);
-void req_flag_set(int i);
+int YgSys_SndIsSilent(void);
+void YgSys_SndPlayBGM(int id);
+void YgSys_SndStop_FadeOut(int x, int ms);
+void YgSys_SetMovieFlag(int card_id, int kind);
+int YgSys_SndPlayDuelVoice(int slot, int arg);
+int YgSys_xDuel_IsBusy(int i);
+void YgSys_xDuel_SetBusy(int i);
 void dmgr_answer_time_reset(void);
 
 DmgrCardPair dmgr_cutin_attack[22] = {
@@ -210,7 +210,7 @@ void dmgr_attr_cutin_set(unsigned short id)
 {
     DmgrSeq *q = &dmgr.seq;
 
-    switch (card_get_attribute(id)) {
+    switch (CARD_GetKind(id)) {
     case 0xD:
         q->attr_cutin = 8;
         break;
@@ -275,7 +275,7 @@ int dmgr_cutin_card(int kind, int chr, int card)
                 t++;
             } while (t->chr != 0);
         }
-    } else if (kind == 1 && card_get_level(card) >= 5) {
+    } else if (kind == 1 && CARD_GetLevel(card) >= 5) {
         return 1;
     }
     return 0;
@@ -286,7 +286,7 @@ int dmgr_cutin_card(int kind, int chr, int card)
 void dmgr_bgm_mood_update(void)
 {
     DmgrSeq *q = &dmgr.seq;
-    DmgrGameHdr *gs = (DmgrGameHdr *)game_state_get();
+    DmgrGameHdr *gs = (DmgrGameHdr *)YgSys_GetDuelSettingPtr();
     DmgrEvent ev;
     int score;
     int lp;
@@ -358,8 +358,8 @@ void dmgr_bgm_mood_update(void)
         }
     }
     if (id != q->cur_bgm) {
-        bgm_cmd(1500);
-        snd_load_data(id);
+        YgSys_SndStopBGMAll_FadeOut(1500);
+        YgSys_SndSeekPack(id);
         memset(&ev, 0, sizeof ev);
         ev.type = 6;
         ev.a = id;
@@ -385,12 +385,12 @@ int dmgr_mood_of(int p)
 
 int dmgr_cutins_off(void)
 {
-    DmgrGameHdr *gs = (DmgrGameHdr *)game_state_get();
+    DmgrGameHdr *gs = (DmgrGameHdr *)YgSys_GetDuelSettingPtr();
 
-    if (sysvar_get_a98() != 0) {
+    if (YgSys_IsNetActive() != 0) {
         return 1;
     }
-    if (cfg_get_flag(0) == 0) {
+    if (YgSys_IsDuelOption(0) == 0) {
         return 1;
     }
     switch (gs->kind) {
@@ -437,14 +437,14 @@ void dmgr_cutin_show(int on)
 void dmgr_ev_start(int *args)
 {
     DmgrSeq *q = &dmgr.seq;
-    DmgrGameHdr *gs = (DmgrGameHdr *)game_state_get();
-    DuelResults *res = game_state2_get();
+    DmgrGameHdr *gs = (DmgrGameHdr *)YgSys_GetDuelSettingPtr();
+    DuelResults *res = YgSys_GetDuelResultLatestPtr();
     DmgrEvent ev;
     int order[2];
     int shown;
     int t;
 
-    frame_counter_reset();
+    YgSys_InitDuelFrame();
     res->lp_left[1] = 0;
     res->lp_left[0] = 0;
     order[1] = -1;
@@ -545,9 +545,9 @@ void dmgr_ev_start(int *args)
 
 void dmgr_ev_end(int *args)
 {
-    DmgrGameHdr *gs = (DmgrGameHdr *)game_state_get();
+    DmgrGameHdr *gs = (DmgrGameHdr *)YgSys_GetDuelSettingPtr();
     DmgrSeq *q = &dmgr.seq;
-    DuelResults *res = game_state2_get();
+    DuelResults *res = YgSys_GetDuelResultLatestPtr();
     DmgrEvent ev;
     int order[2];
     unsigned short id;
@@ -557,9 +557,9 @@ void dmgr_ev_end(int *args)
     int *o;
     int i;
 
-    res->frames = frame_counter_get();
-    bgm_cmd(100);
-    se_play(0x6249);
+    res->frames = YgSys_GetDuelFrame();
+    YgSys_SndStopBGMAll_FadeOut(100);
+    YgSys_SndPlaySE(0x6249);
     memset(&ev, 0, sizeof ev);
     ev.type = 13;
     ev.a = args[0];
@@ -660,9 +660,9 @@ void dmgr_ev_end(int *args)
 
 void dmgr_ev_04(int *args)
 {
-    DmgrGameHdr *gs = (DmgrGameHdr *)game_state_get();
+    DmgrGameHdr *gs = (DmgrGameHdr *)YgSys_GetDuelSettingPtr();
     DmgrSeq *q = &dmgr.seq;
-    DuelResults *res = game_state2_get();
+    DuelResults *res = YgSys_GetDuelResultLatestPtr();
     DmgrEvent ev;
     int lp;
     int k;
@@ -720,7 +720,7 @@ void dmgr_tag_swap_done(void)
 
 void dmgr_ev_turn(int *args)
 {
-    DmgrGameHdr *gs = (DmgrGameHdr *)game_state_get();
+    DmgrGameHdr *gs = (DmgrGameHdr *)YgSys_GetDuelSettingPtr();
     DmgrEvent ev;
     PlayerSlot *s;
     unsigned int p;
@@ -734,8 +734,8 @@ void dmgr_ev_turn(int *args)
         k = duel_tag_slot(p);
         duel_088FE66C(p);
         s = &gs->slot[k];
-        if (sysvar_get_a98() != 0) {
-            if (p != netsync_local_side()) {
+        if (YgSys_IsNetActive() != 0) {
+            if (p != YgAdh_Game_GetMyTeam()) {
                 duel_player_type_set(p, 2);
             } else {
                 switch (s->type) {
@@ -809,7 +809,7 @@ void dmgr_ev_turn(int *args)
 
 void dmgr_ev_attack(int *args)
 {
-    DmgrGameHdr *gs = (DmgrGameHdr *)game_state_get();
+    DmgrGameHdr *gs = (DmgrGameHdr *)YgSys_GetDuelSettingPtr();
     DmgrSeq *q = &dmgr.seq;
     DmgrEvent ev;
     int st[8];
@@ -872,9 +872,9 @@ void dmgr_ev_attack(int *args)
 
 void dmgr_ev_effect(int *args)
 {
-    DmgrGameHdr *gs = (DmgrGameHdr *)game_state_get();
+    DmgrGameHdr *gs = (DmgrGameHdr *)YgSys_GetDuelSettingPtr();
     DmgrSeq *q = &dmgr.seq;
-    DuelResults *res = game_state2_get();
+    DuelResults *res = YgSys_GetDuelResultLatestPtr();
     DmgrEvent ev;
     DmgrLoc from;
     DmgrLoc to;
@@ -967,7 +967,7 @@ count:
 
 void dmgr_ev_activate(int *args)
 {
-    DmgrGameHdr *gs = (DmgrGameHdr *)game_state_get();
+    DmgrGameHdr *gs = (DmgrGameHdr *)YgSys_GetDuelSettingPtr();
     DmgrSeq *q = &dmgr.seq;
     DmgrEvent ev;
     unsigned int loc;
@@ -1055,7 +1055,7 @@ void dmgr_ev_activate(int *args)
 
 void dmgr_ev_3f(int *args)
 {
-    DmgrGameHdr *gs = (DmgrGameHdr *)game_state_get();
+    DmgrGameHdr *gs = (DmgrGameHdr *)YgSys_GetDuelSettingPtr();
     DmgrEvent ev;
     int k;
 
@@ -1084,7 +1084,7 @@ void dmgr_ev_3f(int *args)
 
 void dmgr_ev_40(int *args)
 {
-    DmgrGameHdr *gs = (DmgrGameHdr *)game_state_get();
+    DmgrGameHdr *gs = (DmgrGameHdr *)YgSys_GetDuelSettingPtr();
     DmgrSeq *q = &dmgr.seq;
     DmgrEvent ev;
     PlayerSlot *s;
@@ -1104,7 +1104,7 @@ void dmgr_ev_40(int *args)
     if (dmgr_is_npc(s->type) == 0) {
         return;
     }
-    if (card_is_attribute9(args[2]) != 0) {
+    if (CARD_IsThisToken(args[2]) != 0) {
         return;
     }
     if (q->skip_card == args[2]) {
@@ -1145,7 +1145,7 @@ void dmgr_ev_40(int *args)
         pose = 10;
         break;
     case 6:
-        switch (card_get_attribute_icon(args[2])) {
+        switch (CARD_GetFrame(args[2])) {
         case 2:
             pose = 0xF;
             break;
@@ -1192,7 +1192,7 @@ void dmgr_ev_40(int *args)
 void dmgr_ev_summon(int *args)
 {
     DmgrSeq *q = &dmgr.seq;
-    DmgrGameHdr *gs = (DmgrGameHdr *)game_state_get();
+    DmgrGameHdr *gs = (DmgrGameHdr *)YgSys_GetDuelSettingPtr();
     DmgrEvent ev;
     PlayerSlot *s;
     int k;
@@ -1213,7 +1213,7 @@ void dmgr_ev_summon(int *args)
     switch (args[3]) {
     case 0:
     case 1:
-        if (card_is_monster(args[2]) == 0) {
+        if (CARD_IsMonster(args[2]) == 0) {
             goto clear;
         }
         if (q->set_card == args[2]) {
@@ -1224,7 +1224,7 @@ void dmgr_ev_summon(int *args)
         return;
     case 2:
         q->set_card = args[2];
-        if (card_get_prop5_hi(args[2]) == 2) {
+        if (CARD_GetIcon(args[2]) == 2) {
             kind = 7;
             pose = 4;
             fl = 0x20;
@@ -1234,7 +1234,7 @@ void dmgr_ev_summon(int *args)
         } else {
             kind = 5;
             fl = 0x20;
-            switch (card_get_attribute(args[2])) {
+            switch (CARD_GetKind(args[2])) {
             case 0xD:
                 pose = 4;
                 break;
@@ -1268,7 +1268,7 @@ clear:
 
 void dmgr_ev_44(int *args)
 {
-    DmgrGameHdr *gs = (DmgrGameHdr *)game_state_get();
+    DmgrGameHdr *gs = (DmgrGameHdr *)YgSys_GetDuelSettingPtr();
     DmgrSeq *q = &dmgr.seq;
     DmgrEvent ev;
     int k;
@@ -1278,7 +1278,7 @@ void dmgr_ev_44(int *args)
     if (dmgr_cutins_off() == 0) {
         k = duel_tag_slot(args[1]);
         if (dmgr_is_npc(dmgr_slot(gs, k)->type) != 0 && args[3] == 0) {
-            if (card_is_monster(args[2]) != 0) {
+            if (CARD_IsMonster(args[2]) != 0) {
                 q->n_monsters[k]++;
                 if (q->n_monsters[k] != 1) {
                     return;
@@ -1308,7 +1308,7 @@ void dmgr_ev_44(int *args)
 
 void dmgr_ev_47(int *args)
 {
-    DmgrGameHdr *gs = (DmgrGameHdr *)game_state_get();
+    DmgrGameHdr *gs = (DmgrGameHdr *)YgSys_GetDuelSettingPtr();
     DmgrEvent ev;
     PlayerSlot *s;
     int k;
@@ -1320,7 +1320,7 @@ void dmgr_ev_47(int *args)
         k = duel_tag_slot(args[1]);
         s = dmgr_slot(gs, k);
         if (dmgr_is_npc(s->type) != 0) {
-            switch (card_get_attribute(args[2])) {
+            switch (CARD_GetKind(args[2])) {
             case 0xD:
                 kind = 6;
                 fl = 0;
@@ -1353,7 +1353,7 @@ void dmgr_ev_47(int *args)
 
 void dmgr_ev_48(void)
 {
-    DmgrGameHdr *gs = (DmgrGameHdr *)game_state_get();
+    DmgrGameHdr *gs = (DmgrGameHdr *)YgSys_GetDuelSettingPtr();
     DmgrEvent ev;
     int k;
 
@@ -1375,7 +1375,7 @@ void dmgr_ev_48(void)
 
 void dmgr_ev_damage(int *args)
 {
-    DmgrGameHdr *gs = (DmgrGameHdr *)game_state_get();
+    DmgrGameHdr *gs = (DmgrGameHdr *)YgSys_GetDuelSettingPtr();
     DmgrSeq *q = &dmgr.seq;
     DmgrEvent ev;
     int k;
@@ -1579,7 +1579,7 @@ void dmgr_event_dispatch(void)
 
 void dmgr_events_draw(void)
 {
-    DmgrGameHdr *gs = (DmgrGameHdr *)game_state_get();
+    DmgrGameHdr *gs = (DmgrGameHdr *)YgSys_GetDuelSettingPtr();
     DmgrSeq *q = &dmgr.seq;
     DmgrEvent ev;
     int wait = 0;
@@ -1610,32 +1610,32 @@ void dmgr_events_draw(void)
             }
             break;
         case 6:
-            if (snd_is_muted() == 0) {
-                if (snd_count_bgm() != 0) {
+            if (YgSys_SndIsSilent() == 0) {
+                if (YgSys_SndGetPlayingNumBGM() != 0) {
                     wait = 1;
                 } else {
-                    bgm_cmd3(q->cur_bgm);
+                    YgSys_SndUnLoadPack(q->cur_bgm);
                     q->cur_bgm = ev.a;
-                    bgm_play(q->cur_bgm);
+                    YgSys_SndPlayBGM(q->cur_bgm);
                 }
             }
             break;
         case 7:
-            if (snd_is_muted() == 0 && snd_count_bgm() != 0) {
+            if (YgSys_SndIsSilent() == 0 && YgSys_SndGetPlayingNumBGM() != 0) {
                 wait = 1;
             }
             break;
         case 8:
-            if (snd_is_muted() == 0 && snd_count_bgm() != 0) {
+            if (YgSys_SndIsSilent() == 0 && YgSys_SndGetPlayingNumBGM() != 0) {
                 return;
             }
             break;
         case 9:
             if (dmgr.fade != 2) {
-                stat_event_record(ev.a, ev.b == 1);
+                YgSys_SetMovieFlag(ev.a, ev.b == 1);
                 r = dd_movie_show(ev.a, ev.b, 2);
-                if (scene_stack_peek_arg(6) == 13 && r > 0 && gs->kind == 5) {
-                    bgm_cmd(800);
+                if (YgSys_ModeShift_GetFromID(6) == 13 && r > 0 && gs->kind == 5) {
+                    YgSys_SndStopBGMAll_FadeOut(800);
                     dmgr.fade = 5;
                 }
             }
@@ -1645,20 +1645,20 @@ void dmgr_events_draw(void)
             dd_event_dispatch(ev.a, ev.b, ev.c, ev.d);
             break;
         case 11:
-            if (snd_is_muted() == 0) {
+            if (YgSys_SndIsSilent() == 0) {
                 if (ev.a < 4) {
-                    gamestate_slot_snd(ev.a, 1);
+                    YgSys_SndPlayDuelVoice(ev.a, 1);
                 }
                 if (ev.b < 4) {
-                    gamestate_slot_snd(ev.b, 1);
+                    YgSys_SndPlayDuelVoice(ev.b, 1);
                 }
             }
             break;
         case 12:
-            if (snd_is_muted() == 0) {
-                if (snd_count_se() == 0) {
+            if (YgSys_SndIsSilent() == 0) {
+                if (YgSys_SndGetPlayingNumSE() == 0) {
                     q->cur_bgm = ev.a;
-                    bgm_play(q->cur_bgm);
+                    YgSys_SndPlayBGM(q->cur_bgm);
                     q->bgm_started = 1;
                 } else {
                     wait = 1;
@@ -1666,12 +1666,12 @@ void dmgr_events_draw(void)
             }
             break;
         case 13:
-            if (req_flag_get(ev.a) == 0) {
+            if (YgSys_xDuel_IsBusy(ev.a) == 0) {
                 return;
             }
             break;
         case 14:
-            if (req_flag_get(ev.a) != 0) {
+            if (YgSys_xDuel_IsBusy(ev.a) != 0) {
                 return;
             }
             break;
@@ -1679,11 +1679,11 @@ void dmgr_events_draw(void)
             dd_voice_play(ev.a, ev.b);
             break;
         case 16:
-            bgm_fade_out(ev.a, ev.b);
+            YgSys_SndStop_FadeOut(ev.a, ev.b);
             break;
         }
         if (wait) {
-            req_flag_set(0);
+            YgSys_xDuel_SetBusy(0);
             return;
         }
         dmgr_event_pop();

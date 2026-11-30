@@ -66,10 +66,10 @@ typedef struct ScOsk {                 /* sc_osk 0x0881B9A4, 0x1B0 bytes */
 extern ScWordWin *sc_word;
 extern ScOsk sc_osk;
 
-void sysvar_set_a90(int v);
+void YgSys_SoftResetDisable(int v);
 int sceUtilityOskInitStart(void *params);
-int wcslen(const unsigned short *s);
-unsigned short *wcscpy(unsigned short *d, const unsigned short *s);
+int YgSys_wcslen(const unsigned short *s);
+unsigned short *YgSys_wcscpy(unsigned short *d, const unsigned short *s);
 void *sc_draw_shade(void *list, unsigned short side, unsigned short tab);
 void sc_layout_scroll(short keep, unsigned short count, unsigned short view, unsigned short total, unsigned short *top, unsigned short *cx, unsigned short *cy);
 void sc_search_start(ScList *l, unsigned short *word);
@@ -90,53 +90,53 @@ void sc_input_result(void)
 {
     MenuWidget *m = sc_word->menu;
     MenuWidget *hist = sc_word->hist;
-    PadState *pad = pad_get();
+    PadState *pad = EhPad_Get();
     int c;
     int r;
 
     switch (sc_word->step) {
     case 0:
-        if (pad->b.trig & region_pick_value(0)) {
+        if (pad->b.trig & YgSys_GetAssignButton(0)) {
             switch (sc_word->focus) {
             case 0:
-                if (sc_osk_open(sc_word->word, table_get_entry(res_get(0x8033), 0x19), OSK_MAX_WORD, sc_osk_done) == 0) {
+                if (sc_osk_open(sc_word->word, YgSys_GetStrFromResource(res_get(0x8033), 0x19), OSK_MAX_WORD, sc_osk_done) == 0) {
                     scv.busy = 1;
-                    se_play(0x6213);
+                    YgSys_SndPlaySE(0x6213);
                 }
                 break;
             case 2:
-                menu_set_cursor(sc_word->menu, 0);
-                se_play(0x6213);
+                YgSelWnd_DecideSelect(sc_word->menu, 0);
+                YgSys_SndPlaySE(0x6213);
                 sc_word->step = 2;
                 break;
             }
-        } else if (pad->b.trig & region_pick_value(1)) {
+        } else if (pad->b.trig & YgSys_GetAssignButton(1)) {
             m->cancelled = 1;
-            menu_finish(m);
-            se_play(0x6214);
+            YgSelWnd_ReqestCloseAnim(m);
+            YgSys_SndPlaySE(0x6214);
             sc_word->step = 3;
         } else {
             if ((pad->b.rep & 0x80) && sc_word->focus != 0) {
                 sc_word->focus = 0;
-                se_play(0x6212);
+                YgSys_SndPlaySE(0x6212);
             }
             if ((pad->b.rep & 0x20) && sc_word->focus != 2) {
                 sc_word->focus = 2;
-                se_play(0x6212);
+                YgSys_SndPlaySE(0x6212);
             }
             if (sc_word->focus == 0 && (pad->b.rep & 0x40) && hist != 0) {
                 sc_word->step = 1;
                 hist->cursor = 0;
                 hist->no_cancel = 1;
-                se_play(0x6212);
+                YgSys_SndPlaySE(0x6212);
             }
         }
         break;
     case 1:
         c = hist->cursor;
-        r = menu_update(sc_word->hist);
+        r = YgSelWnd_Cont(sc_word->hist);
         if (r >= 0) {
-            wcscpy(sc_word->word, sc.words[r]);
+            YgSys_wcscpy(sc_word->word, sc.words[r]);
             sc_word->step = 0;
             sc_word->focus = 2;
         } else if (r == -2) {
@@ -147,29 +147,29 @@ void sc_input_result(void)
             if (!(pad->b.rep & 0x10))
                 return;
             sc_word->step = 0;
-            se_play(0x6212);
+            YgSys_SndPlaySE(0x6212);
         }
         hist->cancelled = hist->accepted = 0;
         hist->no_cancel = 0;
         hist->cursor = hist->count;
         break;
     case 2:
-        menu_update(sc_word->menu);
+        YgSelWnd_Cont(sc_word->menu);
         if (sc_word->menu->state != 4) {
-            menu_finish(m);
+            YgSelWnd_ReqestCloseAnim(m);
             sc_word->step = 3;
         }
         break;
     case 3:
-        menu_update(m);
+        YgSelWnd_Cont(m);
         if (m->state == 6) {
             if (m->cancelled) {
                 sc_word_free();
                 sc.state = 1;
             } else {
-                menu_reset(m);
+                YgSelWnd_Term(m);
                 if (hist != 0)
-                    menu_reset(hist);
+                    YgSelWnd_Term(hist);
                 sc_word->menu = 0;
                 sc_word->hist = 0;
                 sc_word->step = 4;
@@ -208,7 +208,7 @@ void sc_word_search(void)
         }
         break;
     case 1:
-        menu_update(sc_word->bar);
+        YgSelWnd_Cont(sc_word->bar);
         if (sc_word->bar->state == 3)
             sc_word->sstep++;
         break;
@@ -222,17 +222,17 @@ void sc_word_search(void)
         view = (p->list_mode == 0) ? p->lay.grid_rows : p->lay.rows;
         cols = (p->list_mode == 0) ? p->lay.cols : 1;
         sc_layout_scroll(0, 0, (cols & 0xFF) | (view & 0xFF) << 8, p->list->count, &p->top, &p->cx, &p->cy);
-        menu_finish(sc_word->bar);
+        YgSelWnd_ReqestCloseAnim(sc_word->bar);
         sc_word->sstep++;
         break;
     case 4:
-        menu_update(sc_word->bar);
+        YgSelWnd_Cont(sc_word->bar);
         if (sc_word->bar->state != 6)
             break;
     case 10:
         sc_word_free();
         sc_popup_open(4, l->count);
-        se_play(0x621A);
+        YgSys_SndPlaySE(0x621A);
         sc.state = 1;
         break;
     }
@@ -241,18 +241,18 @@ void sc_word_search(void)
 void sc_word_free(void)
 {
     if (sc_word->bar != 0) {
-        menu_reset(sc_word->bar);
-        heap_set_level(sc.heap, sc_word->bar);
+        YgSelWnd_Term(sc_word->bar);
+        EhHeap_Free(sc.heap, sc_word->bar);
     }
     if (sc_word->hist != 0) {
-        menu_reset(sc_word->hist);
-        heap_set_level(sc.heap, sc_word->hist);
+        YgSelWnd_Term(sc_word->hist);
+        EhHeap_Free(sc.heap, sc_word->hist);
     }
     if (sc_word->menu != 0) {
-        menu_reset(sc_word->menu);
-        heap_set_level(sc.heap, sc_word->menu);
+        YgSelWnd_Term(sc_word->menu);
+        EhHeap_Free(sc.heap, sc_word->menu);
     }
-    heap_set_level(sc.heap, sc_word);
+    EhHeap_Free(sc.heap, sc_word);
     sc_word = 0;
 }
 
@@ -274,7 +274,7 @@ int sc_word_reset(void)
         return 0;
     m = sc_word->hist;
     if (m == 0) {
-        sc_word->hist = heap_alloc(sc.heap, 0x120);
+        sc_word->hist = EhHeap_Alloc(sc.heap, 0x120);
         m = sc_word->hist;
         if (m == 0)
             return 0;
@@ -283,7 +283,7 @@ int sc_word_reset(void)
     memset(m, 0, 0x120);
     def->visible = 1;
     def->style = 0;
-    y = menu_cursor_y(&sc_word->menu->menu, &sc_word->menu->def);
+    y = ygBasicWindow_GetWndStringBottom(&sc_word->menu->menu, &sc_word->menu->def);
     def->x = sc_word->menu->def.x + 6;
     def->y = y + 0xF;
     def->auto_size = 1;
@@ -304,7 +304,7 @@ int sc_word_reset(void)
     m->count = n;
     m->cursor = n;
     m->draw_item = (MenuDrawItemFn)sc_draw_hist_item;
-    menu_open(m);
+    YgSelWnd_Init(m);
     return 1;
 }
 
@@ -315,7 +315,7 @@ void sc_word_bar_open(void)
     MenuWidget *m = sc_word->bar;
 
     if (m == 0) {
-        sc_word->bar = heap_alloc(sc.heap, 0x120);
+        sc_word->bar = EhHeap_Alloc(sc.heap, 0x120);
         m = sc_word->bar;
         if (m == 0)
             return;
@@ -333,7 +333,7 @@ void sc_word_bar_open(void)
     def->pad_t = 4;
     def->font_size = 0xC;
     def->text_color = 0xFFFFFFFF;
-    def->text = table_get_entry(res_get(0x8033), 0x45);
+    def->text = YgSys_GetStrFromResource(res_get(0x8033), 0x45);
     def->open_anim = 2;
     def->close_anim = 2;
     m->heap = sc.heap;
@@ -341,7 +341,7 @@ void sc_word_bar_open(void)
     m->no_cancel = 1;
     m->count = 0;
     m->draw_all = (MenuDrawRectFn)sc_draw_word_bar;
-    menu_open(m);
+    YgSelWnd_Init(m);
 }
 
 void *sc_draw_result(void *list)
@@ -370,39 +370,39 @@ void *sc_draw_word_win(void *list, int x, int y)
 
     if (sc_word->hist != 0) {
         menu_draw(&list, sc_word->hist);
-        if (sc_word->focus != 2 && (gfx_get_state()[0] >> 3 & 1))
+        if (sc_word->focus != 2 && (EhGe_GetInfo()[0] >> 3 & 1))
             v += 0x11;
     }
     gim = res_get(0x8006);
     if (gim == 0)
         return list;
-    list = dl_ambient_color(list, 0xFFFFFFFF);
-    list = dl_set_tex_filter(list, 0, 0);
-    list = gim_set_texture(list, gim);
-    list = draw_set_offsets(list, 4, 0x11, 4, 0x11);
-    list = draw_sprite(list, x, y + 4, 0, 0xE0, v, 0, 0);
-    list = draw_set_offsets(list, 0xF, 0x11, 0xF, 0x11);
-    list = draw_sprite(list, x + 0xB9, y + 4, 0, 0xF1, v, 0, 0);
-    list = draw_set_offsets(list, 4, 0x11, 0xB5, 0x11);
-    list = draw_sprite(list, x + 4, y + 4, 0, 0xE4, v, 0, 0);
+    list = EhPckt_GuAmbientColor(list, 0xFFFFFFFF);
+    list = EhPckt_GuTexFilter(list, 0, 0);
+    list = EhGimPckt_SetTextureSimple(list, gim);
+    list = EhPckt_GuSpriteMode(list, 4, 0x11, 4, 0x11);
+    list = EhPckt_GuDrawSprite(list, x, y + 4, 0, 0xE0, v, 0, 0);
+    list = EhPckt_GuSpriteMode(list, 0xF, 0x11, 0xF, 0x11);
+    list = EhPckt_GuDrawSprite(list, x + 0xB9, y + 4, 0, 0xF1, v, 0, 0);
+    list = EhPckt_GuSpriteMode(list, 4, 0x11, 0xB5, 0x11);
+    list = EhPckt_GuDrawSprite(list, x + 4, y + 4, 0, 0xE4, v, 0, 0);
     if (sc_word->step == 0 && sc_word->focus == 0)
-        list = menu_draw_cursor(list, sc_word->menu, x + 2, y + 6, 0xB7, 0xD);
+        list = YgSelWnd_DrawSelectCsr(list, sc_word->menu, x + 2, y + 6, 0xB7, 0xD);
     if (sc_word->word[0] != 0) {
-        font_text_set(list);
-        font_set_size(12, 12);
-        font_set_color(0xFFFFFFFF);
-        font_draw_text((x + 4) << 6, (y + 7) << 6, 0x2D40, sc_word->word);
-        list = font_text_clear();
+        YgFont_SetEhPckt(list);
+        YgFont_SetSize(12, 12);
+        YgFont_SetDefaultColor(0xFFFFFFFF);
+        YgFont_PrintLine64((x + 4) << 6, (y + 7) << 6, 0x2D40, sc_word->word);
+        list = YgFont_GetEhPckt();
     }
-    label = table_get_entry(res_get(0x8033), 0x17);
+    label = YgSys_GetStrFromResource(res_get(0x8033), 0x17);
     tx = x + 0xD6;
-    list = menu_draw_button(list, m, tx, y, 0, sc_word->focus == 2);
-    font_set_size(12, 12);
-    font_text_set(list);
-    font_set_color(0xFF000000);
-    tx += (0x3C - (font_measure_text(label) >> 6)) / 2;
-    font_draw_text(tx << 6, (y + (0x18 - (font_line_height() >> 6)) / 2) << 6, (480 - tx) << 6, label);
-    list = font_text_clear();
+    list = YgSelWnd_DrawButton(list, m, tx, y, 0, sc_word->focus == 2);
+    YgFont_SetSize(12, 12);
+    YgFont_SetEhPckt(list);
+    YgFont_SetDefaultColor(0xFF000000);
+    tx += (0x3C - (YgFont_GetStrWidth(label) >> 6)) / 2;
+    YgFont_PrintLine64(tx << 6, (y + (0x18 - (YgFont_GetStrHeight() >> 6)) / 2) << 6, (480 - tx) << 6, label);
+    list = YgFont_GetEhPckt();
     return list;
 }
 
@@ -411,11 +411,11 @@ void *sc_draw_hist_item(void *list, unsigned short i, int x, int y)
     unsigned int w = sc_word->hist->item_w;
     unsigned int h = sc_word->hist->item_h;
 
-    font_set_size(12, 12);
-    font_text_set(list);
-    font_set_color(0xFF000000);
-    font_draw_text(x << 6, (y + (int)(h - (font_line_height() >> 6)) / 2) << 6, w << 6, sc.words[i]);
-    return font_text_clear();
+    YgFont_SetSize(12, 12);
+    YgFont_SetEhPckt(list);
+    YgFont_SetDefaultColor(0xFF000000);
+    YgFont_PrintLine64(x << 6, (y + (int)(h - (YgFont_GetStrHeight() >> 6)) / 2) << 6, w << 6, sc.words[i]);
+    return YgFont_GetEhPckt();
 }
 
 /* the progress bar */
@@ -426,21 +426,21 @@ void *sc_draw_word_bar(void *list, int x, int y)
 
     if (gim == 0)
         return list;
-    list = dl_ambient_color(list, 0xFFFFFFFF);
-    list = dl_set_tex_filter(list, 0, 0);
-    list = gim_set_texture(list, gim);
-    list = draw_set_offsets(list, 4, 7, 4, 7);
-    list = draw_sprite(list, x, y + 8, 0, 0, 0xF8, 0, 0);
-    list = draw_sprite(list, x + 0xA0, y + 8, 0, 0x1C, 0xF8, 0, 0);
-    list = draw_set_offsets(list, 4, 7, 0x9C, 7);
-    list = draw_sprite(list, x + 4, y + 8, 0, 4, 0xF8, 0, 0);
+    list = EhPckt_GuAmbientColor(list, 0xFFFFFFFF);
+    list = EhPckt_GuTexFilter(list, 0, 0);
+    list = EhGimPckt_SetTextureSimple(list, gim);
+    list = EhPckt_GuSpriteMode(list, 4, 7, 4, 7);
+    list = EhPckt_GuDrawSprite(list, x, y + 8, 0, 0, 0xF8, 0, 0);
+    list = EhPckt_GuDrawSprite(list, x + 0xA0, y + 8, 0, 0x1C, 0xF8, 0, 0);
+    list = EhPckt_GuSpriteMode(list, 4, 7, 0x9C, 7);
+    list = EhPckt_GuDrawSprite(list, x + 4, y + 8, 0, 4, 0xF8, 0, 0);
     e = sc_word->progress * 0x9A / 1000 + 8;
-    list = draw_set_offsets(list, 4, 7, 4, 7);
-    list = draw_sprite(list, x + e - 4, y + 8, 0, 0x3A, 0xF8, 0, 0);
-    list = draw_sprite(list, x + 1, y + 8, 0, 0x20, 0xF8, 0, 0);
+    list = EhPckt_GuSpriteMode(list, 4, 7, 4, 7);
+    list = EhPckt_GuDrawSprite(list, x + e - 4, y + 8, 0, 0x3A, 0xF8, 0, 0);
+    list = EhPckt_GuDrawSprite(list, x + 1, y + 8, 0, 0x20, 0xF8, 0, 0);
     if (e > 8) {
-        list = draw_set_offsets(list, 4, 7, e - 8, 7);
-        list = draw_sprite(list, x + 4, y + 8, 0, 0x24, 0xF8, 0, 0);
+        list = EhPckt_GuSpriteMode(list, 4, 7, e - 8, 7);
+        list = EhPckt_GuDrawSprite(list, x + 4, y + 8, 0, 0x24, 0xF8, 0, 0);
     }
     return list;
 }
@@ -459,7 +459,7 @@ unsigned short sc_osk_lang[6] = { 0, 1, 4, 2, 5, 3 };
 int sc_osk_open(unsigned short *text, unsigned short *desc, int maxlen, void (*done)(unsigned short *, int))
 {
     unsigned short *in = sc_osk.intext;
-    int lang = cfg_get_language();
+    int lang = YgSys_GetLang();
     int dollar = 0;
     unsigned int i;
     unsigned short *s;
@@ -471,10 +471,10 @@ int sc_osk_open(unsigned short *text, unsigned short *desc, int maxlen, void (*d
     if (lang < 0 || lang >= 6)
         lang = 1;
     memset(&sc_osk, 0, sizeof(sc_osk));
-    sysvar_set_a90(1);
+    YgSys_SoftResetDisable(1);
     sc_osk.target = text;
     sc_osk.done = done;
-    for (i = 0, s = text, o = in; i < wcslen(text) && (int)i < 23; s++, i++) {
+    for (i = 0, s = text, o = in; i < YgSys_wcslen(text) && (int)i < 23; s++, i++) {
         unsigned short c = *s;
         if (c == '$') {
             if (dollar) {
@@ -492,7 +492,7 @@ int sc_osk_open(unsigned short *text, unsigned short *desc, int maxlen, void (*d
     p->size = 0x40;
     p->language = sc_osk_lang[lang];
     d = (ScOskData *)(char *)&sc_osk.data;
-    if (region_pick_value(0) == 0x2000)
+    if (YgSys_GetAssignButton(0) == 0x2000)
         p->button_swap = 0;
     else
         p->button_swap = 1;
@@ -522,7 +522,7 @@ int sc_osk_open(unsigned short *text, unsigned short *desc, int maxlen, void (*d
     d->outtextlimit = 0;
     r = sceUtilityOskInitStart(p);
     if (r == 0) {
-        fade_start_in(2, 0xA0000000, 8);
+        YgFade_FadeOut(2, 0xA0000000, 8);
         sc_osk.state = 1;
     }
     return r;

@@ -272,4 +272,4 @@ int sceAtracDecodeData(int id, short *out, int *samples, int *end, int *remain)
     return 0;
 }
 
-int sceAtrac3plus_132F1ECA(void) { return 0; }   /* sceAtracReinit */
+int sceAtracReinit(void) { return 0; }   /* sceAtracReinit */

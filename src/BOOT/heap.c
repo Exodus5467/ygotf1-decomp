@@ -28,16 +28,16 @@ void *heap_malloc_cur(int align, unsigned int size);
 void free(void *p);
 void mem_move(void *dst, void *src, unsigned int n);
 
-int heap_grow_table(Heap *h);
-HeapEnt *heap_best_fit(Heap *h, unsigned int size);
-int heap_compact(Heap *h);
-HeapEnt *heap_find_entry(Heap *h, void *p);
-HeapEnt *heap_split(Heap *h, HeapEnt *e, int size, int top);
-int heap_merge(Heap *h, HeapEnt *e);
-int heap_relocate_table(Heap *h);
+int lEhHeap_IncreaseCtrlArea(Heap *h);
+HeapEnt *lEhHeap_SearchSmallestArea(Heap *h, unsigned int size);
+int lEhHeap_ConnectFree(Heap *h);
+HeapEnt *lEhHeap_SearchCtrl(Heap *h, void *p);
+HeapEnt *lEhHeap_SplitArea(Heap *h, HeapEnt *e, int size, int top);
+int lEhHeap_ConnectPrePost(Heap *h, HeapEnt *e);
+int lEhHeap_MoveCtrlForward(Heap *h);
 
 /* Creates a heap of `size` bytes in `mem` (allocated when 0). */
-Heap *heap_create(Heap *mem, unsigned int size)
+Heap *EhHeap_Create(Heap *mem, unsigned int size)
 {
     Heap *h = mem;
     HeapEnt *e;
@@ -71,7 +71,7 @@ Heap *heap_create(Heap *mem, unsigned int size)
     return h;
 }
 
-int heap_free_block(Heap *h)
+int EhHeap_Destroy(Heap *h)
 {
     int pad;
 
@@ -84,7 +84,7 @@ int heap_free_block(Heap *h)
 }
 
 /* Best-fit allocation of `size` bytes (rounded to 16); 0 when no block fits. */
-void *heap_alloc(Heap *h, int n)
+void *EhHeap_Alloc(Heap *h, int n)
 {
     HeapEnt *e;
     int size = n;
@@ -93,37 +93,37 @@ void *heap_alloc(Heap *h, int n)
     if (n <= 0) {
         return 0;
     }
-    if (h->tabsize < (h->n + 2) * sizeof(HeapEnt) && heap_grow_table(h) == 0) {
+    if (h->tabsize < (h->n + 2) * sizeof(HeapEnt) && lEhHeap_IncreaseCtrlArea(h) == 0) {
         return 0;
     }
     size = size + 0xF & ~0xF;
-    if ((e = heap_best_fit(h, size)) == 0) {
-        heap_compact(h);
-        if ((e = heap_best_fit(h, size)) == 0) {
+    if ((e = lEhHeap_SearchSmallestArea(h, size)) == 0) {
+        lEhHeap_ConnectFree(h);
+        if ((e = lEhHeap_SearchSmallestArea(h, size)) == 0) {
             return 0;
         }
     }
-    if (size + 0x40 < (int)(e[1].addr - e[0].addr) && (s = heap_split(h, e, size, 1)) != 0) {
+    if (size + 0x40 < (int)(e[1].addr - e[0].addr) && (s = lEhHeap_SplitArea(h, e, size, 1)) != 0) {
         e = s;
     }
     e->free = 0;
     size = e->addr;
-    heap_relocate_table(h);
+    lEhHeap_MoveCtrlForward(h);
     return (void *)size;
 }
 
-int heap_set_level(Heap *h, void *p)
+int EhHeap_Free(Heap *h, void *p)
 {
-    HeapEnt *e = heap_find_entry(h, p);
+    HeapEnt *e = lEhHeap_SearchCtrl(h, p);
 
     e->free = 1;
     h->level = ALLEGREX_MIN(3, h->level + 1);
-    heap_merge(h, e);
-    heap_relocate_table(h);
+    lEhHeap_ConnectPrePost(h, e);
+    lEhHeap_MoveCtrlForward(h);
     return 1;
 }
 
-void heap_stats(Heap *h, int *used, int *freed)
+void EhHeap_GetMemoryInfo(Heap *h, int *used, int *freed)
 {
     HeapEnt *e = h->ent;
     HeapEnt *end = e + h->n;
@@ -149,9 +149,9 @@ void heap_stats(Heap *h, int *used, int *freed)
 
 /* Doubles the table: in place when the block after it is free and large enough, otherwise in a
    new block (the old one is freed). Returns 1 when the table could stay in place. */
-int heap_grow_table(Heap *h)
+int lEhHeap_IncreaseCtrlArea(Heap *h)
 {
-    HeapEnt *t = heap_find_entry(h, h->ent);
+    HeapEnt *t = lEhHeap_SearchCtrl(h, h->ent);
     HeapEnt *ne;
     int want;
     int len;
@@ -177,7 +177,7 @@ int heap_grow_table(Heap *h)
     want = h->tabsize << 1;
     if (want > h->tabsize + 0x40) {
         do {
-            if ((ne = heap_best_fit(h, want)) != 0)
+            if ((ne = lEhHeap_SearchSmallestArea(h, want)) != 0)
                 goto found;
             want = h->tabsize + (want - h->tabsize) / 2 & ~0xF;
         } while (want > h->tabsize + 0x40);
@@ -212,7 +212,7 @@ found:
 }
 
 
-HeapEnt *heap_best_fit(Heap *h, unsigned int size)
+HeapEnt *lEhHeap_SearchSmallestArea(Heap *h, unsigned int size)
 {
     HeapEnt *e = h->ent;
     HeapEnt *end = e + h->n;
@@ -240,7 +240,7 @@ HeapEnt *heap_best_fit(Heap *h, unsigned int size)
 }
 
 /* Merges runs of free blocks. */
-int heap_compact(Heap *h)
+int lEhHeap_ConnectFree(Heap *h)
 {
     HeapEnt *d;
     HeapEnt *s = h->ent;
@@ -267,7 +267,7 @@ int heap_compact(Heap *h)
 }
 
 /* Boundary entry whose address is `p` (binary search), or 0. */
-HeapEnt *heap_find_entry(Heap *h, void *p)
+HeapEnt *lEhHeap_SearchCtrl(Heap *h, void *p)
 {
     int lo = 0;
     int hi = h->n;
@@ -294,7 +294,7 @@ HeapEnt *heap_find_entry(Heap *h, void *p)
    neighbour when there is one. Returns the entry of the new used block, 0 if the table is full.
    The table end goes through `end` (copied into s) so the unrolled copy reuses it, and the
    second copy has its own src/dst, as in the original's register use. */
-HeapEnt *heap_split(Heap *h, HeapEnt *e, int size, int top)
+HeapEnt *lEhHeap_SplitArea(Heap *h, HeapEnt *e, int size, int top)
 {
     unsigned int sz = size + 0xF & ~0xF;
     HeapEnt *s;
@@ -354,7 +354,7 @@ HeapEnt *heap_split(Heap *h, HeapEnt *e, int size, int top)
 }
 
 /* Merges free block `e` with its free neighbours by removing boundaries. */
-int heap_merge(Heap *h, HeapEnt *e)
+int lEhHeap_ConnectPrePost(Heap *h, HeapEnt *e)
 {
     HeapEnt *s;
     HeapEnt *end;
@@ -391,7 +391,7 @@ int heap_merge(Heap *h, HeapEnt *e)
 }
 
 /* Moves the table down into the free block in front of it when there is one. */
-int heap_relocate_table(Heap *h)
+int lEhHeap_MoveCtrlForward(Heap *h)
 {
     HeapEnt *b = &h->ent[1];
     unsigned int next;
@@ -420,11 +420,11 @@ int heap_relocate_table(Heap *h)
         if (sz < (h->n + 2) * sizeof(HeapEnt)) {
             return 0;
         }
-        if (heap_split(h, b, sz, 0) == 0) {
+        if (lEhHeap_SplitArea(h, b, sz, 0) == 0) {
             return 0;
         }
     }
-    e = heap_find_entry(h, h->ent);
+    e = lEhHeap_SearchCtrl(h, h->ent);
     b->free = 0;
     e->free = 1;
     memcpy((void *)b->addr, h->ent, h->tabsize);

@@ -26,8 +26,8 @@ unsigned int duel_08827DA4(unsigned int, int, int, int);
 void duel_0884AD40(int msg, int uid);
 int duel_0884ACD8(unsigned int p, int msg);
 int duel_summon_tributes(void);
-unsigned int card_get_type(int);
-int card_get_kind(int id);
+unsigned int CARD_GetType(int);
+int CARD_GetAttr(int id);
 void duel_088C7BA4(void);
 void duel_088C7CF0(void);
 int duel_088D1608(int p, int z, int flags);
@@ -36,8 +36,8 @@ DuelCard *duel_0884CCBC(int i);
 void duel_088CB400(unsigned int, DuelCard*, int);
 int duel_08827544(int id);
 int duel_slot_has_effect(unsigned int p, int z, int id);
-unsigned short *card_db_table_sel(int i);
-unsigned short *dlg_table_sel(int i);
+unsigned short *DIALOG_GetNameOfType(int i);
+unsigned short *DIALOG_GetNameOfAttr(int i);
 int duel_0882A550(unsigned int p, int z, int i);
 int duel_0882A838(unsigned int p, int z, int i);
 int duel_0882A940(unsigned int p, int z, int i);
@@ -46,7 +46,7 @@ int field_get_card(unsigned int, int);
 int duel_field_protected(unsigned int p, int z);
 int duel_count_free_monster_zones(unsigned int p);
 int duel_zone_usable(unsigned int p, unsigned int z);
-int card_is_in_group_1a6f_b(int id);
+int CARD_IsNamedNeos(int id);
 unsigned int duel_card_locate(unsigned int);
 void duel_088D19C0(unsigned int p, int z, int a, int b);
 void duel_088C78E0(unsigned int p);
@@ -59,12 +59,12 @@ int duel_088D1BEC(unsigned int, int, int, int);
 int duel_0882EA4C(unsigned int p, int z, int i);
 
 unsigned int duel_field_flag9(unsigned int, int);
-int card_get_prop5_hi(int);
+int CARD_GetIcon(int);
 int duel_count_free_zones(unsigned int p);
 int duel_0882F174(unsigned int p, int z, int i);
 unsigned int duel_088D1D58(DuelAct *a, unsigned int mask);
-int card_is_in_group_1a6f(int id);
-int card_is_in_group_19bb(int id);
+int CARD_IsNamedEHero(int id);
+int CARD_IsNamedAntique(int id);
 int duel_pick_monster_zone(unsigned int p);
 void duel_088263B4(unsigned int p, int uid, int z, int kind, int n);
 void duel_08825DE0(unsigned int p, int uid, int z, int n, int face);
@@ -115,7 +115,7 @@ int duel_0882EE74(unsigned int p, int z, int i)
     if (duel.players[p & 1].field[zz].faceup == 0) {
         return 0;
     }
-    if (card_get_type(id) != 0x17) {
+    if (CARD_GetType(id) != 0x17) {
         return 0;
     }
     if ((zz > 4 || duel_field_flag9(p, zz) != 0) && duel_slot_efb84(p, zz) != 0) {
@@ -146,10 +146,10 @@ int duel_0882EF84(unsigned int p, int z, int i)
     if (duel.players[p & 1].field[zz].faceup == 0) {
         return 0;
     }
-    if (card_get_prop5_hi(id) != 4) {
+    if (CARD_GetIcon(id) != 4) {
         return 0;
     }
-    if (card_get_type(id) != 0x16) {
+    if (CARD_GetType(id) != 0x16) {
         return 0;
     }
     if (duel_slot_efb84(p, zz) != 0) {
@@ -414,11 +414,11 @@ int duel_summon_run(void)
         r = duel_0882CA98();
         break;
     default:
-        if (card_is_in_group_1a6f(id) != 0) {
+        if (CARD_IsNamedEHero(id) != 0) {
             r = duel_0882B8D8();
-        } else if (card_is_in_group_19bb(duel_summon.id) != 0) {
+        } else if (CARD_IsNamedAntique(duel_summon.id) != 0) {
             r = duel_0882BBB4();
-        } else if (card_get_type(duel_summon.id) == 9) {
+        } else if (CARD_GetType(duel_summon.id) == 9) {
             r = duel_0882BF2C();
         } else {
             r = duel_summon_tributes();

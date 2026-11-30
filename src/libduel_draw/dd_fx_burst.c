@@ -148,20 +148,20 @@ int dd_burst_update(int phase, DdBurstFx *d)
         d->glow[5] = d->glow[1];
     }
     if (d->grow == d->grow_end) {
-        list = dl_select_layer(7, 0);
+        list = EhPckt_Open(7, 0);
         list = dd_tex_enable(list, 1, 1, 1, 0, 1, 1, 1);
         list = dd_depth_enable(list, 0, 1);
         list = dd_blend_enable(list, 1, 0, 6, 10, 0, -1);
         list = dd_tex_pack(list, 3);
-        mtx_set_mode(2);
-        mtx_push();
-        mtx_identity();
-        mtx_translate(&d->pos);
-        mtx_mult(&bill);
-        list = dl_ambient_light(list, (unsigned int)(out * 255.0f) << 24 | 0xFFFFFF);
-        list = draw_array(list, 5, 0x19F, 6, 0, d->glow);
-        mtx_pop();
-        dl_set_list(list);
+        EhGum_MatrixMode(2);
+        EhGum_PushMatrix();
+        EhGum_LoadIdentity();
+        EhGum_Translate(&d->pos);
+        EhGum_MultMatrix(&bill);
+        list = EhPckt_GuAmbient(list, (unsigned int)(out * 255.0f) << 24 | 0xFFFFFF);
+        list = EhGumPckt_DrawArray(list, 5, 0x19F, 6, 0, d->glow);
+        EhGum_PopMatrix();
+        EhPckt_Close(list);
     }
 
     /* 16 petals around the glow, tilted at random */
@@ -195,28 +195,28 @@ int dd_burst_update(int phase, DdBurstFx *d)
         }
     }
     if (d->grow == d->grow_end) {
-        list = dl_select_layer(7, 0);
+        list = EhPckt_Open(7, 0);
         list = dd_tex_enable(list, 1, 1, 1, 0, 0, 1, 1);
         list = dd_depth_enable(list, 0, 1);
         list = dd_blend_enable(list, 1, 0, 2, 10, 0, -1);
         list = dd_tex_pack(list, 14);
-        list = dl_color(list, 0xC8A0DCFF);
-        mtx_set_mode(2);
-        mtx_push();
-        mtx_identity();
-        mtx_translate(&d->pos);
-        mtx_mult(&bill);
-        list = dl_ambient_light(list, (unsigned int)(out * 255.0f) << 24 | 0xFFFFFF);
+        list = EhPckt_GuColor(list, 0xC8A0DCFF);
+        EhGum_MatrixMode(2);
+        EhGum_PushMatrix();
+        EhGum_LoadIdentity();
+        EhGum_Translate(&d->pos);
+        EhGum_MultMatrix(&bill);
+        list = EhPckt_GuAmbient(list, (unsigned int)(out * 255.0f) << 24 | 0xFFFFFF);
         for (i3 = 0; i3 < 16; i3++) {
             pt = &d->petal[i3];
-            mtx_push();
-            mtx_rotate_z(pt->ang);
-            mtx_rotate_x(pt->tilt);
-            list = draw_array(list, 4, 0x183, 4, 0, d->petal_v[pt->frame]);
-            mtx_pop();
+            EhGum_PushMatrix();
+            EhGum_RotateZ(pt->ang);
+            EhGum_RotateX(pt->tilt);
+            list = EhGumPckt_DrawArray(list, 4, 0x183, 4, 0, d->petal_v[pt->frame]);
+            EhGum_PopMatrix();
         }
-        mtx_pop();
-        dl_set_list(list);
+        EhGum_PopMatrix();
+        EhPckt_Close(list);
     }
 
     /* the ring: three circles (60, 58, 45), opaque on the middle one */
@@ -237,22 +237,22 @@ int dd_burst_update(int phase, DdBurstFx *d)
         }
     }
     if (d->grow == d->grow_end) {
-        list = dl_select_layer(7, 0);
+        list = EhPckt_Open(7, 0);
         list = dd_tex_enable(list, 0, 1, 1, 0, 1, 1, 1);
         list = dd_depth_enable(list, 0, 1);
         list = dd_blend_enable(list, 1, 0, 2, 10, 0, -1);
-        mtx_set_mode(2);
-        mtx_push();
-        mtx_identity();
-        mtx_translate(&d->pos);
-        mtx_mult(&bill);
+        EhGum_MatrixMode(2);
+        EhGum_PushMatrix();
+        EhGum_LoadIdentity();
+        EhGum_Translate(&d->pos);
+        EhGum_MultMatrix(&bill);
         sc = dd_ease_sin(d->t, d->end, 1) * 0.3f + 0.7f;
         dd_scale3(sc, sc, 0.0f);
-        list = dl_ambient_light(list, (unsigned int)(out * 255.0f) << 24 | 0xFFFFFF);
+        list = EhPckt_GuAmbient(list, (unsigned int)(out * 255.0f) << 24 | 0xFFFFFF);
         for (i6 = 0; i6 < 2; i6++)  /* idx_a, then idx_b right after it */
-            list = draw_array(list, 4, 0x99C, 130, d->idx_a + i6 * 130, d->ring);
-        mtx_pop();
-        dl_set_list(list);
+            list = EhGumPckt_DrawArray(list, 4, 0x99C, 130, d->idx_a + i6 * 130, d->ring);
+        EhGum_PopMatrix();
+        EhPckt_Close(list);
     }
 
     /* 64 motes on a sphere of radius 30-40 */
@@ -279,39 +279,39 @@ int dd_burst_update(int phase, DdBurstFx *d)
                 ScePspFMatrix3 rot;
 
                 v.y = y * 10.0f + 30.0f;
-                mat3_identity(&rot);
-                mat3_rot_x(&rot, &rot, 6.2831855f * a);
-                mat3_rot_z(&rot, &rot, 6.2831855f * b);
-                mat3_transform_vec3(&mt->pos, &rot, &v);
+                sceVfpuMatrix3Unit(&rot);
+                sceVfpuMatrix3RotX(&rot, &rot, 6.2831855f * a);
+                sceVfpuMatrix3RotZ(&rot, &rot, 6.2831855f * b);
+                sceVfpuMatrix3Transform(&mt->pos, &rot, &v);
             }
         }
     }
     if (d->grow == d->grow_end) {
-        list = dl_select_layer(7, 0);
+        list = EhPckt_Open(7, 0);
         list = dd_tex_enable(list, 1, 1, 1, 0, 0, 1, 1);
         list = dd_depth_enable(list, 1, 1);
         list = dd_blend_enable(list, 1, 0, 2, 10, 0, -1);
         list = dd_tex_pack(list, 14);
-        list = dl_color(list, 0xFFA0DCFF);
-        mtx_set_mode(2);
-        mtx_push();
-        mtx_identity();
-        mtx_translate(&d->pos);
+        list = EhPckt_GuColor(list, 0xFFA0DCFF);
+        EhGum_MatrixMode(2);
+        EhGum_PushMatrix();
+        EhGum_LoadIdentity();
+        EhGum_Translate(&d->pos);
         sc = dd_ease_sin(d->t, d->end, 1) * 0.1f + 0.9f;
-        list = dl_ambient_light(list, (unsigned int)(out * 255.0f) << 24 | 0xFFFFFF);
+        list = EhPckt_GuAmbient(list, (unsigned int)(out * 255.0f) << 24 | 0xFFFFFF);
         for (i8 = 0; i8 < 64; i8++) {
             ScePspFVector3 pos;
 
             mt = &d->mote[i8];
             vec3_scale(&pos, &mt->pos, sc);
-            mtx_push();
-            mtx_translate(&pos);
-            mtx_mult(&bill);
-            list = draw_array(list, 6, 0x183, 2, 0, d->mote_v[mt->frame]);
-            mtx_pop();
+            EhGum_PushMatrix();
+            EhGum_Translate(&pos);
+            EhGum_MultMatrix(&bill);
+            list = EhGumPckt_DrawArray(list, 6, 0x183, 2, 0, d->mote_v[mt->frame]);
+            EhGum_PopMatrix();
         }
-        mtx_pop();
-        dl_set_list(list);
+        EhGum_PopMatrix();
+        EhPckt_Close(list);
     }
     dd_mtx_pop_all();
     if (run == 1) {
@@ -391,7 +391,7 @@ int dd_burst2_update(int phase, DdBurst2Fx *d)
             sc = 1.0f;
             break;
         }
-        vec3_set(&d->scale, sc, sc, sc);
+        sceVfpuVector3Set(&d->scale, sc, sc, sc);
         d->se = 0x6235;
         switch (s->type) {
         case 18:
@@ -461,30 +461,30 @@ int dd_burst2_update(int phase, DdBurst2Fx *d)
         }
     }
     if (d->grow == d->grow_end) {
-        list = dl_select_layer(7, 0);
+        list = EhPckt_Open(7, 0);
         list = dd_tex_enable(list, 1, 1, 1, 0, 0, 0, 0);
         list = dd_depth_enable(list, 0, 1);
         list = dd_blend_enable(list, 1, 0, 2, 3, 0, -1);
         list = dd_tex_pack(list, 12);
-        mtx_set_mode(2);
-        mtx_push();
-        mtx_identity();
-        mtx_translate(&d->pos);
-        mtx_scale3(&d->scale);
-        mtx_mult(&bill);
-        list = dl_ambient_light(list, (unsigned int)(in * 255.0f * out) << 24 | 0xFFFFFF);
+        EhGum_MatrixMode(2);
+        EhGum_PushMatrix();
+        EhGum_LoadIdentity();
+        EhGum_Translate(&d->pos);
+        EhGum_Scale(&d->scale);
+        EhGum_MultMatrix(&bill);
+        list = EhPckt_GuAmbient(list, (unsigned int)(in * 255.0f * out) << 24 | 0xFFFFFF);
         for (i3 = 0; i3 < 16; i3++) {
             sw = &d->swirl[i3];
             list = dl_tex_offset(d->swirl[i3].u, d->frame * -0.05f + d->swirl[i3].v, list);
-            mtx_push();
-            mtx_rotate_z(sw->ang);
-            mtx_rotate_x(sw->tilt);
-            list = draw_array(list, 4, 0x99F, 34, d->flame_idx, &d->flame[0][0]);
-            list = draw_array(list, 4, 0x99F, 34, d->flame_idx, &d->flame[0][1]);
-            mtx_pop();
+            EhGum_PushMatrix();
+            EhGum_RotateZ(sw->ang);
+            EhGum_RotateX(sw->tilt);
+            list = EhGumPckt_DrawArray(list, 4, 0x99F, 34, d->flame_idx, &d->flame[0][0]);
+            list = EhGumPckt_DrawArray(list, 4, 0x99F, 34, d->flame_idx, &d->flame[0][1]);
+            EhGum_PopMatrix();
         }
-        mtx_pop();
-        dl_set_list(list);
+        EhGum_PopMatrix();
+        EhPckt_Close(list);
     }
 
     /* 32 motes on a sphere of radius 40-50, drawn twice (dark, then additive purple) */
@@ -516,41 +516,41 @@ int dd_burst2_update(int phase, DdBurst2Fx *d)
                 ScePspFMatrix3 rot;
 
                 v.y = ry * 10.0f + 40.0f;
-                mat3_identity(&rot);
-                mat3_rot_x(&rot, &rot, 6.2831855f * a);
-                mat3_rot_z(&rot, &rot, 6.2831855f * b);
-                mat3_transform_vec3(&mt->pos, &rot, &v);
+                sceVfpuMatrix3Unit(&rot);
+                sceVfpuMatrix3RotX(&rot, &rot, 6.2831855f * a);
+                sceVfpuMatrix3RotZ(&rot, &rot, 6.2831855f * b);
+                sceVfpuMatrix3Transform(&mt->pos, &rot, &v);
             }
         }
     }
     if (d->grow == d->grow_end) {
-        list = dl_select_layer(7, 0);
+        list = EhPckt_Open(7, 0);
         list = dd_tex_enable(list, 1, 1, 1, 0, 1, 1, 1);
         list = dd_depth_enable(list, 1, 1);
         list = dd_tex_pack(list, 5);
-        mtx_set_mode(2);
-        mtx_push();
-        mtx_identity();
-        mtx_translate(&d->pos);
-        mtx_scale3(&d->scale);
+        EhGum_MatrixMode(2);
+        EhGum_PushMatrix();
+        EhGum_LoadIdentity();
+        EhGum_Translate(&d->pos);
+        EhGum_Scale(&d->scale);
         sc = dd_ease_lin(d->t, d->end) * 0.8f + 0.2f;
-        list = dl_ambient_light(list, (unsigned int)(in * 255.0f * out) << 24 | 0xFFFFFF);
+        list = EhPckt_GuAmbient(list, (unsigned int)(in * 255.0f * out) << 24 | 0xFFFFFF);
         for (i5 = 0; i5 < 32; i5++) {
             ScePspFVector3 pos;
 
             mt = &d->mote[i5];
             vec3_scale(&pos, &mt->pos, sc);
-            mtx_push();
-            mtx_translate(&pos);
-            mtx_mult(&bill);
+            EhGum_PushMatrix();
+            EhGum_Translate(&pos);
+            EhGum_MultMatrix(&bill);
             list = dd_blend_enable(list, 1, 0, 2, 3, 0, -1);
-            list = draw_array(list, 6, 0x19F, 2, 0, d->mote_v[mt->frame]);
+            list = EhGumPckt_DrawArray(list, 6, 0x19F, 2, 0, d->mote_v[mt->frame]);
             list = dd_blend_enable(list, 1, 0, 2, 10, 0, -1);
-            list = draw_array(list, 6, 0x19F, 2, 0, d->mote_v2[mt->frame]);
-            mtx_pop();
+            list = EhGumPckt_DrawArray(list, 6, 0x19F, 2, 0, d->mote_v2[mt->frame]);
+            EhGum_PopMatrix();
         }
-        mtx_pop();
-        dl_set_list(list);
+        EhGum_PopMatrix();
+        EhPckt_Close(list);
     }
 
     /* the ring: three circles (70, 68, 55), opaque on the middle one */
@@ -571,23 +571,23 @@ int dd_burst2_update(int phase, DdBurst2Fx *d)
         }
     }
     if (d->grow == d->grow_end) {
-        list = dl_select_layer(7, 0);
+        list = EhPckt_Open(7, 0);
         list = dd_tex_enable(list, 0, 1, 1, 0, 1, 1, 1);
         list = dd_depth_enable(list, 0, 1);
         list = dd_blend_enable(list, 1, 0, 2, 10, 0, -1);
-        mtx_set_mode(2);
-        mtx_push();
-        mtx_identity();
-        mtx_translate(&d->pos);
-        mtx_scale3(&d->scale);
-        mtx_mult(&bill);
+        EhGum_MatrixMode(2);
+        EhGum_PushMatrix();
+        EhGum_LoadIdentity();
+        EhGum_Translate(&d->pos);
+        EhGum_Scale(&d->scale);
+        EhGum_MultMatrix(&bill);
         sc = dd_ease_lin(d->t, d->end) * 0.7f + 0.3f;
         dd_scale3(sc, sc, 0.0f);
-        list = dl_ambient_light(list, (unsigned int)(out * 255.0f) << 24 | 0xFFFFFF);
+        list = EhPckt_GuAmbient(list, (unsigned int)(out * 255.0f) << 24 | 0xFFFFFF);
         for (i8 = 0; i8 < 2; i8++)  /* idx_a, then idx_b right after it */
-            list = draw_array(list, 4, 0x99C, 130, d->idx_a + i8 * 130, d->ring);
-        mtx_pop();
-        dl_set_list(list);
+            list = EhGumPckt_DrawArray(list, 4, 0x99C, 130, d->idx_a + i8 * 130, d->ring);
+        EhGum_PopMatrix();
+        EhPckt_Close(list);
     }
 
     /* the glow */
@@ -606,21 +606,21 @@ int dd_burst2_update(int phase, DdBurst2Fx *d)
         d->glow[5] = d->glow[1];
     }
     if (d->grow == d->grow_end) {
-        list = dl_select_layer(7, 0);
+        list = EhPckt_Open(7, 0);
         list = dd_tex_enable(list, 1, 1, 1, 0, 1, 1, 1);
         list = dd_depth_enable(list, 0, 1);
         list = dd_blend_enable(list, 1, 0, 6, 10, 0, -1);
         list = dd_tex_pack(list, 3);
-        mtx_set_mode(2);
-        mtx_push();
-        mtx_identity();
-        mtx_translate(&d->pos);
-        mtx_scale3(&d->scale);
-        mtx_mult(&bill);
-        list = dl_ambient_light(list, (unsigned int)(out * 255.0f) << 24 | 0xFFFFFF);
-        list = draw_array(list, 5, 0x19F, 6, 0, d->glow);
-        mtx_pop();
-        dl_set_list(list);
+        EhGum_MatrixMode(2);
+        EhGum_PushMatrix();
+        EhGum_LoadIdentity();
+        EhGum_Translate(&d->pos);
+        EhGum_Scale(&d->scale);
+        EhGum_MultMatrix(&bill);
+        list = EhPckt_GuAmbient(list, (unsigned int)(out * 255.0f) << 24 | 0xFFFFFF);
+        list = EhGumPckt_DrawArray(list, 5, 0x19F, 6, 0, d->glow);
+        EhGum_PopMatrix();
+        EhPckt_Close(list);
     }
     dd_mtx_pop_all();
     d->frame++;

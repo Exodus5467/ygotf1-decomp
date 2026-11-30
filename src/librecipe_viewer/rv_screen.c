@@ -10,24 +10,24 @@
 
 #define RV_XY(x, y) ((unsigned short)(short)(x) | (unsigned short)(short)(y) << 16)
 
-void *dl_select_layer(int layer, unsigned int *size);
-int dl_set_list(void *list);
-void *dl_clear_color(void *list, unsigned int rgba);
-void *dl_clear_depth(void *list, int z);
-void *dl_clear_stencil(void *list, int s);
-void *dl_clear(void *list, int flags);
-void *dl_enable(void *list, int state);
-void *dl_disable(void *list, int state);
-void *dl_tex_func(void *list, int func, int rgba);
-void *dl_blend_func(void *list, int op, int src, int dst, unsigned int fixa, unsigned int fixb);
-void *gfx_begin_2d(void *list);
-void *gfx_end_2d(void *list);
-void *ehf_draw(void *list, void *e, void *opts);
-void *cardlist_build(void *list, RvScroll *s);
-void cardinfo_draw(void);
-void *extdata_draw(void *dl);
-unsigned short *table_get_entry(void *t, unsigned int i);
-unsigned short *chara_get_name(int i, int j);
+void *EhPckt_Open(int layer, unsigned int *size);
+int EhPckt_Close(void *list);
+void *EhPckt_GuClearColor(void *list, unsigned int rgba);
+void *EhPckt_GuClearStencil(void *list, int z);
+void *EhPckt_GuClearDepth(void *list, int s);
+void *EhPckt_GuClear(void *list, int flags);
+void *EhPckt_GuEnable(void *list, int state);
+void *EhPckt_GuDisable(void *list, int state);
+void *EhPckt_GuTexFunc(void *list, int func, int rgba);
+void *EhPckt_GuBlendFunc(void *list, int op, int src, int dst, unsigned int fixa, unsigned int fixb);
+void *EhfDraw_SetupViewPre(void *list);
+void *EhfDraw_SetupViewPost(void *list);
+void *EhfDraw_DrawParam(void *list, void *e, void *opts);
+void *YgSys_CardDetail_DrawSimple(void *list, RvScroll *s);
+void YgSys_PerfectDetail_Draw(void);
+void *YgSysDLFile_Draw(void *dl);
+unsigned short *YgSys_GetStrFromResource(void *t, unsigned int i);
+unsigned short *YgSys_GetChrNameFromID(int i, int j);
 
 void *rv_draw_digits(void *list, int pos, int zeros, unsigned int n, unsigned short fmt, unsigned int color, void *gim);
 void *rv_draw_number(void *list, short x, short y, int n, int step, unsigned short digits, int zeros);
@@ -62,32 +62,32 @@ void *rv_draw_scrollbar(void *dl, int x, int y, int h, int pos, int page, int to
 /* 0x08805874: export */
 void recipe_viewer_draw(void)
 {
-    void *dl = dl_select_layer(0, 0);
+    void *dl = EhPckt_Open(0, 0);
 
-    dl = dl_clear_color(dl, 0xFF000000);
-    dl = dl_clear_depth(dl, 0);
-    dl = dl_clear_stencil(dl, 0);
-    dl = dl_clear(dl, 0x17);
-    dl_set_list(dl);
+    dl = EhPckt_GuClearColor(dl, 0xFF000000);
+    dl = EhPckt_GuClearStencil(dl, 0);
+    dl = EhPckt_GuClearDepth(dl, 0);
+    dl = EhPckt_GuClear(dl, 0x17);
+    EhPckt_Close(dl);
     switch (rv.state) {
     case 7:
         return;
     }
     if (rv.state != 1) {
         if (rv.info_open) {
-            cardinfo_draw();
+            YgSys_PerfectDetail_Draw();
         } else {
-            dl = dl_select_layer(4, 0);
-            dl = dl_enable(dl, 9);
-            dl = dl_enable(dl, 4);
-            dl = dl_tex_func(dl, 0, 1);
-            dl = dl_set_tex_filter(dl, 0, 0);
-            dl = dl_blend_func(dl, 0, 2, 3, 0, 0);
-            dl = dl_disable(dl, 1);
+            dl = EhPckt_Open(4, 0);
+            dl = EhPckt_GuEnable(dl, 9);
+            dl = EhPckt_GuEnable(dl, 4);
+            dl = EhPckt_GuTexFunc(dl, 0, 1);
+            dl = EhPckt_GuTexFilter(dl, 0, 0);
+            dl = EhPckt_GuBlendFunc(dl, 0, 2, 3, 0, 0);
+            dl = EhPckt_GuDisable(dl, 1);
             switch (rv.state) {
             case 0:
-                dl = extdata_draw(dl);
-                dl_set_list(dl);
+                dl = YgSysDLFile_Draw(dl);
+                EhPckt_Close(dl);
                 return;
             }
             {
@@ -101,37 +101,37 @@ void recipe_viewer_draw(void)
                 if (rv.state == 4) {
                     int y = 18;
                     int h = rv.pos[rv.tab].cursor * 29 + 18;
-                    dl = dl_disable(dl, 9);
-                    dl = dl_tex_func(dl, 4, 0);
-                    dl = dl_ambient_color(dl, 0x80000000);
-                    dl = draw_set_offsets(dl, 0, 0, 146, h);
-                    dl = draw_sprite(dl, 148, y, 0, 0, 0, 0, 0);
+                    dl = EhPckt_GuDisable(dl, 9);
+                    dl = EhPckt_GuTexFunc(dl, 4, 0);
+                    dl = EhPckt_GuAmbientColor(dl, 0x80000000);
+                    dl = EhPckt_GuSpriteMode(dl, 0, 0, 146, h);
+                    dl = EhPckt_GuDrawSprite(dl, 148, y, 0, 0, 0, 0, 0);
                     y += h;
-                    dl = draw_set_offsets(dl, 0, 0, 10, 29);
-                    dl = draw_sprite(dl, 284, y, 0, 0, 0, 0, 0);
-                    dl = draw_set_offsets(dl, 0, 0, 146, 271 - (y + 29));
-                    dl = draw_sprite(dl, 148, y + 29, 0, 0, 0, 0, 0);
-                    dl = dl_enable(dl, 9);
-                    dl = dl_tex_func(dl, 0, 1);
-                    dl = dl_ambient_color(dl, 0xFFFFFFFF);
+                    dl = EhPckt_GuSpriteMode(dl, 0, 0, 10, 29);
+                    dl = EhPckt_GuDrawSprite(dl, 284, y, 0, 0, 0, 0, 0);
+                    dl = EhPckt_GuSpriteMode(dl, 0, 0, 146, 271 - (y + 29));
+                    dl = EhPckt_GuDrawSprite(dl, 148, y + 29, 0, 0, 0, 0, 0);
+                    dl = EhPckt_GuEnable(dl, 9);
+                    dl = EhPckt_GuTexFunc(dl, 0, 1);
+                    dl = EhPckt_GuAmbientColor(dl, 0xFFFFFFFF);
                 }
                 if (!rv.no_frame) {
                     unsigned int t = 0;
                     if (rv.state != 4)
-                        t = gfx_get_state()->frame;
+                        t = EhGe_GetInfo()->frame;
                     dl = rv_draw_frame(dl, 151, rv.pos[rv.tab].cursor * 29 + 36, 132, 29, rvres_get(0x8006), t);
                 }
-                dl = cardlist_build(dl, &rv.scroll);
+                dl = YgSys_CardDetail_DrawSimple(dl, &rv.scroll);
                 if (rv.osk)
                     dl = rv_osk_draw(dl);
-                dl_set_list(dl);
+                EhPckt_Close(dl);
                 if (rv.busy) {
                     rv.busy = !rv_osk_update(4);
                 } else {
-                    dl = dl_select_layer(4, 0);
-                    dl = dl_disable(dl, 1);
-                    fade_apply(&dl);
-                    dl_set_list(dl);
+                    dl = EhPckt_Open(4, 0);
+                    dl = EhPckt_GuDisable(dl, 1);
+                    YgFade_Draw(&dl);
+                    EhPckt_Close(dl);
                 }
             }
         }
@@ -146,13 +146,13 @@ void *rv_draw_bg(void *dl)
     if (ehf == 0)
         return dl;
     memset(opts, 0, sizeof(opts));
-    opts[0] = gfx_get_state()->frame;
-    dl = gfx_begin_2d(dl);
-    dl = ehf_draw(dl, ehf, opts);
-    dl = gfx_end_2d(dl);
-    dl = dl_enable(dl, 4);
-    dl = dl_tex_func(dl, 0, 1);
-    dl = dl_blend_func(dl, 0, 2, 3, 0, 0);
+    opts[0] = EhGe_GetInfo()->frame;
+    dl = EhfDraw_SetupViewPre(dl);
+    dl = EhfDraw_DrawParam(dl, ehf, opts);
+    dl = EhfDraw_SetupViewPost(dl);
+    dl = EhPckt_GuEnable(dl, 4);
+    dl = EhPckt_GuTexFunc(dl, 0, 1);
+    dl = EhPckt_GuBlendFunc(dl, 0, 2, 3, 0, 0);
     return dl;
 }
 
@@ -167,15 +167,15 @@ void *rv_draw_title(void *dl)
     if (ehf == 0)
         return dl;
     memset(opts, 0, sizeof(opts));
-    opts[0] = gfx_get_state()->frame;
-    dl = gfx_begin_2d(dl);
-    dl = ehf_draw(dl, ehf, opts);
-    dl = gfx_end_2d(dl);
-    font_text_set(dl);
-    font_set_color(0xFFFFFFFF);
-    font_set_size(12, 12);
-    font_draw_text(157 << 6, 3 << 6, 323 << 6, table_get_entry(rvres_get(0x8033), rv_title_ids[rv.mode]));
-    return font_text_clear();
+    opts[0] = EhGe_GetInfo()->frame;
+    dl = EhfDraw_SetupViewPre(dl);
+    dl = EhfDraw_DrawParam(dl, ehf, opts);
+    dl = EhfDraw_SetupViewPost(dl);
+    YgFont_SetEhPckt(dl);
+    YgFont_SetDefaultColor(0xFFFFFFFF);
+    YgFont_SetSize(12, 12);
+    YgFont_PrintLine64(157 << 6, 3 << 6, 323 << 6, YgSys_GetStrFromResource(rvres_get(0x8033), rv_title_ids[rv.mode]));
+    return YgFont_GetEhPckt();
 }
 
 /* tab titles (animated) */
@@ -187,10 +187,10 @@ void *rv_draw_tabs(void *dl)
     if (ehf == 0)
         return dl;
     memset(opts, 0, sizeof(opts));
-    opts[0] = gfx_get_state()->frame;
-    dl = gfx_begin_2d(dl);
-    dl = ehf_draw(dl, ehf, opts);
-    dl = gfx_end_2d(dl);
+    opts[0] = EhGe_GetInfo()->frame;
+    dl = EhfDraw_SetupViewPre(dl);
+    dl = EhfDraw_DrawParam(dl, ehf, opts);
+    dl = EhfDraw_SetupViewPost(dl);
     return dl;
 }
 
@@ -354,45 +354,45 @@ void *rv_draw_lists(void *dl)
 void *rv_draw_deck_row(void *dl, int i, int x, int y)
 {
     int need;
-    SaveRec *s = sysstate_rec_get(i);
+    SaveRec *s = YgSys_GetUserRecipePtr(i);
     void *gim;
 
-    dl = dl_ambient_color(dl, 0xFFFFFFFF);
-    dl = dl_set_tex_filter(dl, 0, 0);
+    dl = EhPckt_GuAmbientColor(dl, 0xFFFFFFFF);
+    dl = EhPckt_GuTexFilter(dl, 0, 0);
     gim = rvres_get(0x1001);
     if (gim) {
-        dl = gim_set_texture(dl, gim);
-        dl = draw_set_offsets(dl, 103, 30, 103, 30);
-        dl = draw_sprite(dl, x, y, 0, 0, 0, 0, 0);
-        dl = draw_set_offsets(dl, 24, 30, 24, 30);
-        dl = draw_sprite(dl, x + 103, y, 0, 5, 0, 0, 0);
-        dl = draw_set_offsets(dl, 6, 30, 6, 30);
-        dl = draw_sprite(dl, x + 127, y, 0, 103, 0, 0, 0);
+        dl = EhGimPckt_SetTextureSimple(dl, gim);
+        dl = EhPckt_GuSpriteMode(dl, 103, 30, 103, 30);
+        dl = EhPckt_GuDrawSprite(dl, x, y, 0, 0, 0, 0, 0);
+        dl = EhPckt_GuSpriteMode(dl, 24, 30, 24, 30);
+        dl = EhPckt_GuDrawSprite(dl, x + 103, y, 0, 5, 0, 0, 0);
+        dl = EhPckt_GuSpriteMode(dl, 6, 30, 6, 30);
+        dl = EhPckt_GuDrawSprite(dl, x + 127, y, 0, 103, 0, 0, 0);
     }
-    font_text_set(dl);
-    font_set_color(0xFF000000);
-    font_set_size(12, 12);
+    YgFont_SetEhPckt(dl);
+    YgFont_SetDefaultColor(0xFF000000);
+    YgFont_SetSize(12, 12);
     if (s->used == 0) {
         unsigned short txt[12] = { '-', ' ', 'N', 'O', ' ', 'D', 'A', 'T', 'A', ' ', '-', 0 };
-        int w = (font_measure_text(txt) >> 6) + 1;
-        font_draw_text((x + 16 + ((100U - w) >> 1)) << 6, (y + 9) << 6, (w + 1) << 6, txt);
-        dl = font_text_clear();
+        int w = (YgFont_GetStrWidth(txt) >> 6) + 1;
+        YgFont_PrintLine64((x + 16 + ((100U - w) >> 1)) << 6, (y + 9) << 6, (w + 1) << 6, txt);
+        dl = YgFont_GetEhPckt();
     } else {
-        font_draw_wtext((x + 16) << 6, (y + 3) << 6, 7040, s->name);
-        dl = font_text_clear();
+        YgFont_PrintLineFit64((x + 16) << 6, (y + 3) << 6, 7040, s->name);
+        dl = YgFont_GetEhPckt();
         dl = rv_draw_date(dl, x + 16, y + 16, (unsigned short *)s->unk44);
     }
-    dl = dl_ambient_color(dl, 0xFFFFFFFF);
-    dl = dl_set_tex_filter(dl, 0, 0);
+    dl = EhPckt_GuAmbientColor(dl, 0xFFFFFFFF);
+    dl = EhPckt_GuTexFilter(dl, 0, 0);
     gim = rvres_get(0x800A);
     if (gim) {
-        dl = gim_set_texture(dl, gim);
-        dl = draw_set_offsets(dl, 10, 14, 10, 14);
-        dl = draw_sprite(dl, x + 3, y + 2, 0, 54, 35, 0, 0);
+        dl = EhGimPckt_SetTextureSimple(dl, gim);
+        dl = EhPckt_GuSpriteMode(dl, 10, 14, 10, 14);
+        dl = EhPckt_GuDrawSprite(dl, x + 3, y + 2, 0, 54, 35, 0, 0);
         need = rv.decks[i].need;
         if (need > 0 && rv.decks[i].have == need) {
-            dl = draw_set_offsets(dl, 22, 24, 22, 24);
-            dl = draw_sprite(dl, x + 110, y + 4, 0, 102, 17, 0, 0);
+            dl = EhPckt_GuSpriteMode(dl, 22, 24, 22, 24);
+            dl = EhPckt_GuDrawSprite(dl, x + 110, y + 4, 0, 102, 17, 0, 0);
         }
     }
     return dl;
@@ -408,39 +408,39 @@ void *rv_draw_recipe_row(void *dl, int i, int x, int y)
     if (i >= rv.n_recipes)
         return dl;
     {
-        dl = dl_ambient_color(dl, 0xFFFFFFFF);
-        dl = dl_set_tex_filter(dl, 0, 0);
+        dl = EhPckt_GuAmbientColor(dl, 0xFFFFFFFF);
+        dl = EhPckt_GuTexFilter(dl, 0, 0);
         gim = rvres_get(0x1001);
         if (gim) {
-            dl = gim_set_texture(dl, gim);
-            dl = draw_set_offsets(dl, 103, 30, 103, 30);
-            dl = draw_sprite(dl, x, y, 0, 0, 32, 0, 0);
-            dl = draw_set_offsets(dl, 24, 30, 24, 30);
-            dl = draw_sprite(dl, x + 103, y, 0, 5, 32, 0, 0);
-            dl = draw_set_offsets(dl, 6, 30, 6, 30);
-            dl = draw_sprite(dl, x + 127, y, 0, 103, 32, 0, 0);
+            dl = EhGimPckt_SetTextureSimple(dl, gim);
+            dl = EhPckt_GuSpriteMode(dl, 103, 30, 103, 30);
+            dl = EhPckt_GuDrawSprite(dl, x, y, 0, 0, 32, 0, 0);
+            dl = EhPckt_GuSpriteMode(dl, 24, 30, 24, 30);
+            dl = EhPckt_GuDrawSprite(dl, x + 103, y, 0, 5, 32, 0, 0);
+            dl = EhPckt_GuSpriteMode(dl, 6, 30, 6, 30);
+            dl = EhPckt_GuDrawSprite(dl, x + 127, y, 0, 103, 32, 0, 0);
         }
-        font_text_set(dl);
-        font_set_color(0xFF000000);
-        font_set_size(12, 12);
-        font_draw_wtext((x + 16) << 6, (y + 3) << 6, 7040, recipe_get_name(rv.recipes[i].index));
-        font_set_size(10, 10);
-        name = chara_get_name(0, rv.recipes[i].kind);
-        if (font_measure_text(name) >> 6 > 92)
-            name = chara_get_name(1, rv.recipes[i].kind);
-        font_draw_wtext((x + 20) << 6, (y + 16) << 6, 5888, name);
-        dl = font_text_clear();
-        dl = dl_ambient_color(dl, 0xFFFFFFFF);
-        dl = dl_set_tex_filter(dl, 0, 0);
+        YgFont_SetEhPckt(dl);
+        YgFont_SetDefaultColor(0xFF000000);
+        YgFont_SetSize(12, 12);
+        YgFont_PrintLineFit64((x + 16) << 6, (y + 3) << 6, 7040, YgSys_Recipe_GetNameFromID(rv.recipes[i].index));
+        YgFont_SetSize(10, 10);
+        name = YgSys_GetChrNameFromID(0, rv.recipes[i].kind);
+        if (YgFont_GetStrWidth(name) >> 6 > 92)
+            name = YgSys_GetChrNameFromID(1, rv.recipes[i].kind);
+        YgFont_PrintLineFit64((x + 20) << 6, (y + 16) << 6, 5888, name);
+        dl = YgFont_GetEhPckt();
+        dl = EhPckt_GuAmbientColor(dl, 0xFFFFFFFF);
+        dl = EhPckt_GuTexFilter(dl, 0, 0);
         gim = rvres_get(0x800A);
         if (gim) {
-            dl = gim_set_texture(dl, gim);
-            dl = draw_set_offsets(dl, 10, 14, 10, 14);
-            dl = draw_sprite(dl, x + 3, y + 2, 0, 71, 35, 0, 0);
+            dl = EhGimPckt_SetTextureSimple(dl, gim);
+            dl = EhPckt_GuSpriteMode(dl, 10, 14, 10, 14);
+            dl = EhPckt_GuDrawSprite(dl, x + 3, y + 2, 0, 71, 35, 0, 0);
             need = rv.recipes[i].need;
         if (need > 0 && rv.recipes[i].have == need) {
-                dl = draw_set_offsets(dl, 22, 24, 22, 24);
-                dl = draw_sprite(dl, x + 110, y + 4, 0, 102, 17, 0, 0);
+                dl = EhPckt_GuSpriteMode(dl, 22, 24, 22, 24);
+                dl = EhPckt_GuDrawSprite(dl, x + 110, y + 4, 0, 102, 17, 0, 0);
             }
         }
         return rv_draw_digits(dl, (unsigned short)x | (unsigned short)(y + 17) << 16, 1, rv.recipes[i].number, 0x303,
@@ -457,34 +457,34 @@ void *rv_draw_ext_row(void *dl, int i, int x, int y)
     if (i >= rv.n_ext)
         return dl;
     {
-        dl = dl_ambient_color(dl, 0xFFFFFFFF);
-        dl = dl_set_tex_filter(dl, 0, 0);
+        dl = EhPckt_GuAmbientColor(dl, 0xFFFFFFFF);
+        dl = EhPckt_GuTexFilter(dl, 0, 0);
         gim = rvres_get(0x1001);
         if (gim) {
-            dl = gim_set_texture(dl, gim);
-            dl = draw_set_offsets(dl, 103, 30, 103, 30);
-            dl = draw_sprite(dl, x, y, 0, 0, 64, 0, 0);
-            dl = draw_set_offsets(dl, 24, 30, 24, 30);
-            dl = draw_sprite(dl, x + 103, y, 0, 5, 64, 0, 0);
-            dl = draw_set_offsets(dl, 6, 30, 6, 30);
-            dl = draw_sprite(dl, x + 127, y, 0, 103, 64, 0, 0);
+            dl = EhGimPckt_SetTextureSimple(dl, gim);
+            dl = EhPckt_GuSpriteMode(dl, 103, 30, 103, 30);
+            dl = EhPckt_GuDrawSprite(dl, x, y, 0, 0, 64, 0, 0);
+            dl = EhPckt_GuSpriteMode(dl, 24, 30, 24, 30);
+            dl = EhPckt_GuDrawSprite(dl, x + 103, y, 0, 5, 64, 0, 0);
+            dl = EhPckt_GuSpriteMode(dl, 6, 30, 6, 30);
+            dl = EhPckt_GuDrawSprite(dl, x + 127, y, 0, 103, 64, 0, 0);
         }
-        font_text_set(dl);
-        font_set_color(0xFF000000);
-        font_set_size(12, 12);
-        font_draw_wtext((x + 16) << 6, (y + 3) << 6, 7040, rv.ext[i].name);
-        dl = font_text_clear();
-        dl = dl_ambient_color(dl, 0xFFFFFFFF);
-        dl = dl_set_tex_filter(dl, 0, 0);
+        YgFont_SetEhPckt(dl);
+        YgFont_SetDefaultColor(0xFF000000);
+        YgFont_SetSize(12, 12);
+        YgFont_PrintLineFit64((x + 16) << 6, (y + 3) << 6, 7040, rv.ext[i].name);
+        dl = YgFont_GetEhPckt();
+        dl = EhPckt_GuAmbientColor(dl, 0xFFFFFFFF);
+        dl = EhPckt_GuTexFilter(dl, 0, 0);
         gim = rvres_get(0x800A);
         if (gim) {
-            dl = gim_set_texture(dl, gim);
-            dl = draw_set_offsets(dl, 10, 14, 10, 14);
-            dl = draw_sprite(dl, x + 3, y + 2, 0, 88, 35, 0, 0);
+            dl = EhGimPckt_SetTextureSimple(dl, gim);
+            dl = EhPckt_GuSpriteMode(dl, 10, 14, 10, 14);
+            dl = EhPckt_GuDrawSprite(dl, x + 3, y + 2, 0, 88, 35, 0, 0);
             need = rv.ext_info[i].need;
         if (need > 0 && rv.ext_info[i].have == need) {
-                dl = draw_set_offsets(dl, 22, 24, 22, 24);
-                dl = draw_sprite(dl, x + 110, y + 4, 0, 102, 17, 0, 0);
+                dl = EhPckt_GuSpriteMode(dl, 22, 24, 22, 24);
+                dl = EhPckt_GuDrawSprite(dl, x + 110, y + 4, 0, 102, 17, 0, 0);
             }
         }
     }
@@ -540,11 +540,11 @@ void *rv_draw_type_bar(void *dl, int x, int y, int h, int type)
 
     if (gim == 0)
         return dl;
-    dl = dl_ambient_color(dl, 0xFFFFFFFF);
-    dl = dl_set_tex_filter(dl, 0, 0);
-    dl = gim_set_texture(dl, gim);
-    dl = draw_set_offsets(dl, 3, 1, 3, h);
-    return draw_sprite(dl, x, y, 0, 0, type + 122, 0, 0);
+    dl = EhPckt_GuAmbientColor(dl, 0xFFFFFFFF);
+    dl = EhPckt_GuTexFilter(dl, 0, 0);
+    dl = EhGimPckt_SetTextureSimple(dl, gim);
+    dl = EhPckt_GuSpriteMode(dl, 3, 1, 3, h);
+    return EhPckt_GuDrawSprite(dl, x, y, 0, 0, type + 122, 0, 0);
 }
 
 /* save date: yy/mm/dd hh:mm */
@@ -552,22 +552,22 @@ void *rv_draw_date(void *dl, int x, int y, unsigned short *d)
 {
     unsigned short sep[2] = { '/', 0 };
 
-    font_set_size(9, 10);
-    font_set_color(0xFF000000);
+    YgFont_SetSize(9, 10);
+    YgFont_SetDefaultColor(0xFF000000);
     dl = rv_draw_number(dl, x + 12, y, d[0] % 100, 6, 2, 1);
-    font_text_set(dl);
-    font_draw_text((x + 12) << 6, y << 6, 640, sep);
-    dl = font_text_clear();
+    YgFont_SetEhPckt(dl);
+    YgFont_PrintLine64((x + 12) << 6, y << 6, 640, sep);
+    dl = YgFont_GetEhPckt();
     dl = rv_draw_number(dl, x + 28, y, d[1], 6, 2, 1);
-    font_text_set(dl);
-    font_draw_text((x + 28) << 6, y << 6, 640, sep);
-    dl = font_text_clear();
+    YgFont_SetEhPckt(dl);
+    YgFont_PrintLine64((x + 28) << 6, y << 6, 640, sep);
+    dl = YgFont_GetEhPckt();
     dl = rv_draw_number(dl, x + 44, y, d[2], 6, 2, 1);
     dl = rv_draw_number(dl, x + 60, y, d[3], 6, 2, 1);
     sep[0] = ':';
-    font_text_set(dl);
-    font_draw_text((x + 61) << 6, (y - 1) << 6, 640, sep);
-    dl = font_text_clear();
+    YgFont_SetEhPckt(dl);
+    YgFont_PrintLine64((x + 61) << 6, (y - 1) << 6, 640, sep);
+    dl = YgFont_GetEhPckt();
     return rv_draw_number(dl, x + 78, y, d[4], 6, 2, 1);
 }
 
@@ -577,13 +577,13 @@ void *rv_draw_grid_card(void *dl, int x, int y, RvEntry *e)
     dl = rv_draw_card(dl, x, y, 1, 0xFFFFFFFF, e, rvres_get(0x8001), rvres_get(0x8002), rvres_get(0x8032));
     dl = rv_draw_marks(dl, x, y, e, 0, 0, 1, 0, rvres_get(0x8009), rvres_get(0x800A));
     if (!e->owned) {
-        dl = dl_disable(dl, 9);
-        dl = dl_tex_func(dl, 4, 0);
-        dl = dl_ambient_color(dl, 0x80000000);
-        dl = draw_set_offsets(dl, 0, 0, 22, 30);
-        dl = draw_sprite(dl, x, y, 0, 0, 0, 0, 0);
-        dl = dl_enable(dl, 9);
-        dl = dl_tex_func(dl, 0, 1);
+        dl = EhPckt_GuDisable(dl, 9);
+        dl = EhPckt_GuTexFunc(dl, 4, 0);
+        dl = EhPckt_GuAmbientColor(dl, 0x80000000);
+        dl = EhPckt_GuSpriteMode(dl, 0, 0, 22, 30);
+        dl = EhPckt_GuDrawSprite(dl, x, y, 0, 0, 0, 0, 0);
+        dl = EhPckt_GuEnable(dl, 9);
+        dl = EhPckt_GuTexFunc(dl, 0, 1);
     }
     return dl;
 }
@@ -593,7 +593,7 @@ void *rv_draw_grid_cursor(void *dl, unsigned short x, unsigned short y)
 {
     void *gim;
     int x1;
-    int d = (gfx_get_state()->frame >> 1) % 6;
+    int d = (EhGe_GetInfo()->frame >> 1) % 6;
     int y0;
 
     int x0;
@@ -606,18 +606,18 @@ void *rv_draw_grid_cursor(void *dl, unsigned short x, unsigned short y)
         return dl;
     {
 
-        dl = dl_ambient_color(dl, 0xFFFFFFFF);
-        dl = dl_set_tex_filter(dl, 0, 0);
-        dl = gim_set_texture(dl, gim);
-        dl = draw_set_offsets(dl, 10, 10, 10, 10);
+        dl = EhPckt_GuAmbientColor(dl, 0xFFFFFFFF);
+        dl = EhPckt_GuTexFilter(dl, 0, 0);
+        dl = EhGimPckt_SetTextureSimple(dl, gim);
+        dl = EhPckt_GuSpriteMode(dl, 10, 10, 10, 10);
         y0 = y - d - 2;
         x0 = x - d - 2;
-        dl = draw_sprite(dl, x0, y0, 0, 0, 92, 0, 0);
+        dl = EhPckt_GuDrawSprite(dl, x0, y0, 0, 0, 92, 0, 0);
         x1 = x + 16 + d;
-        dl = draw_sprite(dl, x1, y0, 0, 17, 92, 0, 0);
+        dl = EhPckt_GuDrawSprite(dl, x1, y0, 0, 17, 92, 0, 0);
         y1 = y + 24 + d;
-        dl = draw_sprite(dl, x0, y1, 0, 0, 108, 0, 0);
-        dl = draw_sprite(dl, x1, y1, 0, 17, 108, 0, 0);
+        dl = EhPckt_GuDrawSprite(dl, x0, y1, 0, 0, 108, 0, 0);
+        dl = EhPckt_GuDrawSprite(dl, x1, y1, 0, 17, 108, 0, 0);
     }
     return dl;
 }
@@ -639,21 +639,21 @@ void *rv_draw_scrollbar(void *dl, int x, int y, int h, int pos, int page, int to
         knob = ALLEGREX_MAX(page * track / total, 10);
         track = ALLEGREX_MIN(ALLEGREX_MAX(pos * (track - knob) / (total - page), 0), h - 2 - knob);
     }
-    dl = dl_set_tex_filter(dl, 0, 0);
-    dl = dl_ambient_color(dl, 0xFFFFFFFF);
-    dl = gim_set_texture(dl, gim);
-    dl = draw_set_offsets(dl, 8, 5, 8, 5);
-    dl = draw_sprite(dl, x, y, 0, 119, 0, 0, 0);
-    dl = draw_sprite(dl, x, y + h - 5, 0, 119, 15, 0, 0);
-    dl = draw_set_offsets(dl, 8, 5, 8, h - 10);
-    dl = draw_sprite(dl, x, y + 5, 0, 119, 5, 0, 0);
-    dl = draw_set_offsets(dl, 4, 5, 4, 5);
-    dl = draw_sprite(dl, x + 2, y + track + 2, 0, 119, 20, 0, 0);
-    dl = draw_sprite(dl, x + 2, knob + (y + track - 3), 0, 119, 35, 0, 0);
-    dl = draw_set_offsets(dl, 4, 5, 4, knob - 10);
-    dl = draw_sprite(dl, x + 2, y + track + 7, 0, 119, 25, 0, 0);
-    period_up = gfx_get_state()->fps;
-    dl = rv_draw_arrow(dl, x, y - 7, 0, period_up, pos > 0, 1, gfx_get_state()->frame, gim);
-    period_down = gfx_get_state()->fps;
-    return rv_draw_arrow(dl, x, y + h + 2, 1, period_down, pos < total - page, 1, gfx_get_state()->frame, gim);
+    dl = EhPckt_GuTexFilter(dl, 0, 0);
+    dl = EhPckt_GuAmbientColor(dl, 0xFFFFFFFF);
+    dl = EhGimPckt_SetTextureSimple(dl, gim);
+    dl = EhPckt_GuSpriteMode(dl, 8, 5, 8, 5);
+    dl = EhPckt_GuDrawSprite(dl, x, y, 0, 119, 0, 0, 0);
+    dl = EhPckt_GuDrawSprite(dl, x, y + h - 5, 0, 119, 15, 0, 0);
+    dl = EhPckt_GuSpriteMode(dl, 8, 5, 8, h - 10);
+    dl = EhPckt_GuDrawSprite(dl, x, y + 5, 0, 119, 5, 0, 0);
+    dl = EhPckt_GuSpriteMode(dl, 4, 5, 4, 5);
+    dl = EhPckt_GuDrawSprite(dl, x + 2, y + track + 2, 0, 119, 20, 0, 0);
+    dl = EhPckt_GuDrawSprite(dl, x + 2, knob + (y + track - 3), 0, 119, 35, 0, 0);
+    dl = EhPckt_GuSpriteMode(dl, 4, 5, 4, knob - 10);
+    dl = EhPckt_GuDrawSprite(dl, x + 2, y + track + 7, 0, 119, 25, 0, 0);
+    period_up = EhGe_GetInfo()->fps;
+    dl = rv_draw_arrow(dl, x, y - 7, 0, period_up, pos > 0, 1, EhGe_GetInfo()->frame, gim);
+    period_down = EhGe_GetInfo()->fps;
+    return rv_draw_arrow(dl, x, y + h + 2, 1, period_down, pos < total - page, 1, EhGe_GetInfo()->frame, gim);
 }

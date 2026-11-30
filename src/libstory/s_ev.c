@@ -22,8 +22,8 @@ extern StReqSave *st_req_save;         /* 0x08ACBAC0 */
 extern StReq st_req;
 
 int st_sv_alt(void);
-int charmap_lookup(int ch, int *kind_out);
-void sysflag_apply(unsigned int which, int v);
+int YgSys_GetChrPatternID(int ch, int *kind_out);
+void YgSys_InitChapter(unsigned int which, int v);
 int st_id_to_item(int id);
 int st_chr_best(void);
 void st_chr_x1c_set(int i, int v);
@@ -107,7 +107,7 @@ int st_chr_model(int chr)
     int r;
 
     if (item > 0x28)
-        return charmap_lookup(item, 0);
+        return YgSys_GetChrPatternID(item, 0);
     if (st_sv_alt()) {
         r = st_chr_x68(chr);
         if (r < 0)
@@ -115,7 +115,7 @@ int st_chr_model(int chr)
     } else
         r = st_chr_x24(chr);
     if (r < 1)
-        r = charmap_lookup(item, 0);
+        r = YgSys_GetChrPatternID(item, 0);
     return r;
 }
 
@@ -316,7 +316,7 @@ int story_mode_set(int m)
     switch (m) {
     case 0:
     default:
-        sysflag_apply(1, 0);
+        YgSys_InitChapter(1, 0);
         m = 1;
         r = 0;
         break;
@@ -417,7 +417,7 @@ void st_fade(int out, int wait, int frames)
     fld_cmd_start(0x18, arg);
     if (wait) {
         while (!fld_cmd_poll(0x18, &r))
-            sys_frame_wait();
+            blkVSync();
     }
 }
 

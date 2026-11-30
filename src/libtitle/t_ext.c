@@ -4,13 +4,13 @@
    card not owned yet can be taken (three copies). */
 #include "libtitle.h"
 
-void extdata_open(void *heap);
-int extdata_scan(int kind, int *count);
-int extdata_load(void *out, int *count);
-void *extdata_draw(void *dl);
-int inv_get_bit7_default1(unsigned short id);
-void inv_set_bit7(unsigned short id);
-void inv_adjust_count(int id, int dir);
+void YgSysDLFile_LoadInit(void *heap);
+int YgSysDLFile_CheckFile(int kind, int *count);
+int YgSysDLFile_GetFileList(void *out, int *count);
+void *YgSysDLFile_Draw(void *dl);
+int YgSys_IsDelivery(unsigned short id);
+void YgSys_SetDelivery(unsigned short id);
+void YgSys_UpdateTrunk(int id, int dir);
 void text_ext_reset(void);
 void tpad_accel(int on);
 void *title_text_frame(void *list, int x, int y, int w, unsigned short *text, int align);
@@ -34,8 +34,8 @@ void text_enter(int state)
     title_ehf_load(13, 2, 0, 16);
     title.u3044 = 0;
     title.u3048 = 0;
-    fade_start(1, 0xFF000000, 16);
-    fade_finish();
+    YgFade_FadeIn(1, 0xFF000000, 16);
+    YgFade_DoFadeFinish();
 }
 
 void text_update(void)
@@ -53,15 +53,15 @@ void text_update(void)
         text_ext_reset();
         t->sub = 1;
     case 1:
-        extdata_open(t->heap);
+        YgSysDLFile_LoadInit(t->heap);
         t->sub = 2;
         break;
     case 2:
-        if (extdata_scan(0, &e->n) == 0)
+        if (YgSysDLFile_CheckFile(0, &e->n) == 0)
             break;
         tdl_ext_free(1);
         if (e->n != 0) {
-            e->card = heap_alloc(t->heap, e->n * sizeof(TExtCard));
+            e->card = EhHeap_Alloc(t->heap, e->n * sizeof(TExtCard));
             e->b0 = 1;
             e->stage = 1;
             t->sub = 3;
@@ -70,7 +70,7 @@ void text_update(void)
         }
         break;
     case 3:
-        if (extdata_load(e->card, &e->loaded)) {
+        if (YgSysDLFile_GetFileList(e->card, &e->loaded)) {
             t->sub = 4;
             e->stage = 2;
         }
@@ -97,24 +97,24 @@ void text_update(void)
             break;
         case -1:
         default:
-            trig = pad_get()->b.trig;
-            if (trig & region_pick_value(0)) {
+            trig = EhPad_Get()->b.trig;
+            if (trig & YgSys_GetAssignButton(0)) {
                 if (b->pos < e->n) {
                     memcpy(&card, &e->card[b->pos], sizeof(card));
                     if (card.invalid) {
-                        se_play(0x6215);
-                    } else if (inv_get_bit7_default1(card.id)) {
-                        se_play(0x6215);
+                        YgSys_SndPlaySE(0x6215);
+                    } else if (YgSys_IsDelivery(card.id)) {
+                        YgSys_SndPlaySE(0x6215);
                     } else {
                         tframe_cursor_mode(2);
-                        inv_set_bit7(card.id);
-                        inv_adjust_count(card.id, 1);
-                        inv_adjust_count(card.id, 1);
-                        inv_adjust_count(card.id, 1);
-                        se_play(0x6213);
+                        YgSys_SetDelivery(card.id);
+                        YgSys_UpdateTrunk(card.id, 1);
+                        YgSys_UpdateTrunk(card.id, 1);
+                        YgSys_UpdateTrunk(card.id, 1);
+                        YgSys_SndPlaySE(0x6213);
                     }
                 } else {
-                    se_play(0x6215);
+                    YgSys_SndPlaySE(0x6215);
                 }
             }
             break;
@@ -150,7 +150,7 @@ void *text_draw(void *list)
     case 2:
     case 3:
     case 4:
-        list = extdata_draw(list);
+        list = YgSysDLFile_Draw(list);
         break;
     case 5:
     case 6:
@@ -177,9 +177,9 @@ void *text_legend(void *list)
     list = title_sprite(list, 1, 60, 3, 255);
     list = title_sprite(list, 1, 61, 116, 256);
     list = title_sprite(list, 1, 62, 330, 255);
-    font_set_size(12, 12);
-    font_set_color(0xFFFFFFFF);
-    font_set_flag4(1);
+    YgFont_SetSize(12, 12);
+    YgFont_SetDefaultColor(0xFFFFFFFF);
+    YgFont_SetShadowFlg(1);
     list = title_msg_draw(list, 22, 258, 91, 0, 4, 2);
     list = title_msg_draw(list, 135, 258, 192, 0, 5, 2);
     return title_msg_draw(list, 348, 258, 128, 0, 6, 2);
@@ -232,12 +232,12 @@ void *text_tab_label(void *list, int i, int x, int y, int w)
     int tx = x + 4;
     int ty = y + 4;
 
-    font_set_size(15, 15);
+    YgFont_SetSize(15, 15);
     if (p->cur == (unsigned short)i)
-        font_set_color(t->text_color);
+        YgFont_SetDefaultColor(t->text_color);
     else
-        font_set_color(t->text_color_off);
-    font_set_flag4(1);
+        YgFont_SetDefaultColor(t->text_color_off);
+    YgFont_SetShadowFlg(1);
     return title_msg_draw(list, tx, ty, w, 0, (unsigned short)i + 33, 0);
 }
 
@@ -255,19 +255,19 @@ void *text_item(void *list, int i, int x, int y)
         sy = y - 1;
         if (card.invalid)
             list = title_sprite(list, 1, 62, sx, sy);
-        else if (inv_get_bit7_default1(card.id))
+        else if (YgSys_IsDelivery(card.id))
             list = title_sprite(list, 1, 60, sx, sy);
         else
             list = title_sprite(list, 1, 61, sx, sy);
-        font_set_size(13, 13);
-        font_set_color(0xFF000000);
-        font_set_flag4(1);
+        YgFont_SetSize(13, 13);
+        YgFont_SetDefaultColor(0xFF000000);
+        YgFont_SetShadowFlg(1);
         list = title_text_frame(list, x + 23, y, 82, card.name, 2);
         if (!card.invalid) {
-            font_set_size(13, 13);
-            font_set_color(0xFF000000);
-            font_set_flag4(1);
-            list = title_text_frame(list, x + 116, y, 332, card_get_name(card.id), 2);
+            YgFont_SetSize(13, 13);
+            YgFont_SetDefaultColor(0xFF000000);
+            YgFont_SetShadowFlg(1);
+            list = title_text_frame(list, x + 116, y, 332, CARD_GetCardName(card.id), 2);
         }
     }
     return list;
@@ -277,8 +277,8 @@ void *text_head(void *list, int i0, int x, int y, int w)
 {
     unsigned short i = i0;
 
-    font_set_size(15, 15);
-    font_set_color(0xFFFFFFFF);
-    font_set_flag4(1);
+    YgFont_SetSize(15, 15);
+    YgFont_SetDefaultColor(0xFFFFFFFF);
+    YgFont_SetShadowFlg(1);
     return title_msg_draw(list, x + 4, y + 4, w - 4, 0, i + 2, 2);
 }

@@ -13,7 +13,7 @@ unsigned int duel_act_target(DuelAct *a, int i);
 int duel_0884E440(DuelAct *a, unsigned int p, int z);
 int duel_088D1858(DuelAct *a, unsigned int p, int z);
 int duel_hand_find_uid(unsigned int, int);
-int card_get_level(int);
+int CARD_GetLevel(int);
 int duel_0886CF1C(DuelAct *a, int b);
 int duel_0887FCA8(unsigned int p, int z, int k);
 void duel_0881956C(unsigned int p, unsigned short id, int (*fn)(unsigned int q, int z, int i));
@@ -52,7 +52,7 @@ void duel_088C77EC(unsigned int p, int uid);
 void duel_08832B18(unsigned int p, int z);
 void duel_088CAE24(unsigned int p, DuelCard *c, int a);
 int duel_count_monsters_fn(unsigned int p, int (*fn)(int id));
-int card_is_in_group_1a6f(int id);
+int CARD_IsNamedEHero(int id);
 unsigned int duel_list_effect_arg(int uid, int id);
 int duel_count_faceup_name(unsigned int p, int id);
 void duel_wfmt_d(unsigned short *dst, int fmt, int n);
@@ -77,7 +77,7 @@ void duel_088CC1D0(unsigned int p, int z, int a);
 int duel_slot_value_1909(unsigned int p, int z);
 void duel_088D1438(unsigned int p, int z, int a, int b);
 int duel_hand_find_name(unsigned int p, int id);
-unsigned int card_get_type(int);
+unsigned int CARD_GetType(int);
 int duel_0887F728(DuelAct *a, int b);
 int duel_0887DDB0(DuelAct *a, int b);
 int duel_08883FBC(DuelAct *a, int b);
@@ -108,7 +108,7 @@ int duel_088A3430(DuelAct *a, int b)
         if (duel_hand_find_uid(a->player, duel_w_089148FC) < 0) {
             return 0;
         }
-        a->w[2] = card_get_level(duel.list[duel_w_089148FC].id);
+        a->w[2] = CARD_GetLevel(duel.list[duel_w_089148FC].id);
         return duel_0886CF1C(a, b) ? 0x7D : 0;
     case 0x7D:
         if (duel_player_type[a->player] == 1) {
@@ -313,7 +313,7 @@ int duel_088A3EDC(DuelAct *a)
         n = a->w[2];
         break;
     case 0x1A11:
-        n = duel_count_monsters_fn(a->player, card_is_in_group_1a6f);
+        n = duel_count_monsters_fn(a->player, CARD_IsNamedEHero);
         break;
     case 0x1A28:
         n = duel_list_effect_arg(a->uid, id);
@@ -545,10 +545,10 @@ int duel_088A4800(DuelAct *a, int b)
         duel_088C77D4(a->player, a->id, 1, a->idx);
         return 0;
     }
-    if (card_get_type(a->idx) == 0x16) {
+    if (CARD_GetType(a->idx) == 0x16) {
         return duel_0887F728(a, b);
     }
-    if (card_get_type(a->idx) == 0x17) {
+    if (CARD_GetType(a->idx) == 0x17) {
         return duel_0887DDB0(a, b);
     }
     return duel_08883FBC(a, b);

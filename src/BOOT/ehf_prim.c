@@ -35,47 +35,47 @@ typedef struct EhfVtx3 {               /* 0x19C: color, position; 0x180: positio
 extern EhfPrim ehf_prim;
 extern unsigned char ehf_axis_vtx[][0x48];   /* 0x088ED2F0 (defined in ehf_cmd4.c as words) */
 
-unsigned int *postfx_get_param(void);
-void postfx_set_param(unsigned int *p);
-unsigned int *dl_color(unsigned int *list, unsigned int color);
-unsigned int *dl_push(unsigned int *list, unsigned int *words, int n);
-unsigned int *draw_array(unsigned int *list, int prim, int vtype, int count, void *indices, void *vertices);
-void mtx_scale3(Vec4 *v);
-Vec4 *vec3_add_w(Vec4 *out, Vec4 *a, Vec4 *b);
-Vec4 *vec3_sub_w(Vec4 *out, Vec4 *a, Vec4 *b);
-Vec4 *vec3_scale_w(Vec4 *out, Vec4 *a, float s);
-float vec3_dot2(Vec4 *a, Vec4 *b);
+unsigned int *EfsNode_GetPckt(void);
+void EfsNode_SetPckt(unsigned int *p);
+unsigned int *EhPckt_GuColor(unsigned int *list, unsigned int color);
+unsigned int *EhGe_SetRegs(unsigned int *list, unsigned int *words, int n);
+unsigned int *EhGumPckt_DrawArray(unsigned int *list, int prim, int vtype, int count, void *indices, void *vertices);
+void EhGum_Scale(Vec4 *v);
+Vec4 *sceVfpuVector4AddXYZ(Vec4 *out, Vec4 *a, Vec4 *b);
+Vec4 *sceVfpuVector4SubXYZ(Vec4 *out, Vec4 *a, Vec4 *b);
+Vec4 *sceVfpuVector4ScaleXYZ(Vec4 *out, Vec4 *a, float s);
+float sceVfpuVector4InnerProductXYZ(Vec4 *a, Vec4 *b);
 
-static int ehf_vertex_set(int vtype, int field, int i, void *src);
+static int l_Efs_Prim_SetVertex(int vtype, int field, int i, void *src);
 
 /* 0xB: axis gizmo arg0 scaled by arg1, color arg2. */
-int ehf_cmd_axis(void *ctx, EhfNode *node, EhfCmd *cmd, int phase)
+int Efs_PrimRegularTriangle(void *ctx, EhfNode *node, EhfCmd *cmd, int phase)
 {
     switch (phase) {
     case 5: {
         int idx = cmd->a.i[0];
         float s = cmd->a.f[1];
         unsigned int color = cmd->a.i[2];
-        unsigned int *list = postfx_get_param();
+        unsigned int *list = EfsNode_GetPckt();
 
-        mtx_push();
-        mtx_identity();
+        EhGum_PushMatrix();
+        EhGum_LoadIdentity();
         {
             Vec4 v = { s, s, s };
 
-            mtx_scale3(&v);
+            EhGum_Scale(&v);
         }
-        list = dl_color(list, color);
-        list = draw_array(list, 3, 0x1E0, 3, 0, ehf_axis_vtx[idx]);
-        mtx_pop();
-        postfx_set_param(list);
+        list = EhPckt_GuColor(list, color);
+        list = EhGumPckt_DrawArray(list, 3, 0x1E0, 3, 0, ehf_axis_vtx[idx]);
+        EhGum_PopMatrix();
+        EfsNode_SetPckt(list);
         return 0;
     }
     }
     return 0;
 }
 
-void ehf_prim_reset(void)
+void Efs_Prim_LocalInit(void)
 {
     memset(&ehf_prim, 0, sizeof(ehf_prim));
     ehf_prim.end = 0;
@@ -84,7 +84,7 @@ void ehf_prim_reset(void)
 
 /* Vertex size and layout of the supported vertex types (without the transform flag): 4 tex+color+pos
    float, 3 color+pos float, 2 tex+pos, 1 tex+color+pos 16 bits; 0 when unsupported. */
-static int ehf_vtype_info(unsigned int vtype, int *size, int *kind)
+static int l_Efs_Prim_CheckDrawArrayType(unsigned int vtype, int *size, int *kind)
 {
     vtype &= ~0x800000;
     *kind = 0;
@@ -112,14 +112,14 @@ static int ehf_vtype_info(unsigned int vtype, int *size, int *kind)
 
 /* Writes texture coordinates (field 3), a color (0x1C) or a position (0x180) of vertex `i`; returns
    the bytes written. */
-static int ehf_vertex_set(int vtype, int field, int i, void *src)
+static int l_Efs_Prim_SetVertex(int vtype, int field, int i, void *src)
 {
     EhfPrim *p = &ehf_prim;
     int kind;
     int size;
     float *s = src;
 
-    if (ehf_vtype_info(vtype, &size, &kind) == 0) {
+    if (l_Efs_Prim_CheckDrawArrayType(vtype, &size, &kind) == 0) {
         return 0;
     }
     switch (kind) {
@@ -191,16 +191,16 @@ static int ehf_vertex_set(int vtype, int field, int i, void *src)
 
 /* Starts a primitive of `count` vertices: on `verts`, or on zeroed room in the list jumped over
    (needs a supported vertex type). */
-int ehf_prim_begin(int prim, int vtype, int count, void *verts, int have)
+int l_Efs_Prim_DrawArray(int prim, int vtype, int count, void *verts, int have)
 {
     EhfPrim *p = &ehf_prim;
-    unsigned int *list = postfx_get_param();
+    unsigned int *list = EfsNode_GetPckt();
     int size;
     int kind;
     unsigned int cmd[4];
     void *v;
 
-    if (have == 0 && ehf_vtype_info(vtype, &size, &kind) == 0) {
+    if (have == 0 && l_Efs_Prim_CheckDrawArrayType(vtype, &size, &kind) == 0) {
         return 1;
     }
     size /= 4;
@@ -209,14 +209,14 @@ int ehf_prim_begin(int prim, int vtype, int count, void *verts, int have)
 
         cmd[0] = e >> 8 & 0xFF0000 | 0x10000000;
         cmd[1] = e & 0xFFFFFF | 0x08000000;
-        list = dl_push(list, cmd, 2);
+        list = EhGe_SetRegs(list, cmd, 2);
         memset(list, 0, size * count);
         v = list;
         list += size * count;
     } else {
         v = verts;
     }
-    list = draw_array(list, prim, vtype, count, 0, v);
+    list = EhGumPckt_DrawArray(list, prim, vtype, count, 0, v);
     p->end = list - 1;
     p->verts = v;
     p->count = count;
@@ -227,12 +227,12 @@ int ehf_prim_begin(int prim, int vtype, int count, void *verts, int have)
     } else {
         p->ext = 1;
     }
-    postfx_set_param(list);
+    EfsNode_SetPckt(list);
     return 0x80000000;
 }
 
 /* 0x10201: primitive arg0 of type arg1 with arg2 vertices in the list. */
-int ehf_cmd_prim(void *ctx, EhfNode *node, EhfCmd *cmd, int phase)
+int Efs_PrimDrawArray(void *ctx, EhfNode *node, EhfCmd *cmd, int phase)
 {
     EhfPrim *p = &ehf_prim;
     EhfArg *a = (EhfArg *)cmd->a.i;
@@ -243,13 +243,13 @@ int ehf_cmd_prim(void *ctx, EhfNode *node, EhfCmd *cmd, int phase)
         p->verts = 0;
         return 0;
     case 5:
-        return ehf_prim_begin(a[0].i, a[1].i, a[2].i, 0, 0);
+        return l_Efs_Prim_DrawArray(a[0].i, a[1].i, a[2].i, 0, 0);
     }
     return 0;
 }
 
 /* 0x10202: same with typed arguments (prim, type, count, vertices). */
-int ehf_cmd_prim_args(void *ctx, EhfNode *node, EhfCmd *cmd, int phase)
+int Efs_PrimDrawArrayVar(void *ctx, EhfNode *node, EhfCmd *cmd, int phase)
 {
     EhfPrim *p = &ehf_prim;
     int prim;
@@ -265,14 +265,14 @@ int ehf_cmd_prim_args(void *ctx, EhfNode *node, EhfCmd *cmd, int phase)
         p->verts = 0;
         return 0;
     case 5:
-        ehf_cmd_args(0, cmd, 0, out, fmt);
-        return ehf_prim_begin(prim, vtype, count, (void *)verts, 0);
+        EfsNode_GetGeneralParam(0, cmd, 0, out, fmt);
+        return l_Efs_Prim_DrawArray(prim, vtype, count, (void *)verts, 0);
     }
     return 0;
 }
 
-/* Point templates of ehf_cmd_prim_ribbon: the original copies only their w word (an initializer whose
-   other elements are overwritten), so they are named; defined after the template of ehf_cmd_prim_args
+/* Point templates of Efs_PrimXYZListF32_BillboardLineStrip: the original copies only their w word (an initializer whose
+   other elements are overwritten), so they are named; defined after the template of Efs_PrimDrawArrayVar
    so that the data keeps its order. */
 Vec4 ehf_ribbon_p0 = { 0.0f, 0.0f, 0.0f, 1.0f };
 Vec4 ehf_ribbon_p1 = { 0.0f, 0.0f, 0.0f, 1.0f };
@@ -280,7 +280,7 @@ Vec4 ehf_ribbon_p2 = { 0.0f, 0.0f, 0.0f, 1.0f };
 Vec4 ehf_ribbon_p3 = { 0.0f, 0.0f, 0.0f, 1.0f };
 
 /* 0x25: primitive on the vertices in the command (arg3...). */
-int ehf_cmd_prim_inline(void *ctx, EhfNode *node, EhfCmd *cmd, int phase)
+int Efs_PrimDrawArrayConst(void *ctx, EhfNode *node, EhfCmd *cmd, int phase)
 {
     EhfPrim *p = &ehf_prim;
     EhfArg *a = (EhfArg *)cmd->a.i;
@@ -291,14 +291,14 @@ int ehf_cmd_prim_inline(void *ctx, EhfNode *node, EhfCmd *cmd, int phase)
         p->verts = 0;
         return 0;
     case 5:
-        return ehf_prim_begin(a[0].i, a[1].i, a[2].i, &a[3], 1);
+        return l_Efs_Prim_DrawArray(a[0].i, a[1].i, a[2].i, &a[3], 1);
     }
     return 0;
 }
 
 /* 0x10203: texture coordinates of every vertex, from a format string arg0 ('V' two values, 'v' a
    pointer) repeated over the arguments. */
-int ehf_cmd_prim_uv(void *ctx, EhfNode *node, EhfCmd *cmd, int phase)
+int Efs_PrimUVListF32(void *ctx, EhfNode *node, EhfCmd *cmd, int phase)
 {
     EhfPrim *p = &ehf_prim;
     char *fmt;
@@ -320,11 +320,11 @@ int ehf_cmd_prim_uv(void *ctx, EhfNode *node, EhfCmd *cmd, int phase)
             }
             switch (*f++) {
             case 'v':
-                ehf_vertex_set(p->vtype, 3, i, (void *)*a);
+                l_Efs_Prim_SetVertex(p->vtype, 3, i, (void *)*a);
                 a++;
                 break;
             case 'V':
-                ehf_vertex_set(p->vtype, 3, i, a);
+                l_Efs_Prim_SetVertex(p->vtype, 3, i, a);
                 a += 2;
                 break;
             }
@@ -339,7 +339,7 @@ int ehf_cmd_prim_uv(void *ctx, EhfNode *node, EhfCmd *cmd, int phase)
 
 /* 0x10204: vertex colors, from 'I' four integers, 'i' a pointer to them, 'V' four floats or 'v' a
    pointer to them (0..255). */
-int ehf_cmd_prim_color(void *ctx, EhfNode *node, EhfCmd *cmd, int phase)
+int Efs_PrimColorListDWORD(void *ctx, EhfNode *node, EhfCmd *cmd, int phase)
 {
     EhfPrim *p = &ehf_prim;
     char *fmt;
@@ -365,26 +365,26 @@ int ehf_cmd_prim_color(void *ctx, EhfNode *node, EhfCmd *cmd, int phase)
                 float *v = (float *)*a;
 
                 color = EHF_RGBA_F(v);
-                ehf_vertex_set(p->vtype, 0x1C, i, &color);
+                l_Efs_Prim_SetVertex(p->vtype, 0x1C, i, &color);
                 a++;
                 break;
             }
             case 'V':
                 color = EHF_RGBA_F((float *)a);
-                ehf_vertex_set(p->vtype, 0x1C, i, &color);
+                l_Efs_Prim_SetVertex(p->vtype, 0x1C, i, &color);
                 a += 4;
                 break;
             case 'i': {
                 unsigned char *b = (unsigned char *)*a;
 
                 color = EHF_RGBA_B(b);
-                ehf_vertex_set(p->vtype, 0x1C, i, &color);
+                l_Efs_Prim_SetVertex(p->vtype, 0x1C, i, &color);
                 a++;
                 break;
             }
             case 'I':
                 color = EHF_RGBA_B((unsigned char *)a);
-                ehf_vertex_set(p->vtype, 0x1C, i, &color);
+                l_Efs_Prim_SetVertex(p->vtype, 0x1C, i, &color);
                 a += 4;
                 break;
             }
@@ -395,7 +395,7 @@ int ehf_cmd_prim_color(void *ctx, EhfNode *node, EhfCmd *cmd, int phase)
 }
 
 /* 0x10205: vertex positions, from 'V' three floats or 'v' a pointer to them. */
-int ehf_cmd_prim_pos(void *ctx, EhfNode *node, EhfCmd *cmd, int phase)
+int Efs_PrimXYZListF32(void *ctx, EhfNode *node, EhfCmd *cmd, int phase)
 {
     EhfPrim *p = &ehf_prim;
     char *fmt;
@@ -417,11 +417,11 @@ int ehf_cmd_prim_pos(void *ctx, EhfNode *node, EhfCmd *cmd, int phase)
             }
             switch (*f++) {
             case 'v':
-                ehf_vertex_set(p->vtype, 0x180, i, (void *)*a);
+                l_Efs_Prim_SetVertex(p->vtype, 0x180, i, (void *)*a);
                 a++;
                 break;
             case 'V':
-                ehf_vertex_set(p->vtype, 0x180, i, a);
+                l_Efs_Prim_SetVertex(p->vtype, 0x180, i, a);
                 a += 3;
                 break;
             }
@@ -434,7 +434,7 @@ int ehf_cmd_prim_pos(void *ctx, EhfNode *node, EhfCmd *cmd, int phase)
 /* 0x10206: a ribbon of half width arg ('F' value or 'f' pointer) along the points that follow ('V'
    three floats or 'v' a pointer), facing the camera: two vertices per point, swapped whenever the
    side normal turns over. */
-int ehf_cmd_prim_ribbon(void *ctx, EhfNode *node, EhfCmd *cmd, int phase)
+int Efs_PrimXYZListF32_BillboardLineStrip(void *ctx, EhfNode *node, EhfCmd *cmd, int phase)
 {
     EhfPrim *p = &ehf_prim;
     Vec4 cur;
@@ -496,7 +496,7 @@ int ehf_cmd_prim_ribbon(void *ctx, EhfNode *node, EhfCmd *cmd, int phase)
             break;
         }
         }
-        mtx_get_view_dir(&view);
+        EhGum_GetViewDir(&view);
         flip = 0;
         for (i = 1; i < p->count / 2; i++) {
             prev = cur;
@@ -532,28 +532,28 @@ int ehf_cmd_prim_ribbon(void *ctx, EhfNode *node, EhfCmd *cmd, int phase)
                 }
                 }
                 if (i == 1) {
-                    vec3_sub_w(&dir, &cur, &prev);
+                    sceVfpuVector4SubXYZ(&dir, &cur, &prev);
                     pdir = dir;
                 } else {
                     pdir = dir;
-                    vec3_sub_w(&dir, &cur, &prev);
+                    sceVfpuVector4SubXYZ(&dir, &cur, &prev);
                 }
             } else {
                 pdir = dir;
             }
-            vec3_cross(&n, &dir, &view);
-            vec3_normalize2(&n, &n);
-            vec3_cross(&pn, &pdir, &view);
-            vec3_normalize2(&pn, &pn);
-            if (vec3_dot2(&pn, &n) < 0.0f) {
+            sceVfpuVector4OuterProductXYZ(&n, &dir, &view);
+            sceVfpuVector4NormalizeXYZ(&n, &n);
+            sceVfpuVector4OuterProductXYZ(&pn, &pdir, &view);
+            sceVfpuVector4NormalizeXYZ(&pn, &pn);
+            if (sceVfpuVector4InnerProductXYZ(&pn, &n) < 0.0f) {
                 flip ^= 1;
             }
-            vec3_scale_w(&n, &n, w);
-            vec3_add_w(&side[0], &prev, &n);
-            vec3_sub_w(&side[1], &prev, &n);
+            sceVfpuVector4ScaleXYZ(&n, &n, w);
+            sceVfpuVector4AddXYZ(&side[0], &prev, &n);
+            sceVfpuVector4SubXYZ(&side[1], &prev, &n);
             k = (i - 1) * 2;
-            ehf_vertex_set(p->vtype, 0x180, k, &side[flip & 1]);
-            ehf_vertex_set(p->vtype, 0x180, k + 1, &side[(flip + 1) & 1]);
+            l_Efs_Prim_SetVertex(p->vtype, 0x180, k, &side[flip & 1]);
+            l_Efs_Prim_SetVertex(p->vtype, 0x180, k + 1, &side[(flip + 1) & 1]);
         }
         return 0;
     }

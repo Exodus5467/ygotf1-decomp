@@ -81,7 +81,7 @@ int libc_isspace(unsigned int c)
 #endif
 
 #ifdef NON_MATCHING /* GCC: locale data through %hi/%lo */
-extern int libc_charset;               /* 0x088EB5A4 */
+extern int charset;               /* 0x088EB5A4 */
 extern char libc_locale_c[];           /* 0x08873BB8 "C" */
 extern char libc_lconv[];              /* 0x08873B7C */
 

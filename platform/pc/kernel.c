@@ -1,6 +1,6 @@
 /* ThreadManForUser and friends on pthreads (port step 4b, docs/port_survey.md).
 
-   The PSP is single-core with a strict priority scheduler, and the game relies on it (ehscript_yield_to: wake the
+   The PSP is single-core with a strict priority scheduler, and the game relies on it (EhScript_Process: wake the
    main thread, which preempts the scene thread and suspends it). Model: one global lock is the CPU. A thread runs
    only while it holds the lock; it gives the lock up only in a blocking call, and it returns from one only when it
    is the highest-priority ready, not suspended thread (lowest number). A call that readies a higher-priority thread
@@ -186,7 +186,7 @@ static long long deadline_of(unsigned int *timeout)
 
 /* --- threads --- */
 
-extern int crt0_thread_prio;   /* user_main's priority (BOOT data) */
+extern int sce_user_main_thread_priority;   /* _main's priority (BOOT data) */
 
 __attribute__((constructor)) static void kernel_init(void)
 {
@@ -197,7 +197,7 @@ __attribute__((constructor)) static void kernel_init(void)
     trace_pad = getenv("TAGFORCE_TRACE_PAD") != 0;
     pthread_mutex_lock(&cpu);
     thr[1].used = 1;
-    thr[1].prio = crt0_thread_prio;
+    thr[1].prio = sce_user_main_thread_priority;
     strcpy(thr[1].name, "user_main");
     self = &thr[1];
 }
@@ -305,7 +305,7 @@ int sceKernelChangeThreadPriority(int uid, int prio)
 
     if (!t)
         return ERR_UID;
-    if (prio < 0 || prio > 126)   /* movie_run passes an uninitialized priority when the movie fails to open */
+    if (prio < 0 || prio > 126)   /* movie_play_simple2 passes an uninitialized priority when the movie fails to open */
         return 0x80020193;
     if (prio)
         t->prio = prio;
@@ -771,7 +771,7 @@ int sceCtrlReadBufferPositive(void *pad, int count)
 }
 
 /* --- vblank sub-interrupt handlers (intno 30): a prio-0 kernel thread calls them every vblank. The movie player's
-   ctrl_vblank_handler sets the event flag its display and main loops wait on; nobody else registers one --- */
+   vblankHandler sets the event flag its display and main loops wait on; nobody else registers one --- */
 
 typedef struct { int (*fn)(int, void *); void *arg; int on; } SubIntr;
 static SubIntr vblank_sub[16];

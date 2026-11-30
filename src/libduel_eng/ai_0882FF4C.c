@@ -34,9 +34,9 @@ int duel_slot_ef098(unsigned int p, int z);
 #endif
 int duel_slot_immune(unsigned int p, int z, int opp);
 int duel_slot_ref_immune(unsigned int p, int z, int opp);
-int card_is_monster(int id);
-int card_is_attribute9(int);
-int card_is_in_group_1a58(int id);
+int CARD_IsMonster(int id);
+int CARD_IsThisToken(int);
+int CARD_IsAbleToSpecialSummon(int id);
 int duel_can_attack_target(unsigned int p, int z, unsigned int q, int i, int arg);
 extern int duel_atk_zone;              /* 0x08913F2C */
 int duel_zone_card_uid(unsigned int p, int z, int i);
@@ -212,13 +212,13 @@ int duel_088304A0(unsigned int p, int z, int i)
     if (duel.players[p & 1].field[z].faceup == 0) {
         return 0;
     }
-    if (card_is_monster(id) == 0) {
+    if (CARD_IsMonster(id) == 0) {
         return 0;
     }
-    if (card_is_attribute9(id) != 0) {
+    if (CARD_IsThisToken(id) != 0) {
         return 0;
     }
-    if (card_is_in_group_1a58(id) != 0) {
+    if (CARD_IsAbleToSpecialSummon(id) != 0) {
         return 0x800;
     }
     return 0;

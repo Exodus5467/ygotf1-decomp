@@ -35,7 +35,7 @@ int duel_eff_fb5e4(DuelAct *a, int b)
         for (i = 0; i <= 4; i++) {
             int id = field_get_card(a->player, i);
 
-            if (id != 0 && duel.players[a->player & 1].field[i].faceup != 0 && card_is_in_group_1a6f(id) &&
+            if (id != 0 && duel.players[a->player & 1].field[i].faceup != 0 && CARD_IsNamedEHero(id) &&
                 duel_field_e5ae0(a->player, i)) {
                 duel_088C87D8(a, a->player, i, a->id, 2, 0);
             }
@@ -54,7 +54,7 @@ int duel_eff_fb6dc(DuelAct *a)
     duel_088C625C(a->player, 3, 0);
     n = 0;
     for (i = 0; p = a->player, i < MIN((unsigned int)duel.players[p & 1].n_d, 3); i++) {
-        if (card_is_monster(duel.players[p & 1].zone_d[i].id) == 0 &&
+        if (CARD_IsMonster(duel.players[p & 1].zone_d[i].id) == 0 &&
             duel_088DFCC8(CARD_UID(duel.players[a->player & 1].zone_d[i]))) {
             n++;
         }
@@ -96,7 +96,7 @@ int duel_eff_fb914(DuelAct *a)
         return 0x7F;
     case 0x7F: {
         unsigned int i = duel.unk3830;
-        int kind = card_get_kind(duel.players[a->player & 1].hand[i].id);
+        int kind = CARD_GetAttr(duel.players[a->player & 1].hand[i].id);
 
         duel_088CACF0(a->player, &duel.players[a->player & 1].hand[i], 0);
         duel_088CC178(a->player, a->zone, kind);

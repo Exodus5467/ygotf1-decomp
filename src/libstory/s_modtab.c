@@ -145,8 +145,8 @@ void st_mod_switch(int id, int load)
 void st_fieldmod_init(void)
 {
     fld_sys_init();
-    sys_frame_wait();
-    gfx_overlay_enable(1);
+    blkVSync();
+    YgSys_SetLoading(1);
 }
 
 void st_fieldmod_update(void)
@@ -159,9 +159,9 @@ void st_fieldmod_term(void)
 {
     st_fld_fade_out_wait();
     st_mod_clear_update();
-    sys_frame_wait();
+    blkVSync();
     while (!fld_sys_term())
-        sys_frame_wait();
+        blkVSync();
     st_req_set_night(1);
 }
 
@@ -185,7 +185,7 @@ void st_shopmod_init(void)
     }
     shop_init(mode, (unsigned short)scal_get_wday());
     while (!shop_load_poll())
-        sys_frame_wait();
+        blkVSync();
 }
 
 void st_shopmod_update(void)
@@ -204,7 +204,7 @@ void st_shopmod_update(void)
 void st_shopmod_term(void)
 {
     while (!shop_term())
-        sys_frame_wait();
+        blkVSync();
     st_req_set_x10(0);
 }
 

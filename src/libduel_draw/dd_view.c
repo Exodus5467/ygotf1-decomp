@@ -52,7 +52,7 @@ void dd_view_free(void)
 /* clears layer 0 and draws the field, the cards and the effects */
 void dd_view_draw3d(void)
 {
-    dl_set_list(dl_clear(dl_clear_stencil(dl_clear_depth(dl_clear_color(dl_select_layer(0, 0), 0), 0), 0), 0x17));
+    EhPckt_Close(EhPckt_GuClear(EhPckt_GuClearDepth(EhPckt_GuClearStencil(EhPckt_GuClearColor(EhPckt_Open(0, 0), 0), 0), 0), 0x17));
     if (dd_scene_flags(1, -1))
         dd_field_draw();
     if (dd_scene_flags(2, -1))

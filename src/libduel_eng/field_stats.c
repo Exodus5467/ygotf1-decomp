@@ -292,10 +292,10 @@ void duel_field_stats(unsigned int p, int z, DuelStats *st)
             atk_eff += duel_count_type_skip(p, 1, z) * 500;
             break;
         case 0x160D:
-            atk_eff += duel_count_monsters_fn(p, card_is_in_group_160f) * 100;
+            atk_eff += duel_count_monsters_fn(p, CARD_IsNamedAmazoness) * 100;
             break;
         case 0x160F:
-            atk_eff += duel_count_monsters_fn(p, card_is_in_group_160f) * 400;
+            atk_eff += duel_count_monsters_fn(p, CARD_IsNamedAmazoness) * 400;
             break;
         case 0x1615:
             atk_eff += duel_slot_e68a0(p, z) * 200;
@@ -450,7 +450,7 @@ void duel_field_stats(unsigned int p, int z, DuelStats *st)
             st->atk = 0;
             for (i = 0; i <= 4; i++) {
                 if (i != z && duel.players[p & 1].field[i].card.id != 0 && duel.players[p & 1].field[i].faceup != 0 &&
-                    card_is_in_group_1a6x(field_get_card(p, i))) {
+                    CARD_IsNamedDHero(field_get_card(p, i))) {
                     st->atk += duel_field_base_atk(p, i);
                 }
             }
@@ -489,10 +489,10 @@ void duel_field_stats(unsigned int p, int z, DuelStats *st)
             }
         }
     }
-    if (card_is_in_group_1aad(st->id)) {
+    if (CARD_IsNamedWhiteKnight(st->id)) {
         atk_bon += duel_grave_count_id_b21(p, 0x1AAA) * 300;
     }
-    if (card_is_in_group_1b2d(st->id)) {
+    if (CARD_IsNamedMythicalBeast(st->id)) {
         atk_bon += duel_grave_count_id_b21(0, 0x1B2A) * 300;
         atk_bon += duel_grave_count_id_b21(1, 0x1B2A) * 300;
     }
@@ -886,7 +886,7 @@ void duel_field_stats(unsigned int p, int z, DuelStats *st)
                     }
                     break;
                 }
-                if (card_get_prop5_hi(s->card.id) == 2) {
+                if (CARD_GetIcon(s->card.id) == 2) {
                     atk_bon += atk_fld;
                     atk_fld = 0;
                     def_bon += def_fld;
@@ -900,7 +900,7 @@ void duel_field_stats(unsigned int p, int z, DuelStats *st)
             s = &pl->field[sz];
             if ((id = pl->field[sz].card.id) != 0) {
                 if (pl->field[sz].faceup != 0 && !SLOT_NEGATED(&pl->field[sz])) {
-                    if (card_get_type(id) == 0x17) {
+                    if (CARD_GetType(id) == 0x17) {
                         if (!AFFECTS(IMMUNE(st->imm2, p, sp))) {
                             break;
                         }
@@ -1130,8 +1130,8 @@ void duel_field_stats(unsigned int p, int z, DuelStats *st)
                         st->def = 2000;
                         break;
                     default:
-                        st->atk = card_get_atk(id);
-                        st->def = card_get_def(id);
+                        st->atk = CARD_GetAtk(id);
+                        st->def = CARD_GetDef(id);
                         break;
                     }
                 } else {

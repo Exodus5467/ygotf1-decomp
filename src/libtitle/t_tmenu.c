@@ -118,14 +118,14 @@ int tmenu_update(TMenu *m, int mode)
         if (found)
             m->cursor += (unsigned char)k;
     case 3:
-        pad = pad_get();
+        pad = EhPad_Get();
         trig = pad->b.trig;
         dir = (m->flags & 2) ? pad->b.rep : trig;
         if (m->n != 0)
             last = (m->n & 0xFF) - 1;
-        if (pad->b.trig & region_pick_value(0)) {
+        if (pad->b.trig & YgSys_GetAssignButton(0)) {
             if (m->item[m->cursor] != 1) {
-                se_play(0x6213);
+                YgSys_SndPlaySE(0x6213);
                 m->mode = 1;
                 m->anim = m->ok_anim;
                 switch (m->anim) {
@@ -142,11 +142,11 @@ int tmenu_update(TMenu *m, int mode)
                     break;
                 }
             } else {
-                se_play(0x6215);
+                YgSys_SndPlaySE(0x6215);
             }
-        } else if (pad->b.trig & region_pick_value(1)) {
+        } else if (pad->b.trig & YgSys_GetAssignButton(1)) {
             m->mode = 2;
-            se_play(0x6214);
+            YgSys_SndPlaySE(0x6214);
             m->state = 5;
             m->next = 6;
             m->anim = m->cancel_anim;
@@ -165,9 +165,9 @@ int tmenu_update(TMenu *m, int mode)
                 }
                 if (found) {
                     m->cursor -= (unsigned char)k;
-                    se_play(0x6212);
+                    YgSys_SndPlaySE(0x6212);
                 } else {
-                    se_play(0x6215);
+                    YgSys_SndPlaySE(0x6215);
                 }
             } else if (m->flags & 1) {
                 if (trig & 0x10) {
@@ -176,14 +176,14 @@ int tmenu_update(TMenu *m, int mode)
                         found = 1;
                     if (found) {
                         m->cursor = last;
-                        se_play(0x6212);
+                        YgSys_SndPlaySE(0x6212);
                     } else {
-                        se_play(0x6215);
+                        YgSys_SndPlaySE(0x6215);
                     }
                 }
             } else {
                 m->cursor = 0;
-                se_play(0x6212);
+                YgSys_SndPlaySE(0x6212);
             }
         } else if ((trig & 0x40) || (dir & 0x40)) {
             if (m->cursor < last) {
@@ -200,9 +200,9 @@ int tmenu_update(TMenu *m, int mode)
                 }
                 if (found) {
                     m->cursor += (unsigned char)k;
-                    se_play(0x6212);
+                    YgSys_SndPlaySE(0x6212);
                 } else {
-                    se_play(0x6215);
+                    YgSys_SndPlaySE(0x6215);
                 }
             } else if (m->flags & 1) {
                 if (trig & 0x40) {
@@ -211,14 +211,14 @@ int tmenu_update(TMenu *m, int mode)
                         found = 1;
                     if (found) {
                         m->cursor = 0;
-                        se_play(0x6212);
+                        YgSys_SndPlaySE(0x6212);
                     } else {
-                        se_play(0x6215);
+                        YgSys_SndPlaySE(0x6215);
                     }
                 }
             } else {
                 m->cursor = last;
-                se_play(0x6212);
+                YgSys_SndPlaySE(0x6212);
             }
         }
         r = -1;
@@ -285,7 +285,7 @@ void tmenu_set_fade(TMenu *m, short len, short step)
     m->fade_len = len;
     m->fade_step = step;
     m->fade_t = 0;
-    m->fade_end = m->fade_len + m->fade_step * m->n;
+    m->lYgFade_ReturnSet = m->fade_len + m->fade_step * m->n;
     memset(m->fade_color, 0, sizeof(m->fade_color));
 }
 
@@ -298,7 +298,7 @@ int tmenu_fade_step(TMenu *m, unsigned int color)
     int a;
     int d;
 
-    if (m->fade_t < m->fade_end) {
+    if (m->fade_t < m->lYgFade_ReturnSet) {
         i = 0;
         if (m->n > 0) {
             d = 0;
@@ -317,7 +317,7 @@ int tmenu_fade_step(TMenu *m, unsigned int color)
         return 0;
     }
     m->fade_t = 0;
-    m->fade_end = 0;
+    m->lYgFade_ReturnSet = 0;
     return 1;
 }
 
@@ -370,12 +370,12 @@ void *tmenu_draw(void *list, TMenu *m)
         y = m->y + m->h * i;
         list = tmenu_gfx_setup(list, 0);
         if (m->open_anim == 2 && m->state < 2)
-            list = dl_color(list, m->fade_color[i]);
+            list = EhPckt_GuColor(list, m->fade_color[i]);
         else if (m->item[i] == 1)
-            list = dl_color(list, m->off_color);
+            list = EhPckt_GuColor(list, m->off_color);
         else
-            list = dl_color(list, m->color);
-        list = gim_set_texture(list, ehp_find(title_pack(), title_sprite_name(ids[0]), 0));
+            list = EhPckt_GuColor(list, m->color);
+        list = EhGimPckt_SetTextureSimple(list, EhFolder_SearchFile(title_pack(), title_sprite_name(ids[0]), 0));
         if (m->state >= 3 && i == m->cursor)
             on = 1;
         else
@@ -402,7 +402,7 @@ void *tmenu_draw(void *list, TMenu *m)
                     a = 0;
                 }
                 c = a | (a << 16 | 0xFF000000 | a << 8);
-                list = dl_color(list, c & (a << 24 | 0xFFFFFF));
+                list = EhPckt_GuColor(list, c & (a << 24 | 0xFFFFFF));
             }
             for (k = 0; k < 3; k++) {
                 s = title_sprites[ids[k]];
@@ -438,8 +438,8 @@ void *tmenu_draw(void *list, TMenu *m)
                 }
                 sx += x;
                 sy += y;
-                list = draw_set_offsets(list, s.tw, s.th, sw, sh);
-                list = draw_sprite(list, sx, sy, 0, u, v, s.a, s.b);
+                list = EhPckt_GuSpriteMode(list, s.tw, s.th, sw, sh);
+                list = EhPckt_GuDrawSprite(list, sx, sy, 0, u, v, s.a, s.b);
             }
         }
         if (m->draw)
@@ -462,24 +462,24 @@ unsigned int tmenu_text_color(TMenu *m, int i0)
 /* GE state for the 2D panels (mode 2: untextured shadow) */
 void *tmenu_gfx_setup(void *list, int mode)
 {
-    list = dl_clear_color(list, 0);
-    list = dl_clear_stencil(list, 0);
-    list = dl_clear_depth(list, 0);
+    list = EhPckt_GuClearColor(list, 0);
+    list = EhPckt_GuClearDepth(list, 0);
+    list = EhPckt_GuClearStencil(list, 0);
     if (mode == 2) {
-        list = dl_disable(list, 9);
-        list = dl_disable(list, 1);
-        list = dl_tex_func(list, 4, 0);
-        list = dl_ambient_color(list, 0x60000000);
+        list = EhPckt_GuDisable(list, 9);
+        list = EhPckt_GuDisable(list, 1);
+        list = EhPckt_GuTexFunc(list, 4, 0);
+        list = EhPckt_GuAmbientColor(list, 0x60000000);
     } else {
-        list = dl_enable(list, 9);
-        list = dl_enable(list, 1);
-        list = dl_tex_func(list, 0, 1);
-        list = dl_ambient_color(list, 0xFFFFFFFF);
+        list = EhPckt_GuEnable(list, 9);
+        list = EhPckt_GuEnable(list, 1);
+        list = EhPckt_GuTexFunc(list, 0, 1);
+        list = EhPckt_GuAmbientColor(list, 0xFFFFFFFF);
     }
-    list = dl_set_tex_filter(list, 0, 0);
-    list = dl_disable(list, 1);
-    list = dl_disable(list, 10);
-    list = dl_enable(list, 4);
-    list = dl_blend_func(list, 0, 2, 3, 0, 0);
-    return dl_color(list, 0xFFFFFFFF);
+    list = EhPckt_GuTexFilter(list, 0, 0);
+    list = EhPckt_GuDisable(list, 1);
+    list = EhPckt_GuDisable(list, 10);
+    list = EhPckt_GuEnable(list, 4);
+    list = EhPckt_GuBlendFunc(list, 0, 2, 3, 0, 0);
+    return EhPckt_GuColor(list, 0xFFFFFFFF);
 }

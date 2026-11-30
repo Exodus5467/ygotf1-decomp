@@ -38,8 +38,8 @@ int duel_count_free_monster_zones(unsigned int p);
 int duel_count_free_zones(unsigned int p);
 int duel_088BFFD8(unsigned int p, int id, int i);
 unsigned int duel_field_type(unsigned int p, int z);
-unsigned int card_get_type(int);
-int card_get_kind(int id);
+unsigned int CARD_GetType(int);
+int CARD_GetAttr(int id);
 int duel_field_attr_is(unsigned int p, int z, int attr);
 int duel_field_kind(unsigned int p, int z);
 int duel_count_active(int id);
@@ -80,10 +80,10 @@ int duel_08827618(unsigned int p, unsigned short id)
                 case 0x1466:
                 case 0x18B4:
                 case 0x19CA:
-                    ok = (unsigned short)duel_field_type(p, z) == card_get_type(id);
+                    ok = (unsigned short)duel_field_type(p, z) == CARD_GetType(id);
                     break;
                 default:
-                    ok = duel_field_attr_is(p, z, card_get_kind(id));
+                    ok = duel_field_attr_is(p, z, CARD_GetAttr(id));
                     break;
                 }
                 if (ok && --n == 0) {
@@ -148,7 +148,7 @@ int duel_08827934(unsigned int p, int id)
     }
     for (z = 0; z < 5; z++) {
         if (duel.players[p & 1].field[z].card.id != 0 && duel_can_tribute(p, p, z) != 0 &&
-            (unsigned short)duel_field_type(p, z) == card_get_type(id)) {
+            (unsigned short)duel_field_type(p, z) == CARD_GetType(id)) {
             n++;
             if (duel_double_tribute(p, id, p, z) != 0) {
                 n2++;

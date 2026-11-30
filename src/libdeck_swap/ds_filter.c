@@ -20,15 +20,15 @@ typedef int (*DsFilterFn)(unsigned short id, unsigned int arg);
 
 extern DsSearch ds_search;
 
-int wcslen(const unsigned short *s);
-int wcscmp(const unsigned short *a, const unsigned short *b);
-unsigned short *wcscpy(unsigned short *d, const unsigned short *s);
-int inv_get_state(unsigned short id);
-void card_get_genre(int id, unsigned short *out);
-void wtext_strip_tags(unsigned short *dst, unsigned short *src);
-void wtext_strip_tags2(unsigned short *dst, unsigned short *src);
-unsigned short *card_get_desc(int id);
-unsigned short towupper(unsigned short c);
+int YgSys_wcslen(const unsigned short *s);
+int YgSys_wcscmp(const unsigned short *a, const unsigned short *b);
+unsigned short *YgSys_wcscpy(unsigned short *d, const unsigned short *s);
+int YgSys_GetMark(unsigned short id);
+void CARD_GetCardGenreFlg(int id, unsigned short *out);
+void YgFont_DelRubyFromText(unsigned short *dst, unsigned short *src);
+void YgFont_GetRubyFromText(unsigned short *dst, unsigned short *src);
+unsigned short *CARD_GetCardDesc(int id);
+unsigned short YgSys_toupper(unsigned short c);
 unsigned short ds_id_count(unsigned short id, DsIdList *l);
 unsigned short *ds_find_text(unsigned short *text, unsigned short *word, int n);
 void ds_fold_text(unsigned short *dst, unsigned short *src);
@@ -48,7 +48,7 @@ void ds_search_start(DsList *l, unsigned short *word)
     ds_search.total = l->count;
     ds_search.word = word;
     if (ds_search.total > 0)
-        ds_search.out = heap_alloc(ds.heap, ds_search.total << 1);
+        ds_search.out = EhHeap_Alloc(ds.heap, ds_search.total << 1);
 }
 
 /* progress 0..1000 */
@@ -88,11 +88,11 @@ void ds_search_finish(DsList *l)
     if (ds_search.out != 0) {
         memcpy(l->order, ds_search.out, ds_search.n << 1);
         l->count = ds_search.n;
-        heap_set_level(ds.heap, ds_search.out);
+        EhHeap_Free(ds.heap, ds_search.out);
         ds_search.out = 0;
     }
     l->filter = 8;
-    n = wcslen(ds_search.word);
+    n = YgSys_wcslen(ds_search.word);
     len = n;
     k = 7;
     for (i = 0, v = (DsWordsView *)&ds; i < 8; i++, v = (DsWordsView *)((char *)v + DS_WORDLEN * 2)) {
@@ -100,14 +100,14 @@ void ds_search_finish(DsList *l)
             k = i;
             break;
         }
-        if (len == wcslen(v->words[0]) && wcscmp(v->words[0], ds_search.word) == 0) {
+        if (len == YgSys_wcslen(v->words[0]) && YgSys_wcscmp(v->words[0], ds_search.word) == 0) {
             k = i;
             break;
         }
     }
     for (; k > 0; k--)
-        wcscpy(ds.words[k], ds.words[k - 1]);
-    wcscpy(ds.words[0], ds_search.word);
+        YgSys_wcscpy(ds.words[k], ds.words[k - 1]);
+    YgSys_wcscpy(ds.words[0], ds_search.word);
 }
 
 DsFilterFn ds_filters[9] = {
@@ -118,7 +118,7 @@ DsFilterFn ds_filters[9] = {
 /* keeps the entries passing filter f (arg its parameter); returns the count */
 int ds_list_filter(DsList *l, unsigned short f, unsigned int *arg)
 {
-    unsigned short *tmp = heap_alloc(ds.heap, l->count << 1);
+    unsigned short *tmp = EhHeap_Alloc(ds.heap, l->count << 1);
     int n;
     int i;
     unsigned short k;
@@ -146,19 +146,19 @@ int ds_list_filter(DsList *l, unsigned short f, unsigned int *arg)
     l->count = n;
     l->filter = f;
     if (tmp != 0)
-        heap_set_level(ds.heap, tmp);
+        EhHeap_Free(ds.heap, tmp);
     return n;
 }
 
 int ds_filter_kind(unsigned short id, unsigned int mask)
 {
-    return (mask & 1 << ds_kind_icon(card_get_attribute_icon(id))) != 0;
+    return (mask & 1 << ds_kind_icon(CARD_GetFrame(id))) != 0;
 }
 
 int ds_filter_type(unsigned short id, unsigned int mask)
 {
-    if (card_is_monster(id)) {
-        if (mask & 1 << card_get_type(id))
+    if (CARD_IsMonster(id)) {
+        if (mask & 1 << CARD_GetType(id))
             return 1;
     }
     return 0;
@@ -166,8 +166,8 @@ int ds_filter_type(unsigned short id, unsigned int mask)
 
 int ds_filter_race(unsigned short id, unsigned int mask)
 {
-    if (card_is_monster(id)) {
-        if (mask & 1 << card_get_kind(id))
+    if (CARD_IsMonster(id)) {
+        if (mask & 1 << CARD_GetAttr(id))
             return 1;
     }
     return 0;
@@ -181,7 +181,7 @@ unsigned short ds_level_masks[3] = { 0x1E, 0x60, 0xFF80 };
 int ds_filter_level(unsigned short id, unsigned int mask)
 {
     unsigned short bits = 0;
-    unsigned short level = card_get_level(id);
+    unsigned short level = CARD_GetLevel(id);
 
     if (mask & 1)
         bits |= ds_level_masks[0];
@@ -189,7 +189,7 @@ int ds_filter_level(unsigned short id, unsigned int mask)
         bits |= ds_level_masks[1];
     if (mask & 4)
         bits |= ds_level_masks[2];
-    if (card_is_monster(id) && (bits & 1 << level))
+    if (CARD_IsMonster(id) && (bits & 1 << level))
         return 1;
     return 0;
 }
@@ -197,9 +197,9 @@ int ds_filter_level(unsigned short id, unsigned int mask)
 /* spell and trap kinds */
 int ds_filter_atk(unsigned short id, unsigned int mask)
 {
-    switch (card_get_attribute_icon(id)) {
+    switch (CARD_GetFrame(id)) {
     case 7:
-        switch (card_get_prop5_hi(id)) {
+        switch (CARD_GetIcon(id)) {
         case 0:
             if (mask & 0x40)
                 return 1;
@@ -227,7 +227,7 @@ int ds_filter_atk(unsigned short id, unsigned int mask)
         }
         break;
     case 8:
-        switch (card_get_prop5_hi(id)) {
+        switch (CARD_GetIcon(id)) {
         case 0:
             if (mask & 0x200)
                 return 1;
@@ -248,7 +248,7 @@ int ds_filter_atk(unsigned short id, unsigned int mask)
 
 int ds_filter_def(unsigned short id, unsigned int mask)
 {
-    return (mask & 1 << card_get_limit(id)) != 0;
+    return (mask & 1 << CARD_GetLimitation(id)) != 0;
 }
 
 
@@ -257,11 +257,11 @@ int ds_filter_attr(DsEnt *e, unsigned int *arg)
 {
     unsigned short g[3];
 
-    if ((arg[0] & 1) && inv_get_state(e->id) == 1)
+    if ((arg[0] & 1) && YgSys_GetMark(e->id) == 1)
         return 1;
-    if ((arg[1] & 8) && inv_get_bit3(e->id) && ds_id_count(e->id, res_get(0x8032)) > 0)
+    if ((arg[1] & 8) && YgSys_IsReplace(e->id) && ds_id_count(e->id, res_get(0x8032)) > 0)
         return 1;
-    card_get_genre(e->id, g);
+    CARD_GetCardGenreFlg(e->id, g);
     if (g[0] & (arg[0] & 0xFFFF))
         return 1;
     if (g[1] & (unsigned short)(arg[0] >> 16))
@@ -275,25 +275,25 @@ int ds_text_match(unsigned short id, unsigned short *word)
     unsigned short txt[0x800];
     unsigned short raw[0x800];
     unsigned short w[0x40];
-    unsigned short n = wcslen(word);
+    unsigned short n = YgSys_wcslen(word);
     unsigned short *s;
 
     ds_fold_text(w, word);
-    s = card_get_name(id);
-    wtext_strip_tags(raw, s);
+    s = CARD_GetCardName(id);
+    YgFont_DelRubyFromText(raw, s);
     ds_fold_text(txt, raw);
     if (ds_find_text(txt, w, n))
         return 1;
-    wtext_strip_tags2(raw, s);
+    YgFont_GetRubyFromText(raw, s);
     ds_fold_text(txt, raw);
     if (ds_find_text(txt, w, n))
         return 1;
-    s = card_get_desc(id);
-    wtext_strip_tags(raw, s);
+    s = CARD_GetCardDesc(id);
+    YgFont_DelRubyFromText(raw, s);
     ds_fold_text(txt, raw);
     if (ds_find_text(txt, w, n))
         return 1;
-    wtext_strip_tags2(raw, s);
+    YgFont_GetRubyFromText(raw, s);
     ds_fold_text(txt, raw);
     return ds_find_text(txt, w, n) != 0;
 }
@@ -308,7 +308,7 @@ unsigned short *ds_find_text(unsigned short *text, unsigned short *word, int n)
     unsigned short *t;
     unsigned short *w;
 
-    unsigned char *skip = heap_alloc(ds.heap, 0x10000);
+    unsigned char *skip = EhHeap_Alloc(ds.heap, 0x10000);
 
     if (skip == 0)
         return 0;
@@ -331,7 +331,7 @@ unsigned short *ds_find_text(unsigned short *text, unsigned short *word, int n)
             do {
                 if (j == 0) {
                     if (skip != 0)
-                        heap_set_level(ds.heap, skip);
+                        EhHeap_Free(ds.heap, skip);
                     return &text[k];
                 }
                 t--;
@@ -346,7 +346,7 @@ unsigned short *ds_find_text(unsigned short *text, unsigned short *word, int n)
             k += n - j;
     }
     if (skip != 0)
-        heap_set_level(ds.heap, skip);
+        EhHeap_Free(ds.heap, skip);
     return 0;
 }
 
@@ -361,7 +361,7 @@ void ds_fold_text(unsigned short *dst, unsigned short *src)
         if (c >= 0x30A1 && c <= 0x30F4)
             c += 0xFFA0;
         else
-            c = towupper(c);
+            c = YgSys_toupper(c);
         *dst++ = c;
     }
     *dst = 0;

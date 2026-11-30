@@ -44,8 +44,8 @@ void dk_popup_open(int kind, unsigned short n);
 
 void dk_fmenu_free(void);
 void dk_fmenu_open_values(unsigned short f);
-int font_measure_text(unsigned short *text);
-int card_get_flag31(int id);
+int YgFont_GetStrWidth(unsigned short *text);
+int CARD_GetCardExistFlag(int id);
 
 /* opens the sort menu on the pane with the cursor */
 void dk_sort_menu_open(void)
@@ -56,11 +56,11 @@ void dk_sort_menu_open(void)
     int a;
     int b;
 
-    dk_sort_menu = heap_alloc(dk_heap, 0x18);
+    dk_sort_menu = EhHeap_Alloc(dk_heap, 0x18);
     if (dk_sort_menu == 0)
         return;
     memset(dk_sort_menu, 0, 0x18);
-    dk_sort_menu->keys = heap_alloc(dk_heap, 0x120);
+    dk_sort_menu->keys = EhHeap_Alloc(dk_heap, 0x120);
     m = dk_sort_menu->keys;
     if (m != 0) {
         d = &m->def;
@@ -80,7 +80,7 @@ void dk_sort_menu_open(void)
         d->auto_title = 1;
         d->font_flag4 = 1;
         d->style2 = 2;
-        d->title = table_get_entry(dk_res_get(0x8033), 0x55);
+        d->title = YgSys_GetStrFromResource(dk_res_get(0x8033), 0x55);
         d->title_font_size = 0xC;
         d->title_color = 0xFFFFFFFF;
         m->heap = dk_heap;
@@ -91,11 +91,11 @@ void dk_sort_menu_open(void)
         m->item_w = DK_SORT_ITEM_W;
         m->item_h = 0x12;
         m->draw_item = (MenuDrawItemFn)dk_draw_sort_item;
-        menu_open(m);
+        YgSelWnd_Init(m);
         d->x = (0x1E0 - d->w) / 2;
-        dk_sort_menu->base_y = menu_cursor_y(&m->menu, d) + 1;
+        dk_sort_menu->base_y = ygBasicWindow_GetWndStringBottom(&m->menu, d) + 1;
     }
-    dk_sort_menu->dirs = heap_alloc(dk_heap, 0x120);
+    dk_sort_menu->dirs = EhHeap_Alloc(dk_heap, 0x120);
     m = dk_sort_menu->dirs;
     if (m != 0) {
         d = &m->def;
@@ -115,16 +115,16 @@ void dk_sort_menu_open(void)
         m->keep_open = 1;
         m->style = 2;
         m->count = 2;
-        font_set_size(12, 12);
-        a = font_measure_text(table_get_entry(dk_res_get(0x8033), 0x14));
-        b = font_measure_text(table_get_entry(dk_res_get(0x8033), 0x15));
+        YgFont_SetSize(12, 12);
+        a = YgFont_GetStrWidth(YgSys_GetStrFromResource(dk_res_get(0x8033), 0x14));
+        b = YgFont_GetStrWidth(YgSys_GetStrFromResource(dk_res_get(0x8033), 0x15));
         a = a > b ? a : b;
         m->item_w = (a >> 6) + 0x19;
         m->item_h = 0x12;
         m->draw_item = (MenuDrawItemFn)dk_draw_dir_item;
-        menu_open(m);
+        YgSelWnd_Init(m);
     }
-    dk_sort_menu->order = heap_alloc(dk_heap, l->count << 1);
+    dk_sort_menu->order = EhHeap_Alloc(dk_heap, l->count << 1);
     if (dk_sort_menu->order != 0)
         memcpy(dk_sort_menu->order, l->order, l->count << 1);
     dk_sort_menu->sort = l->sort;
@@ -149,25 +149,25 @@ void dk_sort_menu_update(PadState *pad)
         dk_sort_menu_place();
         switch (dk_sort_menu->focus) {
         case 0:
-            r = menu_update(dk_sort_menu->keys);
+            r = YgSelWnd_Cont(dk_sort_menu->keys);
             if (pad->b.trig & 0x20) {
                 dk_sort_menu->keys->no_cancel = 0;
                 dk_sort_menu->dirs->no_cancel = 1;
                 dk_sort_menu->focus = 1;
-                se_play(0x6212);
+                YgSys_SndPlaySE(0x6212);
             }
             if (pad->b.trig & 0x300) {
                 dk_sort_menu->dirs->cursor = (dk_sort_menu->dirs->cursor + 1) & 1;
-                se_play(0x6212);
+                YgSys_SndPlaySE(0x6212);
             }
             break;
         case 1:
-            r = menu_update(dk_sort_menu->dirs);
+            r = YgSelWnd_Cont(dk_sort_menu->dirs);
             if (pad->b.trig & 0x80) {
                 dk_sort_menu->dirs->no_cancel = 0;
                 dk_sort_menu->keys->no_cancel = 1;
                 dk_sort_menu->focus = 0;
-                se_play(0x6212);
+                YgSys_SndPlaySE(0x6212);
             }
             break;
         }
@@ -176,8 +176,8 @@ void dk_sort_menu_update(PadState *pad)
             dk_list_sort(l, dk_sort_menu->keys->cursor + 1, dk_sort_menu->dirs->cursor);
         }
         if (r != -1) {
-            menu_finish(dk_sort_menu->keys);
-            menu_finish(dk_sort_menu->dirs);
+            YgSelWnd_ReqestCloseAnim(dk_sort_menu->keys);
+            YgSelWnd_ReqestCloseAnim(dk_sort_menu->dirs);
             dk_sort_menu->step = 1;
             if (r == -2) {
                 memcpy(l->order, dk_sort_menu->order, l->count << 1);
@@ -190,8 +190,8 @@ void dk_sort_menu_update(PadState *pad)
         }
         break;
     case 1:
-        menu_update(dk_sort_menu->keys);
-        menu_update(dk_sort_menu->dirs);
+        YgSelWnd_Cont(dk_sort_menu->keys);
+        YgSelWnd_Cont(dk_sort_menu->dirs);
         if (dk_sort_menu->keys->state == 6) {
             dk_sort_menu_free();
             dkv.lock = 0;
@@ -203,11 +203,11 @@ void dk_sort_menu_update(PadState *pad)
 
 void dk_sort_menu_free(void)
 {
-    menu_reset(dk_sort_menu->dirs);
-    menu_reset(dk_sort_menu->keys);
-    heap_set_level(dk_heap, dk_sort_menu->dirs);
-    heap_set_level(dk_heap, dk_sort_menu->keys);
-    heap_set_level(dk_heap, dk_sort_menu);
+    YgSelWnd_Term(dk_sort_menu->dirs);
+    YgSelWnd_Term(dk_sort_menu->keys);
+    EhHeap_Free(dk_heap, dk_sort_menu->dirs);
+    EhHeap_Free(dk_heap, dk_sort_menu->keys);
+    EhHeap_Free(dk_heap, dk_sort_menu);
     dk_sort_menu = 0;
 }
 
@@ -265,11 +265,11 @@ void *dk_draw_sort_icon(void *list, int sort, int x, int y)
         b = &dk_sort_icons[sort];
         gim = dk_res_get(b->res);
         if (gim != 0) {
-            list = dl_ambient_color(list, 0xFFFFFFFF);
-            list = dl_set_tex_filter(list, 0, 0);
-            list = gim_set_texture(list, gim);
-            list = draw_set_offsets(list, 17, 17, 17, 17);
-            list = draw_sprite(list, x, y, 0, b->u, b->v, 0, 0);
+            list = EhPckt_GuAmbientColor(list, 0xFFFFFFFF);
+            list = EhPckt_GuTexFilter(list, 0, 0);
+            list = EhGimPckt_SetTextureSimple(list, gim);
+            list = EhPckt_GuSpriteMode(list, 17, 17, 17, 17);
+            list = EhPckt_GuDrawSprite(list, x, y, 0, b->u, b->v, 0, 0);
         }
     }
     return list;
@@ -281,11 +281,11 @@ void *dk_draw_dir_icon(void *list, int dir, int x, int y)
     void *gim = dk_res_get(b->res);
 
     if (gim != 0) {
-        list = dl_ambient_color(list, 0xFFFFFFFF);
-        list = dl_set_tex_filter(list, 0, 0);
-        list = gim_set_texture(list, gim);
-        list = draw_set_offsets(list, 17, 17, 17, 17);
-        list = draw_sprite(list, x, y, 0, b->u, b->v, 0, 0);
+        list = EhPckt_GuAmbientColor(list, 0xFFFFFFFF);
+        list = EhPckt_GuTexFilter(list, 0, 0);
+        list = EhGimPckt_SetTextureSimple(list, gim);
+        list = EhPckt_GuSpriteMode(list, 17, 17, 17, 17);
+        list = EhPckt_GuDrawSprite(list, x, y, 0, b->u, b->v, 0, 0);
     }
     return list;
 }
@@ -299,11 +299,11 @@ void dk_fmenu_open(void)
     int id;
     int f;
 
-    dk_fmenu = heap_alloc(dk_heap, 0x18);
+    dk_fmenu = EhHeap_Alloc(dk_heap, 0x18);
     if (dk_fmenu == 0)
         return;
     memset(dk_fmenu, 0, 0x18);
-    dk_fmenu->kinds = heap_alloc(dk_heap, 0x120);
+    dk_fmenu->kinds = EhHeap_Alloc(dk_heap, 0x120);
     m = dk_fmenu->kinds;
     if (m != 0) {
         d = &m->def;
@@ -323,7 +323,7 @@ void dk_fmenu_open(void)
         d->auto_title = 1;
         d->font_flag4 = 1;
         d->style2 = 2;
-        d->title = table_get_entry(dk_res_get(0x8033), 0x56);
+        d->title = YgSys_GetStrFromResource(dk_res_get(0x8033), 0x56);
         d->title_font_size = 0xC;
         d->title_color = 0xFFFFFFFF;
         m->heap = dk_heap;
@@ -334,11 +334,11 @@ void dk_fmenu_open(void)
         m->item_w = 0xA4;
         m->item_h = 0x12;
         m->draw_item = (MenuDrawItemFn)dk_draw_fmenu_kind;
-        menu_open(m);
+        YgSelWnd_Init(m);
         d->x = (0x1E0 - d->w) / 2;
     }
     for (id = 0xFA7; id < 0x1B2E; id++) {
-        if (card_get_flag31(id) && inv_get_bit3(id)) {
+        if (CARD_GetCardExistFlag(id) && YgSys_IsReplace(id)) {
             dk_fmenu->alt = 1;
             break;
         }
@@ -360,16 +360,16 @@ void dk_fmenu_update(PadState *pad)
 
     switch (dk_fmenu->step) {
     case 0:
-        r = menu_update(dk_fmenu->kinds);
+        r = YgSelWnd_Cont(dk_fmenu->kinds);
         if (r == -1)
             break;
         if (r == -2) {
-            menu_finish(dk_fmenu->kinds);
+            YgSelWnd_ReqestCloseAnim(dk_fmenu->kinds);
             dk_fmenu->step = 2;
         } else {
             dk_fmenu->kinds->no_cancel = 0;
             dk_fmenu_open_values(r + 1);
-            se_play(0x6216);
+            YgSys_SndPlaySE(0x6216);
             dk_fmenu->col = dk_fmenu->page = 0;
             dk_fmenu->mask[0] = 0;
             dk_fmenu->mask[1] = 0;
@@ -381,7 +381,7 @@ void dk_fmenu_update(PadState *pad)
         dk_fmenu_values(pad);
         break;
     case 2:
-        if (menu_update(dk_fmenu->kinds) != -1) {
+        if (YgSelWnd_Cont(dk_fmenu->kinds) != -1) {
             dk_fmenu_free();
             dk_state = 0;
         }
@@ -407,22 +407,22 @@ void dk_fmenu_values(PadState *pad)
 
     switch (dk_fmenu->sub) {
     case 0:
-        if (pad->b.trig & region_pick_value(0)) {
+        if (pad->b.trig & YgSys_GetAssignButton(0)) {
             if (dk_fmenu->page == 0xF) {
-                menu_set_cursor(dk_fmenu->vals, 0);
+                YgSelWnd_DecideSelect(dk_fmenu->vals, 0);
                 dk_fmenu->sub = 1;
             } else {
                 v = def->first + (dk_fmenu->col + dk_fmenu->page * m->count);
                 dk_fmenu->mask[(int)v >> 5] ^= 1 << (v & 0x1F);
             }
-            se_play(0x6213);
+            YgSys_SndPlaySE(0x6213);
             break;
         }
-        if (pad->b.trig & region_pick_value(1)) {
+        if (pad->b.trig & YgSys_GetAssignButton(1)) {
             m->cancelled = 1;
-            menu_finish(m);
+            YgSelWnd_ReqestCloseAnim(m);
             dk_fmenu->sub = 3;
-            se_play(0x6214);
+            YgSys_SndPlaySE(0x6214);
             break;
         }
         n = def->last - def->first + 1;
@@ -433,7 +433,7 @@ void dk_fmenu_values(PadState *pad)
         if (pad->b.rep & 0x10) {
             if (dk_fmenu->page == 0) {
                 dk_fmenu->page = 0xF;
-                se_play(0x6212);
+                YgSys_SndPlaySE(0x6212);
             } else {
                 old = dk_fmenu->page;
                 if (dk_fmenu->page == 0xF)
@@ -443,7 +443,7 @@ void dk_fmenu_values(PadState *pad)
                 if ((int)(dk_fmenu->col + dk_fmenu->page * cols) >= n)
                     dk_fmenu->page--;
                 if (old != dk_fmenu->page)
-                    se_play(0x6212);
+                    YgSys_SndPlaySE(0x6212);
             }
         }
         if (pad->b.rep & 0x40) {
@@ -455,7 +455,7 @@ void dk_fmenu_values(PadState *pad)
             if ((int)(dk_fmenu->col + dk_fmenu->page * cols) >= n)
                 dk_fmenu->page = 0xF;
             if (old != dk_fmenu->page)
-                se_play(0x6212);
+                YgSys_SndPlaySE(0x6212);
         }
         if (dk_fmenu->page == rows - 1u) {
             cols = n % (int)m->count;
@@ -469,19 +469,19 @@ void dk_fmenu_values(PadState *pad)
             if (pad->b.rep & 0x20)
                 dk_fmenu->col = (int)(dk_fmenu->col + 1) % (int)cols;
             if (old != dk_fmenu->col)
-                se_play(0x6212);
+                YgSys_SndPlaySE(0x6212);
         }
         break;
     case 1:
-        menu_update(m);
+        YgSelWnd_Cont(m);
         if (dk_fmenu->vals->state != 4) {
-            menu_finish(m);
-            menu_finish(dk_fmenu->kinds);
+            YgSelWnd_ReqestCloseAnim(m);
+            YgSelWnd_ReqestCloseAnim(dk_fmenu->kinds);
             dk_fmenu->sub = 2;
         }
         break;
     case 2:
-        menu_update(m);
+        YgSelWnd_Cont(m);
         if (m->state == 6) {
             p = &dkv.pane[dkv.side];
             l = p->list;
@@ -495,14 +495,14 @@ void dk_fmenu_values(PadState *pad)
             }
             dk_fmenu_free();
             dk_popup_open(6, l->count);
-            se_play(0x621A);
+            YgSys_SndPlaySE(0x621A);
             dk_state = 0;
         }
         break;
     case 3:
-        menu_update(m);
+        YgSelWnd_Cont(m);
         if (m->state == 6) {
-            menu_reset(m);
+            YgSelWnd_Term(m);
             dk_fmenu->vals = 0;
             dk_fmenu->kinds->cancelled = dk_fmenu->kinds->accepted = 0;
             dk_fmenu->kinds->no_cancel = 1;
@@ -515,12 +515,12 @@ void dk_fmenu_values(PadState *pad)
 void dk_fmenu_free(void)
 {
     if (dk_fmenu->vals != 0) {
-        menu_reset(dk_fmenu->vals);
-        heap_set_level(dk_heap, dk_fmenu->vals);
+        YgSelWnd_Term(dk_fmenu->vals);
+        EhHeap_Free(dk_heap, dk_fmenu->vals);
     }
-    menu_reset(dk_fmenu->kinds);
-    heap_set_level(dk_heap, dk_fmenu->kinds);
-    heap_set_level(dk_heap, dk_fmenu);
+    YgSelWnd_Term(dk_fmenu->kinds);
+    EhHeap_Free(dk_heap, dk_fmenu->kinds);
+    EhHeap_Free(dk_heap, dk_fmenu);
     dk_fmenu = 0;
 }
 

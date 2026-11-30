@@ -19,12 +19,12 @@ typedef struct LibcReentTable {        /* 0x088F96BC */
     void *reent[32];                   /* +0x04 */
     int module[32];                    /* +0x84 */
 } LibcReentTable;
-extern LibcReentTable libc_reent_table __attribute__((weak)); /* the original tests its address */
+extern LibcReentTable _modptr __attribute__((weak)); /* the original tests its address */
 extern char *libc_global_reent;
 
 /* _getmodreent: the reent struct of the calling thread's module (its id is kept at +0x37C of the thread's reent, which
    the thread keeps at 4(k0)); the global one, with a message, when there is none */
-void *libc_get_thread_module(void)
+void *_getmodreent(void)
 {
     register char **k0 __asm__("$26");
     char *t;
@@ -39,7 +39,7 @@ void *libc_get_thread_module(void)
         int i = mod % 32;
         LibcReentTable *e;
 
-        for (e = &libc_reent_table; e != 0; e = e->next) {
+        for (e = &_modptr; e != 0; e = e->next) {
             if (e->module[i] == mod) {
                 void *r = e->reent[i];
 
@@ -56,7 +56,7 @@ void *libc_get_thread_module(void)
 }
 
 /* records r as the reent of module mod; -1 when the module already has one */
-int libc_set_module_reent(int mod, char *r)
+int _setmodreent(int mod, char *r)
 {
     int flags = sceKernelCpuSuspendIntr();
     LibcReentTable *e;
@@ -65,7 +65,7 @@ int libc_set_module_reent(int mod, char *r)
 
     *(int *)(r + 0x37C) = mod;
     i = mod % 32;
-    for (e = &libc_reent_table; e != 0; last = e, e = e->next) {
+    for (e = &_modptr; e != 0; last = e, e = e->next) {
         if (e->module[i] == 0) {
             e->module[i] = mod;
             e->reent[i] = r;
@@ -90,14 +90,14 @@ int libc_set_module_reent(int mod, char *r)
 }
 
 /* removes the module of reent r from the table; returns its id or -1 */
-int libc_module_of(char *r)
+int _clrmodreent(char *r)
 {
     int mod = *(int *)(r + 0x37C);
     int flags = sceKernelCpuSuspendIntr();
     int i = mod % 32;
     LibcReentTable *e;
 
-    for (e = &libc_reent_table; e != 0; e = e->next) {
+    for (e = &_modptr; e != 0; e = e->next) {
         if (e->module[i] == mod) {
             e->reent[i] = 0;
             e->module[i] = 0;
@@ -110,7 +110,7 @@ int libc_module_of(char *r)
 }
 
 /* newlib 1.12.0 _REENT_INIT_PTR as the SDK has it (sdk_reent.h) */
-void libc_init_reent(struct _reent *r)
+void _reent_init_ptr(struct _reent *r)
 {
     SDK_REENT_INIT_PTR(r, "C")
 }

@@ -23,11 +23,11 @@ void dd_mode_set_flag(int mode);
 void dd_mode_pop(void);
 void dd_cobjs_map(int side, int zone);
 void dd_zone_rebuild(int side, int on);
-void req_flag_set(int i);
-unsigned int cfg_get_bits_1_3_4(void);
+void YgSys_xDuel_SetBusy(int i);
+unsigned int YgSys_GetDuelActionSpeed(void);
 int dv_side_to_player(int side);
 
-#define SEL_HALF() ((int)(30.0f / ((float)(int)cfg_get_bits_1_3_4() / 2.0f + 1.0f)) / 2)
+#define SEL_HALF() ((int)(30.0f / ((float)(int)YgSys_GetDuelActionSpeed() / 2.0f + 1.0f)) / 2)
 
 int sel_start(int side, int a, int zone, void (*done)(int player, int a, int zone))
 {
@@ -38,7 +38,7 @@ int sel_start(int side, int a, int zone, void (*done)(int player, int a, int zon
     sel_anim.prev_mode = dd_mode_get();
     dd_mode_push(10);
     dd_mode_set_flag(0);
-    req_flag_set(0);
+    YgSys_xDuel_SetBusy(0);
     return 1;
 }
 
@@ -64,7 +64,7 @@ void sel_update(void)
     SelAnim *s = &sel_anim;
     int t;
 
-    req_flag_set(0);
+    YgSys_xDuel_SetBusy(0);
     t = sel_anim.t + 1;
     sel_anim.t = t;
     sel_anim.total++;
@@ -116,7 +116,7 @@ float sel_progress_total(int side)
     switch (s->state) {
     case 1:
     case 2:
-        return (float)s->total / (float)(int)(30.0f / ((float)(int)cfg_get_bits_1_3_4() / 2.0f + 1.0f));
+        return (float)s->total / (float)(int)(30.0f / ((float)(int)YgSys_GetDuelActionSpeed() / 2.0f + 1.0f));
     }
     return 0.0f;
 }
