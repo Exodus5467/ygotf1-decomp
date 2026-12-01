@@ -134,7 +134,7 @@ void net_term(void)
     sceNetTerm();
 }
 
-int netctl_scan(void)
+int net_scan(void)
 {
     int r;
 
@@ -312,7 +312,7 @@ int net_update(void)
 {
     switch (net.state) {
     case 1:
-        netctl_scan();
+        net_scan();
         break;
     case 2:
         check_adhocctl_scan_completed();

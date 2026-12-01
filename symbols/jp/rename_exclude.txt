@@ -1,0 +1,16 @@
+# US names jp_rename.py leaves alone: state objects whose US name is a common word (file stems, struct fields, prose),
+# so a word rename is unsafe; rename by hand (C tokens only) if ever. One per line.
+card_db
+cardlist
+dl
+efs
+ehf_prim
+extdata
+menu_draw
+modmgr
+msgbox
+net
+snd_alloc
+snd_bank
+snd_out
+snd_rand
