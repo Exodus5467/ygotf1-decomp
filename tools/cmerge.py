@@ -16,11 +16,17 @@ def functions(lines):
     out, i = [], 0
     while i < len(lines):
         m = FUNC_START.match(lines[i])
-        if m and i + 1 < len(lines) and lines[i + 1].startswith("{") and not re.match(r"(static\s+)?inline\b", lines[i]):
-            j = i + 1
+        # a signature between #if/#else/#endif (PSP and port versions): the function starts at the #if
+        hdr_end, s = i, i
+        if m and i > 0 and re.match(r"#if", lines[i - 1]) and i + 1 < len(lines) and lines[i + 1].startswith("#else"):
+            k = i + 1
+            while k < len(lines) and not lines[k].startswith("#endif"): k += 1
+            if k + 1 < len(lines) and lines[k + 1].startswith("{"):
+                hdr_end, s = k, i - 1
+        if m and hdr_end + 1 < len(lines) and lines[hdr_end + 1].startswith("{") and not re.match(r"(static\s+)?inline\b", lines[i]):
+            j = hdr_end + 1
             while not lines[j].startswith("}"):
                 j += 1
-            s = i
             if s > 0 and lines[s - 1].rstrip().endswith("*/"):
                 s -= 1
                 while not lines[s].lstrip().startswith("/*"):
@@ -143,6 +149,8 @@ def selftest():
            "/* f */", "int f(int a)", "{", "    return a;", "}", "", "static void h(void)", "{", "}"]
     fs = functions(src)
     assert [(n, s) for n, s, e in fs] == [("f", 7), ("h", 13)], fs
+    fs = functions(["#ifdef A", "void g(void)", "#else", "int g(void)", "#endif", "{", "}"])
+    assert fs == [("g", 0, 7)], fs
     keys = [k for k, _ in items(src[:6])]
     assert keys == ["inc:\"a.h\"", "body:S|type:S", "decl:f", None], keys
     print("cmerge selftest ok")

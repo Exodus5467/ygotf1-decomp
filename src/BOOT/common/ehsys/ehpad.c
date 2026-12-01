@@ -1,29 +1,25 @@
-// @range 0x08839A8C-0x08839F50
+// @range 0x08839A8C-0x08839F5C
 // @rodata 0x08875390-0x0887539C
-/* Controller: one sample per frame (the previous one is reused when reading fails), edge and
-   auto-repeat masks per button, the stick folded into d-pad bits with its own repeat, repeat
-   timings scaled to the frame rate, and the stick (or d-pad) direction as an angle. */
+/* original file: common\ehsys\ehpad.c (JP BOOT debug info, symbols/jp/BOOT.files.tsv); was pad.c and the first function of dl.c
+   Controller input: read per frame, repeat timing, direction, power hold. */
+
 #include "psp.h"
 #include "libc.h"
 #include "ehsys.h"
-
 typedef struct GfxState {
     unsigned int frame;
     int fps;
 } GfxState;
-
 extern PadState lEhPad_epl;             /* 0x08905534 */
 extern signed char nRepInterval;    /* 0x08905530 */
 extern signed char nRepStart;   /* 0x08905531 */
 extern signed char nRepStatus[32]; /* 0x08905510 */
-
 int sceCtrlSetSamplingMode(int mode);
 int sceCtrlPeekBufferPositive(PadCtrl *data, int count);
 GfxState *EhGe_GetInfo(void);
 int int_abs(int x);
 float atan2f(float y, float x);
 float sceFpuPositiveQNaN(void);
-
 unsigned int lEhPad_CheckRepeat(unsigned int down);
 void EhPad_SetRepCountDefault(void);
 
@@ -176,4 +172,39 @@ float EhPad_GetDirection(PadBits *p)
         return sceFpuPositiveQNaN();
     }
     return dir_steps[d] * 0.7853982f;
+}
+
+#include "allegrex.h"
+typedef struct DlState {               /* 0x089055F4 */
+    unsigned int heap;                 /* uncached */
+    int size;                          /* +0x04 both halves */
+    unsigned int *sent;                /* +0x08 list handed to the GE */
+    int used;                          /* +0x0C bytes of the last frame */
+    int half;                          /* +0x10 */
+    unsigned int *buf;                 /* +0x14 current half */
+    unsigned int *jumps;               /* +0x18 16 BASE/JUMP pairs + FINISH/END */
+    int cur;                           /* +0x1C */
+    unsigned int *lists[16];           /* +0x20 write position of each layer */
+    void *cur_list_base;               /* +0x60 */
+    int flag;                          /* +0x64 */
+} DlState;
+extern int dl_mode;                    /* 0x08905570 */
+extern char dl_send_arg[];             /* 0x08905574 */
+extern DlState dl;                     /* 0x089055F4 */
+#define BASE(p) (((unsigned int)(p) >> 24 & 0xF) << 16 | 0x10000000)
+#define ADDR(op, p) (((unsigned int)(p) & 0xFFFFFF) | (op))
+#define FBITS(f) (*(unsigned int *)&(f) >> 8)
+unsigned int *EhGe_SetRegs(unsigned int *list, unsigned int *words, int n);
+unsigned int *EhGe_SetReg1(unsigned int *list, unsigned int cmd);
+int sceGuSendList(int mode, void *list, int a2, int a3, void *arg);
+void sceGuStart(int cid, void *list, int size);
+int sceGuFinish(void);
+void Efs_Prim_LocalInit(void);
+void sceKernelDcacheWritebackInvalidateAll(void);
+int lEhPckt_InitPacket(int half);
+int lEhPckt_FinishPacket(void);
+
+void EhPad_SetPowerHold(int mode)
+{
+    dl_mode = mode;
 }
