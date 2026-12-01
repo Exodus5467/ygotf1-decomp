@@ -34,7 +34,7 @@ segments:
       - [0x26AC, c, ds_draw]
       - [0x2F30, c, ds_icons]
       - [0x383C, c, ds_bg]
-      - [0x4A68, asm, text_1]
+      - [0x4A68, c, ds_cards]
       - [0x57D8, c, ds_input]
       - [0x6AFC, c, ds_sortmenu]
       - [0x771C, c, ds_sort]
@@ -70,7 +70,7 @@ segments:
       - [0x15F70, .data, ds_lists]
       - [0x15F84, .data, ds_mode]
       - [0x160E0, .data, ds_bg]
-      - [0x160EC, data, data_1]
+      - [0x160EC, .data, ds_cards]
       - [0x16110, .data, ds_sortmenu]
       - [0x16158, .data, ds_sort]
       - [0x16168, .data, ds_filter]
@@ -78,7 +78,7 @@ segments:
       - [0x16244, .data, ds_action]
       - [0x16290, .data, ds_parts]
       - [0x16348, .data, ds_osk]
-      - [0x16354, data, data_2]
+      - [0x16354, data, data_1]
       - { start: 0x16370, type: bss, vram: 0x881A310, name: bss }
   - [0x16370]
 

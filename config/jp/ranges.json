@@ -1898,8 +1898,8 @@
     "0x8822ef0": 142748644,
     "0x8822f14": 142748680
    },
-   "qualified": false,
-   "why": "dk_draw_row is small"
+   "qualified": true,
+   "why": "edited for JP"
   },
   "dk_draw": {
    "map": {
@@ -2140,8 +2140,8 @@
     "0x881a17c": 142712972,
     "0x881a1a0": 142713008
    },
-   "qualified": false,
-   "why": "ds_draw_row is small"
+   "qualified": true,
+   "why": "edited for JP"
   },
   "ds_draw": {
    "map": {
@@ -2321,11 +2321,11 @@
     "0x8808c6c": 142642144,
     "0x8820f08": 142740856,
     "0x8820f78": 142740968,
-    "0x8821e34": 142744728,
+    "0x8821e34": 142744740,
     "0x8821e70": 142744788
    },
-   "qualified": false,
-   "why": "data 0x8821e34-0x8821e70 bytes differ; uses dt_count_x, which has no JP address; dt_draw_info is small"
+   "qualified": true,
+   "why": "edited for JP"
   },
   "dt_eres": {
    "map": {
@@ -6302,8 +6302,8 @@
     "0x881ae28": 142715960,
     "0x881ae58": 142716008
    },
-   "qualified": false,
-   "why": "sc_draw_row is small"
+   "qualified": true,
+   "why": "edited for JP"
   },
   "sc_parts": {
    "map": {

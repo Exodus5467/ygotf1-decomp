@@ -515,7 +515,9 @@ void *dt_draw_window(void *list)
     return EhfDraw_SetupViewPost(list);
 }
 
+#ifndef REGION_JP /* JP draws the count at a fixed x */
 short dt_count_x[6] = { 0x19D, 0x1AA, 0x1AA, 0x1AA, 0x1AA, 0x1AA };   /* by YgSys_GetLang() */
+#endif
 
 /* deck name and the number of cards in the deck */
 void *dt_draw_title(void *list)
@@ -529,7 +531,11 @@ void *dt_draw_title(void *list)
     list = YgFont_GetEhPckt();
     YgFont_SetSize(10, 12);
     YgFont_SetDefaultColor(0xFF000000);
+#ifdef REGION_JP
+    return dt_draw_num_text(list, 0x19D, 5, dts.n_owned, 8, 4, 0);
+#else
     return dt_draw_num_text(list, dt_count_x[YgSys_GetLang()], 5, dts.n_owned, 8, 4, 0);
+#endif
 }
 
 /* separator lines under the rows of the list panes */
@@ -957,16 +963,25 @@ void *dt_draw_row(void *list, unsigned short x, unsigned short y, unsigned short
     YgFont_SetEhPckt(list);
     YgFont_SetSize(12, 12);
     YgFont_SetDefaultColor(0xFF000000);
+#ifdef REGION_JP
+    if (YgSys_GetLang() != 0)
+        YgFont_SetMatrixFontFlg(1);
+#else
     if (YgSys_GetLang() != 0) {
         YgFont_SetMatrixFontFlg(1);
         YgFont_SetWordSeparateFlg(0);
     }
+#endif
     name = CARD_GetCardName(e->id);
     YgFont_PrintLine64((unsigned int)tx << 6, (y + 2) << 6, (w - 54) << 6, name); /* cast: no CSE of tx with the branches */
+#ifdef REGION_JP
+    YgFont_SetMatrixFontFlg(0);
+#else
     if (YgSys_GetLang() != 0) {
         YgFont_SetMatrixFontFlg(0);
         YgFont_SetWordSeparateFlg(1);
     }
+#endif
     list = YgFont_GetEhPckt();
     if (attr - 7 < 2u) {
         type = CARD_GetIcon(e->id);
@@ -1057,15 +1072,24 @@ void *dt_draw_row_small(void *list, unsigned short x, unsigned short y, unsigned
     YgFont_SetEhPckt(list);
     YgFont_SetSize(12, 12);
     YgFont_SetDefaultColor(0xFF000000);
+#ifdef REGION_JP
+    if (YgSys_GetLang() != 0)
+        YgFont_SetMatrixFontFlg(1);
+#else
     if (YgSys_GetLang() != 0) {
         YgFont_SetMatrixFontFlg(1);
         YgFont_SetWordSeparateFlg(0);
     }
+#endif
     YgFont_PrintLine64((x + 27) << 6, y << 6, (w - 27) << 6, CARD_GetCardName(e->id));
+#ifdef REGION_JP
+    YgFont_SetMatrixFontFlg(0);
+#else
     if (YgSys_GetLang() != 0) {
         YgFont_SetMatrixFontFlg(0);
         YgFont_SetWordSeparateFlg(1);
     }
+#endif
     list = YgFont_GetEhPckt();
     if (YgSys_GetLang() != 0)
         YgFont_SetWordSeparateFlg(1);
