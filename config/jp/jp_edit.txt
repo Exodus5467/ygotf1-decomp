@@ -27,6 +27,7 @@ libdeck_tutorial/dt_input  JP edit batch
 libdeck_tutorial/dt_lists  JP edit batch
 libdeck_tutorial/dt_main  JP edit batch
 libdeck_tutorial/dt_pane  JP edit batch
+libdeck_tutorial/dt_parts  JP edit: dt_draw_help help box 0xBC
 libdeck_tutorial/dt_res  JP edit batch
 libdeck_tutorial/dt_sort  JP edit batch
 libselect_card/sc_filter  JP edit batch
