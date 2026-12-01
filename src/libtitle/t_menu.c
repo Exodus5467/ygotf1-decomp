@@ -3,6 +3,7 @@
 /* Main menu of the title (state 9): entering it (with the save check), the per-frame dispatch and
    draw, the main list and its three sub lists, each with the callback that prints the item labels. */
 #include "libtitle.h"
+#include "region.h"
 
 int title_menu_anim(void);
 void title_main_menu_update(void);
@@ -230,11 +231,18 @@ void title_menu_open(int cursor)
         m->y = 61;
         m->h = 26;
     } else {
+#ifdef REGION_JP
+        m->x = 160;
+        m->w = 160;
+        m->y = 50;
+        m->h = 26;
+#else
         m->n = 8;
         m->x = 140;
         m->y = 61;
         m->w = 200;
         m->h = 26;
+#endif
     }
     m->n--;
     tmenu_set_fade(m, 4, 1);
@@ -355,9 +363,9 @@ void title_sub_open_play(void)
         m->w = 160;
         m->h = 26;
     } else {
-        m->x = 160;
+        m->x = JPV(160, 180);
         m->y = 70;
-        m->w = 200;
+        m->w = JPV(200, 160);
         m->h = 26;
     }
     m->style = 4;
@@ -451,9 +459,9 @@ void title_sub_open_extra(void)
         m->w = 160;
         m->h = 26;
     } else {
-        m->x = 160;
+        m->x = JPV(160, 180);
         m->y = 118;
-        m->w = 200;
+        m->w = JPV(200, 160);
         m->h = 26;
     }
     m->style = 4;
@@ -540,9 +548,9 @@ void title_sub_open_opt(void)
         m->w = 160;
         m->h = 26;
     } else {
-        m->x = 160;
+        m->x = JPV(160, 180);
         m->y = 70;
-        m->w = 200;
+        m->w = JPV(200, 160);
         m->h = 26;
     }
     m->style = 4;

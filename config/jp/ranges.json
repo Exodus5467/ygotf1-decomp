@@ -6844,7 +6844,7 @@
     "0x882f398": 142798892
    },
    "qualified": false,
-   "why": "uses tfd_entry_draw, which has no JP address; tfd_sprite_draw is small"
+   "why": "edited for JP"
   },
   "t_fdduelist": {
    "map": {
@@ -6935,8 +6935,8 @@
     "0x882a97c": 142779932,
     "0x882aa70": 142780176
    },
-   "qualified": false,
-   "why": "title_menu_open is small"
+   "qualified": true,
+   "why": "edited for JP"
   },
   "t_msg": {
    "map": {

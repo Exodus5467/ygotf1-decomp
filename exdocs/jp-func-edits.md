@@ -136,3 +136,31 @@ diferença JP se repete em cada uma. Mesmo fluxo sem o region_loop.
   só o link mostrou a troca de import.
 - Ainda em asm nessas famílias, com diferenças de 100 a 280 palavras: `*_draw_row(_small)`, `*_fmenu_open/draw_values`,
   `*_action_step2`, `*_action_mark_open`, `*_layout_scroll`, `dk/dt_move`, `dk_help`, `dt_lesson`, `sc_input_mark`.
+
+## Atualização 2026-12-01 (3): 706/783, dados diferentes e constantes (sem o region_loop)
+
+Mesmo fluxo sem o loop (`_qual.py`, `_regen2.sh`, gate `_check.sh` + `_checkall.sh`; scripts em `build/`, gitignored).
+Helper novo (scratch, `build/_jpf.sh MODULE FILE FUNC [ctx]`): diff unificado do original JP contra a compilação `-DREGION_JP` de
+uma função, com os operandos relocados mascarados e a lista de chamadas do original por nome.
+
+- **Dados diferentes (8 arquivos)**: `dk_draw` (JP não tem `dk_title_x`; `@data` vazio mapeia a<b iguais, `splat_config.py` pula
+  o `@data` vazio), `rv_menu` (`rv_menu_items[1]`), `ca_index` (alfabeto de 26 letras), `modmgr` (`SYSTEM_MODULES` 5 e 6 com 0,0),
+  `shop_main` (`shop/all.ehp`), `dd_chr_models2/3` (poses de repouso de chr19/chr40), `menu_widget` (um idioma só: 4 textos, sem
+  `YgFont_GetFontSizeFit64`). O mapa de dados por âncoras estava errado em `dk_draw` e `menu_widget` (início do bloco no JP achado
+  pelos bytes); em `dmgr_partner` e `t_partner` o início do `@data` sobe porque a tabela de nomes de arquivo tem 32 entradas no JP
+  (38 no US): `names[38][0x40]` local ou global vira `[32]` e o bloco `d_menu_partner_*` some.
+- **Constantes**: `JPV(us, jp)` em `region.h`. `Ms_UtilityInit` modo 5/6 -> 4/5 (o JP reaproveita o `4` do `switch`), passo do menu de
+  opções 3 -> 2 (`first`, `tcfg_create`, `opt_init`), `fbm_update`, espaçamento das setas 68 -> 48 (`tcfg_arrows`).
+  `SLOT_RECIPE_OFF`/`sizeof(PlayerSlot)` no `duel_finish` (e `duel_deck_stats_cur` ganhou `jpaddr:0x0891A330`); `DMGR_GS_SIZE` 0x700 em
+  `dmgr_main` (já tem 22/23; falta `dmgr_voices_load`); buffers `name[DECK_NAME_LEN]` nos `*_draw_deck`.
+- **Estrutura**: `dd_ev_36()` não é chamada no fim de `dd_ev_03/49`; `tcfg_update` sem o caso especial do passo 3 (JP decrementa e
+  só então testa a língua); `YgAdh_Init` sem zerar `net_umd_count/net_pad_count`; `t_menu` com `x/w` do ramo "não japonês" 180/160
+  e o ramo do menu principal `x=160 w=160 y=50 h=26`.
+- **Janelas de mensagem** (`t_msg`, `f_msg`, `shop_msgwin`, `tut_text`: mesmas funções, mesmos números de palavras): no JP `gap` é
+  sempre 1 (sem o `switch (YgSys_GetSaleZone())`) e a soma é `i * 1`; ordem dos locais `flags` depois de `i, y, extra` no shop. Falta
+  `*_draw` (189 palavras) e `*_paginate`/`measure` (74): reescritos, mesmos em quatro arquivos.
+- **Não explicado**: `t_fddraw` bate 8/8 no `check_file`, mas qualificado o link JP desloca o `.data` em 0x170 (os rodatas e o `@data`
+  têm o mesmo tamanho do US). Fica em `jp_todo.txt`.
+- **Reescritos (ficam em asm)**: `net_main` (`YgAdh_Update`: outra máquina de estados), `dd_help_window`/`dd_help_launch`/`dd_help_index`
+  (janela de ajuda), `t_lang` (`tlang_update`), `cardinfo`/`cardlist`/`font`, `dmgr_result`, `drec_draw`, `f_egg`, `f_pdamenu`,
+  `dd_duel_options`/`t_cfgdraw` (`draw`/`row`/`text`).

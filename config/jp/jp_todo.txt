@@ -31,9 +31,8 @@ libfield/f_pdamenu 18/22 functions match
 libshop/shop_list 10/13 functions match
 libshop/shop_msgwin 15/20 functions match
 libtitle/t_cfgdraw 3/7 functions match
-libtitle/t_fddraw 5/8 functions match
 libtitle/t_fdvscpu 13/24 functions match
 libtitle/t_lang 3/6 functions match
-libtitle/t_menu 12/16 functions match
 libtitle/t_msg 8/12 functions match
 libtutorial/tut_text 18/23 functions match
+libtitle/t_fddraw 8/8 functions match in check_file, but qualified the JP link shifts .data by 0x170 (rodata/data order?); not explained yet

@@ -87,10 +87,10 @@ void *tfd_sprite_draw(void *list, unsigned short i, int x, int y, int w, int h)
     int id;
     int kind = 5;
 
-    if (title.sub == 4)
+    if (title.sub == TSUB(4))
         e = &l->seat[i + mw->scroll];
     style = 9;
-    if (t->sub == 4) {
+    if (t->sub == TSUB(4)) {
         switch (e->kind) {
         case 0:
             if (e->b5)
@@ -163,7 +163,7 @@ void *tfd_sprite_draw(void *list, unsigned short i, int x, int y, int w, int h)
                 icon = 7;
                 break;
             }
-            if (e->side == 0 || (t->sub == 5 && t->step2 < 2)) {
+            if (e->side == 0 || (t->sub == TSUB(5) && t->step2 < 2)) {
                 icon = 0xB;
                 id = 0;
             }
@@ -184,7 +184,7 @@ void *tfd_sprite_draw(void *list, unsigned short i, int x, int y, int w, int h)
                 text = e->card_name;
                 tw = 0xA7;
             }
-            if (e->side == 0 || (t->sub == 5 && t->step2 < 3)) {
+            if (e->side == 0 || (t->sub == TSUB(5) && t->step2 < 3)) {
                 icon = 0xB;
                 id = 0;
                 text = 0;
@@ -200,7 +200,7 @@ void *tfd_sprite_draw(void *list, unsigned short i, int x, int y, int w, int h)
                 tw = 0x38;
                 id = e->lo + 0x68;
             }
-            if (e->side == 0 || (t->sub == 5 && t->step2 < 5)) {
+            if (e->side == 0 || (t->sub == TSUB(5) && t->step2 < 5)) {
                 icon = 0xB;
                 id = 0;
             }
@@ -230,7 +230,7 @@ void *tfd_sprite_draw(void *list, unsigned short i, int x, int y, int w, int h)
                 tw = 0x34;
                 id = e->hi + 0x6D;
             }
-            if (e->side == 0 || (t->sub == 5 && t->step2 < 6)) {
+            if (e->side == 0 || (t->sub == TSUB(5) && t->step2 < 6)) {
                 icon = 0xB;
                 id = 0;
             }
@@ -245,11 +245,11 @@ void *tfd_sprite_draw(void *list, unsigned short i, int x, int y, int w, int h)
             iy = by;
             tw = 0x9D;
             switch (t->sub) {
-            case 5:
+            case TSUB(5):
                 id = 0x10;
                 break;
-            case 6:
-            case 7:
+            case TSUB(6):
+            case TSUB(7):
                 if (kind != 1)
                     id = 0x11;
                 else
@@ -264,7 +264,7 @@ void *tfd_sprite_draw(void *list, unsigned short i, int x, int y, int w, int h)
             fstyle = 0xE;
             color = 0xFF004040;
             fk = 0x5D;
-            if (t->sub == 5)
+            if (t->sub == TSUB(5))
                 icon = 2;
             else if (id > 0xE)
                 icon = 1;
@@ -320,9 +320,9 @@ int tfd_sprite_slidein(void)
     int id = 0;
 
     switch (title.sub) {
-    case 4:
+    case TSUB(4):
         break;
-    case 5:
+    case TSUB(5):
         if (t->step == 0xB) {
             switch (t->step2) {
             case 0:
@@ -352,29 +352,29 @@ int tfd_sprite_slidein(void)
             }
         }
         break;
-    case 6:
+    case TSUB(6):
         id = 0x3E;
         break;
-    case 7:
+    case TSUB(7):
         id = 0x42;
         break;
-    case 8:
-    case 9:
-    case 0xA:
-    case 0xB:
-    case 0xC:
-    case 0xD:
-    case 0xE:
-    case 0xF:
-    case 0x10:
+    case TSUB(8):
+    case TSUB(9):
+    case TSUB(0xA):
+    case TSUB(0xB):
+    case TSUB(0xC):
+    case TSUB(0xD):
+    case TSUB(0xE):
+    case TSUB(0xF):
+    case TSUB(0x10):
         break;
-    case 0x11:
+    case TSUB(0x11):
         id = 0x25;
         break;
-    case 0x12:
+    case TSUB(0x12):
         id = 0x26;
         break;
-    case 0x13:
+    case TSUB(0x13):
         id = 0x27;
         break;
     }
@@ -393,16 +393,16 @@ void *tfd_sprite_anim(void *list, int i, int x, int y, int w, int h)
     int need;
 
     switch (title.sub) {
-    case 4:
+    case TSUB(4):
         id = 0x19;
         break;
-    case 5:
+    case TSUB(5):
         id = 0x1A;
         if (t->step2 < 6)
             color = 0xFF808080;
         break;
-    case 6:
-    case 7:
+    case TSUB(6):
+    case TSUB(7):
         n = 0;
         if (o->kind == 0)
             need = 1;
@@ -415,30 +415,30 @@ void *tfd_sprite_anim(void *list, int i, int x, int y, int w, int h)
         if (n < need)
             color = 0xFF808080;
         break;
-    case 8:
+    case TSUB(8):
         id = 0x21;
         break;
-    case 9:
+    case TSUB(9):
         id = 0x21;
         break;
-    case 0xA:
-    case 0xB:
-    case 0xC:
-    case 0xD:
+    case TSUB(0xA):
+    case TSUB(0xB):
+    case TSUB(0xC):
+    case TSUB(0xD):
         break;
-    case 0xE:
+    case TSUB(0xE):
         id = 0x20;
         break;
-    case 0xF:
-    case 0x10:
+    case TSUB(0xF):
+    case TSUB(0x10):
         break;
-    case 0x11:
+    case TSUB(0x11):
         id = 0x1D;
         break;
-    case 0x12:
+    case TSUB(0x12):
         id = 0x1C;
         break;
-    case 0x13:
+    case TSUB(0x13):
         id = 0x1E;
         break;
     }

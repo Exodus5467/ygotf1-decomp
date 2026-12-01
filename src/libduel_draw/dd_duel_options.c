@@ -5,6 +5,7 @@
    groups of rows (auto-advance, speed, volumes, display mode, flags), edited with the d-pad;
    one button keeps the new values, the other restores the saved ones. Opened from the duel menu. */
 #include "dd_duelui.h"
+#include "region.h"
 
 typedef struct OptValues {             /* the settings edited by the window, 4 bytes */
     unsigned char auto_on : 1;         /* YgSys_IsTutolial */
@@ -105,7 +106,7 @@ void opt_init(void *heap, void *pack, int full)
         o->color = 0xFFFFFFFF;
         o->color_sel = 0xFF000000;
     } else {
-        o->cursor = 3;
+        o->cursor = JPV(3, 2);
         o->color = 0xFF000000;
         o->color_sel = 0xFF000000;
     }
@@ -786,7 +787,7 @@ void *opt_arrows_draw(void *list, Options *c, int x, int y, unsigned char pos, u
     off = ((OptRect2 *)s)->s[1];
     for (i = 0; i < 2; i++) {
         show = 1;
-        sx = x + i * 68;
+        sx = x + i * JPV(68, 48);
         if (!i) {
             cur = *(OptRectA *)&s[0];
             if ((unsigned char)pos == 0)

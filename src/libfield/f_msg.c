@@ -404,6 +404,9 @@ void fmsg_layout(void)
     int i;
     int x, y, w, h;
 
+#ifdef REGION_JP
+    gap = 1;
+#else
     switch (YgSys_GetSaleZone()) {
     case 0:
     case 1:
@@ -413,6 +416,7 @@ void fmsg_layout(void)
         gap = 3;
         break;
     }
+#endif
     m->cur = 0;
     m->pos = 0;
     ygBasicWindow_GetWndStringRect(&m->menu, d, &x, &y, &w, &h);
@@ -425,7 +429,11 @@ void fmsg_layout(void)
         m->line[i].h = lh;
         m->line[i].start = 0;
         if (YgSys_GetSaleZone())
+#ifdef REGION_JP
+            m->line[i].y += i * 1;
+#else
             m->line[i].y += i * gap;
+#endif
     }
     fmsg_font_end(flags);
 }
@@ -440,6 +448,9 @@ void fmsg_place(void)
     int i;
     int gap;
 
+#ifdef REGION_JP
+    gap = 1;
+#else
     switch (YgSys_GetSaleZone()) {
     case 0:
     case 1:
@@ -449,6 +460,7 @@ void fmsg_place(void)
         gap = 3;
         break;
     }
+#endif
     m->def.x = m->pos2.x;
     m->def.y = m->pos2.y;
     ygBasicWindow_GetWndStringRect(&m->menu, d, &x, &y, &w, &h);
@@ -457,7 +469,11 @@ void fmsg_place(void)
         m->line[i].x = x;
         m->line[i].y = y + i * lh;
         if (YgSys_GetSaleZone())
+#ifdef REGION_JP
+            m->line[i].y += i * 1;
+#else
             m->line[i].y += i * gap;
+#endif
     }
     fmsg_font_end(flags);
 }
@@ -476,6 +492,9 @@ unsigned short fmsg_font_begin(void)
     unsigned short flags = YgFont_GetDrawOption();
     int gap;
 
+#ifdef REGION_JP
+    gap = 1;
+#else
     switch (YgSys_GetSaleZone()) {
     case 0:
     case 1:
@@ -485,6 +504,7 @@ unsigned short fmsg_font_begin(void)
         gap = 3;
         break;
     }
+#endif
     if (YgSys_GetSaleZone() == 0) {
         YgFont_SetJpnTabooFlg(1);
         YgFont_SetRubyCharFlg(m->wide);

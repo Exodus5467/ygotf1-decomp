@@ -138,7 +138,7 @@ void *tlang_draw(void *list)
     Title *const t = &title;
     TMenu *const m = &title.tm[0];
 
-    if (title.sub < 5) {
+    if (title.sub < TSUB(5)) {
         list = title_ehf_draw(list, 6);
         list = title_ehf_draw(list, 5);
         if (t->sub > 0) {

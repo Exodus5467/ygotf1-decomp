@@ -51,6 +51,9 @@ static inline int shop_line_gap(void)
 {
     int gap;
 
+#ifdef REGION_JP
+    gap = 1;
+#else
     switch (YgSys_GetSaleZone()) {
     case 0:
     case 1:
@@ -60,6 +63,7 @@ static inline int shop_line_gap(void)
         gap = 3;
         break;
     }
+#endif
     return gap;
 }
 
@@ -417,10 +421,17 @@ void shop_msg_layout(void)
     ShopMsgWin *m = &shop_msg;
     MenuItemDef *d = &shop_msg.def;
     ShopMsgLine *l;
+#ifdef REGION_JP
+    int gap;
+    int lh;
+    int i, y, extra;
+    unsigned short flags = shop_msg_font_push();
+#else
     unsigned short flags = shop_msg_font_push();
     int gap;
     int lh;
     int i, y, extra;
+#endif
     int x0, y0, w0, h0;
 
     gap = shop_line_gap();
@@ -436,7 +447,11 @@ void shop_msg_layout(void)
         m->lines[i].h = lh;
         m->lines[i].start = 0;
         if (YgSys_GetSaleZone())
+#ifdef REGION_JP
+            m->lines[i].y += i * 1;
+#else
             m->lines[i].y += i * gap;
+#endif
     }
     shop_msg_font_pop(flags);
 }
@@ -447,10 +462,17 @@ void shop_msgwin_place(void)
     ShopMsgWin *m = &shop_msg;
     MenuItemDef *d = &shop_msg.def;
     ShopMsgLine *l;
+#ifdef REGION_JP
+    int gap;
+    int lh;
+    int i, y, extra;
+    unsigned short flags = shop_msg_font_push();
+#else
     unsigned short flags = shop_msg_font_push();
     int gap;
     int lh;
     int i, y, extra;
+#endif
     int x0, y0, w0, h0;
 
     gap = shop_line_gap();
@@ -462,7 +484,11 @@ void shop_msgwin_place(void)
         m->lines[i].x = x0;
         m->lines[i].y = y0 + i * lh;
         if (YgSys_GetSaleZone())
+#ifdef REGION_JP
+            m->lines[i].y += i * 1;
+#else
             m->lines[i].y += i * gap;
+#endif
     }
     shop_msg_font_pop(flags);
 }

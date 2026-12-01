@@ -3,6 +3,7 @@
 /* Drawing of the options screen (tcfg): the framed groups of rows, each row's label and its control
    (volume meter, left/right value with arrows, on/off check), and the option_msg_X.bin texts. */
 #include "libtitle.h"
+#include "region.h"
 
 typedef struct TCfgSpr {               /* u, v, w, h of a panel piece */
     short u, v, w, h;
@@ -502,7 +503,7 @@ void *tcfg_arrows(void *list, TCfg *c, int x, int y, unsigned char pos, unsigned
     off = ((TCfgSpr2 *)s)->s[1];
     for (i = 0; i < 2; i++) {
         show = 1;
-        sx = x + i * 68;
+        sx = x + i * JPV(68, 48);
         if (!i) {
             cur = *(TCfgSprA *)&s[0];
             if ((unsigned char)pos == 0)

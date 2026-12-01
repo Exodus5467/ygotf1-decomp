@@ -83,6 +83,11 @@ typedef struct DmgrModArgs {           /* EhModule_LoadEx option block */
     int a, b, c, d;
 } DmgrModArgs;
 
+#ifdef REGION_JP
+#define DMGR_GS_SIZE 0x700  /* GameState: 0x40 smaller in JP */
+#else
+#define DMGR_GS_SIZE 0x740
+#endif
 typedef struct DuelMgr {               /* dmgr 0x0931BCB0, 0x92C bytes zeroed by dmgr_main */
     unsigned char pad00[0x10];
     int frame;                         /* +0x010 draw frames */
@@ -109,7 +114,7 @@ typedef struct DuelMgr {               /* dmgr 0x0931BCB0, 0x92C bytes zeroed by
     int swap_loaded;                   /* +0x1D4 libdeck_swap */
     int load_step;                     /* +0x1D8 */
     unsigned char cfg_save[8];         /* +0x1DC SysSave +0x5C during free duels */
-    unsigned char gs_save[0x740];      /* +0x1E4 game state at scene start */
+    unsigned char gs_save[DMGR_GS_SIZE];      /* +0x1E4 game state at scene start */
     void *heap_big;                    /* +0x924 */
     void *heap;                        /* +0x928 */
 } DuelMgr;

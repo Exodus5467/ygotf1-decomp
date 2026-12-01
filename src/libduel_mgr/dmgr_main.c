@@ -188,7 +188,7 @@ int dmgr_main(void)
         YgSys_SetDuelOption(2, 0);
         YgSys_SetAutoDuel(1);
     }
-    memcpy(dmgr.gs_save, gs, 0x740);
+    memcpy(dmgr.gs_save, gs, DMGR_GS_SIZE);
     while (!dmgr.quit) {
         switch (dmgr.state) {
         case 2:
@@ -325,7 +325,7 @@ int dmgr_main(void)
                 res->duels[2] = 0;
                 res->duels[1] = 0;
                 res->duels[0] = 0;
-                memcpy(gs, dmgr.gs_save, 0x740);
+                memcpy(gs, dmgr.gs_save, DMGR_GS_SIZE);
                 dmgr.state = 2;
                 break;
             }
