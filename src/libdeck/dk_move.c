@@ -6,6 +6,7 @@
    deck limits, and the slot positions on screen. */
 #include "libdeck.h"
 #include "menu.h"
+#include "region.h"
 
 typedef struct DkHist {                /* undo record (dk_hist_push), 10 bytes */
     unsigned char src : 4;             /* source list */
@@ -205,10 +206,10 @@ int dk_flight_open(void)
     it->style = 2;
     it->x = dk_flight->x;
     it->y = dk_flight->y;
-    it->w = 0xE0;
+    it->w = JPV(0xE0, 0xAE);
     it->h = 0x27;
     it->color = 0xFFFFFFFF;
-    if (dk_flight->w <= 0x70)
+    if (dk_flight->w <= JPV(0x70, 0x57))
         it->tab = 3;
     else
         it->tab = 4;
@@ -751,8 +752,8 @@ void dk_flight_window_pos(void)
     unsigned short off = tp;
     unsigned short len = tp >> 16;
 
-    if (lay->w < off + 0xE0)
-        dk_flight->x = lay->x + lay->w - 0xE0;
+    if (lay->w < off + JPV(0xE0, 0xAE))
+        dk_flight->x = lay->x + lay->w - JPV(0xE0, 0xAE);
     else
         dk_flight->x = lay->x + off;
     dk_flight->w = (unsigned int)len / 2 + (lay->x + off) - dk_flight->x;

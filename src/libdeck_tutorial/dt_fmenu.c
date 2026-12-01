@@ -6,6 +6,7 @@
    tick and the label of each value; the lesson gives both menus their input and may lock their
    buttons. */
 #include "libdeck_tutorial.h"
+#include "region.h"
 
 typedef struct DtButton {
     unsigned short res;
@@ -383,10 +384,12 @@ void dt_fmenu_open_values(unsigned short f)
         m->count = 6;
         break;
     case 7:
-        def->w = 0xB7;
+        def->w = JPV(0xB7, 0xA3);
         def->h = 0xCB;
+#ifndef REGION_JP
         def->pad_l += 10;
         def->pad_r += 10;
+#endif
         def->y = dt_fmenu->kinds->def.y - 0x16;
         m->count = 6;
         break;
@@ -413,7 +416,11 @@ void *dt_draw_fmenu_values(void *list, int x, int y, int w, int h)
     int ox = (m->item_w - 0x11) / 2;
     int oy = (m->item_h - 0x11) / 2;
     int bx = x;
+#ifdef REGION_JP
+    int bw;
+#else
     int bw = m->def.w - 0xD;
+#endif
     void *gim;
     unsigned short *label;
     unsigned int v;
@@ -423,10 +430,15 @@ void *dt_draw_fmenu_values(void *list, int x, int y, int w, int h)
     int tx;
     int ty;
 
+#ifndef REGION_JP
     if (w < bw)
         bx -= (bw - w) / 2;
+#endif
     gim = dt_eres_get(0x8006);
     if (gim != 0) {
+#ifdef REGION_JP
+        bw = m->def.w - 0xD;
+#endif
         list = EhPckt_GuAmbientColor(list, 0xFFFFFFFF);
         list = EhPckt_GuTexFilter(list, 0, 0);
         list = EhGimPckt_SetTextureSimple(list, gim);
@@ -444,7 +456,11 @@ void *dt_draw_fmenu_values(void *list, int x, int y, int w, int h)
             YgFont_SetSize(12, 12);
             YgFont_SetDefaultColor(0xFFFFFFFF);
             YgFont_SetEhPckt(list);
+#ifdef REGION_JP
+            YgFont_PrintLine64((bx + 4) << 6, (y - 0xF) << 6, (480 - (bx + 4)) << 6, label);
+#else
             YgFont_PrintLineFit64((bx + 4) << 6, (y - 0xF) << 6, (bw - 8) << 6, label);
+#endif
             list = YgFont_GetEhPckt();
         }
     }

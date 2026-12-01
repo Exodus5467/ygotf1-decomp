@@ -166,3 +166,6 @@ libduel_draw/dd_help_launch  hl_allowed inlined into hl_open (no duel-setting/xD
 libduel_draw/dd_help_window  JP: no language branches (y 6, font flags)
 libduel_draw/dd_help_index  JP: no language branch in hidx_font, no +1 in widths
 libduel_draw/dd_help_scene  JP: fixed layout (no language switch), PrintLine64
+libdeck/dk_action  step2 without the done close, mark_open without max_w
+libdeck/dk_fmenu  values window width, no bx recentre, PrintLine64 label
+libdeck_tutorial/dt_fmenu  fmenu values window like dk_fmenu

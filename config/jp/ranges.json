@@ -1888,8 +1888,8 @@
     "0x882300c": 142748928,
     "0x8823084": 142749048
    },
-   "qualified": false,
-   "why": "dk_action_step2 is medium"
+   "qualified": true,
+   "why": "edited for JP"
   },
   "dk_cards": {
    "map": {
@@ -1934,8 +1934,8 @@
     "0x8822f94": 142748808,
     "0x882300c": 142748928
    },
-   "qualified": false,
-   "why": "dk_fmenu_open_values is medium"
+   "qualified": true,
+   "why": "edited for JP"
   },
   "dk_help": {
    "map": {
@@ -2172,8 +2172,8 @@
     "0x881a224": 142713140,
     "0x881a2d4": 142713316
    },
-   "qualified": false,
-   "why": "ds_draw_fmenu_kind is close"
+   "qualified": true,
+   "why": "edited for JP"
   },
   "ds_icons": {
    "map": {
@@ -2358,8 +2358,8 @@
     "0x8821f74": 142745048,
     "0x8822024": 142745224
    },
-   "qualified": false,
-   "why": "dt_fmenu_open_values is medium"
+   "qualified": true,
+   "why": "edited for JP"
   },
   "dt_input": {
    "map": {
@@ -6226,8 +6226,8 @@
     "0x881b460": 142716644,
     "0x881b510": 142716820
    },
-   "qualified": false,
-   "why": "sc_draw_fmenu_kind is close"
+   "qualified": true,
+   "why": "edited for JP"
   },
   "sc_info": {
    "map": {
