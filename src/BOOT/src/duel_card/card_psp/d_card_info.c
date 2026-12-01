@@ -1,11 +1,265 @@
-// @range 0x0884EA38-0x08850A70
-// @rodata 0x088AEB84-0x088AEBB4
-/* Hard-coded card groups: membership tests on card ids (4000..6957), special classes and alternate
-   ids used by the duel engine and menus. Every list is a switch; the original author appended a few
-   ids at the end of some lists, so the case order is not always ascending (it determines the code). */
+// @range 0x0884DF78-0x08850A70
+// @rodata 0x088AEB10-0x088AEBB4
+/* original file: src\duel_card\card_psp\d_card_info.c (JP BOOT debug info, symbols/jp/BOOT.files.tsv); was the end of card_db.c and card_groups.c: card tests and archetype groups */
+
 #include "psp.h"
+#include "libc.h"
+#include "ehsys.h"
 #include "game.h"
 #include "card_db.h"
+void *EhFolder_SearchFile(void *pack, const char *name, int flags);
+void EhFolder_CreateFromMemory(int slot, void *pack);
+int EhFile_GetFileSize(int dir, const char *name);
+void EhFile_NbRead(int dir, const char *name, void *buf, int size, int (*cb)(void *, int), void *arg);
+unsigned short *YgSys_GetStrFromResource(void *table, int i);
+int YgSys_GetLang(void);
+int YgSys_IsAutoDuel(void);
+int YgSys_GetLimitation(unsigned short id);         /* u16 results used unmasked here: declared int */
+int YgSys_GetLimitation_Default(unsigned short id);
+int YgSys_IsExtra(unsigned int bit);
+void *tgModel_Create(void *data, int flags);
+void tgModel_SetUniqueMotion(void *model, void *anim);
+void tgModel_SetCurrentMotion(void *model, int idx, int flags);
+void tgModel_SetCurrentMaterialAnimation(void *model, void *anim);
+void tgModel_Animate(void *model, void *dt);
+void tgModel_Draw(void *model, void *params);
+int YgSys_Recipe_CompareOfQsort(const void *a, const void *b);
+static int lDuelCard_CallBack(void *arg, int size);
+
+/* Icon index for the attribute: 0 none/divine, 1 light-ish, 2 dark/earth, 3 water/fire, 4.. spells/traps. */
+int CARD_GetFrame(int id)
+{
+    switch (CARD_GetKind(id)) {
+    case 0: return 0;
+    case 1: return 1;
+    case 2: return 3;
+    case 3: return 3;
+    case 4: return 2;
+    case 5: return 2;
+    case 6: return 1;
+    case 7: return 1;
+    case 8: return 1;
+    case 9: return 0;
+    case 10: return 4;
+    case 11: return 5;
+    case 12: return 6;
+    case 13: return 7;
+    case 14: return 8;
+    case 15: return 9;
+    default: return 0;
+    }
+}
+
+/* Next card of an alternate-art cycle (Harpie Lady, Toon..., Dark Magician...). */
+int CARD_GetSameCard(int id)
+{
+    int r;
+
+    switch (id) {
+    case 0xFA6: r = 0xFA7; break;
+    case 0xFA7: r = 0xFA6; break;
+    case 0x12E5: r = 0x1303; break;
+    case 0x1303: r = 0x12E5; break;
+    case 0xFC9: r = 0x142D; break;
+    case 0x142D: r = 0xFC9; break;
+    case 0xFE4: r = 0x1477; break;
+    case 0x1477: r = 0x182A; break;
+    case 0x182A: r = 0x182B; break;
+    case 0x182B: r = 0x182C; break;
+    case 0x182C: r = 0xFE4; break;
+    case 0x10F4: r = 0x150B; break;
+    case 0x150B: r = 0x10F4; break;
+    case 0x14F9: r = 0x154F; break;
+    case 0x154F: r = 0x1550; break;
+    case 0x1550: r = 0x1551; break;
+    case 0x1551: r = 0x14F9; break;
+    case 0x1730: r = 0x1731; break;
+    case 0x1731: r = 0x1730; break;
+    case 0x1670: r = 0x1671; break;
+    case 0x1671: r = 0x1672; break;
+    case 0x1672: r = 0x1670; break;
+    default: r = id; break;
+    }
+    return r;
+}
+
+/* Nonzero when a and b are the same card or alternate arts of each other. */
+int CARD_IsThisSameCard(int a, int b)
+{
+    if (a == b)
+        return 1;
+    switch (a) {
+    case 0xFA6: case 0xFA7:
+        if ((unsigned int)(b - 0xFA6) < 2)
+            return 1;
+        break;
+    case 0x12E5: case 0x1303:
+        if (b == 0x12E5 || b == 0x1303)
+            return 1;
+        break;
+    case 0xFC9: case 0x142D:
+        if (b == 0xFC9 || b == 0x142D)
+            return 1;
+        break;
+    case 0xFE4: case 0x1477: case 0x182A: case 0x182B: case 0x182C:
+        if (b == 0xFE4 || b == 0x1477 || (unsigned int)(b - 0x182A) < 3)
+            return 1;
+        break;
+    case 0x10F4: case 0x150B:
+        if (b == 0x10F4 || b == 0x150B)
+            return 1;
+        break;
+    case 0x14F9: case 0x154F: case 0x1550: case 0x1551:
+        if (b == 0x14F9 || (unsigned int)(b - 0x154F) < 3)
+            return 1;
+        break;
+    case 0x1730: case 0x1731:
+        if ((unsigned int)(b - 0x1730) < 2)
+            return 1;
+        break;
+    case 0x1670: case 0x1671: case 0x1672:
+        if ((unsigned int)(b - 0x1670) < 3)
+            return 1;
+        break;
+    }
+    return 0;
+}
+
+int CARD_IsMonster(int id)
+{
+    int r = id != 0;
+
+    if (r)
+        r = CARD_GetAttr(id) < 8;
+    return r;
+}
+
+int CARD_IsThisNormalMonster(int id)
+{
+    return CARD_GetKind(id) == 0;
+}
+
+/* 0 for monster attributes 0/2/4/9, 1 for the others. */
+int CARD_IsThisEffectiveMonster(int id)
+{
+    switch (CARD_GetKind(id)) {
+    case 1: case 3: case 5: case 6: case 7: case 8: case 10: case 11: case 12:
+        return 1;
+    default: /* 0, 2, 4, 9 */
+        return 0;
+    }
+}
+
+int CARD_IsThisFusionMonster(int id)
+{
+    return CARD_GetFrame(id) == 3;
+}
+
+int CARD_IsThisRitualMonster(int id)
+{
+    return CARD_GetFrame(id) == 2;
+}
+
+int CARD_IsThisToken(int id)
+{
+    return CARD_GetKind(id) == 9;
+}
+
+int CARD_IsThisToonMonster(int id)
+{
+    return CARD_GetKind(id) == 6;
+}
+
+int CARD_IsThisSpiritMonster(int id)
+{
+    return CARD_GetKind(id) == 7;
+}
+
+int CARD_IsThisUnionMonster(int id)
+{
+    return CARD_GetKind(id) == 8;
+}
+
+/* Hard-coded card families used by the story (archetype checks). */
+int CARD_IsNamedToon(int id)
+{
+    switch (id) {
+    case 0x1123: case 0x127D: case 0x127E: case 0x127F: case 0x12A5: case 0x12BE: case 0x154A:
+    case 0x1561: case 0x1562: case 0x1563: case 0x1564: case 0x1565: case 0x1566:
+        return 1;
+    default:
+        return 0;
+    }
+}
+
+int CARD_IsNamedDemon(int id)
+{
+    switch (id) {
+    case 0xFBC: case 0x1070: case 0x107F: case 0x10AB: case 0x10D6: case 0x127F: case 0x12B5:
+    case 0x13E3: case 0x1441: case 0x14B7: case 0x14CD: case 0x14DA: case 0x165A: case 0x1682:
+    case 0x168C: case 0x168D: case 0x168E: case 0x168F: case 0x1690: case 0x1691: case 0x1692:
+    case 0x169D: case 0x16A4: case 0x1911:
+        return 1;
+    default:
+        return 0;
+    }
+}
+
+int CARD_IsNamedGraveKeeper(int id)
+{
+    switch (id) {
+    case 0x131D: case 0x1585: case 0x1586: case 0x1587: case 0x1588: case 0x1589: case 0x158A:
+    case 0x158B: case 0x158C: case 0x158D:
+        return 1;
+    default:
+        return 0;
+    }
+}
+
+int CARD_IsNamedGuardian(int id)
+{
+    switch (id) {
+    case 0xFFE: case 0x111C: case 0x11A7: case 0x1266: case 0x1452: case 0x164A: case 0x164B:
+    case 0x164C: case 0x164D: case 0x164E: case 0x164F: case 0x18B0: case 0x18BA:
+    case 0x152E: case 0x170B: /* appended after the sorted list: tests run in reverse source order */
+        return 1;
+    default:
+        return 0;
+    }
+}
+
+int CARD_IsNamedDarkScorpion(int id)
+{
+    switch (id) {
+    case 0x143F: case 0x1440: case 0x1531: case 0x161E: case 0x1656: case 0x1685: case 0x1686:
+    case 0x169E: case 0x16A3:
+        return 1;
+    default:
+        return 0;
+    }
+}
+
+int CARD_IsNamedAmazoness(int id)
+{
+    switch (id) {
+    case 0x143E: case 0x144B: case 0x14A4: case 0x14A6: case 0x14AB: case 0x14AF: case 0x14B0:
+    case 0x160D: case 0x160E: case 0x160F:
+        return 1;
+    default:
+        return 0;
+    }
+}
+
+int CARD_IsNamedNinja(int id)
+{
+    switch (id) {
+    case 0x117B: case 0x16B8: case 0x16B9: case 0x1754: case 0x17DF: case 0x18BE:
+        return 1;
+    default:
+        return 0;
+    }
+}
+
 
 int CARD_IsNamedLevel(int id)
 {

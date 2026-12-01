@@ -1,7 +1,7 @@
 # Build one C file (an original translation unit) from pieces of our files.
 # usage: python3 tools/cmerge.py OUT.c --head "marker lines|comment" PIECE...
 #   PIECE = src/BOOT/x.c:FIRST_FUNC:LAST_FUNC   (functions FIRST..LAST in source order, with the comments above them)
-#           src/BOOT/x.c:FIRST_FUNC:LAST_FUNC:nopre   (no preamble from this file)
+#           src/BOOT/x.c:FIRST_FUNC:LAST_FUNC:nopre   (no preamble from this file); :nodata (preamble without its data definitions)
 # Each piece contributes its preamble (lines before its first function definition, without the leading // @ markers and
 # the first comment block), deduplicated against what is already in OUT: #include by path, #define by name, typedef by
 # name, prototypes/externs by identifier, #if blocks by text. Initialized definitions (`... = ...;`, data) are never
@@ -89,7 +89,7 @@ def items(pre):
         blk = pre[i:j + 1]
         text = " ".join(blk)
         if re.search(r"=", text.split("/*")[0]) and not text.startswith("typedef"):
-            out.append((None, pend + blk))  # data definition: always kept
+            out.append(("data:", pend + blk))  # data definition: kept unless the piece says nodata
         else:
             m = re.search(r"(\w+)\s*(\(|\[|;|\)\s*\()", text.split("/*")[0]) if "(" not in text.split("/*")[0] else \
                 re.search(r"\(?\s*\**\s*(\w+)\s*\)?\s*\(", text.split("/*")[0])
@@ -124,9 +124,10 @@ def main():
             pre = lines[k:fs[0][1]]
             res.append("")
             for key, blk in items(pre):
-                if key is None or key.split("|")[0] not in seen:
+                if key == "data:" and "nodata" in opt: continue
+                if key is None or key == "data:" or key.split("|")[0] not in seen:
                     res += blk
-                    if key: seen.update(key.split("|"))
+                    if key and key != "data:": seen.update(key.split("|"))
         # anything between the first function of the piece and the previous function end (data definitions,
         # comments) belongs with the piece when the piece starts mid-file
         start = fs[a][1]
@@ -135,7 +136,7 @@ def main():
             for key, blk in items(gap):
                 if key is None or key.split("|")[0] not in seen:
                     res += [""] + blk
-                    if key: seen.update(key.split("|"))
+                    if key and key != "data:": seen.update(key.split("|"))
         res += [""] + lines[start:fs[b][2]]
         seen.update("decl:" + f[0] for f in fs[a:b + 1])  # later prototypes of these functions are dropped
     open(out_path, "w", encoding="utf8", newline="\n").write("\n".join(res).rstrip("\n") + "\n")
@@ -152,7 +153,7 @@ def selftest():
     fs = functions(["#ifdef A", "void g(void)", "#else", "int g(void)", "#endif", "{", "}"])
     assert fs == [("g", 0, 7)], fs
     keys = [k for k, _ in items(src[:6])]
-    assert keys == ["inc:\"a.h\"", "body:S|type:S", "decl:f", None], keys
+    assert keys == ["inc:\"a.h\"", "body:S|type:S", "decl:f", "data:"], keys
     print("cmerge selftest ok")
 
 

@@ -1,27 +1,5 @@
 {
  "BOOT": {
-  "card_db": {
-   "map": {
-    "0x884c8d0": 142918060,
-    "0x884ea38": 142926612,
-    "0x88aeae0": 143267232,
-    "0x88aeb84": 143267396,
-    "0x88eeba0": 143520672,
-    "0x88eef50": 143521616
-   },
-   "qualified": true,
-   "why": ""
-  },
-  "card_groups": {
-   "map": {
-    "0x884ea38": 142926612,
-    "0x8850a70": 142934860,
-    "0x88aeb84": 143267396,
-    "0x88aebb4": 143267444
-   },
-   "qualified": true,
-   "why": ""
-  },
   "ccc": {
    "map": {
     "0x8818e64": 142707876,
@@ -112,6 +90,14 @@
    },
    "qualified": true,
    "why": "edited for JP"
+  },
+  "common/efscrsys/efs_model": {
+   "map": {
+    "0x884d0fc": 142920152,
+    "0x884d2f8": 142920660
+   },
+   "qualified": true,
+   "why": ""
   },
   "common/efscrsys/efs_prim": {
    "map": {
@@ -1478,6 +1464,38 @@
    "qualified": true,
    "why": ""
   },
+  "src/duel_card/card_psp/Card_Info": {
+   "map": {
+    "0x884d794": 142921840,
+    "0x884df78": 142923860,
+    "0x88eef4c": 143521612,
+    "0x88eef50": 143521616
+   },
+   "qualified": true,
+   "why": ""
+  },
+  "src/duel_card/card_psp/d_card_info": {
+   "map": {
+    "0x884df78": 142923860,
+    "0x8850a70": 142934860,
+    "0x88aeb10": 143267280,
+    "0x88aebb4": 143267444
+   },
+   "qualified": true,
+   "why": ""
+  },
+  "src/duel_card/duel_card": {
+   "map": {
+    "0x884d404": 142920928,
+    "0x884d794": 142921840,
+    "0x88aeae0": 143267232,
+    "0x88aeb10": 143267280,
+    "0x88eee88": 143521416,
+    "0x88eef4c": 143521612
+   },
+   "qualified": true,
+   "why": ""
+  },
   "src/main/ygbasicwindow": {
    "map": {
     "0x88433f0": 142880520,
@@ -1576,6 +1594,16 @@
    "qualified": true,
    "why": "edited for JP"
   },
+  "src/main/ygsys_recipe": {
+   "map": {
+    "0x884c8d0": 142918060,
+    "0x884d0fc": 142920152,
+    "0x88eeba0": 143520672,
+    "0x88eee88": 143521416
+   },
+   "qualified": true,
+   "why": ""
+  },
   "src/main/ygsys_sysmsg": {
    "map": {
     "0x886c904": 143047796,
@@ -1597,6 +1625,14 @@
    },
    "qualified": true,
    "why": "edited for JP"
+  },
+  "src/ygefscrsys/ygefs_flow": {
+   "map": {
+    "0x884d2f8": 142920660,
+    "0x884d404": 142920928
+   },
+   "qualified": true,
+   "why": ""
   },
   "strtol": {
    "map": {
