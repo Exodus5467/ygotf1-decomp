@@ -12,6 +12,7 @@ void *title_draw_e3(void *list);
 void title_pack_load(int i);
 int title_pack_loaded(void *buf, int size);
 void title_pack_free(int i);
+void YgSys_SetDefaultLang(void);
 
 void *title_logo_draw(void *list)
 {
@@ -68,12 +69,21 @@ void title_lang_load(int mode)
 {
     Title *const t = &title;
 
+#ifdef REGION_JP
+    if (mode == 0) {
+        YgSys_SetDefaultLang();
+    } else if (mode == 1) {
+        YgSys_SetLang(t->lang);
+        title_pack_free(t->lang + 3);
+    }
+#else
     if (mode != 0) {
         if (mode == 1) {
             title_pack_free(t->lang + 3);
             YgSys_SetLang(t->cfg_lang);
         }
     }
+#endif
     t->lang = YgSys_GetLang();
     switch (t->lang) {
     case 0:

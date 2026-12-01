@@ -761,8 +761,13 @@ void tfd_adhoctop_draw2(void)
     title.arg = 0;
     title.u874 = 1;
     title.u878 = 0;
+#ifdef REGION_JP
+    title.u879 = 6;
+    q->u003 = d->u000;
+#else
     q->u003 = d->u000;
     title.u879 = 6;
+#endif
     tpt_get_ent(&s, t->duel.list.deck[d->u000].side);
     e->type = s.kind;
     switch (e->type) {

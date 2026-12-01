@@ -5,6 +5,14 @@
 /* the callers see `arg` as unsigned short (they mask it); the definition takes an int */
 #define title_scene_push title_scene_push_proto
 #include "libtitle.h"
+
+#ifdef REGION_JP
+#define TFD_TAIL ((unsigned char *)&title.duel.tail)   /* JP: title.duel +0x10F0 */
+#define TFD_DECKS ((int)&((TFdTail *)0)->decks)        /* JP: 0xFE0 */
+#else
+#define TFD_TAIL ((unsigned char *)&title.duel + 0x1180)
+#define TFD_DECKS 0xFF0
+#endif
 #undef title_scene_push
 
 unsigned short title_scene_push(int scene, int arg);
@@ -122,7 +130,7 @@ int title_lp_level(int x)
 void title_free_duel_start(void)
 {
     TDuelOpts *const o = &title.duel.opts;
-    unsigned char *q = (unsigned char *)&title.duel + 0x1180;
+    unsigned char *q = TFD_TAIL;
     TGameHdr *gs = (TGameHdr *)YgSys_GetDuelSettingPtr();
     TSlotInfo info __attribute__((aligned(16)));
     int last;
@@ -131,10 +139,12 @@ void title_free_duel_start(void)
     int n;
     PlayerSlot *p;
 
+#ifndef REGION_JP
     gs->slot[0].type = 0;
     gs->slot[1].type = 0;
     gs->slot[2].type = 0;
     gs->slot[3].type = 0;
+#endif
     n = 2;
     gs->rematch = 2;
     gs->kind = 1;
@@ -178,8 +188,8 @@ void title_free_duel_start(void)
                 p->deck_id = 0x15F;
                 p->rec_index = 0;
                 p->voice_obj = 0;
-                memcpy(p->deck_name, ((TDeckRec *)(q + 0xFF0))->name, sizeof(p->deck_name));
-                memcpy(&p->recipe, &((TDeckRec *)(q + 0xFF0))->recipe, sizeof(RecipeData));
+                memcpy(p->deck_name, ((TDeckRec *)(q + TFD_DECKS))->name, sizeof(p->deck_name));
+                memcpy(&p->recipe, &((TDeckRec *)(q + TFD_DECKS))->recipe, sizeof(RecipeData));
                 break;
             case 3:
                 break;

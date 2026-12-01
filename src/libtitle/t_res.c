@@ -140,35 +140,35 @@ void *title_screen_label(void *list)
         u = 15;
         y = 4;
         switch (t->sub) {
-        case 4:
+        case TSUB(4):
             v = 0;
             break;
-        case 5:
+        case TSUB(5):
             v = 21;
             break;
-        case 6:
-        case 7:
+        case TSUB(6):
+        case TSUB(7):
             v = 42;
             break;
-        case 8:
+        case TSUB(8):
             v = 189;
             break;
-        case 9:
+        case TSUB(9):
             v = 210;
             break;
-        case 14:
+        case TSUB(14):
             v = 84;
             break;
-        case 16:
+        case TSUB(16):
             v = 126;
             break;
-        case 17:
+        case TSUB(17):
             v = 105;
             break;
-        case 18:
+        case TSUB(18):
             v = 147;
             break;
-        case 19:
+        case TSUB(19):
             v = 126;
             break;
         }

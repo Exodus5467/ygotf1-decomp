@@ -6797,8 +6797,8 @@
     "0x8830214": 142802216,
     "0x8830230": 142802244
    },
-   "qualified": false,
-   "why": "tdl_decks_clear is medium"
+   "qualified": true,
+   "why": ""
   },
   "t_duel": {
    "map": {
@@ -6809,8 +6809,8 @@
     "0x8830140": 142802004,
     "0x8830214": 142802216
    },
-   "qualified": false,
-   "why": "tdl_enter is close"
+   "qualified": true,
+   "why": ""
   },
   "t_ext": {
    "map": {
@@ -6819,8 +6819,8 @@
     "0x882aee8": 142781316,
     "0x882af38": 142781396
    },
-   "qualified": false,
-   "why": "text_head is large"
+   "qualified": true,
+   "why": ""
   },
   "t_fdadhoc": {
    "map": {
@@ -6831,8 +6831,8 @@
     "0x882f290": 142798628,
     "0x882f370": 142798852
    },
-   "qualified": false,
-   "why": "tfd_adhoctop_init is medium"
+   "qualified": true,
+   "why": ""
   },
   "t_fddraw": {
    "map": {
@@ -6905,8 +6905,8 @@
     "0x882e3e8": 142794876,
     "0x882e404": 142794904
    },
-   "qualified": false,
-   "why": "title_text is small"
+   "qualified": true,
+   "why": ""
   },
   "t_lang": {
    "map": {
@@ -6953,8 +6953,8 @@
     "0x882ae08": 142781092,
     "0x882aea0": 142781244
    },
-   "qualified": false,
-   "why": "tname_save is small"
+   "qualified": true,
+   "why": ""
   },
   "t_osk": {
    "map": {
@@ -6995,8 +6995,8 @@
     "0x882ac60": 142780672,
     "0x882aca0": 142780736
    },
-   "qualified": false,
-   "why": "title_screen_label is close"
+   "qualified": true,
+   "why": ""
   },
   "t_scene": {
    "map": {
@@ -7005,8 +7005,8 @@
     "0x882e414": 142794920,
     "0x882e44c": 142794976
    },
-   "qualified": false,
-   "why": "title_random_duel_start is close"
+   "qualified": true,
+   "why": ""
   },
   "t_screen": {
    "map": {
@@ -7025,8 +7025,8 @@
     "0x882ad1c": 142780860,
     "0x882ad68": 142780936
    },
-   "qualified": false,
-   "why": "title_load_save_update is medium"
+   "qualified": true,
+   "why": ""
   },
   "t_state": {
    "map": {

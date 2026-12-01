@@ -474,7 +474,7 @@ void *tdl_deck_item(void *list, int i, int x, int y)
     int id = 0;
     int saved = 0;
     int has_rec = 0;
-    unsigned short name[32] = { 0 };
+    unsigned short name[DECK_NAME_LEN] = { 0 };
     int ok = 1;
     int own = 0;
     int rec = 0;

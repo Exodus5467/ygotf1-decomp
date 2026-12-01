@@ -982,7 +982,11 @@ void *tdl_partner_draw(void *list)
 
 void *tdl_random_label(void *list)
 {
+#ifdef REGION_JP
+    return title_msg_font(list, 0x25, 0xF6, 0x100, 0, 0x4C, 0, 15, 15, 0xFFFFFFFF);
+#else
     return title_msg_font(list, 0x25, 0xF6, 0x100, 0, 0x4C, 2, 15, 15, 0xFFFFFFFF);
+#endif
 }
 
 void *tdl_corner_label(void *list, int i, int x, int y, int w)

@@ -233,10 +233,14 @@ void title_logo_update(void)
                 title_goto_fade_n(1, 30, 5, 0);
                 t->frame = 0;
             } else {
+#ifdef REGION_JP
+                title_goto_fade_n(3, 30, 0xFFF, 0xFFE);
+#else
                 if (YgSys_GetLang() == 0)
                     title_goto_fade_n(3, 30, 0xFFF, 0xFFE);
                 else
                     title_goto_fade_n(1, 30, 4, 0);
+#endif
                 t->frame = 0;
             }
         }

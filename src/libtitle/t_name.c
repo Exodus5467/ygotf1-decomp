@@ -395,7 +395,11 @@ int tname_save(void)
     case 1:
         break;
     case 2:
+#ifdef REGION_JP
+        if (YgSys_Ms_UtilityInit(4, t->heap))
+#else
         if (YgSys_Ms_UtilityInit(5, t->heap))
+#endif
             t->step++;
     case 3:
         if (YgSys_Ms_UtilityAct() != 1)

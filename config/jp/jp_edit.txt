@@ -80,3 +80,12 @@ libduel_draw/dd_help_text  htext_font order (switch on sale zone)
 libduel_draw/dd_chr_voice  voices only in Japanese
 libduel_draw/dd_cutin  one-line text
 libduel_draw/dd_action_menu  no w->state test
+libtitle/t_deckpick  name[DECK_NAME_LEN]
+libtitle/t_duel  title_msg_font mode 0
+libtitle/t_ext  text_head width 0x100, mode 0
+libtitle/t_fdadhoc  store order
+libtitle/t_gfx  title_lang_load: SetDefaultLang / SetLang(lang)
+libtitle/t_name  Ms_UtilityInit(4)
+libtitle/t_res  TSUB (state 14 subs one lower)
+libtitle/t_scene  no slot type clear, TFD_DECKS 0xFE0
+libtitle/t_screen2  Ms_UtilityInit(3), no SetLoading
