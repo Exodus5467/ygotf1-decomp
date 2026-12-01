@@ -331,6 +331,100 @@
    "qualified": true,
    "why": ""
   },
+  "common/movie/avsync": {
+   "map": {
+    "0x8852bcc": 142943400,
+    "0x8852e04": 142943968
+   },
+   "qualified": true,
+   "why": ""
+  },
+  "common/movie/control": {
+   "map": {
+    "0x8852e04": 142943968,
+    "0x8853008": 142944484,
+    "0x88ef1a0": 143522208,
+    "0x88ef1b8": 143522232
+   },
+   "qualified": true,
+   "why": ""
+  },
+  "common/movie/decode": {
+   "map": {
+    "0x8853008": 142944484,
+    "0x88532d4": 142945200,
+    "0x88ef1b8": 143522232,
+    "0x88ef23c": 143522364
+   },
+   "qualified": true,
+   "why": ""
+  },
+  "common/movie/display": {
+   "map": {
+    "0x88532d4": 142945200,
+    "0x8853a2c": 142947080,
+    "0x88ef23c": 143522364,
+    "0x88ef28c": 143522444
+   },
+   "qualified": true,
+   "why": ""
+  },
+  "common/movie/fileread": {
+   "map": {
+    "0x8850a70": 142934860,
+    "0x8850cf0": 142935500,
+    "0x88eef50": 143521616,
+    "0x88eef84": 143521668
+   },
+   "qualified": true,
+   "why": ""
+  },
+  "common/movie/io": {
+   "map": {
+    "0x8850cf0": 142935500,
+    "0x8851240": 142936860,
+    "0x88aebb4": 143267444,
+    "0x88aebec": 143267500,
+    "0x88eef84": 143521668,
+    "0x88ef098": 143521944
+   },
+   "qualified": true,
+   "why": ""
+  },
+  "common/movie/movie": {
+   "map": {
+    "0x8851240": 142936860,
+    "0x8852144": 142940704,
+    "0x88ef098": 143521944,
+    "0x88ef0c0": 143521984,
+    "0x8be8ed4": 146608544,
+    "0x8be8ef8": 146608580
+   },
+   "qualified": true,
+   "why": ""
+  },
+  "common/movie/sound": {
+   "map": {
+    "0x8852144": 142940704,
+    "0x88527e8": 142942404,
+    "0x88ef0c0": 143521984,
+    "0x88ef11c": 143522076,
+    "0x8be8ef8": 146608580,
+    "0x8be8efc": 146608584
+   },
+   "qualified": true,
+   "why": ""
+  },
+  "common/movie/strfile": {
+   "map": {
+    "0x88527e8": 142942404,
+    "0x8852bcc": 142943400,
+    "0x88ef11c": 143522076,
+    "0x88ef1a0": 143522208
+   },
+   "qualified": true,
+   "why": ""
+  },
   "common/tgdraw/tgCamera": {
    "map": {
     "0x882ad90": 142780592,
@@ -905,18 +999,6 @@
    "qualified": true,
    "why": ""
   },
-  "movie": {
-   "map": {
-    "0x885133c": 142937112,
-    "0x8853a2c": 142947080,
-    "0x88ef098": 143521944,
-    "0x88ef28c": 143522444,
-    "0x8be8ed4": 146608544,
-    "0x8be8efc": 146608584
-   },
-   "qualified": true,
-   "why": ""
-  },
   "msd": {
    "map": {
     "0x88eb030": 143505708,
@@ -1285,18 +1367,6 @@
   },
   "nl_wsetup": {
    "map": {},
-   "qualified": true,
-   "why": ""
-  },
-  "pmf_umd": {
-   "map": {
-    "0x8850a70": 142934860,
-    "0x885133c": 142937112,
-    "0x88aebb4": 143267444,
-    "0x88aebec": 143267500,
-    "0x88eef50": 143521616,
-    "0x88ef098": 143521944
-   },
    "qualified": true,
    "why": ""
   },

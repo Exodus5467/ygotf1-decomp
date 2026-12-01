@@ -245,8 +245,15 @@ segments:
       - [0x46A14, c, src/main/ygselwindow]
       - [0x48930, c, card_db]
       - [0x4AA98, c, card_groups]
-      - [0x4CAD0, c, pmf_umd]
-      - [0x4D39C, c, movie]
+      - [0x4CAD0, c, common/movie/fileread]
+      - [0x4CD50, c, common/movie/io]
+      - [0x4D2A0, c, common/movie/movie]
+      - [0x4E1A4, c, common/movie/sound]
+      - [0x4E848, c, common/movie/strfile]
+      - [0x4EC2C, c, common/movie/avsync]
+      - [0x4EE64, c, common/movie/control]
+      - [0x4F068, c, common/movie/decode]
+      - [0x4F334, c, common/movie/display]
       - [0x4FA8C, c, src/main/ygsys_modeshift]
       - [0x4FD7C, c, src/main/ygsys_CardImgPack]
       - [0x50980, c, src/main/ygsys_CardDetail]
@@ -328,7 +335,7 @@ segments:
       - [0x71794, data, data_8]
       - [0xAAB40, .data, card_db__rodata]
       - [0xAABE4, .data, card_groups__rodata]
-      - [0xAAC14, .data, pmf_umd__rodata]
+      - [0xAAC14, .data, common/movie/io__rodata]
       - [0xAAC4C, data, data_9]
       - [0xB09C0, .data, src/main/ygsys_modeshift__rodata]
       - [0xB09FC, .data, src/main/ygsys_CardDetail__rodata]
@@ -382,8 +389,14 @@ segments:
       - [0xEA924, .data, src/main/ygfont]
       - [0xEAAB8, .data, src/main/ygselwindow]
       - [0xEAC00, .data, card_db]
-      - [0xEAFB0, .data, pmf_umd]
-      - [0xEB0F8, .data, movie]
+      - [0xEAFB0, .data, common/movie/fileread]
+      - [0xEAFE4, .data, common/movie/io]
+      - [0xEB0F8, .data, common/movie/movie]
+      - [0xEB120, .data, common/movie/sound]
+      - [0xEB17C, .data, common/movie/strfile]
+      - [0xEB200, .data, common/movie/control]
+      - [0xEB218, .data, common/movie/decode]
+      - [0xEB29C, .data, common/movie/display]
       - [0xEB2EC, .data, src/main/ygsys_modeshift]
       - [0xEB3A8, .data, src/main/ygsys_CardImgPack]
       - [0xEB4C8, .data, src/main/ygsys_CardDetail]
@@ -403,7 +416,8 @@ segments:
       - { start: 0xECD20, type: bss, vram: 0x88F0CC0, name: bss_0 }
       - { start: 0xECD20, type: .bss, vram: 0x88F96B0, name: nl_findfp }
       - { start: 0xECD20, type: bss, vram: 0x88F96B4, name: bss_1 }
-      - { start: 0xECD20, type: .bss, vram: 0x8BE8ED4, name: movie }
+      - { start: 0xECD20, type: .bss, vram: 0x8BE8ED4, name: common/movie/movie }
+      - { start: 0xECD20, type: .bss, vram: 0x8BE8EF8, name: common/movie/sound }
       - { start: 0xECD20, type: bss, vram: 0x8BE8EFC, name: bss_2 }
   - [0xECD20]
 

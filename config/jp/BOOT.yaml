@@ -230,8 +230,15 @@ segments:
       - [0x46314, c, src/main/ygselwindow]
       - [0x48200, c, card_db]
       - [0x4A368, c, card_groups]
-      - [0x4C3A0, c, pmf_umd]
-      - [0x4CC6C, c, movie]
+      - [0x4C3A0, c, common/movie/fileread]
+      - [0x4C620, c, common/movie/io]
+      - [0x4CB70, c, common/movie/movie]
+      - [0x4DA74, c, common/movie/sound]
+      - [0x4E118, c, common/movie/strfile]
+      - [0x4E4FC, c, common/movie/avsync]
+      - [0x4E734, c, common/movie/control]
+      - [0x4E938, c, common/movie/decode]
+      - [0x4EC04, c, common/movie/display]
       - [0x4F35C, c, src/main/ygsys_modeshift]
       - [0x4F64C, c, src/main/ygsys_CardImgPack]
       - [0x50250, asm, text_2]
@@ -309,7 +316,7 @@ segments:
       - [0x70AC8, data, data_7]
       - [0x9D5F4, .data, card_db__rodata]
       - [0x9D698, .data, card_groups__rodata]
-      - [0x9D6C8, .data, pmf_umd__rodata]
+      - [0x9D6C8, .data, common/movie/io__rodata]
       - [0x9D700, data, data_8]
       - [0xA3474, .data, src/main/ygsys_modeshift__rodata]
       - [0xA34B0, data, data_9]
@@ -357,8 +364,14 @@ segments:
       - [0xDB200, data, data_19]
       - [0xDB39C, .data, src/main/ygselwindow]
       - [0xDB3F4, .data, card_db]
-      - [0xDB7A4, .data, pmf_umd]
-      - [0xDB8EC, .data, movie]
+      - [0xDB7A4, .data, common/movie/fileread]
+      - [0xDB7D8, .data, common/movie/io]
+      - [0xDB8EC, .data, common/movie/movie]
+      - [0xDB914, .data, common/movie/sound]
+      - [0xDB970, .data, common/movie/strfile]
+      - [0xDB9F4, .data, common/movie/control]
+      - [0xDBA0C, .data, common/movie/decode]
+      - [0xDBA90, .data, common/movie/display]
       - [0xDBAE0, .data, src/main/ygsys_modeshift]
       - [0xDBB9C, .data, src/main/ygsys_CardImgPack]
       - [0xDBC1C, data, data_20]
@@ -377,7 +390,8 @@ segments:
       - { start: 0xDD474, type: bss, vram: 0x88E1420, name: bss_0 }
       - { start: 0xDD474, type: .bss, vram: 0x88E9DFC, name: nl_findfp }
       - { start: 0xDD474, type: bss, vram: 0x88E9E00, name: bss_1 }
-      - { start: 0xDD474, type: .bss, vram: 0x8BD11A0, name: movie }
+      - { start: 0xDD474, type: .bss, vram: 0x8BD11A0, name: common/movie/movie }
+      - { start: 0xDD474, type: .bss, vram: 0x8BD11C4, name: common/movie/sound }
       - { start: 0xDD474, type: bss, vram: 0x8BD11C8, name: bss_2 }
   - [0xDD474]
 
