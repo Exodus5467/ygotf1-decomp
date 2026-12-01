@@ -217,3 +217,26 @@ uma função, com os operandos relocados mascarados e a lista de chamadas do ori
   calcula `mw = max(w)`, `tw = 2*mw`, `th = max(h)` sem gravar nos arrays, e os registradores saem em outra ordem).
 - `t_lang`: `tlang_enter` bate (JP: `hilite_idx = cfg_lang = lang`, sem `-1` nem `cursor`); `tlang_update` é outra máquina de estados (sem o bloco
   do `blink`, `cfg_lang = r` sem `+ 1`, e o `sub` não vai para 3), ainda em asm. `shop_list_header`/`shop_list_row`: reescritas com posições fixas (~190 palavras).
+
+## Atualização 2026-12-01 (8): 740/783, telas de deck (tier 3)
+
+As quatro telas de deck (`dk`, `ds`, `dt`, `sc`) são clones: uma mesma edição serve nas quatro. Em C agora: `*_action`, `*_fmenu`, `*_cards`/`dt_edraw`/`sc_panes`, `dk_mode`/`dt_mode`,
+`dk_move`/`dt_move`, `dk_help`, `dt_lesson`, `dt_text`, `sc_input`.
+- **`*_action_step2`**: o JP não tem o `done` (cases 2/3 não fecham o menu com `ReqestCloseAnim`; o fim é sempre `step = 0; cancelled = accepted = 0`).
+  **`*_action_mark_open`**: sem `def.max_w = 0xF4` (o `item_w = 0xF4` fica).
+- **`*_fmenu_open_values`**: caso 7 com `def->w = 0xA3` (US 0xB7) e sem `pad_l/pad_r += 10`. **`*_draw_fmenu_values`**: sem o recentro de `bx`;
+  `bw = m->def.w - 0xD` é calculado dentro do `if (gim != 0)`; o rótulo usa `PrintLine64((bx+4)<<6, (y-0xF)<<6, (480-(bx+4))<<6)`.
+  `ScWordWin` (sc_fmenu) encolhe 0x10 com `WORD_LEN`: `pad[0x48 - (32 - WORD_LEN) * 2]` e `sizeof` nos `EhHeap_Alloc/memset`.
+- **`*_flight_*`**: janela de destino com largura `0xAE` (US 0xE0) e limite do `tab` `0x57` (US 0x70); em `*_flight_undo` o JP não testa `dst[0] < 2`
+  (`DK_FLIGHT_SRC2_OK`). `dt_cmd_hint`: largura `0x6B` (US 0x93). `dt_win_open`: sem `max_w/max_h`; **o JP chama `YgSys_GetLang`, não `GetSaleZone`**
+  (o `check_file` mascara os `jal`, só o link inteiro pega a troca).
+- **`dk_help`**: cabeçalho com `PrintLine64(0x580, 0x280, 29312, ...)`; `dk_help_header_font` sem o `if (GetSaleZone()==0)`.
+- **`*_set_mode`**: o JP chama `select_tab(0, 0, 2)` depois do `if (tab >= 0)`, não antes. Tabelas `*_modes`: o JP tem 8 bytes (dk) / 4 bytes (dt) de
+  zeros depois da tabela (alinhamento do `*_tabs` seguinte); no dk virou uma 9ª linha zerada, no dt um `struct { DtMode m[8]; short pad[2]; }`.
+- **linhas de carta** (`*_draw_row`, `*_draw_row_small`): o JP só tem `if (GetLang()!=0) MatrixFontFlg(1)` antes e `MatrixFontFlg(0)` (sem `if`) depois do nome;
+  nenhum `WordSeparateFlg` dentro do par (o do `row_small` fora do par ficam). `dt_draw_title`: x do contador fixo em 0x19D, `dt_count_x` não existe no JP
+  (o bloco de dados encolhe 12 bytes, ajustado no mapa).
+- **`dt_text`**: as funções `draw/layout/relayout/paginate/font_begin` são cópias das de `tut_text`; o port foi mecânico (`build/_port_text.py`).
+- **`sc_input`**: uma só linguagem nas tabelas de abas (`SC_TAB_LANGS`, `SC_TABS()`); o `sc_tab_pos/rect` não chama `YgSys_GetLang`.
+- Em aberto: `ds_layout_scroll`/`sc_layout_scroll` (o JP mascara `total` antes de `view`; nenhuma variação de tipos/ordem de locais reproduziu os 109 words),
+  `dk_help_ui` (`dk_help_bar_draw` grande), `dt_draw_info` pequenos.
