@@ -1,6 +1,6 @@
 # Yu-Gi-Oh! GX Tag Force (PSP) — decompilação e port nativo para PC
 
-> Engenharia reversa do jogo *Yu-Gi-Oh! GX Tag Force* (PSP, ULUS-10136, Konami 2006) para reconstruir o código-fonte em C e, a partir dele, produzir um port nativo para PC (Linux/Windows). Projeto pessoal, inspirado em [ygo-tf-5-decomp](https://github.com/angelof-exe/ygo-tf-5-decomp).
+> Engenharia reversa do jogo *Yu-Gi-Oh! Duel Monsters GX Tag Force* (PSP, Konami 2006) para reconstruir o código-fonte em C como os desenvolvedores o escreveram: a versão japonesa (ULJM-05151) é a base, e as localizações (EUA ULUS-10136, Europa ULES-00600) são deltas sobre ela. A partir dele, um port nativo para PC (Linux/Windows) e, depois, os Tag Force seguintes reusando esta base. Fork pessoal de [thiago-cipitelli/tagforce-decomp](https://github.com/thiago-cipitelli/tagforce-decomp), que fez a maior parte do trabalho até a fase 4 (ferramentas, todo o `.text` em C, matching do US, port); inspirado em [ygo-tf-5-decomp](https://github.com/angelof-exe/ygo-tf-5-decomp).
 > **Este resumo é mantido manualmente pelo desenvolvedor. Não edite sem solicitação explícita.**
 
 ---
@@ -11,6 +11,8 @@
 
 - **Objetivo final:** o jogo rodando nativamente em PC, lendo os assets da ISO original do usuário, sem emulador.
 - **Objetivo intermediário:** código C legível e organizado por módulo, com a lógica do jogo (motor de duelo, história, menus) separada da camada de plataforma PSP.
+- **Fidelidade ao original:** um só `src/` que gera JP, US e EU byte a byte, escrito como o original: JP como base (`VERSION=jp` é o padrão), nomes originais onde o binário JP os dá (`.symtab` do BOOT, NIDs), os 85 arquivos-fonte do BOOT nos caminhos originais (`.debug`/`.line` do BOOT JP). Onde não há fonte original (funções internas dos gmodules), ficam os nomes do upstream.
+- **Reuso entre jogos:** depois do EU, usar esta base para os Tag Force seguintes, um por vez (motor, BOOT/libehsys, formatos e ferramentas de mapeamento entre versões).
 - **Matching byte-a-byte** (recompilar e obter binário idêntico) é uma *ferramenta de verificação*, usada onde a fidelidade importa (motor de duelo, parsers de dados). Não é meta global: o código do jogo soma ~5,7 MB de MIPS e matching completo seria trabalho de anos.
 
 **Fora do escopo:** distribuir qualquer asset ou binário do jogo. O repositório contém só ferramentas, código reconstruído e documentação. A ISO é fornecida pelo usuário.
@@ -43,7 +45,11 @@ Cada fase tem um *entregável verificável*. Não avance de fase sem o entregáv
 | 1 | Mapa do binário | `docs/architecture.md`, `docs/gmodules.md`, `symbols/*.txt` | **concluída** (2026-10-16): init, VFS, cenas, modmgr, gráficos; 680/680 funções da libehsys usadas por gmodules nomeadas (a maioria `inferred`, 30 com `[?]`); 66 globais do BOOT nomeadas; 22 gmodules classificados (cena / biblioteca de sub-tela importada por NID / biblioteca importada) com entrada, máquina de estados e dados. Pendente para fases seguintes: structs de estado por gmodule, 460 exports da libehsys que nenhum gmodule chama |
 | 2 | Formatos de dados | `tools/` lendo EHP, CIP, cardinfo, scripts, snd; `docs/formats.md` | **em andamento**: EHP, GIM, CIP/CPM e banco de cartas prontos e validados; faltam snd, scripts de história, ehf, efs, ydc |
 | 3 | Build reproduzível (matching) | `splat` + mwccpsp via wibo + Makefile; `libhtml_view` (21 KB) 100% matching como prova de pipeline | **concluída** (2026-10-16): `make MODULE=libhtml_view check` → MATCH; compilador = mwccpsp 3.0.1 build 219, `-O4,p -sdatathreshold 0`; pipeline estendido a todos os 23 módulos (`make check-all` → MATCH); ver `docs/build.md` |
-| 4 | Decompilação do código do jogo | `src/<módulo>/*.c` funcionalmente equivalentes, com matching nas partes críticas | **em andamento** (início 2026-10-16): BOOT com 107 arquivos e todo o `.text` em C (runtime, VFS, cenas, som, gráficos, EHF, rede, save; o SDK compilado com GCC — libgu, newlib, libgcc, libvfpu, libccc, libfpu, libdeflt, libsas/libwave — como funções `asm` do mwcc com C portável sob `#else`; faltam as funções em `@asm`); libduel_eng com todo o `.text` em C (2026-10-30: 196 arquivos, 3008 batendo e 415 em asm; regras, efeitos de cartas, IA, apresentação); liblabo, libpassword, libtutoriallist e libduelrecord inteiros em C (93/99 funções batendo), libhtml_view com 14/16; libtitle com todo o `.text` em C (30 arquivos, 381 funções batendo e 53 em asm); libfield com todo o `.text` em C (2026-10-28: 44 arquivos, 556 funções batendo e 91 em asm); libstory com todo o `.text` em C (2026-10-28: 27 arquivos, 643 batendo e 33 em asm); libduel_draw com todo o `.text` em C (2026-10-30: 125 arquivos, 1306 batendo e 284 em asm); libcardalbum, libconv_machine, libduelrecord e libtutoriallist com 1 função em asm cada; imports de variável do BOOT (`.sceVstub`) definidos em 0 pelo `fix_ld`; `make check-all` → MATCH. Com isso todo o `.text` de todos os módulos está em C; o que falta são as funções em `@asm`. Lista por arquivo e números do ByteMatch em [`docs/progress.md`](docs/progress.md); próxima etapa (matching das funções em `@asm`) em [`docs/matching.md`](docs/matching.md) |
+| 4 | Decompilação do código do jogo | `src/<módulo>/*.c` funcionalmente equivalentes, com matching nas partes críticas | **em andamento** (início 2026-10-16): BOOT com todo o `.text` em C (hoje nos 85 arquivos originais mais o SDK, ver 4b; runtime, VFS, cenas, som, gráficos, EHF, rede, save; o SDK compilado com GCC — libgu, newlib, libgcc, libvfpu, libccc, libfpu, libdeflt, libsas/libwave — como funções `asm` do mwcc com C portável sob `#else`; faltam as funções em `@asm`); libduel_eng com todo o `.text` em C (2026-10-30: 196 arquivos, 3008 batendo e 415 em asm; regras, efeitos de cartas, IA, apresentação); liblabo, libpassword, libtutoriallist e libduelrecord inteiros em C (93/99 funções batendo), libhtml_view com 14/16; libtitle com todo o `.text` em C (30 arquivos, 381 funções batendo e 53 em asm); libfield com todo o `.text` em C (2026-10-28: 44 arquivos, 556 funções batendo e 91 em asm); libstory com todo o `.text` em C (2026-10-28: 27 arquivos, 643 batendo e 33 em asm); libduel_draw com todo o `.text` em C (2026-10-30: 125 arquivos, 1306 batendo e 284 em asm); libcardalbum, libconv_machine, libduelrecord e libtutoriallist com 1 função em asm cada; imports de variável do BOOT (`.sceVstub`) definidos em 0 pelo `fix_ld`; `make check-all` → MATCH. Com isso todo o `.text` de todos os módulos está em C; o que falta são as funções em `@asm`. Lista por arquivo e números do ByteMatch em [`docs/progress.md`](docs/progress.md); próxima etapa (matching das funções em `@asm`) em [`docs/matching.md`](docs/matching.md) |
+| 4a | JP como base, versões | `make VERSION=jp\|us\|eu`; JP padrão; diferenças como deltas sobre o JP; nomes originais | **concluída** (2026-12-01): `include/version.h` (`VERSION_JP 0 < VERSION_US 1 < VERSION_EU 2`, forçado com `-DVERSION=VERSION_<V> -include version.h`); `#if VERSION == VERSION_JP` / `#if VERSION >= VERSION_US`, `VER(jp, us)`, `FXID` na numeração JP; layout `symbols/<v>`, `config/<v>`, `build/<v>/elf`; 2.083 nomes originais do BOOT aplicados (`symbols/jp/BOOT.names.tsv`, `tools/jp_rename.py`); `make VERSION=us check-all` e `make VERSION=jp check-all` 23/23. JP: 748 de 799 arquivos de `src/` compilados como C (`config/jp/ranges.json`); os outros 51 (rede, ygsys_ms/Snd/Movie, libgu/crt0, alguns de tela) ainda em asm no JP |
+| 4b | Árvore original do BOOT | `src/BOOT/<caminho original>.c` para os 85 arquivos do BOOT JP | **concluída** (2026-12-01): 85/85, cada um com exatamente as suas funções (`common/ehsys/ehgim.c`, `src/main/ygsys.c`, ...); o SDK sem informação de depuração fica no topo de `src/BOOT/`. Achado: 4 definições K&R no original (`Sndi_GetPlayerIndex`, `YgSys_UpdateTrunk`, `YgSys_SetMarkNormal`, `YgSys_SetCardInDeck`). Método em `docs/build.md`, "Arquivos originais do BOOT" |
+| 4c | EU (ULES-00600) | `make VERSION=eu check-all` 23/23 | **em andamento**: ISO extraída em `build/eu`, mapa EU x US em `exdocs/eu-map.md`; BOOT, `libduel_eng`, `libduel_draw` (e parte de `libdeck_swap`) compilados com `-O4,s`; falta flag por módulo/arquivo, tabelas `symbols/eu` e `config/eu`, deltas de UI de 5 idiomas |
+| 4d | Tag Force seguintes | um jogo por vez sobre esta base | a fazer (checar compilador de cada jogo antes; comparar com ygo-tf-5-decomp no TF5) |
 | 5 | Camada de plataforma | `platform/psp` e `platform/pc` com a mesma API; jogo compila nos dois alvos | a fazer |
 | 6 | Port PC jogável | Menu → história → duelo completo rodando em PC com assets da ISO | a fazer |
 | 7 | Paridade e polimento | Vídeo PMF, áudio Atrac3+, save compatível, resolução/aspect, input | a fazer |
@@ -69,7 +75,7 @@ Ponto de partida: o repositório do TF5 já tem extrator EHP; o header aqui é o
 ### Fase 3 — Build reproduzível
 
 - Compilador: `MW MIPS C Compiler (2.4.1.01)` (seção `.comment`). Procurar `mwccpsp` 2.4.1 na coleção de compiladores do decomp.me; rodar via `wibo`. Flags prováveis: `-O4,p` ou `-O4,s`; descobrir comparando uma função pequena no decomp.me.
-- `splat` com target PSP gera `asm/` e linker script a partir de `build/elf/<módulo>.elf`; `make` reconstrói e compara SHA1 com o ELF convertido (não com o PRX: a relocação já foi aplicada, então comparar contra `build/elf/*.elf`).
+- `splat` com target PSP gera `asm/` e linker script a partir de `build/<v>/elf/<módulo>.elf`; `make` reconstrói e compara SHA1 com o ELF convertido (não com o PRX: a relocação já foi aplicada, então comparar contra `build/<v>/elf/*.elf`).
 - Prova de pipeline: `libhtml_view` (menor gmodule). Só depois disso vale decompilar em volume.
 
 ### Fase 4 — Ordem de decompilação
@@ -101,17 +107,18 @@ Ponto de partida: o repositório do TF5 já tem extrator EHP; o header aqui é o
 
 ### Setup de Desenvolvimento
 
-- **Pré-requisitos:** Python 3, `pip install pycdlib`, JDK 21, Ghidra 12.1.3 com ghidra-allegrex, a ISO do jogo na raiz (gitignored).
-- **Extrair e converter:**
+- **Pré-requisitos:** Python 3, `pip install pycdlib`, JDK 21, Ghidra 12.1.3 com ghidra-allegrex, as ISOs em `ISO/` (gitignored).
+- **Extrair e converter** (uma vez por versão, `v` = `jp`, `us`, `eu`):
   ```sh
-  python3 tools/extract_iso.py "Yu-Gi-Oh! GX - Tag Force (USA).iso" extracted
-  mkdir -p build/elf
-  python3 tools/prx2elf.py extracted/PSP_GAME/SYSDIR/BOOT.BIN build/elf/BOOT.elf
-  for p in extracted/PSP_GAME/USRDIR/gmodule/*.prx; do python3 tools/prx2elf.py "$p" "build/elf/$(basename "$p" .prx).elf"; done
+  python3 tools/extract_iso.py "ISO/<iso da versão>" build/$v/extracted
+  mkdir -p build/$v/elf
+  python3 tools/prx2elf.py build/$v/extracted/PSP_GAME/SYSDIR/BOOT.BIN build/$v/elf/BOOT.elf
+  for p in build/$v/extracted/PSP_GAME/USRDIR/gmodule/*.prx; do python3 tools/prx2elf.py "$p" "build/$v/elf/$(basename "$p" .prx).elf"; done
   ```
-- **Analisar via REA:** `open_binary` com `path` absoluto de `build/elf/<módulo>.elf` e `provider_id: "ghidra"`. A primeira abertura de cada binário roda a auto-análise do Ghidra (1 a 3 min). Fechar com `close_binary` ao trocar de módulo.
+- **Onde rodar o build:** no WSL (distro Debian com glibc >= 2.38, por causa do pspdev), numa cópia sincronizada do repositório (`~/work/tf`); compilar direto em `/mnt/w` falha. Gate: `bash build/_check.sh us jp` e `bash build/_checkall.sh us jp` (scripts locais, gitignored). Nunca rodar `tools/region_loop.py` no checkout real: ele regenera `config/jp` e `symbols/jp` e perde qualificações feitas à mão.
+- **Analisar via REA:** `open_binary` com `path` absoluto de `build/<v>/elf/<módulo>.elf` e `provider_id: "ghidra"`. A primeira abertura de cada binário roda a auto-análise do Ghidra (1 a 3 min). Fechar com `close_binary` ao trocar de módulo.
 - **Testes:** cada ferramenta em `tools/` tem um sanity check executável; `prx2elf.py` é validado por: todos os `j/jal` do BOOT caírem dentro de `.text`, entry `0x08804000` começando com prólogo, e Ghidra reconhecendo ~1900 funções.
-- **Build (matching):** `make MODULE=BOOT check` (split → assemble/compile → link → compara seções com `build/elf/<m>.elf`). Arquivo inteiro: `tools/check_file.py <m> src/<m>/x.c`; função isolada: `tools/mwcc_check.py src/<m>/x.c func <m> 0xADDR`; variantes de fonte em massa: `tools/perm_decls.py`. Convenção dos `.c`: cabeçalho `// @range` e `// @data`; funções e globais nomeados em `symbols/<m>.txt` com `matched src/...` (ver `docs/build.md`, seção "O que o mwccpsp faz com o fonte").
+- **Build (matching):** `make VERSION=<v> MODULE=BOOT check` (split → assemble/compile → link → compara seções com `build/<v>/elf/<m>.elf`; sem `VERSION` é `jp`). Arquivo inteiro: `VERSION=<v> tools/check_file.py <m> src/<m>/x.c`; função isolada: `tools/mwcc_check.py src/<m>/x.c func <m> 0xADDR`; variantes de fonte em massa: `tools/perm_decls.py`. Convenção dos `.c`: cabeçalho `// @range`, `// @data`, `// @rodata`, `// @bss`, `// @asm`, `// @gcc` com endereços US; funções e globais nomeados em `symbols/us/<m>.txt` com `matched src/...` (ver `docs/build.md`, seções "Versões do jogo" e "O que o mwccpsp faz com o fonte"). As ferramentas do fluxo de matching e do port seguem a tabela US (`VERSION=us` por padrão).
 
 ---
 
@@ -131,8 +138,12 @@ Ponto de partida: o repositório do TF5 já tem extrator EHP; o header aqui é o
 | `build/` (gitignored) | ELFs convertidos, decompilação exportada, dados extraídos de EHP, saída do build. |
 | `extracted/` (gitignored) | Conteúdo da ISO. |
 | `docs/` | `architecture.md` (mapa do binário), `formats.md` (formatos de dados). |
-| `symbols/` | Nomes de funções/dados por módulo, formato splat. Fonte de verdade de nomenclatura. Em `symbols/<gmodule>.txt`, só edite acima do marcador `// --- generated imports below`. |
-| `src/<módulo>/` | C reconstruído, um arquivo por subsistema do módulo original (`src/BOOT/ehfile.c`, ...). Cada arquivo cobre uma faixa contígua de código (`@range`). |
+| `symbols/<v>/` | Nomes de funções/dados por módulo e versão, formato splat. `symbols/us/` é a tabela mantida à mão (fonte de verdade de nomenclatura e das marcas `matched`); `symbols/jp/` é gerada dela por `tools/region_gen.py` e traz os dados do BOOT JP (`BOOT.names.tsv`, `BOOT.files.tsv`, `gmodule_names.tsv`, `rename_exclude.txt`). Em `symbols/<v>/<gmodule>.txt`, só edite acima do marcador `// --- generated imports below`. |
+| `src/<módulo>/` | C reconstruído. No BOOT, a árvore original (`src/BOOT/common/ehsys/ehfile.c`, `src/BOOT/src/main/ygsys.c`, `src/BOOT/cwfiles/...`); o SDK sem informação de depuração (libgu, newlib, libgcc, VFPU, ccc...) no topo de `src/BOOT/`. Nos gmodules, um arquivo por subsistema. O id de um arquivo é o caminho sob `src/<m>/` sem `.c` (`tools/srcfiles.py`). Cada arquivo cobre uma faixa contígua de código (`@range`). |
+| `include/version.h`, `include/region.h`, `tools/version.py` | Versões do jogo: `VERSION_JP/US/EU`, caminhos por versão, flags do compilador; constantes que mudam por versão (`VER`, `FXID`, ...). |
+| `tools/region_map.py`, `tools/region_gen.py`, `tools/region_srcs.py`, `tools/jp_names.py`, `tools/jp_rename.py`, `tools/jp_diff.py`, `config/jp/ranges.json`, `config/jp/jp_edit.txt`, `config/jp/jp_todo.txt` | Versões derivadas: mapa de funções US → outra versão, tabelas `symbols/<v>` e `ranges.json` (quais arquivos compilam como C ali, endereços dos marcadores), nomes originais do BOOT JP, diferenças por arquivo. `region_loop.py` existe mas não deve rodar no checkout real. |
+| `tools/cmerge.py`, `tools/recut_book.py`, `tools/srcfiles.py` | Recorte de arquivos nossos nos arquivos originais: monta um arquivo a partir de pedaços (preâmbulos sem duplicatas, `:nodata`), reatribui símbolos/`ranges.json`/progresso, lista os arquivos de um módulo com subpastas. |
+| `exdocs/` | Notas de trabalho deste fork (JP, EU, nomes, viabilidade), datadas; não são documentação viva. |
 | `include/` | `psp.h` (sce*), `libc.h` (MSL), um header por subsistema (`ehfile.h`). |
 | `tools/splat_config.py`, `tools/splat_symbols.py`, `tools/fix_ld.py`, `tools/fix_asm.py` | Geração da config do splat a partir do ELF, símbolos em formato estrito, correções do linker script e do asm (ver `docs/build.md`). |
 | `tools/mwcc.sh`, `tools/mwcc_check.py`, `tools/check_file.py`, `tools/perm_decls.py`, `tools/compare_sections.py`, `tools/diff_words.py` | Compilador original via wibo e verificação de matching por função, por arquivo, por seção. |
@@ -141,7 +152,7 @@ Ponto de partida: o repositório do TF5 já tem extrator EHP; o header aqui é o
 | `README.md`, `CONTRIBUTING.md`, `LICENSE`, `docs/progress.md` | Entrada para colaboradores (em inglês), licença GPL-3.0, progresso por arquivo. |
 | `tools/setup_toolchain.sh`, `requirements.txt` | Baixa wibo, mwccpsp 219, objdiff-cli (`tools/ext/`) e pspdev (`~/opt/pspdev`) e cria o `.venv`. |
 | `platform/` (a criar) | `psp/` e `pc/` implementando a mesma API. |
-| `config/` | Configs do splat por módulo, geradas por `tools/splat_config.py` (regenerar ao criar/alterar `@range`/`@data`). |
+| `config/<v>/` | Configs do splat por módulo e versão, geradas por `VERSION=<v> tools/splat_config.py` (regenerar ao criar/alterar marcadores). |
 
 ### Fatos do binário (não reinvestigar)
 
@@ -150,17 +161,19 @@ Ponto de partida: o repositório do TF5 já tem extrator EHP; o header aqui é o
 - `e_flags = 0x10a23001` (MIPS II, Allegrex, EABI32, noreorder). Nenhum módulo traz `.MIPS.abiflags`; o conversor adiciona.
 - gmodules não têm `module_start` (entry 0 é correto): exportam `module_info` (NID `0xF01D73A7`) e uma biblioteca nomeada com as funções do módulo.
 - Tamanhos: BOOT `.text` 437 KB, `.data` 516 KB; `libduel_eng.prx` 1,5 MB; `libduel_draw.prx` 644 KB; total gmodule ≈ 4,1 MB.
-- Compilador: Metrowerks `MW MIPS C Compiler (2.4.1.01)` em todos os módulos.
+- Compilador: Metrowerks `MW MIPS C Compiler (2.4.1.01)` em todos os módulos e nas três versões. JP e US: `-O4,p`. EU: BOOT, `libduel_eng`, `libduel_draw` (e parte de `libdeck_swap`) com `-O4,s` (`exdocs/eu-map.md`).
+- O BOOT JP é o único binário com `.symtab` (2.184 funções nomeadas) e `.debug`/`.line` (85 arquivos-fonte em `D:\psp_yugi_JP\`, em ordem de link): fonte dos nomes e da árvore de arquivos. Os gmodules não têm nada disso.
+- O ID de produto adhoc (`net_product`) é `"ULJM05151"` também no US.
 
 ### Padrão de trabalho com o REA
 
 ```
-open_binary(build/elf/X.elf, ghidra)
+open_binary(build/<v>/elf/X.elf, ghidra)
   → binary_overview                 inventário (segmentos, nº de funções, strings)
   → search_strings / xrefs          achar pontos de entrada por string ("fatal error", caminhos disc0:/)
   → analyze_function / batch_decompile   pseudocódigo + chamadas + referências
   → annotate_native_function        nomear na sessão (efêmero!)
-  → anotar em symbols/X.txt e docs/  persistência real
+  → anotar em symbols/us/X.txt e docs/  persistência real
   → verify_reconstruction           comparar C reconstruído com o original (fase 4)
 close_binary
 ```
@@ -173,7 +186,10 @@ Regras:
 
 - **Decomp funcional primeiro, matching onde importa:** o objetivo é o port; matching é verificação. Alternativa descartada: matching 100% antes de portar (TF5 tem 15 funções após muito trabalho).
 - **Converter PRX em ELF estático em vez de ensinar relocação às ferramentas:** o kernel da PSP faz exatamente isso ao carregar; um script de 100 linhas destrava REA, Ghidra e splat de uma vez. Base `0x08804000` é o endereço padrão de carga de user modules.
-- **Comparar builds contra `build/elf/*.elf`, não contra o PRX:** depois da relocação os bytes de `.text` mudam; o alvo do matching é o ELF relocado.
+- **Comparar builds contra `build/<v>/elf/*.elf`, não contra o PRX:** depois da relocação os bytes de `.text` mudam; o alvo do matching é o ELF relocado.
+- **JP é a base, as localizações são deltas:** o JP é o original; `VERSION_JP < VERSION_US < VERSION_EU` em ordem de lançamento, `#if VERSION >= VERSION_US` para o que as localizadas mudaram. Alternativa descartada: US como base com `#ifdef REGION_JP` (a forma do upstream até 2026-11-30).
+- **Seguir a estrutura original onde ela é conhecida:** nomes do `.symtab` JP e arquivos do `.debug` JP no BOOT, mesmo quando isso exige unificar tipos que arquivos nossos declaravam diferente. Cada passo mantém as duas versões byte a byte (gate nas duas antes de cada commit).
+- **Fork, não upstream:** a reorganização (nomes, árvore, VERSION) diverge do upstream; correções de lá entram à mão.
 - **Símbolos no repo, não no Ghidra:** sessões REA/Ghidra são efêmeras. `symbols/*.txt` é o que sobrevive e o que o splat consome.
 - **Camada de plataforma dupla (psp + pc):** manter o build PSP rodando no PPSSPP é o único teste de regressão fiel da lógica reconstruída.
 - **Nada do jogo no repositório:** ISO, extração e binários gerados são gitignored. O usuário fornece a própria cópia.
@@ -187,7 +203,8 @@ Nenhuma em runtime. Ferramentas externas: REA (MCP local), Ghidra (headless, dis
 ## Convenções para agentes
 
 - Idioma: documentação e commits em pt-BR; identificadores de código em inglês. Exceção: `README.md` e `CONTRIBUTING.md` em inglês, para colaboradores de fora.
-- Ao fechar um arquivo `src/`, acrescentar a linha dele em `docs/progress.md` (faixa, batendo, asm, conteúdo) e rodar `make MODULE=<m> verify` antes do commit.
+- Ao fechar um arquivo `src/`, acrescentar a linha dele em `docs/progress.md` (faixa, batendo, asm, conteúdo) e rodar `make VERSION=us MODULE=<m> verify` e o gate das duas versões (`make VERSION=us check-all`, `make VERSION=jp check-all`) antes do commit.
+- Diferenças entre versões vão como deltas sobre o código JP (`#if VERSION ...`, `VER(jp, us)`); nunca `REGION_JP`. Mudança em arquivo com entrada em `config/jp/jp_edit.txt` exige o check JP desse arquivo (`VERSION=jp tools/check_file.py`).
 - Antes de decompilar uma função, verificar se já existe em `symbols/` ou `src/`. Antes de escrever um parser, verificar se o repositório do TF5 já tem um equivalente.
 - Ferramentas em Python só com stdlib (exceção: `pycdlib`). Sem frameworks.
 - Cada ferramenta nova em `tools/` traz um sanity check mínimo executável.
