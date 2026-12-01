@@ -111,6 +111,24 @@
    "qualified": true,
    "why": ""
   },
+  "common/efscrsys/efs_ptcl_sha": {
+   "map": {
+    "0x8828590": 142770352,
+    "0x8829184": 142773412,
+    "0x88ed474": 143514980,
+    "0x88ed4d0": 143515072
+   },
+   "qualified": true,
+   "why": ""
+  },
+  "common/efscrsys/efs_tex": {
+   "map": {
+    "0x8829184": 142773412,
+    "0x882923c": 142773596
+   },
+   "qualified": true,
+   "why": ""
+  },
   "common/efscrsys/efscrsys": {
    "map": {
     "0x882923c": 142773596,
@@ -1228,16 +1246,6 @@
     "0x88aebec": 143267500,
     "0x88eef50": 143521616,
     "0x88ef098": 143521944
-   },
-   "qualified": true,
-   "why": ""
-  },
-  "ptcl_draw": {
-   "map": {
-    "0x8828590": 142770352,
-    "0x882923c": 142773596,
-    "0x88ed474": 143514980,
-    "0x88ed4d0": 143515072
    },
    "qualified": true,
    "why": ""

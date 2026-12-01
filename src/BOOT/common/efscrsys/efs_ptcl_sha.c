@@ -1,6 +1,7 @@
-// @range 0x08828590-0x0882923C
+// @range 0x08828590-0x08829184
 // @data 0x088ED474-0x088ED4D0
-/* EHF particles, part 4: drawing the current pool as camera-facing quads (two triangles of a
+/* original file: common\efscrsys\efs_ptcl_sha.c (JP BOOT debug info, symbols/jp/BOOT.files.tsv); was ptcl_draw.c up to lEfsPtcl_Shad_SetVtxFmt
+   EHF particles, part 4: drawing the current pool as camera-facing quads (two triangles of a
    strip per particle, uv rectangle and size from the sprite state), particle colors (constant
    or interpolated over the age by color keys) and the sprite texture, size and uv commands. */
 #include "psp.h"
@@ -340,33 +341,4 @@ void lEfsPtcl_Shad_SetVtxFmt(EhfSpriteVtx *v, Vec2 *uv, Vec4 *pos, unsigned int 
     v->x = pos->x;
     v->y = pos->y;
     v->z = pos->z;
-}
-
-/* 0x101: texture (name resolved to the GIM at load, none: the default), frame, function and wrap. */
-int Efs_Tex_Setup(void *inst, EhfNodeX *node, EhfCmd *cmd, int phase)
-{
-    void **a = cmd->a.p;
-
-    void *tex;
-    unsigned int *list;
-
-    switch (phase) {
-    case 0:
-        tex = a[0];
-        a[0] = EhFolder_SearchFile(node->ctx->ehp, tex, 0);
-        return 0;
-    case 5: {
-        tex = a[0];
-        if (tex == 0) {
-            tex = _binary_dummy_gim_bin;
-        }
-        list = EfsNode_GetPckt();
-        list = EhGimPckt_SetTextureFrame(list, tex, (int)a[1]);
-        list = EhPckt_GuTexFunc(list, (int)a[2], (int)a[3]);
-        list = EhPckt_GuTexWrap(list, (int)a[4], (int)a[5]);
-        EfsNode_SetPckt(list);
-        return 0;
-    }
-    }
-    return 0;
 }
