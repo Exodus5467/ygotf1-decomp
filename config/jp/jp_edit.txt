@@ -63,3 +63,20 @@ libfield/f_player  run button test order (sale zone == 0 first)
 libduel_mgr/dmgr_janken  sizeof(PlayerSlot), SLOT_RECIPE_OFF
 liblimitlist/ll_menu  LL_ITEM_W 200
 libhtml_view/html_viewer  SceUtilityHtmlViewerParam 0x98
+libduel_draw/dd_fx_aura  FXID (ids >= 0x81 +1)
+libduel_draw/dd_fx_cardse  FXID
+libduel_draw/dd_fx_glow  FXID
+libduel_draw/dd_fx_times  FXID
+libduel_draw/dd_fx_slot  FXID
+libduel_draw/dd_mon_anim  FXID (anim ranges, voice anims)
+libduel_draw/dd_scene  sizeof(PlayerSlot)
+libduel_draw/dd_lp  help sprite without hl_allowed/label
+libduel_draw/dd_card_popup  help item: !tag && !net
+libduel_draw/dd_card_select  help item: !tag && !net
+libduel_draw/dd_chain_menu  no max_w
+libduel_draw/dd_pick  cursor box without margins
+libduel_draw/dd_view  dd_field_update always
+libduel_draw/dd_help_text  htext_font order (switch on sale zone)
+libduel_draw/dd_chr_voice  voices only in Japanese
+libduel_draw/dd_cutin  one-line text
+libduel_draw/dd_action_menu  no w->state test

@@ -28,6 +28,7 @@ int func_08825A14(void);
 int dv_08835924(void);
 int dd_is_tag_duel(void);
 int hl_allowed(void);
+int YgSys_IsNetActive(void);
 void *dd_text(int id);
 void dd_mode_set_card(int card);
 void dv_08836028(void);
@@ -81,7 +82,11 @@ void popup_build(void)
         p->items[n] = 2;
         n++;
     }
+#ifdef REGION_JP
+    if (dd_is_tag_duel() == 0 && YgSys_IsNetActive() == 0) {
+#else
     if (hl_allowed() != 0) {
+#endif
         p->items[n] = 3;
         n++;
     }

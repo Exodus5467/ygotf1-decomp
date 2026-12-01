@@ -3,6 +3,7 @@
    effects: the sounds 0x6225-0x623C to play at given frames of each effect id, some depending on
    the duelist (chara) and its variant. */
 #include "libduel_draw.h"
+#include "region.h"
 int dd_cue_bgm_stop(int x, int now, int at, unsigned int *flags, unsigned int bit);
 
 int dd_cue_se(int se, int t, int at, unsigned int *flags, unsigned int bit);
@@ -239,198 +240,198 @@ void dd_fx_card_se(int chara, int variant, int id, int t, unsigned int *flags)
     case 118:
         dd_cue_se(0x6232, t, 10, flags, 1);
         break;
-    case 247:
+    case FXID(247):
         dd_cue_se(0x6233, t, 0x16, flags, 1);
         break;
-    case 248:
+    case FXID(248):
         dd_cue_se(0x6232, t, 0x1C, flags, 1);
         dd_cue_se(0x623A, t, 0x21, flags, 2);
         dd_cue_se(0x6234, t, 0x52, flags, 4);
         break;
-    case 251:
+    case FXID(251):
         dd_cue_se(0x624B, t, 5, flags, 1);
         dd_cue_se(0x624C, t, 0x14, flags, 2);
         dd_cue_se(0x624B, t, 0x2A, flags, 4);
         dd_cue_se(0x624C, t, 0x39, flags, 8);
         break;
-    case 253:
+    case FXID(253):
         dd_cue_se(0x6233, t, 0x18, flags, 1);
         break;
-    case 254:
+    case FXID(254):
         dd_cue_se(0x6233, t, 0x23, flags, 1);
         break;
-    case 255:
+    case FXID(255):
         dd_cue_se(0x6233, t, 0x6A, flags, 1);
         break;
-    case 261:
+    case FXID(261):
         dd_cue_se(0x6235, t, 0x79, flags, 1);
         dd_cue_se(0x6234, t, 0xAA, flags, 2);
         break;
-    case 270:
+    case FXID(270):
         dd_cue_se(0x6233, t, 0x1C, flags, 1);
         break;
-    case 271:
+    case FXID(271):
         dd_cue_se(0x6233, t, 0x21, flags, 1);
         dd_cue_se(0x624D, t, 0x26, flags, 2);
         dd_cue_bgm_stop(0x624D, t, 0x62, flags, 4);
         dd_cue_se(0x6232, t, 0x6A, flags, 8);
         break;
-    case 272:
+    case FXID(272):
         dd_cue_se(0x6232, t, 0x6D, flags, 1);
         break;
-    case 273:
+    case FXID(273):
         dd_cue_se(0x6232, t, 0x55, flags, 1);
         break;
-    case 275:
+    case FXID(275):
         dd_cue_se(0x6232, t, 0x6D, flags, 1);
         break;
-    case 276:
+    case FXID(276):
         dd_cue_se(0x6234, t, 0x62, flags, 1);
         break;
-    case 277:
+    case FXID(277):
         dd_cue_se(0x6234, t, 0x54, flags, 1);
         break;
-    case 278:
+    case FXID(278):
         dd_cue_se(0x6232, t, 0x66, flags, 1);
         break;
-    case 279:
+    case FXID(279):
         dd_cue_se(0x6233, t, 0x9B, flags, 1);
         break;
-    case 282:
+    case FXID(282):
         dd_cue_se(0x6232, t, 0x66, flags, 1);
         break;
-    case 285:
+    case FXID(285):
         dd_cue_se(0x6232, t, 0x2E, flags, 1);
         break;
-    case 286:
+    case FXID(286):
         dd_cue_se(0x6232, t, 0x28, flags, 1);
         break;
-    case 215:
+    case FXID(215):
         dd_cue_se(0x6232, t, 0x35, flags, 1);
         break;
-    case 239:
+    case FXID(239):
         dd_cue_se(0x6233, t, 0x80, flags, 1);
         break;
-    case 290:
+    case FXID(290):
         dd_cue_se(0x623C, t, 0x17, flags, 1);
         break;
-    case 291:
+    case FXID(291):
         dd_cue_se(0x623C, t, 0x20, flags, 1);
         break;
-    case 292:
+    case FXID(292):
         dd_cue_se(0x623C, t, 0x32, flags, 1);
         break;
-    case 293:
-    case 301:
+    case FXID(293):
+    case FXID(301):
         dd_cue_se(0x623C, t, 0x22, flags, 1);
         break;
-    case 296:
+    case FXID(296):
         dd_cue_se(0x623C, t, 0x1D, flags, 1);
         break;
-    case 297:
+    case FXID(297):
         dd_cue_se(0x623C, t, 0x37, flags, 1);
         break;
-    case 298:
-    case 331:
+    case FXID(298):
+    case FXID(331):
         dd_cue_se(0x623C, t, 0x1C, flags, 1);
         break;
-    case 299:
-    case 306:
-    case 323:
+    case FXID(299):
+    case FXID(306):
+    case FXID(323):
         dd_cue_se(0x623C, t, 0x25, flags, 1);
         break;
-    case 300:
-    case 322:
+    case FXID(300):
+    case FXID(322):
         dd_cue_se(0x623C, t, 0x28, flags, 1);
         break;
-    case 302:
+    case FXID(302):
         dd_cue_se(0x623C, t, 0x27, flags, 1);
         break;
-    case 304:
-    case 305:
-    case 309:
-    case 310:
-    case 315:
-    case 316:
-    case 317:
-    case 318:
-    case 319:
-    case 324:
-    case 325:
-    case 327:
-    case 329:
-    case 332:
+    case FXID(304):
+    case FXID(305):
+    case FXID(309):
+    case FXID(310):
+    case FXID(315):
+    case FXID(316):
+    case FXID(317):
+    case FXID(318):
+    case FXID(319):
+    case FXID(324):
+    case FXID(325):
+    case FXID(327):
+    case FXID(329):
+    case FXID(332):
         dd_cue_se(0x623C, t, 0x23, flags, 1);
         break;
-    case 307:
-    case 311:
-    case 313:
-    case 330:
+    case FXID(307):
+    case FXID(311):
+    case FXID(313):
+    case FXID(330):
         dd_cue_se(0x623C, t, 0x1A, flags, 1);
         break;
-    case 308:
-    case 312:
+    case FXID(308):
+    case FXID(312):
         dd_cue_se(0x623C, t, 0x16, flags, 1);
         break;
-    case 320:
-    case 321:
+    case FXID(320):
+    case FXID(321):
         dd_cue_se(0x623C, t, 0x1B, flags, 1);
         break;
-    case 326:
+    case FXID(326):
         dd_cue_se(0x623C, t, 0x3C, flags, 1);
         break;
-    case 328:
+    case FXID(328):
         dd_cue_se(0x623C, t, 0x2D, flags, 1);
         break;
-    case 335:
+    case FXID(335):
         dd_cue_se(0x6232, t, 0x15, flags, 1);
         dd_cue_se(0x6233, t, 0x50, flags, 2);
         break;
-    case 340:
+    case FXID(340):
         dd_cue_se(0x6233, t, 0x5E, flags, 1);
         break;
-    case 341:
+    case FXID(341):
         dd_cue_se(0x6234, t, 0x6E, flags, 1);
         break;
-    case 344:
+    case FXID(344):
         dd_cue_se(0x6232, t, 0xD4, flags, 1);
         break;
-    case 345:
+    case FXID(345):
         dd_cue_se(0x6232, t, 0x9A, flags, 1);
         break;
-    case 347:
+    case FXID(347):
         dd_cue_se(0x6234, t, 0xC9, flags, 1);
         break;
-    case 348:
+    case FXID(348):
         dd_cue_se(0x6234, t, 0x8A, flags, 1);
         dd_cue_se(0x6232, t, 0xE1, flags, 2);
         break;
-    case 352:
+    case FXID(352):
         dd_cue_se(0x6234, t, 0x98, flags, 1);
         break;
-    case 357:
+    case FXID(357):
         dd_cue_se(0x6233, t, 0xE, flags, 1);
         dd_cue_se(0x6232, t, 0x11D, flags, 2);
         break;
-    case 358:
+    case FXID(358):
         dd_cue_se(0x6232, t, 0x5A, flags, 1);
         break;
-    case 360:
+    case FXID(360):
         dd_cue_se(0x6234, t, 0x73, flags, 1);
         break;
-    case 364:
+    case FXID(364):
         dd_cue_se(0x6234, t, 0x29, flags, 1);
         break;
-    case 365:
+    case FXID(365):
         dd_cue_se(0x6233, t, 0x89, flags, 1);
         break;
-    case 367:
+    case FXID(367):
         dd_cue_se(0x6233, t, 0x5C, flags, 1);
         break;
-    case 368:
+    case FXID(368):
         dd_cue_se(0x6232, t, 100, flags, 1);
         break;
-    case 369:
+    case FXID(369):
         dd_cue_se(0x6233, t, 0x4F, flags, 1);
         dd_cue_se(0x6232, t, 0xB4, flags, 2);
         dd_cue_se(0x6234, t, 0xD9, flags, 4);
@@ -438,7 +439,7 @@ void dd_fx_card_se(int chara, int variant, int id, int t, unsigned int *flags)
         dd_cue_se(0x6232, t, 0x109, flags, 0x10);
         dd_cue_se(0x6234, t, 0x13E, flags, 0x20);
         break;
-    case 372:
+    case FXID(372):
         dd_cue_se(0x6233, t, 0x4E, flags, 1);
         break;
     }

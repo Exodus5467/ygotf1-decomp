@@ -4,6 +4,7 @@
    and "body glow" (effect 18): orange glows (orang_light.gim) projected on the character's
    bones, pulsing with a random phase each, faded in and out. */
 #include "libduel_draw.h"
+#include "region.h"
 
 void *EhPckt_Open(int layer, unsigned int *size);
 int EhPckt_Close(void *list);
@@ -132,11 +133,11 @@ void dd_fx_glow_times(int id, int who, int f, int *delay, int *len, int *fade_in
     switch (id) {
     case 18:
         if (who == 0) {
-            if (f >= 247 && f <= 289) {
+            if (f >= FXID(247) && f <= FXID(289)) {
                 *delay = 120;
                 *len = -1;
                 *fade_in = 1;
-            } else if ((f >= 204 && f <= 246) || (f >= 290 && f <= 333) || (f >= 334 && f <= 376)) {
+            } else if ((f >= FXID(204) && f <= FXID(246)) || (f >= FXID(290) && f <= FXID(333)) || (f >= FXID(334) && f <= FXID(376))) {
                 *delay = 0;
                 *len = 30;
                 *fade_in = 0;

@@ -65,8 +65,12 @@ void dd_view_draw3d(void)
 
 void dd_view_update(float dt)
 {
+#ifdef REGION_JP
+    dd_field_update(dt);
+#else
     if (dd_scene_flags(1, -1))
         dd_field_update(dt);
+#endif
     dd_cobjs_update(dt);
     dd_lpp_update(dt);
     dd_info_update(dt);

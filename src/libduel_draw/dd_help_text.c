@@ -145,6 +145,21 @@ void htext_total(void)
 
 void htext_font(void)
 {
+#ifdef REGION_JP
+    YgFont_SetRubyCharFlg(1);
+    YgFont_SetShadowFlg(1);
+    YgFont_SetChColorFlg(1);
+    YgFont_SetSize(14, 14);
+    YgFont_SetDefaultColor(0xFF000000);
+    switch (YgSys_GetSaleZone()) {
+    case 0:
+        YgFont_SetJpnTabooFlg(1);
+        break;
+    default:
+        YgFont_SetWordSeparateFlg(1);
+        break;
+    }
+#else
     if (YgSys_GetSaleZone() == 0) {
         YgFont_SetJpnTabooFlg(1);
         YgFont_SetRubyCharFlg(1);
@@ -156,4 +171,5 @@ void htext_font(void)
     YgFont_SetChColorFlg(1);
     YgFont_SetSize(14, 14);
     YgFont_SetDefaultColor(0xFF000000);
+#endif
 }

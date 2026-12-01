@@ -15,6 +15,8 @@
 #define RUBY_LANG() YgSys_GetSaleZone()
 /* duelist name of the charalist: JP prints it without fitting */
 #define CL_NAME_PRINT YgFont_PrintLine64
+/* duel animation / card effect ids: JP has one more at 0x81, the ids >= 0x81 move up by one (dd_mon_anim_ranges) */
+#define FXID(n) ((n) >= 0x81 ? (n) + 1 : (n))
 #else
 #define SORT_MENU_ITEM_W 0x88
 #define HINT_X0 14
@@ -24,6 +26,7 @@
 #define OSK_MAX_WORD 0x10
 #define RUBY_LANG() YgSys_GetLang()
 #define CL_NAME_PRINT YgFont_PrintLineFit64
+#define FXID(n) (n)
 #endif
 
 #endif

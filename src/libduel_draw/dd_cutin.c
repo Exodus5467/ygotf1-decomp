@@ -64,6 +64,13 @@ unsigned int *dd_cutin_draw(unsigned int *list)
         YgFont_SetEhPckt(list);
         YgFont_SetSize(0xC, 0xC);
         YgFont_SetDefaultColor(0xFFFFFFFF);
+#ifdef REGION_JP
+        /* JP: one line, centered, no line-break rules */
+        w = YgFont_GetStrWidth(text) >> 6;
+        th = YgFont_GetStrHeight() >> 6;
+        tw = c->cur.text_x - w / 2;
+        YgFont_PrintLine64(tw << 6, (c->cur.text_y - th / 2) << 6, (0x1E0 - tw) << 6, text);
+#else
         if (YgSys_GetLang() == 0) {
             YgFont_SetJpnTabooFlg(1);
             YgFont_SetWordSeparateFlg(0);
@@ -78,6 +85,7 @@ unsigned int *dd_cutin_draw(unsigned int *list)
         tw = ((sz >> 16) + 0x3F) >> 6;
         th = ((sz & 0xFFFF) + 0x3F) >> 6;
         YgFont_PrintBox64((c->cur.text_x - tw / 2) << 6, (c->cur.text_y - th / 2) << 6, tw << 6, th << 6, text, -1);
+#endif
         list = YgFont_GetEhPckt();
     }
     if (layer >= 0) {

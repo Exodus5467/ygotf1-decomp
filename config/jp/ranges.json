@@ -2490,8 +2490,8 @@
     "0x8876110": 143088624,
     "0x8876208": 143088872
    },
-   "qualified": false,
-   "why": "func_08821BAC is medium"
+   "qualified": true,
+   "why": ""
   },
   "dd_api": {
    "map": {
@@ -2590,8 +2590,8 @@
     "0x887c994": 143115220,
     "0x887c9d4": 143115284
    },
-   "qualified": false,
-   "why": "uses hl_allowed, which has no JP address; popup_build is close"
+   "qualified": true,
+   "why": ""
   },
   "dd_card_quad": {
    "map": {
@@ -2612,16 +2612,16 @@
     "0x8875e60": 143087936,
     "0x8875f84": 143088228
    },
-   "qualified": false,
-   "why": "uses hl_allowed, which has no JP address; dd_sel_build_opts is close"
+   "qualified": true,
+   "why": ""
   },
   "dd_chain_menu": {
    "map": {
     "0x882308c": 142749528,
     "0x8823674": 142751032
    },
-   "qualified": false,
-   "why": "func_0882308C is small"
+   "qualified": true,
+   "why": ""
   },
   "dd_chara": {
    "map": {
@@ -2716,8 +2716,8 @@
     "0x88728a4": 143074224,
     "0x8872a04": 143074576
    },
-   "qualified": false,
-   "why": "voice_event is medium"
+   "qualified": true,
+   "why": ""
   },
   "dd_cmove": {
    "map": {
@@ -2774,8 +2774,8 @@
     "0x8875ac4": 143087012,
     "0x8875ad4": 143087028
    },
-   "qualified": false,
-   "why": "dd_cutin_draw is large"
+   "qualified": true,
+   "why": ""
   },
   "dd_debug_menu": {
    "map": {
@@ -2952,8 +2952,8 @@
     "0x8876cf0": 143091664,
     "0x8876d00": 143091680
    },
-   "qualified": false,
-   "why": "dd_fx_aura_halo is close"
+   "qualified": true,
+   "why": ""
   },
   "dd_fx_beam": {
    "map": {
@@ -3000,8 +3000,8 @@
     "0x884bdb0": 142916724,
     "0x884d488": 142922572
    },
-   "qualified": false,
-   "why": "dd_fx_card_se is small"
+   "qualified": true,
+   "why": ""
   },
   "dd_fx_coinfly": {
    "map": {
@@ -3076,8 +3076,8 @@
     "0x8876c80": 143091552,
     "0x8876ce4": 143091652
    },
-   "qualified": false,
-   "why": "dd_fx_glow_times is medium"
+   "qualified": true,
+   "why": ""
   },
   "dd_fx_halo": {
    "map": {
@@ -3239,10 +3239,12 @@
   "dd_fx_slot": {
    "map": {
     "0x8838cdc": 142838688,
-    "0x88395d4": 142840984
+    "0x88395d4": 142840984,
+    "0x88701f4": 143064340,
+    "0x88707a4": 143065800
    },
-   "qualified": false,
-   "why": "rodata 0x88701f4-0x88707a4 size changed (0x5b0 -> 0x5b4); dd_fx_start is close"
+   "qualified": true,
+   "why": ""
   },
   "dd_fx_spin": {
    "map": {
@@ -3305,8 +3307,8 @@
     "0x8870850": 143065972,
     "0x8870b90": 143066804
    },
-   "qualified": false,
-   "why": "dd_fx_hit_times is close"
+   "qualified": true,
+   "why": ""
   },
   "dd_fx_toss": {
    "map": {
@@ -3387,8 +3389,8 @@
     "0x8862dcc": 143010784,
     "0x88632f4": 143012100
    },
-   "qualified": false,
-   "why": "htext_font is medium"
+   "qualified": true,
+   "why": ""
   },
   "dd_help_window": {
    "map": {
@@ -3429,8 +3431,8 @@
     "0x8874fa0": 143084160,
     "0x8875104": 143084516
    },
-   "qualified": false,
-   "why": "uses hl_allowed, which has no JP address; dd_lpp_draw is small"
+   "qualified": true,
+   "why": ""
   },
   "dd_lp_digits": {
    "map": {
@@ -3481,8 +3483,8 @@
     "0x8c5a880": 147169984,
     "0x8c5a884": 147169988
    },
-   "qualified": false,
-   "why": "data 0x887653c-0x8876710 bytes differ; dd_mon_pick_anim is close"
+   "qualified": true,
+   "why": ""
   },
   "dd_msg_win": {
    "map": {
@@ -3509,8 +3511,8 @@
     "0x88769e0": 143090880,
     "0x88769f0": 143090896
    },
-   "qualified": false,
-   "why": "dd_pick_confirm_draw is small"
+   "qualified": true,
+   "why": ""
   },
   "dd_prompt_win": {
    "map": {
@@ -3565,8 +3567,8 @@
     "0x8874a58": 143082804,
     "0x8874a90": 143082860
    },
-   "qualified": false,
-   "why": "dd_game_slot is medium"
+   "qualified": true,
+   "why": ""
   },
   "dd_scene_mode": {
    "map": {
@@ -3659,8 +3661,8 @@
     "0x8807064": 142635056,
     "0x880720c": 142635452
    },
-   "qualified": false,
-   "why": "dd_view_update is medium"
+   "qualified": true,
+   "why": ""
   },
   "dd_voice": {
    "map": {

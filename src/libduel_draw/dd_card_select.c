@@ -1129,7 +1129,11 @@ void dd_sel_build_opts(void)
     s->opts[n++] = 2;
     if (dd_is_tag_duel() == 0)
         s->opts[n++] = 3;
+#ifdef REGION_JP
+    if (dd_is_tag_duel() == 0 && YgSys_IsNetActive() == 0)
+#else
     if (hl_allowed() != 0)
+#endif
         s->opts[n++] = 4;
     s->n_opts = n;
     s->opts_w = 0;

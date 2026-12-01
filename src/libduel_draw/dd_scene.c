@@ -294,7 +294,7 @@ int dd_08806B5C(int side)
 /* character slot `i` of the game state */
 void *dd_game_slot(int i)
 {
-    return (char *)YgSys_GetDuelSettingPtr() + 0x130 + i * 0x188;
+    return (char *)YgSys_GetDuelSettingPtr() + 0x130 + i * sizeof(PlayerSlot);
 }
 
 int dd_08806BA4(void)

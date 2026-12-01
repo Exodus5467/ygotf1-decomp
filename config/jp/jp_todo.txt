@@ -18,30 +18,14 @@ BOOT/sndapi 58/59 functions match
 BOOT/vfpu_mem vfpu_memmove (its only mwcc function) does not exist in JP: needs an #ifndef REGION_JP and an empty JP range
 BOOT/vfpu_mem_gcc 9/9 functions match; asm only because its parent vfpu_mem is
 libcharalist/cl_list 9/10 functions match
-libduel_draw/dd_action_menu 31/32 functions match
 libduel_draw/dd_card_declare 7/9 functions match
-libduel_draw/dd_card_popup 6/7 functions match
-libduel_draw/dd_card_select 42/43 functions match
-libduel_draw/dd_chain_menu 8/9 functions match
 libduel_draw/dd_chr_models 208/210 functions match
-libduel_draw/dd_chr_voice 10/11 functions match
-libduel_draw/dd_cutin 6/7 functions match
 libduel_draw/dd_duel_options 13/19 functions match
 libduel_draw/dd_event_cmd 63/65 functions match
-libduel_draw/dd_fx_aura 1/2 functions match
-libduel_draw/dd_fx_cardse 2/3 functions match
-libduel_draw/dd_fx_glow 5/6 functions match
-libduel_draw/dd_fx_times 0/2 functions match
 libduel_draw/dd_help_index 13/16 functions match
 libduel_draw/dd_help_launch 6/8 functions match
-libduel_draw/dd_help_text 8/9 functions match
 libduel_draw/dd_help_window 22/25 functions match
-libduel_draw/dd_lp 16/17 functions match
-libduel_draw/dd_mon_anim 10/11 functions match
 libduel_draw/dd_pad_guide 5/7 functions match
-libduel_draw/dd_pick 14/15 functions match
-libduel_draw/dd_scene 30/31 functions match
-libduel_draw/dd_view 4/5 functions match
 libduel_eng/act_cond2 428/429 functions match
 libduel_eng/ai_08811BDC 1/2 functions match
 libduel_eng/ai_08820618 39/40 functions match

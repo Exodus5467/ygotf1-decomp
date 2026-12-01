@@ -4,6 +4,7 @@
    character's bone 38 while it is the attacking monster, and a spell circle of 24 blades
    (lens_aP8A.gim) on bone 40/41 started by the animation events 8-10 of the character. */
 #include "libduel_draw.h"
+#include "region.h"
 
 void *EhPckt_Open(int layer, unsigned int *size);
 int EhPckt_Close(void *list);
@@ -47,7 +48,7 @@ int dd_chara_get_08813FBC(void);
 /* the halo starts lit except for the ids 247-289 */
 static inline int aura_on(int id)
 {
-    if (id >= 247 && id <= 289)
+    if (id >= FXID(247) && id <= FXID(289))
         return 0;
     return 1;
 }

@@ -37,6 +37,7 @@ int dd_08806BA4(void);
 void *dd_cutin_draw(void *list);
 void dd_cutin_update(void);
 int hl_allowed(void);
+int YgSys_IsNetActive(void);
 int dv_turn_side(void);
 int dv_088FE810(int side);
 void *dd_face_panel(void *list, int x, int y, int side);
@@ -145,6 +146,16 @@ void dd_lpp_draw(void)
         list = dd_sprite_at(list, 0x73, 2, &dd_uv[0x46]);
     else if (pct == 0)
         list = dd_sprite_at(list, 0x73, 2, &dd_uv[0x47]);
+#ifdef REGION_JP
+    /* JP: the help button sprite only (its label is in the texture), no hl_allowed */
+    if (YgSys_IsNetActive() == 0 && dd_is_tag_duel() == 0) {
+        gim = dd_gim_get(0x4001F);
+        if (gim)
+            list = EhGimPckt_SetTextureSimple(list, gim);
+        list = EhPckt_GuSpriteMode(list, 0x48, 0xC, 0x48, 0xC);
+        list = EhPckt_GuDrawSprite(list, 0x197, 0x104, 0, 0, 0x34, 0, 0);
+    }
+#else
     if (hl_allowed()) {
         unsigned short *msg;
 
@@ -160,6 +171,7 @@ void dd_lpp_draw(void)
         YgFont_PrintLine64(0x70C0, 0x4100, 0x740, msg);
         list = YgFont_GetEhPckt();
     }
+#endif
     list = dd_face_panel(list, 0x93, 0x1B, 0);
     list = dd_face_panel(list, 0x196, 0x1B, 1);
     list = dd_turn_icon(list);

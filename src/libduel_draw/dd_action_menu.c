@@ -429,7 +429,11 @@ int func_08821BAC(void)
     int i;
 
     if (dd_input_on()) {
+#ifdef REGION_JP
+        if ((m->bits & 0x1000) && (pad[1] & 0x200)) {
+#else
         if ((m->bits & 0x1000) && (pad[1] & 0x200) && m->w->state == 3) {
+#endif
             /* k stays unset when there is no attack row (as in the original) */
             for (i = 0; i < m->n; i++) {
                 if (m->act[i] == 12) {

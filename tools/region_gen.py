@@ -386,8 +386,8 @@ def read_asm_list(path):
 # hand-kept list, and the list tools/region_loop.py fills from the real build (differing words, link errors)
 FORCE = read_asm_list("config/jp/force_asm.txt")
 AUTO_ASM = read_asm_list("config/jp/auto_asm.txt")
-# files edited for JP (`#ifdef REGION_JP`, built with -DREGION_JP): the function-class and call/data-reference checks
-# do not apply to them, the byte compare of the build decides (tools/region_loop.py demotes them to auto_asm on failure)
+# files edited for JP (`#ifdef REGION_JP`, built with -DREGION_JP): the function-class, call/data-reference, data-bytes,
+# data-size and "uses a name with no JP address" checks do not apply to them, the byte compare and the link of the build decide (tools/region_loop.py demotes them to auto_asm on failure)
 JP_EDIT = read_asm_list("config/jp/jp_edit.txt")
 # offset check of call_mismatch: "strict" = symbol size, or 0x1000 for unsized symbols; "sized" = only inside a known
 # size (the relaxed check); "off" = no check. tools/region_loop.py relaxes it and lets the build decide.
@@ -464,6 +464,7 @@ def gen_ranges(mod, rows, anchors, U, J, stubs=None, bad_names=(), extra=None, d
         for mm in re.finditer(r"//\s*@asm\s+0x([0-9A-Fa-f]+)-0x([0-9A-Fa-f]+)", src):
             holes.append((int(mm.group(1), 16), int(mm.group(2), 16)))
         why = []
+        edited = f"{mod}/{cname}" in JP_EDIT
         for kind, a, b in ((m.group(1), int(m.group(2), 16), int(m.group(3), 16)) for m in MARK.finditer(src)):
             k = re.search(r"@(\w+)", kind).group(1)
             if k in ("range", "asm", "gcc"):
@@ -486,15 +487,14 @@ def gen_ranges(mod, rows, anchors, U, J, stubs=None, bad_names=(), extra=None, d
             if ja is None or jb is None:
                 why.append(f"{k} {a:#x}-{b:#x} not mappable")
                 continue
-            if k in ("data", "rodata", "bss") and jb - ja != b - a:
+            if k in ("data", "rodata", "bss") and jb - ja != b - a and not (edited and ja < jb):
                 why.append(f"{k} {a:#x}-{b:#x} size changed ({b - a:#x} -> {jb - ja:#x})")
                 continue
-            if k in ("data", "rodata") and jb - ja == b - a:
+            if k in ("data", "rodata") and jb - ja == b - a and not edited:
                 if U.masked(a - BASE, b - BASE) != J.masked(ja - BASE, jb - BASE):
                     why.append(f"{k} {a:#x}-{b:#x} bytes differ")
             ent["map"][f"{a:#x}"] = ja
             ent["map"][f"{b:#x}"] = jb
-        edited = f"{mod}/{cname}" in JP_EDIT
         if rng and not edited:
             why += [x for x in [call_mismatch(rows, anchors, U, J, stubs, ra, rb, holes, dmap)] if x]
         # file statics: every mwcc object with a .bss has `// @bss`, mapped above like @data (a GCC object's .bss
@@ -502,7 +502,7 @@ def gen_ranges(mod, rows, anchors, U, J, stubs=None, bad_names=(), extra=None, d
         # in the build (tools/region_loop.py), so there is no rule on the object's own .bss any more
         ids = set(re.findall(r"\w+", src))
         hit = sorted(ids & set(bad_names))
-        if hit:
+        if hit and not edited:  # an edited file may name it in its US branch only: the link decides
             why.append(f"uses {hit[0]}, which has no JP address")
         for d in AUTO.finditer(src):  # splat's auto names for unlabeled data (`D_08873880`) need a JP symbol
             ua = int(d.group(1), 16)
