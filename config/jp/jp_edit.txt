@@ -178,3 +178,5 @@ libdeck/dk_mode  set_mode selects tab 0 after the right tab
 libdeck_tutorial/dt_mode  set_mode selects tab 0 after the right tab
 libdeck_swap/ds_cards  row draw without the WordSeparate flags
 libselect_card/sc_panes  row draw without the WordSeparate flags
+libdeck_tutorial/dt_text  ported the JP text box of tut_text
+libselect_card/sc_input  tab tables of one language, JP data block

@@ -2474,10 +2474,12 @@
   "dt_text": {
    "map": {
     "0x8821090": 142741248,
-    "0x88210ac": 142741276
+    "0x88210ac": 142741276,
+    "0x881c0e8": 142720888,
+    "0x881d318": 142725396
    },
-   "qualified": false,
-   "why": "range 0x881c0e8-0x881d318 not mappable; dt_text_draw is medium"
+   "qualified": true,
+   "why": "edited for JP"
   },
   "dt_word": {
    "map": {
@@ -6248,10 +6250,10 @@
     "0x881a960": 142714736,
     "0x881a984": 142714772,
     "0x881ae58": 142716008,
-    "0x881b378": 142717320
+    "0x881b378": 142716412
    },
-   "qualified": false,
-   "why": "data 0x881ae58-0x881b378 bytes differ; uses sc_tabs_conv, which has no JP address; sc_tab_pos is large"
+   "qualified": true,
+   "why": "edited for JP"
   },
   "sc_lists": {
    "map": {
