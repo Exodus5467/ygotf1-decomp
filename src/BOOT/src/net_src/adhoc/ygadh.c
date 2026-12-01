@@ -1,15 +1,12 @@
-// @range 0x08868DC8-0x0886A6EC
-// @data 0x088F07AC-0x088F0908
-// @rodata 0x088EB050-0x088EB068
-/* Ad hoc front end: the state-entry hook, the peer and scan lists shown by the lobby screens,
-   the per-frame driver called from main (pad/UMD watchdogs, link watchdog), the functions the
-   gmodules call, the netconf / message dialogs and the net module loading. */
+// @range 0x08868E40-0x0886A12C
+// @data 0x088F07AC-0x088F07C8
+/* original file: src\net_src\adhoc\ygadh.c (JP BOOT debug info, symbols/jp/BOOT.files.tsv); was most of net_main.c: the game's adhoc layer (YgAdh) */
+
 #include "psp.h"
 #include "libc.h"
 #include "ehsys.h"
 #include "snd.h"
 #include "net.h"
-
 typedef struct NetScanEntry {          /* 0x40: one joined player as listed by the host */
     int valid;
     int joined;                        /* also in s_YPRM.picked */
@@ -17,7 +14,6 @@ typedef struct NetScanEntry {          /* 0x40: one joined player as listed by t
     int tag;                           /* hello.ver_id */
     unsigned char name[0x30];
 } NetScanEntry;
-
 typedef struct NetScan {               /* 0x08E1FDCC */
     int count;                         /* +0x000 */
     NetScanEntry e[9];                 /* +0x004 */
@@ -26,7 +22,6 @@ typedef struct NetScan {               /* 0x08E1FDCC */
     int npicked;                       /* +0x27C */
     unsigned char picked[9][6];        /* +0x280 */
 } NetScan;
-
 typedef struct NetPeerInfo {           /* 0x3C, lobby view of a NetPeer */
     int valid;
     unsigned char name[0x30];
@@ -34,12 +29,10 @@ typedef struct NetPeerInfo {           /* 0x3C, lobby view of a NetPeer */
     unsigned char pad35;
     unsigned short ver_id;
 } NetPeerInfo;
-
 typedef struct NetWatch {
     int seen;
     int miss;
 } NetWatch;
-
 typedef struct SceNetAdhocctlPeerInfo {
     void *next;
     char nickname[128];
@@ -48,7 +41,6 @@ typedef struct SceNetAdhocctlPeerInfo {
     unsigned int unk;
     unsigned long long timestamp;
 } SceNetAdhocctlPeerInfo;
-
 extern int snd_SeqEvtID;               /* 0x08E1FD84 */
 extern int s_DeliveryCard;              /* 0x08E1FD88 */
 extern int s_DeliveryEnter;               /* 0x08E1FD8C */
@@ -64,9 +56,6 @@ extern NetScan s_YPRM;               /* 0x08E1FDCC */
 extern unsigned char game_group_name[8];     /* 0x08E20084 */
 extern SndList snd_ListPlayerSeq;          /* 0x08C1AFE0 */
 extern int snd_SeqSemaID;                   /* 0x08C1B044 */
-
-SceNetAdhocctlAdhocId net_product = { 0, "ULJM05151" };
-
 int memcmp2(const void *a, const void *b, int n);
 void dbg_printf(const char *fmt, ...);
 long long sceKernelGetSystemTimeWide(void);
@@ -116,28 +105,7 @@ int YgAdh_GetState(void);
 int utility_update_netconf(void);
 int utility_update_msgdialog(void);
 
-/* Sound side: wakes on the event flag and walks the idle list under the sound semaphore. */
-int Snd_SeqThreadMain(unsigned int args, void *argp)
-{
-    void *p;
-
-    for (;;) {
-        if (sceKernelWaitEventFlag(snd_SeqEvtID, 1, 0x11, 0, 0) != 0) {
-            continue;
-        }
-        sceKernelWaitSema(snd_SeqSemaID, 1, 0);
-        p = 0;
-        for (;;) {
-            p = Snd_FndGetNextListObject(&snd_ListPlayerSeq, p);
-            switch ((int)p) {
-            case 0:
-                goto out;
-            }
-        }
-    out:
-        sceKernelSignalSema(snd_SeqSemaID, 1);
-    }
-}
+SceNetAdhocctlAdhocId net_product = { 0, "ULJM05151" };
 
 void change_state(int s)
 {
@@ -689,240 +657,4 @@ void YgAdh_GetDeliveryInfo(int *seen, int *match)
 {
     *seen = s_DeliveryEnter;
     *match = s_DeliveryCard;
-}
-
-/* sceUtility language from the game language. */
-int utility_get_lang(void)
-{
-    switch (YgSys_GetLang()) {
-    case 0:
-        return 0;
-    case 2:
-        return 4;
-    case 3:
-        return 2;
-    case 4:
-        return 5;
-    case 5:
-        return 3;
-    case 1:
-    default:
-        return 1;
-    }
-}
-
-int utility_get_button(void)
-{
-    return YgSys_GetAssignButton(0) != 0x2000;
-}
-
-typedef struct NetconfAdhoc {
-    char group[8];
-    int timeout;
-} NetconfAdhoc;
-
-typedef struct UtilBase {              /* pspUtilityDialogCommon */
-    int size;
-    int language;
-    int buttonSwap;
-    int graphicsThread;
-    int accessThread;
-    int fontThread;
-    int soundThread;
-    int result;
-    int reserved[4];
-} UtilBase;
-
-typedef struct NetconfData {           /* 0x40 */
-    UtilBase base;
-    int action;                        /* +0x30 */
-    NetconfAdhoc *adhoc;               /* +0x34 */
-    int unk38[2];
-} NetconfData;
-
-typedef struct MsgDialog {             /* 0x244 */
-    UtilBase base;
-    int unk30;
-    int mode;                          /* +0x34 0 error code, 1 text */
-    int error;                         /* +0x38 */
-    char text[0x200];                  /* +0x3C */
-    int options;
-    int button;
-} MsgDialog;
-
-#define NETCONF ((NetconfData *)net.netconf)
-#define CONF ((NetconfAdhoc *)net.adhoc_conf)
-#define DIALOG ((MsgDialog *)net.dialog)
-
-int utility_init_netconf(int action, char *group)
-{
-    memset(NETCONF, 0, 0x40);
-    NETCONF->base.size = 0x40;
-    NETCONF->base.buttonSwap = utility_get_button();
-    NETCONF->base.language = utility_get_lang();
-    NETCONF->base.graphicsThread = 0x11;
-    NETCONF->base.accessThread = 0x13;
-    NETCONF->base.fontThread = 0x12;
-    NETCONF->base.soundThread = 0x10;
-    NETCONF->action = action;
-    memset(CONF, 0, 0xC);
-    if (group != 0) {
-        memcpy(CONF->group, group, 8);
-    } else {
-        strcpy(CONF->group, "YuGiOhVs");
-    }
-    CONF->timeout = 0x14;
-    NETCONF->adhoc = CONF;
-    return sceUtilityNetconfInitStart(NETCONF);
-}
-
-int utility_update_netconf(void)
-{
-    int r = 0;
-
-    switch (sceUtilityNetconfGetStatus()) {
-    case 2:
-        r = sceUtilityNetconfUpdate(2);
-        break;
-    }
-    return r;
-}
-
-int utility_net_connect(char *group)
-{
-    return utility_init_netconf(2, group);
-}
-
-int utility_net_create(char *group)
-{
-    return utility_init_netconf(4, group);
-}
-
-int utility_net_join(char *group)
-{
-    return utility_init_netconf(5, group);
-}
-
-int utility_check_connect_completed(int *result)
-{
-    int st = sceUtilityNetconfGetStatus();
-
-    if (st >= 0) {
-        switch (st) {
-        case 3:
-            st = sceUtilityNetconfShutdownStart();
-            break;
-        case 0:
-            switch (NETCONF->base.result) {
-            case 0:
-                *result = 1;
-                break;
-            case 2:
-                *result = -1;
-                YgAdh_StartErrorDialog();
-                break;
-            default:
-                *result = -1;
-                change_state(-1);
-                break;
-            }
-            break;
-        }
-    }
-    return st;
-}
-
-int utility_msgdialog(int code)
-{
-    memset(DIALOG, 0, 0x244);
-    DIALOG->base.size = 0x244;
-    DIALOG->base.buttonSwap = utility_get_button();
-    DIALOG->base.language = utility_get_lang();
-    DIALOG->base.graphicsThread = 0x11;
-    DIALOG->base.accessThread = 0x13;
-    DIALOG->base.fontThread = 0x12;
-    DIALOG->base.soundThread = 0x10;
-    DIALOG->error = code;
-    DIALOG->mode = 0;
-    return sceUtilityMsgDialogInitStart(DIALOG);
-}
-
-int utility_update_msgdialog(void)
-{
-    int r = 0;
-
-    switch (sceUtilityMsgDialogGetStatus()) {
-    case 2:
-        r = sceUtilityMsgDialogUpdate(2);
-        break;
-    }
-    return r;
-}
-
-void utility_check_msgdialog_completed(int *result)
-{
-    int st = sceUtilityMsgDialogGetStatus();
-
-    if (st >= 0) {
-        switch (st) {
-        case 3:
-            sceUtilityMsgDialogShutdownStart();
-            break;
-        case 0:
-            if (DIALOG->base.result == 0) {
-                *result = 1;
-            } else {
-                *result = -1;
-            }
-            break;
-        }
-    }
-}
-
-int utility_msgdialog_sysmsg(int msg)
-{
-    memset(DIALOG, 0, 0x244);
-    DIALOG->base.size = 0x244;
-    DIALOG->base.buttonSwap = utility_get_button();
-    DIALOG->base.language = utility_get_lang();
-    DIALOG->base.graphicsThread = 0x11;
-    DIALOG->base.accessThread = 0x13;
-    DIALOG->base.fontThread = 0x12;
-    DIALOG->base.soundThread = 0x10;
-    DIALOG->error = 0;
-    DIALOG->mode = 1;
-    sceCccUTF16toUTF8(DIALOG->text, 0x40, YgSys_GetSysMessage(msg));
-    return sceUtilityMsgDialogInitStart(DIALOG);
-}
-
-int load_required_modules(void)
-{
-    int r = sceUtilityLoadNetModule(1);
-
-    if (r < 0) {
-        dbg_printf("sceUtilityLoadNetModule(SCE_UTILITY_NET_MODULE_COMMON) failed. ret = 0x%x\n", r);
-    } else {
-        r = sceUtilityLoadNetModule(2);
-        if (r < 0) {
-            dbg_printf("sceUtilityLoadNetModule(SCE_UTILITY_NET_MODULE_ADHOC) failed. ret = 0x%x\n", r);
-        } else {
-            return r;
-        }
-    }
-    unload_required_modules();
-    return r;
-}
-
-int unload_required_modules(void)
-{
-    int r = sceUtilityUnloadNetModule(2);
-
-    if (r < 0) {
-        dbg_printf("sceUtilityUnloadNetModule(SCE_UTILITY_NET_MODULE_ADHOC) failed. ret = 0x%x\n", r);
-    }
-    r = sceUtilityUnloadNetModule(1);
-    if (r < 0) {
-        dbg_printf("sceUtilityUnloadNetModule(SCE_UTILITY_NET_MODULE_COMMON) failed. ret = 0x%x\n", r);
-    }
-    return r;
 }

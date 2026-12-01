@@ -11,7 +11,7 @@ BOOT/libgu_gcc 34/41 functions match (sceGuInit, sceGuStart, gu_set_display_mode
 BOOT/libgu_state only @gcc ranges (libgu_state_gcc); asm while libgu_state_gcc is
 BOOT/libgu_state_gcc 49/56 functions match (sceGuCopyImage, sceGuLightAtt, sceGuLightSpot, sceGuTexOffset, sceGuTexSlope, sceGuFog, sceGuMorphWeight)
 BOOT/src/net_src/adhoc/matching/net 19/23 functions of the old net_ctl.c matched (now net.c + net_multi_player.c; recheck)
-BOOT/net_main 46/48 functions match
+BOOT/src/net_src/adhoc/ygadh 46/48 functions of the old net_main.c matched (now snd_seq.c, ygadh.c, utility.c, load_modules.c; recheck)
 BOOT/vfpu_mem_gcc 9/9 functions match; asm only because its parent vfpu_mem is
 libduel_draw/dd_chr_models 208/210 functions match
 libduel_draw/dd_duel_options 17/19 functions match (opt_draw 713 words, opt_row 239: JP rewrites)

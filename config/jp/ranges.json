@@ -455,6 +455,14 @@
    "qualified": true,
    "why": ""
   },
+  "common/snd/snd_seq": {
+   "map": {
+    "0x8868dc8": 143033072,
+    "0x8868e40": 143033192
+   },
+   "qualified": false,
+   "why": "uses net_finish, which has no JP address; YgAdh_Update is medium"
+  },
   "common/snd/snd_thread": {
    "map": {
     "0x885c688": 142982860,
@@ -1037,18 +1045,6 @@
    "qualified": true,
    "why": ""
   },
-  "net_main": {
-   "map": {
-    "0x8868dc8": 143033072,
-    "0x886a6ec": 143039196,
-    "0x88eb050": 143505740,
-    "0x88eb068": 143505764,
-    "0x88f07ac": 143527692,
-    "0x88f0908": 143528040
-   },
-   "qualified": false,
-   "why": "uses net_finish, which has no JP address; YgAdh_Update is medium"
-  },
   "nl_abs": {
    "map": {},
    "qualified": true,
@@ -1559,6 +1555,15 @@
    "qualified": true,
    "why": ""
   },
+  "src/net_src/adhoc/matching/load_modules": {
+   "map": {
+    "0x886a608": 143038968,
+    "0x886a6ec": 143039196,
+    "0x88f0908": 143528040
+   },
+   "qualified": false,
+   "why": "uses net_finish, which has no JP address; YgAdh_Update is medium"
+  },
   "src/net_src/adhoc/matching/matching": {
    "map": {
     "0x886a6ec": 143039196,
@@ -1598,6 +1603,25 @@
    },
    "qualified": false,
    "why": "uses net_finish, which has no JP address; net_disconnect is medium"
+  },
+  "src/net_src/adhoc/matching/utility": {
+   "map": {
+    "0x886a12c": 143037724,
+    "0x886a608": 143038968,
+    "0x88eb050": 143505740,
+    "0x88eb068": 143505764
+   },
+   "qualified": false,
+   "why": "uses net_finish, which has no JP address; YgAdh_Update is medium"
+  },
+  "src/net_src/adhoc/ygadh": {
+   "map": {
+    "0x8868e40": 143033192,
+    "0x886a12c": 143037724,
+    "0x88f07ac": 143527692
+   },
+   "qualified": false,
+   "why": "uses net_finish, which has no JP address; YgAdh_Update is medium"
   },
   "src/net_src/adhoc/ygadh_game_net": {
    "map": {},
