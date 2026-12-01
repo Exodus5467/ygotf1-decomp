@@ -411,6 +411,58 @@
    "qualified": true,
    "why": ""
   },
+  "common/snd/snd_data": {
+   "map": {
+    "0x885dee8": 142989100,
+    "0x885e2c0": 142990084
+   },
+   "qualified": true,
+   "why": ""
+  },
+  "common/snd/snd_file": {
+   "map": {
+    "0x885e2c0": 142990084,
+    "0x885e3c8": 142990348
+   },
+   "qualified": true,
+   "why": ""
+  },
+  "common/snd/snd_list": {
+   "map": {
+    "0x885e3c8": 142990348,
+    "0x885e50c": 142990672
+   },
+   "qualified": true,
+   "why": ""
+  },
+  "common/snd/snd_main": {
+   "map": {
+    "0x885e50c": 142990672,
+    "0x88624ac": 143006944,
+    "0x88f0114": 143526004,
+    "0x88f0428": 143526792
+   },
+   "qualified": true,
+   "why": ""
+  },
+  "common/snd/snd_param": {
+   "map": {
+    "0x88624ac": 143006944,
+    "0x8862d28": 143009116,
+    "0x88f0428": 143526792,
+    "0x88f04ac": 143526924
+   },
+   "qualified": true,
+   "why": ""
+  },
+  "common/snd/snd_thread": {
+   "map": {
+    "0x885c688": 142982860,
+    "0x885dee8": 142989100
+   },
+   "qualified": true,
+   "why": ""
+  },
   "common/tgdraw/tgCamera": {
    "map": {
     "0x882ad90": 142780592,
@@ -1370,84 +1422,6 @@
     "0x88668c0": 143024328,
     "0x88f078c": 143527660,
     "0x88f07a4": 143527684
-   },
-   "qualified": true,
-   "why": ""
-  },
-  "snd_alloc": {
-   "map": {
-    "0x885f05c": 142993568,
-    "0x885faa8": 142996204,
-    "0x88f0114": 143526004,
-    "0x88f03bc": 143526684
-   },
-   "qualified": true,
-   "why": ""
-  },
-  "snd_bank": {
-   "map": {
-    "0x885de90": 142989012,
-    "0x885e634": 142990968
-   },
-   "qualified": true,
-   "why": ""
-  },
-  "snd_core": {
-   "map": {
-    "0x8860da4": 143001048,
-    "0x88615d0": 143003140
-   },
-   "qualified": true,
-   "why": ""
-  },
-  "snd_engine": {
-   "map": {
-    "0x885e634": 142990968,
-    "0x885f05c": 142993568,
-    "0x88f03bc": 143526684,
-    "0x88f0428": 143526792
-   },
-   "qualified": true,
-   "why": ""
-  },
-  "snd_mix": {
-   "map": {
-    "0x885c688": 142982860,
-    "0x885d948": 142987660
-   },
-   "qualified": true,
-   "why": ""
-  },
-  "snd_obj": {
-   "map": {
-    "0x88615d0": 143003140,
-    "0x8862c5c": 143008912,
-    "0x88f0428": 143526792,
-    "0x88f04ac": 143526924
-   },
-   "qualified": true,
-   "why": ""
-  },
-  "snd_out": {
-   "map": {
-    "0x885d948": 142987660,
-    "0x885de90": 142989012
-   },
-   "qualified": true,
-   "why": ""
-  },
-  "snd_play": {
-   "map": {
-    "0x885faa8": 142996204,
-    "0x8860da4": 143001048
-   },
-   "qualified": true,
-   "why": ""
-  },
-  "snd_rand": {
-   "map": {
-    "0x8862c5c": 143008912,
-    "0x8862d28": 143009116
    },
    "qualified": true,
    "why": ""

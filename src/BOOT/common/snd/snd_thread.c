@@ -1,17 +1,13 @@
-// @range 0x0885C688-0x0885D948
-/* Sound library, mixer: per-frame fader update and SAS voice parameters, key on and end detection
-   of the SAS voices, the echo ring buffer (0x3000 stereo frames) the streams feed and the output
-   reads back at half level, stream filters, ordering of the active streams, the level of a block and
-   the Atrac stream decoder that fills each stream's PCM ring and mixes it into the output block. */
+// @range 0x0885C688-0x0885DEE8
+/* original file: common\snd\snd_thread.c (JP BOOT debug info, symbols/jp/BOOT.files.tsv); was snd_mix.c, snd_out.c and the first function of snd_bank.c: the sound thread */
+
 #include "psp.h"
 #include "libc.h"
 #include "snd.h"
-
 typedef struct SndStreamRef {          /* Sndi_MainThreadProgAtracSetOrder output */
     SndObj *obj;
     int left;                          /* samples still decodable (+0x4000 when not looping) */
 } SndStreamRef;
-
 extern SndList snd_ListPlayerAtrac;        /* 0x08C1AFEC */
 extern SndList snd_ListPlayerVag;           /* 0x08C1AFF8 */
 extern SndList snd_ListPlayerAll;             /* 0x08C1B004 */
@@ -24,7 +20,6 @@ extern short WaveOutBuf[2][0x200];    /* 0x08BF6680 */
 extern int SW_WaveOutBuf;                /* 0x08BF6E80 */
 extern unsigned char AtracOutBuf[][0x6000]; /* 0x08BF6EC0 per stream: 0x1000-frame ring + overflow */
 extern int snd_AtracDecodeSema;             /* 0x08C1B048 */
-
 int Sndi_ParamDltCtl16(SndFader *f);
 int Sndi_ParamGetRealVolFromPlayer(SndObj *o, int sq);
 int Sndi_ParamGetRealPitchFromPlayer(SndObj *o);
@@ -690,4 +685,251 @@ void Sndi_MainThreadProgAtrac(int mix)
     }
     sceKernelSignalSema(snd_AtracDecodeSema, 1);
     Sndi_ThreadAtracReverbMixProg(WaveOutBuf[SW_WaveOutBuf]);
+}
+
+typedef struct SndFx {                 /* 0x08C1AFC8 */
+    unsigned char type;                /* 1 stereo widening, 2 echo, 3 box filter */
+    unsigned char mode;                /* 0x10 SAS core, 0x20 effect before the mix, 0x30 after */
+    unsigned char pad2[2];
+    SndFader8 amount;                  /* +0x04 box filter taps */
+    int vpl;                           /* +0x0C echo buffer allocation, <0 none */
+    short *buf;                        /* +0x10 echo buffer, 0x3000 stereo frames */
+    unsigned char lvl;                 /* +0x14 */
+    unsigned char delay;               /* +0x15 */
+    unsigned short pos;                /* +0x16 in frames */
+} SndFx;
+extern short OutputEffectSurround[4];        /* 0x08BF64A0 */
+extern short OutputEffectFilterBuf[32];         /* 0x08BF64A8 */
+extern SndFx snd_OutputEffectParam;                   /* 0x08C1AFC8 */
+extern SndFader snd_SystemMasterVolDlt;            /* 0x08C1B01C */
+extern int snd_SemaID;               /* 0x08C1B050 */
+extern int snd_SeqEvtID;               /* 0x08E1FD84 */
+int sceSasCore(short *buf);
+int sceSasCoreWithMix(short *buf, int l, int r);
+int sceWaveAudioWriteBlocking(int ch, int l, int r, void *buf);
+int sceKernelDeleteVpl(int vpl);
+
+void Sndi_OutputEffectPrg(short *buf)
+{
+    short *in;
+    short *p;
+    int pos;
+    int lvl;
+    int n;
+    SndFx *fx = &snd_OutputEffectParam;
+
+    switch (fx->type) {
+    case 1:
+            Sndi_ThreadAtracSurroundFilter(OutputEffectSurround, buf, 0x100);
+        break;
+    case 2:
+        in = buf;
+        lvl = fx->lvl * 0x40A0 >> 14;
+        pos = (fx->delay * 0x40A0 >> 14) * 0x2F00 >> 7;
+        pos += fx->pos;
+        if (pos >= 0x3000) {
+            pos -= 0x3000;
+        }
+        n = 0x200;
+        p = fx->buf + pos * 2;
+        if (pos + 0x100 > 0x3000) {
+            n = (0x3000 - pos) * 2;
+            while (--n >= 0) {
+                int s = *in * lvl >> 7;
+
+                if (s < 0) {
+                    s++;
+                }
+                s += *p;
+                if (s < -0x8000) {
+                    s = -0x8000;
+                } else if (s > 0x7FFF) {
+                    s = 0x7FFF;
+                }
+                *p = s;
+                in++;
+                p++;
+            }
+            n = (pos - 0x2F00) * 2;
+            p = fx->buf;
+        }
+        while (--n >= 0) {
+            int s = *in * lvl >> 7;
+
+            if (s < 0) {
+                s++;
+            }
+            s += *p;
+            if (s < -0x8000) {
+                s = -0x8000;
+            } else if (s > 0x7FFF) {
+                s = 0x7FFF;
+            }
+            *p = s;
+            in++;
+            p++;
+        }
+        break;
+    case 3:
+            Sndi_ThreadAtracLowPassFilter(OutputEffectFilterBuf, buf, 0x100, fx->amount.cur);
+        break;
+    }
+    if (fx->amount.cur != fx->amount.target) {
+        Sndi_ParamDltCtl8(&fx->amount);
+    }
+    if (fx->vpl >= 0) {
+        short *q;
+        int i;
+        unsigned int any;
+        int v;
+
+        any = 0;
+        q = fx->buf + fx->pos * 2;
+        for (i = 0; i < 0x200; i++) {
+            v = *q >> 1;
+            if (v < 0) {
+                v++;
+            }
+            *q = v;
+            any |= v;
+            v += *buf;
+            if (v < -0x8000) {
+                v = -0x8000;
+            } else if (v > 0x7FFF) {
+                v = 0x7FFF;
+            }
+            *buf = v;
+            q++;
+            buf++;
+        }
+        n = fx->pos + 0x100;
+        if (n >= 0x3000) {
+            n = 0;
+        }
+        fx->pos = n;
+        if (fx->type != 2 && any == 0 && sceKernelDeleteVpl(fx->vpl) == 0) {
+            fx->vpl = -1;
+        }
+    }
+}
+
+int Snd_ThreadMain(unsigned int args, void *argp)
+{
+    unsigned char mode;
+    int vol;
+
+    SW_WaveOutBuf = 0;
+    snd_ReverbTps = 0;
+    memset(snd_ReverbBuf, 0, 0xC000);
+    for (;;) {
+        SndFader *m = &snd_SystemMasterVolDlt;
+
+        if (snd_SystemMasterVolDlt.cur != snd_SystemMasterVolDlt.target) {
+            Sndi_ParamDltCtl16(m);
+        }
+        mode = snd_OutputEffectParam.mode;
+        if (mode != 0x10) {
+            memset(WaveOutBuf[SW_WaveOutBuf], 0, 0x400);
+        }
+        sceKernelWaitSema(snd_SemaID, 1, 0);
+        Sndi_MainThreadProgCommon();
+        Sndi_MainThreadProgVag();
+        if (mode == 0x10) {
+            sceSasCore(WaveOutBuf[SW_WaveOutBuf]);
+            Sndi_OutputEffectPrg(WaveOutBuf[SW_WaveOutBuf]);
+        }
+        Sndi_MainThreadProgAtrac(mode == 0x10);
+        sceKernelSignalSema(snd_SemaID, 1);
+        if (mode != 0x10) {
+            if (mode == 0x20) {
+                sceKernelWaitSema(snd_SemaID, 1, 0);
+                Sndi_OutputEffectPrg(WaveOutBuf[SW_WaveOutBuf]);
+                sceKernelSignalSema(snd_SemaID, 1);
+            }
+            sceSasCoreWithMix(WaveOutBuf[SW_WaveOutBuf], 0x1000, 0x1000);
+            if (mode == 0x30) {
+                sceKernelWaitSema(snd_SemaID, 1, 0);
+                Sndi_OutputEffectPrg(WaveOutBuf[SW_WaveOutBuf]);
+                sceKernelSignalSema(snd_SemaID, 1);
+            }
+        }
+        vol = m->cur << 1;
+        sceKernelSetEventFlag(snd_SeqEvtID, 1);
+        sceWaveAudioWriteBlocking(2, vol, vol, WaveOutBuf[SW_WaveOutBuf]);
+        if (++SW_WaveOutBuf >= 2) {
+            SW_WaveOutBuf = 0;
+        }
+    }
+}
+
+typedef struct SndEntry {              /* 8 bytes per sound id */
+    unsigned char kind;                /* low nibble: kind */
+    unsigned char prio;                /* low 5 bits */
+    unsigned char b2, b3;
+    unsigned char flags4, flags5;
+    unsigned char pad[2];
+} SndEntry;
+typedef struct SndGroup {              /* 0x10 per group */
+    int data;                          /* loaded data or 0 */
+    int unk4;
+    int unk8;
+    unsigned char state;
+    unsigned char pad[3];
+} SndGroup;
+typedef struct SndBank {               /* "SHDS" */
+    unsigned int magic;
+    int unk4;
+    unsigned short version;
+    unsigned short pad0a;
+    unsigned short n_groups_a;
+    unsigned short n_entries_extra;
+    unsigned short n_groups_b;
+    unsigned short pad12;
+    SndEntry *entries;                 /* +0x14 filled by Sndi_AssignHeadData */
+    SndGroup *groups;                  /* +0x18 */
+    unsigned int *offsets;             /* +0x1C */
+    unsigned short *base_ids;          /* +0x20 first sound id of each group */
+    int pad24[4];
+    unsigned char data[1];             /* +0x34 */
+} SndBank;
+typedef struct SndLink {
+    void *prev;
+    void *next;
+} SndLink;
+typedef struct SndHandle {             /* 16 cached handles */
+    int data;
+    int key;
+    unsigned short id;
+    signed char flags;                 /* bit 7: used */
+    unsigned char pad;
+    unsigned short refs;
+    unsigned short pad2;
+} SndHandle;
+typedef struct SndCallbacks {
+    int (*read)(void *name, void *buf, int size, int off);
+    void *(*alloc)(int size);
+    void (*free)(void *p);
+    void *unk0C;
+    void *unk10;
+} SndCallbacks;
+extern SndBank *snd_bank;                  /* 0x08C1D88C */
+extern int snd_EntryNumAll;                  /* 0x08C1D8A8 */
+extern int snd_PackNoLim;                   /* 0x08C1D8AC */
+extern SndHandle snd_FileEnv[16];          /* 0x08C1AEC0 */
+SndGroup *Snd_DataGetPacInfo(unsigned int g);
+void *Snd_FndGetNextListObject(SndList *l, void *node);
+
+/* Clears the filter history and the PCM ring of the object's voice. */
+void Sndi_InitAtracWork(unsigned char *obj)
+{
+    int v = (signed char)obj[0x30] - 0x1C;
+    short (*h)[2] = AtracFilterBuf[v];
+    int i = 0;
+
+    do {                                   /* `while (++i < n)` keeps -O4,p from unrolling the loop x8 */
+        (*h)[1] = 0;
+        (*h)[0] = 0;
+        h++;
+    } while (++i < 16);
+    memset(AtracOutBuf[v], 0, 0x4000);
 }

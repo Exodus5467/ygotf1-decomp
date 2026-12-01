@@ -102,7 +102,7 @@ libfield/f_talk  RUBY_LANG, no fmsg_def toggle
 libfield/f_npc  no fld_cell_marked
 libfield/f_amb  no ambience volume
 BOOT/sndapi  voice volume in every language
-BOOT/snd_play  no 0x1000 state test
+BOOT/common/snd/snd_main  no 0x1000 state test
 libcharalist/cl_list  voice mark without sale zone
 libpassword/draw  no SetLinePitch
 libshop/shop_parts  SHOP_HELP_W 0xBC
