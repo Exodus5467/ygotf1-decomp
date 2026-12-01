@@ -162,3 +162,7 @@ libtitle/t_msg  paginate without the trailing-space skip; layout/place mixed tms
 libfield/f_msg  layout/place/paginate/draw rewritten for JP (see t_msg)
 libshop/shop_msgwin  draw/measure rewritten for JP (see t_msg)
 libtutorial/tut_text  layout/relayout/paginate/draw rewritten for JP (see t_msg)
+libduel_draw/dd_help_launch  hl_allowed inlined into hl_open (no duel-setting/xDuel checks); no set_flag in hl_update
+libduel_draw/dd_help_window  JP: no language branches (y 6, font flags)
+libduel_draw/dd_help_index  JP: no language branch in hidx_font, no +1 in widths
+libduel_draw/dd_help_scene  JP: fixed layout (no language switch), PrintLine64

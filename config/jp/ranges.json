@@ -3365,8 +3365,8 @@
     "0x88621a0": 143007700,
     "0x8862a60": 143009908
    },
-   "qualified": false,
-   "why": "hidx_draw_item is medium"
+   "qualified": true,
+   "why": "edited for JP"
   },
   "dd_help_launch": {
    "map": {
@@ -3375,18 +3375,20 @@
     "0x887288c": 143074200,
     "0x88728a4": 143074224
    },
-   "qualified": false,
-   "why": "uses hl_allowed, which has no JP address; hl_open is close"
+   "qualified": true,
+   "why": "edited for JP"
   },
   "dd_help_scene": {
    "map": {
     "0x8863998": 143013800,
     "0x88649d4": 143017472,
     "0x8878ea0": 143100128,
-    "0x887965c": 143102108
+    "0x887965c": 143102108,
+    "0x88727b4": 143074008,
+    "0x887288c": 143074200
    },
-   "qualified": false,
-   "why": "rodata 0x88727b4-0x887288c size changed (0xd8 -> 0xc0); hscene_draw_top is close"
+   "qualified": true,
+   "why": "edited for JP"
   },
   "dd_help_text": {
    "map": {
@@ -3403,8 +3405,8 @@
     "0x8872794": 143073976,
     "0x88727b4": 143074008
    },
-   "qualified": false,
-   "why": "help_draw is medium"
+   "qualified": true,
+   "why": "edited for JP"
   },
   "dd_info": {
    "map": {

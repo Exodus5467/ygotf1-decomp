@@ -202,3 +202,16 @@ uma função, com os operandos relocados mascarados e a lista de chamadas do ori
   `off = (int)(page * ((1.0f + fh) * nlines))` e, quando `off > 0`, `adj = -((unsigned short)YgFont_GetStrBoxSize(w<<6, (off+2)<<6, text) >> 6)`
   (o `YgFont_GetStrBoxSize` é um import de libehsys, declarado no próprio arquivo). Condição do scissor: `l->y + l->h + 1 < 0x110 ? l->h + 1 : 0x110 - l->y`.
 - Scratch (gitignored): `build/_msgjp.py`, `build/_wrapjp.py FILE FUNC NEWFILE` (embrulha a função em `#ifdef REGION_JP ... #else ... #endif`).
+
+## Atualização 2026-12-01 (7): 720/783, janela de ajuda do duelo (tier 2)
+
+`dd_help_launch`, `dd_help_window`, `dd_help_index` e `dd_help_scene` em C. A ajuda do JP não ramifica por idioma:
+- `hl_allowed` não existe no JP: o corpo (modo 5/6/8, rede, duelo em dupla, cutin) está inline em `hl_open`, sem a checagem de
+  `DuelSetting` nem o `YgSys_xDuel_IsBusy`; `hl_update` não chama `dd_mode_set_flag(0)`.
+- fontes (`help_font_flags`, `hidx_font`, `hscene_top_font`, `hguide_font`): `SetRubyCharFlg(1/0)` direto, sem o `if (GetSaleZone()==0)`
+  (em `hidx_font` o teste fica no fim, depois do `SetDefaultColor`).
+- `hidx_*`: larguras sem o `+ 1` (`JPV(1, 0)`); `help_draw` e `help_draw_item` com y fixo 6; `hscene_draw_top` e `hguide_draw` usam
+  `YgFont_PrintLine64` (sem Fit) com posições fixas (`hguide_draw` sem o `switch (YgSys_GetLang())`).
+- `dd_help_scene`: o `@rodata` perde a tabela do `switch` (0xD8 -> 0xC0), mapa de rodata novo em `ranges.json`.
+- `dd_pad_guide`: `guide_caption` usa `YgFont_PrintLine64(px, py, 480 - px)`; `guide_draw` ainda não bate (118 linhas de diff: o JP
+  calcula `mw = max(w)`, `tw = 2*mw`, `th = max(h)` sem gravar nos arrays, e os registradores saem em outra ordem).

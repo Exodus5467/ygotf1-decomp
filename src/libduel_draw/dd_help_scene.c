@@ -451,11 +451,24 @@ void *hscene_draw_top(void *dl)
     dl = ui_sprite(dl, 10, 10, 32, 0, 9, 14);
     hscene_top_font();
     YgFont_SetEhPckt(dl);
+#ifdef REGION_JP
+    YgFont_PrintLine64(0x580, 0x280, 29312, YgSys_GetStrFromResource(help_scene.pack, 1));
+#else
     YgFont_PrintLineFit64(0x580, 0x280, 0xD40, YgSys_GetStrFromResource(help_scene.pack, 1));
+#endif
     dl = YgFont_GetEhPckt();
     return dl;
 }
 
+#ifdef REGION_JP
+void hscene_top_font(void)
+{
+    YgFont_SetRubyCharFlg(0);
+    YgFont_SetShadowFlg(1);
+    YgFont_SetSize(15, 15);
+    YgFont_SetDefaultColor(0xFF000000);
+}
+#else
 void hscene_top_font(void)
 {
     if (YgSys_GetSaleZone() == 0)
@@ -467,6 +480,7 @@ void hscene_top_font(void)
     YgFont_SetSize(15, 15);
     YgFont_SetDefaultColor(0xFF000000);
 }
+#endif
 
 void hscene_font_reset(void)
 {
@@ -544,6 +558,31 @@ void hguide_init(void *heap, void *frame_gim, void *pack)
 
 
 /* button guide: per language offsets of the four captions */
+#ifdef REGION_JP
+void *hguide_draw(void *dl, int index_only)
+{
+    HelpGuide *b = &help_guide;
+
+    ygBasicWindow_Draw(&dl, &b->menu);
+    dl = EhPckt_GuAmbientColor(dl, 0xFFFFFFFF);
+    dl = EhPckt_GuEnable(dl, 9);
+    dl = EhGimPckt_SetTextureSimple(dl, b->frame_gim);
+    dl = ui_sprite(dl, 13, 244, 0, 16, 9, 19);
+    dl = ui_sprite(dl, 109, 244, 13, 16, 15, 19);
+    if (!index_only)
+        dl = ui_sprite(dl, 215, 244, 46, 35, 18, 18);
+    dl = ui_sprite(dl, 315, 250, 0, 35, 26, 11);
+    hguide_font();
+    YgFont_SetEhPckt(dl);
+    YgFont_PrintLine64(0x600, 242 << 6, 456 << 6, YgSys_GetStrFromResource(b->pack, 5));
+    YgFont_PrintLine64(125 << 6, 242 << 6, 355 << 6, YgSys_GetStrFromResource(b->pack, 6));
+    if (!index_only)
+        YgFont_PrintLine64(235 << 6, 242 << 6, 245 << 6, YgSys_GetStrFromResource(b->pack, 7));
+    YgFont_PrintLine64(345 << 6, 242 << 6, 135 << 6, YgSys_GetStrFromResource(b->pack, 8));
+    dl = YgFont_GetEhPckt();
+    return dl;
+}
+#else
 void *hguide_draw(void *dl, int index_only)
 {
     HelpGuide *b = &help_guide;
@@ -632,6 +671,7 @@ void *hguide_draw(void *dl, int index_only)
     dl = YgFont_GetEhPckt();
     return dl;
 }
+#endif
 
 void hguide_term(void)
 {
@@ -639,6 +679,16 @@ void hguide_term(void)
     memset(&help_guide, 0, sizeof(help_guide));
 }
 
+#ifdef REGION_JP
+void hguide_font(void)
+{
+    YgFont_SetRubyCharFlg(1);
+    YgFont_SetShadowFlg(1);
+    YgFont_SetChColorFlg(1);
+    YgFont_SetSize(14, 14);
+    YgFont_SetDefaultColor(0xFF000000);
+}
+#else
 void hguide_font(void)
 {
     if (YgSys_GetSaleZone() == 0) {
@@ -653,3 +703,4 @@ void hguide_font(void)
     YgFont_SetSize(14, 14);
     YgFont_SetDefaultColor(0xFF000000);
 }
+#endif

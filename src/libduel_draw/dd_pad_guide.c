@@ -32,7 +32,12 @@ void guide_draw(void)
 {
     int w[2];
     int h[2];
+#ifdef REGION_JP
+    int mw, th, tw;
+    int i, cx, cy;
+#else
     int i, tw, th, cx, cy;
+#endif
     void *dl;
     void *gim;
     int x, y;
@@ -40,6 +45,11 @@ void guide_draw(void)
     YgFont_SetSize(12, 12);
     for (i = 0; i < 2; i++)
         guide_size(&w[i], &h[i], guide_captions[i]);
+#ifdef REGION_JP
+    mw = ALLEGREX_MAX(w[0], w[1]);
+    th = ALLEGREX_MAX(h[0], h[1]);
+    tw = mw * 2;
+#else
     if (YgSys_GetLang() == 0) {
         w[0] = w[1] = ALLEGREX_MAX(w[0], w[1]);
         h[0] = ALLEGREX_MAX(h[0], h[1]);
@@ -47,8 +57,15 @@ void guide_draw(void)
         w[0] += 8;
         h[0] += 4;
     }
+#endif
+#ifndef REGION_JP
     tw = w[0] + w[1];
     th = ALLEGREX_MAX(h[0], h[1]);
+#endif
+#ifdef REGION_JP
+    cx = 314;
+    cy = 132;
+#else
     if (YgSys_GetLang() == 0) {
         cx = 314;
         cy = 132;
@@ -56,6 +73,7 @@ void guide_draw(void)
         cx = 240;
         cy = 136;
     }
+#endif
     dl = EhPckt_Open(8, 0);
     dl = EhPckt_GuDisable(dl, 1);
     gim = dd_gim_get(0x40026);
@@ -82,7 +100,11 @@ void guide_draw(void)
         dl = YgFont_GetEhPckt();
     }
     for (i = 0; i < 2; i++)
+#ifdef REGION_JP
+        dl = guide_pad(dl, cx - tw / 2 + mw / 2 + (i == 0 ? 0 : mw), cy, i, guide_captions[i]);
+#else
         dl = guide_pad(dl, cx - tw / 2 + w[i] / 2 + (i == 0 ? 0 : w[0]), cy, i, guide_captions[i]);
+#endif
     dl = EhPckt_GuEnable(dl, 1);
     EhPckt_Close(dl);
 }
@@ -157,7 +179,11 @@ void *guide_caption(void *dl, int x, int y, GuideCaption *c)
         break;
     }
     YgFont_SetEhPckt(dl);
+#ifdef REGION_JP
+    YgFont_PrintLine64(px << 6, py << 6, (480 - px) << 6, text);
+#else
     YgFont_PrintBox64(px << 6, py << 6, w << 6, h << 6, text, -1);
+#endif
     return YgFont_GetEhPckt();
 }
 

@@ -44,8 +44,23 @@ void hl_close(void);
 
 int hl_open(void)
 {
+#ifdef REGION_JP
+    switch (dd_mode_get()) {
+    case 6:
+    case 8:
+    case 5:
+        return 0;
+    }
+    if (YgSys_IsNetActive() != 0)
+        return 0;
+    if (dd_is_tag_duel() != 0)
+        return 0;
+    if (dd_cutin_looping() != 0)
+        return 0;
+#else
     if (hl_allowed() == 0)
         return 0;
+#endif
     hl_prev_mode = dd_mode_get();
     dd_mode_push(8);
     dd_mode_set_flag(0);
@@ -121,7 +136,9 @@ void hl_update(void)
     void *texts;
     int done;
 
+#ifndef REGION_JP
     dd_mode_set_flag(0);
+#endif
     switch (hl_state) {
     case 0:
         if (YgFade_IsFadeFinish()) {
@@ -156,6 +173,7 @@ void hl_close_alias(void)
     hl_close();
 }
 
+#ifndef REGION_JP
 /* the help is available outside link duels, tag-duel partner turns and some modes */
 int hl_allowed(void)
 {
@@ -178,6 +196,7 @@ int hl_allowed(void)
         return 0;
     return !YgSys_xDuel_IsBusy(2);
 }
+#endif
 
 void hl_close(void)
 {

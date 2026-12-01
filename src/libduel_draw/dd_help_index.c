@@ -2,6 +2,7 @@
 /* Duel help index: a second list window (entries first..last of a table pack) whose items are
    either a heading (marker entry 3 at the start of the text) or a bulleted line (entry 4 as
    bullet), with a frame that follows the list and a scrollbar. */
+#include "region.h"
 #include "dd_duelui.h"
 
 typedef struct HelpIndex {             /* 0x08C5B56C, 0x118 */
@@ -140,12 +141,12 @@ void *hidx_draw_item(void *dl, int i, int x, int y, int w, int h)
         mw = sceVfpuScalarCeil((float)YgFont_GetStrWidth(mark) / 64.0f);
         YgSys_wcscpy(buf, text + 1);
         YgFont_PrintLine64(x << 6, (y + 1) << 6, (480 - x) << 6, mark);
-        YgFont_PrintBox64((x + mw) << 6, (y + 1) << 6, (w - mw + 1) << 6, (h + 1) << 6, buf, -1);
+        YgFont_PrintBox64((x + mw) << 6, (y + 1) << 6, (w - mw + JPV(1, 0)) << 6, (h + JPV(1, 0)) << 6, buf, -1);
     } else {
         mark = YgSys_GetStrFromResource(hi->pack, 4);
         mw = sceVfpuScalarCeil((float)YgFont_GetStrWidth(mark) / 64.0f);
         YgFont_PrintLine64(x << 6, (y + 1) << 6, (480 - x) << 6, mark);
-        YgFont_PrintBox64((x + mw) << 6, (y + 1) << 6, (w - mw + 1) << 6, (h + 1) << 6, text, -1);
+        YgFont_PrintBox64((x + mw) << 6, (y + 1) << 6, (w - mw + JPV(1, 0)) << 6, (h + JPV(1, 0)) << 6, text, -1);
     }
     return YgFont_GetEhPckt();
 }
@@ -196,9 +197,23 @@ int hidx_item_h(int i, int w)
 
     hidx_font();
     mw = sceVfpuScalarCeil((float)YgFont_GetStrWidth(mark) / 64.0f);
-    return sceVfpuScalarCeil((float)YgFont_GetStrBoxHeight((w - mw + 1) << 6, text) / 64.0f);
+    return sceVfpuScalarCeil((float)YgFont_GetStrBoxHeight((w - mw + JPV(1, 0)) << 6, text) / 64.0f);
 }
 
+#ifdef REGION_JP
+void hidx_font(void)
+{
+    YgFont_SetRubyCharFlg(1);
+    YgFont_SetShadowFlg(1);
+    YgFont_SetChColorFlg(1);
+    YgFont_SetSize(14, 14);
+    YgFont_SetDefaultColor(0xFF000000);
+    if (YgSys_GetSaleZone() == 0)
+        YgFont_SetJpnTabooFlg(1);
+    else
+        YgFont_SetWordSeparateFlg(1);
+}
+#else
 void hidx_font(void)
 {
     if (YgSys_GetSaleZone() == 0) {
@@ -213,6 +228,7 @@ void hidx_font(void)
     YgFont_SetSize(14, 14);
     YgFont_SetDefaultColor(0xFF000000);
 }
+#endif
 
 /* a heading starts with the marker character of entry 3 */
 int hidx_is_heading(unsigned short *text)
