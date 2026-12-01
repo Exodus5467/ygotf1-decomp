@@ -557,22 +557,31 @@ void tpt_load(int i, int mode, int from, int to)
 {
     TPartner *p = tpt;
     void **slot = &tpt->ehf[i];
+#ifdef REGION_JP
+    char names[32][0x40] = {
+#else
     char names[38][0x40] = {
+#endif
         "d_menu_partner.ehf", "d_menu_vs01.ehf", "vs_bg01_1_j.ehf", "vs_bg01_1_e.ehf", "vs_bg01_1_g.ehf",
         "vs_bg01_1_f.ehf", "vs_bg01_1_i.ehf", "vs_bg01_1_s.ehf", "vs_bg01_2_j.ehf", "vs_bg01_2_e.ehf",
         "vs_bg01_2_g.ehf", "vs_bg01_2_f.ehf", "vs_bg01_2_i.ehf", "vs_bg01_2_s.ehf", "vs_much1_j.ehf",
         "vs_much1_e.ehf", "vs_much1_g.ehf", "vs_much1_f.ehf", "vs_much1_i.ehf", "vs_much1_s.ehf",
         "vs_much2_j.ehf", "vs_much2_e.ehf", "vs_much2_g.ehf", "vs_much2_f.ehf", "vs_much2_i.ehf",
         "vs_much2_s.ehf", "vs_much3_j.ehf", "vs_much3_e.ehf", "vs_much3_g.ehf", "vs_much3_f.ehf",
-        "vs_much3_i.ehf", "vs_much3_s.ehf", "d_menu_partner_j.ehf", "d_menu_partner_e.ehf",
-        "d_menu_partner_g.ehf", "d_menu_partner_f.ehf", "d_menu_partner_i.ehf", "d_menu_partner_s.ehf",
+        "vs_much3_i.ehf", "vs_much3_s.ehf",
+#ifndef REGION_JP
+        "d_menu_partner_j.ehf", "d_menu_partner_e.ehf", "d_menu_partner_g.ehf", "d_menu_partner_f.ehf",
+        "d_menu_partner_i.ehf", "d_menu_partner_s.ehf",
+#endif
     };
     int n;
     int k = i;
 
+#ifndef REGION_JP
     if (i == 0 && (unsigned int)(tpt->mode - 8) < 2) {
         k = YgSys_GetLang() + 0x20;
     }
+#endif
     if (i == 1 && (unsigned int)(p->mode - 8) < 2) {
         k = YgSys_GetLang() + 2;
     }
@@ -969,7 +978,7 @@ void *tpt_draw_deck(void *list, int i, TPtEnt *e, int x, int y, int w)
         switch (e->src) {
         case 0:
             if (e->deck == 0) {
-                unsigned short name[32];
+                unsigned short name[DECK_NAME_LEN];
                 unsigned char *d = (unsigned char *)name;
                 int n = sizeof name;
 

@@ -3,6 +3,7 @@
 /* Options screen of the main menu (state 17): enter/update/draw, the edit state (tcfg) and the copy
    of the system options in and out of it. */
 #include "libtitle.h"
+#include "region.h"
 
 int tcfg_update(void);
 void *tcfg_draw(void *list);
@@ -96,7 +97,7 @@ void tcfg_create(void *heap, void *pack, int mode)
         c->color = 0xFFFFFFFF;
         c->color2 = 0xFF000000;
     } else {
-        c->step = 3;
+        c->step = JPV(3, 2);
         c->color = 0xFF000000;
         c->color2 = 0xFF000000;
     }
@@ -146,7 +147,7 @@ int tcfg_update(void)
     c->active = 1;
     first = 0;
     if (c->mode == 1)
-        first = 3;
+        first = JPV(3, 2);
     rep = pad->b.rep;
     trig = pad->b.trig;
     if (rep & YgSys_GetAssignButton(0)) {
@@ -266,6 +267,12 @@ int tcfg_update(void)
         }
     } else if ((trig & 0x10) || (rep & 0x10)) {
         if (c->step > first) {
+#ifdef REGION_JP
+            YgSys_SndPlaySE(0x6212);
+            c->step--;
+            if (YgSys_GetLang() != 0 && c->step == 2)
+                c->step--;
+#else
             if (c->step == 3) {
                 YgSys_SndPlaySE(0x6212);
                 c->step -= 2;
@@ -273,6 +280,7 @@ int tcfg_update(void)
                 YgSys_SndPlaySE(0x6212);
                 c->step--;
             }
+#endif
         } else if (trig & 0x10) {
             YgSys_SndPlaySE(0x6212);
             c->step = 8;

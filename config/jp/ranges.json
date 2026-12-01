@@ -2864,8 +2864,8 @@
     "0x88700a8": 143064008,
     "0x88700f8": 143064088
    },
-   "qualified": false,
-   "why": "dd_ev_03 is close"
+   "qualified": true,
+   "why": "edited for JP"
   },
   "dd_face": {
    "map": {
@@ -4527,8 +4527,8 @@
     "0x8912260": 143729648,
     "0x8912438": 143730120
    },
-   "qualified": false,
-   "why": "uses duel_deck_stats_cur, which has no JP address; duel_titles_check is small"
+   "qualified": true,
+   "why": "edited for JP"
   },
   "duel_hand": {
    "map": {
@@ -5419,11 +5419,11 @@
     "0x880f9c0": 142670248,
     "0x8819ff8": 142712984,
     "0x881a0d0": 142713200,
-    "0x881a774": 142714516,
+    "0x881a774": 142714900,
     "0x881b9b0": 142719184
    },
-   "qualified": false,
-   "why": "data 0x881a774-0x881b9b0 bytes differ; uses dmgr_pt_names, which has no JP address; dmgr_pt_fill is small"
+   "qualified": true,
+   "why": "edited for JP"
   },
   "dmgr_result": {
    "map": {
@@ -6767,8 +6767,8 @@
     "0x882ad68": 142780936,
     "0x882adc8": 142781032
    },
-   "qualified": false,
-   "why": "tcfg_create is close"
+   "qualified": true,
+   "why": "edited for JP"
   },
   "t_cfgdraw": {
    "map": {
@@ -6982,11 +6982,11 @@
     "0x8821d3c": 142743848,
     "0x882b40c": 142782624,
     "0x882b4e4": 142782840,
-    "0x882f398": 142798508,
+    "0x882f398": 142798892,
     "0x8830140": 142802004
    },
-   "qualified": false,
-   "why": "data 0x882f398-0x8830140 bytes differ; tpt_fill is small"
+   "qualified": true,
+   "why": "edited for JP"
   },
   "t_res": {
    "map": {
@@ -7035,8 +7035,8 @@
     "0x882aa70": 142780176,
     "0x882ab28": 142780360
    },
-   "qualified": false,
-   "why": "title_menu_save_update is medium"
+   "qualified": true,
+   "why": "edited for JP"
   },
   "t_sub": {
    "map": {

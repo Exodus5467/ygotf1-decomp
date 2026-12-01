@@ -4,6 +4,7 @@
    applies the queued state/sub-state after a fade, title_set_state (enters a state: opens its
    screen or starts its sub-screen module), and the new game / load flow (state 36). */
 #include "libtitle.h"
+#include "region.h"
 
 int title_load_data(void);
 int title_save_data(void);
@@ -33,7 +34,7 @@ void title_menu_save_update(void)
     case 1:
         break;
     case 2:
-        if (YgSys_Ms_UtilityInit(5, t->heap))
+        if (YgSys_Ms_UtilityInit(JPV(5, 4), t->heap))
             t->step++;
     case 3:
         if (YgSys_Ms_UtilityAct() != 1)
@@ -396,7 +397,7 @@ int title_save_data(void)
 
     switch (title.step) {
     case 0:
-        if (YgSys_Ms_UtilityInit(6, t->heap))
+        if (YgSys_Ms_UtilityInit(JPV(6, 5), t->heap))
             t->step++;
         break;
     case 1:

@@ -83,7 +83,7 @@ void duel_titles_check(void)
     if (YgSys_IsExtra(7) == 0) {
         return;
     }
-    slot = duel_w_0891A19C * 0x188;
+    slot = duel_w_0891A19C * sizeof(PlayerSlot);
     for (i = 0, p = (unsigned short *)s; i < 0x76; i++, p++) {
         if (rec[i + 0x120] != 0) {
             continue;
@@ -362,7 +362,7 @@ void duel_titles_check(void)
             v = s->attr[13] + s->attr[14] == 0;
             break;
         case 101:
-            v = *(int *)((unsigned char *)g + slot + 0x1A0) == 80;
+            v = *(int *)((unsigned char *)g + slot + 0x120 + SLOT_RECIPE_OFF) == 80;
             break;
         case 102:
             v = (s->flags & 0x10) == 0;
@@ -540,7 +540,7 @@ int duel_finish(void)
         duel_save_once_120(0x1D);
         return 1;
     }
-    duel_deck_stats((RecipeData *)((unsigned int)&g->slot[duel_w_0891A19C] + 0x80U), &duel_deck_stats_cur);
+    duel_deck_stats((RecipeData *)((unsigned int)&g->slot[duel_w_0891A19C] + SLOT_RECIPE_OFF), &duel_deck_stats_cur);
     if (g->partner_mode == 2) {
 #ifdef __MWERKS__ /* declaração só para o matching; o port usa o protótipo do arquivo */
         extern int YgSys_Recipe_GetLevel();

@@ -234,7 +234,9 @@ int dd_ev_03(void)
     }
     dd_cursor_restore();
     dd_cursor_first_target();
+#ifndef REGION_JP
     dd_ev_36();
+#endif
     return 1;
 }
 
@@ -914,7 +916,9 @@ flag = 0;
         break;
     }
 done:
+#ifndef REGION_JP
     dd_ev_36();
+#endif
     return 1;
 }
 

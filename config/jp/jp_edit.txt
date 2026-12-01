@@ -144,3 +144,9 @@ libshop/shop_main  first pack is shop/all.ehp in JP
 libduel_draw/dd_chr_models2  bone rest poses of chr19 differ
 libduel_draw/dd_chr_models3  bone rest poses of chr40 differ
 BOOT/menu_widget  one-language button labels in JP
+libduel_eng/duel_finish  slot recipe offset, PlayerSlot size
+libduel_draw/dd_event_cmd  dd_ev_36 not called at the end of dd_ev_03/49
+libtitle/t_state  Ms_UtilityInit modes
+libtitle/t_cfg  config rows: one fewer
+libtitle/t_partner  32 file names, deck name buffer
+libduel_mgr/dmgr_partner  32 file names (data), deck name buffer

@@ -15,14 +15,11 @@ BOOT/net_main 46/48 functions match
 BOOT/vfpu_mem_gcc 9/9 functions match; asm only because its parent vfpu_mem is
 libduel_draw/dd_chr_models 208/210 functions match
 libduel_draw/dd_duel_options 13/19 functions match
-libduel_draw/dd_event_cmd 63/65 functions match
 libduel_draw/dd_help_index 13/16 functions match
 libduel_draw/dd_help_launch 6/8 functions match
 libduel_draw/dd_help_window 22/25 functions match
 libduel_draw/dd_pad_guide 5/7 functions match
-libduel_eng/duel_finish 3/5 functions match
 libduel_mgr/dmgr_main 19/23 functions match
-libduel_mgr/dmgr_partner 36/38 functions match
 libduel_mgr/dmgr_result 38/40 functions match
 libduelrecord/drec_draw 8/10 functions match
 libfield/f_bag 16/28 functions match
@@ -33,13 +30,10 @@ libfield/f_msg 22/27 functions match
 libfield/f_pdamenu 18/22 functions match
 libshop/shop_list 10/13 functions match
 libshop/shop_msgwin 15/20 functions match
-libtitle/t_cfg 6/8 functions match
 libtitle/t_cfgdraw 3/7 functions match
 libtitle/t_fddraw 5/8 functions match
 libtitle/t_fdvscpu 13/24 functions match
 libtitle/t_lang 3/6 functions match
 libtitle/t_menu 12/16 functions match
 libtitle/t_msg 8/12 functions match
-libtitle/t_partner 37/39 functions match
-libtitle/t_state 11/13 functions match
 libtutorial/tut_text 18/23 functions match

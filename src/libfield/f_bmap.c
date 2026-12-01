@@ -5,6 +5,7 @@
    with the d-pad or the stick, the marks of the people to meet, the list of the academy rooms, the
    save on the map and the fades of the screen. */
 #include "libfield.h"
+#include "region.h"
 
 typedef struct FieldBmLink {           /* where a direction leads from a place, 8 */
     unsigned int valid : 1;
@@ -153,7 +154,7 @@ void fbm_update(void)
     case 5:
         if (m->cmd.on_save != 0)
             m->cmd.on_save();
-        YgSys_Ms_UtilityInit(5, fld_heap_get());
+        YgSys_Ms_UtilityInit(JPV(5, 4), fld_heap_get());
         m->state = 6;
         fbm_fade(0, 0xA0000000, 10, 4);
         break;
