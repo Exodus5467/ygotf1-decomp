@@ -67,7 +67,6 @@ libtitle/t_menu 12/16 functions match
 libtitle/t_msg 8/12 functions match
 libtitle/t_partner 37/39 functions match
 libtitle/t_state 11/13 functions match
-libtitle/t_update 10/10 functions match with the C edit; asm because title_update calls 0x0880EA44 (real JP tlang_update?) where symbols/jp puts tlang_update at 0x0880E970 (t_lang is large)
 libtutorial/tut_script 49/50 functions match
 libtutorial/tut_text 18/23 functions match
 libtutorial/tut_window 24/25 functions match

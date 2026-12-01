@@ -316,7 +316,11 @@ void title_movie_enter(int state, int sub)
 void title_movie_play(void)
 {
     char path[256];
+#ifdef REGION_JP
+    const char *name = "movie/opening.pmf";
+#else
     const char *name = "movie/opening_a.pmf";
+#endif
 
     EhFile_MakeFileName(path, 3, name);
     YgSys_Movie_PlayFile(path, 3, 64);

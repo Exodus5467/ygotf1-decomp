@@ -7069,8 +7069,8 @@
     "0x882e3d4": 142794856,
     "0x882e3e8": 142794876
    },
-   "qualified": false,
-   "why": "data 0x882e3d4-0x882e3e8 bytes differ; title_update calls another function in JP; title_logo_update is medium"
+   "qualified": true,
+   "why": ""
   }
  },
  "libtutorial": {

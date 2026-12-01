@@ -116,6 +116,11 @@ def func_start(U, J, res, fl, q, est, padded=()):
         for p in (est - d, est + d):
             if lo + 2 <= p < len(J) and J[p - 2] == JR_RA:
                 return p
+    # the first equal word may sit in the previous function (tlang_update: its first equal word is in tlang_enter,
+    # 53 words before its JP start): the next `jr ra` + delay slot within the function's US length
+    for p in range(est + SNAP + 1, min(len(J), est + len(fl[q][2]))):
+        if J[p - 2] == JR_RA:
+            return p
     return est
 
 
