@@ -91,6 +91,16 @@
    "qualified": true,
    "why": ""
   },
+  "common/efscrsys/efs_camera": {
+   "map": {
+    "0x883d708": 142856744,
+    "0x883da4c": 142857580,
+    "0x88ee0c8": 143518136,
+    "0x88ee0d8": 143518152
+   },
+   "qualified": true,
+   "why": ""
+  },
   "common/efscrsys/efs_prim": {
    "map": {
     "0x88253fc": 142757660,
@@ -179,6 +189,14 @@
    "qualified": true,
    "why": ""
   },
+  "common/tgdraw/tgMaterialAnimFn": {
+   "map": {
+    "0x883da4c": 142857580,
+    "0x883dd58": 142858360
+   },
+   "qualified": true,
+   "why": ""
+  },
   "crt0": {
    "map": {
     "0x8804000": 142622720,
@@ -224,16 +242,6 @@
     "0x8833420": 142815040,
     "0x88ed960": 143516240,
     "0x88ed9a8": 143516312
-   },
-   "qualified": true,
-   "why": ""
-  },
-  "ehf_cam": {
-   "map": {
-    "0x883d708": 142856744,
-    "0x883dd58": 142858360,
-    "0x88ee0c8": 143518136,
-    "0x88ee0d8": 143518152
    },
    "qualified": true,
    "why": ""
