@@ -111,6 +111,32 @@
    "qualified": true,
    "why": ""
   },
+  "common/efscrsys/efs_ptcl": {
+   "map": {
+    "0x882644c": 142761836,
+    "0x88265cc": 142762220
+   },
+   "qualified": true,
+   "why": ""
+  },
+  "common/efscrsys/efs_ptcl_emi": {
+   "map": {
+    "0x88265cc": 142762220,
+    "0x8828334": 142769748,
+    "0x88ed3d0": 143514816,
+    "0x88ed474": 143514980
+   },
+   "qualified": true,
+   "why": ""
+  },
+  "common/efscrsys/efs_ptcl_loc": {
+   "map": {
+    "0x8828334": 142769748,
+    "0x8828590": 142770352
+   },
+   "qualified": true,
+   "why": ""
+  },
   "common/efscrsys/efs_ptcl_sha": {
    "map": {
     "0x8828590": 142770352,
@@ -1230,36 +1256,6 @@
     "0x8839f50": 142842480,
     "0x8875390": 143083216,
     "0x887539c": 143083228
-   },
-   "qualified": true,
-   "why": ""
-  },
-  "particle": {
-   "map": {
-    "0x882644c": 142761836,
-    "0x8827030": 142764880,
-    "0x88ed3d0": 143514816,
-    "0x88ed3f0": 143514848
-   },
-   "qualified": true,
-   "why": ""
-  },
-  "particle2": {
-   "map": {
-    "0x8827030": 142764880,
-    "0x8827d98": 142768312,
-    "0x88ed3f0": 143514848,
-    "0x88ed434": 143514916
-   },
-   "qualified": true,
-   "why": ""
-  },
-  "particle3": {
-   "map": {
-    "0x8827d98": 142768312,
-    "0x8828590": 142770352,
-    "0x88ed434": 143514916,
-    "0x88ed474": 143514980
    },
    "qualified": true,
    "why": ""
