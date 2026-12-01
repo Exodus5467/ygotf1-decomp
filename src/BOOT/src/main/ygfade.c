@@ -1,4 +1,5 @@
 // @range 0x08859824-0x08859DF0
+/* original file: src\main\ygfade.c (JP BOOT debug info, symbols/jp/BOOT.files.tsv); was fade.c */
 /* Screen fades: a 16-byte state (type, colour, frame counter, duration, in/out flag) started by a
    scene and applied once per frame to the display list: alpha fade (1), quadratic alpha fade (2)
    or a diagonal wipe drawn as 2-pixel lines (3). */

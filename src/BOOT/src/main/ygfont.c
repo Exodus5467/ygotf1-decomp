@@ -1,6 +1,7 @@
 // @range 0x08845AC0-0x0884A9B4
 // @data 0x088EE8C4-0x088EEA58
 // @asm 0x088469E8-0x08846EA0
+/* original file: src\main\ygfont.c (JP BOOT debug info, symbols/jp/BOOT.files.tsv); was font.c */
 /* One translation unit: font.c, font_text.c, font_flags.c and font_tags.c were merged here (round 34) because
    lYgFont_OpBufFlash only matches with lYgFont_SetOneCharaArray as a static function defined earlier in the same file. */
 /* Font layer: libfont.prx setup, the 256-slot glyph atlas with LRU replacement, glyph quads,

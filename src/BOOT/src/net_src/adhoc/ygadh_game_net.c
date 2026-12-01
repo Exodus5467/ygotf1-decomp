@@ -1,4 +1,5 @@
 // @range 0x0886E0A4-0x0886ED2C
+/* original file: src\net_src\adhoc\ygadh_game_net.c (JP BOOT debug info, symbols/jp/BOOT.files.tsv); was netsync.c */
 /* Ad hoc state exchange over one PDP port (0x315): every player owns a 0x100-byte record;
    the local record is sent to the other PSP and the received one copied into s_gameDataBuf_Recv.
    In queued mode (netsync_mode) packets go through a ring of 32 heap copies, one per 5 frames.

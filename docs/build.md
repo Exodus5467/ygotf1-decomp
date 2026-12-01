@@ -2,7 +2,7 @@
 
 ## Resultado
 
-Todos os 23 módulos (`BOOT` + 22 gmodules) são reconstruídos **byte a byte** a partir do split do splat (`make check-all`). Código já em C compilado pelo compilador original e linkado no lugar exato: `libhtml_view` (2 funções) e, no `BOOT`, `src/BOOT/ehfile.c` (VFS, 29 funções, 0x0882ECAC–0x0882FC3C) `src/BOOT/modmgr.c` (gerenciador de módulos + espera de frame + menu de depuração, 19 funções, 0x08859044–0x08859824, com a tabela estática de módulos em `.data`) `src/BOOT/sys.c` (thread de cenas `ehscript`, `EhSys_Init`, pilha de estados, 17 funções, 0x0883CEB0–0x0883D708) e `src/BOOT/main.c` (`main`, laço de frame, reset, overlay de loading, acessores dos globais do jogo, 27 funções, 0x0883DD58–0x0883E670, com `lEhMain_FileTypeList`/`USER_MODULES`/`lEhMain_esip` em `.data`).
+Todos os 23 módulos (`BOOT` + 22 gmodules) são reconstruídos **byte a byte** a partir do split do splat (`make check-all`). Código já em C compilado pelo compilador original e linkado no lugar exato: `libhtml_view` (2 funções) e, no `BOOT`, `src/BOOT/common/ehsys/ehfile.c` (VFS, 29 funções, 0x0882ECAC–0x0882FC3C) `src/BOOT/modmgr.c` (gerenciador de módulos + espera de frame + menu de depuração, 19 funções, 0x08859044–0x08859824, com a tabela estática de módulos em `.data`) `src/BOOT/sys.c` (thread de cenas `ehscript`, `EhSys_Init`, pilha de estados, 17 funções, 0x0883CEB0–0x0883D708) e `src/BOOT/main.c` (`main`, laço de frame, reset, overlay de loading, acessores dos globais do jogo, 27 funções, 0x0883DD58–0x0883E670, com `lEhMain_FileTypeList`/`USER_MODULES`/`lEhMain_esip` em `.data`).
 
 ## Versões do jogo (`VERSION`)
 

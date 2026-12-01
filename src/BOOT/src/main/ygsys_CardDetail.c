@@ -1,6 +1,7 @@
 // @range 0x08854920-0x08859044
 // @data 0x088EF468-0x088EFFF8
 // @rodata 0x088B499C-0x088B4B04
+/* original file: src\main\ygsys_CardDetail.c (JP BOOT debug info, symbols/jp/BOOT.files.tsv); was cardlist.c */
 /* Card list / card panel drawing: the card picture (read through cip.c into VRAM and drawn with
    a cross-fade when the card changes), its frame from cil_0000<l>.gim, level stars, attribute
    and type icons, ATK/DEF, the description box with scroll bar and blinking arrows, and the

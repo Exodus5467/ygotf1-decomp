@@ -42,7 +42,7 @@ librecipe_viewer/rv_main  JP probe
 librecipe_viewer/rv_screen  JP probe
 librecipe_viewer/rv_list  JP probe
 libtitle/t_main  JP probe
-BOOT/gfx  JP edit batch
+BOOT/common/ehsys/ehge  JP edit batch
 libcharalist/cl_draw  JP edit batch
 libduel_mgr/dmgr_event  JP edit batch
 libfield/f_cal  JP edit batch
@@ -143,7 +143,7 @@ BOOT/modmgr  SYSTEM_MODULES entries 5 and 6 have 0,0 in JP
 libshop/shop_main  first pack is shop/all.ehp in JP
 libduel_draw/dd_chr_models2  bone rest poses of chr19 differ
 libduel_draw/dd_chr_models3  bone rest poses of chr40 differ
-BOOT/menu_widget  one-language button labels in JP
+BOOT/src/main/ygselwindow  one-language button labels in JP
 libduel_eng/duel_finish  slot recipe offset, PlayerSlot size
 libduel_draw/dd_event_cmd  dd_ev_36 not called at the end of dd_ev_03/49
 libtitle/t_state  Ms_UtilityInit modes

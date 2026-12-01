@@ -3761,7 +3761,7 @@ era ordem de declaração. Mecanismos novos:
   (`tut_ev_clear`; em `symbols/`, `type:func static, matched ...`). É o mesmo conhecimento de registradores que
   mantém `$t`/`$a` vivos (rodadas 8/32), agora visto pelo lado de `v0`.
 - **Quatro arquivos do BOOT eram uma unidade de tradução** (`font.c` + `font_text.c` + `font_flags.c` +
-  `font_tags.c`, agora só `src/BOOT/font.c`, 0x08845AC0-0x0884A9B4). `lYgFont_OpBufFlash` (ex-`font_tags.c`) só bate
+  `font_tags.c`, agora só `src/BOOT/src/main/ygfont.c`, 0x08845AC0-0x0884A9B4). `lYgFont_OpBufFlash` (ex-`font_tags.c`) só bate
   com `lYgFont_SetOneCharaArray` (ex-`font.c`) `static` e definida antes no mesmo arquivo; como as faixas de `.text` e
   de `.data` dos quatro são contíguas, a fusão não mexe em mais nada (72/72 funções, `make check` MATCH). Os
   protótipos locais divergentes entre os arquivos tiveram de ser unificados (`YgSys_islower(int)`; o slot passado a

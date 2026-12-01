@@ -1,5 +1,6 @@
 // @range 0x088253FC-0x0882644C
 // @data 0x088ED380-0x088ED3D0
+/* original file: common\efscrsys\efs_prim.c (JP BOOT debug info, symbols/jp/BOOT.files.tsv); was ehf_prim.c */
 /* EHF primitives: a small axis gizmo (command 0xB), and primitives whose vertices are filled by
    later commands (0x10201..0x10206: begin with room in the list or on outside vertices, then
    texture coordinates, colors, positions, or a ribbon built from a polyline facing the camera). */

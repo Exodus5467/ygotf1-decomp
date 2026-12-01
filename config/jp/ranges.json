@@ -42,28 +42,6 @@
    "qualified": true,
    "why": ""
   },
-  "cardinfo": {
-   "map": {
-    "0x8859df0": 142972512,
-    "0x885c688": 142982860,
-    "0x88f00e4": 143525956,
-    "0x88f0114": 143526004
-   },
-   "qualified": false,
-   "why": "lYgSys_PerfectDetail_DrawAOCGPack is large"
-  },
-  "cardlist": {
-   "map": {
-    "0x8854920": 142950908,
-    "0x8859044": 142969012,
-    "0x88b499c": 143291484,
-    "0x88b4b04": 143291844,
-    "0x88ef468": 143522760,
-    "0x88efff8": 143525720
-   },
-   "qualified": false,
-   "why": "YgSys_CardDetail_Draw_WithPosition is small"
-  },
   "ccc": {
    "map": {
     "0x8818e64": 142707876,
@@ -105,6 +83,46 @@
    "qualified": true,
    "why": "edited for JP"
   },
+  "common/efscrsys/efs_prim": {
+   "map": {
+    "0x88253fc": 142757660,
+    "0x882644c": 142761836,
+    "0x88ed380": 143514736,
+    "0x88ed3d0": 143514816
+   },
+   "qualified": true,
+   "why": ""
+  },
+  "common/efscrsys/efscrsys": {
+   "map": {
+    "0x882923c": 142773596,
+    "0x882ad90": 142780592,
+    "0x88ed758": 143515720,
+    "0x88ed770": 143515744
+   },
+   "qualified": true,
+   "why": ""
+  },
+  "common/ehsys/ehfile": {
+   "map": {
+    "0x882ecac": 142796748,
+    "0x882fc3c": 142800732,
+    "0x88ed900": 143516144,
+    "0x88ed954": 143516228
+   },
+   "qualified": true,
+   "why": ""
+  },
+  "common/ehsys/ehge": {
+   "map": {
+    "0x883451c": 142819388,
+    "0x8835650": 142823792,
+    "0x88ed9cc": 143516348,
+    "0x88edfc4": 143517876
+   },
+   "qualified": true,
+   "why": ""
+  },
   "common/ehsys/ehgim": {
    "map": {
     "0x8835650": 142823792,
@@ -112,6 +130,24 @@
     "0x88362e8": 142827016,
     "0x887536c": 143083180,
     "0x8875390": 143083216
+   },
+   "qualified": true,
+   "why": ""
+  },
+  "common/ehsys/ehheap": {
+   "map": {
+    "0x8837b28": 142833224,
+    "0x88390c4": 142838756
+   },
+   "qualified": true,
+   "why": ""
+  },
+  "common/ehsys/ehmath": {
+   "map": {
+    "0x88390c4": 142838756,
+    "0x8839a8c": 142841260,
+    "0x88ee010": 143517952,
+    "0x88ee050": 143518016
    },
    "qualified": true,
    "why": ""
@@ -159,16 +195,6 @@
    "map": {
     "0x88370a4": 142830532,
     "0x8837b28": 142833224
-   },
-   "qualified": true,
-   "why": ""
-  },
-  "efs": {
-   "map": {
-    "0x882923c": 142773596,
-    "0x882ad90": 142780592,
-    "0x88ed758": 143515720,
-    "0x88ed770": 143515744
    },
    "qualified": true,
    "why": ""
@@ -241,26 +267,6 @@
    "qualified": true,
    "why": ""
   },
-  "ehf_prim": {
-   "map": {
-    "0x88253fc": 142757660,
-    "0x882644c": 142761836,
-    "0x88ed380": 143514736,
-    "0x88ed3d0": 143514816
-   },
-   "qualified": true,
-   "why": ""
-  },
-  "ehfile": {
-   "map": {
-    "0x882ecac": 142796748,
-    "0x882fc3c": 142800732,
-    "0x88ed900": 143516144,
-    "0x88ed954": 143516228
-   },
-   "qualified": true,
-   "why": ""
-  },
   "ehp": {
    "map": {
     "0x8833420": 142815040,
@@ -270,36 +276,6 @@
    },
    "qualified": true,
    "why": ""
-  },
-  "extdata": {
-   "map": {
-    "0x886cf50": 143049408,
-    "0x886e0a4": 143053844,
-    "0x88f0c94": 143528948,
-    "0x88f0cb0": 143528976
-   },
-   "qualified": true,
-   "why": ""
-  },
-  "fade": {
-   "map": {
-    "0x8859824": 142971028,
-    "0x8859df0": 142972512
-   },
-   "qualified": true,
-   "why": ""
-  },
-  "font": {
-   "map": {
-    "0x8845ac0": 142890456,
-    "0x88469e8": 142894152,
-    "0x8846ea0": 142895308,
-    "0x884a9b4": 142910144,
-    "0x88ee8c4": 143520180,
-    "0x88eea58": 143520584
-   },
-   "qualified": false,
-   "why": "uses font_half_width, which has no JP address; YgFont_Init is large"
   },
   "fpbit": {
    "map": {
@@ -352,16 +328,6 @@
    "qualified": true,
    "why": ""
   },
-  "gfx": {
-   "map": {
-    "0x883451c": 142819388,
-    "0x8835650": 142823792,
-    "0x88ed9cc": 143516348,
-    "0x88edfc4": 143517876
-   },
-   "qualified": true,
-   "why": ""
-  },
   "gzip": {
    "map": {
     "0x881f6e4": 142733820,
@@ -373,14 +339,6 @@
   },
   "gzip_gcc": {
    "map": {},
-   "qualified": true,
-   "why": ""
-  },
-  "heap": {
-   "map": {
-    "0x8837b28": 142833224,
-    "0x88390c4": 142838756
-   },
    "qualified": true,
    "why": ""
   },
@@ -822,16 +780,6 @@
    "qualified": true,
    "why": ""
   },
-  "menu_widget": {
-   "map": {
-    "0x884a9b4": 142910144,
-    "0x884c8d0": 142918060,
-    "0x88eea58": 143520584,
-    "0x88eeba0": 143520672
-   },
-   "qualified": true,
-   "why": "edited for JP"
-  },
   "model": {
    "map": {
     "0x882c428": 142786376,
@@ -873,15 +821,6 @@
    },
    "qualified": false,
    "why": "range 0x88668c0-0x8868dc8 not mappable; uses msd_run_autoload, which has no JP address; msd_run_autoload is missing"
-  },
-  "msgbox": {
-   "map": {
-    "0x886c904": 143047796,
-    "0x886c9fc": 143048044,
-    "0x886cf50": 143049408
-   },
-   "qualified": true,
-   "why": ""
   },
   "mtx": {
    "map": {
@@ -928,11 +867,6 @@
    },
    "qualified": true,
    "why": ""
-  },
-  "netsync": {
-   "map": {},
-   "qualified": false,
-   "why": "range 0x886e0a4-0x886ed2c not mappable; uses netsync_heap_mem, which has no JP address; lAdh_Game_CheckSendQueue2 is small"
   },
   "nl_abs": {
    "map": {},
@@ -1437,6 +1371,82 @@
    "qualified": true,
    "why": ""
   },
+  "src/main/ygfade": {
+   "map": {
+    "0x8859824": 142971028,
+    "0x8859df0": 142972512
+   },
+   "qualified": true,
+   "why": ""
+  },
+  "src/main/ygfont": {
+   "map": {
+    "0x8845ac0": 142890456,
+    "0x88469e8": 142894152,
+    "0x8846ea0": 142895308,
+    "0x884a9b4": 142910144,
+    "0x88ee8c4": 143520180,
+    "0x88eea58": 143520584
+   },
+   "qualified": false,
+   "why": "uses font_half_width, which has no JP address; YgFont_Init is large"
+  },
+  "src/main/ygselwindow": {
+   "map": {
+    "0x884a9b4": 142910144,
+    "0x884c8d0": 142918060,
+    "0x88eea58": 143520584,
+    "0x88eeba0": 143520672
+   },
+   "qualified": true,
+   "why": "edited for JP"
+  },
+  "src/main/ygsys_CardDetail": {
+   "map": {
+    "0x8854920": 142950908,
+    "0x8859044": 142969012,
+    "0x88b499c": 143291484,
+    "0x88b4b04": 143291844,
+    "0x88ef468": 143522760,
+    "0x88efff8": 143525720
+   },
+   "qualified": false,
+   "why": "YgSys_CardDetail_Draw_WithPosition is small"
+  },
+  "src/main/ygsys_PerfectDetail": {
+   "map": {
+    "0x8859df0": 142972512,
+    "0x885c688": 142982860,
+    "0x88f00e4": 143525956,
+    "0x88f0114": 143526004
+   },
+   "qualified": false,
+   "why": "lYgSys_PerfectDetail_DrawAOCGPack is large"
+  },
+  "src/main/ygsys_dlfile": {
+   "map": {
+    "0x886cf50": 143049408,
+    "0x886e0a4": 143053844,
+    "0x88f0c94": 143528948,
+    "0x88f0cb0": 143528976
+   },
+   "qualified": true,
+   "why": ""
+  },
+  "src/main/ygsys_sysmsg": {
+   "map": {
+    "0x886c904": 143047796,
+    "0x886c9fc": 143048044,
+    "0x886cf50": 143049408
+   },
+   "qualified": true,
+   "why": ""
+  },
+  "src/net_src/adhoc/ygadh_game_net": {
+   "map": {},
+   "qualified": false,
+   "why": "range 0x886e0a4-0x886ed2c not mappable; uses netsync_heap_mem, which has no JP address; lAdh_Game_CheckSendQueue2 is small"
+  },
   "strtol": {
    "map": {
     "0x88126f8": 142681400,
@@ -1471,16 +1481,6 @@
     "0x882d9f0": 142791952,
     "0x88ed820": 143515920,
     "0x88ed858": 143515976
-   },
-   "qualified": true,
-   "why": ""
-  },
-  "transform": {
-   "map": {
-    "0x88390c4": 142838756,
-    "0x8839a8c": 142841260,
-    "0x88ee010": 143517952,
-    "0x88ee050": 143518016
    },
    "qualified": true,
    "why": ""

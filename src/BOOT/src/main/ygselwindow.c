@@ -1,5 +1,6 @@
 // @range 0x0884A9B4-0x0884C8D0
 // @data 0x088EEA58-0x088EEBA0
+/* original file: src\main\ygselwindow.c (JP BOOT debug info, symbols/jp/BOOT.files.tsv); was menu_widget.c */
 /* Menu widget: a window (menu.c) hosting a scrollable list with a blinking cursor and/or a row of
    OK / YES / NO / CANCEL buttons (buttom_icon1.gim), driven by the pad. */
 #include "psp.h"

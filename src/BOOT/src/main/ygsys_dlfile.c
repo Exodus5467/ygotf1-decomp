@@ -1,5 +1,6 @@
 // @range 0x0886CF50-0x0886E0A4
 // @data 0x088F0C94-0x088F0CB0
+/* original file: src\main\ygsys_dlfile.c (JP BOOT debug info, symbols/jp/BOOT.files.tsv); was extdata.c */
 /* Extra data files on the Memory Stick: the save folder may hold "YGTF" files with a card
    (.YGC), a deck recipe (.YGR) or a card list (.YGL). YgSysDLFile_CheckFile lists the files of one kind
    behind a "please wait" message box, YgSysDLFile_GetFileList reads and verifies them (two checksums, a

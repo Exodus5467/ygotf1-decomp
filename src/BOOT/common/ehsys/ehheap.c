@@ -1,4 +1,5 @@
 // @range 0x08837B28-0x088390C4
+/* original file: common\ehsys\ehheap.c (JP BOOT debug info, symbols/jp/BOOT.files.tsv); was heap.c */
 /* "HOGE" heap: a sorted table of block boundaries, each word holding an address and a free flag
    (block i spans ent[i].addr to ent[i + 1].addr). The table lives in a block of the heap itself
    and grows by doubling, moving to the lowest free block when possible. Allocation is best fit

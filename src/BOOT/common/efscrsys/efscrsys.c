@@ -1,5 +1,6 @@
 // @range 0x0882923C-0x0882AD90
 // @data 0x088ED758-0x088ED770
+/* original file: common\efscrsys\efscrsys.c (JP BOOT debug info, symbols/jp/BOOT.files.tsv); was efs.c */
 /* EFS effects: .efs files hold trees of commands (the EHF command handlers) under named roots.
    Loading relocates a file and binds every command id to its handler; an instance of a root gets
    memory from the effect heap laid out by the handlers (phase 1 sizes, phase 2 lays out), is kept

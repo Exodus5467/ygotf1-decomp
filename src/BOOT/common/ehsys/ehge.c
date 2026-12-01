@@ -1,5 +1,6 @@
 // @range 0x0883451C-0x08835650
 // @data 0x088ED9CC-0x088EDFC4
+/* original file: common\ehsys\ehge.c (JP BOOT debug info, symbols/jp/BOOT.files.tsv); was gfx.c */
 /* Graphics frame: GE/libgu initialization, end of frame (vsync with a 30 fps cap, flip callback,
    swap), draw targets, screenshots to host0: as BMP or TGA, and the GE state tracker: every
    command pushed through EhGe_SetReg1 is recorded so that the default state list (one word per GE

@@ -1,5 +1,6 @@
 // @range 0x0886C904-0x0886CF50
 // @asm 0x0886C904-0x0886C9FC
+/* original file: src\main\ygsys_sysmsg.c (JP BOOT debug info, symbols/jp/BOOT.files.tsv); was msgbox.c */
 /* In-game message box: a centred window with UCS-2 text, either plain (closes on demand,
    type 0) or with buttons through the menu widget (type 1 OK, type 2 YES/NO). One box at a
    time; YgSys_SysMsg_Draw returns 1 while it is open, then 2 closed, 3 yes/ok, 4 no, 5 other. */

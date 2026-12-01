@@ -1,9 +1,9 @@
 # files tried for JP whose functions do not all match yet (module/file  progress); see tools/jp_diff.py
-BOOT/cardinfo 24/26 functions match
-BOOT/cardlist 55/58 functions match
+BOOT/src/main/ygsys_PerfectDetail 24/26 functions match
+BOOT/src/main/ygsys_CardDetail 55/58 functions match
 BOOT/crt0 only @gcc ranges (crt0_gcc); asm while crt0_gcc is
 BOOT/crt0_gcc 27/28 functions match (_start differs in JP: 45 words)
-BOOT/font 70/72 functions match
+BOOT/src/main/ygfont 70/72 functions match
 BOOT/libgu only @gcc ranges (libgu_gcc); asm while libgu_gcc is
 BOOT/libgu_ctx 3/5 functions match (sceGupDepthRange, sceGupDepthOffset)
 BOOT/libgu_ctx_gcc 18/22 functions match (gu_ctx_light, sceGuDebugPrint, sceGuDebugFlush, _sceGuDebugFontInit)

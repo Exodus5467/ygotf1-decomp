@@ -1,5 +1,6 @@
 // @range 0x0882ECAC-0x0882FC3C
 // @data 0x088ED900-0x088ED954
+/* original file: common\ehsys\ehfile.c (JP BOOT debug info, symbols/jp/BOOT.files.tsv); was ehfile.c */
 /* ehfile: worker thread serving a 16-slot ring of read/load requests, path building from the
    per-context directory table, and the UMD LBN table (ISO9660 directory walk of umd1:) that
    turns "disc0:/..." paths into "disc0:/sce_lbn0x%04x_size0x%04x" for direct sector reads. */

@@ -1,5 +1,6 @@
 // @range 0x08859DF0-0x0885C688
 // @data 0x088F00E4-0x088F0114
+/* original file: src\main\ygsys_PerfectDetail.c (JP BOOT debug info, symbols/jp/BOOT.files.tsv); was cardinfo.c */
 /* Card detail viewer: full-screen panel with the card picture, name, description / genre list /
    deck-list tab, ATK/DEF, level stars and scroll bar. Driven by 0x50 bytes of state at 0x08BEA44C
    and drawn on its own display-list layer; opened/closed with a black fade. */
