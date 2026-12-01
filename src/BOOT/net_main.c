@@ -437,8 +437,10 @@ int YgAdh_Init(void)
         return 0;
     }
     YgSys_SetNetActiveState(1);
+#ifndef REGION_JP
     net_umd_count = 0;
     net_pad_count = 0;
+#endif
     return 1;
 }
 
