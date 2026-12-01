@@ -1407,8 +1407,8 @@
     "0x885faa8": 142996204,
     "0x8860da4": 143001048
    },
-   "qualified": false,
-   "why": "Sndi_StopPlayer is small"
+   "qualified": true,
+   "why": ""
   },
   "snd_rand": {
    "map": {
@@ -1427,8 +1427,8 @@
     "0x88f04ac": 143526924,
     "0x88f078c": 143527660
    },
-   "qualified": false,
-   "why": "YgSys_SndSetVolume is medium"
+   "qualified": true,
+   "why": ""
   },
   "strtol": {
    "map": {
@@ -1804,8 +1804,8 @@
     "0x880e138": 142664184,
     "0x880ea74": 142666548
    },
-   "qualified": false,
-   "why": "cl_entries_build is small"
+   "qualified": true,
+   "why": ""
   },
   "cl_main": {
    "map": {
@@ -3726,7 +3726,7 @@
     "0x887db24": 143121328
    },
    "qualified": false,
-   "why": "duel_08871008 is large"
+   "why": "duel_08871008 is large; build: JP-only function at 0x0887DB3C (handler table) not in the C; duel_08871008 matches with the edit"
   },
   "act_target": {
    "map": {
@@ -3765,8 +3765,8 @@
     "0x8811bdc": 142679004,
     "0x88137bc": 142686128
    },
-   "qualified": false,
-   "why": "duel_08811BDC is small"
+   "qualified": true,
+   "why": ""
   },
   "ai_08815E90": {
    "map": {
@@ -3783,8 +3783,8 @@
     "0x8907898": 143686136,
     "0x8907908": 143686248
    },
-   "qualified": false,
-   "why": "duel_ai_step_08821ABC is close"
+   "qualified": true,
+   "why": ""
   },
   "ai_08827618": {
    "map": {
@@ -3931,8 +3931,8 @@
     "0x8838548": 142837052,
     "0x8839360": 142840672
    },
-   "qualified": false,
-   "why": "duel_08838A84 is small"
+   "qualified": true,
+   "why": ""
   },
   "ai_08839360": {
    "map": {
@@ -4409,8 +4409,8 @@
     "0x8911af0": 143727744,
     "0x8911b78": 143727880
    },
-   "qualified": false,
-   "why": "duel_088B0C88 is medium"
+   "qualified": true,
+   "why": ""
   },
   "chain_resolve": {
    "map": {
@@ -4559,8 +4559,8 @@
     "0x88fe160": 143647196,
     "0x88fe638": 143648436
    },
-   "qualified": false,
-   "why": "duel_msg_post is small"
+   "qualified": true,
+   "why": ""
   },
   "duel_pick": {
    "map": {
@@ -4595,8 +4595,8 @@
     "0x8912078": 143729160,
     "0x8912260": 143729648
    },
-   "qualified": false,
-   "why": "duel_records_update is medium"
+   "qualified": true,
+   "why": ""
   },
   "duel_start": {
    "map": {
@@ -4779,8 +4779,8 @@
     "0x89119a8": 143727416,
     "0x8911a38": 143727560
    },
-   "qualified": false,
-   "why": "duel_088AC6A0 is medium"
+   "qualified": true,
+   "why": ""
   },
   "effects_088AF390": {
    "map": {
@@ -5336,8 +5336,8 @@
     "0x88d6de8": 143486548,
     "0x88da5ec": 143500904
    },
-   "qualified": false,
-   "why": "duel_req_counters is small"
+   "qualified": true,
+   "why": ""
   },
   "req_step": {
    "map": {
@@ -5476,8 +5476,8 @@
     "0x882a918": 142778844,
     "0x882abd4": 142779504
    },
-   "qualified": false,
-   "why": "uses fld_bgm_volume, which has no JP address; famb_start is medium"
+   "qualified": true,
+   "why": ""
   },
   "f_bag": {
    "map": {
@@ -5762,8 +5762,8 @@
     "0x8809c40": 142646336,
     "0x880ac74": 142650464
    },
-   "qualified": false,
-   "why": "fld_npc_update is small"
+   "qualified": true,
+   "why": ""
   },
   "f_partner": {
    "map": {
@@ -5900,8 +5900,8 @@
     "0x883c878": 142852472,
     "0x883c888": 142852488
    },
-   "qualified": false,
-   "why": "ftalk_item calls another function in JP; ftalk_choice is small"
+   "qualified": true,
+   "why": ""
   }
  },
  "libhtml_view": {
@@ -6062,8 +6062,8 @@
     "0x880b444": 142652660,
     "0x880b460": 142652688
    },
-   "qualified": false,
-   "why": "draw_messages uses other data in JP; draw_card_image is small"
+   "qualified": true,
+   "why": ""
   },
   "keypad": {
    "map": {
@@ -6462,8 +6462,8 @@
     "0x88202e4": 142737912,
     "0x882039c": 142738096
    },
-   "qualified": false,
-   "why": "shop_ui_draw_help is small"
+   "qualified": true,
+   "why": ""
   },
   "shop_points": {
    "map": {
@@ -6544,8 +6544,8 @@
     "0x8815b54": 142695196,
     "0x88165f8": 142697920
    },
-   "qualified": false,
-   "why": "st_duel_clear is close"
+   "qualified": true,
+   "why": ""
   },
   "s_ending": {
    "map": {
@@ -7135,8 +7135,8 @@
     "0x880faa8": 142670440,
     "0x880fac0": 142670464
    },
-   "qualified": false,
-   "why": "tut_duel_start is small"
+   "qualified": true,
+   "why": ""
   },
   "tut_sprite": {
    "map": {
@@ -7167,8 +7167,8 @@
     "0x880fa1c": 142670300,
     "0x880fa88": 142670408
    },
-   "qualified": false,
-   "why": "tut_box_setup is small"
+   "qualified": true,
+   "why": ""
   }
  },
  "libtutoriallist": {
@@ -7177,8 +7177,8 @@
     "0x88042f4": 142623476,
     "0x8805b0c": 142629612
    },
-   "qualified": false,
-   "why": "tlist_draw_entry is small"
+   "qualified": true,
+   "why": ""
   },
   "tlist_list": {
    "map": {

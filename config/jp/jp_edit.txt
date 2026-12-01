@@ -89,3 +89,23 @@ libtitle/t_name  Ms_UtilityInit(4)
 libtitle/t_res  TSUB (state 14 subs one lower)
 libtitle/t_scene  no slot type clear, TFD_DECKS 0xFE0
 libtitle/t_screen2  Ms_UtilityInit(3), no SetLoading
+libduel_eng/ai_08811BDC  no case 0x143B
+libduel_eng/ai_08820618  0x58 cards
+libduel_eng/ai_08838548  case 0x143B
+libduel_eng/chain_prompt  card picked: duel_w_0891963C = 1
+libduel_eng/duel_net  sizeof(PlayerSlot)
+libduel_eng/duel_result  record 39 skips unk228 10/11
+libduel_eng/effects_088A8B94  DESC_ID 0
+libduel_eng/req_effect  counter message counts
+libfield/f_talk  RUBY_LANG, no fmsg_def toggle
+libfield/f_npc  no fld_cell_marked
+libfield/f_amb  no ambience volume
+BOOT/sndapi  voice volume in every language
+BOOT/snd_play  no 0x1000 state test
+libcharalist/cl_list  voice mark without sale zone
+libpassword/draw  no SetLinePitch
+libshop/shop_parts  SHOP_HELP_W 0xBC
+libstory/s_duel  sizeof deck_name
+libtutorial/tut_script  sizeof(GameState)
+libtutorial/tut_window  box w/h, line pitch
+libtutoriallist/tlist_draw  line pitch 0x280

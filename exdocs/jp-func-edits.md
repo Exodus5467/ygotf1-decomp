@@ -1,6 +1,6 @@
 # JP build: editing the shared C so it reproduces the JP bytes
 
-Date: 2026-11-30. State: `make REGION=jp check-all` and `make check-all` -> 23/23 MATCH; **610 of 783** src files are C in the JP build (591 before the tool fixes below; 552 before the C edits).
+Date: 2026-11-30. State: `make REGION=jp check-all` and `make check-all` -> 23/23 MATCH; **664 of 783** src files are C in the JP build (610 before the small edits below; 591 before the tool fixes; 552 before the C edits).
 
 ## Mechanism (observed)
 
@@ -24,7 +24,7 @@ Date: 2026-11-30. State: `make REGION=jp check-all` and `make check-all` -> 23/2
 - `FontCtx`: no `font2`, scratch 0x28000 (US 0x30000), alt character 0x3299; `wc_break_class` has no `,` / `"` classes (`> 0` tests);
   no `region_get` switch in `font_init`.
 - `region_get()` returns 0; `newgame_init` calls `lang_apply()`, version 0x10001.
-- Counts one lower/higher in several places (title menu/language counts, effect ids >= 247 shifted by one in `dd_fx_*`): constants per function.
+- Counts one lower/higher in several places (title menu/language counts, effect/animation ids): constants per function (see "Small edits" below).
 
 ## Next (not done)
 
@@ -58,3 +58,34 @@ Date: 2026-11-30. State: `make REGION=jp check-all` and `make check-all` -> 23/2
 - Reproduce: after a `region_map.py` change, regenerate `build/region/jp` (`region_map.py --us build/rin/us --jp build/rin/jp`)
   before `region_loop.py`. A stale `tools/ext/psp_gcc_insand.so` (older than `tools/psp_gcc_insand.c`) makes cc1 hang on the
   libgu files: rebuild it as `tools/setup_toolchain.sh` does.
+
+## Small edits (2026-11-30): 610 -> 664
+
+Edits under `REGION_JP` (or a macro) in 54 files; `make check-all` and `make REGION=jp check-all` 23/23. Recurring JP differences
+(observed in the bytes):
+
+- **Ruby/Japanese tests ask the sale zone**: `YgSys_GetLang() == 0` becomes `YgSys_GetSaleZone() == 0` in the field menus
+  (`RUBY_LANG()` in `region.h`: f_choice, f_dlg, f_hud, f_talk). Elsewhere the language test is simply gone in JP (always the
+  Japanese branch): tlist_draw/tut_window line pitch, sndapi voice volume, title logo fade, dd_cutin text (one `PrintLine64`),
+  cl_list voice mark, password `SetLinePitch`; dd_chr_voice returns early when the language is not Japanese.
+- **Animation/effect ids**: JP has one more id at 0x81; every id >= 0x81 is +1 (`FXID()` in `region.h`; the `dd_mon_anim_ranges`
+  table proves the threshold). Used by dd_fx_aura/cardse/glow/slot/times and dd_mon_anim (tables included).
+- **24-character deck names** reach more structs: `PlayerSlot` is 0x178 (US 0x188), recipe at +0x70 (`SLOT_RECIPE_OFF`), `GameState`
+  0x700: use `sizeof(PlayerSlot)`/`sizeof(GameState)` instead of 0x188/0x740 (dmgr_janken, dd_scene, duel_net, s_duel, tut_script,
+  t_scene). title `TFdTail` is at `title.duel` +0x10F0 and its decks at +0xFE0 (US +0x1180/+0xFF0).
+- **Narrower UI**: limit list items 200 (US 300), shop help box 0xBC (US 0xD4, buttons 0x41), tutorial box w/h 0xF0/0x50 instead of
+  `max_w/max_h`, `text_head` width 0x100; title text mode 0 instead of 2 (t_duel, t_ext).
+- **Title**: state 14 sub-screens are numbered one lower (`TSUB()` in `libtitle.h`); `YgSys_Ms_UtilityInit` modes one lower
+  (name save 4, load 3); no `YgSys_SetLoading` around `DuelCard_Init`; `title_lang_load(0)` calls `YgSys_SetDefaultLang`.
+- **Help without `hl_allowed`**: the duel menus test `!dd_is_tag_duel() && !YgSys_IsNetActive()` (dd_card_popup/select, dd_lp).
+- **Card logic**: card 0x143B moves between AI switches, duel_desc tables have other counts (`DESC_N_*`), a few rule tweaks
+  (req_effect counter message, chain_prompt picked card, duel_result record 39). `SceUtilityHtmlViewerParam` is 0x98 (older SDK).
+
+Tool change: `tools/region_gen.py` lets the build judge the data bytes and data size of files in `jp_edit.txt`, and looks for names
+with no JP address only in their JP branches (`jp_text`: drops `#ifndef REGION_JP` bodies and the `#else` of `#ifdef REGION_JP`;
+selftest). A prototype of a US-only function must sit under `#ifndef REGION_JP` too.
+
+Left as asm (in `jp_todo.txt`): act_cond2 (JP has an extra function at 0x0887DB3C), t_update (`title_update` calls the real JP
+`tlang_update`, the map puts it elsewhere: t_lang is large), card_desc / f_digits (a data name with no JP address), menu_widget
+(label table data), f_hud3 (clock drawn differently), crt0_gcc. Helpers used (scratch, not in the repo): a US/JP disassembly diff
+of one function with relocations masked, and the same against the `check_file.py` object.
