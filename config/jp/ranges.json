@@ -1037,18 +1037,6 @@
    "qualified": true,
    "why": ""
   },
-  "net_ctl": {
-   "map": {
-    "0x886b654": 143043140,
-    "0x886c904": 143047796,
-    "0x88eb0dc": 143505880,
-    "0x88eb110": 143505932,
-    "0x88f0b74": 143528660,
-    "0x88f0c94": 143528948
-   },
-   "qualified": false,
-   "why": "uses net_finish, which has no JP address; net_disconnect is medium"
-  },
   "net_main": {
    "map": {
     "0x8868dc8": 143033072,
@@ -1060,18 +1048,6 @@
    },
    "qualified": false,
    "why": "uses net_finish, which has no JP address; YgAdh_Update is medium"
-  },
-  "net_match": {
-   "map": {
-    "0x886a6ec": 143039196,
-    "0x886b654": 143043140,
-    "0x88eb068": 143505764,
-    "0x88eb0dc": 143505880,
-    "0x88f0908": 143528040,
-    "0x88f0b74": 143528660
-   },
-   "qualified": true,
-   "why": ""
   },
   "nl_abs": {
    "map": {},
@@ -1582,6 +1558,46 @@
    },
    "qualified": true,
    "why": ""
+  },
+  "src/net_src/adhoc/matching/matching": {
+   "map": {
+    "0x886a6ec": 143039196,
+    "0x886ac20": 143040528,
+    "0x88f0908": 143528040
+   },
+   "qualified": false,
+   "why": "uses net_finish, which has no JP address; net_disconnect is medium"
+  },
+  "src/net_src/adhoc/matching/matching_handler": {
+   "map": {
+    "0x886ac20": 143040528,
+    "0x886b51c": 143042828,
+    "0x88eb068": 143505764,
+    "0x88eb0dc": 143505880,
+    "0x88f0b74": 143528660
+   },
+   "qualified": false,
+   "why": "uses net_finish, which has no JP address; net_disconnect is medium"
+  },
+  "src/net_src/adhoc/matching/net": {
+   "map": {
+    "0x886b51c": 143042828,
+    "0x886bee0": 143045200,
+    "0x88eb0dc": 143505880,
+    "0x88f0b74": 143528660
+   },
+   "qualified": false,
+   "why": "uses net_finish, which has no JP address; net_disconnect is medium"
+  },
+  "src/net_src/adhoc/matching/net_multi_player": {
+   "map": {
+    "0x886bee0": 143045200,
+    "0x886c904": 143047796,
+    "0x88eb110": 143505932,
+    "0x88f0c94": 143528948
+   },
+   "qualified": false,
+   "why": "uses net_finish, which has no JP address; net_disconnect is medium"
   },
   "src/net_src/adhoc/ygadh_game_net": {
    "map": {},

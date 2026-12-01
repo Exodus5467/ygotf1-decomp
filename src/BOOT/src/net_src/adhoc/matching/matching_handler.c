@@ -1,15 +1,11 @@
-// @range 0x0886A6EC-0x0886B654
-// @data 0x088F0908-0x088F0B74
+// @range 0x0886AC20-0x0886B51C
+// @data 0x088F0AD4-0x088F0B74
 // @rodata 0x088EB068-0x088EB0DC
-/* Ad hoc matching: sceNetAdhocMatching context (host or guest), the matching callback that
-   queues each event into a ring of Mbx packets, and the per-frame event handlers that keep the
-   peer table (minfo) up to date. */
+/* original file: src\net_src\adhoc\matching\matching_handler.c (JP BOOT debug info, symbols/jp/BOOT.files.tsv); was part of net_match.c: matching event handlers */
+
 #include "psp.h"
 #include "libc.h"
 #include "net.h"
-
-int mevent_mbxid = -1;
-
 void dbg_printf(const char *fmt, ...);
 int memcmp2(const void *a, const void *b, int n);
 unsigned int rand_next(void);
@@ -39,158 +35,9 @@ void parent_handler(NetEvent *ev);
 int randomize_group_name(unsigned char *out);
 int get_random_num(int lo, int hi);
 void matching_event_dispatcher(int id, int event, unsigned char *mac, int optlen, void *opt);
-
 extern unsigned char game_group_name[8];     /* 0x08E20084 */
 
-/* Guest side: matching in client mode. */
-int matching_start_to_enter_room(void)
-{
-    int r;
-
-    net.hello.role = 0;
-    r = sceNetAdhocMatchingCreate(2, net.hello.max_peers, 1, 0x400, 2000000, 2000000, 3, 500000, matching_event_dispatcher);
-    if (r < 0) {
-        dbg_printf("sceNetAdhocMatchingCreate() failed. ret = 0x%x\n", r);
-    } else {
-        net.match_id = r;
-        r = sceNetAdhocMatchingStart(r, 0x36, 0x1C00, 0x36, 0, 0x94, &net.hello);
-        if (r < 0) {
-            dbg_printf("sceNetAdhocMatchingStart() failed. ret = 0x%x\n", r);
-        } else {
-            return 0;
-        }
-    }
-    matching_stop();
-    return r;
-}
-
-/* Host side: random group name, matching in host mode. */
-int matching_restart_to_create_room(void)
-{
-    int r;
-
-    matching_stop();
-    net.hello.role = 1;
-    randomize_group_name(game_group_name);
-    r = sceNetAdhocMatchingCreate(1, net.hello.max_peers, 1, 0x400, 2000000, 2000000, 3, 500000, matching_event_dispatcher);
-    if (r < 0) {
-        dbg_printf("sceNetAdhocMatchingCreate() failed. ret = 0x%x\n", r);
-    } else {
-        net.match_id = r;
-        net.hello.guests = 1;
-        r = sceNetAdhocMatchingStart(r, 0x36, 0x1C00, 0x36, 0, 0x94, &net.hello);
-        if (r < 0) {
-            dbg_printf("sceNetAdhocMatchingStart() failed. ret = 0x%x\n", r);
-        } else {
-            return 0;
-        }
-    }
-    matching_stop();
-    return r;
-}
-
-void matching_stop(void)
-{
-    int r;
-
-    if (net.match_id >= 0) {
-        r = sceNetAdhocMatchingStop(net.match_id);
-        if (r < 0) {
-            dbg_printf("sceNetAdhocMatchingStop() failed. ret = 0x%x\n", r);
-        }
-        r = sceNetAdhocMatchingDelete(net.match_id);
-        if (r < 0) {
-            dbg_printf("sceNetAdhocMatchingDelete() failed. ret = 0x%x\n", r);
-        }
-        net.match_id = 0;
-    }
-}
-
-int matching_start(void)
-{
-    int r;
-
-    net.peers_seen = 0;
-    r = sceKernelCreateMbx("Mevent", 0, 0);
-    if (r < 0) {
-        dbg_printf("sceKernelCreaeMbx() failed. ret = 0x%x\n", r);
-    } else {
-        mevent_mbxid = r;
-        memset(minfo, 0, 0x5C4);
-        r = sceNetAdhocMatchingInit(0x8000);
-        if (r < 0) {
-            dbg_printf("sceNetAdhocMatchingInit() failed. ret = 0x%x\n", r);
-        } else {
-            r = matching_start_to_enter_room();
-            if (r >= 0) {
-                return 0;
-            }
-        }
-    }
-    matching_term();
-    return r;
-}
-
-void matching_term(void)
-{
-    void *msg;
-    int r;
-
-    matching_stop();
-    r = sceNetAdhocMatchingTerm();
-    if (r < 0) {
-        dbg_printf("sceNetAdhocMatchingTerm() failed. ret = 0x%x\n", r);
-    }
-    if (mevent_mbxid >= 0) {
-        while (sceKernelPollMbx(mevent_mbxid, &msg) >= 0) {
-        }
-        sceKernelDeleteMbx(mevent_mbxid);
-        mevent_mbxid = -1;
-    }
-    net.peers_seen = 0;
-}
-
-/* Guest: ask to join host `i`. */
-int matching_select(int i)
-{
-    int r = sceNetAdhocMatchingSelectTarget(net.match_id, minfo[i].mac, 0x94, &net.hello);
-
-    if (r < 0) {
-        dbg_printf("sceNetAdhocMatchingSelectTarget() failed. ret = 0x%x\n", r);
-    } else if (minfo[i].state == 2) {
-        minfo[i].state = 4;
-        net.peer_sel = i;
-    }
-    return 0;
-}
-
-int matching_cancel(int i)
-{
-    int opt = 0;
-    int r = sceNetAdhocMatchingCancelTargetWithOpt(net.match_id, minfo[i].mac, 4, &opt);
-
-    if (r < 0) {
-        dbg_printf("sceNetAdhocMatchingCancelTargetWithOpt() failed. ret = 0x%x\n", r);
-    } else {
-        minfo[i].state = 2;
-        net.peer_sel = -1;
-    }
-    change_state(0xB);
-    return 0;
-}
-
-int matching_cancel_parent(int i)
-{
-    int opt = 0;
-    int r = sceNetAdhocMatchingCancelTargetWithOpt(net.match_id, minfo[i].mac, 4, &opt);
-
-    if (r < 0) {
-        dbg_printf("sceNetAdhocMatchingCancelTargetWithOpt() failed. ret = 0x%x\n", r);
-    } else {
-        minfo[i].state = 0;
-    }
-    return 0;
-}
+extern int mevent_mbxid;
 
 /* Matching callback (matching thread): queue the event for process_matching_event. */
 void matching_event_dispatcher(int id, int event, unsigned char *mac, int optlen, void *opt)
@@ -427,41 +274,4 @@ void parent_handler(NetEvent *ev)
     case 9:
         break;
     }
-}
-
-/* Uniform integer in [lo, hi]. */
-int get_random_num(int lo, int hi)
-{
-    unsigned int r;
-
-    if (hi == lo) {
-        return lo;
-    }
-    r = rand_next() / (0x7FFFFFFFU / (hi - lo + 1) + 1);
-    return r + lo;
-}
-
-int get_bssid(unsigned char *mac)
-{
-    char str[8];
-    unsigned char param[0x8C];
-    int r = sceNetAdhocctlGetParameter(param);
-
-    if (r >= 0) {
-        sceNetEtherNtostr((unsigned char *)str, (char *)mac);
-    }
-    return r;
-}
-
-/* 1..8 random capital letters. */
-int randomize_group_name(unsigned char *out)
-{
-    unsigned int n = get_random_num(1, 8);
-    unsigned int i;
-
-    memset(out, 0, 8);
-    for (i = 0; i < n; i++) {
-        out[i] = get_random_num('A', 'Z');
-    }
-    return 0;
 }
