@@ -386,8 +386,9 @@ def read_asm_list(path):
 # hand-kept list, and the list tools/region_loop.py fills from the real build (differing words, link errors)
 FORCE = read_asm_list("config/jp/force_asm.txt")
 AUTO_ASM = read_asm_list("config/jp/auto_asm.txt")
-# files edited for JP (`#ifdef REGION_JP`, built with -DREGION_JP): the function-class, call/data-reference, data-bytes,
-# data-size and "uses a name with no JP address" checks do not apply to them, the byte compare and the link of the build decide (tools/region_loop.py demotes them to auto_asm on failure)
+# files edited for JP (`#ifdef REGION_JP`, built with -DREGION_JP): the function-class, call/data-reference, data-bytes and
+# data-size checks do not apply to them (the byte compare of the build decides); "uses a name with no JP address" looks at
+# their JP branches only (tools/region_loop.py demotes them to auto_asm on failure)
 JP_EDIT = read_asm_list("config/jp/jp_edit.txt")
 # offset check of call_mismatch: "strict" = symbol size, or 0x1000 for unsized symbols; "sized" = only inside a known
 # size (the relaxed check); "off" = no check. tools/region_loop.py relaxes it and lets the build decide.
@@ -438,6 +439,28 @@ def content_find(U, J, a, b):
             hits.append(i)
         i = blob.find(pat, i + 1)
     return lo + hits[0] + BASE if len(hits) == 1 else None
+
+
+def jp_text(src):
+    """The text of src the JP build compiles: drops the US branch of `#ifdef REGION_JP ... #else ... #endif` and
+    the body of `#ifndef REGION_JP ... (#else) ... #endif` (other conditionals kept as they are, not nested)."""
+    out, stack = [], []  # stack: per open #if, None (not ours) or True/False (keep this branch)
+    for ln in src.split("\n"):
+        t = ln.strip()
+        if t.startswith("#if"):
+            stack.append(True if re.match(r"#ifdef\s+REGION_JP\b", t) else False if re.match(r"#ifndef\s+REGION_JP\b", t)
+                         else None)
+            continue
+        if t.startswith("#else") and stack:
+            if stack[-1] is not None:
+                stack[-1] = not stack[-1]
+            continue
+        if t.startswith("#endif") and stack:
+            stack.pop()
+            continue
+        if all(k is not False for k in stack):
+            out.append(ln)
+    return "\n".join(out)
 
 
 def gen_ranges(mod, rows, anchors, U, J, stubs=None, bad_names=(), extra=None, dmap=()):
@@ -500,9 +523,9 @@ def gen_ranges(mod, rows, anchors, U, J, stubs=None, bad_names=(), extra=None, d
         # file statics: every mwcc object with a .bss has `// @bss`, mapped above like @data (a GCC object's .bss
         # enters the link only where the file declares it: tools/fix_ld.py); a misplaced static is a differing word
         # in the build (tools/region_loop.py), so there is no rule on the object's own .bss any more
-        ids = set(re.findall(r"\w+", src))
+        ids = set(re.findall(r"\w+", jp_text(src) if edited else src))  # an edited file: its JP branches only
         hit = sorted(ids & set(bad_names))
-        if hit and not edited:  # an edited file may name it in its US branch only: the link decides
+        if hit:
             why.append(f"uses {hit[0]}, which has no JP address")
         for d in AUTO.finditer(src):  # splat's auto names for unlabeled data (`D_08873880`) need a JP symbol
             ua = int(d.group(1), 16)
@@ -532,6 +555,8 @@ def gen_ranges(mod, rows, anchors, U, J, stubs=None, bad_names=(), extra=None, d
 
 
 def selftest():
+    jt = jp_text("a\n#ifdef REGION_JP\nb\n#else\nc\n#endif\n#ifndef REGION_JP\nd\n#endif\n#if 0\ne\n#endif")
+    assert jt.split("\n") == ["a", "b", "e"], jt
     an = Anchors({0x100: {0x200: 5}, 0x110: {0x210: 3}, 0x200: {0x300: 2}, 0x300: {0x500: 4}})
     assert an.map(0x100) == 0x200 and an.map(0x108) == 0x208  # same delta on both sides
     assert an.map(0x250) is None  # different delta: not interpolated

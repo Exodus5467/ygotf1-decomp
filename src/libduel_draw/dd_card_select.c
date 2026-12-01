@@ -92,7 +92,9 @@ void dd_mode_set_flag(int id);
 void dd_mode_set_sel_cb(void (*cb)(void));
 void dd_mode_set_card(int id);
 int dd_is_tag_duel(void);
+#ifndef REGION_JP
 int hl_allowed(void);
+#endif
 void hl_open(void);
 void opt_open(void);
 void func_08825B9C(MenuWidget *w);

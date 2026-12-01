@@ -27,7 +27,9 @@ void func_08825B7C(int v);
 int func_08825A14(void);
 int dv_08835924(void);
 int dd_is_tag_duel(void);
+#ifndef REGION_JP
 int hl_allowed(void);
+#endif
 int YgSys_IsNetActive(void);
 void *dd_text(int id);
 void dd_mode_set_card(int card);
