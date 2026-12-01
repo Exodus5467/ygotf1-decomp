@@ -43,8 +43,8 @@ void exit(int status);
    object does not bring into the link; init/fini are the SDK's _init/_fini (names in symbols/BOOT.txt) */
 extern char crt0_str_user_main[], crt0_str_C[], crt0_str_exit[], crt0_str_not_main[], crt0_str_user_sbrk[];
 #define CRT0_S(name, lit) name
-#define libc_init func_08818E64
-#define libc_fini func_08818E6C
+#define libc_init _init
+#define libc_fini _fini
 #else
 #define CRT0_S(name, lit) lit
 #endif

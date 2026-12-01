@@ -1,5 +1,5 @@
-// @range 0x08818E64-0x08819BEC
-// @gcc 0x08818E64-0x08818F54
+// @range 0x08818E74-0x08819BEC
+// @gcc 0x08818E74-0x08818F54
 // @asm 0x08818F54-0x08818FD0
 // @gcc 0x08818FD0-0x08819208
 // @asm 0x08819208-0x08819394
@@ -48,22 +48,6 @@ extern const u16 *D_088F97D0;          /* UCS-2 -> JIS table */
    12-15 and 78-94) */
 #define JIS_VALID(row, col, plane) ((row) - 0x21 < 94 && (col) >= 0x21 && (col) < 0x7F \
     && (!(plane) || !((row) == 0x22 || (row) == 0x26 || (row) == 0x27 || (row) - 0x29 < 3 || (row) - 0x30 < 62)))
-
-#ifndef __MWERKS__ /* PSP: ccc_gcc.c */
-void func_08818E64(void)
-{
-}
-#else
-void func_08818E64(void);
-#endif
-
-#ifndef __MWERKS__ /* PSP: ccc_gcc.c */
-void func_08818E6C(void)
-{
-}
-#else
-void func_08818E6C(void);
-#endif
 
 #if !defined(__MWERKS__) || defined(NON_MATCHING) /* GCC: error characters through split lui/lo */
 unsigned int sceCccDecodeUTF16(const u16 **s)

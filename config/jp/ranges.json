@@ -9,7 +9,8 @@
     "0x8819394": 142709204,
     "0x8819a44": 142710916,
     "0x8819ae0": 142711072,
-    "0x8819bec": 142711340
+    "0x8819bec": 142711340,
+    "0x8818e74": 142707892
    },
    "qualified": true,
    "why": ""
@@ -549,6 +550,14 @@
    "map": {},
    "qualified": false,
    "why": "parent crt0 is asm"
+  },
+  "cwfiles/mw_psp_support": {
+   "map": {
+    "0x8818e64": 142707876,
+    "0x8818e74": 142707892
+   },
+   "qualified": true,
+   "why": ""
   },
   "fpbit": {
    "map": {

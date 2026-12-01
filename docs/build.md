@@ -21,6 +21,10 @@ O BOOT JP traz em `.debug`/`.line` os 85 arquivos-fonte do jogo, em ordem de lin
 `tools/jp_names.py`). O `src/BOOT/` segue essa árvore: `src/BOOT/common/ehsys/ehgim.c` é `common\ehsys\ehgim.c`. O id de um
 arquivo é o caminho sob `src/<m>/` sem `.c` (`tools/srcfiles.py`): nome do segmento do splat, do objeto, chave do
 `config/<v>/ranges.json`. A parte de SDK (libgu, newlib, libgcc, VFPU...) não tem informação de depuração e fica onde está.
+Desde 2026-12-01 os 85 estão no caminho original, cada um com exatamente as suas funções (`cwfiles/mw_psp_support.c`
+incluído: `_init`/`_fini`). Quatro definições são K&R no original (`Sndi_GetPlayerIndex`, `YgSys_UpdateTrunk`,
+`YgSys_SetMarkNormal`, `YgSys_SetCardInDeck`): quem chama antes no arquivo passa `int` sem máscara e o corpo usa
+`unsigned short`, o que um protótipo não reproduz.
 
 Recorte de um arquivo nosso que cobre vários originais (ou junção de vários):
 1. `tools/cmerge.py SAIDA.c --head "// @range ...|// @data ...|/* original file: ... */" src/BOOT/a.c:PRIMEIRA:ULTIMA ...`
