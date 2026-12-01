@@ -1,25 +1,5 @@
 {
  "BOOT": {
-  "anim": {
-   "map": {
-    "0x882d9f0": 142791952,
-    "0x882ecac": 142796748,
-    "0x88ed860": 143515984,
-    "0x88ed900": 143516144
-   },
-   "qualified": true,
-   "why": ""
-  },
-  "camera": {
-   "map": {
-    "0x882ad90": 142780592,
-    "0x882b65c": 142782844,
-    "0x88ed770": 143515744,
-    "0x88ed7ac": 143515804
-   },
-   "qualified": true,
-   "why": ""
-  },
   "card_db": {
    "map": {
     "0x884c8d0": 142918060,
@@ -301,10 +281,68 @@
    "qualified": true,
    "why": ""
   },
+  "common/tgdraw/tgCamera": {
+   "map": {
+    "0x882ad90": 142780592,
+    "0x882af90": 142781104,
+    "0x88ed770": 143515744,
+    "0x88ed7a0": 143515792
+   },
+   "qualified": true,
+   "why": ""
+  },
+  "common/tgdraw/tgDraw": {
+   "map": {
+    "0x882af90": 142781104,
+    "0x882aff0": 142781200
+   },
+   "qualified": true,
+   "why": ""
+  },
+  "common/tgdraw/tgLight": {
+   "map": {
+    "0x882aff0": 142781200,
+    "0x882b650": 142782832,
+    "0x88ed7a0": 143515792,
+    "0x88ed7ac": 143515804
+   },
+   "qualified": true,
+   "why": ""
+  },
   "common/tgdraw/tgMaterialAnimFn": {
    "map": {
     "0x883da4c": 142857580,
     "0x883dd58": 142858360
+   },
+   "qualified": true,
+   "why": ""
+  },
+  "common/tgdraw/tgMeshFn": {
+   "map": {
+    "0x882b650": 142782832,
+    "0x882c414": 142786356,
+    "0x88ed7b0": 143515808,
+    "0x88ed7d0": 143515840
+   },
+   "qualified": true,
+   "why": ""
+  },
+  "common/tgdraw/tgModel": {
+   "map": {
+    "0x882c414": 142786356,
+    "0x882d91c": 142791740,
+    "0x88ed7d0": 143515840,
+    "0x88ed858": 143515976
+   },
+   "qualified": true,
+   "why": ""
+  },
+  "common/tgdraw/tgMotionFn": {
+   "map": {
+    "0x882d91c": 142791740,
+    "0x882ecac": 142796748,
+    "0x88ed860": 143515984,
+    "0x88ed900": 143516144
    },
    "qualified": true,
    "why": ""
@@ -845,16 +883,6 @@
     "0x883e670": 142860688,
     "0x88ee0d8": 143518152,
     "0x88ee2f4": 143518692
-   },
-   "qualified": true,
-   "why": ""
-  },
-  "model": {
-   "map": {
-    "0x882c428": 142786376,
-    "0x882d208": 142789928,
-    "0x88ed7d0": 143515840,
-    "0x88ed820": 143515920
    },
    "qualified": true,
    "why": ""
@@ -1496,26 +1524,6 @@
    "map": {
     "0x88126f8": 142681400,
     "0x8813108": 142683976
-   },
-   "qualified": true,
-   "why": ""
-  },
-  "tms": {
-   "map": {
-    "0x882b65c": 142782844,
-    "0x882c428": 142786376,
-    "0x88ed7b0": 143515808,
-    "0x88ed7d0": 143515840
-   },
-   "qualified": true,
-   "why": ""
-  },
-  "toon": {
-   "map": {
-    "0x882d208": 142789928,
-    "0x882d9f0": 142791952,
-    "0x88ed820": 143515920,
-    "0x88ed858": 143515976
    },
    "qualified": true,
    "why": ""

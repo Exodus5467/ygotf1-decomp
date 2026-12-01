@@ -1,13 +1,21 @@
-// @range 0x0882B65C-0x0882C428
+// @range 0x0882B650-0x0882C414
 // @data 0x088ED7B0-0x088ED7D0
-/* TGMS model geometry: relocation of the header, materials with four texture layers (texture
-   from the TMS set or a hook, lighting, alpha test, depth, blend, masks, environment-map callbacks),
-   meshes drawn as prims with up to eight bone matrices cached between prims, culling by the
-   bounding box against the frustum. */
+/* original file: common\tgdraw\tgMeshFn.c (JP BOOT debug info, symbols/jp/BOOT.files.tsv); was the end of camera.c and tms.c up to tgMesh_Draw_CheckInView */
 #include "psp.h"
 #include "libc.h"
 #include "ehfcmd.h"
 
+extern void *(*g_fnTexBindCB)(char *name);  /* 0x089033B0 resolves TMS texture names (lEhFolder_TmsTexBindCB) */
+
+
+void tgMesh_RegisterTextureBindCB(void *(*fn)(char *name))
+{
+    g_fnTexBindCB = fn;
+}
+
+#include "psp.h"
+#include "libc.h"
+#include "ehfcmd.h"
 typedef struct TmsTex {                /* 0x28 */
     char *name;
     void *gim;                         /* +0x04 */
@@ -24,9 +32,7 @@ typedef struct TmsTex {                /* 0x28 */
     float scale_v;                     /* +0x20 */
     int alt;                           /* +0x24 index in the hook's set, -1 none */
 } TmsTex;
-
 typedef unsigned int *(*TmsLayerFn)(unsigned int *list, int after);
-
 typedef struct TmsLayer {              /* 0x20 */
     unsigned int flags;                /* 1 on, 2 lit, 4 alpha test, 8 blend, 0x10 depth write, 0x20 pixel mask */
     TmsTex *tex;                       /* +0x04 */
@@ -43,7 +49,6 @@ typedef struct TmsLayer {              /* 0x20 */
     unsigned int fixa;                 /* +0x18 */
     unsigned int fixb;                 /* +0x1C */
 } TmsLayer;
-
 typedef struct TmsMat {                /* 0xA4 */
     unsigned int flags;                /* 1 opaque pass, 2 no cull, 4 replaceable, 8 maskable */
     unsigned int ambient;              /* +0x04 */
@@ -58,20 +63,17 @@ typedef struct TmsMat {                /* 0xA4 */
     unsigned char mask_bit;            /* +0xA0 */
     unsigned char padA1[3];
 } TmsMat;
-
 typedef struct TmsPrim {               /* 0x18 */
     unsigned short bone[8];
     int vtype;                         /* +0x10 */
     unsigned short ndraws;             /* +0x14 */
     unsigned short draw;               /* +0x16 */
 } TmsPrim;
-
 typedef struct TmsDraw {               /* 0x0C */
     int prim;
     int count;                         /* +0x04 */
     int offset;                        /* +0x08 */
 } TmsDraw;
-
 typedef struct Tms {
     unsigned int magic;                /* "TGMS" */
     TmsDraw *draws;                    /* +0x04 */
@@ -93,7 +95,6 @@ typedef struct Tms {
     float bmax[3];                     /* +0x50 */
     unsigned int flags;                /* +0x5C 1 relocated */
 } Tms;
-
 typedef struct TmsHooks {
     int (*tex)(unsigned int **list, Tms *t, int mat, int layer, void *arg);
     int (*draw)(unsigned int **list, Tms *t, int mat, int layer, int after, void *arg);
@@ -101,12 +102,10 @@ typedef struct TmsHooks {
     TmsTex *texs;                      /* +0x0C replacements for textures with alt >= 0 */
     unsigned int mask;                 /* +0x10 bits of the hidden materials */
 } TmsHooks;
-
 typedef struct TmsCull {
     int pad[9];
     int on;                            /* +0x24 */
 } TmsCull;
-
 typedef struct Light {
     int type;
     unsigned int ambient;
@@ -117,14 +116,12 @@ typedef struct Light {
     float spot[2];
     float att[3];
 } Light;
-
 typedef struct LightState {
     unsigned char lighting : 1;
     unsigned char on : 4;
     Light l[4];
     unsigned int ambient;
 } LightState;
-
 typedef struct Camera {
     Vec4 pos;
     Vec4 target;
@@ -134,13 +131,11 @@ typedef struct Camera {
     Vec4 right;                        /* +0x80 */
     Vec4 up2;                          /* +0x90 */
 } Camera;
-
 extern void *(*g_fnTexBindCB)(char *name);
 extern unsigned short g_anCurBoneIdx[8]; /* 0x089033B4 */
 extern void *g_pTexEnvmap;               /* 0x089033A8 */
 extern void *g_pTexToon;               /* 0x089033AC */
 extern LightState g_LightG;
-
 unsigned int *EhPckt_GuEnable(unsigned int *list, int state);
 unsigned int *EhPckt_GuDisable(unsigned int *list, int state);
 unsigned int *EhPckt_GuTexFunc(unsigned int *list, int func, int rgba);
@@ -521,14 +516,4 @@ int tgMesh_Draw_CheckInView(Tms *t)
     dz = t->bmax[2] - t->bmin[2];
     s.radius = tms_scaled_sqrt(dx * dx + dy * dy + dz * dz, 0.25f);
     return EhGum_CheckInView(&s);
-}
-
-void *l_tgModel_Malloc16(unsigned int size)
-{
-    return heap_malloc_cur(0x10, size);
-}
-
-void l_tgModel_Free16(void *p)
-{
-    free(p);
 }

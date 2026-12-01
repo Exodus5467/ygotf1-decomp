@@ -1,11 +1,106 @@
-// @range 0x0882D9F0-0x0882ECAC
+// @range 0x0882D91C-0x0882ECAC
 // @data 0x088ED860-0x088ED900
-/* TGMT skeletal animation: bones walked depth first from the root of the TGMS hierarchy, each
-   one the parent matrix times the keyed translation, the slerped rotation and the keyed scale;
-   cross-fade between two animations; Bezier float keys and quaternion keys (float or 16-bit). */
+/* original file: common\tgdraw\tgMotionFn.c (JP BOOT debug info, symbols/jp/BOOT.files.tsv); was the end of toon.c and anim.c */
+
 #include "psp.h"
 #include "libc.h"
 #include "ehfcmd.h"
+typedef struct RampVtx {               /* vertex type 0x800110 / 0x800118 (through mode) */
+    short c;
+    short x;
+    short y;
+    short z;
+} RampVtx;
+typedef struct ToonDraw {              /* ModelDraw (see model.c) */
+    int layer[2];
+    char flags8;
+    char pad9[3];
+    float *pos0;                       /* +0x0C step positions 0..1 */
+    unsigned char *val0;               /* +0x10 step intensities (high nibble) */
+    int n0;                            /* +0x14 */
+    float *pos1;                       /* +0x18 */
+    unsigned char *val1;               /* +0x1C */
+    int n1;                            /* +0x20 */
+} ToonDraw;
+typedef struct ToonModel {
+    char pad[0x54];
+    void *tex_hook;                    /* +0x54 */
+} ToonModel;
+typedef struct TmsLayerFnPart {
+    int pad[2];
+    void *fn;                          /* +0x08 */
+} TmsLayerFnPart;
+typedef struct TgmtHdr {
+    unsigned int magic;
+    void *p1;
+    int *tracks;                       /* +0x08 */
+    char *keys;                        /* +0x0C */
+    void *p4;
+    void *p5;
+    void *p6;
+    int pad1c;
+    unsigned int ntracks;              /* +0x20 */
+    int pad24[4];
+    unsigned int flags;                /* +0x34 */
+} TgmtHdr;
+unsigned int *EhPckt_GuEnable(unsigned int *list, int state);
+unsigned int *EhPckt_GuDisable(unsigned int *list, int state);
+void *EhPckt_GetCurType(void);
+void EhPckt_SetPtr(void *p);
+void *EhPckt_GetPtr(void);
+void sceGuStart(int cid, void *list, int size);
+int sceGuFinish(void);
+void *sceGuGetMemory(int size);
+void *EhGe_StartRenderBuffer(void *list, int addr, int a, int w, int h, int fmt);
+void *EhPckt_GuDrawArray(void *list, int prim, int vtype, int count, void *indices, void *verts);
+void *EhGe_FinishRenderBuffer(void *list);
+void *EhPckt_GuTexSync(void *list);
+void *EhPckt_GuTexFlush(void *list);
+void *EhPckt_GuTexMode(void *list, int pixfmt, int maxmips, int a2, int swizzle);
+void *EhPckt_GuTexImage(void *list, int mip, int w, int h, int stride, const void *data);
+unsigned int *EhPckt_GuTexFunc(unsigned int *list, int func, int rgba);
+unsigned int *EhPckt_GuTexWrap(unsigned int *list, int u, int v);
+#ifdef __MWERKS__
+unsigned int *dl_tex_offset(unsigned int *list, float u, float v);
+#else
+unsigned int *dl_tex_offset(float u, float v, unsigned int *list);
+#define dl_tex_offset(list, u, v) dl_tex_offset(u, v, list) /* port: argument order of the definition */
+#endif
+#ifdef __MWERKS__
+unsigned int *dl_tex_scale(unsigned int *list, float u, float v);
+#else
+unsigned int *dl_tex_scale(float u, float v, unsigned int *list);
+#define dl_tex_scale(list, u, v) dl_tex_scale(u, v, list) /* port: argument order of the definition */
+#endif
+unsigned int *tgMesh_MtrlSP_Toon(unsigned int *list, int after);
+unsigned int *tgMesh_MtrlSP_Toon2(unsigned int *list, int after);
+int ltgModel_Draw_DynamicToonTexUse_SetTexture(unsigned int **list, int *t, int mat, int layer, void *arg);
+
+TgmtHdr *tgMotion_Setup(TgmtHdr *a)
+{
+    unsigned int i;
+
+    if (a == 0) {
+        return 0;
+    }
+    if (a->magic != 0x544D4754) {
+        return 0;
+    }
+    if (a->flags & 1) {
+        return a;
+    }
+    a->flags |= 1;
+    a->p1 = (char *)a + (int)a->p1;
+    a->tracks = (int *)((char *)a + (int)a->tracks);
+    a->keys = (char *)a + (int)a->keys;
+    a->p4 = (char *)a + (int)a->p4;
+    a->p5 = (char *)a + (int)a->p5;
+    a->p6 = (char *)a + (int)a->p6;
+    for (i = 0; i < a->ntracks; i++) {
+        a->tracks[i * 2 + 1] = (int)(a->keys + a->tracks[i * 2 + 1] * 0x10);
+    }
+    return a;
+}
 
 typedef struct MatF {                  /* Mat4 copied float by float */
     float m00, m01, m02, m03;
@@ -13,24 +108,20 @@ typedef struct MatF {                  /* Mat4 copied float by float */
     float m20, m21, m22, m23;
     float x, y, z, w;
 } __attribute__((aligned(16))) MatF;
-
 typedef struct AnimKey {               /* 0x10 Bezier key */
     unsigned int t;
     float v;                           /* +0x04 */
     float out;                         /* +0x08 control after */
     float in;                          /* +0x0C control before the next key */
 } AnimKey;
-
 typedef struct AnimTrack {             /* 8 */
     int n;
     AnimKey *keys;                     /* +0x04 */
 } AnimTrack;
-
 typedef struct RotTrack {              /* 8 */
     int n;
     int first;                         /* +0x04 first key in the time and value arrays */
 } RotTrack;
-
 typedef struct Tgmt {
     unsigned int magic;                /* "TGMT" */
     unsigned short (*chan)[4];         /* +0x04 per bone: translation, rotation, scale tracks */
@@ -45,19 +136,16 @@ typedef struct Tgmt {
     unsigned int nframes;              /* +0x30 */
     unsigned int flags;                /* +0x34 1 relocated, 2 bones not chained, 4 packed rotations */
 } Tgmt;
-
 typedef struct TmsSkel {
     int pad[6];
     unsigned short (*hier)[4];         /* +0x18 parent, first child, next sibling */
     int pad1c[9];
     unsigned short root;               /* +0x40 */
 } TmsSkel;
-
 typedef struct AnimUpd {               /* the dt argument of tgModel_Animate */
     float dt;
     void (*bone)(int bone, Mat4 *m, struct AnimUpd *u);
 } AnimUpd;
-
 void sceVfpuMatrix4Mul(Mat4 *out, Mat4 *a, Mat4 *b);
 Vec4 *sceVfpuVector4ScaleXYZ(Vec4 *out, Vec4 *a, float s);
 Vec4 *vec3_lerp_w(Vec4 *out, Vec4 *a, Vec4 *b, float t);
@@ -404,4 +492,3 @@ void ltgChanQuat_EvaluateShort(float t, Vec4 *out, Tgmt *a, RotTrack *tr)
         sceVfpuQuaternionNormalize(out, out);
     }
 }
-

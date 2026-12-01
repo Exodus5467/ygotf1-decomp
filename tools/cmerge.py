@@ -16,7 +16,7 @@ def functions(lines):
     out, i = [], 0
     while i < len(lines):
         m = FUNC_START.match(lines[i])
-        if m and i + 1 < len(lines) and lines[i + 1].startswith("{"):
+        if m and i + 1 < len(lines) and lines[i + 1].startswith("{") and not re.match(r"(static\s+)?inline\b", lines[i]):
             j = i + 1
             while not lines[j].startswith("}"):
                 j += 1
@@ -64,6 +64,12 @@ def items(pre):
             j = i
             while pre[j].rstrip().endswith("\\"): j += 1
             out.append(("def:" + re.match(r"#define\s+(\w+)", ln).group(1), pend + pre[i:j + 1])); pend = []; i = j + 1
+            continue
+        im = re.match(r"(static\s+)?inline\b.*?(\w+)\s*\(", ln)
+        if im and i + 1 < len(pre) and pre[i + 1].startswith("{"):  # inline helper: a preamble item, by name
+            j = i + 1
+            while not pre[j].startswith("}"): j += 1
+            out.append(("inl:" + im.group(2), pend + pre[i:j + 1])); pend = []; i = j + 1
             continue
         if re.match(r"(typedef\s+)?(struct|union|enum)\b.*\{\s*(/\*.*)?$", ln):
             j = i

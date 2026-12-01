@@ -1,11 +1,10 @@
-// @range 0x0882AD90-0x0882B65C
-// @data 0x088ED770-0x088ED7AC
-/* Camera (position, target, up, view matrix) and the four GE lights kept with their enable bits,
-   re-emitted into a display list on demand. */
+// @range 0x0882AFF0-0x0882B650
+// @data 0x088ED7A0-0x088ED7AC
+/* original file: common\tgdraw\tgLight.c (JP BOOT debug info, symbols/jp/BOOT.files.tsv); was part of camera.c */
+
 #include "psp.h"
 #include "libc.h"
 #include "ehfcmd.h"
-
 typedef struct Camera {                /* 0x089031F0 */
     Vec4 pos;
     Vec4 target;                       /* +0x10 */
@@ -14,11 +13,9 @@ typedef struct Camera {                /* 0x089031F0 */
     Mat4 view;                         /* +0x40 */
     float rot[12];                     /* +0x80 3x3 part of the view */
 } Camera;
-
 typedef struct Vec3 {
     float x, y, z;
 } Vec3;
-
 typedef struct Light {                 /* 0x3C */
     int type;                          /* 0 directional, 1 point, 2 spot */
     unsigned int ambient;              /* +0x04 */
@@ -30,7 +27,6 @@ typedef struct Light {                 /* 0x3C */
     float spot_cutoff;                 /* +0x2C */
     float att[3];                      /* +0x30 */
 } Light;
-
 typedef struct LightState {            /* 0x089032B0 */
     unsigned char lighting : 1;
     unsigned char on0 : 1;
@@ -40,12 +36,10 @@ typedef struct LightState {            /* 0x089032B0 */
     Light l[4];                        /* +0x04 */
     unsigned int ambient;              /* +0xF4 */
 } LightState;
-
 extern Camera *g_pCamera;             /* 0x089031E0 */
 extern Camera g_Camera;             /* 0x089031F0 */
 extern LightState g_LightG;         /* 0x089032B0 */
 extern void *(*g_fnTexBindCB)(char *name); /* 0x089033B0 resolves TMS texture names (lEhFolder_TmsTexBindCB) */
-
 unsigned int *EhPckt_GuEnable(unsigned int *list, int state);
 unsigned int *EhPckt_GuDisable(unsigned int *list, int state);
 unsigned int *EhPckt_GuLight(unsigned int *list, int n, int type, int comp, float *pos);
@@ -58,86 +52,6 @@ Vec4 *sceVfpuVector4SubXYZ(Vec4 *out, Vec4 *a, Vec4 *b);
 void sceVfpuCameraMatrix(Mat4 *out, Vec4 *pos, Vec4 *dir, Vec4 *up);
 void sceVfpuMatrix4Inverse(float *out, Mat4 *m);
 void EhGum_SaveViewDir(Vec4 *v);
-
-void l_tgCamera_Setup(Camera *cam)
-{
-    cam->up.w = 0.0f;
-    sceVfpuVector4NormalizeXYZ(&cam->up, &cam->up);
-    cam->dir.w = 0.0f;
-    sceVfpuVector4SubXYZ(&cam->dir, &cam->pos, &cam->target);
-    sceVfpuVector4NormalizeXYZ(&cam->dir, &cam->dir);
-    sceVfpuCameraMatrix(&cam->view, &cam->pos, &cam->dir, &cam->up);
-    sceVfpuMatrix4Inverse(cam->rot, &cam->view);
-    EhGum_SaveViewDir(&cam->dir);
-}
-
-void tgCamera_SetParams(Vec4 *pos, Vec4 *target, Vec4 *up);
-void tgCamera_Init(void);
-
-Vec4 camera_def_pos = { 0.0f, 0.0f, 1.0f, 1.0f };
-Vec4 camera_def_target = { 0.0f, 0.0f, 0.0f, 1.0f };
-Vec4 camera_def_up = { 0.0f, 1.0f, 0.0f, 0.0f };
-
-void tgCamera_Init(void)
-{
-    Vec4 pos;
-    Vec4 target;
-    Vec4 up;
-
-    g_pCamera = &g_Camera;
-    up = camera_def_up;
-    target = camera_def_target;
-    pos = camera_def_pos;
-    tgCamera_SetParams(&pos, &target, &up);
-}
-
-void tgCamera_Term(void)
-{
-    g_pCamera = 0;
-}
-
-Camera *tgCamera_GetCamera(void)
-{
-    return g_pCamera;
-}
-
-void tgCamera_SetParams(Vec4 *pos, Vec4 *target, Vec4 *up)
-{
-    if (pos != 0) {
-        g_pCamera->pos = *pos;
-    }
-    if (target != 0) {
-        g_pCamera->target = *target;
-    }
-    if (up != 0) {
-        g_pCamera->up = *up;
-    }
-    l_tgCamera_Setup(g_pCamera);
-}
-
-void tgCamera_SetCurMatrix(void)
-{
-    EhGum_LoadMatrix(&g_pCamera->view);
-}
-
-unsigned int *tgLight_Init(unsigned int *list);
-void tgMesh_RegisterTextureBindCB(void *(*fn)(char *name));
-
-unsigned int *tgDraw_Init(unsigned int *list)
-{
-    unsigned int *r;
-
-    tgCamera_Init();
-    r = tgLight_Init(list);
-    tgMesh_RegisterTextureBindCB(0);
-    return r;
-}
-
-void tgDraw_Term(void)
-{
-    tgCamera_Term();
-    tgMesh_RegisterTextureBindCB(0);
-}
 
 /* Colors, position (and spot direction) and attenuation of light n. */
 unsigned int *l_tgLight_Set_Uncache(unsigned int *list, int n, Light *l)
@@ -292,9 +206,4 @@ unsigned int *tgLight_Init(unsigned int *list)
     }
     list = tgLight_Restore(list);
     return list;
-}
-
-void tgMesh_RegisterTextureBindCB(void *(*fn)(char *name))
-{
-    g_fnTexBindCB = fn;
 }
