@@ -233,6 +233,16 @@
    "qualified": true,
    "why": ""
   },
+  "common/ehsys/ehmodule": {
+   "map": {
+    "0x88592e4": 142969684,
+    "0x8859824": 142971028,
+    "0x88efff8": 143525720,
+    "0x88f00e4": 143525956
+   },
+   "qualified": true,
+   "why": "edited for JP"
+  },
   "common/ehsys/ehscegu": {
    "map": {
     "0x883ceb0": 142854608,
@@ -857,16 +867,6 @@
    "qualified": true,
    "why": ""
   },
-  "modmgr": {
-   "map": {
-    "0x8859044": 142969012,
-    "0x8859824": 142971028,
-    "0x88efff8": 143525720,
-    "0x88f00e4": 143525956
-   },
-   "qualified": true,
-   "why": "edited for JP"
-  },
   "movie": {
    "map": {
     "0x885133c": 142937112,
@@ -1469,6 +1469,14 @@
    "map": {},
    "qualified": false,
    "why": "range 0x886e0a4-0x886ed2c not mappable; uses netsync_heap_mem, which has no JP address; lAdh_Game_CheckSendQueue2 is small"
+  },
+  "src/scrfunc/ygscrfunc": {
+   "map": {
+    "0x8859044": 142969012,
+    "0x88592e4": 142969684
+   },
+   "qualified": true,
+   "why": "edited for JP"
   },
   "strtol": {
    "map": {
