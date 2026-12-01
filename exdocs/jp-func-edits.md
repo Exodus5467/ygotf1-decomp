@@ -215,3 +215,5 @@ uma função, com os operandos relocados mascarados e a lista de chamadas do ori
 - `dd_help_scene`: o `@rodata` perde a tabela do `switch` (0xD8 -> 0xC0), mapa de rodata novo em `ranges.json`.
 - `dd_pad_guide`: `guide_caption` usa `YgFont_PrintLine64(px, py, 480 - px)`; `guide_draw` ainda não bate (118 linhas de diff: o JP
   calcula `mw = max(w)`, `tw = 2*mw`, `th = max(h)` sem gravar nos arrays, e os registradores saem em outra ordem).
+- `t_lang`: `tlang_enter` bate (JP: `hilite_idx = cfg_lang = lang`, sem `-1` nem `cursor`); `tlang_update` é outra máquina de estados (sem o bloco
+  do `blink`, `cfg_lang = r` sem `+ 1`, e o `sub` não vai para 3), ainda em asm. `shop_list_header`/`shop_list_row`: reescritas com posições fixas (~190 palavras).

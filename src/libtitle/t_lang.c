@@ -2,6 +2,7 @@
 // @rodata 0x0882ADC8-0x0882AE08
 /* Language selection of the options menu (state 19): a panel list of the five languages with the
    flag sprites; a new choice reloads the title pack and the card database. */
+#include "region.h"
 #include "libtitle.h"
 
 void *tlang_label(void *list, int i0, int x, int y, int w);
@@ -32,8 +33,12 @@ void tlang_enter(void)
     m->hilite = 1;
     m->style_sel = 0;
     if (title.lang != 0) {
+#ifdef REGION_JP
+        m->hilite_idx = t->cfg_lang = t->lang;
+#else
         m->hilite_idx = (t->cfg_lang = t->lang) - 1;
         m->cursor = m->hilite_idx;
+#endif
     } else {
         t->cfg_lang = 0;
         m->hilite_idx = 0;
