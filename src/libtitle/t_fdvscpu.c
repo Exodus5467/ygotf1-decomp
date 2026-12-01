@@ -2,6 +2,7 @@
 // @rodata 0x0882AFD8-0x0882B118
 /* Free duel: drawing dispatch, the vs CPU screens, the cursor and regulation sub-screens. */
 #include "libtitle.h"
+#include "region.h"
 int YgSys_IsDelivery(unsigned short id);
 
 void *tfd_icon_setup(void *list, MenuWidget *w, int x, int y, int cw, int ch);
@@ -55,41 +56,47 @@ void *tdl_cursor(void *list, MenuWidget *w, int x, int y, int cw, int ch);
 void *tfd_draw(void *list)
 {
     switch (title.sub) {
+#ifndef REGION_JP
     case 0:
         list = tfd_entry_draw(list);
         break;
+#else
+    case 0: /* JP: the entry screen draws nothing */
+#endif
     case 1:
     case 2:
+#ifndef REGION_JP
     case 3:
-    case 10:
-    case 11:
-    case 12:
-    case 13:
-    case 15:
+#endif
+    case TSUB(10):
+    case TSUB(11):
+    case TSUB(12):
+    case TSUB(13):
+    case TSUB(15):
         break;
-    case 4:
+    case TSUB(4):
         list = tfd_vscpu_draw(list);
         break;
-    case 5:
+    case TSUB(5):
         list = tfd_cursor_draw(list);
         break;
-    case 6:
-    case 7:
+    case TSUB(6):
+    case TSUB(7):
         list = tfd_regulation_draw(list);
         break;
-    case 8:
+    case TSUB(8):
         list = tfd_duelist_draw2(list);
         break;
-    case 9:
+    case TSUB(9):
         list = tfd_adhoctop_handler2(list);
         break;
-    case 14:
+    case TSUB(14):
         list = tfd_lobby_draw2(list);
         break;
-    case 16:
-    case 17:
-    case 18:
-    case 19:
+    case TSUB(16):
+    case TSUB(17):
+    case TSUB(18):
+    case TSUB(19):
         list = tfd_vscpu_entry_draw2(list);
         break;
     }
@@ -247,13 +254,13 @@ void tfd_vscpu_update(void)
             tframe_cursor_mode(1);
             if (r == b->count + t->u86c) {
                 t->step = 0x1D;
-                t->next_sub = 5;
+                t->next_sub = TSUB(5);
             } else {
                 switch (title.duel.list.seat[b->pos].kind) {
                 case 0:
                 case 2:
                     t->step = 12;
-                    t->next_sub = 7;
+                    t->next_sub = TSUB(7);
                     tfd_evt_handler(4, 0);
                     break;
                 case 1:
@@ -267,12 +274,12 @@ void tfd_vscpu_update(void)
                     }
                     tfd_evt_handler(5, c);
                     t->step = 12;
-                    t->next_sub = 0x13;
+                    t->next_sub = TSUB(0x13);
                     break;
                 case 3:
                 case 4:
                     t->step = 12;
-                    t->next_sub = 0x10;
+                    t->next_sub = TSUB(0x10);
                     break;
                 }
                 *(TFdSeat *)&d->opts = l->seat[b->pos];
@@ -290,7 +297,7 @@ void tfd_vscpu_update(void)
             t->step = 0x15;
             d->anim = 0;
             YgSys_SndPlaySE(0x621A);
-            if (t->next_sub == 0x13)
+            if (t->next_sub == TSUB(0x13))
                 m = 0x77;
             tfd_show_msgbox(win, m);
         }
@@ -494,7 +501,7 @@ void tfd_cursor_update(void)
         break;
     case 0x1B:
         w->draw_cursor = (MenuDrawCursorFn)tpanel_cursor;
-        title_goto_fade(1, 0xFFF, 4);
+        title_goto_fade(1, 0xFFF, TSUB(4));
         t->step = 0x1E;
         break;
     case 0x1D:
@@ -618,15 +625,15 @@ void tfd_cursor_handler(void)
             break;
         case 7:
             t->step = 0x1D;
-            t->next_sub = 6;
+            t->next_sub = TSUB(6);
             break;
         case 8:
             t->step = 0x1D;
-            t->next_sub = 6;
+            t->next_sub = TSUB(6);
             break;
         case 9:
             t->step = 0x1D;
-            t->next_sub = 6;
+            t->next_sub = TSUB(6);
             break;
         case 6:
             t->step = 0x1D;
@@ -634,16 +641,16 @@ void tfd_cursor_handler(void)
             switch (o->kind) {
             case 0:
             case 2:
-                t->next_sub = 6;
+                t->next_sub = TSUB(6);
                 break;
             case 1:
-                t->next_sub = 0x10;
+                t->next_sub = TSUB(0x10);
                 break;
             case 3:
-                t->next_sub = 0x10;
+                t->next_sub = TSUB(0x10);
                 break;
             case 4:
-                t->next_sub = 0x10;
+                t->next_sub = TSUB(0x10);
                 break;
             }
             break;
@@ -774,7 +781,7 @@ void *tfd_cursor_sprite(void *list, int i, int x, int y, int w, int h)
         n = o->kind + 0x51;
     }
     if (n != 0)
-        list = title_msg_font(list, x, y, w, 12, n, 2, 13, 13, 0xFF002020);
+        list = title_msg_font(list, x, y, w, 12, n, JPV(2, 0), 13, 13, 0xFF002020);
     return list;
 }
 
@@ -814,7 +821,7 @@ void tfd_regulation_init(void)
     b->cursor = 0;
     twin_help_init(&title.win[0], 14, tfd_sprite_slidein(), 12);
     tfd_show_msgbox(&title.win[1], 0x72);
-    if (title.sub == 6) {
+    if (title.sub == TSUB(6)) {
         d->u001 = 0;
     } else {
         YgAdh_Child_GetParentInfo(&d->host);
@@ -862,7 +869,7 @@ void tfd_regulation_update(void)
             t->step = 0x16;
         break;
     case 0x1B:
-        title_goto_fade(1, 0xFFF, 3);
+        title_goto_fade(1, 0xFFF, TSUB(3));
         t->step = 0x1E;
         break;
     case 0x1C:
@@ -918,13 +925,13 @@ void tfd_regulation_handler(void)
                 t->step = 0x1C;
                 tframe_cursor_mode(1);
                 if (o->tag == 0)
-                    t->next_sub = 8;
+                    t->next_sub = TSUB(8);
                 else
-                    t->next_sub = 9;
+                    t->next_sub = TSUB(9);
                 text_ext_reset();
             } else {
                 t->step = 0x1D;
-                t->next_sub = 14;
+                t->next_sub = TSUB(14);
             }
         }
         break;
@@ -989,7 +996,7 @@ int tfd_regulation_input(void)
     pad = EhPad_Get();
     rep = pad->b.rep;
     trig = pad->b.trig;
-    if (title.sub == 6) {
+    if (title.sub == TSUB(6)) {
         if (b->count > 0)
             last = b->count - 1;
         if (cols == 0)
@@ -1094,11 +1101,11 @@ void *tfd_regulation_draw(void *list)
         list = title_screen_label(list);
     }
     list = tbox_header(list, tfd_show_duelinfo);
-    if (t->sub == 6)
+    if (t->sub == TSUB(6))
         list = tbox_corner(list, tfd_sprite_anim);
     list = tfd_config_draw_text(list, 1, 9);
     menu_draw(&list, w);
-    if (t->sub == 6) {
+    if (t->sub == TSUB(6)) {
         if (t->u86c != 0 || t->step <= 10)
             b->no_cursor = 1;
         else
@@ -1133,16 +1140,16 @@ void *tfd_rule_item(void *list, int i, int x, int y, int w, int h)
     unsigned short n = i;
     int tx = x + 0x34;
     int ty = y + 6;
-    int lit = 0;
     int id = n + 0x5F;
     Title *t = &title;
     unsigned short *name = title.duel.list.deck[n].name;
-    TFdDeckFlags *f = (TFdDeckFlags *)((char *)t + n * sizeof(TFdDeck) + 0xA8C);
+    int lit = 0;
+    TFdDeckFlags *f = (TFdDeckFlags *)((char *)t + n * sizeof(TFdDeck) + JPV(0xA8C, 0xA7C));
 
     if (f->on)
         lit = 1;
     list = tfd_rule_draw(list, x, y, w, h, lit);
-    list = title_msg_font(list, x + 6, y + 5, 0x100, 12, id, 0, 15, 15, 0xFFFFFFFF);
+    list = title_msg_font(list, x + JPV(6, 5), y + 5, 0x100, 12, id, 0, 15, 15, 0xFFFFFFFF);
     if (name) {
         YgFont_SetSize(13, 13);
         YgFont_SetDefaultColor(0xFF004040);

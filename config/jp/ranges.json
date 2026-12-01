@@ -6882,11 +6882,11 @@
    "map": {
     "0x88162cc": 142696324,
     "0x8818a88": 142706504,
-    "0x882afd8": 142781548,
+    "0x882afd8": 142781552,
     "0x882b118": 142781868
    },
-   "qualified": false,
-   "why": "uses tfd_entry_draw, which has no JP address; tfd_draw is medium"
+   "qualified": true,
+   "why": "edited for JP"
   },
   "t_freeduel": {
    "map": {

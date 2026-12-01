@@ -152,3 +152,4 @@ libtitle/t_partner  32 file names, deck name buffer
 libduel_mgr/dmgr_partner  32 file names (data), deck name buffer
 libtitle/t_fddraw  sub-screen numbers (TSUB)
 libtitle/t_menu  JP menu positions
+libtitle/t_fdvscpu  TSUB sub numbers, entry screen draws nothing, struct offsets

@@ -31,7 +31,6 @@ libfield/f_pdamenu 18/22 functions match
 libshop/shop_list 10/13 functions match
 libshop/shop_msgwin 15/20 functions match
 libtitle/t_cfgdraw 3/7 functions match
-libtitle/t_fdvscpu 13/24 functions match
 libtitle/t_lang 3/6 functions match
 libtitle/t_msg 8/12 functions match
 libtutorial/tut_text 18/23 functions match
