@@ -107,18 +107,20 @@ verify:
 # the PC port is built from the US version until every JP file has C (HOST_VERSION=jp|us|eu)
 HOST_VERSION ?= us
 HOST_CFLAGS := -DVERSION=VERSION_$(shell echo $(HOST_VERSION) | tr a-z A-Z) -include version.h
+# every src/<module>/**/*.c (files may follow the original source tree in subfolders)
+HOST_SRCS := $(shell find src -name '*.c' | sort)
 
 # port gate (phase 5): every src/*.c through the host gcc as the PSP sees it (32-bit, NON_MATCHING drafts);
 # prints the files that do not compile and their count (docs/port_survey.md)
 host-check:
-	@n=0; for f in src/*/*.c; do gcc -m32 -std=gnu89 -fsyntax-only -w -DNON_MATCHING $(HOST_CFLAGS) -Iinclude -I$$(dirname $$f) $$f \
+	@n=0; for f in $(HOST_SRCS); do gcc -m32 -std=gnu89 -fsyntax-only -w -DNON_MATCHING $(HOST_CFLAGS) -Iinclude -I$$(dirname $$f) $$f \
 	  >/dev/null 2>&1 || { echo "FAIL $$f"; n=$$((n+1)); }; done; echo "host-check: $$n file(s) fail"
 
 # port gate (phase 5): every src/*.c with gcc -flto, linked together (-r) so that -Wlto-type-mismatch compares each
 # declaration with the definition across files and modules; tools/lto_mismatch.py prints the count per class
 # (severe = argument count, float position, struct by value, float return; docs/port_survey.md)
 host-lto:
-	@rm -rf build/host-lto; mkdir -p build/host-lto; for f in src/*/*.c; do \
+	@rm -rf build/host-lto; mkdir -p build/host-lto; for f in $(HOST_SRCS); do \
 	  gcc -m32 -std=gnu89 -w -O0 -flto -fno-builtin -DNON_MATCHING $(HOST_CFLAGS) -Iinclude -I$$(dirname $$f) -c $$f \
 	  -o build/host-lto/$$(basename $$(dirname $$f)).$$(basename $$f .c).o || echo "FAIL $$f"; done
 	@gcc -m32 -flto -r -nostdlib -Wlto-type-mismatch build/host-lto/*.o -o build/host-lto/all.o 2> build/host-lto/lto.log; \
@@ -131,7 +133,7 @@ HOST_WARN := -Wall -Wextra -Wno-parentheses -Wno-missing-field-initializers -Wno
   -Wno-unterminated-string-initialization -Wno-builtin-declaration-mismatch -Wno-unknown-pragmas -Wno-comment \
   -Wno-unused -Wno-sign-compare -Wno-unused-parameter
 host-warn:
-	@for f in src/*/*.c; do gcc -m32 -std=gnu89 -fsyntax-only $(HOST_WARN) -DNON_MATCHING $(HOST_CFLAGS) -Iinclude -I$$(dirname $$f) $$f; \
+	@for f in $(HOST_SRCS); do gcc -m32 -std=gnu89 -fsyntax-only $(HOST_WARN) -DNON_MATCHING $(HOST_CFLAGS) -Iinclude -I$$(dirname $$f) $$f; \
 	  done > build/host-warn.log 2>&1; grep -o '\[-W[a-z-]*\]' build/host-warn.log | sort | uniq -c | sort -rn
 
 # port step 4a: every module (host objects + its data from the ELF, tools/host_data.py) linked into one 32-bit

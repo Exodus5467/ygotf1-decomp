@@ -55,7 +55,7 @@ def asm_callers(src):
 def scan(module):
     sigs = collections.defaultdict(lambda: collections.defaultdict(list))  # name -> sig -> [file(DEF)]
     asmcall = collections.defaultdict(set)  # name -> files whose asm drafts call it
-    files = sorted(glob.glob(f"src/{module}/*.c")) + sorted(glob.glob("include/*.h"))
+    files = sorted(glob.glob(f"src/{module}/**/*.c", recursive=True)) + sorted(glob.glob("include/*.h"))
     for f in files:
         raw = open(f, errors="replace").read()
         s = strip_comments(raw)
@@ -110,7 +110,7 @@ def unify(module, callee, extra):
         return "err" if not m else int(m.group(3)) + (0 if m.group(1) == m.group(2) else 1000)
 
     files = []
-    for f in sorted(glob.glob(f"src/{module}/*.c")):
+    for f in sorted(glob.glob(f"src/{module}/**/*.c", recursive=True)):
         s = open(f).read()
         if not pat.search(s):
             continue

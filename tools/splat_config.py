@@ -14,6 +14,7 @@ m = sys.argv[1]
 import json, os
 sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
 import version as V
+from srcfiles import c_files, file_id
 DERIVED = V.VERSION != "us"
 ELF = f"{V.ELFDIR}/{m}.elf"
 RG = json.load(open(f"{V.CFGDIR}/ranges.json")).get(m, {}) if DERIVED else {}
@@ -40,13 +41,13 @@ kind = {".text": "asm", ".sceStub.text": "asm", ".data": "data", ".bss": "bss"}
 # C files declare the vram range they cover with a header line `// @range 0xSTART-0xEND`; the .text
 # segment is split around those ranges so the mwcc object lands exactly where the original code was.
 ranges, dranges, branges = [], [], []
-for cf in sorted(glob.glob(f"src/{m}/*.c")):
+for cf in c_files(m):
     src = open(cf, encoding="utf8", errors="replace").read()
     if DERIVED:
-        src = to_region(os.path.basename(cf)[:-2], src)
+        src = to_region(file_id(m, cf), src)
     mm = re.search(r"//\s*@range\s+0x([0-9A-Fa-f]+)-0x([0-9A-Fa-f]+)", src)
     if mm:
-        a, b, cname = int(mm.group(1), 16), int(mm.group(2), 16), os.path.basename(cf)[:-2]
+        a, b, cname = int(mm.group(1), 16), int(mm.group(2), 16), file_id(m, cf)
         # `// @asm 0xA-0xB`: functions inside the range that stay in asm (tools/fix_ld.py interleaves
         # the C object's per-function sections around them)
         asm = sorted((int(x.group(1), 16), int(x.group(2), 16)) for x in re.finditer(r"//\s*@asm\s+0x([0-9A-Fa-f]+)-0x([0-9A-Fa-f]+)", src))
@@ -67,7 +68,7 @@ for cf in sorted(glob.glob(f"src/{m}/*.c")):
     for md in re.finditer(r"//\s*@data\s+0x([0-9A-Fa-f]+)-0x([0-9A-Fa-f]+)", src):
         if md.group(1) == md.group(2):  # a data block that does not exist in this region (JP): no piece
             continue
-        dranges.append((int(md.group(1), 16), int(md.group(2), 16), os.path.basename(cf)[:-2]))
+        dranges.append((int(md.group(1), 16), int(md.group(2), 16), file_id(m, cf)))
     # `// @rodata 0xA-0xB`: the object's .rodata (jump tables, const arrays). The original linker put all
     # .rodata inputs before all .data inputs inside .data, so it lands far from the file's literals; it is
     # emitted as a `.data` subsegment named <file>__rodata and tools/fix_ld.py rewrites the linker line.
@@ -79,11 +80,11 @@ for cf in sorted(glob.glob(f"src/{m}/*.c")):
         if md.group(3) and md.group(3).strip():
             k += 1
             suffix = str(k)
-        dranges.append((int(md.group(1), 16), int(md.group(2), 16), os.path.basename(cf)[:-2] + "__rodata" + suffix))
+        dranges.append((int(md.group(1), 16), int(md.group(2), 16), file_id(m, cf) + "__rodata" + suffix))
     # `// @bss 0xA-0xB`: the object's own .bss (file/function statics) placed at its original address;
     # the bss is split around it like .data (tools/fix_ld.py drops the auto-listed `obj(.bss)` line)
     for md in re.finditer(r"//\s*@bss\s+0x([0-9A-Fa-f]+)-0x([0-9A-Fa-f]+)", src):
-        branges.append((int(md.group(1), 16), int(md.group(2), 16), os.path.basename(cf)[:-2]))
+        branges.append((int(md.group(1), 16), int(md.group(2), 16), file_id(m, cf)))
 ranges.sort(); dranges.sort(); branges.sort()
 subs = []
 for n, s in alloc:

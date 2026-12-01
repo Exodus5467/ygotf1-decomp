@@ -7,7 +7,7 @@ Code under #ifdef __MWERKS__ (up to its #else) is skipped: that is the matching 
 sanity: tools/argaudit.py --check"""
 import re,glob,sys,collections
 defs={}
-for f in glob.glob("src/*/*.c"):
+for f in glob.glob("src/*/**/*.c", recursive=True):
     mod=f.split('/')[1]
     s=open(f,errors='replace').read()
     for m in re.finditer(r"^[A-Za-z][\w \*]*?\b(\w+)\(([^;{)]*)\)\s*\n\{",s,re.M):
@@ -30,7 +30,7 @@ def split_args(s,i):
         cur+=c; j+=1
     return None,j
 out=collections.defaultdict(list)
-for f in sorted(glob.glob("src/*/*.c")):
+for f in sorted(glob.glob("src/*/**/*.c", recursive=True)):
     mod=f.split('/')[1]
     s=open(f,errors='replace').read()
     s=re.sub(r"/\*.*?\*/",lambda m:re.sub(r"[^\n]"," ",m.group(0)),s,flags=re.S)

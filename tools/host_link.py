@@ -122,7 +122,7 @@ def import_libs(m):
 def main():
     jobs = int(sys.argv[sys.argv.index("-j") + 1]) if "-j" in sys.argv else os.cpu_count()
     mods = sorted(os.path.basename(p)[:-4] for p in glob.glob("build/us/elf/*.elf"))
-    srcs = {m: sorted(glob.glob(f"src/{m}/*.c")) for m in mods}
+    srcs = {m: sorted(glob.glob(f"src/{m}/**/*.c", recursive=True)) for m in mods}
     objs = {m: [f"{OUT}/obj/{m}/{os.path.basename(s)[:-2]}.o" for s in srcs[m]] for m in mods}
     stamp = f"{OUT}/obj/cflags"   # the compile cache goes by date: start over when the flags change
     if not os.path.exists(stamp) or open(stamp).read() != " ".join(CFLAGS):

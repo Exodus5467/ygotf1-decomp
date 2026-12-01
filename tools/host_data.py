@@ -39,7 +39,7 @@ EXTRA = {"__fdlib_version": 0x08873880}  # src/BOOT/libm.c: address in the comme
 
 def comment_addrs(module):
     out = dict(EXTRA)
-    for path in glob.glob(f"src/{module}/*.c"):
+    for path in glob.glob(f"src/{module}/**/*.c", recursive=True):
         text = open(path, encoding="utf-8", errors="replace").read()
         for m in list(EXTERN_RE.finditer(text)) + list(EXTERN_FP_RE.finditer(text)):
             out.setdefault(m.group(1), int(m.group(2), 16))

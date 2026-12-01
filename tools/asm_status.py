@@ -45,12 +45,12 @@ def test():
 
 def main(mods):
     if not mods:
-        mods = sorted(os.path.basename(p)[:-4] for p in glob.glob(f'{ROOT}/symbols/us/us/*.txt'))
+        mods = sorted(os.path.basename(p)[:-4] for p in glob.glob(f'{ROOT}/symbols/us/*.txt'))
     bad = 0
     for m in mods:
         srcs = {os.path.relpath(p, ROOT): open(p, errors='replace').read()
-                for p in glob.glob(f'{ROOT}/src/{m}/*.c')}
-        for kind, name, addr, path in check(open(f'{ROOT}/symbols/us/us/{m}.txt').read(), srcs):
+                for p in glob.glob(f'{ROOT}/src/{m}/**/*.c', recursive=True)}
+        for kind, name, addr, path in check(open(f'{ROOT}/symbols/us/{m}.txt').read(), srcs):
             print(f'{m}\t{kind}\t{name}\t0x{addr:08X}\t{path}')
             bad += 1
     return 1 if bad else 0

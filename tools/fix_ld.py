@@ -11,7 +11,7 @@ SYMDIR, ELFDIR = V.SYMDIR, V.ELFDIR
 yaml, ld = sys.argv[1], sys.argv[2]
 order = {}  # object basename -> offset
 for line in open(yaml):
-    m = re.match(r"\s*-\s*\[0x([0-9A-Fa-f]+),\s*(\S+),\s*(\w+)\]", line)
+    m = re.match(r"\s*-\s*\[0x([0-9A-Fa-f]+),\s*(\S+),\s*([\w/]+)\]", line)
     if m:
         order[m.group(3)] = int(m.group(1), 16)
 text = open(ld).read()
@@ -20,6 +20,8 @@ text = open(ld).read()
 # occurrence by that range's functions as `obj(.text.<func>)` (sections renamed by tools/rename_sections.py)
 import glob as _glob, os as _os
 module = _os.path.basename(yaml)[:-5]
+# C objects are build/<v>/src/<module>/<id>.c.o, the id possibly with folders (tools/srcfiles.py)
+SRC = "/src/" + re.escape(module) + "/"
 subs = []  # (offset, type, name) of the code segment's subsegments
 seg_off = seg_vram = None
 for line in open(yaml):
@@ -27,7 +29,7 @@ for line in open(yaml):
     if m and seg_off is None: seg_off = int(m.group(1), 16)
     m = re.match(r"\s*vram:\s*0x([0-9A-Fa-f]+)", line)
     if m and seg_vram is None: seg_vram = int(m.group(1), 16)
-    m = re.match(r"\s*-\s*\[0x([0-9A-Fa-f]+),\s*(\w+),\s*(\w+)\]", line)
+    m = re.match(r"\s*-\s*\[0x([0-9A-Fa-f]+),\s*(\w+),\s*([\w/]+)\]", line)
     if m: subs.append((int(m.group(1), 16), m.group(2), m.group(3)))
 subs.sort()
 funcs = {}
@@ -81,18 +83,18 @@ data_lines = [l for l in text[ds:de].splitlines()[1:] if l.strip()]
 rs, re_ = block(mod + "_RODATA")
 ro_lines = [l for l in text[rs:re_].splitlines()[1:] if l.strip()]
 def key(l):
-    m = re.search(r"/([\w.]+)\.(c|s|bin)\.o\(", l)
-    nm = m.group(1).split("/")[-1]
+    m = re.search(SRC + r"([\w/.]+)\.c\.o\(", l) or re.search(r"/([\w.]+)\.(c|s|bin)\.o\(", l)
+    nm = m.group(1)
     nm = nm.replace(".data", "")
     return order.get(nm, 10**9)
 merged = []
-has_rodata_range = {m.group(1) for m in re.finditer(r"/(\w+?)__rodata\d*\.c\.o\(\.data\)", text)}
+has_rodata_range = {m.group(1) for m in re.finditer(SRC + r"([\w/]+?)__rodata\d*\.c\.o\(\.data\)", text)}
 def rodata_secs(nm, k):
     """sections of the k-th `// @rodata 0xA-0xB SECTION...` marker of src/<module>/<nm>.c"""
     ms = [x for x in re.findall(r"^//\s*@rodata\s+0x[0-9A-Fa-f]+-0x[0-9A-Fa-f]+([ \t]+\.[\w. \t]*)?$", open(f"src/{module}/{nm}.c").read(), re.M) if x.strip()]
     return " ".join(ms[k - 1].split())
 for l in sorted(data_lines, key=key):
-    rm = re.search(r"/(\w+?)__rodata(\d*)\.c\.o\(\.data\)", l)
+    rm = re.search(SRC + r"([\w/]+?)__rodata(\d*)\.c\.o\(\.data\)", l)
     if rm:  # @rodata placeholder -> the real object's .rodata at this position
         # `.rodata.*`: a GCC object (`// @cc gcc`) also has .rodata.cst4/.rodata.str1.4, linked right after its .rodata,
         # unless the marker names the sections (`// @rodata 0xA-0xB .rodata`, `... .rodata.cst4`)
@@ -101,7 +103,7 @@ for l in sorted(data_lines, key=key):
         ro_lines = [r for r in ro_lines if f"/{rm.group(1)}.c.o(.rodata)" not in r]
         continue
     merged.append(l)
-    m = re.search(r"/([\w.]+)\.c\.o\(\.data\)", l)
+    m = re.search(SRC + r"([\w/.]+)\.c\.o\(\.data\)", l)
     if m and m.group(1) in has_rodata_range:
         continue
     if m:
@@ -113,7 +115,7 @@ for l in sorted(data_lines, key=key):
 def _gcc_decl(nm, tag):
     return any(l.startswith(f"// @{tag} ") for l in open(f"src/{module}/{nm}.c").readlines()[:20])
 def _keep(l):
-    m = re.search(r"/(\w+)\.c\.o\(\.(rodata|data|bss)[ )]", l)
+    m = re.search(SRC + r"([\w/]+)\.c\.o\(\.(rodata|data|bss)[ )]", l)
     return not (m and is_gcc(m.group(1)) and not _gcc_decl(m.group(1), m.group(2)))
 merged = [l for l in merged if _keep(l)]
 ro_lines = [l for l in ro_lines if _keep(l)]

@@ -19,7 +19,7 @@ INTS = set("char short int long unsigned signed enum _Bool size_t".split())
 def typedefs(root="."):
     """typedef name -> 'S' (struct/union) or 'F' (float/double)."""
     td = {}
-    for f in glob.glob(root + "/include/*.h") + glob.glob(root + "/src/*/*.[ch]"):
+    for f in glob.glob(root + "/include/*.h") + glob.glob(root + "/src/*/**/*.[ch]", recursive=True):
         s = open(f, errors="replace").read()
         for m in re.finditer(r"typedef\s+(struct|union)\b[^;{]*(\{)?", s):
             if m.group(2):  # typedef struct {...} Name;

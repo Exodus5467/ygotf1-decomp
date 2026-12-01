@@ -27,6 +27,8 @@ import os
 import re
 import struct
 import sys
+sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
+from srcfiles import c_files, file_id
 
 BASE = 0x08804000
 HEAD = "// --- generated imports below"
@@ -483,11 +485,10 @@ def gen_ranges(mod, rows, anchors, U, J, stubs=None, bad_names=(), extra=None, d
     stubs = stubs or {}
     extra = {} if extra is None else extra
     res = {}
-    files = {os.path.basename(cf)[:-2]: open(cf, encoding="utf8", errors="replace").read()
-             for cf in sorted(glob.glob(f"src/{mod}/*.c"))}
+    files = {file_id(mod, cf): open(cf, encoding="utf8", errors="replace").read() for cf in c_files(mod)}
     parent = {}  # GCC companion file -> the file whose @range holds its functions
     for cname, src in files.items():
-        for g in re.finditer(r"//\s*@gcc\s+0x[0-9A-Fa-f]+-0x[0-9A-Fa-f]+(?:[ 	]+(\w+))?", src):
+        for g in re.finditer(r"//\s*@gcc\s+0x[0-9A-Fa-f]+-0x[0-9A-Fa-f]+(?:[ \t]+([\w/]+))?", src):
             parent[g.group(1) or cname + "_gcc"] = cname
     # ranged files first, then the companions (no @range of their own) that follow their parent
     order = sorted(files, key=lambda c: c in parent)
