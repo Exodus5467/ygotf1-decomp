@@ -298,6 +298,9 @@ int duel_08838A84(unsigned int p)
             id = s->field[0].card.id;
             switch (id) {
             case 0x13F9:
+#ifdef REGION_JP
+            case 0x143B:
+#endif
             case 0x153F:
             case 0x1931:
                 if (SLOT_ACTIVE(&s->field[0])) {

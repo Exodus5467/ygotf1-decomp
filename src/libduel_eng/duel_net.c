@@ -135,7 +135,7 @@ int duel_msg_post(unsigned short *buf, int size)
         break;
     case 2:
         /* g->slot[k].net_id; the original adds the base first */
-        m.mask = 1 << *(unsigned short *)((char *)g + duel_tag_slot(YgAdh_Game_GetMyTeam() ^ 1) * 0x188 + 0x128);
+        m.mask = 1 << *(unsigned short *)((char *)g + duel_tag_slot(YgAdh_Game_GetMyTeam() ^ 1) * sizeof(PlayerSlot) + 0x128);
         break;
     }
     m.side = YgAdh_Game_GetMyTeam();

@@ -746,11 +746,19 @@ void duel_req_counters(void)
                 v = MAX(v, 0);
                 duel.players[p & 1].field[z].link = v;
                 if (p == duel_view_player) {
+#ifdef REGION_JP
+                    if (n < 0) {
+                        duel_0884DB38(0x2F, -n);
+                    } else {
+                        duel_0884DB38(0x2E, MIN(n, max - v));
+                    }
+#else
                     if (n < 0) {
                         duel_0884DB38(0x2F, old - v);
                     } else {
                         duel_0884DB38(0x2E, v - old);
                     }
+#endif
                 }
             } else if (id == 1) {
                 old = duel.players[p & 1].field[z].link;

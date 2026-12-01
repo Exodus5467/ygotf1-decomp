@@ -311,6 +311,14 @@ void duel_records_update(void)
             }
             break;
         case 39:
+#ifdef REGION_JP
+            if (duel_setup.unk228 == 10) {
+                break;
+            }
+            if (duel_setup.unk228 == 11) {
+                break;
+            }
+#endif
             v = duel.turn + 1;
             if (*best < v) {
                 *best = v;

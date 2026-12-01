@@ -4,6 +4,19 @@
    functions call one handler or count the zones its target test accepts. */
 #include "duel.h"
 
+/* entries of the four descriptor tables (JP has a few cards more or less in each) */
+#ifdef REGION_JP
+#define DESC_N_MAIN 0x2FB
+#define DESC_N_1 0x1C8
+#define DESC_N_2 0xB1
+#define DESC_N_3 0xD4
+#else
+#define DESC_N_MAIN 0x2FC
+#define DESC_N_1 0x1C6
+#define DESC_N_2 0xAF
+#define DESC_N_3 0xD5
+#endif
+
 typedef struct DuelCardDesc {          /* 0x18 */
     unsigned int id;
     int (*resolve)(DuelAct *a, int b);              /* +0x04 */
@@ -50,24 +63,24 @@ static DuelCardDesc *duel_card_desc(DuelAct *a)
     switch (a->b3_4) {
     case 0:
         t = duel_desc_main;
-        n = 0x2FC;
+        n = DESC_N_MAIN;
         break;
     case 1:
         t = duel_desc_1;
-        n = 0x1C6;
+        n = DESC_N_1;
         break;
     case 2:
         if (a->kind == 0x23) {
             t = duel_desc_main;
-            n = 0x2FC;
+            n = DESC_N_MAIN;
         } else {
             t = duel_desc_2;
-            n = 0xAF;
+            n = DESC_N_2;
         }
         break;
     case 3:
         t = duel_desc_3;
-        n = 0xD5;
+        n = DESC_N_3;
         break;
     }
     while (lo < n) {

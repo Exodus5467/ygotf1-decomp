@@ -956,7 +956,13 @@ int duel_08871008(DuelAct *a, DuelAct *b)
         tp = duel_atk_tp;
         tz = duel_atk_tz;
         p = a->player;
+#ifdef REGION_JP
+        /* JP: also needs a face-up 0x13C7 (other than the target) on that side */
+        if (duel_special.player[0] == 1 - p && tp == p && tz < 5 && duel.players[tp & 1].field[tz].card.id != 0 &&
+            duel_count_faceup_skip(tp, 0x13C7, tz) > 0) {
+#else
         if (duel_special.player[0] == 1 - p && tp == p && tz < 5 && duel.players[tp & 1].field[tz].card.id != 0) {
+#endif
             return 1;
         }
     }

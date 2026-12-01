@@ -1488,6 +1488,13 @@ int duel_088AC4CC(DuelAct *a)
     return 1;
 }
 
+/* JP passes no card id to duel_0884C588 here */
+#ifdef REGION_JP
+#define DESC_ID(id) 0
+#else
+#define DESC_ID(id) (id)
+#endif
+
 int duel_088AC6A0(DuelAct *a)
 {
     switch (duel_w_08914908) {
@@ -1500,16 +1507,16 @@ int duel_088AC6A0(DuelAct *a)
     case 1:
         switch (a->id) {
         case 0x1368:
-            duel_0884C588(a->player, 0x4B, a->id, 0);
+            duel_0884C588(a->player, 0x4B, DESC_ID(a->id), 0);
             break;
         case 0x1568:
-            duel_0884C588(a->player, 0x4D, a->id, 0);
+            duel_0884C588(a->player, 0x4D, DESC_ID(a->id), 0);
             break;
         case 0x15DE:
         case 0x169D:
         case 0x16D3:
         case 0x1803:
-            duel_0884C588(a->player, 0x4C, a->id, 0);
+            duel_0884C588(a->player, 0x4C, DESC_ID(a->id), 0);
             break;
         }
         duel_w_08914908++;

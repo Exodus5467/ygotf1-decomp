@@ -269,6 +269,14 @@ int duel_088B0C88(void)
             duel_w_089149CC = 5;
             return 1;
         }
+#ifdef REGION_JP
+        if (duel_w_08919640 != 3) {
+            duel_w_0891963C = 1;
+            duel_w_089149CC--;
+            return 1;
+        }
+        duel_w_089149CC = 0x1E;
+#else
         switch (duel_w_08919640) {
         case 3:
             duel_w_089149CC = 0x1E;
@@ -278,6 +286,7 @@ int duel_088B0C88(void)
             duel_w_089149CC--;
             break;
         }
+#endif
         return 1;
     case 0x14: /* remote player: wait for the answer */
         duel_088AFEE0(1);

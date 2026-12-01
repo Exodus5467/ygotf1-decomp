@@ -74,7 +74,9 @@ int duel_08811BDC(DuelAct *a, DuelAct *b)
         case 0x14F5:
         case 0x153F:
         case 0x1402:
+#ifndef REGION_JP
         case 0x143B:
+#endif
         case 0x16E2:
         case 0x17FE:
         case 0x15F5: /* the opponent attacks */
