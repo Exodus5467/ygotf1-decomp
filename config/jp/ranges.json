@@ -19,16 +19,6 @@
    "qualified": true,
    "why": ""
   },
-  "cfg": {
-   "map": {
-    "0x8840478": 142868368,
-    "0x8840a78": 142869904,
-    "0x8840d08": 142870560,
-    "0x8840dc4": 142870748
-   },
-   "qualified": true,
-   "why": ""
-  },
   "common/effect/eff_outline": {
    "map": {
     "0x881ffb0": 142736080,
@@ -43,6 +33,14 @@
     "0x883da4c": 142857580,
     "0x88ee0c8": 143518136,
     "0x88ee0d8": 143518152
+   },
+   "qualified": true,
+   "why": ""
+  },
+  "common/efscrsys/efs_dbg": {
+   "map": {
+    "0x88433e8": 142880512,
+    "0x88433f0": 142880520
    },
    "qualified": true,
    "why": ""
@@ -552,18 +550,6 @@
    "qualified": false,
    "why": "parent crt0 is asm"
   },
-  "deck": {
-   "map": {
-    "0x8840dc4": 142870748,
-    "0x8841bd0": 142874344,
-    "0x8875598": 143083736,
-    "0x8875600": 143083840,
-    "0x88ee2f4": 143518692,
-    "0x88ee3b8": 143518888
-   },
-   "qualified": true,
-   "why": ""
-  },
   "fpbit": {
    "map": {
     "0x8817784": 142702020,
@@ -626,14 +612,6 @@
   },
   "gzip_gcc": {
    "map": {},
-   "qualified": true,
-   "why": ""
-  },
-  "inv": {
-   "map": {
-    "0x883f340": 142863960,
-    "0x8840478": 142868368
-   },
    "qualified": true,
    "why": ""
   },
@@ -1035,16 +1013,6 @@
    "qualified": true,
    "why": ""
   },
-  "main": {
-   "map": {
-    "0x883dd58": 142858360,
-    "0x883e670": 142860688,
-    "0x88ee0d8": 143518152,
-    "0x88ee2f4": 143518692
-   },
-   "qualified": true,
-   "why": ""
-  },
   "nl_abs": {
    "map": {},
    "qualified": true,
@@ -1370,14 +1338,6 @@
    "qualified": true,
    "why": ""
   },
-  "save": {
-   "map": {
-    "0x883e670": 142860688,
-    "0x883f340": 142863960
-   },
-   "qualified": true,
-   "why": ""
-  },
   "src/duel_card/card_psp/Card_Info": {
    "map": {
     "0x884d794": 142921840,
@@ -1444,6 +1404,16 @@
    "qualified": false,
    "why": "uses font_half_width, which has no JP address; YgFont_Init is large"
   },
+  "src/main/ygmain": {
+   "map": {
+    "0x883dd58": 142858360,
+    "0x883df04": 142858788,
+    "0x88ee0d8": 143518152,
+    "0x88ee2e8": 143518680
+   },
+   "qualified": true,
+   "why": ""
+  },
   "src/main/ygselwindow": {
    "map": {
     "0x884a9b4": 142910144,
@@ -1453,6 +1423,20 @@
    },
    "qualified": true,
    "why": "edited for JP"
+  },
+  "src/main/ygsys": {
+   "map": {
+    "0x883df04": 142858788,
+    "0x8840a78": 142869904,
+    "0x8840d08": 142870560,
+    "0x88433e8": 142880512,
+    "0x8875598": 143083736,
+    "0x8875600": 143083840,
+    "0x88ee2e8": 143518680,
+    "0x88ee8bc": 143520172
+   },
+   "qualified": true,
+   "why": ""
   },
   "src/main/ygsys_CardDetail": {
    "map": {
@@ -1849,28 +1833,10 @@
    "qualified": true,
    "why": ""
   },
-  "wfmt": {
-   "map": {
-    "0x88420b4": 142875596,
-    "0x88433f0": 142880520
-   },
-   "qualified": true,
-   "why": ""
-  },
   "wsetup": {
    "map": {
     "0x8816b1c": 142698844,
     "0x8816c3c": 142699132
-   },
-   "qualified": true,
-   "why": ""
-  },
-  "wstr": {
-   "map": {
-    "0x8841bd0": 142874344,
-    "0x88420b4": 142875596,
-    "0x88ee3b8": 143518888,
-    "0x88ee8bc": 143520172
    },
    "qualified": true,
    "why": ""

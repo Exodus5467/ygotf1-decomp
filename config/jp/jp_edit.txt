@@ -1,9 +1,6 @@
-# module/file  note -- files edited for JP (#ifdef REGION_JP): region_gen skips the identical-function and reference checks, the build decides
-BOOT/deck  SysSave JP layout, YgSys_GetSaleZone
-BOOT/inv  SysSave JP layout
-BOOT/cfg  SysSave JP layout
-BOOT/save  SysSave JP layout
-BOOT/main  SysSave JP layout
+# module/file  note -- files edited for JP (#if VERSION == VERSION_JP): region_gen skips the identical-function and reference checks, the build decides
+BOOT/src/main/ygsys  SysSave JP layout, YgSys_GetSaleZone (was deck, inv, cfg, save and the end of main)
+BOOT/src/main/ygmain  SysSave JP layout (was the start of main)
 libdeck/dk_main  JP struct
 libdeck/dk_scene  JP struct
 libdeck/dk_sortmenu  JP struct
