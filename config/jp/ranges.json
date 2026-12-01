@@ -4383,8 +4383,8 @@
     "0x884e228": 142926376,
     "0x884f038": 142929976
    },
-   "qualified": false,
-   "why": "uses duel_desc_2, which has no JP address; duel_card_desc is small"
+   "qualified": true,
+   "why": ""
   },
   "card_find": {
    "map": {
@@ -5608,8 +5608,8 @@
     "0x8838ac4": 142836724,
     "0x8838ae0": 142836752
    },
-   "qualified": false,
-   "why": "uses field_hudbox_cells, which has no JP address; fld_hud_draw_all is small"
+   "qualified": true,
+   "why": ""
   },
   "f_dlg": {
    "map": {

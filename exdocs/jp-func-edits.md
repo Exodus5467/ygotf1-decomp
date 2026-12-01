@@ -1,6 +1,6 @@
 # JP build: editing the shared C so it reproduces the JP bytes
 
-Date: 2026-11-30. State: `make REGION=jp check-all` and `make check-all` -> 23/23 MATCH; **664 of 783** src files are C in the JP build (610 before the small edits below; 591 before the tool fixes; 552 before the C edits).
+Date: 2026-11-30. State: `make REGION=jp check-all` and `make check-all` -> 23/23 MATCH; **668 of 783** src files are C in the JP build (664 before the batch-2 edits; 610 before the small edits below; 591 before the tool fixes; 552 before the C edits).
 
 ## Mechanism (observed)
 
@@ -89,3 +89,17 @@ Left as asm (in `jp_todo.txt`): act_cond2 (JP has an extra function at 0x0887DB3
 `tlang_update`, the map puts it elsewhere: t_lang is large), card_desc / f_digits (a data name with no JP address), menu_widget
 (label table data), f_hud3 (clock drawn differently), crt0_gcc. Helpers used (scratch, not in the repo): a US/JP disassembly diff
 of one function with relocations masked, and the same against the `check_file.py` object.
+
+## Batch 2 (2026-11-30): 664 -> 668
+
+- **t_update**: `title_update` called the real JP `tlang_update` (0x0880EA44); `region_map.py` put it at 0x0880E970, inside
+  `tlang_enter`, because its first equal word lies 53 words before its start (beyond `SNAP`). `func_start` now also takes the next
+  `jr ra` + delay slot within the function's US length when nothing is found within `SNAP`. Effect on the whole map: 3 starts move,
+  `tlang_update` and `sceGuCopyImage` (now right after the identical `sceGuDrawSprite`) are right; `fegg_make_list` goes from one
+  wrong start to another (JP 0x0882953C; f_egg is asm). The JP opening movie is `movie/opening.pmf` (US `opening_a.pmf`).
+- **act_cond2**: the JP-only handler `func_0887DB3C` (card 0x1AAD, 4th word of its handler-table entry) is in the C under
+  `REGION_JP`: a field card (kind 5) whose flags have neither bit 22 nor bit 23 set.
+- **Data with no anchor** (`tools/region_gen.py`): a data symbol in `symbols/<m>.txt` may carry `jpaddr:0x...`, read by hand from
+  the JP code (lui/addiu pairs), used when no anchor maps it. card_desc (`duel_desc_2/3`) and f_digits (`field_hudbox_cells/pos/icons`).
+- Still asm, reasons in `jp_todo.txt`: f_hud3 (`fld_hud_clock_draw_b` rewritten in JP), menu_widget (label table data), crt0_gcc.
+  The `N-1/N` entries already C were removed from `jp_todo.txt`.

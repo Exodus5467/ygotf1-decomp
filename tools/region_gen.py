@@ -294,6 +294,9 @@ def gen_symbols(mod, symdir, rows, anchors, out, unmapped, stubs=None, U=None, J
             stats["func"] += 1
         else:
             j = anchors.map(addr)
+            ja = re.search(r"\bjpaddr:(0x[0-9A-Fa-f]+)", rest)  # read from the JP code by hand (no anchor around)
+            if j is None and ja:
+                j = int(ja.group(1), 16)
             sz = re.search(r"size:(0x[0-9A-Fa-f]+)", rest)
             if j is None and U is not None and sz:  # no anchor around: the object's own bytes, if unique in JP
                 j = content_find(U, J, addr, addr + int(sz.group(1), 16))

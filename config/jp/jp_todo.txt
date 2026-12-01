@@ -10,14 +10,11 @@ BOOT/libgu_ctx_gcc 18/22 functions match (gu_ctx_light, sceGuDebugPrint, sceGuDe
 BOOT/libgu_gcc 34/41 functions match (sceGuInit, sceGuStart, gu_set_display_mode, gu_DrawBuffer, sceGuSpecular, sceGuTexScale, gu_draw_buffer_cur)
 BOOT/libgu_state only @gcc ranges (libgu_state_gcc); asm while libgu_state_gcc is
 BOOT/libgu_state_gcc 49/56 functions match (sceGuCopyImage, sceGuLightAtt, sceGuLightSpot, sceGuTexOffset, sceGuTexSlope, sceGuFog, sceGuMorphWeight)
-BOOT/menu_widget 16/17 functions match
+BOOT/menu_widget 16/17 functions match (menu_button_labels: the localized label table 0x88EEA58-0x88EEBA0 has other contents in JP: data variant)
 BOOT/net_ctl 19/23 functions match
 BOOT/net_main 46/48 functions match
-BOOT/snd_play 17/18 functions match
-BOOT/sndapi 58/59 functions match
 BOOT/vfpu_mem vfpu_memmove (its only mwcc function) does not exist in JP: needs an #ifndef REGION_JP and an empty JP range
 BOOT/vfpu_mem_gcc 9/9 functions match; asm only because its parent vfpu_mem is
-libcharalist/cl_list 9/10 functions match
 libduel_draw/dd_card_declare 7/9 functions match
 libduel_draw/dd_chr_models 208/210 functions match
 libduel_draw/dd_duel_options 13/19 functions match
@@ -26,36 +23,20 @@ libduel_draw/dd_help_index 13/16 functions match
 libduel_draw/dd_help_launch 6/8 functions match
 libduel_draw/dd_help_window 22/25 functions match
 libduel_draw/dd_pad_guide 5/7 functions match
-libduel_eng/ai_08811BDC 1/2 functions match
-libduel_eng/ai_08820618 39/40 functions match
-libduel_eng/ai_08838548 3/4 functions match
 libduel_eng/ai_cond6 10/12 functions match
-libduel_eng/card_desc 24/25 functions match
-libduel_eng/chain_prompt 2/3 functions match
 libduel_eng/duel_finish 3/5 functions match
-libduel_eng/duel_net 10/11 functions match
-libduel_eng/duel_result 6/7 functions match
-libduel_eng/effects_088A8B94 83/84 functions match
-libduel_eng/req_effect 15/16 functions match
 libduel_mgr/dmgr_main 19/23 functions match
 libduel_mgr/dmgr_partner 36/38 functions match
 libduel_mgr/dmgr_result 38/40 functions match
 libduelrecord/drec_draw 8/10 functions match
-libfield/f_amb 2/3 functions match
 libfield/f_bag 16/28 functions match
 libfield/f_bmap 29/31 functions match
-libfield/f_digits 6/7 functions match
 libfield/f_egg 10/14 functions match
-libfield/f_hud3 21/22 functions match
+libfield/f_hud3 21/22 functions match (fld_hud_clock_draw_b: JP draws the clock differently, 156 words vs 203, no day suffix field_day_suffix; a rewrite, not a constant)
 libfield/f_msg 22/27 functions match
-libfield/f_npc 22/23 functions match
 libfield/f_pdamenu 18/22 functions match
-libfield/f_talk 13/14 functions match
-libpassword/draw 7/8 functions match
 libshop/shop_list 10/13 functions match
 libshop/shop_msgwin 15/20 functions match
-libshop/shop_parts 25/26 functions match
-libstory/s_duel 30/31 functions match
 libtitle/t_cfg 6/8 functions match
 libtitle/t_cfgdraw 3/7 functions match
 libtitle/t_fddraw 5/8 functions match
@@ -66,10 +47,7 @@ libtitle/t_menu 12/16 functions match
 libtitle/t_msg 8/12 functions match
 libtitle/t_partner 37/39 functions match
 libtitle/t_state 11/13 functions match
-libtutorial/tut_script 49/50 functions match
 libtutorial/tut_text 18/23 functions match
-libtutorial/tut_window 24/25 functions match
-libtutoriallist/tlist_draw 9/10 functions match
 libdeck/dk_draw data 0x8822ed8-0x8822ee4 bytes differ; uses dk_title_x, which has no JP address
 librecipe_viewer/rv_menu data 0x880e8bc-0x880e8d4 bytes differ
 BOOT/modmgr data 0x88efff8-0x88f00e4 bytes differ
