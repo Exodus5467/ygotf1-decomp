@@ -143,7 +143,7 @@ def main():
     if "--check" in sys.argv:
         return check()
     sel = set(sys.argv[1:])
-    rows = [l.rstrip("\n").split("\t") for l in open("docs/matching_queue.tsv")][1:]
+    rows = [l.rstrip("\n").split("\t") for l in open("docs/original/matching_queue.tsv")][1:]
     for fz, size, m, fn, addr, src in rows:
         if sel and m not in sel and fn not in sel:
             continue

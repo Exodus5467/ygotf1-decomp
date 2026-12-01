@@ -46,7 +46,7 @@ def mask(words):
 
 def load():
     queue = {}
-    for l in open("docs/matching_queue.tsv").read().splitlines()[1:]:
+    for l in open("docs/original/matching_queue.tsv").read().splitlines()[1:]:
         f = l.split("\t")
         queue[(f[2], f[3])] = 1
     funcs = []                                 # (module, name, addr, size, status, masked)

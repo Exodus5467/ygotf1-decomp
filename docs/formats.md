@@ -1,71 +1,73 @@
-# Formatos de dados (fase 2)
+# Data formats (phase 2)
 
-Legenda: **[obs]** lido do código do BOOT, **[val]** validado por ferramenta contra os arquivos do disco, **[inf]** inferido, **[?]** aberto.
+> English translation of [original/formats.md](original/formats.md) (pt-BR). The Portuguese file is the reference; if they differ, it wins.
 
-## EHP — pacote de arquivos [obs][val]
+Legend: **[obs]** read from the BOOT code, **[val]** validated by a tool against the files on the disc, **[inf]** inferred, **[?]** open.
 
-Ver `docs/architecture.md` §10 e `tools/ehp.py` (lista/extrai; 303 arquivos validados).
+## EHP — file package [obs][val]
 
-## GIM — textura PSP (`MIG.00.1PSP`) [val]
+See `docs/architecture.md` §10 and `tools/ehp.py` (lists/extracts; 303 files validated).
 
-Formato padrão da Sony; `tools/gim.py` decodifica para PNG com stdlib. Validado visualmente (`card_frame_all.gim`) e estruturalmente em 250 texturas dos EHPs extraídos.
+## GIM — PSP texture (`MIG.00.1PSP`) [val]
+
+Sony's standard format; `tools/gim.py` decodes to PNG with the stdlib. Validated visually (`card_frame_all.gim`) and structurally on 250 textures from the extracted EHPs.
 
 ```
-+0   "MIG.00.1PSP\0" + 4 bytes zero
-blocos encadeados: { u16 id, u16 _, u32 size, u32 next, u32 data_off=0x10 }
-  id 2 root, 3 picture (contêineres: só avançam 16 bytes), 4 image, 5 palette, 0xFF file info
-cabeçalho de image/palette em bloco+0x10:
++0   "MIG.00.1PSP\0" + 4 zero bytes
+chained blocks: { u16 id, u16 _, u32 size, u32 next, u32 data_off=0x10 }
+  id 2 root, 3 picture (containers: only advance 16 bytes), 4 image, 5 palette, 0xFF file info
+image/palette header at block+0x10:
   u16 hdr_size(0x30) u16 _ u16 format u16 order u16 w u16 h u16 bpp u16 pitch_align u16 height_align u16 _
-  u32 _ u32 level_table_off u32 data_off ...  pixels em bloco+0x10+data_off
+  u32 _ u32 level_table_off u32 data_off ...  pixels at block+0x10+data_off
 format: 0 RGBA5650 1 RGBA5551 2 RGBA4444 3 RGBA8888 4 INDEX4 5 INDEX8 6 INDEX16 7 INDEX32
-order 1 = swizzle PSP (blocos 16 bytes × 8 linhas)
+order 1 = PSP swizzle (blocks of 16 bytes × 8 lines)
 ```
 
-Uso no jogo: 161 texturas INDEX8 swizzled, 83 INDEX4 swizzled, 5 lineares, 1 de formato 8 [?]. A engine lê o cabeçalho em `EhGimPckt_SetTextureSimple` (`0x08835704`) e emite TMODE/TPSM/TSIZE/TBP.
+Use in the game: 161 INDEX8 swizzled textures, 83 INDEX4 swizzled, 5 linear, 1 of format 8 [?]. The engine reads the header in `EhGimPckt_SetTextureSimple` (`0x08835704`) and emits TMODE/TPSM/TSIZE/TBP.
 
-## Banco de cartas — `duelsys/cardinfo_<idioma>.ehp` [obs][val]
+## Card database — `duelsys/cardinfo_<language>.ehp` [obs][val]
 
-Carregado por `DuelCard_IsReady` (`0x0884d4f8`) em uma struct global (`PTR_DAT_088eee88`): `+4 Name, +0xc Indx, +0x14 Desc, +0x18 Sort, +0x1c DLG_Indx, +0x20 DLG_Text, +0x24 Genre, +0x28 Top, +0x2c SamePict, +0x30 Prop, +0x34 Pass, +0x38 IntID`. Sufixo de idioma (`_E`, `_J`...) vem de `YgSys_GetLang`.
+Loaded by `DuelCard_IsReady` (`0x0884d4f8`) into a global struct (`PTR_DAT_088eee88`): `+4 Name, +0xc Indx, +0x14 Desc, +0x18 Sort, +0x1c DLG_Indx, +0x20 DLG_Text, +0x24 Genre, +0x28 Top, +0x2c SamePict, +0x30 Prop, +0x34 Pass, +0x38 IntID`. The language suffix (`_E`, `_J`...) comes from `YgSys_GetLang`.
 
-IDs de carta começam em 4000. `_GetInternalID(id)` (`0x0884d794`) = `CARD_IntID.bin[id − 4000]` (u16, 2958 entradas: ids 4000..6957). Índice 0 é nulo; 2480 cartas.
+Card IDs start at 4000. `_GetInternalID(id)` (`0x0884d794`) = `CARD_IntID.bin[id − 4000]` (u16, 2958 entries: ids 4000..6957). Index 0 is null; 2480 cards.
 
-| Arquivo | Registro | Conteúdo |
+| File | Record | Content |
 |---|---|---|
-| `CARD_Prop.bin` | 8 bytes × 2480 | ver abaixo |
-| `CARD_Pass.bin` | u32 × 2480 | senha de 8 dígitos (`CARD_GetPassword`) |
-| `CARD_Sort_E.bin` | u16 × 2480 | ordem alfabética (`CARD_GetNameSort`) |
-| `CARD_Genre.bin` | 6 bytes × 2480 | 48 flags de gênero (`CARD_IsCardThisGenre(id, bit)`) |
-| `CARD_Indx_E.bin` | {u32 name_off, u32 desc_off} × 2481 | offsets em Name/Desc |
-| `CARD_Name_E.bin`, `CARD_Desc_E.bin` | UTF-16LE, NUL-terminado | nome e texto |
-| `CARD_Top_E.bin` | {u16 índice, u16 letra} | primeiro índice por inicial (navegação) |
-| `CARD_SamePict_E.bin` | {u16 índice, u16 n} | cartas que compartilham arte (`CARD_GetCardPictNum`) |
-| `CARD_IntID.bin` | u16 × 2958 | id → índice |
+| `CARD_Prop.bin` | 8 bytes × 2480 | see below |
+| `CARD_Pass.bin` | u32 × 2480 | 8-digit password (`CARD_GetPassword`) |
+| `CARD_Sort_E.bin` | u16 × 2480 | alphabetical order (`CARD_GetNameSort`) |
+| `CARD_Genre.bin` | 6 bytes × 2480 | 48 genre flags (`CARD_IsCardThisGenre(id, bit)`) |
+| `CARD_Indx_E.bin` | {u32 name_off, u32 desc_off} × 2481 | offsets into Name/Desc |
+| `CARD_Name_E.bin`, `CARD_Desc_E.bin` | UTF-16LE, NUL-terminated | name and text |
+| `CARD_Top_E.bin` | {u16 index, u16 letter} | first index per initial (navigation) |
+| `CARD_SamePict_E.bin` | {u16 index, u16 n} | cards that share artwork (`CARD_GetCardPictNum`) |
+| `CARD_IntID.bin` | u16 × 2958 | id → index |
 
-`CARD_Prop.bin`, por carta (acessores em `0x0884d8xx..0x0884dcxx`, todos via `card_prop_cur`):
+`CARD_Prop.bin`, per card (accessors at `0x0884d8xx..0x0884dcxx`, all via `card_prop_cur`):
 
 ```
-u32 @0: bits 0-12 id (4007 para Blue-Eyes), bits 13-21 ATK/10 (0x1ff = "?"), bits 22-30 DEF/10, bit 31 flag (CARD_GetCardExistFlag)
-byte @4: nibble baixo [?], nibble alto [?]
-u32 @4: bits 15-19 tipo de monstro (CARD_GetType; Dragon=1, Spellcaster=18 [inf])
-byte @5: nibble baixo = nível (CARD_GetLevel), bits 4-6 [?]
-byte @6: bits 4-6 [?]  (Blue-Eyes 4, Mystical Elf 0: não é atributo)
+u32 @0: bits 0-12 id (4007 for Blue-Eyes), bits 13-21 ATK/10 (0x1ff = "?"), bits 22-30 DEF/10, bit 31 flag (CARD_GetCardExistFlag)
+byte @4: low nibble [?], high nibble [?]
+u32 @4: bits 15-19 monster type (CARD_GetType; Dragon=1, Spellcaster=18 [inf])
+byte @5: low nibble = level (CARD_GetLevel), bits 4-6 [?]
+byte @6: bits 4-6 [?]  (Blue-Eyes 4, Mystical Elf 0: not the attribute)
 ```
 
-Verificado: Blue-Eyes (índice 1) → `0xbea58fa7 0x00408810` = id 4007, ATK 3000, DEF 2500, nível 8. Mystical Elf → 800/2000, nível 4.
+Verified: Blue-Eyes (index 1) → `0xbea58fa7 0x00408810` = id 4007, ATK 3000, DEF 2500, level 8. Mystical Elf → 800/2000, level 4.
 
-## CIP / CPM — imagens das cartas (`card/cardh_e.cip`, `card/cardm_e.cip`) [obs parcial]
+## CIP / CPM — card images (`card/cardh_e.cip`, `card/cardm_e.cip`) [obs partial]
 
-Abertos por `YgSysCIP_CreateHandle` / `YgSysCIP_CreateMiddleHandle` (`0x08853d1c` / `0x08853dd4`), nome por idioma (`card/cardh_<l>.cip`). Lidos assincronamente pelo ehfile em blocos de 0x800. Cabeçalho (0x30 bytes): magic `CIP\x1a` (h) ou `CPM\x1a` (m), u32 tamanho, 0, 0, u32 tamanho da tabela (0x5f18), u32 primeiro id (4007), u32 último id (6957), u32 0x30, u32 chunks por slot (h=2, m=1). Tabela `{u32 chunk, u32 0}` (bit 31 = sem imagem, 75 casos; 501 zerados) e, a partir de `(0x30 + tabela + 0x7ff) & ~0x7ff` = 0x6000, slots fixos de `chunks × 0x800` bytes (`FUN_08854708(ctx, índice)` lê `índice × chunks × 0x800`). **Slot N = índice da carta** (validado: slot 1 = Blue-Eyes White Dragon nos dois arquivos).
+Opened by `YgSysCIP_CreateHandle` / `YgSysCIP_CreateMiddleHandle` (`0x08853d1c` / `0x08853dd4`), name per language (`card/cardh_<l>.cip`). Read asynchronously by ehfile in blocks of 0x800. Header (0x30 bytes): magic `CIP\x1a` (h) or `CPM\x1a` (m), u32 size, 0, 0, u32 size of the table (0x5f18), u32 first id (4007), u32 last id (6957), u32 0x30, u32 chunks per slot (h=2, m=1). Table `{u32 chunk, u32 0}` (bit 31 = no image, 75 cases; 501 zeroed) and, from `(0x30 + table + 0x7ff) & ~0x7ff` = 0x6000, fixed slots of `chunks × 0x800` bytes (`FUN_08854708(ctx, index)` reads `index × chunks × 0x800`). **Slot N = card index** (validated: slot 1 = Blue-Eyes White Dragon in both files).
 
-- `cardh` (4 KB/slot): um GIM formato 8 = **DXT1 da PSP** (bloco 4×4: u32 índices primeiro, depois u16 cor0, u16 cor1), 128×64, data em slot+0xc0. A carta de 64×128 está guardada como duas metades lado a lado (esquerda = topo, direita = base); as últimas 12 linhas da textura caem no cabeçalho do slot seguinte (borda preta da carta).
-- `cardm` (2 KB/slot): DXT1 cru 64×64, sem cabeçalho.
+- `cardh` (4 KB/slot): a GIM of format 8 = **PSP DXT1** (4×4 block: u32 indices first, then u16 color0, u16 color1), 128×64, data at slot+0xc0. The 64×128 card is stored as two halves side by side (left = top, right = base); the last 12 lines of the texture fall into the header of the next slot (the card's black border).
+- `cardm` (2 KB/slot): raw 64×64 DXT1, no header.
 
-`tools/cip.py FILE.cip INDEX OUT.png` extrai e recompõe. O papel da tabela de chunks ainda está aberto [?] (os valores não batem com `índice × chunks`).
+`tools/cip.py FILE.cip INDEX OUT.png` extracts and reassembles. The role of the chunk table is still open [?] (the values do not match `index × chunks`).
 
-## Scripts de tutorial/puzzle [obs][val]
+## Tutorial/puzzle scripts [obs][val]
 
-Ver `docs/architecture.md` §11 (`NN_field_set.txt` em `tutorial/tutorial_<l>.ehp`).
+See `docs/architecture.md` §11 (`NN_field_set.txt` in `tutorial/tutorial_<l>.ehp`).
 
-## Pendentes
+## Pending
 
-- `.ehf` (`loading.ehf`), `psp_snddat.bin` (áudio SAS/Atrac3+), `script/*.ehp` (história), `.efs`, `.ydc` (receitas de deck `RCP%03d.ydc`), `.cip` pixels.
+- `.ehf` (`loading.ehf`), `psp_snddat.bin` (SAS/Atrac3+ audio), `script/*.ehp` (story), `.efs`, `.ydc` (deck recipes `RCP%03d.ydc`), `.cip` pixels.

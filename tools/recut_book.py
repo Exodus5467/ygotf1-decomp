@@ -61,7 +61,7 @@ r[M] = dict(sorted(b.items()))
 if not a.dry: json.dump(r, open(p, "w", newline="\n"), indent=1)
 print("ranges.json:", {n: (len(b[n]["map"]), b[n]["qualified"]) for n in a.new})
 # 3. progress rows
-pg = rd("docs/progress.md").split("\n")
+pg = rd("docs/original/progress.md").split("\n")
 idx = [i for i, l in enumerate(pg) if any(l.startswith(f"| [`{o}.c`](../src/BOOT/{o}.c)") for o in a.old)]
 assert idx, "no progress rows"
 desc_of = {}
@@ -79,13 +79,13 @@ for n in sorted(a.new, key=lambda n: new_range[n][0]):
 pg[idx[0]:idx[0] + 1] = rows
 for i in reversed(idx[1:]):
     del pg[i + len(rows) - 1]
-wr("docs/progress.md", "\n".join(pg))
+wr("docs/original/progress.md", "\n".join(pg))
 if not a.dry:
     for o in a.old: os.remove(f"src/{M}/{o}.c")
 print("old rows:", " / ".join(descs)[:300])
 # 4. lists keyed by `BOOT/<id>` (JP edits, JP todo, matching queues): name the new file by hand
 for lp in ("config/jp/jp_edit.txt", "config/jp/jp_todo.txt", "config/jp/force_asm.txt", "config/jp/auto_asm.txt",
-           "docs/matching_queue.tsv", "docs/matching_skip.tsv"):
+           "docs/original/matching_queue.tsv", "docs/original/matching_skip.tsv"):
     if os.path.exists(lp):
         for i, ln in enumerate(open(lp, encoding="utf8"), 1):
             if any(re.match(rf"{M}/{re.escape(o)}(\s|$)", ln) for o in a.old):
