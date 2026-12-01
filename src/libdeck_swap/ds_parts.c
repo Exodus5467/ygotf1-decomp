@@ -774,6 +774,17 @@ unsigned short ds_help_text[2][6] = {
 
 
 /* the button help window: flags select the lines (bit 0 title, 0x1000/0x2000/0x4000/0x8000 buttons) */
+/* help box of the deck swap screen: JP is 24 pixels narrower (two buttons of 0x41) */
+#ifdef REGION_JP
+#define DS_HELP_W 0xBC
+#define DS_HELP_WU 0xBCu
+#define DS_HELP_BW 0x41u
+#else
+#define DS_HELP_W 0xD4
+#define DS_HELP_WU 0xD4u
+#define DS_HELP_BW 0x4Du
+#endif
+
 void *ds_draw_help(void *list, int x, int y, int alt, unsigned int flags, void *gim, void *strtbl)
 {
     unsigned short *ids;
@@ -795,17 +806,17 @@ void *ds_draw_help(void *list, int x, int y, int alt, unsigned int flags, void *
     h = 0x58;
     if (!(flags & 1))
         h = 0x58 - lh;
-    list = ds_draw_box(list, x, y, 0xD4, h, gim);
+    list = ds_draw_box(list, x, y, DS_HELP_W, h, gim);
     if (gim != 0) {
         list = EhGimPckt_SetTextureSimple(list, gim);
         list = EhPckt_GuAmbientColor(list, 0xFFFFFFFF);
         list = EhPckt_GuTexFilter(list, 0, 0);
         list = EhPckt_GuSpriteMode(list, 0x2F, 0x26, 0x2F, 0x26);
-        list = EhPckt_GuDrawSprite(list, x + 0x52, y + 7 + lh, 0, 0, 0, 0, 0);
+        list = EhPckt_GuDrawSprite(list, x + DS_HELP_W / 2 - 0x18, y + 7 + lh, 0, 0, 0, 0, 0);
     }
     if ((flags & 1) && (text = YgSys_GetStrFromResource(strtbl, ids[0])) != 0) {
         YgFont_SetSize(12, 12);
-        tx = x + ((0xD4 - (YgFont_GetStrWidth(text) >> 6) - 0x1CU) >> 1);
+        tx = x + ((DS_HELP_W - (YgFont_GetStrWidth(text) >> 6) - 0x1CU) >> 1);
         ty = y + 0x51 - lh;
         if (gim != 0) {
             list = EhPckt_GuSpriteMode(list, 0x1A, 0xB, 0x1A, 0xB);
@@ -821,7 +832,7 @@ void *ds_draw_help(void *list, int x, int y, int alt, unsigned int flags, void *
         text = YgSys_GetStrFromResource(strtbl, ids[4]);
         YgFont_SetSize(12, 12);
         if (text != 0) {
-            tx = x + ((0xD4u - (YgFont_GetStrWidth(text) >> 6)) >> 1);
+            tx = x + ((DS_HELP_WU - (YgFont_GetStrWidth(text) >> 6)) >> 1);
             YgFont_PrintLine64(tx << 6, (y + 5) << 6, (480 - tx) << 6, text);
         }
     }
@@ -832,7 +843,7 @@ void *ds_draw_help(void *list, int x, int y, int alt, unsigned int flags, void *
             text = YgSys_GetStrFromResource(strtbl, ids[1]);
         YgFont_SetSize(12, 12);
         if (text != 0) {
-            tx = x + ((0xD4u - (YgFont_GetStrWidth(text) >> 6)) >> 1);
+            tx = x + ((DS_HELP_WU - (YgFont_GetStrWidth(text) >> 6)) >> 1);
             YgFont_PrintLine64(tx << 6, (y + 0x50 - lh * 2) << 6, (480 - tx) << 6, text);
         }
     }
@@ -840,15 +851,22 @@ void *ds_draw_help(void *list, int x, int y, int alt, unsigned int flags, void *
         text = YgSys_GetStrFromResource(strtbl, ids[2]);
         YgFont_SetSize(12, 12);
         if (text != 0) {
-            fit = YgFont_GetFontSizeFit64(0x1340, text);
+            fit = YgFont_GetFontSizeFit64(DS_HELP_BW * 64, text);
+#ifdef REGION_JP
+            YgFont_SetSize(fit, 12);
+            tx = YgFont_GetStrWidth(text) >> 6;
+            tx = x + 5 + ((DS_HELP_BW - tx) >> 1);
+            YgFont_PrintLine64(tx << 6, (y + 7 + lh + 12U) << 6, (480 - tx) << 6, text);
+#else
             if (fit >= 12) {
                 YgFont_SetSize(fit, 12);
                 tx = YgFont_GetStrWidth(text) >> 6;
-                tx = x + 5 + ((0x4Du - tx) >> 1);
+                tx = x + 5 + ((DS_HELP_BW - tx) >> 1);
                 YgFont_PrintLine64(tx << 6, (y + 7 + lh + 12U) << 6, (480 - tx) << 6, text);
             } else {
-                YgFont_PrintBox64((x + 5) << 6, (y + 7 + lh + 6U) << 6, 0x1340, 0xC00, text, -1);
+                YgFont_PrintBox64((x + 5) << 6, (y + 7 + lh + 6U) << 6, DS_HELP_BW * 64, 0xC00, text, -1);
             }
+#endif
         }
     }
     if (flags & 0x2000) {
@@ -858,15 +876,22 @@ void *ds_draw_help(void *list, int x, int y, int alt, unsigned int flags, void *
             text = YgSys_GetStrFromResource(strtbl, ids[3]);
         YgFont_SetSize(12, 12);
         if (text != 0) {
-            fit = YgFont_GetFontSizeFit64(0x1340, text);
+            fit = YgFont_GetFontSizeFit64(DS_HELP_BW * 64, text);
+#ifdef REGION_JP
+            YgFont_SetSize(fit, 12);
+            tx = YgFont_GetStrWidth(text) >> 6;
+            tx = x + DS_HELP_W / 2 + 0x17 + ((DS_HELP_BW - tx) >> 1);
+            YgFont_PrintLine64(tx << 6, (y + 7 + lh + 12U) << 6, (480 - tx) << 6, text);
+#else
             if (fit >= 12) {
                 YgFont_SetSize(fit, 12);
                 tx = YgFont_GetStrWidth(text) >> 6;
-                tx = x + 0x81 + ((0x4Du - tx) >> 1);
+                tx = x + DS_HELP_W / 2 + 0x17 + ((DS_HELP_BW - tx) >> 1);
                 YgFont_PrintLine64(tx << 6, (y + 7 + lh + 12U) << 6, (480 - tx) << 6, text);
             } else {
-                YgFont_PrintBox64((x + 0x81) << 6, (y + 7 + lh + 6U) << 6, 0x1340, 0xC00, text, -1);
+                YgFont_PrintBox64((x + DS_HELP_W / 2 + 0x17) << 6, (y + 7 + lh + 6U) << 6, DS_HELP_BW * 64, 0xC00, text, -1);
             }
+#endif
         }
     }
     list = YgFont_GetEhPckt();

@@ -119,3 +119,20 @@ Feito sem `tools/region_loop.py` (ver `exdocs/jp-loop-unsafe.md`): edição de C
   `gu_draw_buffer_cur` ali), `gu_DrawBuffer` (= `sceGuDrawBuffer`) 0x0880526C -> 0x08805274, `sceGuDebugFlush` 0x0880836C -> 0x0880835C.
   O `.symtab` JP é a fonte confiável para os nomes/endereços do BOOT; um `region_gen` refeito desfaz essas correções de função
   (só dados têm `jpaddr:`).
+
+## Atualização 2026-12-01 (2): 691/783, famílias das telas de deck
+
+As quatro telas de deck (`dk_` editor, `ds_` troca, `dt_` tutorial, `sc_` seleção de cartas) são quase cópias; a mesma
+diferença JP se repete em cada uma. Mesmo fluxo sem o region_loop.
+
+- `*_draw_help` (`dk/ds/sc_parts`): a caixa de ajuda de 0xBC que o `dt_parts` já tinha.
+- `*_draw_word_bar` (`dk/ds/dt/sc_word`): JP enche `progress * 0xA2 / 1000` com mínimo 4 (US `progress * 0x9A / 1000 + 8`);
+  `dk/dt_draw_word_win` cursor de altura 0xE; `DkWordWin` de 0x44 bytes no JP (`sizeof` em vez do literal 0x54).
+- `*_draw_info` (`ds_draw`, `sc_info`; também `dk_cards`, `dt_edraw`, que seguem em asm por outras funções): JP não liga a
+  fonte matricial no nome e imprime o tipo logo depois dele, com `YgFont_PrintLine64` (sem `+ 0x40`, sem Fit).
+- `ds/sc_draw_button` sem o argumento de cor no JP (`t.color` fica 0): `ds_icons`, `sc_info` e os chamadores
+  (`*_action`, `*_fmenu`, `*_sort*`; `ds/sc_draw_action_item` no JP não acinzenta).
+- `sc_draw_title`: `YgFont_PrintLine64` em vez de `PrintLineFit64`, largura 0x3D80. O `check_file` mascara alvos de `jal`;
+  só o link mostrou a troca de import.
+- Ainda em asm nessas famílias, com diferenças de 100 a 280 palavras: `*_draw_row(_small)`, `*_fmenu_open/draw_values`,
+  `*_action_step2`, `*_action_mark_open`, `*_layout_scroll`, `dk/dt_move`, `dk_help`, `dt_lesson`, `sc_input_mark`.

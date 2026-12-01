@@ -263,6 +263,15 @@ void sc_line(ScLineVtx *v, unsigned short x, unsigned short y, unsigned short w)
 }
 
 /* title of the kind (strTbl.bin 0x91..0x93) */
+/* JP prints the titles without fitting, the first two in the third one's width */
+#ifdef REGION_JP
+#define SC_TITLE_W 0x3D80
+#define SC_TITLE_PRINT YgFont_PrintLine64
+#else
+#define SC_TITLE_W 0x5080
+#define SC_TITLE_PRINT YgFont_PrintLineFit64
+#endif
+
 void *sc_draw_title(void *list)
 {
     unsigned short x;
@@ -276,13 +285,13 @@ void *sc_draw_title(void *list)
     YgFont_SetDefaultColor(0xFFFFFFFF);
     switch (sc.kind) {
     case 0:
-        YgFont_PrintLineFit64(x << 6, 320, 0x5080, YgSys_GetStrFromResource(res_get(0x8033), 0x91));
+        SC_TITLE_PRINT(x << 6, 320, SC_TITLE_W, YgSys_GetStrFromResource(res_get(0x8033), 0x91));
         break;
     case 1:
-        YgFont_PrintLineFit64(x << 6, 320, 0x5080, YgSys_GetStrFromResource(res_get(0x8033), 0x92));
+        SC_TITLE_PRINT(x << 6, 320, SC_TITLE_W, YgSys_GetStrFromResource(res_get(0x8033), 0x92));
         break;
     case 2:
-        YgFont_PrintLineFit64(x << 6, 320, 0x3D80, YgSys_GetStrFromResource(res_get(0x8033), 0x93));
+        SC_TITLE_PRINT(x << 6, 320, 0x3D80, YgSys_GetStrFromResource(res_get(0x8033), 0x93));
         break;
     }
     return YgFont_GetEhPckt();

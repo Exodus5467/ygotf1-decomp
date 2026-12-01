@@ -37,7 +37,13 @@ typedef struct DsFilterMenu {          /* ds_fmenu 0x0881B99C, 0x18 bytes */
 
 extern DsFilterMenu *ds_fmenu;
 
+#ifdef REGION_JP /* JP's ds_draw_button has no colour argument */
+void *ds_draw_button(void *list, DsButton *b, int x, int y);
+#define DS_BUTTON(l, b, x, y) ds_draw_button(l, b, x, y)
+#else
 void *ds_draw_button(void *list, DsButton *b, int x, int y, unsigned int color);
+#define DS_BUTTON(l, b, x, y) ds_draw_button(l, b, x, y, 0)
+#endif
 void *ds_draw_shade(void *list, unsigned short side, unsigned short tab);
 void *ds_draw_kind_icon(void *list, unsigned short x, unsigned short y, unsigned short kind);
 void *ds_draw_type_icon(void *list, unsigned short x, unsigned short y, unsigned short type);
@@ -327,7 +333,7 @@ void *ds_draw_confirm(void *list)
 
 void *ds_draw_fmenu_kind(void *list, int i, int x, int y)
 {
-    return ds_draw_button(list, &ds_filter_icons[i + 1], x, y + 1, 0);
+    return DS_BUTTON(list, &ds_filter_icons[i + 1], x, y + 1);
 }
 
 /* the values window of filter f */

@@ -22,7 +22,13 @@ typedef struct DsLineVtx {             /* see ds_draw.c */
 
 int YgSys_GetDeckViewMode(void);
 void YgSys_SetDeckViewMode(int v);
+#ifdef REGION_JP /* JP's ds_draw_button has no colour argument */
+void *ds_draw_button(void *list, DsButton *b, int x, int y);
+#define DS_BUTTON(l, b, x, y, c) ds_draw_button(l, b, x, y)
+#else
 void *ds_draw_button(void *list, DsButton *b, int x, int y, unsigned int color);
+#define DS_BUTTON(l, b, x, y, c) ds_draw_button(l, b, x, y, c)
+#endif
 void ds_lists_reset(void);
 void ds_lists_clear(void);
 int ds_input_move(void);
@@ -543,6 +549,12 @@ DsButton ds_action_items[7] = {
 };
 
 /* item i of the action menu, greyed when disabled */
+#ifdef REGION_JP /* JP does not grey the disabled items */
+void *ds_draw_action_item(void *list, unsigned short i, int x, int y)
+{
+    return DS_BUTTON(list, &ds_action_items[i], x, y + 1, 0);
+}
+#else
 void *ds_draw_action_item(void *list, unsigned short i, int x, int y)
 {
     DsButton *b = &ds_action_items[i];
@@ -555,8 +567,9 @@ void *ds_draw_action_item(void *list, unsigned short i, int x, int y)
             color = 0xFF808080;
         break;
     }
-    return ds_draw_button(list, b, x, y + 1, color);
+    return DS_BUTTON(list, b, x, y + 1, color);
 }
+#endif
 
 /* the layout picker contents: cursor and the 8 layout icons */
 void *ds_draw_layouts(void *list, int x, int y)
@@ -594,14 +607,14 @@ DsButton ds_sub_items[3] = {
 
 void *ds_draw_sub_item(void *list, unsigned short i, int x, int y)
 {
-    return ds_draw_button(list, &ds_sub_items[i], x, y + 1, 0);
+    return DS_BUTTON(list, &ds_sub_items[i], x, y + 1, 0);
 }
 
 DsButton ds_clear_items[2] = { { 0x800B, 0x00, 0x11, 0x49 }, { 0x800B, 0x11, 0x11, 0x4A } };
 
 void *ds_draw_clear_item(void *list, unsigned short i, int x, int y)
 {
-    return ds_draw_button(list, &ds_clear_items[i], x, y + 1, 0);
+    return DS_BUTTON(list, &ds_clear_items[i], x, y + 1, 0);
 }
 
 void ds_set_mode_u(int mode)

@@ -22,7 +22,13 @@ typedef struct ScLineVtx {             /* see sc_draw.c */
 
 int YgSys_GetDeckViewMode(void);
 void YgSys_SetDeckViewMode(int v);
+#ifdef REGION_JP /* JP's sc_draw_button has no colour argument */
+void *sc_draw_button(void *list, ScButton *b, int x, int y);
+#define SC_BUTTON(l, b, x, y, c) sc_draw_button(l, b, x, y)
+#else
 void *sc_draw_button(void *list, ScButton *b, int x, int y, unsigned int color);
+#define SC_BUTTON(l, b, x, y, c) sc_draw_button(l, b, x, y, c)
+#endif
 void sc_lists_reset(void);
 void sc_lists_clear(void);
 int sc_input_move(void);
@@ -583,6 +589,12 @@ ScButton sc_action_items[7] = {
 };
 
 /* item i of the action menu, greyed when disabled */
+#ifdef REGION_JP /* JP does not grey the disabled items */
+void *sc_draw_action_item(void *list, unsigned short i, int x, int y)
+{
+    return SC_BUTTON(list, &sc_action_items[i], x, y + 1, 0);
+}
+#else
 void *sc_draw_action_item(void *list, unsigned short i, int x, int y)
 {
     ScButton *b = &sc_action_items[i];
@@ -595,8 +607,9 @@ void *sc_draw_action_item(void *list, unsigned short i, int x, int y)
             color = 0xFF808080;
         break;
     }
-    return sc_draw_button(list, b, x, y + 1, color);
+    return SC_BUTTON(list, b, x, y + 1, color);
 }
+#endif
 
 /* the layout picker contents: cursor and the 8 layout icons */
 void *sc_draw_layouts(void *list, int x, int y)
@@ -635,21 +648,21 @@ ScButton sc_sub_items[4] = {
 
 void *sc_draw_sub_item(void *list, unsigned short i, int x, int y)
 {
-    return sc_draw_button(list, &sc_sub_items[i], x, y + 1, 0);
+    return SC_BUTTON(list, &sc_sub_items[i], x, y + 1, 0);
 }
 
 ScButton sc_clear_items[2] = { { 0x800B, 0x00, 0x11, 0x95 }, { 0x800B, 0x11, 0x11, 0x96 } };
 
 void *sc_draw_clear_item(void *list, unsigned short i, int x, int y)
 {
-    return sc_draw_button(list, &sc_clear_items[i], x, y + 1, 0);
+    return SC_BUTTON(list, &sc_clear_items[i], x, y + 1, 0);
 }
 
 ScButton sc_mark_items[3] = { { 0x800A, 0x11, 0x22, 0x4C }, { 0x800A, 0x22, 0x22, 0x4D }, { 0x800A, 0x00, 0x22, 0x4E } };
 
 void *sc_draw_mark_item(void *list, unsigned short i, int x, int y)
 {
-    return sc_draw_button(list, &sc_mark_items[i], x, y + 1, 0);
+    return SC_BUTTON(list, &sc_mark_items[i], x, y + 1, 0);
 }
 
 void sc_set_mode_u(int mode)

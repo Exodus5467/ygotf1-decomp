@@ -44,7 +44,13 @@ typedef struct ScWordWin {             /* sc_word 0x0881B9A0, 0x54 bytes */
 extern ScFilterMenu *sc_fmenu;
 extern ScWordWin *sc_word;
 
+#ifdef REGION_JP /* JP's sc_draw_button has no colour argument */
+void *sc_draw_button(void *list, ScButton *b, int x, int y);
+#define SC_BUTTON(l, b, x, y) sc_draw_button(l, b, x, y)
+#else
 void *sc_draw_button(void *list, ScButton *b, int x, int y, unsigned int color);
+#define SC_BUTTON(l, b, x, y) sc_draw_button(l, b, x, y, 0)
+#endif
 void *sc_draw_shade(void *list, unsigned short side, unsigned short tab);
 void *sc_draw_kind_icon(void *list, unsigned short x, unsigned short y, unsigned short kind);
 void *sc_draw_type_icon(void *list, unsigned short x, unsigned short y, unsigned short type);
@@ -339,7 +345,7 @@ void *sc_draw_confirm(void *list)
 
 void *sc_draw_fmenu_kind(void *list, int i, int x, int y)
 {
-    return sc_draw_button(list, &sc_filter_icons[i + 1], x, y + 1, 0);
+    return SC_BUTTON(list, &sc_filter_icons[i + 1], x, y + 1);
 }
 
 /* the values window of filter f */

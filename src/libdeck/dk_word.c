@@ -6,7 +6,7 @@
 #include "libdeck.h"
 #include "menu.h"
 
-typedef struct DkWordWin {             /* dk_word 0x095D2730, 0x54 bytes */
+typedef struct DkWordWin {             /* dk_word 0x095D2730, 0x54 bytes (JP 0x44) */
     unsigned short step;               /* 0 edit, 1 history, 2 accept, 3 closing, 4 searching */
     unsigned short sstep;              /* +0x02 search step */
     unsigned char focus : 2;           /* +0x04 0 word, 2 OK */
@@ -49,10 +49,10 @@ void dk_word_open(void)
     MenuItemDef *def;
     MenuWidget *m;
 
-    dk_word = EhHeap_Alloc(dk_heap, 0x54);
+    dk_word = EhHeap_Alloc(dk_heap, sizeof(DkWordWin));
     if (dk_word == 0)
         return;
-    memset(dk_word, 0, 0x54);
+    memset(dk_word, 0, sizeof(DkWordWin));
     dk_word->menu = EhHeap_Alloc(dk_heap, 0x120);
     m = dk_word->menu;
     if (m == 0)
@@ -395,7 +395,11 @@ void *dk_draw_word_win(void *list, int x, int y)
     list = EhPckt_GuSpriteMode(list, 4, 0x11, 0xB5, 0x11);
     list = EhPckt_GuDrawSprite(list, x + 4, y + 5, 0, 0xE4, v, 0, 0);
     if (dk_word->step == 0 && dk_word->focus == 0)
+#ifdef REGION_JP /* JP cursor is one pixel taller */
+        list = YgSelWnd_DrawSelectCsr(list, dk_word->menu, x + 2, y + 7, 0xB7, 0xE);
+#else
         list = YgSelWnd_DrawSelectCsr(list, dk_word->menu, x + 2, y + 7, 0xB7, 0xD);
+#endif
     if (dk_word->word[0] != 0) {
         YgFont_SetEhPckt(list);
         YgFont_SetSize(12, 12);
@@ -443,7 +447,13 @@ void *dk_draw_word_bar(void *list, int x, int y)
     list = EhPckt_GuDrawSprite(list, x + 0xA0, y + 8, 0, 0x1C, 0xF8, 0, 0);
     list = EhPckt_GuSpriteMode(list, 4, 7, 0x9C, 7);
     list = EhPckt_GuDrawSprite(list, x + 4, y + 8, 0, 4, 0xF8, 0, 0);
+#ifdef REGION_JP /* JP: the fill starts at 0 and is clamped to 4 */
+    e = dk_word->progress * 0xA2 / 1000;
+    if (e < 4)
+        e = 4;
+#else
     e = dk_word->progress * 0x9A / 1000 + 8;
+#endif
     list = EhPckt_GuSpriteMode(list, 4, 7, 4, 7);
     list = EhPckt_GuDrawSprite(list, x + e - 4, y + 8, 0, 0x3A, 0xF8, 0, 0);
     list = EhPckt_GuDrawSprite(list, x + 1, y + 8, 0, 0x20, 0xF8, 0, 0);

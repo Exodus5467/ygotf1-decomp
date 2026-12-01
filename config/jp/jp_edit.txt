@@ -120,3 +120,20 @@ libduel_eng/ai_cond6  JP edit: duel_ai_cards has 0x100 entries
 libdeck_swap/ds_sortmenu  JP edit: ds_draw_button without colour
 libselect_card/sc_sort  JP edit: sc_draw_button without colour
 libtitle/t_fdlobby  JP edit: TSUB sub-screen numbers
+libdeck/dk_parts  JP edit: help box 0xBC (as dt_parts)
+libdeck_swap/ds_parts  JP edit: help box 0xBC (as dt_parts)
+libselect_card/sc_parts  JP edit: help box 0xBC (as dt_parts)
+libdeck/dk_word  JP edit: word bar fill, DkWordWin size, cursor height
+libdeck_swap/ds_word  JP edit: word bar fill
+libdeck_tutorial/dt_word  JP edit: word bar fill, cursor height
+libselect_card/sc_word  JP edit: word bar fill
+libdeck_swap/ds_draw  JP edit: card info name/type line
+libselect_card/sc_draw  JP edit: title width
+libselect_card/sc_info  JP edit: card info name/type line, button without colour
+libdeck_swap/ds_icons  JP edit: button without colour
+libdeck_swap/ds_action  JP edit (partial): button without colour
+libselect_card/sc_action  JP edit (partial): button without colour
+libdeck_swap/ds_fmenu  JP edit (partial): button without colour
+libselect_card/sc_fmenu  JP edit (partial): button without colour
+libdeck/dk_cards  JP edit (partial): card info name/type line
+libdeck_tutorial/dt_edraw  JP edit (partial): card info name/type line

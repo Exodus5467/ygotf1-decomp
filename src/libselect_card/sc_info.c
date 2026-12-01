@@ -69,6 +69,12 @@ void *sc_draw_info(void *list, ScCursor *c)
     YgFont_SetEhPckt(list);
     YgFont_SetSize(12, 12);
     YgFont_SetDefaultColor(0xFF00FFFF);
+#ifdef REGION_JP /* JP: no matrix font for the name, the type follows it directly (no fit) */
+    YgFont_PrintLine64(0x180, 0x3CC0, 0x6C80, CARD_GetCardName(c->id));
+    YgFont_SetDefaultColor(0xFF00FF00);
+    x2 = YgFont_GetNextDrawXPos();
+    YgFont_PrintLine64(x2, 0x3CC0, 0x6B00 - x2, YgSys_CardDetail_Raw_GetCardTypeText_Simple(c->id));
+#else
     if (YgSys_GetLang() != 0)
         YgFont_SetMatrixFontFlg(1);
     YgFont_PrintLine64(0x180, 0x3CC0, 0x6C80, CARD_GetCardName(c->id));
@@ -77,6 +83,7 @@ void *sc_draw_info(void *list, ScCursor *c)
     YgFont_SetDefaultColor(0xFF00FF00);
     x2 = YgFont_GetNextDrawXPos() + 0x40;
     YgFont_PrintLineFit64(x2, 0x3CC0, 0x6B00 - x2, YgSys_CardDetail_Raw_GetCardTypeText_Simple(c->id));
+#endif
     list = YgFont_GetEhPckt();
     list = EhPckt_GuScissor(list, 6, 0x100, 0x13D, 0x110);
     list = EhPckt_GuEnable(list, 2);
@@ -126,7 +133,11 @@ void *sc_draw_pack_icon(void *list, unsigned short x, unsigned short y, unsigned
 }
 
 /* a button icon and its label */
+#ifdef REGION_JP /* JP buttons have no colour (t.color stays 0) */
+void *sc_draw_button(void *list, ScButton *b, int x, int y)
+#else
 void *sc_draw_button(void *list, ScButton *b, int x, int y, unsigned int color)
+#endif
 {
     ScIconText t;
 
@@ -137,7 +148,9 @@ void *sc_draw_button(void *list, ScButton *b, int x, int y, unsigned int color)
     t.v = b->v;
     t.gim = res_get(b->res);
     t.text = YgSys_GetStrFromResource(res_get(0x8033), b->text);
+#ifndef REGION_JP
     t.color = color;
+#endif
     return sc_draw_icon_text(list, &t, x, y);
 }
 

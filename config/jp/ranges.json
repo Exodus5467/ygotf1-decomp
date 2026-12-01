@@ -2052,8 +2052,8 @@
     "0x8823084": 142749048,
     "0x882313c": 142749232
    },
-   "qualified": false,
-   "why": "dk_draw_help is small"
+   "qualified": true,
+   "why": ""
   },
   "dk_res": {
    "map": {
@@ -2094,8 +2094,8 @@
     "0x88192c8": 142709068,
     "0x881a69c": 142714180
    },
-   "qualified": false,
-   "why": "dk_word_open is small"
+   "qualified": true,
+   "why": ""
   }
  },
  "libdeck_swap": {
@@ -2144,8 +2144,8 @@
     "0x8819c08": 142711576,
     "0x8819c2c": 142711612
    },
-   "qualified": false,
-   "why": "ds_draw_overlay is small"
+   "qualified": true,
+   "why": ""
   },
   "ds_filter": {
    "map": {
@@ -2178,8 +2178,8 @@
     "0x8819c2c": 142711612,
     "0x8819c7c": 142711692
    },
-   "qualified": false,
-   "why": "ds_draw_button is large"
+   "qualified": true,
+   "why": ""
   },
   "ds_input": {
    "map": {
@@ -2238,8 +2238,8 @@
     "0x881a320": 142713392,
     "0x881a3d8": 142713576
    },
-   "qualified": false,
-   "why": "ds_draw_help is small"
+   "qualified": true,
+   "why": ""
   },
   "ds_res": {
    "map": {
@@ -2294,8 +2294,8 @@
     "0x880dffc": 142663536,
     "0x880f3e0": 142668664
    },
-   "qualified": false,
-   "why": "ds_word_open is small"
+   "qualified": true,
+   "why": ""
   }
  },
  "libdeck_tutorial": {
@@ -2478,8 +2478,8 @@
     "0x8818e94": 142707992,
     "0x881a20c": 142713012
    },
-   "qualified": false,
-   "why": "dt_word_open is small"
+   "qualified": true,
+   "why": ""
   }
  },
  "libduel_draw": {
@@ -6192,8 +6192,8 @@
     "0x881a93c": 142714700,
     "0x881a960": 142714736
    },
-   "qualified": false,
-   "why": "sc_draw_overlay is small"
+   "qualified": true,
+   "why": ""
   },
   "sc_filter": {
    "map": {
@@ -6224,8 +6224,8 @@
     "0x881a984": 142714772,
     "0x881a9d4": 142714852
    },
-   "qualified": false,
-   "why": "sc_draw_info is small"
+   "qualified": true,
+   "why": ""
   },
   "sc_input": {
    "map": {
@@ -6298,8 +6298,8 @@
     "0x881ad70": 142715776,
     "0x881ae28": 142715960
    },
-   "qualified": false,
-   "why": "sc_draw_help is small"
+   "qualified": true,
+   "why": ""
   },
   "sc_sort": {
    "map": {
@@ -6326,8 +6326,8 @@
     "0x881b510": 142716820,
     "0x881b51c": 142716832
    },
-   "qualified": false,
-   "why": "sc_input_result is small"
+   "qualified": true,
+   "why": ""
   }
  },
  "libshop": {
