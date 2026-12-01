@@ -29,7 +29,13 @@ typedef struct DsSortMenu {            /* ds_sort_menu 0x0881A404, 0x18 bytes, h
 
 extern DsSortMenu *ds_sort_menu;
 
+#ifdef REGION_JP /* JP's ds_draw_button has no colour argument */
+void *ds_draw_button(void *list, DsButton *b, int x, int y);
+#define DS_BUTTON(l, b, x, y) ds_draw_button(l, b, x, y)
+#else
 void *ds_draw_button(void *list, DsButton *b, int x, int y, unsigned int color);
+#define DS_BUTTON(l, b, x, y) ds_draw_button(l, b, x, y, 0)
+#endif
 void *ds_draw_shade(void *list, unsigned short side, unsigned short tab);
 void ds_list_sort(DsList *l, unsigned short sort, unsigned short dir);
 void ds_sort_menu_place(void);
@@ -225,12 +231,12 @@ DsButton ds_dir_icons[2] = { { 0x8008, 0x33, 0x31, 0x14 }, { 0x8008, 0x22, 0x31,
 
 void *ds_draw_sort_item(void *list, int i, int x, int y)
 {
-    return ds_draw_button(list, &ds_sort_icons[i + 1], x, y + 1, 0);
+    return DS_BUTTON(list, &ds_sort_icons[i + 1], x, y + 1);
 }
 
 void *ds_draw_dir_item(void *list, int i, int x, int y)
 {
-    return ds_draw_button(list, &ds_dir_icons[i], x, y + 1, 0);
+    return DS_BUTTON(list, &ds_dir_icons[i], x, y + 1);
 }
 
 /* keeps the direction menu beside the key under the cursor */

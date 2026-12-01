@@ -50,7 +50,7 @@ libfield/f_choice  JP edit batch
 libfield/f_clock  JP edit batch
 libfield/f_dlg  JP edit batch
 libfield/f_hud  JP edit batch
-libfield/f_item  JP edit batch
+libfield/f_item  JP edit batch; fld_bgm_volume absent in JP
 libshop/shop_clerk  JP edit batch
 libtitle/t_fdduelist  JP edit batch
 libtitle/t_panel  JP edit batch
@@ -114,3 +114,9 @@ libtitle/t_update  title_update: no language test before the logo fade; JP movie
 libduel_eng/act_cond2  duel_08871008 needs a face-up 0x13C7; JP-only func_0887DB3C (handler table, card 0x1AAD)
 libduel_eng/card_desc  DESC_N_* counts; duel_desc_2/3 placed by jpaddr: in symbols
 libfield/f_digits  PrintLine64 to the screen edge; field_hudbox_* placed by jpaddr: in symbols
+BOOT/vfpu_mem  JP edit: vfpu_memmove absent in JP (no mwcc code)
+libduel_draw/dd_card_declare  JP edit: item width 200
+libduel_eng/ai_cond6  JP edit: duel_ai_cards has 0x100 entries
+libdeck_swap/ds_sortmenu  JP edit: ds_draw_button without colour
+libselect_card/sc_sort  JP edit: sc_draw_button without colour
+libtitle/t_fdlobby  JP edit: TSUB sub-screen numbers

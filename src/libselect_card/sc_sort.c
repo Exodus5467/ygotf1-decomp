@@ -29,7 +29,13 @@ typedef struct ScSortMenu {            /* sc_sort_menu 0x0881B988, 0x18 bytes */
 
 extern ScSortMenu *sc_sort_menu;
 
+#ifdef REGION_JP /* JP's sc_draw_button has no colour argument */
+void *sc_draw_button(void *list, ScButton *b, int x, int y);
+#define SC_BUTTON(l, b, x, y) sc_draw_button(l, b, x, y)
+#else
 void *sc_draw_button(void *list, ScButton *b, int x, int y, unsigned int color);
+#define SC_BUTTON(l, b, x, y) sc_draw_button(l, b, x, y, 0)
+#endif
 void *sc_draw_shade(void *list, unsigned short side, unsigned short tab);
 void sc_sort_menu_place(void);
 void sc_sort_menu_free(void);
@@ -226,12 +232,12 @@ ScButton sc_dir_icons[2] = { { 0x8008, 0x33, 0x31, 0x14 }, { 0x8008, 0x22, 0x31,
 
 void *sc_draw_sort_item(void *list, int i, int x, int y)
 {
-    return sc_draw_button(list, &sc_sort_icons[i + 1], x, y + 1, 0);
+    return SC_BUTTON(list, &sc_sort_icons[i + 1], x, y + 1);
 }
 
 void *sc_draw_dir_item(void *list, int i, int x, int y)
 {
-    return sc_draw_button(list, &sc_dir_icons[i], x, y + 1, 0);
+    return SC_BUTTON(list, &sc_dir_icons[i], x, y + 1);
 }
 
 /* keeps the direction menu beside the key under the cursor */

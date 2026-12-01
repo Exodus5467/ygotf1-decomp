@@ -235,7 +235,7 @@ void tfd_lobby_update(void)
         case 0:
             break;
         case 1:
-            title_goto_fade(1, 0xFFF, 0xF);
+            title_goto_fade(1, 0xFFF, TSUB(0xF));
             t->step = 0x1E;
             t->step2 = 0;
             ps->loaded = 1;
@@ -279,7 +279,7 @@ void tfd_lobby_draw(void)
     }
     YgSys_CardDetail_Term();
     EhHeap_Free(t->heap, pa->mem);
-    title_set_state(t->state, 4);
+    title_set_state(t->state, TSUB(4));
 }
 
 /* input of the lobby: the five cards (two rows), then the buttons; returns the card chosen,
@@ -600,7 +600,7 @@ void tfd_net_event_handler(void)
         if (tfd_duelinfo_check()) {
             title_fade_out(0);
             YgSys_SetLoading(0);
-            t->sub = 0xE;
+            t->sub = TSUB(0xE);
             t->step2 = 0;
             t->step = 3;
         }
@@ -614,7 +614,7 @@ void tfd_net_lobby_machine(void)
 {
     Title *t = &title;
 
-    if (title.sub == 0xF) {
+    if (title.sub == TSUB(0xF)) {
         switch (t->step) {
         case 0:
         case 1:
@@ -631,7 +631,7 @@ void tfd_net_lobby_machine(void)
         case 0x21:
             break;
         }
-    } else if (t->sub == 9 && t->sub_shown) {
+    } else if (t->sub == TSUB(9) && t->sub_shown) {
         charalist_draw();
     }
 }
@@ -676,7 +676,7 @@ void tfd_vscpu_entry_update(void)
     case 5:
         if (title_ehf_frame(0xE) == 0x11) {
             title_ehf_anim(0xE, 2, 0x12, 0x35);
-            if (t->sub == 0x13) {
+            if (t->sub == TSUB(0x13)) {
                 card = d->card;
                 if (d->card_ok) {
                     YgSys_SetDelivery(card);
@@ -708,7 +708,7 @@ void tfd_vscpu_entry_update(void)
         }
         break;
     case 0x1B:
-        title_goto_fade(1, 0xFFF, 3);
+        title_goto_fade(1, 0xFFF, TSUB(3));
         t->step = 0x1E;
         break;
     case 0x1D:
@@ -748,10 +748,10 @@ void *tfd_vscpu_entry_draw2(void *list)
         list = title_screen_label(list);
     }
     list = tbox_header(list, tfd_show_duelinfo);
-    if (t->sub != 0x13)
+    if (t->sub != TSUB(0x13))
         list = tbox_corner(list, tfd_sprite_anim);
     list = tfd_config_draw_text(list, 1, 9);
-    if (t->sub != 0x13) {
+    if (t->sub != TSUB(0x13)) {
         list = tbox_help(list, tfd_sprite_slidein(), 0xC);
         list = tbox_main(list, tfd_main_text);
         if (t->step2 != 6)
@@ -768,7 +768,7 @@ void *tfd_vscpu_entry_draw2(void *list)
             n = 1;
         }
     }
-    if (t->sub == 0x13)
+    if (t->sub == TSUB(0x13))
         n = 1;
     list = tbox_side(list, 0x14, n, tfd_cursor_sprite);
     if (t->step == 0x14)
@@ -781,16 +781,16 @@ void *tfd_config_draw_label(void *list)
     int id = 0;
 
     switch (title.sub) {
-    case 0x10:
+    case TSUB(0x10):
         id = 0x4C;
         break;
-    case 0x11:
+    case TSUB(0x11):
         id = 0x4C;
         break;
-    case 0x12:
+    case TSUB(0x12):
         id = 0x4C;
         break;
-    case 0x13:
+    case TSUB(0x13):
         id = 0x4C;
         break;
     }
@@ -979,20 +979,20 @@ void *tfd_show_duelinfo(void *list, int i, int x, int y, int w, int h)
     int id = 0x22;
 
     switch (title.sub) {
-    case 4:
-        if (t->step >= 0xC && t->step < 0x1E && t->step != 0x1B && t->next_step != 0x1F && t->next_sub != 5)
+    case TSUB(4):
+        if (t->step >= 0xC && t->step < 0x1E && t->step != 0x1B && t->next_step != 0x1F && t->next_sub != TSUB(5))
             id = 0x28;
         break;
-    case 5:
+    case TSUB(5):
         id = 0x23;
         break;
-    case 6:
+    case TSUB(6):
         id = 0x24;
         break;
-    case 7:
+    case TSUB(7):
         id = 0x29;
         break;
-    case 8:
+    case TSUB(8):
         if (t->step < 0x18)
             id = 0x2B;
         else if (d->u005 < 6)
@@ -1000,7 +1000,7 @@ void *tfd_show_duelinfo(void *list, int i, int x, int y, int w, int h)
         else
             id = 0x2E;
         break;
-    case 9:
+    case TSUB(9):
         if (t->step < 0x18) {
             if (t->step2 == 0)
                 id = 0x2A;
@@ -1012,23 +1012,23 @@ void *tfd_show_duelinfo(void *list, int i, int x, int y, int w, int h)
             id = 0x2E;
         }
         break;
-    case 0xA:
-    case 0xB:
-    case 0xC:
-    case 0xD:
-    case 0xE:
-    case 0xF:
+    case TSUB(0xA):
+    case TSUB(0xB):
+    case TSUB(0xC):
+    case TSUB(0xD):
+    case TSUB(0xE):
+    case TSUB(0xF):
         break;
-    case 0x10:
+    case TSUB(0x10):
         id = 0x25;
         break;
-    case 0x11:
+    case TSUB(0x11):
         id = 0x25;
         break;
-    case 0x12:
+    case TSUB(0x12):
         id = 0x26;
         break;
-    case 0x13:
+    case TSUB(0x13):
         id = 0x27;
         break;
     }

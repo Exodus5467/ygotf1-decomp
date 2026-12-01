@@ -3580,6 +3580,7 @@ duel_req_088D9248 = 0x088D92C4; // type:func matched src/libduel_eng/req_effect.
 duel_req_088D9504 = 0x088D9580; // type:func matched src/libduel_eng/req_effect.c request 0x31: send a card to another pile
 duel_req_088D9DBC = 0x088D9E38; // type:func matched src/libduel_eng/req_effect.c request 0x32: send a special-slot card to a pile
 duel_ai_field_cards = 0x08906740; // type:data DuelAiCard[0x3D] cards checked first by duel_08820E08
+duel_ai_cards = 0x08905C90; // type:data DuelAiCard[0x100] (JP: one fewer) jpaddr:0x08905C90
 duel_ai_cards_08906D80 = 0x08906ED8; // type:data DuelAiCard[4]
 duel_ai_cards_08906DA0 = 0x08906EF8; // type:data DuelAiCard[5]
 duel_ai_monster_cards = 0x08906F20; // type:data DuelAiCard[0x103] monsters with an effect to activate

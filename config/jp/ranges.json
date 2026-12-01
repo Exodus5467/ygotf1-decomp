@@ -344,8 +344,8 @@
     "0x88ed9cc": 143516348,
     "0x88edfc4": 143517876
    },
-   "qualified": false,
-   "why": "uses sceGuSwapBuffers, which has no JP address"
+   "qualified": true,
+   "why": ""
   },
   "gim": {
    "map": {
@@ -1568,13 +1568,13 @@
     "0x881f14c": 142732388,
     "0x881f6e4": 142733820
    },
-   "qualified": false,
-   "why": "uses vfpu_memmove, which has no JP address; vfpu_memmove is missing"
+   "qualified": true,
+   "why": ""
   },
   "vfpu_mem_gcc": {
    "map": {},
-   "qualified": false,
-   "why": "parent vfpu_mem is asm"
+   "qualified": true,
+   "why": ""
   },
   "vfpu_proj": {
    "map": {
@@ -1990,8 +1990,8 @@
     "0x880b874": 142653544,
     "0x880bd30": 142654756
    },
-   "qualified": false,
-   "why": "uses dk_heap_mem, which has no JP address"
+   "qualified": true,
+   "why": ""
   },
   "dk_mode": {
    "map": {
@@ -2278,8 +2278,8 @@
     "0x881a1a0": 142713008,
     "0x881a1e8": 142713080
    },
-   "qualified": false,
-   "why": "ds_sort_menu_open is close"
+   "qualified": true,
+   "why": ""
   },
   "ds_state": {
    "map": {
@@ -2342,8 +2342,8 @@
     "0x8822024": 142745224,
     "0x8822050": 142745268
    },
-   "qualified": false,
-   "why": "uses dt_profile, which has no JP address"
+   "qualified": true,
+   "why": ""
   },
   "dt_fmenu": {
    "map": {
@@ -2560,8 +2560,8 @@
     "0x8866074": 143023180,
     "0x88666d8": 143024816
    },
-   "qualified": false,
-   "why": "declare_menu_setup is close"
+   "qualified": true,
+   "why": ""
   },
   "dd_card_fx": {
    "map": {
@@ -4327,8 +4327,8 @@
     "0x8814ec8": 142692028,
     "0x8815e90": 142696068
    },
-   "qualified": false,
-   "why": "uses duel_ai_cards, which has no JP address; duel_08815288 is close"
+   "qualified": true,
+   "why": ""
   },
   "ai_util": {
    "map": {
@@ -5704,8 +5704,8 @@
     "0x883c630": 142851888,
     "0x883c640": 142851904
    },
-   "qualified": false,
-   "why": "uses fld_bgm_volume, which has no JP address"
+   "qualified": true,
+   "why": ""
   },
   "f_main": {
    "map": {
@@ -6308,8 +6308,8 @@
     "0x881b3dc": 142716512,
     "0x881b424": 142716584
    },
-   "qualified": false,
-   "why": "sc_input_sort is close"
+   "qualified": true,
+   "why": ""
   },
   "sc_state": {
    "map": {
@@ -6867,8 +6867,8 @@
     "0x882f370": 142798852,
     "0x882f384": 142798872
    },
-   "qualified": false,
-   "why": "tfd_adhoc_pass_init is close"
+   "qualified": true,
+   "why": ""
   },
   "t_fdnet": {
    "map": {

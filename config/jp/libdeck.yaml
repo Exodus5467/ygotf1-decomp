@@ -31,6 +31,7 @@ segments:
       - [0x2110, asm, text_0]
       - [0x5370, c, dk_input]
       - [0x66E8, asm, text_1]
+      - [0x78C8, c, dk_main]
       - [0x7D84, c, dk_pane]
       - [0x877C, c, dk_scene]
       - [0x9714, c, dk_res]

@@ -7,7 +7,13 @@ typedef struct DuelAiCard {            /* 8 */
     int (*cond)(DuelAct *a, DuelAct *b);
 } DuelAiCard;
 
-extern DuelAiCard duel_ai_cards[0x101];        /* 0x08905B30 */
+/* JP has one card fewer in the table */
+#ifdef REGION_JP
+#define AI_CARDS_N 0x100
+#else
+#define AI_CARDS_N 0x101
+#endif
+extern DuelAiCard duel_ai_cards[AI_CARDS_N];   /* 0x08905B30 (JP 0x08905C90) */
 extern DuelAiCard duel_ai_chain_cards[0x56];   /* 0x08906338 cards answering a chain */
 extern unsigned int duel_w_08913CF4;
 extern unsigned int duel_ai_player;            /* 0x08919648 */
@@ -99,7 +105,7 @@ int duel_08815288(unsigned int p)
     int r;
 
     duel_w_08913CF4 = p;
-    for (i = 0; i < 0x101; i++) {
+    for (i = 0; i < AI_CARDS_N; i++) {
         r = !duel_08814EC8(p, &duel_ai_cards[i], 0);
         if (!r) {
             return 1;
@@ -123,7 +129,7 @@ int duel_0881530C(unsigned int p, DuelAct *b)
     if (!(p != (b->player ^ b->opp) || CARD_IsMonster(b->id) != 0 || b->id == 0x13F9)) {
         return 0;
     }
-    for (i = 0; i < 0x101; i++) {
+    for (i = 0; i < AI_CARDS_N; i++) {
         r = !duel_08814EC8(p, &duel_ai_cards[i], b);
         if (!r) {
             return 1;

@@ -266,8 +266,10 @@ void *sceVfpuMemcpy(void *dst, const void *src, unsigned int n)
 }
 #endif
 
-/* memmove (overlapping copies backwards, the rest through sceVfpuMemcpy); returns dst */
-#ifdef __MWERKS__
+/* memmove (overlapping copies backwards, the rest through sceVfpuMemcpy); returns dst.
+   The JP BOOT does not have it (sceVfpuMemset follows sceVfpuMemcpy directly). */
+#if defined(__MWERKS__) && defined(REGION_JP)
+#elif defined(__MWERKS__)
 asm void *vfpu_memmove(void *dst, const void *src, unsigned int n)
 {
     addiu sp, sp, -16

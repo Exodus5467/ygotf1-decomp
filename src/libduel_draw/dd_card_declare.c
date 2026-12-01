@@ -56,6 +56,13 @@ void declare_open(int kind)
     YgSys_SndPlaySE(0x621A);
 }
 
+/* the declared-card list is 100 pixels narrower in JP (like ll_menu's list) */
+#ifdef REGION_JP
+#define DECLARE_ITEM_W 200
+#else
+#define DECLARE_ITEM_W 300
+#endif
+
 void declare_menu_setup(MenuWidget *w, int init)
 {
     DeclareList *d = declare_list;
@@ -64,7 +71,7 @@ void declare_menu_setup(MenuWidget *w, int init)
         d->menu = w;
         w->count = d->count;
         w->rows = 10;
-        w->item_w = 300;
+        w->item_w = DECLARE_ITEM_W;
         w->item_h = 18;
         w->draw_item = declare_draw_item;
     }
@@ -95,7 +102,7 @@ void *declare_draw_item(void *dl, int index, int x, int y)
     YgFont_GetStrWidth(name);
     h = YgFont_GetStrHeight() >> 6;
     YgFont_SetEhPckt(dl);
-    YgFont_PrintLine64(x << 6, (y + (9 - h / 2)) << 6, 300 << 6, name);
+    YgFont_PrintLine64(x << 6, (y + (9 - h / 2)) << 6, DECLARE_ITEM_W << 6, name);
     return YgFont_GetEhPckt();
 }
 

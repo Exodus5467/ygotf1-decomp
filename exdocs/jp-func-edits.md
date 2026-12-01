@@ -103,3 +103,19 @@ of one function with relocations masked, and the same against the `check_file.py
   the JP code (lui/addiu pairs), used when no anchor maps it. card_desc (`duel_desc_2/3`) and f_digits (`field_hudbox_cells/pos/icons`).
 - Still asm, reasons in `jp_todo.txt`: f_hud3 (`fld_hud_clock_draw_b` rewritten in JP), menu_widget (label table data), crt0_gcc.
   The `N-1/N` entries already C were removed from `jp_todo.txt`.
+
+## Atualização 2026-12-01: 680/783 (sem o region_loop)
+
+Feito sem `tools/region_loop.py` (ver `exdocs/jp-loop-unsafe.md`): edição de C, `qualified` só nas entradas afetadas de
+`config/jp/ranges.json`, `splat_config.py` só nos módulos afetados, gate `build/_check.sh` + `_checkall.sh` (23/23 nas duas regiões).
+
+- Arquivos que já batiam e só esperavam um endereço JP: `gfx` (`sceGuSwapBuffers`), `dk_main` (`dk_heap_mem` 0x08823F90,
+  `dk_scene_data` 0x08823F7C, lidos do `lui/addiu` do JP), `dt_filter` (falso positivo: `dt_profile` só aparece num comentário).
+- Funções que não existem no JP: `fld_bgm_volume` (`f_item`) e `vfpu_memmove` (`vfpu_mem`, cuja parte mwcc fica vazia no JP;
+  `vfpu_mem_gcc` precisou de `qualified` próprio, que dizia "parent vfpu_mem is asm").
+- Constantes: `dd_card_declare` (largura 200, como `ll_menu`), `ai_cond6` (`duel_ai_cards` tem 0x100 entradas, JP 0x08905C90),
+  `t_fdlobby` (`TSUB()` nos números de sub-tela), `ds_sortmenu`/`sc_sort` (`ds/sc_draw_button` sem o argumento de cor no JP).
+- `symbols/jp/BOOT.txt` corrigido pelo `.symtab` do BOOT JP: `sceGuSwapBuffers` em 0x08805AB4 (o region_map tinha posto
+  `gu_draw_buffer_cur` ali), `gu_DrawBuffer` (= `sceGuDrawBuffer`) 0x0880526C -> 0x08805274, `sceGuDebugFlush` 0x0880836C -> 0x0880835C.
+  O `.symtab` JP é a fonte confiável para os nomes/endereços do BOOT; um `region_gen` refeito desfaz essas correções de função
+  (só dados têm `jpaddr:`).
