@@ -15,6 +15,24 @@ Um só `src/` gera as três versões; `VERSION=jp|us|eu` escolhe (padrão `jp`, 
 - Gate: `make VERSION=us check-all` e `make VERSION=jp check-all`, 23/23 cada.
 - EU (ULES-00600): BOOT, `libduel_eng`, `libduel_draw` e parte de `libdeck_swap` foram compilados com `-O4,s`; ver `exdocs/eu-map.md`.
 
+## Arquivos originais do BOOT
+
+O BOOT JP traz em `.debug`/`.line` os 85 arquivos-fonte do jogo, em ordem de link (`symbols/jp/BOOT.files.tsv`, de
+`tools/jp_names.py`). O `src/BOOT/` segue essa árvore: `src/BOOT/common/ehsys/ehgim.c` é `common\ehsys\ehgim.c`. O id de um
+arquivo é o caminho sob `src/<m>/` sem `.c` (`tools/srcfiles.py`): nome do segmento do splat, do objeto, chave do
+`config/<v>/ranges.json`. A parte de SDK (libgu, newlib, libgcc, VFPU...) não tem informação de depuração e fica onde está.
+
+Recorte de um arquivo nosso que cobre vários originais (ou junção de vários):
+1. `tools/cmerge.py SAIDA.c --head "// @range ...|// @data ...|/* original file: ... */" src/BOOT/a.c:PRIMEIRA:ULTIMA ...`
+   monta o arquivo com as funções na ordem do fonte e os preâmbulos sem duplicatas (includes, macros, tipos e protótipos
+   por nome); definições com valor (dados) ficam onde estavam. Conflitos de tipo entre os preâmbulos aparecem na
+   compilação e se resolvem com uma declaração só (casts não mudam o código).
+2. Os dados vão com o arquivo das funções que os usam; a ordem das definições decide o layout.
+3. `tools/recut_book.py --old a b --new common/x/y src/main/z` (com `--dry` antes): reatribui `matched` em
+   `symbols/{us,jp}/BOOT.txt` pelo endereço, monta as entradas do `ranges.json` JP (endereços novos pelo par de funções
+   US/JP; os de dados com `--jp-addr 0xUS=0xJP`), refaz as linhas do `docs/progress.md` e apaga os arquivos antigos.
+4. `VERSION=us|jp splat_config.py BOOT`, `check_file.py` de cada arquivo novo nas duas versões, `make check-all` nas duas.
+
 ## Compilador
 
 - Binário: `mwccpsp.exe` **3.0.1 build 219** (`tools/ext/mwccpsp_219/`, da coleção do decomp.me), executado com `wibo` 1.1.0. O `.comment` dos módulos diz "MW MIPS C Compiler (2.4.1.01)", mas esse texto é o do front-end e é igual em todos os builds 3.0.1; o build 219 gera código idêntico nas funções testadas e o build 121 não (4 palavras diferentes em `save_path_build`).
