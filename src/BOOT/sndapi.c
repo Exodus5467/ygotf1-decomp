@@ -238,10 +238,14 @@ void YgSys_SndSetVolume(int ch, int vol)
         Snd_SetSystemVolume(1, vol, 200);
         break;
     case 2:
+#ifdef REGION_JP
+        Snd_SetSystemVolume(2, vol, 200);
+#else
         if (YgSys_GetLang() == 0)
             Snd_SetSystemVolume(2, vol, 200);
         else
             Snd_SetSystemVolume(2, 0, 200);
+#endif
         break;
     }
 }

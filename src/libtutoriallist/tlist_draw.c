@@ -254,10 +254,14 @@ unsigned int *tlist_draw_entry(unsigned int *list, int x, int y, int id)
     list = EhPckt_GuDrawSprite(list, x, y + 1, 0, 0, 43, 0, 0);
     lines = tl.lines[id];
     list = tlist_draw_frame(list, x + 27, y, 283, lines * 24 - 1);
+#ifdef REGION_JP
+    YgFont_SetLinePitch(0x280);
+#else
     if (YgSys_GetLang() == 0)
         YgFont_SetLinePitch(0x280);
     else
         YgFont_SetLinePitch(0x180);
+#endif
     YgFont_SetEhPckt(list);
     YgFont_SetSize(12, 14);
     YgFont_SetDefaultColor(0xFFFFFFFF);

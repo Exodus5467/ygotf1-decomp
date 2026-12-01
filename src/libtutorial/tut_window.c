@@ -113,8 +113,13 @@ void tut_box_setup(int kind, MenuWidget *w, TutSlot *s)
         d->x = s->x;
         d->y = s->y;
         d->auto_size = 1;
+#ifdef REGION_JP
+        d->w = 0xF0;
+        d->h = 0x50;
+#else
         d->max_w = 0x1DC - s->x;
         d->max_h = 0x10C - s->y;
+#endif
         d->color = 0xFFFFFFFF;
         d->text = s->text;
         d->font_size = 12;
@@ -124,8 +129,12 @@ void tut_box_setup(int kind, MenuWidget *w, TutSlot *s)
         d->pad_t = 2;
         d->pad_b = 2;
         d->text_color = 0xFF000000;
+#ifdef REGION_JP
+        YgFont_SetLinePitch(0xC0);
+#else
         if (YgSys_GetLang() == 0)
             YgFont_SetLinePitch(0xC0);
+#endif
     } else {
         d->style = 0;
         d->x = 0x28;

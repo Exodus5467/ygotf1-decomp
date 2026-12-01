@@ -49,7 +49,7 @@ segments:
       - [0xF8D4, c, s_evlist]
       - [0xFCAC, c, s_talk]
       - [0x116CC, c, s_pickup]
-      - [0x11B7C, asm, text_1]
+      - [0x11B7C, c, s_duel]
       - [0x12620, c, s_free]
       - [0x128B8, c, s_ev]
       - [0x1321C, c, s_morning]

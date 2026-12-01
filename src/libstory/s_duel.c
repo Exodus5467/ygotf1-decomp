@@ -325,7 +325,7 @@ void st_duel_prepare(void)
         case 5:
             for (i = 0; i < 2; i++) {
                 memcpy(st_duel.slot[i].name, YgSys_GetChrNameFromID(0, st_duel.slot[i].type), 0x30);
-                memcpy(st_duel.slot[i].deck_name, YgSys_Recipe_GetNameFromID(st_duel.slot[i].deck_id), 0x40);
+                memcpy(st_duel.slot[i].deck_name, YgSys_Recipe_GetNameFromID(st_duel.slot[i].deck_id), sizeof(st_duel.slot[i].deck_name));
                 YgSys_Recipe_Id2Deck(st_duel.slot[i].deck_id, &st_duel.slot[i].recipe);
             }
             all = 0;

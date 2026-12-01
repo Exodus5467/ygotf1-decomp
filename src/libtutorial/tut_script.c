@@ -775,7 +775,7 @@ void tut_duel_start(void (*start)(void), void (*host)(void), int lesson)
     int i;
 
     tut_host = host;
-    memset(&g, 0, 0x740);
+    memset(&g, 0, sizeof(GameState));
     g.pad11b[0] = gs->pad11b[0];
     g.pad10e[10] = 2;
     g.pad10e[11] = 1;
