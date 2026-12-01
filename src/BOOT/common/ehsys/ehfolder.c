@@ -1,18 +1,15 @@
-// @range 0x08833420-0x0883451C
+// @range 0x088336B0-0x0883451C
 // @data 0x088ED9A8-0x088ED9CC
-/* EHP packs: name lookup (binary search over the sorted entry table), relocation after loading
-   (ptrs.txt pointer lists, TGMA/TGMT models, TMS sets, EHF animations with their GIM textures,
-   GIM images, and handlers registered by extension), the pending load callback, the table of
-   mounted pack directories, plus the 2D projection push/pop. */
+/* original file: common\ehsys\ehfolder.c (JP BOOT debug info, symbols/jp/BOOT.files.tsv); was the rest of ehp.c
+   EHP folders: create from file or memory, search, bind, sizes, enumeration, the header list of EhFolder2. */
+
 #include "psp.h"
 #include "libc.h"
 #include "ehfile.h"
-
 typedef struct EhpEntry {              /* 8 bytes, after the 0x10-byte header */
     int name;                          /* offset of the name */
     int data;                          /* offset of the data */
 } EhpEntry;
-
 typedef struct EhpPack {
     int magic;                         /* "EHP" + version in the high byte */
     unsigned int size;                 /* +0x04 */
@@ -20,9 +17,7 @@ typedef struct EhpPack {
     int count;                         /* +0x0C */
     EhpEntry e[1];                     /* +0x10 zero-terminated */
 } EhpPack;
-
 typedef void (*EhpHandler)(int load, void *data, int size, EhpPack *pack);
-
 typedef struct EhpState {              /* 0x089048A4 */
     void (*pending)(EhpPack *pack);    /* called once the pack being loaded is relocated */
     int n;                             /* +0x04 */
@@ -30,27 +25,21 @@ typedef struct EhpState {              /* 0x089048A4 */
     EhpHandler handler[8];             /* +0x28 */
     EhpPack *cur;                      /* +0x48 pack whose TMS set is being relocated */
 } EhpState;
-
 typedef struct EhpMount {              /* 0x104 */
     EhpPack *pack;
     char path[0x100];
 } EhpMount;
-
-
 typedef struct EhfTexName {            /* texture entry before the GIM is bound: its name */
     int unk0;
     void *gim;
     int size;
 } EhfTexName;
-
 #define EHP_VERSION(p) ((p)->magic >> 24 & 0xFF)
 #define EXT4(p) ((p)[3] * 0x1000000 + ((p)[0] + (p)[1] * 0x100 + (p)[2] * 0x10000))
-
 extern EhpState lEhFolder_efl;             /* 0x089048A4 */
 extern int lEhFolder2_FdSS;                /* 0x08903860 */
 extern EhpMount lEhFolder2_FdTbl[16];     /* 0x08903864 */
 extern int gfx_saved_mtx_mode;         /* 0x0890385C */
-
 int EhGum_GetCurMatrixMode(void);
 void EhGum_MatrixMode(int mode);
 void EhGum_PushMatrix(void);
@@ -75,7 +64,6 @@ void *ehf_inst_init(float w, float h, float cx, float cy, void *f, void *e);
 void *ehf_inst_init(float w, float h, void *f, void *e);
 #define ehf_inst_init(w, h, cx, cy, f, e) ehf_inst_init(w, h, f, e) /* port: cx, cy: the definition takes only w, h (the original also loads f14/f15, which it never reads) */
 #endif
-
 int EhFolder_CheckMagic(EhpPack *p);
 EhpEntry *lEhFolder_SearchFile(EhpPack *p, const char *name);
 int lEhFolder_GetFileSizeSub(EhpPack *p, EhpEntry *e);
@@ -84,52 +72,6 @@ int lEhFolder_BindAddress(EhpPack *p);
 char *lEhFolder_SearchSuffix(char *name);
 int lEhFolder_GimInEhf(EhpPack *p, EhfTexName *t);
 void *lEhFolder_TmsTexBindCB(char *name);
-
-/* ORs one byte of `flags` into the flags of each texture entry of an EHF file. */
-int EhfDraw_SetTmf(char *f, unsigned char *flags)
-{
-    int *h;
-    char *t;
-    char *end;
-    int i;
-
-    i = 0;
-    h = (int *)(f + 0x10);
-    if (h[8] == 0) {
-        return 1;
-    }
-    t = f + h[8];
-    end = t + h[9];
-    for (; t < end; t += 0x10) {
-        *(unsigned int *)(t + 0xC) |= flags[i];
-        i++;
-    }
-    return 1;
-}
-
-/* Projection for 2D drawing: ortho 480x272, previous matrix mode saved. */
-/* returns the list (the tail is jal EhGumPckt_SetCurMatrix; every caller does list = EhfDraw_SetupViewPre(list)) */
-void *EhfDraw_SetupViewPre(void *list)
-{
-    gfx_saved_mtx_mode = EhGum_GetCurMatrixMode();
-    EhGum_MatrixMode(0);
-    EhGum_PushMatrix();
-    EhGum_LoadIdentity();
-    EhGum_Ortho(0.0f, 480.0f, 272.0f, 0.0f, -1000.0f, 1000.0f);
-    return EhGumPckt_SetCurMatrix(list);
-}
-
-void *EhfDraw_SetupViewPost(void *list)
-{
-    EhGum_MatrixMode(0);
-    EhGum_PopMatrix();
-    list = EhGumPckt_SetCurMatrix(list);
-    if (gfx_saved_mtx_mode != -1) {
-        EhGum_MatrixMode(gfx_saved_mtx_mode);
-        gfx_saved_mtx_mode = -1;
-    }
-    return list;
-}
 
 /* Registers a handler for entries with extension `ext` (".abc"); 0 if already registered. */
 int EhFolder_RegistTriggerFunction(unsigned char *ext, EhpHandler fn)

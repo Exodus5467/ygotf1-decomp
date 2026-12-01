@@ -75,7 +75,7 @@ def items(pre):
             j = i
             while not re.match(r"^\}.*;", pre[j]): j += 1
             name = re.match(r"^\}\s*(\w*)", pre[j]).group(1) or re.match(r".*?(struct|union|enum)\s+(\w+)", ln).group(2)
-            out.append(("type:" + name, pend + pre[i:j + 1])); pend = []; i = j + 1
+            out.append(("body:" + name + ("|type:" + name if ln.startswith("typedef") else ""), pend + pre[i:j + 1])); pend = []; i = j + 1
             continue
         j = i  # a declaration or definition up to `;` at depth 0
         while not re.search(r";\s*(/\*.*\*/)?\s*$", pre[j]) or pre[j].count("{") > pre[j].count("}") and j == i:
@@ -118,19 +118,20 @@ def main():
             pre = lines[k:fs[0][1]]
             res.append("")
             for key, blk in items(pre):
-                if key is None or key not in seen:
+                if key is None or key.split("|")[0] not in seen:
                     res += blk
-                    if key: seen.add(key)
+                    if key: seen.update(key.split("|"))
         # anything between the first function of the piece and the previous function end (data definitions,
         # comments) belongs with the piece when the piece starts mid-file
         start = fs[a][1]
         if a > 0:
             gap = lines[fs[a - 1][2]:fs[a][1]]
             for key, blk in items(gap):
-                if key is None or key not in seen:
+                if key is None or key.split("|")[0] not in seen:
                     res += [""] + blk
-                    if key: seen.add(key)
+                    if key: seen.update(key.split("|"))
         res += [""] + lines[start:fs[b][2]]
+        seen.update("decl:" + f[0] for f in fs[a:b + 1])  # later prototypes of these functions are dropped
     open(out_path, "w", encoding="utf8", newline="\n").write("\n".join(res).rstrip("\n") + "\n")
     print(f"{out_path}: {len(res)} lines")
 
@@ -143,7 +144,7 @@ def selftest():
     fs = functions(src)
     assert [(n, s) for n, s, e in fs] == [("f", 7), ("h", 13)], fs
     keys = [k for k, _ in items(src[:6])]
-    assert keys == ["inc:\"a.h\"", "type:S", "decl:f", None], keys
+    assert keys == ["inc:\"a.h\"", "body:S|type:S", "decl:f", None], keys
     print("cmerge selftest ok")
 
 

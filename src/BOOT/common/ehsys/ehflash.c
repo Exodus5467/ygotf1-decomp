@@ -1,20 +1,15 @@
-// @range 0x0882FC3C-0x08833420
+// @range 0x0882FC3C-0x088336B0
 // @data 0x088ED960-0x088ED9A8
-/* EHF animation player (a Flash-like format: coordinates in twips, a timeline of place/remove
-   commands, nested sprites, shapes and text). An instance holds a pool of 0x28-byte clips linked
-   in circular lists sorted by depth; EhfDraw_DrawParam advances the timeline once per tick and walks the
-   display list, evaluating each clip's keyframe track (matrix, color transform, morph ratio) and
-   drawing shapes with stencil masking. */
+/* original file: common\ehsys\ehflash.c (JP BOOT debug info, symbols/jp/BOOT.files.tsv); was ehf.c and the view setup at the start of ehp.c
+   EHF (Flash-like) animation player: instances, frames, script, primitives, shapes, fonts, matrices. */
+
 #include "psp.h"
 #include "libc.h"
 #include "allegrex.h"
-
 #define EHF_MAGIC 0x1A464845           /* "EHF\x1a" */
 /* A file or an instance: files resolve to their instance. */
 #define EHF_INST(p) (*(int *)(p) == EHF_MAGIC ? EhfDraw_GetDefaultWorkPointer((EhfFile *)(p)) : (EhfInst *)(p))
-
 typedef struct EhfInst EhfInst;
-
 typedef struct EhfHdr {                /* file + 0x10, offsets from the start of the file */
     int movie;                         /* +0x00 EhfMovie */
     int unk04;
@@ -28,13 +23,11 @@ typedef struct EhfHdr {                /* file + 0x10, offsets from the start of
     int tex_size;                      /* +0x24 */
     EhfInst *attached;                 /* +0x28 instance used instead of the embedded one */
 } EhfHdr;
-
 typedef struct EhfFile {
     int magic;
     int pad04[3];
     EhfHdr h;                          /* +0x10 */
 } EhfFile;
-
 typedef struct EhfMovie {
     int frames;                        /* +0x00 */
     int unk04;
@@ -42,14 +35,12 @@ typedef struct EhfMovie {
     int unk0c;
     int xmin, xmax, ymin, ymax;        /* +0x10 bounds in twips */
 } EhfMovie;
-
 typedef struct EhfTex {                /* texture table entry */
     int unk0;
     void *gim;                         /* +0x04 */
     int unk8;
     unsigned int flags;                /* +0x0C 1 additive blend, 0x10 linear filter */
 } EhfTex;
-
 typedef struct EhfCmd {                /* timeline command, 12 bytes */
     int chr;                           /* character id, -1 remove or end of frame */
     unsigned short track;              /* +0x04 index in the character's track table */
@@ -57,7 +48,6 @@ typedef struct EhfCmd {                /* timeline command, 12 bytes */
     unsigned short clip;               /* +0x08 mask depth, 0 none */
     unsigned short wait;               /* +0x0A frames to wait after this command */
 } EhfCmd;
-
 typedef struct EhfTrack {              /* keyframes of a placed character */
     float m[6];                        /* base 2x3 matrix a, b, c, d, tx, ty */
     float pos_scale;                   /* +0x18 */
@@ -69,16 +59,13 @@ typedef struct EhfTrack {              /* keyframes of a placed character */
     unsigned short pad2a;
     unsigned char keys[1];             /* +0x2C u16 frame then the values of each flag */
 } EhfTrack;
-
 typedef struct EhfVec4 {
     float x, y, z, w;
 } EhfVec4;
-
 typedef struct EhfColor {              /* Flash color transform: mul (0x100 = 1) then add */
     int mul[4];
     int add[4];
 } EhfColor;
-
 typedef struct EhfClip {               /* a placed character, 0x28 */
     struct EhfClip *next;              /* circular list sorted by depth */
     struct EhfClip *prev;
@@ -94,7 +81,6 @@ typedef struct EhfClip {               /* a placed character, 0x28 */
     unsigned short wait;               /* +0x24 */
     unsigned short frames;             /* +0x26 */
 } EhfClip;
-
 struct EhfInst {
     EhfFile *file;                     /* +0x00 */
     EhfHdr *hdr;                       /* +0x04 */
@@ -113,7 +99,6 @@ struct EhfInst {
     EhfClip root;                      /* +0x28 */
     EhfClip pool[1];                   /* +0x50 up to hdr->inst_size */
 };
-
 typedef struct EhfOpts {               /* draw options */
     int time;                          /* +0x00 the animation advances once per distinct value */
     void *(*tex_cb)(void *list, void *arg, EhfTex *tex, int off); /* +0x04 */
@@ -131,7 +116,6 @@ typedef struct EhfOpts {               /* draw options */
     int pad38[2];
     EhfColor color;                    /* +0x40 */
 } EhfOpts;
-
 typedef struct EhfEval {               /* handed to EhfOpts.eval_cb, which may call fn itself */
     void (*fn)(float *m, EhfColor *cx, int *ratio, EhfTrack *t, int start, int frame);
     float *m;
@@ -142,9 +126,7 @@ typedef struct EhfEval {               /* handed to EhfOpts.eval_cb, which may c
     unsigned int start;
     unsigned int frame;
 } EhfEval;
-
 EhfColor gEhfDraw_UnitCxForm = { { 0x100, 0x100, 0x100, 0x100 }, { 0, 0, 0, 0 } };
-
 /* Element-wise copy (the original does not use a struct copy here). */
 #define EHF_COLOR_SET(d, s) \
     ((d).mul[0] = (s).mul[0], (d).mul[1] = (s).mul[1], (d).mul[2] = (s).mul[2], (d).mul[3] = (s).mul[3], \
@@ -152,14 +134,12 @@ EhfColor gEhfDraw_UnitCxForm = { { 0x100, 0x100, 0x100, 0x100 }, { 0, 0, 0, 0 } 
 EhfVec4 ehf_row3 = { 0.0f, 0.0f, 0.0f, 1.0f };
 float ehf_light_scale[3] = { 32768.0f, 32768.0f, 1.0f };
 float ehf_light_dir[3] = { -5.0f, 10.0f, 5.0f };
-
 extern int ehf_debug_range;            /* 0x0890382C draw only depths in [lo, hi] */
 extern int ehf_debug_lo;               /* 0x08903838 */
 extern int ehf_debug_hi;               /* 0x0890383C */
 extern int ehf_hold;                   /* 0x08903848 tick value that does not advance */
 extern float ehf_light_pos[3];         /* 0x08903850 */
 extern int gfx_saved_mtx_mode;         /* 0x0890385C */
-
 unsigned int *EhGe_GetInfo(void);
 void sceVfpuMatrix4Unit(float *m);
 void sceVfpuMatrix4Mul(float *out, float *a, float *b);
@@ -213,7 +193,6 @@ void *EhGimPckt_SetTextureSimple(void *list, void *gim);
 void *EhPckt_GuLight(void *list, int light, int type, int comps, float *pos);
 void *EhPckt_GuLightColor(void *list, int light, int comp, unsigned int color);
 void *EhPckt_GuMaterial(void *list, int mode, unsigned int color);
-
 EhfInst *EhfDraw_GetDefaultWorkPointer(EhfFile *f);
 int lEhfDraw_Restart(EhfInst *e, EhfFile *f, int keep);
 int lEhfDraw_ExecScript(EhfInst *e, EhfClip *c);
@@ -1516,4 +1495,105 @@ void EhfGeom_InvertMatrix(float *out, float *m)
     out[7] = det * (m8 * g + (m0 * a - m4 * d));
     out[11] = ndet * (m11 * n + (m3 * h - m7 * k));
     out[15] = det * (m10 * n + (m2 * h - m6 * k));
+}
+
+#include "ehfile.h"
+typedef struct EhpEntry {              /* 8 bytes, after the 0x10-byte header */
+    int name;                          /* offset of the name */
+    int data;                          /* offset of the data */
+} EhpEntry;
+typedef struct EhpPack {
+    int magic;                         /* "EHP" + version in the high byte */
+    unsigned int size;                 /* +0x04 */
+    unsigned int bind;                 /* +0x08 "BIND" once relocated */
+    int count;                         /* +0x0C */
+    EhpEntry e[1];                     /* +0x10 zero-terminated */
+} EhpPack;
+typedef void (*EhpHandler)(int load, void *data, int size, EhpPack *pack);
+typedef struct EhpState {              /* 0x089048A4 */
+    void (*pending)(EhpPack *pack);    /* called once the pack being loaded is relocated */
+    int n;                             /* +0x04 */
+    unsigned int ext[8];               /* +0x08 extension as a little-endian word (".abc") */
+    EhpHandler handler[8];             /* +0x28 */
+    EhpPack *cur;                      /* +0x48 pack whose TMS set is being relocated */
+} EhpState;
+typedef struct EhpMount {              /* 0x104 */
+    EhpPack *pack;
+    char path[0x100];
+} EhpMount;
+typedef struct EhfTexName {            /* texture entry before the GIM is bound: its name */
+    int unk0;
+    void *gim;
+    int size;
+} EhfTexName;
+#define EHP_VERSION(p) ((p)->magic >> 24 & 0xFF)
+#define EXT4(p) ((p)[3] * 0x1000000 + ((p)[0] + (p)[1] * 0x100 + (p)[2] * 0x10000))
+extern EhpState lEhFolder_efl;             /* 0x089048A4 */
+extern int lEhFolder2_FdSS;                /* 0x08903860 */
+extern EhpMount lEhFolder2_FdTbl[16];     /* 0x08903864 */
+int EhGum_GetCurMatrixMode(void);
+void EhGum_Ortho(float l, float r, float b, float t, float n, float f);
+int EhFile_Read(int dir, const char *name, void *buf, int size);
+int EhFile_NbRead(int dir, const char *name, void *buf, int size, int (*cb)(void *, int), void *arg);
+int EhFile_NbReadPartially(int dir, const char *name, void *buf, int offset, int size, int (*cb)(void *, int), void *arg);
+void mem_move(void *dst, void *src, unsigned int n);
+char *strrchr_str(char *s, int c);
+void tgMtrlAnim_Setup(void *p);
+void tgMotion_Setup(void *p);
+void tgMesh_RegisterTextureBindCB(void *(*fn)(char *name));
+void tgMesh_Setup(void *p);
+void EhGim_Setup(void *gim);
+int EhFolder_CheckMagic(EhpPack *p);
+EhpEntry *lEhFolder_SearchFile(EhpPack *p, const char *name);
+int lEhFolder_GetFileSizeSub(EhpPack *p, EhpEntry *e);
+int lEhFolder_InitializeAfterLoad(EhpPack *p, int result);
+int lEhFolder_BindAddress(EhpPack *p);
+char *lEhFolder_SearchSuffix(char *name);
+int lEhFolder_GimInEhf(EhpPack *p, EhfTexName *t);
+void *lEhFolder_TmsTexBindCB(char *name);
+
+/* ORs one byte of `flags` into the flags of each texture entry of an EHF file. */
+int EhfDraw_SetTmf(char *f, unsigned char *flags)
+{
+    int *h;
+    char *t;
+    char *end;
+    int i;
+
+    i = 0;
+    h = (int *)(f + 0x10);
+    if (h[8] == 0) {
+        return 1;
+    }
+    t = f + h[8];
+    end = t + h[9];
+    for (; t < end; t += 0x10) {
+        *(unsigned int *)(t + 0xC) |= flags[i];
+        i++;
+    }
+    return 1;
+}
+
+/* Projection for 2D drawing: ortho 480x272, previous matrix mode saved. */
+/* returns the list (the tail is jal EhGumPckt_SetCurMatrix; every caller does list = EhfDraw_SetupViewPre(list)) */
+void *EhfDraw_SetupViewPre(void *list)
+{
+    gfx_saved_mtx_mode = EhGum_GetCurMatrixMode();
+    EhGum_MatrixMode(0);
+    EhGum_PushMatrix();
+    EhGum_LoadIdentity();
+    EhGum_Ortho(0.0f, 480.0f, 272.0f, 0.0f, -1000.0f, 1000.0f);
+    return EhGumPckt_SetCurMatrix(list);
+}
+
+void *EhfDraw_SetupViewPost(void *list)
+{
+    EhGum_MatrixMode(0);
+    EhGum_PopMatrix();
+    list = EhGumPckt_SetCurMatrix(list);
+    if (gfx_saved_mtx_mode != -1) {
+        EhGum_MatrixMode(gfx_saved_mtx_mode);
+        gfx_saved_mtx_mode = -1;
+    }
+    return list;
 }
