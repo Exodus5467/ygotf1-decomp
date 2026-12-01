@@ -164,3 +164,17 @@ uma função, com os operandos relocados mascarados e a lista de chamadas do ori
 - **Reescritos (ficam em asm)**: `net_main` (`YgAdh_Update`: outra máquina de estados), `dd_help_window`/`dd_help_launch`/`dd_help_index`
   (janela de ajuda), `t_lang` (`tlang_update`), `cardinfo`/`cardlist`/`font`, `dmgr_result`, `drec_draw`, `f_egg`, `f_pdamenu`,
   `dd_duel_options`/`t_cfgdraw` (`draw`/`row`/`text`).
+
+## Atualização 2026-12-01 (4): 707/783 (tier 4)
+
+- **t_fdvscpu** em C: os números de sub-tela do `title.sub` e dos `next_sub` são um a menos a partir do 4 (`TSUB`); a tela de entrada
+  (`case 0` de `tfd_draw`) não desenha nada; `TFdDeckFlags` está 16 bytes antes (`JPV(0xA8C, 0xA7C)`); `tfd_rule_item` desenha o
+  número em `x + 5` e o orden dos locais é `n, tx, ty, id, t, name, lit, f`. O mapa de rodata começa 4 bytes depois (a primeira palavra
+  é da tabela do `t_fdnet`, que o JP tem uma entrada maior).
+- **f_bag** 27/28 (`BAG_LANG()` = 0 no JP: só o ramo japonês; `fbag_tab_draw_off` desenha duas tiras `fld_draw_cell1`; `fbag_item0_draw`
+  calcula `(y + 1) * 64` uma vez; `fbag_item1_draw` usa `cursor_w - 0x21` direto de `field_bag`; `fbag_help` sem o teste `sel >= 0`;
+  `fbag_update` sem o botão 0x8000 na aba 2; `fbag_draw` usa `fbag_tabs_jp` no lugar). Falta `fbag_open`: a forma bate (título
+  centralizado depois do create com `240.0f - 0.5f * w`, aba sem `switch` de língua), mas o mwcc guarda o `-1` das cores num registrador
+  salvo extra (s0 livre depois do `st`) e o original não; permutar locais/pragmas não resolveu (melhor: 110 palavras).
+- **dd_duel_options** 17/19: `opt_update` (`first = JPV(3, 2)`, o ramo de subir sem o caso `== 3` e com o teste de língua), `opt_text`
+  (sem o centralizar). Faltam `opt_draw` (713 palavras) e `opt_row` (239): reescritos.

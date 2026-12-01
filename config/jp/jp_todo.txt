@@ -14,7 +14,7 @@ BOOT/net_ctl 19/23 functions match
 BOOT/net_main 46/48 functions match
 BOOT/vfpu_mem_gcc 9/9 functions match; asm only because its parent vfpu_mem is
 libduel_draw/dd_chr_models 208/210 functions match
-libduel_draw/dd_duel_options 13/19 functions match
+libduel_draw/dd_duel_options 17/19 functions match (opt_draw 713 words, opt_row 239: JP rewrites)
 libduel_draw/dd_help_index 13/16 functions match
 libduel_draw/dd_help_launch 6/8 functions match
 libduel_draw/dd_help_window 22/25 functions match
@@ -22,7 +22,7 @@ libduel_draw/dd_pad_guide 5/7 functions match
 libduel_mgr/dmgr_main 19/23 functions match
 libduel_mgr/dmgr_result 38/40 functions match
 libduelrecord/drec_draw 8/10 functions match
-libfield/f_bag 16/28 functions match
+libfield/f_bag 27/28 functions match (fbag_open: shape right, mwcc keeps -1 in an extra callee-saved reg)
 libfield/f_bmap 29/31 functions match
 libfield/f_egg 10/14 functions match
 libfield/f_hud3 21/22 functions match (fld_hud_clock_draw_b: JP draws the clock differently, 156 words vs 203, no day suffix field_day_suffix; a rewrite, not a constant)

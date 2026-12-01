@@ -156,7 +156,7 @@ int opt_update(void)
     c->drawn = 1;
     first = 0;
     if (c->full == 1)
-        first = 3;
+        first = JPV(3, 2);
     rep = pad->b.rep;
     trig = pad->b.trig;
     if (rep & YgSys_GetAssignButton(0)) {
@@ -276,6 +276,12 @@ int opt_update(void)
         }
     } else if ((trig & 0x10) || (rep & 0x10)) {
         if (c->cursor > first) {
+#ifdef REGION_JP
+            YgSys_SndPlaySE(0x6212);
+            c->cursor--;
+            if (YgSys_GetLang() != 0 && c->cursor == 2)
+                c->cursor--;
+#else
             if (c->cursor == 3) {
                 YgSys_SndPlaySE(0x6212);
                 c->cursor -= 2;
@@ -283,6 +289,7 @@ int opt_update(void)
                 YgSys_SndPlaySE(0x6212);
                 c->cursor--;
             }
+#endif
         } else if (trig & 0x10) {
             YgSys_SndPlaySE(0x6212);
             c->cursor = 8;
@@ -856,9 +863,12 @@ void *opt_text(void *dl, int x, int y, int w, int msg, int center)
     Options *o = options;
     OptNames names = *(OptNames *)opt_msg_files;
     unsigned short *text;
+#ifndef REGION_JP
     int tw;
+#endif
 
     text = YgSys_GetStrFromResource(EhFolder_SearchFile(o->pack, names.s[YgSys_GetLang()], 0), msg);
+#ifndef REGION_JP /* JP: the texts are not centred */
     if (center != 0) {
         tw = YgFont_GetStrWidth(text) >> 6;
         if (tw < w) {
@@ -868,6 +878,7 @@ void *opt_text(void *dl, int x, int y, int w, int msg, int center)
             x += d / 2;
         }
     }
+#endif
     YgFont_SetEhPckt(dl);
     YgFont_PrintLineFit64(x << 6, y << 6, (w + 2) << 6, text);
     return YgFont_GetEhPckt();

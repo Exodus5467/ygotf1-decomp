@@ -6,6 +6,12 @@
    a small menu to pick an entry or throw a card away. */
 #include "libfield.h"
 
+#ifdef REGION_JP
+#define BAG_LANG() 0 /* JP: one language, the Japanese branch only */
+#else
+#define BAG_LANG() YgSys_GetLang()
+#endif
+
 PadState *EhPad_Get(void);
 unsigned short YgSys_GetAssignButton(int flag);
 int YgFont_GetStrWidth(unsigned short *text);
@@ -110,7 +116,11 @@ int fbag_update(int *picked)
         }
         break;
     case 2:
+#ifdef REGION_JP
+        if ((pad->b.trig & 0x80) || (pad->b.trig & 0x100)) {
+#else
         if ((pad->b.trig & 0x80) || (pad->b.trig & 0x100) || (pad->b.trig & 0x8000)) {
+#endif
             fld_story_flag(0x621B, 0);
             b->tab = 1;
             b->state = 4;
@@ -180,7 +190,12 @@ int fbag_update(int *picked)
 void *fbag_draw(void *list)
 {
     FieldBag *b = &field_bag;
+#ifdef REGION_JP
+#define BAG_TABS fbag_tabs_jp /* JP: one language, the table is used in place */
+#else
+#define BAG_TABS tabs
     FieldBagTab *tabs;
+#endif
 
     switch (b->state) {
     case 0:
@@ -188,7 +203,8 @@ void *fbag_draw(void *list)
         return list;
     }
     {
-        switch (YgSys_GetLang()) {
+#ifndef REGION_JP
+        switch (BAG_LANG()) {
         case 1:
         default:
             tabs = fbag_tabs_en;
@@ -197,17 +213,18 @@ void *fbag_draw(void *list)
             tabs = fbag_tabs_jp;
             break;
         }
+#endif
         ygBasicWindow_Draw(&list, &b->menu);
         switch (b->tab) {
         case 0:
-            list = fbag_tab_draw_off(list, &tabs[1]);
+            list = fbag_tab_draw_off(list, &BAG_TABS[1]);
             menu_draw(&list, &b->w[0]);
-            list = fbag_tab_draw(list, &tabs[0]);
+            list = fbag_tab_draw(list, &BAG_TABS[0]);
             break;
         case 1:
-            list = fbag_tab_draw_off(list, &tabs[0]);
+            list = fbag_tab_draw_off(list, &BAG_TABS[0]);
             menu_draw(&list, &b->w[1]);
-            list = fbag_tab_draw(list, &tabs[1]);
+            list = fbag_tab_draw(list, &BAG_TABS[1]);
             break;
         }
         menu_draw(&list, &b->w[2]);
@@ -217,6 +234,65 @@ void *fbag_draw(void *list)
     return list;
 }
 
+#ifdef REGION_JP
+/* JP: one language; the title is centred after it is created, from its width */
+#pragma opt_propagation off /* the original keeps &field_bag in $s1 for the window creates */
+void fbag_open(void)
+{
+    FieldStory *st = fld_story_get();
+    FieldBag *b = &field_bag;
+    MenuItemDef *f;
+    MenuItemDef *d;
+
+    field_bag.sel[0] = -1;
+    field_bag.sel[1] = -1;
+    field_bag.tab = 1;
+    memset(field_bag.ids0, 0, sizeof(field_bag.ids0));
+    memset(field_bag.ids1, 0, sizeof(field_bag.ids1));
+    field_bag.gim_frame = fld_gim_get(0);
+    field_bag.gim_icons = fld_gim_get(3);
+    field_bag.counts0 = (int *)st->w[6];
+    field_bag.counts1 = (int *)st->w[7];
+    field_bag.use = (void (*)(int, int))st->w[11];
+    fbag_build();
+    d = &field_bag.title;
+    memset(d, 0, sizeof(*d));
+    d->visible = 1;
+    d->style = 2;
+    d->x = 0x90;
+    d->y = 3;
+    d->auto_size = 1;
+    d->color = 0xFFFFFFFF;
+    d->text = YgSys_GetStrFromResource(fld_gim_get(5), 0x12);
+    d->font_flag4 = 1;
+    d->font_size = 0xF;
+    d->text_color = 0xFFFFFFFF;
+    d->font_flag8000 = YgSys_GetLang() == 0;
+    d->pad_t = 1;
+    d->pad_b = -1;
+    d->pad_l = 3;
+    d->pad_r = 2;
+    ygBasicWindow_Create(&b->menu, d);
+    d->x = (short)(240.0f - 0.5f * d->w);
+    f = &b->frame;
+    memset(f, 0, sizeof(*f));
+    f->visible = 1;
+    f->x = 0x8C;
+    f->y = 0x23;
+    f->w = 0xC7;
+    f->h = 0xAD;
+    f->color = 0xFFFFFFFF;
+    ygBasicWindow_Create(&b->menu, f);
+    fbag_list0_open();
+    fbag_list1_open();
+    fbag_tabs_jp[0].text = YgSys_GetStrFromResource(fld_gim_get(5), 0x13);
+    fbag_tabs_jp[1].text = YgSys_GetStrFromResource(fld_gim_get(5), 0x14);
+    fbag_list0_resume();
+    fbag_list1_resume();
+    b->state = 3;
+}
+#pragma opt_propagation reset
+#else
 void fbag_open(void)
 {
     FieldBag *b = &field_bag;
@@ -225,7 +301,7 @@ void fbag_open(void)
     short x;
     MenuItemDef *d;
 
-    switch (YgSys_GetLang()) {
+    switch (BAG_LANG()) {
     case 1:
         tabs = fbag_tabs_en;
         x = 0xBE;
@@ -267,14 +343,14 @@ void fbag_open(void)
     d->visible = 1;
     d->style = 2;
     d->x = x;
-    d->y = YgSys_GetLang() == 0 ? 3 : 10;
+    d->y = BAG_LANG() == 0 ? 3 : 10;
     d->auto_size = 1;
     d->color = 0xFFFFFFFF;
     d->text = YgSys_GetStrFromResource(fld_gim_get(5), 0x12);
     d->font_flag4 = 1;
     d->font_size = 0xF;
     d->text_color = 0xFFFFFFFF;
-    d->font_flag8000 = YgSys_GetLang() == 0;
+    d->font_flag8000 = BAG_LANG() == 0;
     d->pad_t = 1;
     d->pad_b = -1;
     d->pad_l = 3;
@@ -283,9 +359,9 @@ void fbag_open(void)
     d = &b->frame;
     memset(d, 0, sizeof(*d));
     d->visible = 1;
-    d->x = YgSys_GetLang() == 0 ? 0x8C : 0x64;
+    d->x = BAG_LANG() == 0 ? 0x8C : 0x64;
     d->y = 0x23;
-    d->w = YgSys_GetLang() == 0 ? 0xC7 : 0x117;
+    d->w = BAG_LANG() == 0 ? 0xC7 : 0x117;
     d->h = 0xAD;
     d->color = 0xFFFFFFFF;
     ygBasicWindow_Create(&b->menu, d);
@@ -297,6 +373,7 @@ void fbag_open(void)
     fbag_list1_resume();
     b->state = 3;
 }
+#endif
 
 void fbag_list0_open(void)
 {
@@ -307,9 +384,9 @@ void fbag_list0_open(void)
         YgSelWnd_Term(w);
     memset(w, 0, sizeof(*w));
     d->visible = 1;
-    d->x = YgSys_GetLang() == 0 ? 0x91 : 0x69;
+    d->x = BAG_LANG() == 0 ? 0x91 : 0x69;
     d->y = 0x37;
-    d->w = YgSys_GetLang() == 0 ? 0xBD : 0x10D;
+    d->w = BAG_LANG() == 0 ? 0xBD : 0x10D;
     d->h = 0x93;
     d->pad_l = 2;
     d->pad_t = 5;
@@ -324,11 +401,11 @@ void fbag_list0_open(void)
     w->count = fbag_count(0);
     w->rows = 5;
     w->arrow_off = -5;
-    w->item_w = YgSys_GetLang() == 0 ? 0xBE : 0x10E;
+    w->item_w = BAG_LANG() == 0 ? 0xBE : 0x10E;
     w->item_h = 0x1A;
     w->item_x = 0x1C;
     w->item_y = 0;
-    w->cursor_w = YgSys_GetLang() == 0 ? 0x95 : 0xE5;
+    w->cursor_w = BAG_LANG() == 0 ? 0x95 : 0xE5;
     w->cursor_h = 0x18;
     w->draw_item = (MenuDrawItemFn)fbag_item0_draw;
     w->heap = fld_heap_get();
@@ -344,9 +421,9 @@ void fbag_list1_open(void)
         YgSelWnd_Term(w);
     memset(w, 0, sizeof(*w));
     d->visible = 1;
-    d->x = YgSys_GetLang() == 0 ? 0x91 : 0x69;
+    d->x = BAG_LANG() == 0 ? 0x91 : 0x69;
     d->y = 0x37;
-    d->w = YgSys_GetLang() == 0 ? 0xBD : 0x10D;
+    d->w = BAG_LANG() == 0 ? 0xBD : 0x10D;
     d->h = 0x93;
     d->pad_l = 2;
     d->pad_t = 5;
@@ -361,11 +438,11 @@ void fbag_list1_open(void)
     w->count = fbag_count(1);
     w->rows = 5;
     w->arrow_off = -5;
-    w->item_w = YgSys_GetLang() == 0 ? 0xBE : 0x10E;
+    w->item_w = BAG_LANG() == 0 ? 0xBE : 0x10E;
     w->item_h = 0x1A;
     w->item_x = 0x1C;
     w->item_y = 0;
-    w->cursor_w = YgSys_GetLang() == 0 ? 0x95 : 0xE5;
+    w->cursor_w = BAG_LANG() == 0 ? 0x95 : 0xE5;
     w->cursor_h = 0x18;
     w->draw_item = (MenuDrawItemFn)fbag_item1_draw;
     w->heap = fld_heap_get();
@@ -458,7 +535,7 @@ void fbag_menu0_open(void)
 
     memset(w, 0, sizeof(*w));
     d->visible = 1;
-    d->x = YgSys_GetLang() == 0 ? 0x136 : 0x15E;
+    d->x = BAG_LANG() == 0 ? 0x136 : 0x15E;
     d->y = b->w[0].cursor * b->w[0].item_h + 0x37;
     if (b->w[0].cursor < 3)
         off = 0x1F;
@@ -521,7 +598,7 @@ void fbag_menu1_open(void)
 
     memset(w, 0, sizeof(*w));
     d->visible = 1;
-    d->x = YgSys_GetLang() == 0 ? 0x136 : 0x15E;
+    d->x = BAG_LANG() == 0 ? 0x136 : 0x15E;
     d->y = b->w[1].cursor * b->w[0].item_h + 0x37;
     if (b->w[1].cursor < 3)
         off = 0x1F;
@@ -639,7 +716,7 @@ void *fbag_tab_draw(void *list, FieldBagTab *t)
 
     list = EhPckt_GuAmbientColor(list, 0xFFFFFFFF);
     list = EhGimPckt_SetTextureSimple(list, field_bag.gim_frame);
-    if (YgSys_GetLang() == 0)
+    if (BAG_LANG() == 0)
         list = fld_draw_cell1(list, t->x, t->y, t->spr.u, t->spr.v, t->spr.w, t->spr.h);
     else
         list = fld_draw_frame(list, t->x, t->y, t->spr.u, t->spr.v, t->spr.w, t->spr.h, t->spr.w + 0x28,
@@ -651,7 +728,7 @@ void *fbag_tab_draw(void *list, FieldBagTab *t)
     YgFont_SetDefaultColor(0xFF000000);
     y = t->y + 2;
     text = t->text;
-    x = t->x + (YgSys_GetLang() == 0 ? 4 : 10);
+    x = t->x + (BAG_LANG() == 0 ? 4 : 10);
     YgFont_PrintLine64(x * 64, y * 64, (480 - x) * 64, text);
     return YgFont_GetEhPckt();
 }
@@ -665,12 +742,19 @@ void *fbag_tab_draw_off(void *list, FieldBagTab *t)
 
     list = EhPckt_GuAmbientColor(list, 0xFFC0C0C0);
     list = EhGimPckt_SetTextureSimple(list, field_bag.gim_frame);
-    if (YgSys_GetLang() == 0)
+#ifdef REGION_JP
+    /* JP: two strips (top 10 rows and the rest) instead of a nine-slice frame */
+    list = fld_draw_cell1(list, t->x, t->y + 2, t->spr.u, t->spr.v, t->spr.w, 10);
+    list = EhGimPckt_SetTextureSimple(list, field_bag.gim_frame);
+    list = fld_draw_cell1(list, t->x, t->y + 12, t->spr.u, t->spr.v + 12, t->spr.w, t->spr.h - 12);
+#else
+    if (BAG_LANG() == 0)
         list = fld_draw_frame(list, t->x, t->y + 2, t->spr.u, t->spr.v, t->spr.w, t->spr.h, t->spr.w,
                               t->spr.h - 2, 3, 3, 3, 3);
     else
         list = fld_draw_frame(list, t->x, t->y + 2, t->spr.u, t->spr.v, t->spr.w, t->spr.h, t->spr.w + 0x28,
                               t->spr.h - 2, 3, 3, 3, 3);
+#endif
     YgFont_SetEhPckt(list);
     YgFont_SetSize(0xF, 0xF);
     YgFont_SetShadowFlg(1);
@@ -678,7 +762,7 @@ void *fbag_tab_draw_off(void *list, FieldBagTab *t)
     YgFont_SetDefaultColor(0xFF000000);
     y = t->y + 4;
     text = t->text;
-    x = t->x + (YgSys_GetLang() == 0 ? 4 : 10);
+    x = t->x + (BAG_LANG() == 0 ? 4 : 10);
     YgFont_PrintLine64(x * 64, y * 64, (480 - x) * 64, text);
     return YgFont_GetEhPckt();
 }
@@ -711,35 +795,53 @@ void *fbag_item0_draw(void *list, unsigned short i, int x, int y)
     YgFont_SetEhPckt(list);
     YgFont_SetSize(0xF, 0xF);
     YgFont_SetShadowFlg(1);
-    YgFont_SetRubyCharFlg(YgSys_GetLang() == 0);
+    YgFont_SetRubyCharFlg(BAG_LANG() == 0);
     YgFont_SetDefaultColor(0xFF000000);
-    w = YgSys_GetLang() == 0 ? 0x6E : 0xBE;
-    YgFont_PrintLineFit64((x + 0x21) * 64, (y + (YgSys_GetLang() == 0 ? 1 : 5)) * 64, w * 64, name);
+#ifdef REGION_JP
+    ty = y + 1;
+    YgFont_PrintLineFit64((x + 0x21) * 64, ty * 64, 0x6E * 64, name);
     times = YgSys_GetStrFromResource(fld_gim_get(5), 0x18);
-    ty = y + (YgSys_GetLang() == 0 ? 1 : 5);
-    tx = x + (YgSys_GetLang() == 0 ? 0x8B : 0xDB);
+    tx = x + 0x8B;
     YgFont_PrintLine64(tx * 64, ty * 64, (480 - tx) * 64, times);
     if (big) {
-        ty = y + (YgSys_GetLang() == 0 ? 1 : 5);
-        tx = x + (YgSys_GetLang() == 0 ? 0x98 : 0xE8);
+        tx = x + 0x98;
         YgFont_PrintLine64(tx * 64, ty * 64, (480 - tx) * 64, &num[0]);
     }
-    ty = y + (YgSys_GetLang() == 0 ? 1 : 5);
-    tx = x + (YgSys_GetLang() == 0 ? 0xA3 : 0xF3);
+    tx = x + 0xA3;
     YgFont_PrintLine64(tx * 64, ty * 64, (480 - tx) * 64, &num[2]);
+#else
+    w = BAG_LANG() == 0 ? 0x6E : 0xBE;
+    YgFont_PrintLineFit64((x + 0x21) * 64, (y + (BAG_LANG() == 0 ? 1 : 5)) * 64, w * 64, name);
+    times = YgSys_GetStrFromResource(fld_gim_get(5), 0x18);
+    ty = y + (BAG_LANG() == 0 ? 1 : 5);
+    tx = x + (BAG_LANG() == 0 ? 0x8B : 0xDB);
+    YgFont_PrintLine64(tx * 64, ty * 64, (480 - tx) * 64, times);
+    if (big) {
+        ty = y + (BAG_LANG() == 0 ? 1 : 5);
+        tx = x + (BAG_LANG() == 0 ? 0x98 : 0xE8);
+        YgFont_PrintLine64(tx * 64, ty * 64, (480 - tx) * 64, &num[0]);
+    }
+    ty = y + (BAG_LANG() == 0 ? 1 : 5);
+    tx = x + (BAG_LANG() == 0 ? 0xA3 : 0xF3);
+    YgFont_PrintLine64(tx * 64, ty * 64, (480 - tx) * 64, &num[2]);
+#endif
     return YgFont_GetEhPckt();
 }
 
 /* a row of the card list: icon and name */
-#ifdef __MWERKS__
+#if defined(__MWERKS__) && !defined(REGION_JP)
 #pragma opt_propagation off /* the original keeps &field_bag in $s1 for the cursor_w read */
 #endif
 void *fbag_item1_draw(void *list, unsigned short i, int x, int y)
 {
+#ifndef REGION_JP
     FieldBag *b = &field_bag;
+#endif
     int id = field_bag.ids1[i];
     unsigned short *name = YgSys_GetStrFromResource(fld_gim_get(6), id + 0x32);
+#ifndef REGION_JP
     int w;
+#endif
 
     list = EhPckt_GuAmbientColor(list, 0xFFFFFFFF);
     list = EhGimPckt_SetTextureSimple(list, field_bag.gim_frame);
@@ -749,13 +851,17 @@ void *fbag_item1_draw(void *list, unsigned short i, int x, int y)
     YgFont_SetEhPckt(list);
     YgFont_SetSize(0xF, 0xF);
     YgFont_SetShadowFlg(1);
-    YgFont_SetRubyCharFlg(YgSys_GetLang() == 0);
+    YgFont_SetRubyCharFlg(BAG_LANG() == 0);
     YgFont_SetDefaultColor(0xFF000000);
+#ifdef REGION_JP
+    YgFont_PrintLineFit64((x + 0x21) * 64, (y + 1) * 64, (field_bag.w[1].cursor_w - 0x21) * 64, name);
+#else
     w = b->w[1].cursor_w - 10;
-    YgFont_PrintLineFit64((x + 0x21) * 64, (y + (YgSys_GetLang() == 0 ? 1 : 5)) * 64, w * 64, name);
+    YgFont_PrintLineFit64((x + 0x21) * 64, (y + (BAG_LANG() == 0 ? 1 : 5)) * 64, w * 64, name);
+#endif
     return YgFont_GetEhPckt();
 }
-#ifdef __MWERKS__
+#if defined(__MWERKS__) && !defined(REGION_JP)
 #pragma opt_propagation reset
 #endif
 
@@ -854,22 +960,30 @@ void fbag_help(void)
 
     switch (field_bag.tab) {
     case 0:
+#ifndef REGION_JP
         if (b->sel[0] >= 0) {
+#endif
             id = b->ids0[b->sel[0]];
             if (((int *)st->w[6])[id] > 0)
                 fmsg_set_text(YgSys_GetStrFromResource(fld_gim_get(6), id + 100), 0);
             else
                 fmsg_set_text(0, 0);
+#ifndef REGION_JP
         }
+#endif
         break;
     case 1:
+#ifndef REGION_JP
         if (b->sel[1] >= 0) {
+#endif
             id = b->ids1[b->sel[1]];
             if (((int *)st->w[7])[id] > 0)
                 fmsg_set_text(YgSys_GetStrFromResource(fld_gim_get(6), id + 0x96), 0);
             else
                 fmsg_set_text(0, 0);
+#ifndef REGION_JP
         }
+#endif
         break;
     }
 }
