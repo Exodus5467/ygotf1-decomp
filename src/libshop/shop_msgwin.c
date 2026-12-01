@@ -210,6 +210,62 @@ const struct {
     int dx, dy;
 } shop_msg_icon_spr = { 0x38, 0x4A, 14, 14, -20, -20 };
 
+#ifdef REGION_JP
+extern unsigned int YgFont_GetStrBoxSize(int w, int h, unsigned short *text);
+void shop_msgwin_draw(unsigned int **list)
+{
+    ShopMsgWin *m = &shop_msg;
+    MenuItemDef *d = &shop_msg.def;
+    unsigned short flags;
+    ShopMsgLine *l;
+    int i;
+    int y;
+    int h;
+    int off;
+    int adj;
+    float fh;
+    int x0, y0, w0, h0;
+
+    if (shop_msg.state == 0)
+        return;
+    YgFont_SetRubyCharFlg(0);
+    ygBasicWindow_Draw((void **)list, &m->menu);
+    if (m->text != 0) {
+        flags = shop_msg_font_push();
+        for (i = 0; i <= m->line; i++) {
+            l = &m->lines[i];
+            if (l->w > 0) {
+                if (l->y < 0x110) {
+                    *list = EhPckt_GuScissor(*list, l->x, l->y, l->w + 1,
+                                             l->y + l->h + 1 < 0x110 ? l->h + 1 : 0x110 - l->y);
+                    *list = EhPckt_GuEnable(*list, 2);
+                }
+                if (l->y < 0x110) {
+                    fh = YgFont_GetStrHeight() / 64.0f;
+                    off = (int)(m->page * ((1.0f + fh) * m->n_lines));
+                    adj = -off;
+                    ygBasicWindow_GetWndStringRect(&m->menu, &m->def, &x0, &y0, &w0, &h0);
+                    if (off > 0)
+                        adj = -((unsigned short)YgFont_GetStrBoxSize(w0 << 6, (off + 2) << 6, m->text) >> 6);
+                    YgFont_SetEhPckt(*list);
+                    YgFont_PrintBox64(x0 << 6, (y0 + adj) << 6, w0 << 6, 0x4400, m->text, -1);
+                    *list = YgFont_GetEhPckt();
+                }
+                *list = EhPckt_GuDisable(*list, 2);
+            }
+        }
+        shop_msg_font_pop(flags);
+    }
+    if (m->input != 0 && shop_msg_typing() == 0 && shop_msgwin_moving() == 0 && m->icon != 0) {
+        y = d->x + d->w;
+        h = d->y + d->h;
+        *list = EhPckt_GuAmbientColor(*list, 0xFFFFFFFF);
+        *list = EhGimPckt_SetTextureSimple(*list, m->icon);
+        shop_draw_icon(list, y + shop_msg_icon_spr.dx, h + shop_msg_icon_spr.dy, 0, shop_msg_icon_spr.u,
+                       shop_msg_icon_spr.v, shop_msg_icon_spr.w, shop_msg_icon_spr.h, ((unsigned int)m->blink / 10) & 1);
+    }
+}
+#else
 void shop_msgwin_draw(unsigned int **list)
 {
     ShopMsgWin *m = &shop_msg;
@@ -273,6 +329,7 @@ void shop_msgwin_draw(unsigned int **list)
                        shop_msg_icon_spr.v, shop_msg_icon_spr.w, shop_msg_icon_spr.h, ((unsigned int)m->blink / 10) & 1);
     }
 }
+#endif
 
 void shop_msgwin_set_size(int size)
 {
@@ -534,9 +591,15 @@ void shop_msg_measure(void)
 {
     ShopMsgWin *m = &shop_msg;
     ShopMsgLine *l;
+#ifdef REGION_JP
+    int c;
+    int i;
+    unsigned short flags;
+#else
     unsigned short flags;
     int c;
     int i;
+#endif
 
     if (shop_msg.text == 0)
         return;
@@ -548,8 +611,10 @@ void shop_msg_measure(void)
         l = &m->lines[i];
         l->len = YgFont_PrintBox64(m->lines[i].x << 6, m->lines[i].y << 6, m->line_w << 6,
                                     (m->lines[i].h + 2) << 6, m->text + c, -1);
+#ifndef REGION_JP
         if ((unsigned int)(c + l->len) < YgSys_wcslen(m->text) && m->text[c + l->len] == ' ')
             l->len++;
+#endif
         c += l->len;
     }
     shop_msg_font_pop(flags);

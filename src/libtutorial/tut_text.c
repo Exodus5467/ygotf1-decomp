@@ -218,6 +218,62 @@ int tut_text_update(void)
     return t->done;
 }
 
+#ifdef REGION_JP
+extern unsigned int YgFont_GetStrBoxSize(int w, int h, unsigned short *text);
+void tut_text_draw(void **list)
+{
+    TutText *t = &tut_tb;
+    MenuItemDef *d = &tut_tb.def;
+    unsigned short flags;
+    int i;
+    TutLine *l;
+    int y;
+    int h;
+    int x0, y0, w0, h0;
+    int off;
+    int adj;
+    float fh;
+
+    if (tut_tb.state == 0)
+        return;
+    YgFont_SetRubyCharFlg(0);
+    ygBasicWindow_Draw(list, &t->menu);
+    if (t->text != 0) {
+        flags = tut_text_font_begin();
+        for (i = 0; i <= t->cur; i++) {
+            l = &t->line[i];
+            if (l->w > 0) {
+                if (l->y < 0x110) {
+                    *list = EhPckt_GuScissor(*list, l->x, l->y, l->w + 1,
+                                             l->y + l->h + 1 < 0x110 ? l->h + 1 : 0x110 - l->y);
+                    *list = EhPckt_GuEnable(*list, 2);
+                }
+                if (l->y < 0x110) {
+                    fh = YgFont_GetStrHeight() / 64.0f;
+                    off = (int)(t->page * ((1.0f + fh) * t->lines));
+                    adj = -off;
+                    ygBasicWindow_GetWndStringRect(&t->menu, &t->def, &x0, &y0, &w0, &h0);
+                    if (off > 0)
+                        adj = -((unsigned short)YgFont_GetStrBoxSize(w0 << 6, (off + 2) << 6, t->text) >> 6);
+                    YgFont_SetEhPckt(*list);
+                    YgFont_PrintBox64(x0 << 6, (y0 + adj) << 6, w0 << 6, 0x4400, t->text, -1);
+                    *list = YgFont_GetEhPckt();
+                }
+                *list = EhPckt_GuDisable(*list, 2);
+            }
+        }
+        tut_text_font_end(flags);
+    }
+    if (t->wait != 0 && tut_text_typing() == 0 && tut_text_anim_busy() == 0 && t->icon != 0) {
+        y = d->x + d->w;
+        h = d->y + d->h;
+        *list = EhPckt_GuAmbientColor(*list, 0xFFFFFFFF);
+        *list = EhGimPckt_SetTextureSimple(*list, t->icon);
+        tut_text_icon(list, y + tut_text_icon_spr.dx, h + tut_text_icon_spr.dy, 0, tut_text_icon_spr.u,
+                      tut_text_icon_spr.v, tut_text_icon_spr.w, tut_text_icon_spr.h, (t->blink / 10) & 1);
+    }
+}
+#else
 void tut_text_draw(void **list)
 {
     TutText *t = &tut_tb;
@@ -281,6 +337,7 @@ void tut_text_draw(void **list)
                       tut_text_icon_spr.v, tut_text_icon_spr.w, tut_text_icon_spr.h, (t->blink / 10) & 1);
     }
 }
+#endif
 
 int tut_text_done(void)
 {
@@ -450,6 +507,36 @@ void tut_text_advance(void)
     }
 }
 
+#ifdef REGION_JP
+void tut_text_layout(void)
+{
+    TutText *t = &tut_tb;
+    int i;
+    unsigned short flags = tut_text_font_begin();
+    int lh;
+    int x, y, w, h;
+
+    tut_tb.cur = 0;
+    tut_tb.pos = 0;
+    ygBasicWindow_GetWndStringRect(&tut_tb.menu, &tut_tb.def, &x, &y, &w, &h);
+    tut_tb.text_w = w;
+    lh = YgFont_GetStrHeight() >> 6;
+    i = 0;
+    if (tut_tb.lines > 0) {
+        do {
+            t->line[i].x = x;
+            t->line[i].y = y + i * lh;
+            t->line[i].w = 0;
+            t->line[i].h = lh;
+            t->line[i].start = 0;
+            if (YgSys_GetSaleZone() != 0)
+                t->line[i].y += i;
+            i++;
+        } while (i < t->lines);
+    }
+    tut_text_font_end(flags);
+}
+#else
 void tut_text_layout(void)
 {
     TutText *t = &tut_tb;
@@ -460,6 +547,9 @@ void tut_text_layout(void)
     int lh;
     int i;
 
+#ifdef REGION_JP
+    g = 1;
+#else
     switch (YgSys_GetSaleZone()) {
     case 0:
     case 1:
@@ -468,6 +558,7 @@ void tut_text_layout(void)
     default:
         g = 3;
     }
+#endif
     t->cur = 0;
     t->pos = 0;
     ygBasicWindow_GetWndStringRect(&t->menu, d, &x, &y, &w, &h);
@@ -484,7 +575,34 @@ void tut_text_layout(void)
     }
     tut_text_font_end(flags);
 }
+#endif
 
+#ifdef REGION_JP
+void tut_text_relayout(void)
+{
+    TutText *t = &tut_tb;
+    int i;
+    unsigned short flags = tut_text_font_begin();
+    int x, y, w, h;
+    int lh;
+
+    tut_tb.def.x = (int)tut_tb.pos2[0];
+    tut_tb.def.y = (int)tut_tb.pos2[1];
+    ygBasicWindow_GetWndStringRect(&tut_tb.menu, &tut_tb.def, &x, &y, &w, &h);
+    lh = (YgFont_GetStrHeight() >> 6) + 1;
+    i = 0;
+    if (tut_tb.lines > 0) {
+        do {
+            t->line[i].x = x;
+            t->line[i].y = y + i * lh;
+            if (YgSys_GetSaleZone() != 0)
+                t->line[i].y += i;
+            i++;
+        } while (i < t->lines);
+    }
+    tut_text_font_end(flags);
+}
+#else
 void tut_text_relayout(void)
 {
     TutText *t = &tut_tb;
@@ -495,6 +613,9 @@ void tut_text_relayout(void)
     int i;
     int g;
 
+#ifdef REGION_JP
+    g = 1;
+#else
     switch (YgSys_GetSaleZone()) {
     case 0:
     case 1:
@@ -503,6 +624,7 @@ void tut_text_relayout(void)
     default:
         g = 3;
     }
+#endif
     t->def.x = (int)t->pos2[0];
     t->def.y = (int)t->pos2[1];
     ygBasicWindow_GetWndStringRect(&t->menu, d, &x, &y, &w, &h);
@@ -515,6 +637,7 @@ void tut_text_relayout(void)
     }
     tut_text_font_end(flags);
 }
+#endif
 
 /* frame-th w x h cell of a strip */
 void tut_text_icon(void **list, int x, int y, int z, int u, int v, int w, int h, int frame)
@@ -532,6 +655,9 @@ unsigned short tut_text_font_begin(void)
     int g;
 
     flags = YgFont_GetDrawOption();
+#ifdef REGION_JP
+    g = 1;
+#else
     switch (YgSys_GetSaleZone()) {
     case 0:
     case 1:
@@ -540,6 +666,7 @@ unsigned short tut_text_font_begin(void)
     default:
         g = 3;
     }
+#endif
     if (YgSys_GetSaleZone() == 0) {
         YgFont_SetJpnTabooFlg(1);
         YgFont_SetRubyCharFlg(t->flag8000);
@@ -562,6 +689,31 @@ void tut_text_font_end(unsigned short flags)
 }
 
 /* split the text from pos into the lines of a page (a space at a line end is skipped) */
+#ifdef REGION_JP
+void tut_text_paginate(void)
+{
+    TutText *t = &tut_tb;
+    int pos;
+    int i;
+    unsigned short flags;
+    int e;
+
+    if (tut_tb.text == 0)
+        return;
+    flags = tut_text_font_begin();
+    YgFont_SetDefaultColor(0);
+    pos = t->pos;
+    for (i = 0; i < t->lines; i++) {
+        TutLine *l = &t->line[i];
+
+        l->start = pos;
+        l->count = YgFont_PrintBox64(l->x << 6, l->y << 6, t->text_w << 6, (l->h + 2) << 6, t->text + pos, -1);
+        e = pos + l->count;
+        pos += l->count;
+    }
+    tut_text_font_end(flags);
+}
+#else
 void tut_text_paginate(void)
 {
     TutText *t = &tut_tb;
@@ -589,3 +741,4 @@ void tut_text_paginate(void)
     }
     tut_text_font_end(flags);
 }
+#endif

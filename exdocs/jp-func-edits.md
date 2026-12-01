@@ -188,3 +188,17 @@ uma função, com os operandos relocados mascarados e a lista de chamadas do ori
   (JP só tem os arquivos `_j` e `_e`; `lg_apchCIPName`/`mName` = `{j, e, j, j, j, j}`).
 - `dk_mode`: mapear o bloco (0x1C8 em 0x882271C) não basta, `dk_set_mode` é uma reescrita (small); revertido.
 - `f_date`: o JP não tem `fdate_text_us` (bloco de dados 0x14, sem a tabela de sufixos), e `fdate_draw` é reescrita pequena.
+
+## Atualização 2026-12-01 (6): 716/783, janelas de mensagem (tier 2)
+
+`t_msg`, `f_msg`, `shop_msgwin` e `tut_text` em C (mesmas quatro funções, mesma receita; gate 23/23 nas duas regiões).
+
+- **paginate/measure**: o JP não pula o espaço depois da quebra (sem `YgSys_wcslen`, sem `count++`); ordem dos locais `pos, i, flags`
+  (`c, i, flags` no shop) para os registradores saírem `flags=s2, i=s3, pos=s4`.
+- **layout/place (relayout)**: estilo misto do original: o início usa `tmsg.x` direto (global), o laço usa `m->line[i]`. Forma que bate:
+  `i = 0; if (G.nlines > 0) { do { ...; i++; } while (i < m->nlines); }` com `int i` declarado antes de `flags`, e `y += i` (sem `gap`).
+  O `shop_msg_layout/place` já batiam só com `gap = 1`.
+- **draw (190 palavras)**: o JP não tem o `switch (YgSys_GetSaleZone())` do laço; usa `l->y`/`l->h` direto (sem `y`/`h` locais),
+  `off = (int)(page * ((1.0f + fh) * nlines))` e, quando `off > 0`, `adj = -((unsigned short)YgFont_GetStrBoxSize(w<<6, (off+2)<<6, text) >> 6)`
+  (o `YgFont_GetStrBoxSize` é um import de libehsys, declarado no próprio arquivo). Condição do scissor: `l->y + l->h + 1 < 0x110 ? l->h + 1 : 0x110 - l->y`.
+- Scratch (gitignored): `build/_msgjp.py`, `build/_wrapjp.py FILE FUNC NEWFILE` (embrulha a função em `#ifdef REGION_JP ... #else ... #endif`).

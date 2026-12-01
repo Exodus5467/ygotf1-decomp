@@ -162,6 +162,62 @@ int fmsg_update(void)
     return m->done;
 }
 
+#ifdef REGION_JP
+extern unsigned int YgFont_GetStrBoxSize(int w, int h, unsigned short *text);
+void fmsg_draw(void **list)
+{
+    FieldMsg *const m = &field_msg;
+    MenuItemDef *const d = &field_msg.def;
+    unsigned short flags;
+    FieldMsgLine *l;
+    int i;
+    int y;
+    int h;
+    int off;
+    int adj;
+    float fh;
+    int x, yy, w, hh;
+
+    if (field_msg.state == 0)
+        return;
+    YgFont_SetRubyCharFlg(0);
+    ygBasicWindow_Draw(list, &m->menu);
+    if (m->text != 0) {
+        flags = fmsg_font_begin();
+        for (i = 0; i <= m->cur; i++) {
+            l = &m->line[i];
+            if (l->shown > 0) {
+                if (l->y < 0x110) {
+                    *list = EhPckt_GuScissor(*list, l->x, l->y, l->shown + 1,
+                                             l->y + l->h + 1 < 0x110 ? l->h + 1 : 0x110 - l->y);
+                    *list = EhPckt_GuEnable(*list, 2);
+                }
+                if (l->y < 0x110) {
+                    fh = YgFont_GetStrHeight() / 64.0f;
+                    off = (int)(m->page * ((1.0f + fh) * m->nlines));
+                    adj = -off;
+                    ygBasicWindow_GetWndStringRect(&m->menu, &m->def, &x, &yy, &w, &hh);
+                    if (off > 0)
+                        adj = -((unsigned short)YgFont_GetStrBoxSize(w << 6, (off + 2) << 6, m->text) >> 6);
+                    YgFont_SetEhPckt(*list);
+                    YgFont_PrintBox64(x << 6, (yy + adj) << 6, w << 6, 0x4400, m->text, -1);
+                    *list = YgFont_GetEhPckt();
+                }
+                *list = EhPckt_GuDisable(*list, 2);
+            }
+        }
+        fmsg_font_end(flags);
+    }
+    if (m->input != 0 && fmsg_waiting() == 0 && fmsg_moving() == 0 && m->cursor != 0) {
+        int cy = d->x + d->w;
+        int ch = d->y + d->h;
+        *list = EhPckt_GuAmbientColor(*list, 0xFFFFFFFF);
+        *list = EhGimPckt_SetTextureSimple(*list, m->cursor);
+        fmsg_sprite(list, cy + fmsg_cursor_spr.dx, ch + fmsg_cursor_spr.dy, 0, fmsg_cursor_spr.u, fmsg_cursor_spr.v,
+                    fmsg_cursor_spr.w, fmsg_cursor_spr.h, (m->blink / 10) & 1);
+    }
+}
+#else
 void fmsg_draw(void **list)
 {
     FieldMsg *const m = &field_msg;
@@ -225,6 +281,7 @@ void fmsg_draw(void **list)
                     fmsg_cursor_spr.w, fmsg_cursor_spr.h, (m->blink / 10) & 1);
     }
 }
+#endif
 
 int fmsg_done(void)
 {
@@ -394,6 +451,36 @@ void fmsg_type(void)
     }
 }
 
+#ifdef REGION_JP
+void fmsg_layout(void)
+{
+    FieldMsg *const m = &field_msg;
+    int i;
+    unsigned short flags = fmsg_font_begin();
+    int lh;
+    int x, y, w, h;
+
+    field_msg.cur = 0;
+    field_msg.pos = 0;
+    ygBasicWindow_GetWndStringRect(&field_msg.menu, &field_msg.def, &x, &y, &w, &h);
+    field_msg.w = w;
+    lh = YgFont_GetStrHeight() >> 6;
+    i = 0;
+    if (field_msg.nlines > 0) {
+        do {
+            m->line[i].x = x;
+            m->line[i].y = y + i * lh;
+            m->line[i].shown = 0;
+            m->line[i].h = lh;
+            m->line[i].start = 0;
+            if (YgSys_GetSaleZone())
+                m->line[i].y += i;
+            i++;
+        } while (i < m->nlines);
+    }
+    fmsg_font_end(flags);
+}
+#else
 void fmsg_layout(void)
 {
     FieldMsg *const m = &field_msg;
@@ -437,7 +524,34 @@ void fmsg_layout(void)
     }
     fmsg_font_end(flags);
 }
+#endif
 
+#ifdef REGION_JP
+void fmsg_place(void)
+{
+    FieldMsg *const m = &field_msg;
+    int i;
+    unsigned short flags = fmsg_font_begin();
+    int x, y, w, h;
+    int lh;
+
+    field_msg.def.x = field_msg.pos2.x;
+    field_msg.def.y = field_msg.pos2.y;
+    ygBasicWindow_GetWndStringRect(&field_msg.menu, &field_msg.def, &x, &y, &w, &h);
+    lh = (YgFont_GetStrHeight() >> 6) + 1;
+    i = 0;
+    if (field_msg.nlines > 0) {
+        do {
+            m->line[i].x = x;
+            m->line[i].y = y + i * lh;
+            if (YgSys_GetSaleZone())
+                m->line[i].y += i;
+            i++;
+        } while (i < m->nlines);
+    }
+    fmsg_font_end(flags);
+}
+#else
 void fmsg_place(void)
 {
     FieldMsg *const m = &field_msg;
@@ -477,6 +591,7 @@ void fmsg_place(void)
     }
     fmsg_font_end(flags);
 }
+#endif
 
 void fmsg_sprite(void **list, int x, int y, int z, int u, int v, int w, int h, int frame)
 {
@@ -531,9 +646,15 @@ void fmsg_paginate(void)
 {
     FieldMsg *const m = &field_msg;
     FieldMsgLine *l;
+#ifdef REGION_JP
+    int pos;
+    int i;
+    unsigned short flags;
+#else
     unsigned short flags;
     int pos;
     int i;
+#endif
     unsigned int end;
 
     if (field_msg.text == 0)
@@ -546,8 +667,10 @@ void fmsg_paginate(void)
         l->count = YgFont_PrintBox64(m->line[i].x << 6, m->line[i].y << 6, m->w << 6,
                                       (m->line[i].h + 2) << 6, m->text + pos, -1);
         end = pos + l->count;
+#ifndef REGION_JP
         if (end < YgSys_wcslen(m->text) && m->text[end] == ' ')
             l->count++;
+#endif
         pos += l->count;
     }
     fmsg_font_end(flags);

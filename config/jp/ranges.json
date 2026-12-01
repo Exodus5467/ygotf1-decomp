@@ -5762,8 +5762,8 @@
     "0x8838ae0": 142836752,
     "0x8838afc": 142836780
    },
-   "qualified": false,
-   "why": "fmsg_draw is medium"
+   "qualified": true,
+   "why": "edited for JP"
   },
   "f_npc": {
    "map": {
@@ -6440,8 +6440,8 @@
     "0x881c15c": 142721148,
     "0x881c178": 142721176
    },
-   "qualified": false,
-   "why": "shop_msgwin_draw is medium"
+   "qualified": true,
+   "why": "edited for JP"
   },
   "shop_open": {
    "map": {
@@ -6953,8 +6953,8 @@
     "0x880c0f0": 142655648,
     "0x880c998": 142657656
    },
-   "qualified": false,
-   "why": "tmsg_layout is large"
+   "qualified": true,
+   "why": "edited for JP"
   },
   "t_name": {
    "map": {
@@ -7165,8 +7165,8 @@
     "0x880f938": 142670072,
     "0x880f954": 142670100
    },
-   "qualified": false,
-   "why": "tut_text_draw is medium"
+   "qualified": true,
+   "why": "edited for JP"
   },
   "tut_window": {
    "map": {
