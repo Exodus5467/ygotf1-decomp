@@ -2110,8 +2110,8 @@
     "0x881a2d4": 142713316,
     "0x881a320": 142713392
    },
-   "qualified": false,
-   "why": "ds_action_step2 is medium"
+   "qualified": true,
+   "why": "edited for JP"
   },
   "ds_anim": {
    "map": {
@@ -2310,8 +2310,8 @@
     "0x88221e4": 142745668,
     "0x882225c": 142745788
    },
-   "qualified": false,
-   "why": "dt_action_step2 is medium"
+   "qualified": true,
+   "why": "edited for JP"
   },
   "dt_edraw": {
    "map": {
@@ -6194,8 +6194,8 @@
     "0x881b378": 142716412,
     "0x881b3dc": 142716512
    },
-   "qualified": false,
-   "why": "sc_action_step2 is medium"
+   "qualified": true,
+   "why": "edited for JP"
   },
   "sc_draw": {
    "map": {

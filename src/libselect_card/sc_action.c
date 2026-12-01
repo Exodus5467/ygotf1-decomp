@@ -5,6 +5,7 @@
    as button icons with labels. */
 #include "libselect_card.h"
 #include "menu.h"
+#include "region.h"
 unsigned short sc_list_filter_reset(ScList *l);
 void sc_list_sort(ScList *l, int sort, unsigned short dir);
 
@@ -268,7 +269,9 @@ void sc_action_clear_open(void)
 /* step 2: clear the list (1) or reset it (0) */
 void sc_action_step2(void)
 {
+#ifndef REGION_JP
     int done = 0;
+#endif
     MenuWidget *m = sc_action->sub;
     int r = YgSelWnd_Cont(m);
 
@@ -281,14 +284,22 @@ void sc_action_step2(void)
     case 0:
         sc_lists_reset();
         sc.nhist = 0;
+#ifndef REGION_JP
         done = 1;
+#endif
         break;
     case 1:
         sc_lists_clear();
         sc.nhist = 0;
+#ifndef REGION_JP
         done = 1;
+#endif
         break;
     }
+#ifdef REGION_JP
+    sc_action->step = 0;
+    sc_action->menu->cancelled = sc_action->menu->accepted = 0;
+#else
     if (done) {
         YgSelWnd_ReqestCloseAnim(sc_action->menu);
         sc_action->step = 10;
@@ -296,6 +307,7 @@ void sc_action_step2(void)
         sc_action->step = 0;
         sc_action->menu->cancelled = sc_action->menu->accepted = 0;
     }
+#endif
 }
 
 /* the layout picker: 4 x 2 grid of pane layouts */
@@ -384,7 +396,9 @@ void sc_action_mark_open(void)
 
     if (sc_sub_open(0x4B, 0x54, 3, (MenuDrawItemFn)sc_draw_mark_item)) {
         m = sc_action->sub;
+#ifndef REGION_JP
         m->def.max_w = 0xF4;
+#endif
         m->item_w = 0xF4;
         m->selected = 1 << YgSys_GetDeckViewMode();
         YgSelWnd_Init(m);

@@ -169,3 +169,4 @@ libduel_draw/dd_help_scene  JP: fixed layout (no language switch), PrintLine64
 libdeck/dk_action  step2 without the done close, mark_open without max_w
 libdeck/dk_fmenu  values window width, no bx recentre, PrintLine64 label
 libdeck_tutorial/dt_fmenu  fmenu values window like dk_fmenu
+libdeck_tutorial/dt_action  step2 without done, mark_open without max_w

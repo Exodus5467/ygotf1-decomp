@@ -42,7 +42,7 @@ segments:
       - [0x9208, c, ds_filter]
       - [0x9FD0, c, ds_word]
       - [0xB3D8, c, ds_fmenu]
-      - [0xCD24, asm, text_2]
+      - [0xCD24, c, ds_action]
       - [0xE43C, c, ds_anim]
       - [0xE7AC, c, ds_parts]
       - [0x111CC, c, ds_osk]
@@ -75,10 +75,10 @@ segments:
       - [0x16158, .data, ds_sort]
       - [0x16168, .data, ds_filter]
       - [0x16194, .data, ds_fmenu]
-      - [0x16244, data, data_2]
+      - [0x16244, .data, ds_action]
       - [0x16290, .data, ds_parts]
       - [0x16348, .data, ds_osk]
-      - [0x16354, data, data_3]
+      - [0x16354, data, data_2]
       - { start: 0x16370, type: bss, vram: 0x881A310, name: bss }
   - [0x16370]
 

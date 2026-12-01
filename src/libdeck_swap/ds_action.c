@@ -5,6 +5,7 @@
    labels (same source as libselect_card sc_action.c and libdeck dk_action.c). */
 #include "libdeck_swap.h"
 #include "menu.h"
+#include "region.h"
 unsigned short ds_list_filter_reset(DsList *l);
 void ds_list_sort(DsList *l, unsigned short sort, unsigned short dir);
 
@@ -364,7 +365,9 @@ void ds_action_clear_open(void)
 /* step 2: clear or reset the list */
 void ds_action_step2(void)
 {
+#ifndef REGION_JP
     int done = 0;
+#endif
     MenuWidget *m = ds_action->sub;
     int r = YgSelWnd_Cont(m);
 
@@ -377,14 +380,22 @@ void ds_action_step2(void)
     case 0:
         ds_lists_reset();
         ds.nhist = 0;
+#ifndef REGION_JP
         done = 1;
+#endif
         break;
     case 1:
         ds_lists_clear();
         ds.nhist = 0;
+#ifndef REGION_JP
         done = 1;
+#endif
         break;
     }
+#ifdef REGION_JP
+    ds_action->step = 0;
+    ds_action->menu->cancelled = ds_action->menu->accepted = 0;
+#else
     if (done) {
         YgSelWnd_ReqestCloseAnim(ds_action->menu);
         ds_action->step = 10;
@@ -392,6 +403,7 @@ void ds_action_step2(void)
         ds_action->step = 0;
         ds_action->menu->cancelled = ds_action->menu->accepted = 0;
     }
+#endif
 }
 
 

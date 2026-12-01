@@ -4,6 +4,7 @@
    operations (rename, clear, reset, ...), pane layout picker (2x4 grid of layouts), "new" mark
    picker with its confirmation; the items drawn as button icons with labels. */
 #include "libdeck_tutorial.h"
+#include "region.h"
 
 typedef struct DtButton {
     unsigned short res;
@@ -379,7 +380,9 @@ void dt_action_deck_open(void)
 /* step 2 */
 void dt_action_step2(void)
 {
+#ifndef REGION_JP
     int done = 0;
+#endif
     MenuWidget *m = dt_action->sub;
     int r = YgSelWnd_Cont(m);
 
@@ -398,16 +401,24 @@ void dt_action_step2(void)
     case 2:
         dt_lists_reset();
         dt_undo_count = 0;
+#ifndef REGION_JP
         done = 1;
+#endif
         break;
     case 3:
         dt_deck_clear();
         dt_undo_count = 0;
+#ifndef REGION_JP
         done = 1;
+#endif
         break;
     case 4:   /* no deck name input in the lesson */
         break;
     }
+#ifdef REGION_JP
+    dt_action->step = 0;
+    dt_action->menu->cancelled = dt_action->menu->accepted = 0;
+#else
     if (done) {
         YgSelWnd_ReqestCloseAnim(dt_action->menu);
         dt_action->step = 10;
@@ -415,6 +426,7 @@ void dt_action_step2(void)
         dt_action->step = 0;
         dt_action->menu->cancelled = dt_action->menu->accepted = 0;
     }
+#endif
 }
 
 /* the layout picker: 4 x 2 grid of pane layouts */
@@ -503,7 +515,9 @@ void dt_action_mark_open(void)
 
     if (dt_sub_open(0x4B, 0x54, 3, (MenuDrawItemFn)dt_draw_mark_item)) {
         m = dt_action->sub;
+#ifndef REGION_JP
         m->def.max_w = 0xF4;
+#endif
         m->item_w = 0xF4;
         m->selected = 1 << YgSys_GetDeckViewMode();
         YgSelWnd_Init(m);
