@@ -207,6 +207,32 @@
    "qualified": true,
    "why": ""
   },
+  "common/ehsys/ehscegu": {
+   "map": {
+    "0x883ceb0": 142854608,
+    "0x883cfa8": 142854856
+   },
+   "qualified": true,
+   "why": ""
+  },
+  "common/ehsys/ehscript": {
+   "map": {
+    "0x883cfa8": 142854856,
+    "0x883d33c": 142855772,
+    "0x88ee0a4": 143518100,
+    "0x88ee0c8": 143518136
+   },
+   "qualified": true,
+   "why": ""
+  },
+  "common/ehsys/ehsys": {
+   "map": {
+    "0x883d33c": 142855772,
+    "0x883d708": 142856744
+   },
+   "qualified": true,
+   "why": ""
+  },
   "common/tgdraw/tgMaterialAnimFn": {
    "map": {
     "0x883da4c": 142857580,
@@ -1452,16 +1478,6 @@
    "map": {
     "0x88126f8": 142681400,
     "0x8813108": 142683976
-   },
-   "qualified": true,
-   "why": ""
-  },
-  "sys": {
-   "map": {
-    "0x883ceb0": 142854608,
-    "0x883d708": 142856744,
-    "0x88ee0a4": 143518100,
-    "0x88ee0c8": 143518136
    },
    "qualified": true,
    "why": ""

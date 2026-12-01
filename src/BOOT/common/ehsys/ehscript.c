@@ -1,7 +1,7 @@
-// @range 0x0883CEB0-0x0883D708
+// @range 0x0883CFA8-0x0883D33C
 // @data 0x088EE0A4-0x088EE0C8
-/* System glue: display defaults, the "ehscript" scene thread (one gmodule at a time, cooperative
-   with BOOT's main loop), init order and the per-scene state stack. */
+/* original file: common\ehsys\ehscript.c (JP BOOT debug info, symbols/jp/BOOT.files.tsv); was the middle of sys.c
+   The "ehscript" scene thread: one gmodule at a time, cooperative with BOOT's main loop. */
 #include "psp.h"
 #include "libc.h"
 #include "ehsys.h"
@@ -11,34 +11,6 @@
 int EhFile_NbReadModule(int dir, const char *name, EhfileCallback cb, void *arg);
 int lEhScript_ThreadMain(SceSize args, void *argp);
 static int lEhScript_ModuleRead_FinishCB(void *arg, int module_id);
-
-void Eh_sceGuWorkInit(void)
-{
-    memset(&EhSceGuWork, 0, sizeof EhSceGuWork);
-    EhSceGuWork.width = 480;
-    EhSceGuWork.height = 272;
-    EhSceGuWork.scissor_x = 0;
-    EhSceGuWork.scissor_y = 0;
-    EhSceGuWork.scissor_w = 480;
-    EhSceGuWork.scissor_h = 272;
-    EhSceGuWork.scissor_on = 0;
-    EhSceGuWork.tfunc = 0;
-    EhSceGuWork.tfunc_comp = 1;
-    EhSceGuWork.tfunc_double = 0;
-    EhSceGuWork.tex_map = 0;
-    EhSceGuWork.tex_proj = 0;
-    EhSceGuWork.clear_depth = 0;
-    EhSceGuWork.clear_color = 0;
-    EhSceGuWork.clear_stencil = 0;
-    EhSceGuWork.tex_psm = 0;
-    EhSceGuWork.near_z = 50000;
-    EhSceGuWork.far_z = 10000;
-    EhSceGuWork.prim = 0;
-    EhSceGuWork.sprite_size[0] = 16;
-    EhSceGuWork.sprite_size[1] = 16;
-    EhSceGuWork.sprite_size[2] = 16;
-    EhSceGuWork.sprite_size[3] = 16;
-}
 
 int EhScript_Init(const char *name, int dir, void (*static_fn)(void))
 {
@@ -169,80 +141,4 @@ static int lEhScript_ModuleRead_FinishCB(void *arg, int module_id)
         return 0;
     ((EhscriptCtx *)arg)->module_id = module_id;
     return 1;
-}
-
-int EhSys_Init(SysInitCfg *cfg)
-{
-    EhGe_Init(cfg->gfx_mode, cfg->fps == 30 ? 30 : 60);
-    EhFile_Init(&cfg->dirs);
-    EhModule_Init(cfg->modmgr_arg1, cfg->modmgr_arg2);
-    EhPckt_Init(&cfg->lEhMain_PacketArea);
-    EhPad_Init();
-    EhGimMng_Init();
-    return 1;
-}
-
-int EhSys_VSync(void)
-{
-    EhGe_Flip();
-    EhPckt_Exec();
-    EhPad_VSync();
-    return 1;
-}
-
-int EhSys_MainProc(void)
-{
-    SysStateStack *ss = &lEhSys_esl;
-
-    if (ss->st[ss->index].update)
-        ss->st[ss->index].update();
-    return ss->st[ss->index].id;
-}
-
-int EhSys_ChangeMode(int id, int (*update)(void), int (*exit)(void))
-{
-    SysStateStack *ss = &lEhSys_esl;
-    int prev = ss->st[ss->index].id;
-
-    if (ss->st[ss->index].exit)
-        ss->st[ss->index].exit();
-    ss->st[ss->index].id = id;
-    ss->st[ss->index].update = update;
-    ss->st[ss->index].exit = exit;
-    return prev;
-}
-
-int EhSys_PushMode(int id, int (*update)(void), int (*exit)(void))
-{
-    int prev = lEhSys_esl.st[lEhSys_esl.index].id;
-
-    lEhSys_esl.index++;
-    lEhSys_esl.st[lEhSys_esl.index].id = id;
-    lEhSys_esl.st[lEhSys_esl.index].update = update;
-    lEhSys_esl.st[lEhSys_esl.index].exit = exit;
-    return prev;
-}
-
-int EhSys_PopMode(void)
-{
-    SysStateStack *ss = &lEhSys_esl;
-    int prev = ss->st[ss->index].id;
-
-    if (ss->st[ss->index].exit)
-        ss->st[ss->index].exit();
-    ss->st[ss->index].id = -1;
-    ss->st[ss->index].update = 0;
-    ss->st[ss->index].exit = 0;
-    ss->index--;
-    return prev;
-}
-
-int EhSys_GetMode(void)
-{
-    return lEhSys_esl.st[lEhSys_esl.index].id;
-}
-
-int (*EhSys_GetProc(void))(void)
-{
-    return lEhSys_esl.st[lEhSys_esl.index].update;
 }
