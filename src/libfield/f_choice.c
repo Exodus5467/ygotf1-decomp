@@ -3,6 +3,7 @@
 /* Menu of five choices of the scene commands (field_choice): a title window and a list of the
    texts 0x2B..0x2F of the field table; returns 1..5 for the choice, 0 when cancelled. */
 #include "libfield.h"
+#include "region.h"
 
 int YgFont_GetStrWidth(unsigned short *text);
 
@@ -117,8 +118,8 @@ void fcho_list_setup(void)
     w->count = 5;
     w->item_w = fcho_list_width() + 8;
     /* the second test of the language is in the original */
-    w->item_h = YgSys_GetLang() == 0 ? 0x19 : YgSys_GetLang() == 0 ? 0x11 : 0x13;
-    w->cursor_h = YgSys_GetLang() == 0 ? 0x17 : YgSys_GetLang() == 0 ? 0xF : 0x11;
+    w->item_h = RUBY_LANG() == 0 ? 0x19 : RUBY_LANG() == 0 ? 0x11 : 0x13;
+    w->cursor_h = RUBY_LANG() == 0 ? 0x17 : RUBY_LANG() == 0 ? 0xF : 0x11;
     w->draw_item = (MenuDrawItemFn)fcho_list_item;
     w->heap = fld_heap_get();
     YgSelWnd_Init(w);
@@ -146,7 +147,7 @@ void *fcho_list_item(void *list, unsigned int i, int x, int y)
 {
     int id = ((unsigned short *)fcho_texts)[i & 0xFFFF];
 
-    YgFont_SetRubyCharFlg(YgSys_GetLang() == 0);
+    YgFont_SetRubyCharFlg(RUBY_LANG() == 0);
     YgFont_SetEhPckt(list);
     YgFont_SetSize(15, 15);
     YgFont_SetShadowFlg(1);

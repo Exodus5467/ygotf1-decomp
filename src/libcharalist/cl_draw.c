@@ -5,6 +5,7 @@
    (bust-up sliding in, profile text, rank, voice test bar). */
 #include "libcharalist.h"
 #include "allegrex.h"
+#include "region.h"
 
 unsigned int *EhPckt_GuClearColor(unsigned int *list, unsigned int color);
 unsigned int *EhPckt_GuClearStencil(unsigned int *list, unsigned int z);
@@ -472,7 +473,7 @@ void cl_draw_name(int x, int y, int w, unsigned short id)
         YgFont_SetRubyCharFlg(1);
         y -= (YgFont_GetStrHeight() - h) >> 6;
     }
-    YgFont_PrintLineFit64(x * 64, y * 64, w * 64, YgSys_GetChrNameFromID(0, id));
+    CL_NAME_PRINT(x * 64, y * 64, w * 64, YgSys_GetChrNameFromID(0, id));
     YgFont_SetRubyCharFlg(0);
 }
 

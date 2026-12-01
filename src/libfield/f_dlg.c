@@ -3,6 +3,7 @@
 /* Yes/no dialog of the field (field_dlg) and the panel of the face buttons of the scene commands:
    which buttons are offered and which one was pressed. */
 #include "libfield.h"
+#include "region.h"
 
 int YgFont_GetStrWidth(unsigned short *text);
 unsigned short YgSys_GetAssignButton(int flag);
@@ -59,7 +60,7 @@ void fld_dlg_open(unsigned short *text, int buttons, int button)
     d->y = 0;
     d->pad_b = 0;
     d->text = text;
-    d->font_flag8000 = YgSys_GetLang() == 0;
+    d->font_flag8000 = RUBY_LANG() == 0;
     d->font_size = 0xD;
     d->text_color = 0xFF000000;
     w->no_cancel = 1;

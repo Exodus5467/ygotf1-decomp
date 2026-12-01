@@ -11,6 +11,10 @@
 #define HINT_X2 232
 #define WORD_LEN 24            /* search word / deck name characters */
 #define OSK_MAX_WORD 9
+/* "Japanese text?" tests (ruby line, item heights): JP asks the sale zone, US the language */
+#define RUBY_LANG() YgSys_GetSaleZone()
+/* duelist name of the charalist: JP prints it without fitting */
+#define CL_NAME_PRINT YgFont_PrintLine64
 #else
 #define SORT_MENU_ITEM_W 0x88
 #define HINT_X0 14
@@ -18,6 +22,8 @@
 #define HINT_X2 208
 #define WORD_LEN 32
 #define OSK_MAX_WORD 0x10
+#define RUBY_LANG() YgSys_GetLang()
+#define CL_NAME_PRINT YgFont_PrintLineFit64
 #endif
 
 #endif

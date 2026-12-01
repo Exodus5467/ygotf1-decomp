@@ -3,6 +3,7 @@
 /* HUD of the field: the room name window, the event icon of the cell the player stands on, the
    blinking of the HUD parts, the slide-in of a part, the text callbacks of the menus. */
 #include "libfield.h"
+#include "region.h"
 int fld_bg_id(void);
 FieldStory *fld_story_get(void);
 
@@ -305,8 +306,8 @@ void fld_sctab_open(void)
     w->item_w = ((const unsigned short *)((const char *)field_sctab_item_w + lang * 10))[(int)t->texts2[2]];
     w->scroll = 0;
     w->selected = 0;
-    w->item_h = YgSys_GetLang() == 0 ? 0x11 : 0x13;
-    w->cursor_h = YgSys_GetLang() == 0 ? 0xF : 0x11;
+    w->item_h = RUBY_LANG() == 0 ? 0x11 : 0x13;
+    w->cursor_h = RUBY_LANG() == 0 ? 0xF : 0x11;
     w->draw_item = (MenuDrawItemFn)fld_sctab_draw_text;
     w->heap = fld_heap_get();
     YgSelWnd_Init(&t->w1);
@@ -349,8 +350,8 @@ void fld_sctab_open2(void)
     w->item_w = 0x41;
     w->scroll = 0;
     w->selected = 0;
-    w->item_h = YgSys_GetLang() == 0 ? 0x11 : 0x13;
-    w->cursor_h = YgSys_GetLang() == 0 ? 0xF : 0x11;
+    w->item_h = RUBY_LANG() == 0 ? 0x11 : 0x13;
+    w->cursor_h = RUBY_LANG() == 0 ? 0xF : 0x11;
     w->draw_item = (MenuDrawItemFn)fld_sctab_draw_text2;
     w->heap = fld_heap_get();
     YgSelWnd_Init(&t->w2);
@@ -641,7 +642,7 @@ void fld_hud_name_init(void)
     d->color = 0xFFFFFFFF;
     d->text = YgSys_GetStrFromResource(fld_gim_get(8), g);
     d->font_flag4 = 1;
-    d->font_flag8000 = YgSys_GetLang() == 0;
+    d->font_flag8000 = RUBY_LANG() == 0;
     d->font_size = 15;
     {
         int neg = -1;
