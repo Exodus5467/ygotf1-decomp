@@ -119,8 +119,13 @@ void YgSys_ModeShift_ForceJump(unsigned short from, unsigned short scene, unsign
 #endif
 
 const char *lg_apchCIPName[6] = {
+#ifdef REGION_JP
+    "card/cardh_j.cip", "card/cardh_e.cip", "card/cardh_j.cip",
+    "card/cardh_j.cip", "card/cardh_j.cip", "card/cardh_j.cip",
+#else
     "card/cardh_j.cip", "card/cardh_e.cip", "card/cardh_g.cip",
     "card/cardh_f.cip", "card/cardh_i.cip", "card/cardh_s.cip",
+#endif
 };
 
 void *YgSysCIP_CreateHandle(void *handle, int bufsize, int prefetch)
@@ -137,8 +142,13 @@ void *YgSysCIP_CreateHandle(void *handle, int bufsize, int prefetch)
 }
 
 const char *lg_apchCIPmName[6] = {
+#ifdef REGION_JP
+    "card/cardm_j.cip", "card/cardm_e.cip", "card/cardm_j.cip",
+    "card/cardm_j.cip", "card/cardm_j.cip", "card/cardm_j.cip",
+#else
     "card/cardm_j.cip", "card/cardm_e.cip", "card/cardm_g.cip",
     "card/cardm_f.cip", "card/cardm_i.cip", "card/cardm_s.cip",
+#endif
 };
 
 void *YgSysCIP_CreateMiddleHandle(void *handle, int bufsize, int prefetch)

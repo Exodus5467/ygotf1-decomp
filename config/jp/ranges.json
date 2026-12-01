@@ -98,10 +98,12 @@
     "0x8853a2c": 142947080,
     "0x8854920": 142950908,
     "0x88b4960": 143291424,
-    "0x88b499c": 143291484
+    "0x88b499c": 143291484,
+    "0x88ef28c": 143522444,
+    "0x88ef468": 143522760
    },
-   "qualified": false,
-   "why": "data 0x88ef28c-0x88ef468 size changed (0x1dc -> 0x13c)"
+   "qualified": true,
+   "why": "edited for JP"
   },
   "crt0": {
    "map": {
@@ -191,10 +193,12 @@
   "ehf_cmd": {
    "map": {
     "0x8822f84": 142748324,
-    "0x8823bd0": 142751472
+    "0x8823bd0": 142751472,
+    "0x88ed200": 143514360,
+    "0x88ed230": 143514400
    },
-   "qualified": false,
-   "why": "data 0x88ed200-0x88ed230 size changed (0x30 -> 0x28)"
+   "qualified": true,
+   "why": "edited for JP"
   },
   "ehf_cmd2": {
    "map": {
@@ -5564,10 +5568,12 @@
   "f_chr": {
    "map": {
     "0x8805220": 142627360,
-    "0x8805df4": 142630388
+    "0x8805df4": 142630388,
+    "0x883a130": 142842520,
+    "0x883a160": 142842568
    },
-   "qualified": false,
-   "why": "data 0x883a130-0x883a160 size changed (0x30 -> 0x38)"
+   "qualified": true,
+   "why": "edited for JP"
   },
   "f_chrdraw": {
    "map": {
@@ -5636,10 +5642,12 @@
   "f_face": {
    "map": {
     "0x882abd4": 142779504,
-    "0x882b238": 142781140
+    "0x882b238": 142781140,
+    "0x883d6d8": 142856080,
+    "0x883dbc0": 142857336
    },
-   "qualified": false,
-   "why": "data 0x883d6d8-0x883dbc0 size changed (0x4e8 -> 0x4f0)"
+   "qualified": true,
+   "why": "edited for JP"
   },
   "f_fx": {
    "map": {
@@ -5916,10 +5924,12 @@
   "html_url": {
    "map": {
     "0x8804414": 142623764,
-    "0x88044b8": 142623928
+    "0x88044b8": 142623928,
+    "0x8808788": 142641224,
+    "0x8808830": 142641324
    },
-   "qualified": false,
-   "why": "data 0x8808788-0x8808830 size changed (0xa8 -> 0x64)"
+   "qualified": true,
+   "why": "edited for JP"
   },
   "html_viewer": {
    "map": {

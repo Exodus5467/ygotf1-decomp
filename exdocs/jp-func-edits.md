@@ -178,3 +178,13 @@ uma função, com os operandos relocados mascarados e a lista de chamadas do ori
   salvo extra (s0 livre depois do `st`) e o original não; permutar locais/pragmas não resolveu (melhor: 110 palavras).
 - **dd_duel_options** 17/19: `opt_update` (`first = JPV(3, 2)`, o ramo de subir sem o caso `== 3` e com o teste de língua), `opt_text`
   (sem o centralizar). Faltam `opt_draw` (713 palavras) e `opt_row` (239): reescritos.
+
+## Atualização 2026-12-01 (5): 712/783 (tier 1: só dados)
+
+- Cinco arquivos já tinham texto idêntico e só o `@data` mudava de lugar/tamanho: bastou mapear o bloco de dados em `ranges.json`
+  (`build/_finddata.py MODULE US_START US_END` acha o endereço JP pelos bytes do início e do fim; `build/_mapdata.py` grava as chaves).
+  `f_chr` (JP começa em 0x8839A98, o preenchimento de alinhamento antes do `field_chr_flat_ofs` é 8 bytes), `f_face`, `ehf_cmd`
+  (0x28 no JP), `html_url` (JP tem 2 URLs: `dl/` e `konami.co.jp`; `case 1..6` e `default` usam a segunda) e `cip`
+  (JP só tem os arquivos `_j` e `_e`; `lg_apchCIPName`/`mName` = `{j, e, j, j, j, j}`).
+- `dk_mode`: mapear o bloco (0x1C8 em 0x882271C) não basta, `dk_set_mode` é uma reescrita (small); revertido.
+- `f_date`: o JP não tem `fdate_text_us` (bloco de dados 0x14, sem a tabela de sufixos), e `fdate_draw` é reescrita pequena.

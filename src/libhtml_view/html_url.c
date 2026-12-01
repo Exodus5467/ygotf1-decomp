@@ -5,8 +5,14 @@ extern char *strcat(char *, const char *);
 extern int YgSys_GetSaleZone(void);
 
 static const char html_url_jp[43];
+#ifdef REGION_JP
+static const char html_url_co[25];
+#define html_url_us html_url_co
+#define html_url_eu html_url_co
+#else
 static const char html_url_us[45];
 static const char html_url_eu[45];
+#endif
 
 void html_url_build(char *out)
 {
@@ -31,5 +37,9 @@ void html_url_build(char *out)
 }
 
 static const char html_url_jp[43] = "http://www.konami.jp/gs/game/yugioh_tf/dl/";
+#ifdef REGION_JP
+static const char html_url_co[25] = "http://www.konami.co.jp/";
+#else
 static const char html_url_us[45] = "http://www.konami.jp/gs/game/yugioh_tf/dlus/";
 static const char html_url_eu[45] = "http://www.konami.jp/gs/game/yugioh_tf/dleu/";
+#endif
