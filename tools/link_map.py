@@ -2,12 +2,12 @@
 """Resolve gmodule import stubs to BOOT (libehsys) functions by NID and emit splat symbols for each gmodule.
 
 BOOT exports library `libehsys`; every gmodule imports it by NID. Each stub in a gmodule's .sceStub.text
-gets the BOOT function's name from symbols/BOOT.txt when known, else `ehsys_<BOOT addr>`.
+gets the BOOT function's name from symbols/us/BOOT.txt when known, else `ehsys_<BOOT addr>`.
 Also handles gmodule-to-gmodule imports (e.g. libduel_draw -> libduel_eng) and keeps sce* imports named
 from the pspsdk NID table if given.
 
-usage: link_map.py build/elf symbols [nids.txt]
-writes symbols/<module>.txt (imports section only; hand-written lines are preserved above a marker).
+usage: link_map.py build/<version>/elf symbols/<version> [nids.txt]
+writes symbols/<version>/<module>.txt (imports section only; hand-written lines are preserved above a marker).
 """
 import glob
 import os

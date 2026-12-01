@@ -34,7 +34,7 @@ void title_menu_save_update(void)
     case 1:
         break;
     case 2:
-        if (YgSys_Ms_UtilityInit(JPV(5, 4), t->heap))
+        if (YgSys_Ms_UtilityInit(VER(4, 5), t->heap))
             t->step++;
     case 3:
         if (YgSys_Ms_UtilityAct() != 1)
@@ -397,7 +397,7 @@ int title_save_data(void)
 
     switch (title.step) {
     case 0:
-        if (YgSys_Ms_UtilityInit(JPV(6, 5), t->heap))
+        if (YgSys_Ms_UtilityInit(VER(5, 6), t->heap))
             t->step++;
         break;
     case 1:

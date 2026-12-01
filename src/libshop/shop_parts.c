@@ -740,7 +740,7 @@ unsigned short shop_ui_help_text[2][6] = {
 
 
 /* help box of the shop screens: JP is 24 pixels narrower (two buttons of 0x41) */
-#ifdef REGION_JP
+#if VERSION == VERSION_JP
 #define SHOP_HELP_W 0xBC
 #define SHOP_HELP_WU 0xBCu
 #define SHOP_HELP_BW 0x41u
@@ -818,7 +818,7 @@ void *shop_ui_draw_help(void *list, int x, int y, int alt, unsigned int flags, v
         YgFont_SetSize(12, 12);
         if (text != 0) {
             fit = YgFont_GetFontSizeFit64(SHOP_HELP_BW * 64, text);
-#ifdef REGION_JP
+#if VERSION == VERSION_JP
             YgFont_SetSize(fit, 12);
             tx = YgFont_GetStrWidth(text) >> 6;
             tx = x + 5 + ((SHOP_HELP_BW - tx) >> 1);
@@ -843,7 +843,7 @@ void *shop_ui_draw_help(void *list, int x, int y, int alt, unsigned int flags, v
         YgFont_SetSize(12, 12);
         if (text != 0) {
             fit = YgFont_GetFontSizeFit64(SHOP_HELP_BW * 64, text);
-#ifdef REGION_JP
+#if VERSION == VERSION_JP
             YgFont_SetSize(fit, 12);
             tx = YgFont_GetStrWidth(text) >> 6;
             tx = x + SHOP_HELP_W / 2 + 0x17 + ((SHOP_HELP_BW - tx) >> 1);

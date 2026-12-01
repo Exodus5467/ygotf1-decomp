@@ -31,7 +31,7 @@ void YgSys_InitPersonalInfo(void)
     SaveExtra *x;            /* declaration order sets $s-registers and stack slots (first = highest) */
     unsigned int i;
     SysSave *s;
-#ifdef REGION_JP
+#if VERSION == VERSION_JP
     int n;
     unsigned short *src;
     unsigned short *dst;
@@ -47,7 +47,7 @@ void YgSys_InitPersonalInfo(void)
 
     s = YgSys_GetPersonalInfoPtr();
     x = YgSys_GetDuelRecordPtr();
-#ifdef REGION_JP
+#if VERSION == VERSION_JP
     memset(s, 0, SYSSAVE_USED);
     YgSys_SetDefaultLang();
 #else
@@ -101,7 +101,7 @@ void YgSys_InitPersonalInfo(void)
     YgSys_SetDefaultLimitationList();
     x->unk94 = 0x92784;
     x->unk98 = 999;
-#ifdef REGION_JP
+#if VERSION == VERSION_JP
     s->version = 0x10001;
 #else
     s->version = 0x10002;

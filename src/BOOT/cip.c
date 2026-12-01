@@ -119,7 +119,7 @@ void YgSys_ModeShift_ForceJump(unsigned short from, unsigned short scene, unsign
 #endif
 
 const char *lg_apchCIPName[6] = {
-#ifdef REGION_JP
+#if VERSION == VERSION_JP
     "card/cardh_j.cip", "card/cardh_e.cip", "card/cardh_j.cip",
     "card/cardh_j.cip", "card/cardh_j.cip", "card/cardh_j.cip",
 #else
@@ -142,7 +142,7 @@ void *YgSysCIP_CreateHandle(void *handle, int bufsize, int prefetch)
 }
 
 const char *lg_apchCIPmName[6] = {
-#ifdef REGION_JP
+#if VERSION == VERSION_JP
     "card/cardm_j.cip", "card/cardm_e.cip", "card/cardm_j.cip",
     "card/cardm_j.cip", "card/cardm_j.cip", "card/cardm_j.cip",
 #else

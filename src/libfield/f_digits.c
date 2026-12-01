@@ -64,7 +64,7 @@ void *fld_hud_draw_all(void *list)
     YgFont_SetDefaultColor(0xFF000000);
     if (p[0] != 0) {
         YgFont_SetEhPckt(list);
-#ifdef REGION_JP
+#if VERSION == VERSION_JP
         {
             int x = s->pos.x + (float)field_hudbox_pos[2][0];
 

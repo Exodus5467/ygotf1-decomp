@@ -384,9 +384,9 @@ void dt_fmenu_open_values(unsigned short f)
         m->count = 6;
         break;
     case 7:
-        def->w = JPV(0xB7, 0xA3);
+        def->w = VER(0xA3, 0xB7);
         def->h = 0xCB;
-#ifndef REGION_JP
+#if VERSION >= VERSION_US
         def->pad_l += 10;
         def->pad_r += 10;
 #endif
@@ -416,7 +416,7 @@ void *dt_draw_fmenu_values(void *list, int x, int y, int w, int h)
     int ox = (m->item_w - 0x11) / 2;
     int oy = (m->item_h - 0x11) / 2;
     int bx = x;
-#ifdef REGION_JP
+#if VERSION == VERSION_JP
     int bw;
 #else
     int bw = m->def.w - 0xD;
@@ -430,13 +430,13 @@ void *dt_draw_fmenu_values(void *list, int x, int y, int w, int h)
     int tx;
     int ty;
 
-#ifndef REGION_JP
+#if VERSION >= VERSION_US
     if (w < bw)
         bx -= (bw - w) / 2;
 #endif
     gim = dt_eres_get(0x8006);
     if (gim != 0) {
-#ifdef REGION_JP
+#if VERSION == VERSION_JP
         bw = m->def.w - 0xD;
 #endif
         list = EhPckt_GuAmbientColor(list, 0xFFFFFFFF);
@@ -456,7 +456,7 @@ void *dt_draw_fmenu_values(void *list, int x, int y, int w, int h)
             YgFont_SetSize(12, 12);
             YgFont_SetDefaultColor(0xFFFFFFFF);
             YgFont_SetEhPckt(list);
-#ifdef REGION_JP
+#if VERSION == VERSION_JP
             YgFont_PrintLine64((bx + 4) << 6, (y - 0xF) << 6, (480 - (bx + 4)) << 6, label);
 #else
             YgFont_PrintLineFit64((bx + 4) << 6, (y - 0xF) << 6, (bw - 8) << 6, label);

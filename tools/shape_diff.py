@@ -2,6 +2,7 @@
 """shape_diff.py SRC.c FUNC 0xADDR [--regs]: compile SRC, compare FUNC with the original ignoring register
 names (structure diff). --regs keeps register names. Uses psp-objdump on raw bytes for both sides."""
 import difflib, re, struct, subprocess, sys, os
+os.environ.setdefault("VERSION", "us")  # follows the hand-maintained US tables (symbols/us, build/us/elf)
 sys.path.insert(0, "tools"); from mwcc_check import object_function, BASE, SEG
 src, fn, addr = sys.argv[1], sys.argv[2], int(sys.argv[3], 16); keep = "--regs" in sys.argv
 obj = "build/tmp/shape.o"
@@ -9,9 +10,9 @@ r = subprocess.run(["tools/mwcc.sh", "-O4,p", "-sdatathreshold", "0", "-i", "inc
 if r.returncode: print(r.stdout, r.stderr); sys.exit(1)
 code, relocs = object_function(obj, fn)
 MOD = os.environ.get("MODULE", "BOOT")
-orig = open(f"build/elf/{MOD}.elf", "rb").read()
-# original size: up to the next function symbol in symbols/BOOT.txt
-funcs = sorted(int(m.group(1), 16) for m in re.finditer(r"= 0x([0-9A-Fa-f]+); // type:func", open(f"symbols/{MOD}.txt").read()))
+orig = open(f"build/us/elf/{MOD}.elf", "rb").read()
+# original size: up to the next function symbol in symbols/us/BOOT.txt
+funcs = sorted(int(m.group(1), 16) for m in re.finditer(r"= 0x([0-9A-Fa-f]+); // type:func", open(f"symbols/us/{MOD}.txt").read()))
 end = next((a for a in funcs if a > addr), addr + len(code))
 want = orig[addr - BASE + SEG: end - BASE + SEG]
 def dis(b, path):

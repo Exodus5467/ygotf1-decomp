@@ -51,7 +51,7 @@ static inline int shop_line_gap(void)
 {
     int gap;
 
-#ifdef REGION_JP
+#if VERSION == VERSION_JP
     gap = 1;
 #else
     switch (YgSys_GetSaleZone()) {
@@ -210,7 +210,7 @@ const struct {
     int dx, dy;
 } shop_msg_icon_spr = { 0x38, 0x4A, 14, 14, -20, -20 };
 
-#ifdef REGION_JP
+#if VERSION == VERSION_JP
 extern unsigned int YgFont_GetStrBoxSize(int w, int h, unsigned short *text);
 void shop_msgwin_draw(unsigned int **list)
 {
@@ -478,7 +478,7 @@ void shop_msg_layout(void)
     ShopMsgWin *m = &shop_msg;
     MenuItemDef *d = &shop_msg.def;
     ShopMsgLine *l;
-#ifdef REGION_JP
+#if VERSION == VERSION_JP
     int gap;
     int lh;
     int i, y, extra;
@@ -504,7 +504,7 @@ void shop_msg_layout(void)
         m->lines[i].h = lh;
         m->lines[i].start = 0;
         if (YgSys_GetSaleZone())
-#ifdef REGION_JP
+#if VERSION == VERSION_JP
             m->lines[i].y += i * 1;
 #else
             m->lines[i].y += i * gap;
@@ -519,7 +519,7 @@ void shop_msgwin_place(void)
     ShopMsgWin *m = &shop_msg;
     MenuItemDef *d = &shop_msg.def;
     ShopMsgLine *l;
-#ifdef REGION_JP
+#if VERSION == VERSION_JP
     int gap;
     int lh;
     int i, y, extra;
@@ -541,7 +541,7 @@ void shop_msgwin_place(void)
         m->lines[i].x = x0;
         m->lines[i].y = y0 + i * lh;
         if (YgSys_GetSaleZone())
-#ifdef REGION_JP
+#if VERSION == VERSION_JP
             m->lines[i].y += i * 1;
 #else
             m->lines[i].y += i * gap;
@@ -591,7 +591,7 @@ void shop_msg_measure(void)
 {
     ShopMsgWin *m = &shop_msg;
     ShopMsgLine *l;
-#ifdef REGION_JP
+#if VERSION == VERSION_JP
     int c;
     int i;
     unsigned short flags;
@@ -611,7 +611,7 @@ void shop_msg_measure(void)
         l = &m->lines[i];
         l->len = YgFont_PrintBox64(m->lines[i].x << 6, m->lines[i].y << 6, m->line_w << 6,
                                     (m->lines[i].h + 2) << 6, m->text + c, -1);
-#ifndef REGION_JP
+#if VERSION >= VERSION_US
         if ((unsigned int)(c + l->len) < YgSys_wcslen(m->text) && m->text[c + l->len] == ' ')
             l->len++;
 #endif

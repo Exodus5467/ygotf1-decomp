@@ -233,7 +233,7 @@ void title_logo_update(void)
                 title_goto_fade_n(1, 30, 5, 0);
                 t->frame = 0;
             } else {
-#ifdef REGION_JP
+#if VERSION == VERSION_JP
                 title_goto_fade_n(3, 30, 0xFFF, 0xFFE);
 #else
                 if (YgSys_GetLang() == 0)
@@ -316,7 +316,7 @@ void title_movie_enter(int state, int sub)
 void title_movie_play(void)
 {
     char path[256];
-#ifdef REGION_JP
+#if VERSION == VERSION_JP
     const char *name = "movie/opening.pmf";
 #else
     const char *name = "movie/opening_a.pmf";

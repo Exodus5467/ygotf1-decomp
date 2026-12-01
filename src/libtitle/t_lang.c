@@ -33,7 +33,7 @@ void tlang_enter(void)
     m->hilite = 1;
     m->style_sel = 0;
     if (title.lang != 0) {
-#ifdef REGION_JP
+#if VERSION == VERSION_JP
         m->hilite_idx = t->cfg_lang = t->lang;
 #else
         m->hilite_idx = (t->cfg_lang = t->lang) - 1;

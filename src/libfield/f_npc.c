@@ -113,7 +113,7 @@ void fld_npc_update(void)
                                 continue;
                             if (fld_map_walkable(npc->xb4, npc->xb8, 0) == 0)
                                 continue;
-#ifndef REGION_JP
+#if VERSION >= VERSION_US
                             if (fld_cell_marked(npc->xb4, npc->xb8) != 0)
                                 continue;
 #endif

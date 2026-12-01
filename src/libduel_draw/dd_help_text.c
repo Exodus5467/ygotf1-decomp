@@ -145,7 +145,7 @@ void htext_total(void)
 
 void htext_font(void)
 {
-#ifdef REGION_JP
+#if VERSION == VERSION_JP
     YgFont_SetRubyCharFlg(1);
     YgFont_SetShadowFlg(1);
     YgFont_SetChColorFlg(1);

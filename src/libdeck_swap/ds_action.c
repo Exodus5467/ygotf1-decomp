@@ -23,7 +23,7 @@ typedef struct DsLineVtx {             /* see ds_draw.c */
 
 int YgSys_GetDeckViewMode(void);
 void YgSys_SetDeckViewMode(int v);
-#ifdef REGION_JP /* JP's ds_draw_button has no colour argument */
+#if VERSION == VERSION_JP /* JP's ds_draw_button has no colour argument */
 void *ds_draw_button(void *list, DsButton *b, int x, int y);
 #define DS_BUTTON(l, b, x, y, c) ds_draw_button(l, b, x, y)
 #else
@@ -365,7 +365,7 @@ void ds_action_clear_open(void)
 /* step 2: clear or reset the list */
 void ds_action_step2(void)
 {
-#ifndef REGION_JP
+#if VERSION >= VERSION_US
     int done = 0;
 #endif
     MenuWidget *m = ds_action->sub;
@@ -380,19 +380,19 @@ void ds_action_step2(void)
     case 0:
         ds_lists_reset();
         ds.nhist = 0;
-#ifndef REGION_JP
+#if VERSION >= VERSION_US
         done = 1;
 #endif
         break;
     case 1:
         ds_lists_clear();
         ds.nhist = 0;
-#ifndef REGION_JP
+#if VERSION >= VERSION_US
         done = 1;
 #endif
         break;
     }
-#ifdef REGION_JP
+#if VERSION == VERSION_JP
     ds_action->step = 0;
     ds_action->menu->cancelled = ds_action->menu->accepted = 0;
 #else
@@ -561,7 +561,7 @@ DsButton ds_action_items[7] = {
 };
 
 /* item i of the action menu, greyed when disabled */
-#ifdef REGION_JP /* JP does not grey the disabled items */
+#if VERSION == VERSION_JP /* JP does not grey the disabled items */
 void *ds_draw_action_item(void *list, unsigned short i, int x, int y)
 {
     return DS_BUTTON(list, &ds_action_items[i], x, y + 1, 0);

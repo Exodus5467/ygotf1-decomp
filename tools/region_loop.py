@@ -4,10 +4,10 @@
 usage: region_loop.py --us DIR --jp DIR [--offset-check off|sized|strict] [-j N] [--max-iter N] [MODULE ...]
        region_loop.py --selftest
 
-Run it from a checkout where `make REGION=jp` works (under WSL, not on /mnt/w). Each round:
+Run it from a checkout where `make VERSION=jp` works (under WSL, not on /mnt/w). Each round:
   1. tools/region_gen.py (offset check off by default: the build decides) -> symbols/jp, config/jp/ranges.json; tools/link_map.py;
      tools/splat_config.py -> config/jp/<m>.yaml, for the modules still open;
-  2. `make REGION=jp MODULE=<m> check` for each open module (in parallel, from a clean split);
+  2. `make VERSION=jp MODULE=<m> check` for each open module (in parallel, from a clean split);
   3. a module that does not match is read for culprits, each added to config/jp/auto_asm.txt with the reason:
      * a differing word of a PROGBITS section -> the src file whose JP segment holds that address
        (.text: `c` subsegment `<file>` or `<file>_gcc`; .data: `.data` subsegment `<file>` / `<file>__rodata<k>`);
@@ -170,7 +170,7 @@ def build(mod, jobs):
     for p in (f"build/jp/{mod}.ld", f"build/jp/{mod}.rebuilt.elf"):
         if os.path.exists(p):
             os.remove(p)
-    r = run(["make", f"-j{jobs}", "--no-print-directory", "REGION=jp", f"MODULE={mod}", "check"])
+    r = run(["make", f"-j{jobs}", "--no-print-directory", "VERSION=jp", f"MODULE={mod}", "check"])
     ok = r.returncode == 0 and r.stdout.rstrip().endswith("MATCH")
     return mod, ok, r.stdout
 
@@ -182,7 +182,7 @@ def generate(a, mods):
         sys.exit("region_gen failed:\n" + r.stdout)
     run([sys.executable, "tools/link_map.py", "build/jp/elf", "symbols/jp", "tools/psp_nids.txt"])
     for m in mods:
-        r = run([sys.executable, "tools/splat_config.py", m], env=dict(os.environ, REGION="jp"))
+        r = run([sys.executable, "tools/splat_config.py", m], env=dict(os.environ, VERSION="jp"))
         if r.returncode:
             sys.exit(f"splat_config {m} failed:\n" + r.stdout)
         open(f"config/jp/{m}.yaml", "w", newline="\n").write(r.stdout)
@@ -240,7 +240,7 @@ def main():
         return selftest()
     if not (a.us and a.jp):
         ap.error("--us and --jp required")
-    mods = a.modules or sorted(f[:-4] for f in os.listdir("symbols") if f.endswith(".txt"))
+    mods = a.modules or sorted(f[:-4] for f in os.listdir("symbols/us") if f.endswith(".txt"))
     # biggest first, so the long builds start early
     mods.sort(key=lambda m: -os.path.getsize(f"build/jp/elf/{m}.elf"))
     open_ = list(mods)

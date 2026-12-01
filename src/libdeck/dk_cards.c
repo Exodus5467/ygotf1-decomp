@@ -154,7 +154,7 @@ void *dk_draw_row(void *list, unsigned short x, unsigned short y, unsigned short
     YgFont_SetEhPckt(list);
     YgFont_SetSize(12, 12);
     YgFont_SetDefaultColor(0xFF000000);
-#ifdef REGION_JP
+#if VERSION == VERSION_JP
     if (YgSys_GetLang() != 0)
         YgFont_SetMatrixFontFlg(1);
     name = CARD_GetCardName(e->id);
@@ -263,7 +263,7 @@ void *dk_draw_row_small(void *list, unsigned short x, unsigned short y, unsigned
     YgFont_SetEhPckt(list);
     YgFont_SetSize(12, 12);
     YgFont_SetDefaultColor(0xFF000000);
-#ifdef REGION_JP
+#if VERSION == VERSION_JP
     if (YgSys_GetLang() != 0)
         YgFont_SetMatrixFontFlg(1);
     YgFont_PrintLine64((x + 27) << 6, y << 6, (w - 27) << 6, CARD_GetCardName(e->id));
@@ -330,7 +330,7 @@ void *dk_draw_info(void *list, DkCursor *c)
     YgFont_SetEhPckt(list);
     YgFont_SetSize(12, 12);
     YgFont_SetDefaultColor(0xFF00FFFF);
-#ifdef REGION_JP /* JP: no matrix font for the name, the type follows it directly (no fit) */
+#if VERSION == VERSION_JP /* JP: no matrix font for the name, the type follows it directly (no fit) */
     YgFont_PrintLine64(0x180, 0x3CC0, 0x6C80, CARD_GetCardName(c->id));
     YgFont_SetDefaultColor(0xFF00FF00);
     x2 = YgFont_GetNextDrawXPos();

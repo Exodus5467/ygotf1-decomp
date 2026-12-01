@@ -134,7 +134,7 @@ void tmsg_create(void)
     tmsg_reset(tmsg.x, tmsg.w0, tmsg.size, tmsg.u0ec, tmsg.style);
 }
 
-#ifdef REGION_JP
+#if VERSION == VERSION_JP
 void tmsg_layout(void)
 {
     TMsgWin *const m = &tmsg;
@@ -175,7 +175,7 @@ void tmsg_layout(void)
     int x, y, w, h;
 
 
-#ifdef REGION_JP
+#if VERSION == VERSION_JP
     gap = 1;
 #else
     switch (YgSys_GetSaleZone()) {
@@ -200,7 +200,7 @@ void tmsg_layout(void)
         m->line[i].h = lh;
         m->line[i].start = 0;
         if (YgSys_GetSaleZone())
-#ifdef REGION_JP
+#if VERSION == VERSION_JP
             m->line[i].y += i * 1;
 #else
             m->line[i].y += i * gap;
@@ -210,7 +210,7 @@ void tmsg_layout(void)
 }
 #endif
 
-#ifdef REGION_JP
+#if VERSION == VERSION_JP
 void tmsg_place(void)
 {
     TMsgWin *const m = &tmsg;
@@ -246,7 +246,7 @@ void tmsg_place(void)
     int i;
     int gap;
 
-#ifdef REGION_JP
+#if VERSION == VERSION_JP
     gap = 1;
 #else
     switch (YgSys_GetSaleZone()) {
@@ -267,7 +267,7 @@ void tmsg_place(void)
         m->line[i].x = x;
         m->line[i].y = y + i * lh;
         if (YgSys_GetSaleZone())
-#ifdef REGION_JP
+#if VERSION == VERSION_JP
             m->line[i].y += i * 1;
 #else
             m->line[i].y += i * gap;
@@ -285,7 +285,7 @@ unsigned short tmsg_font_begin(void)
     unsigned short flags = YgFont_GetDrawOption();
     int gap;
 
-#ifdef REGION_JP
+#if VERSION == VERSION_JP
     gap = 1;
 #else
     switch (YgSys_GetSaleZone()) {
@@ -324,7 +324,7 @@ void tmsg_paginate(void)
 {
     TMsgWin *const m = &tmsg;
     TMsgLine *l;
-#ifdef REGION_JP
+#if VERSION == VERSION_JP
     int pos;
     int i;
     unsigned short flags;
@@ -345,7 +345,7 @@ void tmsg_paginate(void)
         l->count = YgFont_PrintBox64(m->line[i].x << 6, m->line[i].y << 6, m->w << 6,
                                       (m->line[i].h + 2) << 6, m->text + pos, -1);
         end = pos + l->count;
-#ifndef REGION_JP
+#if VERSION >= VERSION_US
         if (end < YgSys_wcslen(m->text) && m->text[end] == ' ')
             l->count++;
 #endif

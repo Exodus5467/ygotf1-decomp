@@ -6,7 +6,7 @@
 
 FieldStory *fld_story_get(void);
 int fld_bg_id(void);
-#ifndef REGION_JP
+#if VERSION >= VERSION_US
 void fld_bgm_volume(int a, int b);
 #endif
 void fld_player_get_pos(Vec3 *out);
@@ -16,7 +16,7 @@ void famb_start(void)
     int early = *(int *)fld_story_get()->w[3] < 0x16;
 
     switch (fld_bg_id()) {
-#ifdef REGION_JP
+#if VERSION == VERSION_JP
     /* JP: no ambience volume in the rooms 0x0D-0x15, 0x26 */
     case 0x0C:
     case 0x25:

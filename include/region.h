@@ -1,23 +1,26 @@
-/* Region differences of the JP build (ULJM05151, built with -DREGION_JP); the US values stay the default.
+/* Version differences written as macros: the JP values (ULJM-05151, the original) first, then what the localized
+   builds (US, EU) changed. VERSION comes from include/version.h, force-included by the build.
    The deck/card screens of libdeck, libdeck_swap, libdeck_tutorial and libselect_card are clones of one
    another: the same few constants differ in each. */
 #ifndef REGION_H
 #define REGION_H
 
-#ifdef REGION_JP
+#if VERSION == VERSION_JP
 #define SORT_MENU_ITEM_W 0x60  /* sort menu item width */
 #define HINT_X0 26             /* popup hint arrow x (overlay) */
 #define HINT_X1 266
 #define HINT_X2 232
 #define WORD_LEN 24            /* search word / deck name characters */
 #define OSK_MAX_WORD 9
-/* "Japanese text?" tests (ruby line, item heights): JP asks the sale zone, US the language */
+/* "Japanese text?" tests (ruby line, item heights): JP asks the sale zone, the localized builds the language */
 #define RUBY_LANG() YgSys_GetSaleZone()
 /* duelist name of the charalist: JP prints it without fitting */
 #define CL_NAME_PRINT YgFont_PrintLine64
-/* duel animation / card effect ids: JP has one more at 0x81, the ids >= 0x81 move up by one (dd_mon_anim_ranges) */
-#define JPV(us, jp) (jp)  /* a constant that differs in JP */
-#define FXID(n) ((n) >= 0x81 ? (n) + 1 : (n))
+/* a constant that the localized builds changed: VER(jp value, us value) */
+#define VER(jp, us) (jp)
+/* duel animation / card effect ids, in JP numbering: the localized builds dropped id 0x81 and the ids above it
+   moved down by one (dd_mon_anim_ranges) */
+#define FXID(n) (n)
 #else
 #define SORT_MENU_ITEM_W 0x88
 #define HINT_X0 14
@@ -27,8 +30,8 @@
 #define OSK_MAX_WORD 0x10
 #define RUBY_LANG() YgSys_GetLang()
 #define CL_NAME_PRINT YgFont_PrintLineFit64
-#define JPV(us, jp) (us)
-#define FXID(n) (n)
+#define VER(jp, us) (us)
+#define FXID(n) ((n) > 0x81 ? (n) - 1 : (n))
 #endif
 
 #endif

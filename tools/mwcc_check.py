@@ -5,7 +5,7 @@ Relocated fields are masked using the object's .rel.text: R_MIPS_26 compares the
 R_MIPS_HI16/LO16/GPREL16 compare the upper 16 bits only; everything else must match exactly.
 
 usage: mwcc_check.py SRC.c FUNC MODULE ADDR [--flags "-O4,s -sdatathreshold 0"] [--build 219] [--size N]
-  MODULE = name under build/elf (e.g. libhtml_view); ADDR = function address in that ELF (0x...).
+  MODULE = name under build/<version>/elf (e.g. libhtml_view); ADDR = function address in that ELF (0x...).
 """
 import argparse
 import os
@@ -57,16 +57,16 @@ def main():
     ap.add_argument("--flags", default="-O4,p -sdatathreshold 0 -i include"); ap.add_argument("--build", default=os.environ.get("MWCC_BUILD", "219"))
     ap.add_argument("--size", type=int, default=0)
     a = ap.parse_args()
-    jp = os.environ.get("REGION") == "jp"  # JP build: -DREGION_JP, original from build/jp/elf, the function address is the JP one
-    if jp:
-        a.flags += " -DREGION_JP"
+    # VERSION=jp|us|eu (default jp): -DVERSION, the original from build/<version>/elf, ADDR is that version's
+    import version as V
+    a.flags += " " + V.CFLAGS
     obj = os.path.join("build", os.path.basename(a.src)[:-2] + f".{a.build}.o")
     env = dict(os.environ, MWCC_BUILD=a.build)
     r = subprocess.run([os.path.join(HERE, "mwcc.sh"), *a.flags.split(), "-c", a.src, "-o", obj], env=env, capture_output=True, text=True)
     if r.returncode != 0:
         print(r.stdout, r.stderr); raise SystemExit("compile failed")
     code, relocs = object_function(obj, a.func)
-    orig = open(os.path.join("build", "jp/elf" if jp else "elf", a.module + ".elf"), "rb").read()
+    orig = open(os.path.join(V.ELFDIR, a.module + ".elf"), "rb").read()
     addr = int(a.addr, 16)
     _by, _secs = elf_sections(orig)
     _t = next((s for s in _secs if s[1] == 1 and s[3] <= addr < s[3] + s[5]), None)

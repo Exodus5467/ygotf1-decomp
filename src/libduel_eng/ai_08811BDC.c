@@ -74,7 +74,7 @@ int duel_08811BDC(DuelAct *a, DuelAct *b)
         case 0x14F5:
         case 0x153F:
         case 0x1402:
-#ifndef REGION_JP
+#if VERSION >= VERSION_US
         case 0x143B:
 #endif
         case 0x16E2:

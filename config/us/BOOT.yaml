@@ -2,15 +2,16 @@ options:
   platform: psp
   compiler: GCC
   basename: BOOT
-  base_path: ..
-  target_path: build/elf/BOOT.elf
-  asm_path: asm/BOOT
-  asset_path: assets/BOOT
+  base_path: ../..
+  target_path: build/us/elf/BOOT.elf
+  asm_path: asm/us/BOOT
+  asset_path: assets/us/BOOT
   src_path: src/BOOT
-  ld_script_path: build/BOOT.ld
-  symbol_addrs_path: build/BOOT.syms.txt
-  undefined_funcs_auto_path: build/BOOT.undefined_funcs_auto.txt
-  undefined_syms_auto_path: build/BOOT.undefined_syms_auto.txt
+  ld_script_path: build/us/BOOT.ld
+  symbol_addrs_path: build/us/BOOT.syms.txt
+  undefined_funcs_auto_path: build/us/BOOT.undefined_funcs_auto.txt
+  undefined_syms_auto_path: build/us/BOOT.undefined_syms_auto.txt
+  build_path: build/us
   find_file_boundaries: False
   migrate_rodata_to_functions: False
   section_order: [".text", ".sceStub.text", ".data", ".rodata", ".bss"]

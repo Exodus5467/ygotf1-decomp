@@ -599,7 +599,7 @@ unsigned short cl_entries_build(ClEntry *out, ClPair *src, unsigned short n)
             switch (cl.mode) {
             case 0:
             case 1:
-#ifdef REGION_JP
+#if VERSION == VERSION_JP
                 if (YgSys_GetNpcPairStatus(id) == 3)
 #else
                 if (YgSys_GetSaleZone() == 0 && YgSys_GetNpcPairStatus(id) == 3)

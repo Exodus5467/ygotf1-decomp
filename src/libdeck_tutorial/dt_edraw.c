@@ -146,7 +146,7 @@ void *dt_draw_info(void *list, DtCursor *c)
     YgFont_SetEhPckt(list);
     YgFont_SetSize(12, 12);
     YgFont_SetDefaultColor(0xFF00FFFF);
-#ifdef REGION_JP /* JP: no matrix font for the name, the type follows it directly (no fit) */
+#if VERSION == VERSION_JP /* JP: no matrix font for the name, the type follows it directly (no fit) */
     YgFont_PrintLine64(0x180, 0x3CC0, 0x6C80, CARD_GetCardName(c->id));
     YgFont_SetDefaultColor(0xFF00FF00);
     x2 = YgFont_GetNextDrawXPos();
@@ -515,7 +515,7 @@ void *dt_draw_window(void *list)
     return EhfDraw_SetupViewPost(list);
 }
 
-#ifndef REGION_JP /* JP draws the count at a fixed x */
+#if VERSION >= VERSION_US /* JP draws the count at a fixed x */
 short dt_count_x[6] = { 0x19D, 0x1AA, 0x1AA, 0x1AA, 0x1AA, 0x1AA };   /* by YgSys_GetLang() */
 #endif
 
@@ -531,7 +531,7 @@ void *dt_draw_title(void *list)
     list = YgFont_GetEhPckt();
     YgFont_SetSize(10, 12);
     YgFont_SetDefaultColor(0xFF000000);
-#ifdef REGION_JP
+#if VERSION == VERSION_JP
     return dt_draw_num_text(list, 0x19D, 5, dts.n_owned, 8, 4, 0);
 #else
     return dt_draw_num_text(list, dt_count_x[YgSys_GetLang()], 5, dts.n_owned, 8, 4, 0);
@@ -963,7 +963,7 @@ void *dt_draw_row(void *list, unsigned short x, unsigned short y, unsigned short
     YgFont_SetEhPckt(list);
     YgFont_SetSize(12, 12);
     YgFont_SetDefaultColor(0xFF000000);
-#ifdef REGION_JP
+#if VERSION == VERSION_JP
     if (YgSys_GetLang() != 0)
         YgFont_SetMatrixFontFlg(1);
 #else
@@ -974,7 +974,7 @@ void *dt_draw_row(void *list, unsigned short x, unsigned short y, unsigned short
 #endif
     name = CARD_GetCardName(e->id);
     YgFont_PrintLine64((unsigned int)tx << 6, (y + 2) << 6, (w - 54) << 6, name); /* cast: no CSE of tx with the branches */
-#ifdef REGION_JP
+#if VERSION == VERSION_JP
     YgFont_SetMatrixFontFlg(0);
 #else
     if (YgSys_GetLang() != 0) {
@@ -1072,7 +1072,7 @@ void *dt_draw_row_small(void *list, unsigned short x, unsigned short y, unsigned
     YgFont_SetEhPckt(list);
     YgFont_SetSize(12, 12);
     YgFont_SetDefaultColor(0xFF000000);
-#ifdef REGION_JP
+#if VERSION == VERSION_JP
     if (YgSys_GetLang() != 0)
         YgFont_SetMatrixFontFlg(1);
 #else
@@ -1082,7 +1082,7 @@ void *dt_draw_row_small(void *list, unsigned short x, unsigned short y, unsigned
     }
 #endif
     YgFont_PrintLine64((x + 27) << 6, y << 6, (w - 27) << 6, CARD_GetCardName(e->id));
-#ifdef REGION_JP
+#if VERSION == VERSION_JP
     YgFont_SetMatrixFontFlg(0);
 #else
     if (YgSys_GetLang() != 0) {

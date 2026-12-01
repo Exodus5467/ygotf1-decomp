@@ -17,6 +17,7 @@ while [ $# -gt 0 ]; do
     -c) IN=$2; shift;; -o) OUT=$2; shift;;
     -i|-I) FLAGS="$FLAGS -I$2"; shift;;
     -D*|-I*|-U*|-f*) FLAGS="$FLAGS $1";;
+    -include) FLAGS="$FLAGS -include $2"; shift;;
   esac; shift
 done
 # extra flags of this file: the rest of its `// @cc gcc` line
@@ -79,7 +80,7 @@ for i in range(shnum):
     o = shoff + i * 40 + 8
     struct.pack_into("<I", d, o, struct.unpack_from("<I", d, o)[0] & ~0x30)
 # Every function and global variable the object defines becomes a weak definition (variables: rodada 37, the state of
-# nl_mallocr.c stays in the asm data under its symbols/BOOT.txt name): only the functions of the `@gcc` ranges are linked
+# nl_mallocr.c stays in the asm data under its symbols/us/BOOT.txt name): only the functions of the `@gcc` ranges are linked
 # from it, the others are defined by the mwcc file (asm) and must win. `#pragma weak` in the source does the same,
 # but at -O3 a weak function is not inlined, which changes the code of its callers.
 for i in range(shnum):

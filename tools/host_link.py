@@ -25,7 +25,7 @@ import host_data  # noqa: E402
 
 # -mno-sse: the floats are x87 anyway (-mfpmath=387); without SSE gcc never copies a 16-aligned type (Mat4) with
 # movaps, which faults where a caller declares the same object without the alignment
-CFLAGS = ["-m32", "-mno-sse", "-std=gnu89", "-w", "-O0", "-g", "-fno-common", "-fno-pie", "-DNON_MATCHING", "-Iinclude"]
+CFLAGS = ["-m32", "-mno-sse", "-std=gnu89", "-w", "-O0", "-g", "-fno-common", "-fno-pie", "-DNON_MATCHING", "-DVERSION=VERSION_US", "-include", "version.h", "-Iinclude"]  # the port is the US version for now
 # platform/pc sees include/ only through "": include/stdarg.h would shadow the system one under <stdarg.h>
 PCFLAGS = [f for f in CFLAGS if f != "-Iinclude"] + ["-iquote", "include", "-pthread", "-O2", "-I/usr/include/freetype2"]
 # window and GL (platform/pc/window.c, ge.c): the system's 32-bit libX11 and libGL; sound: 32-bit libasound (audio.c); texture mods: 32-bit libpng (texmod.c). The version script exports
@@ -110,9 +110,9 @@ def prepare_module(m, objs, pdefs):
 
 
 def import_libs(m):
-    """name -> lib of the import lines of symbols/<m>.txt."""
+    """name -> lib of the import lines of symbols/us/<m>.txt."""
     r = {}
-    for line in open(f"symbols/{m}.txt"):
+    for line in open(f"symbols/us/{m}.txt"):
         g = re.match(r"^(\w+) = 0x\w+; // type:\w+ import:(\w+)", line)
         if g:
             r[g.group(1)] = g.group(2)
@@ -121,7 +121,7 @@ def import_libs(m):
 
 def main():
     jobs = int(sys.argv[sys.argv.index("-j") + 1]) if "-j" in sys.argv else os.cpu_count()
-    mods = sorted(os.path.basename(p)[:-4] for p in glob.glob("build/elf/*.elf"))
+    mods = sorted(os.path.basename(p)[:-4] for p in glob.glob("build/us/elf/*.elf"))
     srcs = {m: sorted(glob.glob(f"src/{m}/*.c")) for m in mods}
     objs = {m: [f"{OUT}/obj/{m}/{os.path.basename(s)[:-2]}.o" for s in srcs[m]] for m in mods}
     stamp = f"{OUT}/obj/cflags"   # the compile cache goes by date: start over when the flags change
@@ -141,7 +141,7 @@ def main():
     # that calls one gets the game's (a load that read 0 bytes); use read()/write() or fprintf there
     game_stdio = {"fread", "fwrite", "fflush", "fgets", "fputs", "fseek", "ftell", "getc", "putc", "ungetc", "vfprintf"}
     bad = sorted((o, n) for o in pobjs for n, t, _sz in nm(o) if t == "U" and n in game_stdio
-                 and re.search(rf"^{n} = ", open("symbols/BOOT.txt").read(), re.M))
+                 and re.search(rf"^{n} = ", open("symbols/us/BOOT.txt").read(), re.M))
     if bad:
         raise SystemExit("".join(f"{o}: calls {n}, which binds to the game's newlib\n" for o, n in bad))
     with cf.ThreadPoolExecutor(jobs) as ex:

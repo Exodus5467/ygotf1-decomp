@@ -2,15 +2,16 @@ options:
   platform: psp
   compiler: GCC
   basename: liblabo
-  base_path: ..
-  target_path: build/elf/liblabo.elf
-  asm_path: asm/liblabo
-  asset_path: assets/liblabo
+  base_path: ../..
+  target_path: build/us/elf/liblabo.elf
+  asm_path: asm/us/liblabo
+  asset_path: assets/us/liblabo
   src_path: src/liblabo
-  ld_script_path: build/liblabo.ld
-  symbol_addrs_path: build/liblabo.syms.txt
-  undefined_funcs_auto_path: build/liblabo.undefined_funcs_auto.txt
-  undefined_syms_auto_path: build/liblabo.undefined_syms_auto.txt
+  ld_script_path: build/us/liblabo.ld
+  symbol_addrs_path: build/us/liblabo.syms.txt
+  undefined_funcs_auto_path: build/us/liblabo.undefined_funcs_auto.txt
+  undefined_syms_auto_path: build/us/liblabo.undefined_syms_auto.txt
+  build_path: build/us
   find_file_boundaries: False
   migrate_rodata_to_functions: False
   section_order: [".text", ".sceStub.text", ".data", ".rodata", ".bss"]

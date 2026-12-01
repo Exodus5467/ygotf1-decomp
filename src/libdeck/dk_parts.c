@@ -806,7 +806,7 @@ unsigned short dk_help_ids[2][6] = {
 
 /* the button help window: flags select the lines (bit 0 title, 0x1000/0x2000/0x4000/0x8000 buttons) */
 /* help box of the deck editor screen: JP is 24 pixels narrower (two buttons of 0x41) */
-#ifdef REGION_JP
+#if VERSION == VERSION_JP
 #define DK_HELP_W 0xBC
 #define DK_HELP_WU 0xBCu
 #define DK_HELP_BW 0x41u
@@ -883,7 +883,7 @@ void *dk_draw_help(void *list, int x, int y, int alt, unsigned int flags, void *
         YgFont_SetSize(12, 12);
         if (text != 0) {
             fit = YgFont_GetFontSizeFit64(DK_HELP_BW * 64, text);
-#ifdef REGION_JP
+#if VERSION == VERSION_JP
             YgFont_SetSize(fit, 12);
             tx = YgFont_GetStrWidth(text) >> 6;
             tx = x + 5 + ((DK_HELP_BW - tx) >> 1);
@@ -908,7 +908,7 @@ void *dk_draw_help(void *list, int x, int y, int alt, unsigned int flags, void *
         YgFont_SetSize(12, 12);
         if (text != 0) {
             fit = YgFont_GetFontSizeFit64(DK_HELP_BW * 64, text);
-#ifdef REGION_JP
+#if VERSION == VERSION_JP
             YgFont_SetSize(fit, 12);
             tx = YgFont_GetStrWidth(text) >> 6;
             tx = x + DK_HELP_W / 2 + 0x17 + ((DK_HELP_BW - tx) >> 1);

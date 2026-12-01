@@ -2,15 +2,16 @@ options:
   platform: psp
   compiler: GCC
   basename: libstory
-  base_path: ..
-  target_path: build/elf/libstory.elf
-  asm_path: asm/libstory
-  asset_path: assets/libstory
+  base_path: ../..
+  target_path: build/us/elf/libstory.elf
+  asm_path: asm/us/libstory
+  asset_path: assets/us/libstory
   src_path: src/libstory
-  ld_script_path: build/libstory.ld
-  symbol_addrs_path: build/libstory.syms.txt
-  undefined_funcs_auto_path: build/libstory.undefined_funcs_auto.txt
-  undefined_syms_auto_path: build/libstory.undefined_syms_auto.txt
+  ld_script_path: build/us/libstory.ld
+  symbol_addrs_path: build/us/libstory.syms.txt
+  undefined_funcs_auto_path: build/us/libstory.undefined_funcs_auto.txt
+  undefined_syms_auto_path: build/us/libstory.undefined_syms_auto.txt
+  build_path: build/us
   find_file_boundaries: False
   migrate_rodata_to_functions: False
   section_order: [".text", ".sceStub.text", ".data", ".rodata", ".bss"]

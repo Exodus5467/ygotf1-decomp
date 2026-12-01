@@ -29,7 +29,7 @@ typedef struct DsSortMenu {            /* ds_sort_menu 0x0881A404, 0x18 bytes, h
 
 extern DsSortMenu *ds_sort_menu;
 
-#ifdef REGION_JP /* JP's ds_draw_button has no colour argument */
+#if VERSION == VERSION_JP /* JP's ds_draw_button has no colour argument */
 void *ds_draw_button(void *list, DsButton *b, int x, int y);
 #define DS_BUTTON(l, b, x, y) ds_draw_button(l, b, x, y)
 #else

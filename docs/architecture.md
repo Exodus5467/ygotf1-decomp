@@ -2,7 +2,7 @@
 
 Evidências REA citadas neste documento (sessão Ghidra 12.1.3, perfil `psp-elf32-exec-eabi32-allegrex-v2`): `ev_813a27b3…` (inventário do BOOT: 1898 procedimentos, 1398 strings), `ev_1db9797e…` (xref da tabela de diretórios `0x088ee1d4` → string `gmodule/`), `ev_a7572215…` (nomes dos 274 imports aplicados por NID), `ev_967ae9bc…` (`0x0883d0f8` = `lui v0,0x890`, referenciado só pela tabela de exports em `0x08871984`). As demais observações vêm da exportação headless do mesmo Ghidra (`tools/ghidra/ExportDecomp.java`) e são verificáveis pelo endereço citado em `build/decomp/<módulo>/`.
 
-Fonte das observações: `build/elf/BOOT.elf` (SHA-256 `fd01f7ac…82f03`), analisado com Ghidra 12.1.3 + ghidra-allegrex via REA (inventário: Evidence `ev_813a27b3…`) e via exportação headless (`tools/ghidra/ExportDecomp.java`, saída em `build/decomp/BOOT/`). Endereços são do ELF relocado na base `0x08804000`. Legenda: **[obs]** observado no binário, **[inf]** inferido, **[?]** desconhecido.
+Fonte das observações: `build/us/elf/BOOT.elf` (SHA-256 `fd01f7ac…82f03`), analisado com Ghidra 12.1.3 + ghidra-allegrex via REA (inventário: Evidence `ev_813a27b3…`) e via exportação headless (`tools/ghidra/ExportDecomp.java`, saída em `build/decomp/BOOT/`). Endereços são do ELF relocado na base `0x08804000`. Legenda: **[obs]** observado no binário, **[inf]** inferido, **[?]** desconhecido.
 
 ## 1. Visão geral
 
@@ -72,7 +72,7 @@ Registro em `0x08be9f78`, entradas de 0x4c bytes `{id, arg, moduleId(+8), estado
 
 ## 6. Gráficos [obs/inf]
 
-O BOOT **não importa `sceGu*`**: importa só `sceGe_user` e `sceDisplay`. A libgu da Sony está linkada estaticamente em `.text` (`0x08804a0c` `sceGuInit`, `0x08804b48` `sceGuStart`, `0x08805838` `sceGuFinish`, `0x08805a60` `sceGuSync`, `0x0880523c` `sceGuSwapBuffers`, `0x08805ae8` `sceGuDisplay`, …; demais em `symbols/BOOT.txt` marcadas `libgu`). `EhGe_Init` (`0x0883451c`) é a sequência canônica: draw buffer 8888 em 0, disp buffer 480×272 em `0x88000`, depth em `0x110000`, stride 512, offset 2048−240/2048−136, viewport 480×272, depth range 50000..10000, scissor, depth func 7, front face CW. Chamada de `EhSys_Init` com 30 ou 60 fps conforme `cfg+0x18`.
+O BOOT **não importa `sceGu*`**: importa só `sceGe_user` e `sceDisplay`. A libgu da Sony está linkada estaticamente em `.text` (`0x08804a0c` `sceGuInit`, `0x08804b48` `sceGuStart`, `0x08805838` `sceGuFinish`, `0x08805a60` `sceGuSync`, `0x0880523c` `sceGuSwapBuffers`, `0x08805ae8` `sceGuDisplay`, …; demais em `symbols/us/BOOT.txt` marcadas `libgu`). `EhGe_Init` (`0x0883451c`) é a sequência canônica: draw buffer 8888 em 0, disp buffer 480×272 em `0x88000`, depth em `0x110000`, stride 512, offset 2048−240/2048−136, viewport 480×272, depth range 50000..10000, scissor, depth func 7, front face CW. Chamada de `EhSys_Init` com 30 ou 60 fps conforme `cfg+0x18`.
 
 **Port [inf]:** a camada de plataforma substitui a libgu inteira; o resto do engine fala só com a API `sceGu*`.
 
@@ -93,7 +93,7 @@ O BOOT **não importa `sceGu*`**: importa só `sceGe_user` e `sceDisplay`. A lib
 
 ## 9. Imports do BOOT (API da Sony que o port precisa cobrir) [obs]
 
-274 funções em 28 bibliotecas (lista completa em `symbols/BOOT.txt`): ThreadManForUser 43, IoFileMgrForUser 33, sceMpeg 25, sceUtility 23, sceSasCore 21, sceNetAdhoc 14, sceGe_user 12, ModuleMgrForUser 11, sceNetAdhocctl 10, sceAudio 9, sceAtrac3plus 9, sceNetAdhocMatching 9, SysMemUserForUser 8, sceLibFont 7, sceDisplay 6, UtilsForUser 6, sceUmdUser 5, sceNet 4, InterruptManager 3, LoadExecForUser 3, StdioForUser 3, sceCtrl 3, Kernel_Library 2, sceDmac 1, sceOpenPSID 1, sceRtc 1, sceSuspendForUser 1, sceWlanDrv 1. Seis NIDs sem nome na tabela do pspsdk.
+274 funções em 28 bibliotecas (lista completa em `symbols/us/BOOT.txt`): ThreadManForUser 43, IoFileMgrForUser 33, sceMpeg 25, sceUtility 23, sceSasCore 21, sceNetAdhoc 14, sceGe_user 12, ModuleMgrForUser 11, sceNetAdhocctl 10, sceAudio 9, sceAtrac3plus 9, sceNetAdhocMatching 9, SysMemUserForUser 8, sceLibFont 7, sceDisplay 6, UtilsForUser 6, sceUmdUser 5, sceNet 4, InterruptManager 3, LoadExecForUser 3, StdioForUser 3, sceCtrl 3, Kernel_Library 2, sceDmac 1, sceOpenPSID 1, sceRtc 1, sceSuspendForUser 1, sceWlanDrv 1. Seis NIDs sem nome na tabela do pspsdk.
 
 ## 10. Formato EHP [obs, validado]
 
@@ -152,7 +152,7 @@ Todos importam a `libehsys` inteira (1245 NIDs). Uso real: 680 funções distint
 - **Matemática**: `vec2/3/4_*`, `mat3/mat4_*`, `quat_*`, `sinf/cosf/atanf/acosf/powf/sqrtf` (MSL) e variantes VFPU (`*_vfpu`).
 - **Região**: `YgSys_GetSaleZone` (`0x088418f0`) retorna constante 1 (build US); `YgSys_Ms_GetDirName` escolhe `ULJM05151`/`ULUS10136`/`SLPS10000`.
 
-Estado da nomenclatura: as 680 funções da `libehsys` chamadas por gmodules têm nome em `symbols/BOOT.txt`; 32 estão marcadas `ehsysq_` (propósito não identificado) e a maioria é `inferred` por comportamento. 460 exports nunca chamados por gmodules continuam `ehsys_<addr>`.
+Estado da nomenclatura: as 680 funções da `libehsys` chamadas por gmodules têm nome em `symbols/us/BOOT.txt`; 32 estão marcadas `ehsysq_` (propósito não identificado) e a maioria é `inferred` por comportamento. 460 exports nunca chamados por gmodules continuam `ehsys_<addr>`.
 
 ## 13. Como os NIDs ajudam [inf]
 

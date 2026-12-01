@@ -15,7 +15,7 @@ pool and applies 1-3 random mutations. Mutations (perm_decls/perm_stmts already 
   break/return, (int) on a switch operand or on an int/short/char operand of a comparison.
 SDK GCC code (docs/build.md, "Trilha GCC"): pass the `_gcc.c` file. The function is then the LAST definition of FUNC
 in the file it #includes (the `#else` GCC branch; a _gcc.c without #include is edited itself), compiled with
-tools/psp_gcc.sh; the score applies the relocations whose target address is known (symbols/<m>.txt, D_XXXXXXXX)
+tools/psp_gcc.sh; the score applies the relocations whose target address is known (symbols/us/<m>.txt, D_XXXXXXXX)
 and masks the others.
 The search never edits the source: best variants go to build/tmp/permute/<FUNC>/ (score_N.c = the function text,
 log.txt); porting one back and checking its logic is manual. __typeof__ in a variant must become a real type.
@@ -25,6 +25,7 @@ usage: MODULE=<m> permute.py src/<m>/f.c FUNC [--minutes 30] [-j 4] [--seed N] [
        permute.py --selftest
 """
 import argparse, os, random, re, struct, subprocess, sys, threading, time
+os.environ.setdefault("VERSION", "us")  # follows the hand-maintained US tables (symbols/us, build/us/elf)
 
 sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
 from mwcc_check import object_function, elf_sections, BASE, SEG, R_MIPS_26, R_MIPS_HI16, R_MIPS_LO16, R_MIPS_GPREL16
@@ -865,7 +866,7 @@ def parse_params(s):
 
 def orig_size(module, addr):
     nxt = None
-    for m in re.finditer(r"^\w+ = (0x[0-9A-Fa-f]+);", open("symbols/%s.txt" % module).read(), re.M):
+    for m in re.finditer(r"^\w+ = (0x[0-9A-Fa-f]+);", open("symbols/us/%s.txt" % module).read(), re.M):
         v = int(m.group(1), 16)
         if v > addr and (nxt is None or v < nxt): nxt = v
     return nxt - addr
@@ -873,7 +874,7 @@ def orig_size(module, addr):
 
 def gcc_function(obj, func, addr, known):
     """GCC object (tools/psp_gcc.sh: .text.<func>, REL against named or section symbols) -> (words, masks): relocations
-    against a symbol of known address (symbols/<m>.txt, D_XXXXXXXX, the function's own section) are applied as the
+    against a symbol of known address (symbols/us/<m>.txt, D_XXXXXXXX, the function's own section) are applied as the
     linker would, the others masked (R_MIPS_26: target field, HI16/LO16: low half)."""
     d = open(obj, "rb").read()
     by, secs = elf_sections(d)
@@ -923,12 +924,12 @@ class Scorer:
     relocations whose target is known (gcc_function)."""
     def __init__(self, module, path, func, workdir):
         self.module, self.func, self.dir = module, func, workdir
-        syms = open("symbols/%s.txt" % module).read()
+        syms = open("symbols/us/%s.txt" % module).read()
         self.known = {m.group(1): int(m.group(2), 16) for m in re.finditer(r"^(\w+) = (0x[0-9A-Fa-f]+);", syms, re.M)}
         self.addr = self.known[func]
         self.size = orig_size(module, self.addr)
         o = self.addr - BASE + SEG
-        self.want = open("build/elf/%s.elf" % module, "rb").read()[o:o + self.size]
+        self.want = open("build/us/elf/%s.elf" % module, "rb").read()[o:o + self.size]
         self.gcc = None
         if path.endswith("_gcc.c"):
             self.gcc = open(path).read()
@@ -1089,7 +1090,7 @@ def selftest():
     for name, w in want.items():
         assert any(w.replace(" ", "") in re.sub(r"\s", "", o) for o in seen[name]), (name, w, sorted(seen[name])[:3])
     # the scorer must report 0 for a function that already matches (needs the toolchain and build/elf)
-    if os.path.exists("build/elf/BOOT.elf"):
+    if os.path.exists("build/us/elf/BOOT.elf"):
         wd = os.path.join("build", "tmp", "permute", "_selftest"); os.makedirs(wd, exist_ok=True)
         sc = Scorer("BOOT", "src/BOOT/anim.c", "anim_eval", wd)
         assert sc.score(sc.text[sc.a:sc.b], 0) == 0

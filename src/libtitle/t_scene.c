@@ -6,7 +6,7 @@
 #define title_scene_push title_scene_push_proto
 #include "libtitle.h"
 
-#ifdef REGION_JP
+#if VERSION == VERSION_JP
 #define TFD_TAIL ((unsigned char *)&title.duel.tail)   /* JP: title.duel +0x10F0 */
 #define TFD_DECKS ((int)&((TFdTail *)0)->decks)        /* JP: 0xFE0 */
 #else
@@ -139,7 +139,7 @@ void title_free_duel_start(void)
     int n;
     PlayerSlot *p;
 
-#ifndef REGION_JP
+#if VERSION >= VERSION_US
     gs->slot[0].type = 0;
     gs->slot[1].type = 0;
     gs->slot[2].type = 0;

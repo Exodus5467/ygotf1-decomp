@@ -92,7 +92,7 @@ void dd_mode_set_flag(int id);
 void dd_mode_set_sel_cb(void (*cb)(void));
 void dd_mode_set_card(int id);
 int dd_is_tag_duel(void);
-#ifndef REGION_JP
+#if VERSION >= VERSION_US
 int hl_allowed(void);
 #endif
 void hl_open(void);
@@ -1131,7 +1131,7 @@ void dd_sel_build_opts(void)
     s->opts[n++] = 2;
     if (dd_is_tag_duel() == 0)
         s->opts[n++] = 3;
-#ifdef REGION_JP
+#if VERSION == VERSION_JP
     if (dd_is_tag_duel() == 0 && YgSys_IsNetActive() == 0)
 #else
     if (hl_allowed() != 0)

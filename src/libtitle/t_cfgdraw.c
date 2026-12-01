@@ -503,7 +503,7 @@ void *tcfg_arrows(void *list, TCfg *c, int x, int y, unsigned char pos, unsigned
     off = ((TCfgSpr2 *)s)->s[1];
     for (i = 0; i < 2; i++) {
         show = 1;
-        sx = x + i * JPV(68, 48);
+        sx = x + i * VER(48, 68);
         if (!i) {
             cur = *(TCfgSprA *)&s[0];
             if ((unsigned char)pos == 0)

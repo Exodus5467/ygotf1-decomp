@@ -311,7 +311,7 @@ void duel_records_update(void)
             }
             break;
         case 39:
-#ifdef REGION_JP
+#if VERSION == VERSION_JP
             if (duel_setup.unk228 == 10) {
                 break;
             }

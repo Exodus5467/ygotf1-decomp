@@ -264,7 +264,7 @@ void sc_line(ScLineVtx *v, unsigned short x, unsigned short y, unsigned short w)
 
 /* title of the kind (strTbl.bin 0x91..0x93) */
 /* JP prints the titles without fitting, the first two in the third one's width */
-#ifdef REGION_JP
+#if VERSION == VERSION_JP
 #define SC_TITLE_W 0x3D80
 #define SC_TITLE_PRINT YgFont_PrintLine64
 #else

@@ -298,7 +298,7 @@ int duel_08838A84(unsigned int p)
             id = s->field[0].card.id;
             switch (id) {
             case 0x13F9:
-#ifdef REGION_JP
+#if VERSION == VERSION_JP
             case 0x143B:
 #endif
             case 0x153F:

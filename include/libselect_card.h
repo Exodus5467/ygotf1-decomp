@@ -135,7 +135,7 @@ typedef struct ScRect {
 } ScRect;
 
 /* JP (ULJM05151): the search words are 24 characters (US 32) */
-#ifdef REGION_JP
+#if VERSION == VERSION_JP
 #define SC_WORDLEN 24
 #else
 #define SC_WORDLEN 32

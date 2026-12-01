@@ -5,7 +5,7 @@ usage: jp_rename.py [--apply] [--skip FILE] [--map OUT.tsv]
 Sem --apply só relata (mapa, colisões, contagem de ocorrências por pasta). Substituição simultânea por palavra
 (trocas e cadeias funcionam); literais de string e de caractere em .c/.h não são tocados (os bytes têm que continuar
 batendo). Nomes que não são identificadores C, repetidos (statics) ou que já existem como outro identificador entram na
-lista de colisões e ficam com o nome US (o `jp:` fica na tabela). Cada linha renomeada de symbols/BOOT.txt e
+lista de colisões e ficam com o nome US (o `jp:` fica na tabela). Cada linha renomeada de symbols/us/BOOT.txt e
 symbols/jp/BOOT.txt ganha o atributo `us:<nome antigo>` no fim da linha (os parsers exigem `// type:` primeiro).
 Sanity check: --selftest."""
 import argparse
@@ -172,7 +172,7 @@ def main():
             continue
         c = {}
         n = rename_text(t, m, f.endswith(CODE), c)
-        if f in ("symbols/BOOT.txt", "symbols/jp/BOOT.txt"):
+        if f in ("symbols/us/BOOT.txt", "symbols/jp/BOOT.txt"):
             n = add_us_attr(n, m)
         if n != t:
             changed.append(f)

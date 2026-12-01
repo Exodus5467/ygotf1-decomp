@@ -398,7 +398,7 @@ void fld_player_move(void)
 
     fld_map_get();
     flag = 0;
-#ifdef REGION_JP
+#if VERSION == VERSION_JP
     if (YgSys_GetSaleZone() == 0)
         mask = 0x4000;
     else

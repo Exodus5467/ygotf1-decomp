@@ -28,7 +28,7 @@
 #define GLYPH_BLANK  10
 #define GLYPH_CURSOR 12
 
-#ifdef REGION_JP
+#if VERSION == VERSION_JP
 #define PW_NAMELEN 0x3D  /* JP: card names are shorter */
 #else
 #define PW_NAMELEN 0x45

@@ -341,7 +341,7 @@ unsigned int *draw_card_image(unsigned int *list, int x, int y, unsigned short i
     unsigned int color;
 
     list = EhPckt_GuDisable(list, 2);
-#ifndef REGION_JP
+#if VERSION >= VERSION_US
     YgFont_SetLinePitch(0);
 #endif
     list = EhPckt_GuTexFlush(list);
@@ -386,7 +386,7 @@ unsigned int *draw_card_image(unsigned int *list, int x, int y, unsigned short i
         list = EhPckt_GuDrawArray(list, 1, 0x80019F, 308, 0, verts);
     }
     list = EhPckt_GuTexFunc(list, 0, 1);
-#ifndef REGION_JP
+#if VERSION >= VERSION_US
     YgFont_SetLinePitch(0x80);
 #endif
     return list;

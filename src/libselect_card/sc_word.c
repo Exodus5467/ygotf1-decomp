@@ -434,7 +434,7 @@ void *sc_draw_word_bar(void *list, int x, int y)
     list = EhPckt_GuDrawSprite(list, x + 0xA0, y + 8, 0, 0x1C, 0xF8, 0, 0);
     list = EhPckt_GuSpriteMode(list, 4, 7, 0x9C, 7);
     list = EhPckt_GuDrawSprite(list, x + 4, y + 8, 0, 4, 0xF8, 0, 0);
-#ifdef REGION_JP /* JP: the fill starts at 0 and is clamped to 4 */
+#if VERSION == VERSION_JP /* JP: the fill starts at 0 and is clamped to 4 */
     e = sc_word->progress * 0xA2 / 1000;
     if (e < 4)
         e = 4;

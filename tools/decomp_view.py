@@ -1,6 +1,6 @@
 #!/usr/bin/env python3
 """decomp_view.py LO HI: Ghidra pseudocode of the $MODULE (default BOOT) functions in [LO, HI),
-with FUN_/DAT_ names replaced by the names in symbols/<module>.txt.
+with FUN_/DAT_ names replaced by the names in symbols/us/<module>.txt.
 
 Needs build/decomp/<module>/ from tools/ghidra/ExportDecomp.java (see docs/build.md). Pseudocode is a
 starting point, not the truth: write the C from the asm (tools/func_asm.sh).
@@ -9,7 +9,7 @@ import os, re, sys
 
 
 def load_names(module):
-    s = open(f'symbols/{module}.txt').read()
+    s = open(f'symbols/us/{module}.txt').read()
     return {int(a, 16): n for n, a in re.findall(r'^(\w+) = (0x[0-9A-Fa-f]+);', s, re.M)}
 
 

@@ -2,15 +2,16 @@ options:
   platform: psp
   compiler: GCC
   basename: libdeck_swap
-  base_path: ..
-  target_path: build/elf/libdeck_swap.elf
-  asm_path: asm/libdeck_swap
-  asset_path: assets/libdeck_swap
+  base_path: ../..
+  target_path: build/us/elf/libdeck_swap.elf
+  asm_path: asm/us/libdeck_swap
+  asset_path: assets/us/libdeck_swap
   src_path: src/libdeck_swap
-  ld_script_path: build/libdeck_swap.ld
-  symbol_addrs_path: build/libdeck_swap.syms.txt
-  undefined_funcs_auto_path: build/libdeck_swap.undefined_funcs_auto.txt
-  undefined_syms_auto_path: build/libdeck_swap.undefined_syms_auto.txt
+  ld_script_path: build/us/libdeck_swap.ld
+  symbol_addrs_path: build/us/libdeck_swap.syms.txt
+  undefined_funcs_auto_path: build/us/libdeck_swap.undefined_funcs_auto.txt
+  undefined_syms_auto_path: build/us/libdeck_swap.undefined_syms_auto.txt
+  build_path: build/us
   find_file_boundaries: False
   migrate_rodata_to_functions: False
   section_order: [".text", ".sceStub.text", ".data", ".rodata", ".bss"]

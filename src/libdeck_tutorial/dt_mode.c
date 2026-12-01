@@ -47,7 +47,7 @@ DtLayout dt_layouts[5] = {
     { 240, 38, 239, 203, 3, 3, 6, 226, 30, 7, 10, 8, 28, 5, 34 },
 };
 
-#ifdef REGION_JP /* JP: the table is followed by 4 zero bytes (the tab table after it starts 16-aligned) */
+#if VERSION == VERSION_JP /* JP: the table is followed by 4 zero bytes (the tab table after it starts 16-aligned) */
 struct {
     DtMode m[8];
     short pad[2];
@@ -148,14 +148,14 @@ void dt_set_mode(unsigned short mode)
             tab = 5;
             break;
         }
-#ifndef REGION_JP
+#if VERSION >= VERSION_US
         dt_select_tab(0, 0, 2);
 #endif
         if (tab >= 0) {
             dt_select_tab(1, tab, 2);
             dtv.side = 1;
         }
-#ifdef REGION_JP
+#if VERSION == VERSION_JP
         dt_select_tab(0, 0, 2);
 #endif
     }

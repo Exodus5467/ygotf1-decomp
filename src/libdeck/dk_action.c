@@ -406,7 +406,7 @@ void dk_action_deck_open(void)
 /* step 2 */
 void dk_action_step2(void)
 {
-#ifndef REGION_JP
+#if VERSION >= VERSION_US
     int done = 0;
 #endif
     MenuWidget *m = dk_action->sub;
@@ -427,14 +427,14 @@ void dk_action_step2(void)
     case 2:
         dk_lists_reset();
         dk_undo_count = 0;
-#ifndef REGION_JP
+#if VERSION >= VERSION_US
         done = 1;
 #endif
         break;
     case 3:
         dk_deck_clear();
         dk_undo_count = 0;
-#ifndef REGION_JP
+#if VERSION >= VERSION_US
         done = 1;
 #endif
         break;
@@ -442,7 +442,7 @@ void dk_action_step2(void)
         dk_name_input_open(dk_deck_name, YgSys_GetStrFromResource(dk_res_get(0x8033), 0x7F), 0);
         break;
     }
-#ifdef REGION_JP
+#if VERSION == VERSION_JP
     dk_action->step = 0;
     dk_action->menu->cancelled = dk_action->menu->accepted = 0;
 #else
@@ -542,7 +542,7 @@ void dk_action_mark_open(void)
 
     if (dk_sub_open(0x4B, 0x54, 3, (MenuDrawItemFn)dk_draw_mark_item)) {
         m = dk_action->sub;
-#ifndef REGION_JP
+#if VERSION >= VERSION_US
         m->def.max_w = 0xF4;
 #endif
         m->item_w = 0xF4;

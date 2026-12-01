@@ -38,7 +38,7 @@ void shop_cb_exit(void);
 static const unsigned char shop_lang[] = "jegfis";
 
 ShopRes shop_packs[2] = {
-#ifdef REGION_JP
+#if VERSION == VERSION_JP
     { 0x1001, 0x1001, 0, "shop/all.ehp" },
 #else
     { 0x1001, 0x1001, 0, "shop/all_%c.ehp" },

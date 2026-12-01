@@ -1,33 +1,29 @@
-# usage: make MODULE=libhtml_view   (default)   | make MODULE=... check
+# usage: make MODULE=libhtml_view   (default)   | make MODULE=... check   | make VERSION=us MODULE=... check
 MODULE ?= libhtml_view
-# REGION=jp builds the Japanese release (ULJM05151): same targets, JP ELFs/symbols/configs, objects under build/jp
-# (docs: exdocs/jp-port-feasibility.md; inputs from tools/region_map.py + tools/region_gen.py)
-REGION  ?= us
-export REGION
-ifeq ($(REGION),jp)
-B       := build/jp
-ELFDIR  := build/jp/elf
-SYMDIR  := symbols/jp
-CFGDIR  := config/jp
-ASMDIR  := asm/jp
-ASSETDIR:= assets/jp
-else
-B       := build
-ELFDIR  := build/elf
-SYMDIR  := symbols
-CFGDIR  := config
-ASMDIR  := asm
-ASSETDIR:= assets
+# VERSION = jp (default: ULJM-05151, the original) | us (ULUS-10136) | eu (ULES-00600). Same targets; every version has
+# its own ELFs (build/<v>/elf), symbols/<v>, config/<v>, asm/<v>, objects under build/<v> (tools/version.py).
+# The C sees -DVERSION=VERSION_<V> and the force-included include/version.h (VERSION_JP < VERSION_US < VERSION_EU).
+VERSION ?= jp
+override VERSION := $(shell echo $(VERSION) | tr A-Z a-z)
+ifeq ($(filter $(VERSION),jp us eu),)
+$(error VERSION=$(VERSION): expected jp, us or eu)
 endif
+export VERSION
+B       := build/$(VERSION)
+ELFDIR  := build/$(VERSION)/elf
+SYMDIR  := symbols/$(VERSION)
+CFGDIR  := config/$(VERSION)
+ASMDIR  := asm/$(VERSION)
+ASSETDIR:= assets/$(VERSION)
 PSPDEV ?= $(HOME)/opt/pspdev
 AS      := $(PSPDEV)/bin/psp-as
 LD      := $(PSPDEV)/bin/psp-ld
 OBJCOPY := $(PSPDEV)/bin/psp-objcopy
 MWCC    := tools/mwcc.sh
+# -D before -include: mwcc reads the forced include where it appears on the command line
+VERSION_CFLAGS := -DVERSION=VERSION_$(shell echo $(VERSION) | tr a-z A-Z) -include version.h
 MWCC_FLAGS ?= -O4,p -sdatathreshold 0 -i include
-ifeq ($(REGION),jp)
-MWCC_FLAGS += -DREGION_JP
-endif
+MWCC_FLAGS += $(VERSION_CFLAGS)
 ASFLAGS := -march=allegrex -mabi=eabi -EL -I include -I $(ASMDIR)/$(MODULE)
 SPLAT   := .venv/bin/splat
 
@@ -36,11 +32,11 @@ LD_SCRIPT:= $(B)/$(MODULE).ld
 OUT      := $(B)/$(MODULE).rebuilt.elf
 
 ASM_SRCS := $(shell find $(ASMDIR)/$(MODULE) -name '*.s' 2>/dev/null)
-ifeq ($(REGION),jp)
-# only the files whose functions and data are unchanged in JP (config/jp/ranges.json); the rest is asm
-C_SRCS   := $(shell python3 tools/region_srcs.py $(MODULE))
-else
+ifeq ($(VERSION),us)
 C_SRCS   := $(shell find src/$(MODULE) -name '*.c' 2>/dev/null)
+else
+# derived versions: only the files whose functions and data are unchanged there (config/<v>/ranges.json); the rest is asm
+C_SRCS   := $(shell python3 tools/region_srcs.py $(MODULE))
 endif
 BIN_SRCS := $(shell find $(ASSETDIR)/$(MODULE) -maxdepth 1 -name '*.bin' 2>/dev/null)
 ASM_OBJS := $(ASM_SRCS:%.s=$(B)/%.s.o)
@@ -108,10 +104,14 @@ verify:
 	@n=$$($(MAKE) --no-print-directory check-all 2>&1 | grep -c ': MATCH$$'); t=$$(ls $(ELFDIR)/*.elf | wc -l); \
 	  [ "$$n" = "$$t" ] || { echo "check-all $$n/$$t"; exit 1; }; echo "ALL MATCH"
 
+# the PC port is built from the US version until every JP file has C (HOST_VERSION=jp|us|eu)
+HOST_VERSION ?= us
+HOST_CFLAGS := -DVERSION=VERSION_$(shell echo $(HOST_VERSION) | tr a-z A-Z) -include version.h
+
 # port gate (phase 5): every src/*.c through the host gcc as the PSP sees it (32-bit, NON_MATCHING drafts);
 # prints the files that do not compile and their count (docs/port_survey.md)
 host-check:
-	@n=0; for f in src/*/*.c; do gcc -m32 -std=gnu89 -fsyntax-only -w -DNON_MATCHING -Iinclude -I$$(dirname $$f) $$f \
+	@n=0; for f in src/*/*.c; do gcc -m32 -std=gnu89 -fsyntax-only -w -DNON_MATCHING $(HOST_CFLAGS) -Iinclude -I$$(dirname $$f) $$f \
 	  >/dev/null 2>&1 || { echo "FAIL $$f"; n=$$((n+1)); }; done; echo "host-check: $$n file(s) fail"
 
 # port gate (phase 5): every src/*.c with gcc -flto, linked together (-r) so that -Wlto-type-mismatch compares each
@@ -119,7 +119,7 @@ host-check:
 # (severe = argument count, float position, struct by value, float return; docs/port_survey.md)
 host-lto:
 	@rm -rf build/host-lto; mkdir -p build/host-lto; for f in src/*/*.c; do \
-	  gcc -m32 -std=gnu89 -w -O0 -flto -fno-builtin -DNON_MATCHING -Iinclude -I$$(dirname $$f) -c $$f \
+	  gcc -m32 -std=gnu89 -w -O0 -flto -fno-builtin -DNON_MATCHING $(HOST_CFLAGS) -Iinclude -I$$(dirname $$f) -c $$f \
 	  -o build/host-lto/$$(basename $$(dirname $$f)).$$(basename $$f .c).o || echo "FAIL $$f"; done
 	@gcc -m32 -flto -r -nostdlib -Wlto-type-mismatch build/host-lto/*.o -o build/host-lto/all.o 2> build/host-lto/lto.log; \
 	  python3 tools/lto_mismatch.py build/host-lto/lto.log
@@ -131,7 +131,7 @@ HOST_WARN := -Wall -Wextra -Wno-parentheses -Wno-missing-field-initializers -Wno
   -Wno-unterminated-string-initialization -Wno-builtin-declaration-mismatch -Wno-unknown-pragmas -Wno-comment \
   -Wno-unused -Wno-sign-compare -Wno-unused-parameter
 host-warn:
-	@for f in src/*/*.c; do gcc -m32 -std=gnu89 -fsyntax-only $(HOST_WARN) -DNON_MATCHING -Iinclude -I$$(dirname $$f) $$f; \
+	@for f in src/*/*.c; do gcc -m32 -std=gnu89 -fsyntax-only $(HOST_WARN) -DNON_MATCHING $(HOST_CFLAGS) -Iinclude -I$$(dirname $$f) $$f; \
 	  done > build/host-warn.log 2>&1; grep -o '\[-W[a-z-]*\]' build/host-warn.log | sort | uniq -c | sort -rn
 
 # port step 4a: every module (host objects + its data from the ELF, tools/host_data.py) linked into one 32-bit

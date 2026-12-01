@@ -1,6 +1,6 @@
 #!/usr/bin/env python3
-"""Generate a splat config for a module from the relocated ELF in build/elf (sections -> segments).
-usage: splat_config.py MODULE > config/MODULE.yaml
+"""Generate a splat config for a module from the relocated ELF in build/<version>/elf (sections -> segments).
+usage: VERSION=jp|us|eu splat_config.py MODULE > config/<version>/MODULE.yaml
 Target is the relocated static ELF (vram 0x08804000), so splat needs no PRX relocation handling;
 rebuilt sections are compared byte-for-byte against the same ELF (tools/compare_sections.py)."""
 import glob
@@ -9,14 +9,15 @@ import struct
 import sys
 
 m = sys.argv[1]
-# REGION=jp: JP ELF, JP-private paths, and the src markers moved to JP addresses (tools/region_gen.py ->
-# config/jp/ranges.json). A src file that does not qualify contributes no markers, so its range stays asm.
+# Every version but US is derived: its src markers are moved to that version's addresses (tools/region_gen.py ->
+# config/<version>/ranges.json). A src file that does not qualify contributes no markers, so its range stays asm.
 import json, os
-REGION = os.environ.get("REGION", "us")
-JP = REGION == "jp"
-ELF = f"build/jp/elf/{m}.elf" if JP else f"build/elf/{m}.elf"
-RG = json.load(open("config/jp/ranges.json")).get(m, {}) if JP else {}
-_MARK = re.compile(r"(//\s*@(?:range|asm|gcc|data|rodata|bss)\s+)0x([0-9A-Fa-f]+)-0x([0-9A-Fa-f]+)") if JP else None
+sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
+import version as V
+DERIVED = V.VERSION != "us"
+ELF = f"{V.ELFDIR}/{m}.elf"
+RG = json.load(open(f"{V.CFGDIR}/ranges.json")).get(m, {}) if DERIVED else {}
+_MARK = re.compile(r"(//\s*@(?:range|asm|gcc|data|rodata|bss)\s+)0x([0-9A-Fa-f]+)-0x([0-9A-Fa-f]+)") if DERIVED else None
 
 
 def to_region(cname, src):
@@ -41,7 +42,7 @@ kind = {".text": "asm", ".sceStub.text": "asm", ".data": "data", ".bss": "bss"}
 ranges, dranges, branges = [], [], []
 for cf in sorted(glob.glob(f"src/{m}/*.c")):
     src = open(cf, encoding="utf8", errors="replace").read()
-    if JP:
+    if DERIVED:
         src = to_region(os.path.basename(cf)[:-2], src)
     mm = re.search(r"//\s*@range\s+0x([0-9A-Fa-f]+)-0x([0-9A-Fa-f]+)", src)
     if mm:
@@ -124,16 +125,16 @@ for n, s in alloc:
     subs.append(f"      - [0x{off:X}, {t}, {n.strip('.').replace('.', '_')}]")
 end = max(s[4] + (s[5] if s[1] != 8 else 0) for _, s in alloc)
 bss_size = sum(s[5] for _, s in alloc if s[1] == 8)
-B = "build/jp" if JP else "build"
-BP = "\n  build_path: build/jp" if JP else ""
+B = V.BUILD
+BP = f"\n  build_path: {V.BUILD}"
 print(f"""options:
   platform: psp
   compiler: GCC
   basename: {m}
-  base_path: {"../.." if JP else ".."}
+  base_path: ../..
   target_path: {ELF}
-  asm_path: asm/{'jp/' if JP else ''}{m}
-  asset_path: assets/{'jp/' if JP else ''}{m}
+  asm_path: {V.ASMDIR}/{m}
+  asset_path: assets/{V.VERSION}/{m}
   src_path: src/{m}
   ld_script_path: {B}/{m}.ld
   symbol_addrs_path: {B}/{m}.syms.txt

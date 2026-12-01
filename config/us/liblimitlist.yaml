@@ -2,15 +2,16 @@ options:
   platform: psp
   compiler: GCC
   basename: liblimitlist
-  base_path: ..
-  target_path: build/elf/liblimitlist.elf
-  asm_path: asm/liblimitlist
-  asset_path: assets/liblimitlist
+  base_path: ../..
+  target_path: build/us/elf/liblimitlist.elf
+  asm_path: asm/us/liblimitlist
+  asset_path: assets/us/liblimitlist
   src_path: src/liblimitlist
-  ld_script_path: build/liblimitlist.ld
-  symbol_addrs_path: build/liblimitlist.syms.txt
-  undefined_funcs_auto_path: build/liblimitlist.undefined_funcs_auto.txt
-  undefined_syms_auto_path: build/liblimitlist.undefined_syms_auto.txt
+  ld_script_path: build/us/liblimitlist.ld
+  symbol_addrs_path: build/us/liblimitlist.syms.txt
+  undefined_funcs_auto_path: build/us/liblimitlist.undefined_funcs_auto.txt
+  undefined_syms_auto_path: build/us/liblimitlist.undefined_syms_auto.txt
+  build_path: build/us
   find_file_boundaries: False
   migrate_rodata_to_functions: False
   section_order: [".text", ".sceStub.text", ".data", ".rodata", ".bss"]

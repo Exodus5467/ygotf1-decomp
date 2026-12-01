@@ -1,5 +1,5 @@
 #!/usr/bin/env python3
-"""Confere o status das funções em symbols/<m>.txt contra os `// @asm A-B` de src/<m>/*.c.
+"""Confere o status das funções em symbols/us/<m>.txt contra os `// @asm A-B` de src/<m>/*.c.
 
 Inconsistências:
   matched-in-asm  função marcada `matched` cuja faixa está num `// @asm` (fica fora do asm_queue)
@@ -45,12 +45,12 @@ def test():
 
 def main(mods):
     if not mods:
-        mods = sorted(os.path.basename(p)[:-4] for p in glob.glob(f'{ROOT}/symbols/*.txt'))
+        mods = sorted(os.path.basename(p)[:-4] for p in glob.glob(f'{ROOT}/symbols/us/us/*.txt'))
     bad = 0
     for m in mods:
         srcs = {os.path.relpath(p, ROOT): open(p, errors='replace').read()
                 for p in glob.glob(f'{ROOT}/src/{m}/*.c')}
-        for kind, name, addr, path in check(open(f'{ROOT}/symbols/{m}.txt').read(), srcs):
+        for kind, name, addr, path in check(open(f'{ROOT}/symbols/us/us/{m}.txt').read(), srcs):
             print(f'{m}\t{kind}\t{name}\t0x{addr:08X}\t{path}')
             bad += 1
     return 1 if bad else 0

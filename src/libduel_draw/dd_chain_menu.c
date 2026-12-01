@@ -49,7 +49,7 @@ void func_0882308C(const unsigned short *text)
         d->open_anim = 1;
         d->close_anim = 1;
         d->color = 0xFFFFFFFF;
-#ifndef REGION_JP
+#if VERSION >= VERSION_US
         d->max_w = 265;
 #endif
         d->text = w->text;

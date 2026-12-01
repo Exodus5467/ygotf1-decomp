@@ -451,7 +451,7 @@ void *hscene_draw_top(void *dl)
     dl = ui_sprite(dl, 10, 10, 32, 0, 9, 14);
     hscene_top_font();
     YgFont_SetEhPckt(dl);
-#ifdef REGION_JP
+#if VERSION == VERSION_JP
     YgFont_PrintLine64(0x580, 0x280, 29312, YgSys_GetStrFromResource(help_scene.pack, 1));
 #else
     YgFont_PrintLineFit64(0x580, 0x280, 0xD40, YgSys_GetStrFromResource(help_scene.pack, 1));
@@ -460,7 +460,7 @@ void *hscene_draw_top(void *dl)
     return dl;
 }
 
-#ifdef REGION_JP
+#if VERSION == VERSION_JP
 void hscene_top_font(void)
 {
     YgFont_SetRubyCharFlg(0);
@@ -558,7 +558,7 @@ void hguide_init(void *heap, void *frame_gim, void *pack)
 
 
 /* button guide: per language offsets of the four captions */
-#ifdef REGION_JP
+#if VERSION == VERSION_JP
 void *hguide_draw(void *dl, int index_only)
 {
     HelpGuide *b = &help_guide;
@@ -679,7 +679,7 @@ void hguide_term(void)
     memset(&help_guide, 0, sizeof(help_guide));
 }
 
-#ifdef REGION_JP
+#if VERSION == VERSION_JP
 void hguide_font(void)
 {
     YgFont_SetRubyCharFlg(1);

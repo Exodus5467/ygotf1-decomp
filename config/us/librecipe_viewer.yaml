@@ -2,15 +2,16 @@ options:
   platform: psp
   compiler: GCC
   basename: librecipe_viewer
-  base_path: ..
-  target_path: build/elf/librecipe_viewer.elf
-  asm_path: asm/librecipe_viewer
-  asset_path: assets/librecipe_viewer
+  base_path: ../..
+  target_path: build/us/elf/librecipe_viewer.elf
+  asm_path: asm/us/librecipe_viewer
+  asset_path: assets/us/librecipe_viewer
   src_path: src/librecipe_viewer
-  ld_script_path: build/librecipe_viewer.ld
-  symbol_addrs_path: build/librecipe_viewer.syms.txt
-  undefined_funcs_auto_path: build/librecipe_viewer.undefined_funcs_auto.txt
-  undefined_syms_auto_path: build/librecipe_viewer.undefined_syms_auto.txt
+  ld_script_path: build/us/librecipe_viewer.ld
+  symbol_addrs_path: build/us/librecipe_viewer.syms.txt
+  undefined_funcs_auto_path: build/us/librecipe_viewer.undefined_funcs_auto.txt
+  undefined_syms_auto_path: build/us/librecipe_viewer.undefined_syms_auto.txt
+  build_path: build/us
   find_file_boundaries: False
   migrate_rodata_to_functions: False
   section_order: [".text", ".sceStub.text", ".data", ".rodata", ".bss"]

@@ -64,7 +64,7 @@ unsigned int *dd_cutin_draw(unsigned int *list)
         YgFont_SetEhPckt(list);
         YgFont_SetSize(0xC, 0xC);
         YgFont_SetDefaultColor(0xFFFFFFFF);
-#ifdef REGION_JP
+#if VERSION == VERSION_JP
         /* JP: one line, centered, no line-break rules */
         w = YgFont_GetStrWidth(text) >> 6;
         th = YgFont_GetStrHeight() >> 6;

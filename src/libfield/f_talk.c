@@ -170,7 +170,7 @@ void ftalk_choice(FieldList *l)
     w->heap = fld_heap_get();
     YgSelWnd_Init(w);
     d->x = 240.0f - 0.5f * d->w;
-#ifndef REGION_JP
+#if VERSION >= VERSION_US
     d2 = fmsg_def();
     d2->pad74 = (d2->pad74 != 0) ^ 1;
 #endif

@@ -113,7 +113,7 @@ void tut_box_setup(int kind, MenuWidget *w, TutSlot *s)
         d->x = s->x;
         d->y = s->y;
         d->auto_size = 1;
-#ifdef REGION_JP
+#if VERSION == VERSION_JP
         d->w = 0xF0;
         d->h = 0x50;
 #else
@@ -129,7 +129,7 @@ void tut_box_setup(int kind, MenuWidget *w, TutSlot *s)
         d->pad_t = 2;
         d->pad_b = 2;
         d->text_color = 0xFF000000;
-#ifdef REGION_JP
+#if VERSION == VERSION_JP
         YgFont_SetLinePitch(0xC0);
 #else
         if (YgSys_GetLang() == 0)

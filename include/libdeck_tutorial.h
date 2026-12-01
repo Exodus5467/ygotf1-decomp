@@ -203,7 +203,7 @@ typedef struct DtView {          /* dtv 0x08823950, 0x94 bytes: the ScView of li
 extern DtView dtv;               /* 0x08823950 */
 
 /* JP (ULJM05151): deck name and search words are 24 characters (US 32) */
-#ifdef REGION_JP
+#if VERSION == VERSION_JP
 #define DT_NAMELEN 24
 #else
 #define DT_NAMELEN 32

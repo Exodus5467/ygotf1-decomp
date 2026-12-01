@@ -19,7 +19,7 @@
 #define DS_KIND_TRADE  2   /* trade.ehp */
 
 /* JP (ULJM05151): the search words are 24 characters (US 32) */
-#ifdef REGION_JP
+#if VERSION == VERSION_JP
 #define DS_WORDLEN 24
 #else
 #define DS_WORDLEN 32

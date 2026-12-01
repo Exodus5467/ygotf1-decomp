@@ -4,8 +4,9 @@ Target objects: the module re-split by splat with every `c`/`.data` segment turn
 `src/<m>/x.c` gets a relocatable object with the original code (+ its `@asm` functions and `@data`) under the
 same symbol names. Base objects: the `.c` compiled with -DNON_MATCHING, so functions kept in `@asm` show their
 fuzzy score (falls back to the plain build when a draft does not compile). Asm-only segments become units with
-no base (count as unmatched). usage: objdiff_gen.py [MODULE...]   (default: every build/elf/*.elf)"""
+no base (count as unmatched). usage: objdiff_gen.py [MODULE...]   (default: every build/us/elf/*.elf)"""
 import glob, json, os, re, struct, subprocess, sys
+os.environ.setdefault("VERSION", "us")  # objdiff/progress reports follow the hand-maintained US tables
 
 PSPDEV = os.environ.get("PSPDEV", os.path.expanduser("~/opt/pspdev"))
 AS = [f"{PSPDEV}/bin/psp-as", "-march=allegrex", "-mabi=eabi", "-EL", "-I", "include"]
@@ -112,27 +113,26 @@ def align_refs(files, obj, addr):
 
 def module(m):
     out = f"build/objdiff/{m}"
-    yaml = open(f"config/{m}.yaml").read()
+    yaml = open(f"config/us/{m}.yaml").read()
     c_units = sorted(set(re.findall(r"^\s*- \[0x[0-9A-Fa-f]+, c, (\w+)\]", yaml, re.M)))
     n = iter(range(10 ** 6))
     # every C piece becomes a uniquely named asm/data segment (splat would overwrite repeated names)
     yaml = SEG.sub(lambda g: g.group(1) + {"c": "asm", ".data": "data"}.get(g.group(2), g.group(2)) + ", "
                    + (f"{g.group(3)}__{next(n)}" if g.group(2) in ("c", ".data") else g.group(3)) + "]", yaml)
-    yaml = yaml.replace("base_path: ..", "base_path: ../..")
     for key, path in (("asm_path", "asm"), ("asset_path", "assets"), ("src_path", "src"), ("ld_script_path", "x.ld"),
                       ("undefined_funcs_auto_path", "uf.txt"), ("undefined_syms_auto_path", "us.txt")):
         yaml = re.sub(rf"({key}: )\S+", rf"\g<1>{out}/{path}", yaml)
     run(["rm", "-rf", out])
     os.makedirs(f"{out}/target", exist_ok=True)
     open(f"build/objdiff/{m}.yaml", "w").write(yaml)
-    open(f"build/{m}.syms.txt", "w").write(run(["python3", "tools/splat_symbols.py", m]).stdout)
+    open(f"build/us/{m}.syms.txt", "w").write(run(["python3", "tools/splat_symbols.py", m]).stdout)
     run([".venv/bin/splat", "split", f"build/objdiff/{m}.yaml"])
     files = glob.glob(f"{out}/asm/**/*.s", recursive=True)
     for f in files:
         s = open(f).read()
         open(f, "w").write(re.sub(r"^\.set gp=64\n", "", s, flags=re.M))
     run(["python3", "tools/fix_asm.py", *AS, "-I", f"{out}/asm", "--", *files])
-    addr = {n: int(a, 16) for n, a in re.findall(r"^(\w+) = (0x[0-9A-Fa-f]+);", open(f"build/{m}.syms.txt").read(), re.M)}
+    addr = {n: int(a, 16) for n, a in re.findall(r"^(\w+) = (0x[0-9A-Fa-f]+);", open(f"build/us/{m}.syms.txt").read(), re.M)}
 
     groups = {}
     for f in files:
@@ -168,7 +168,7 @@ def module(m):
 
 
 def main():
-    mods = sys.argv[1:] or sorted(os.path.basename(f)[:-4] for f in glob.glob("build/elf/*.elf"))
+    mods = sys.argv[1:] or sorted(os.path.basename(f)[:-4] for f in glob.glob("build/us/elf/*.elf"))
     units = []
     for m in mods:
         print(f"{m}...", flush=True)

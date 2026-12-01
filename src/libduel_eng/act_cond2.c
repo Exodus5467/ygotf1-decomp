@@ -956,7 +956,7 @@ int duel_08871008(DuelAct *a, DuelAct *b)
         tp = duel_atk_tp;
         tz = duel_atk_tz;
         p = a->player;
-#ifdef REGION_JP
+#if VERSION == VERSION_JP
         /* JP: also needs a face-up 0x13C7 (other than the target) on that side */
         if (duel_special.player[0] == 1 - p && tp == p && tz < 5 && duel.players[tp & 1].field[tz].card.id != 0 &&
             duel_count_faceup_skip(tp, 0x13C7, tz) > 0) {
@@ -5935,7 +5935,7 @@ int duel_0887D990(DuelAct *a)
     return 0;
 }
 
-#ifdef REGION_JP
+#if VERSION == VERSION_JP
 /* JP only (handler table, card 0x1AAD): a field card (kind 5) whose flags have neither bit 22 nor bit 23 set. */
 int func_0887DB3C(DuelAct *a)
 {

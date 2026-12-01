@@ -57,7 +57,7 @@ void declare_open(int kind)
 }
 
 /* the declared-card list is 100 pixels narrower in JP (like ll_menu's list) */
-#ifdef REGION_JP
+#if VERSION == VERSION_JP
 #define DECLARE_ITEM_W 200
 #else
 #define DECLARE_ITEM_W 300

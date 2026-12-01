@@ -97,7 +97,7 @@ void tcfg_create(void *heap, void *pack, int mode)
         c->color = 0xFFFFFFFF;
         c->color2 = 0xFF000000;
     } else {
-        c->step = JPV(3, 2);
+        c->step = VER(2, 3);
         c->color = 0xFF000000;
         c->color2 = 0xFF000000;
     }
@@ -147,7 +147,7 @@ int tcfg_update(void)
     c->active = 1;
     first = 0;
     if (c->mode == 1)
-        first = JPV(3, 2);
+        first = VER(2, 3);
     rep = pad->b.rep;
     trig = pad->b.trig;
     if (rep & YgSys_GetAssignButton(0)) {
@@ -267,7 +267,7 @@ int tcfg_update(void)
         }
     } else if ((trig & 0x10) || (rep & 0x10)) {
         if (c->step > first) {
-#ifdef REGION_JP
+#if VERSION == VERSION_JP
             YgSys_SndPlaySE(0x6212);
             c->step--;
             if (YgSys_GetLang() != 0 && c->step == 2)

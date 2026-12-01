@@ -280,7 +280,7 @@ void *text_head(void *list, int i0, int x, int y, int w)
     YgFont_SetSize(15, 15);
     YgFont_SetDefaultColor(0xFFFFFFFF);
     YgFont_SetShadowFlg(1);
-#ifdef REGION_JP
+#if VERSION == VERSION_JP
     return title_msg_draw(list, x + 4, y + 4, 0x100, 0, i + 2, 0);
 #else
     return title_msg_draw(list, x + 4, y + 4, w - 4, 0, i + 2, 2);

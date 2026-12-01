@@ -2,15 +2,16 @@ options:
   platform: psp
   compiler: GCC
   basename: libshop
-  base_path: ..
-  target_path: build/elf/libshop.elf
-  asm_path: asm/libshop
-  asset_path: assets/libshop
+  base_path: ../..
+  target_path: build/us/elf/libshop.elf
+  asm_path: asm/us/libshop
+  asset_path: assets/us/libshop
   src_path: src/libshop
-  ld_script_path: build/libshop.ld
-  symbol_addrs_path: build/libshop.syms.txt
-  undefined_funcs_auto_path: build/libshop.undefined_funcs_auto.txt
-  undefined_syms_auto_path: build/libshop.undefined_syms_auto.txt
+  ld_script_path: build/us/libshop.ld
+  symbol_addrs_path: build/us/libshop.syms.txt
+  undefined_funcs_auto_path: build/us/libshop.undefined_funcs_auto.txt
+  undefined_syms_auto_path: build/us/libshop.undefined_syms_auto.txt
+  build_path: build/us
   find_file_boundaries: False
   migrate_rodata_to_functions: False
   section_order: [".text", ".sceStub.text", ".data", ".rodata", ".bss"]

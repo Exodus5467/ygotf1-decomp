@@ -2,15 +2,16 @@ options:
   platform: psp
   compiler: GCC
   basename: libduel_draw
-  base_path: ..
-  target_path: build/elf/libduel_draw.elf
-  asm_path: asm/libduel_draw
-  asset_path: assets/libduel_draw
+  base_path: ../..
+  target_path: build/us/elf/libduel_draw.elf
+  asm_path: asm/us/libduel_draw
+  asset_path: assets/us/libduel_draw
   src_path: src/libduel_draw
-  ld_script_path: build/libduel_draw.ld
-  symbol_addrs_path: build/libduel_draw.syms.txt
-  undefined_funcs_auto_path: build/libduel_draw.undefined_funcs_auto.txt
-  undefined_syms_auto_path: build/libduel_draw.undefined_syms_auto.txt
+  ld_script_path: build/us/libduel_draw.ld
+  symbol_addrs_path: build/us/libduel_draw.syms.txt
+  undefined_funcs_auto_path: build/us/libduel_draw.undefined_funcs_auto.txt
+  undefined_syms_auto_path: build/us/libduel_draw.undefined_syms_auto.txt
+  build_path: build/us
   find_file_boundaries: False
   migrate_rodata_to_functions: False
   section_order: [".text", ".sceStub.text", ".data", ".rodata", ".bss"]

@@ -351,7 +351,7 @@ void *sc_draw_row(void *list, unsigned short x, unsigned short y, unsigned short
     YgFont_SetEhPckt(list);
     YgFont_SetSize(12, 12);
     YgFont_SetDefaultColor(0xFF000000);
-#ifdef REGION_JP
+#if VERSION == VERSION_JP
     if (YgSys_GetLang() != 0)
         YgFont_SetMatrixFontFlg(1);
 #else
@@ -362,7 +362,7 @@ void *sc_draw_row(void *list, unsigned short x, unsigned short y, unsigned short
 #endif
     name = CARD_GetCardName(e->id);
     YgFont_PrintLine64((unsigned int)tx << 6, (y + 2) << 6, (w - 54) << 6, name); /* cast: no CSE of tx with the branches */
-#ifdef REGION_JP
+#if VERSION == VERSION_JP
     YgFont_SetMatrixFontFlg(0);
 #else
     if (YgSys_GetLang() != 0) {
@@ -493,7 +493,7 @@ void *sc_draw_row_small(void *list, unsigned short x, unsigned short y, unsigned
     YgFont_SetEhPckt(list);
     YgFont_SetSize(12, 12);
     YgFont_SetDefaultColor(0xFF000000);
-#ifdef REGION_JP
+#if VERSION == VERSION_JP
     if (YgSys_GetLang() != 0)
         YgFont_SetMatrixFontFlg(1);
 #else
@@ -503,7 +503,7 @@ void *sc_draw_row_small(void *list, unsigned short x, unsigned short y, unsigned
     }
 #endif
     YgFont_PrintLine64((x + 27) << 6, y << 6, (w - 27) << 6, CARD_GetCardName(e->id));
-#ifdef REGION_JP
+#if VERSION == VERSION_JP
     YgFont_SetMatrixFontFlg(0);
 #else
     if (YgSys_GetLang() != 0) {

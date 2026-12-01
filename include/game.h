@@ -67,7 +67,7 @@ typedef struct FlagRec {               /* SysSave +0x8FF0, 48 records (sysflag2)
 } FlagRec;                             /* 0x2A */
 
 /* JP (ULJM05151): deck names are 24 characters, the save blob 0x100 bytes */
-#ifdef REGION_JP
+#if VERSION == VERSION_JP
 #define DECK_NAME_LEN 24
 #define PLAYER_NAME_LEN 64
 #define SAVE_BLOB_LEN 0x100

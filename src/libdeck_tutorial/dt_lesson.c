@@ -638,12 +638,12 @@ void dt_cmd_hint(void)
     d->style = 0;
     switch (a[0]) {
     case 0:
-        d->w = JPV(0x93, 0x6B);
+        d->w = VER(0x6B, 0x93);
         d->h = 0x2F;
         m->draw_all = (MenuDrawRectFn)dt_draw_hint2;
         break;
     case 1:
-        d->w = JPV(0x93, 0x6B);
+        d->w = VER(0x6B, 0x93);
         d->h = 0x41;
         m->draw_all = (MenuDrawRectFn)dt_draw_hint3;
         break;
@@ -843,7 +843,7 @@ void dt_win_open(int x, int y, unsigned short msg)
     d->visible = 1;
     d->auto_size = 1;
     d->font_flag4 = 1;
-#ifndef REGION_JP
+#if VERSION >= VERSION_US
     d->max_w = 0x1DC - x;
     d->max_h = 0x10C - y;
 #endif

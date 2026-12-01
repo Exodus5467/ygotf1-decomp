@@ -8,7 +8,7 @@ typedef struct DuelAiCard {            /* 8 */
 } DuelAiCard;
 
 /* JP has one card fewer in the table */
-#ifdef REGION_JP
+#if VERSION == VERSION_JP
 #define AI_CARDS_N 0x100
 #else
 #define AI_CARDS_N 0x101

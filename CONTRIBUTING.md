@@ -10,7 +10,7 @@ build first ([README → Getting started](README.md#getting-started)); you are r
 - **Never commit anything from the game**: the ISO, `extracted/`, `build/`, `asm/`, `assets/` or any
   file derived from game data. They are gitignored; keep it that way. Tools that read game data are
   fine, their output is not.
-- **Every change keeps the build byte-identical.** `make MODULE=<module> verify` must print
+- **Every change keeps the build byte-identical.** `make VERSION=us MODULE=<module> verify` must print
   `ALL MATCH` before you open a pull request.
 - Don't guess about behaviour. If you describe what the game does (in a comment or in `docs/`), say
   whether it is observed in the binary, inferred, or unknown. Open questions go in the PR description.
@@ -64,7 +64,7 @@ All tools take the module from the `MODULE` environment variable (default `BOOT`
    `DuelCard`, `DuelAct`). Declare the callees at the top of the file with the prototype the original
    used; a wrong parameter type shows up as a missing or extra `andi`/`seh` before the call.
 
-3. **Name things** in `symbols/<module>.txt`, above the `// --- generated imports below` line:
+3. **Name things** in `symbols/us/<module>.txt`, above the `// --- generated imports below` line:
 
    ```sh
    cat > /tmp/names.txt <<'EOF'
@@ -98,12 +98,12 @@ All tools take the module from the `MODULE` environment variable (default `BOOT`
 6. **Verify** before committing:
 
    ```sh
-   make MODULE=<module> verify   # regenerates config/, re-splits, checks the module, refreshes imports,
+   make VERSION=us MODULE=<module> verify   # regenerates config/, re-splits, checks the module, refreshes imports,
                                  # then checks all 23 modules: must print ALL MATCH
    ```
 
    `check_file.py` ignores relocations, so a wrong struct offset or global only shows up here. When it
-   does, `python3 tools/diff_words.py build/elf/<m>.elf build/<m>.rebuilt.elf .text` points to the
+   does, `python3 tools/diff_words.py build/us/elf/<m>.elf build/us/<m>.rebuilt.elf .text` points to the
    first differing word.
 
 7. **Update [docs/progress.md](docs/progress.md)** with the line for your file (range, functions
@@ -111,7 +111,7 @@ All tools take the module from the `MODULE` environment variable (default `BOOT`
 
 ## Commits and pull requests
 
-- Small commits, one file or one range each. Include `config/<module>.yaml` and `symbols/` changes
+- Small commits, one file or one range each. Include `config/us/<module>.yaml` and `symbols/` changes
   together with the `.c`.
 - Message format used in the history:
   `Fase 4: effects_x.c (0x08887618-0x08889BE4, 13 funções matching, 7 em asm): handlers de efeito; libduel_eng MATCH, check-all MATCH`
@@ -125,8 +125,8 @@ All tools take the module from the `MODULE` environment variable (default `BOOT`
 [ghidra-allegrex](https://github.com/kotcrab/ghidra-allegrex) extension:
 
 ```sh
-$GHIDRA/support/analyzeHeadless build/ghidra tf -import build/elf/libduel_eng.elf \
-  -scriptPath tools/ghidra -postScript ExportDecomp.java symbols/libduel_eng.txt build/decomp/libduel_eng \
+$GHIDRA/support/analyzeHeadless build/ghidra tf -import build/us/elf/libduel_eng.elf \
+  -scriptPath tools/ghidra -postScript ExportDecomp.java symbols/us/libduel_eng.txt build/decomp/libduel_eng \
   -deleteProject
 ```
 

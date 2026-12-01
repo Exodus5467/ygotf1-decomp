@@ -5,7 +5,7 @@
 #include "duel.h"
 
 /* entries of the four descriptor tables (JP has a few cards more or less in each) */
-#ifdef REGION_JP
+#if VERSION == VERSION_JP
 #define DESC_N_MAIN 0x2FB
 #define DESC_N_1 0x1C8
 #define DESC_N_2 0xB1

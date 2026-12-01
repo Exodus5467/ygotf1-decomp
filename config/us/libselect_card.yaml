@@ -2,15 +2,16 @@ options:
   platform: psp
   compiler: GCC
   basename: libselect_card
-  base_path: ..
-  target_path: build/elf/libselect_card.elf
-  asm_path: asm/libselect_card
-  asset_path: assets/libselect_card
+  base_path: ../..
+  target_path: build/us/elf/libselect_card.elf
+  asm_path: asm/us/libselect_card
+  asset_path: assets/us/libselect_card
   src_path: src/libselect_card
-  ld_script_path: build/libselect_card.ld
-  symbol_addrs_path: build/libselect_card.syms.txt
-  undefined_funcs_auto_path: build/libselect_card.undefined_funcs_auto.txt
-  undefined_syms_auto_path: build/libselect_card.undefined_syms_auto.txt
+  ld_script_path: build/us/libselect_card.ld
+  symbol_addrs_path: build/us/libselect_card.syms.txt
+  undefined_funcs_auto_path: build/us/libselect_card.undefined_funcs_auto.txt
+  undefined_syms_auto_path: build/us/libselect_card.undefined_syms_auto.txt
+  build_path: build/us
   find_file_boundaries: False
   migrate_rodata_to_functions: False
   section_order: [".text", ".sceStub.text", ".data", ".rodata", ".bss"]

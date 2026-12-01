@@ -36,7 +36,7 @@ int dd_08807024(void);
 int dd_08806BA4(void);
 void *dd_cutin_draw(void *list);
 void dd_cutin_update(void);
-#ifndef REGION_JP
+#if VERSION >= VERSION_US
 int hl_allowed(void);
 #endif
 int YgSys_IsNetActive(void);
@@ -148,7 +148,7 @@ void dd_lpp_draw(void)
         list = dd_sprite_at(list, 0x73, 2, &dd_uv[0x46]);
     else if (pct == 0)
         list = dd_sprite_at(list, 0x73, 2, &dd_uv[0x47]);
-#ifdef REGION_JP
+#if VERSION == VERSION_JP
     /* JP: the help button sprite only (its label is in the texture), no help test */
     if (YgSys_IsNetActive() == 0 && dd_is_tag_duel() == 0) {
         gim = dd_gim_get(0x4001F);

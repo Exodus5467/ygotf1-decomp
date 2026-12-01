@@ -1,7 +1,7 @@
 #!/usr/bin/env python3
 """likely_family.py: classify the queue functions (docs/matching_queue.tsv) by the two branch-likely
 families of docs/matching.md ("Desvios likely: quem recebe a cópia"). Compiles each file with
--DNON_MATCHING (mwcc 219) and compares with build/elf/<m>.elf.
+-DNON_MATCHING (mwcc 219) and compares with build/us/elf/<m>.elf.
 
   likely  = the original has `bXX; nop` where mwcc emits `bXXl` with the copy of the target's first
             instruction (same size). Target kind: `ret` (shared return block, fixable: make an
@@ -13,6 +13,7 @@ usage: likely_family.py [MODULE|FUNC ...]   one TSV line per function with a hit
          module function size diff_words likely(ret/loop) dead_missing
        likely_family.py --check             sanity check (st_cond_daytime matches, dead copy counter)"""
 import os, re, struct, subprocess, sys
+os.environ.setdefault("VERSION", "us")  # follows the hand-maintained US tables (symbols/us, build/us/elf)
 sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
 from mwcc_check import object_function, BASE, SEG, R_MIPS_26, R_MIPS_HI16, R_MIPS_LO16, R_MIPS_GPREL16
 
@@ -111,8 +112,8 @@ _mods = {}
 
 def original(m, addr, size):
     if m not in _mods:
-        fs = sorted(int(x, 16) for x in re.findall(r"= (0x[0-9A-Fa-f]+); // type:func", open(f"symbols/{m}.txt").read()))
-        _mods[m] = fs, open(f"build/elf/{m}.elf", "rb").read()
+        fs = sorted(int(x, 16) for x in re.findall(r"= (0x[0-9A-Fa-f]+); // type:func", open(f"symbols/us/{m}.txt").read()))
+        _mods[m] = fs, open(f"build/us/elf/{m}.elf", "rb").read()
     fs, d = _mods[m]
     end = next((x for x in fs if x > addr), addr + size)
     return words(d[addr - BASE + SEG:end - BASE + SEG])
@@ -128,7 +129,7 @@ def classify(m, fn, addr, src, size=0):
 
 
 def check():
-    sym = open("symbols/libstory.txt").read()
+    sym = open("symbols/us/libstory.txt").read()
     a = int(re.search(r"^st_cond_daytime = (0x[0-9A-F]+)", sym, re.M).group(1), 16)
     res = classify("libstory", "st_cond_daytime", a, "src/libstory/s_chr.c")
     assert res and res[1] == 0, res

@@ -6,7 +6,7 @@
    a small menu to pick an entry or throw a card away. */
 #include "libfield.h"
 
-#ifdef REGION_JP
+#if VERSION == VERSION_JP
 #define BAG_LANG() 0 /* JP: one language, the Japanese branch only */
 #else
 #define BAG_LANG() YgSys_GetLang()
@@ -116,7 +116,7 @@ int fbag_update(int *picked)
         }
         break;
     case 2:
-#ifdef REGION_JP
+#if VERSION == VERSION_JP
         if ((pad->b.trig & 0x80) || (pad->b.trig & 0x100)) {
 #else
         if ((pad->b.trig & 0x80) || (pad->b.trig & 0x100) || (pad->b.trig & 0x8000)) {
@@ -190,7 +190,7 @@ int fbag_update(int *picked)
 void *fbag_draw(void *list)
 {
     FieldBag *b = &field_bag;
-#ifdef REGION_JP
+#if VERSION == VERSION_JP
 #define BAG_TABS fbag_tabs_jp /* JP: one language, the table is used in place */
 #else
 #define BAG_TABS tabs
@@ -203,7 +203,7 @@ void *fbag_draw(void *list)
         return list;
     }
     {
-#ifndef REGION_JP
+#if VERSION >= VERSION_US
         switch (BAG_LANG()) {
         case 1:
         default:
@@ -234,7 +234,7 @@ void *fbag_draw(void *list)
     return list;
 }
 
-#ifdef REGION_JP
+#if VERSION == VERSION_JP
 /* JP: one language; the title is centred after it is created, from its width */
 #pragma opt_propagation off /* the original keeps &field_bag in $s1 for the window creates */
 void fbag_open(void)
@@ -742,7 +742,7 @@ void *fbag_tab_draw_off(void *list, FieldBagTab *t)
 
     list = EhPckt_GuAmbientColor(list, 0xFFC0C0C0);
     list = EhGimPckt_SetTextureSimple(list, field_bag.gim_frame);
-#ifdef REGION_JP
+#if VERSION == VERSION_JP
     /* JP: two strips (top 10 rows and the rest) instead of a nine-slice frame */
     list = fld_draw_cell1(list, t->x, t->y + 2, t->spr.u, t->spr.v, t->spr.w, 10);
     list = EhGimPckt_SetTextureSimple(list, field_bag.gim_frame);
@@ -797,7 +797,7 @@ void *fbag_item0_draw(void *list, unsigned short i, int x, int y)
     YgFont_SetShadowFlg(1);
     YgFont_SetRubyCharFlg(BAG_LANG() == 0);
     YgFont_SetDefaultColor(0xFF000000);
-#ifdef REGION_JP
+#if VERSION == VERSION_JP
     ty = y + 1;
     YgFont_PrintLineFit64((x + 0x21) * 64, ty * 64, 0x6E * 64, name);
     times = YgSys_GetStrFromResource(fld_gim_get(5), 0x18);
@@ -829,17 +829,17 @@ void *fbag_item0_draw(void *list, unsigned short i, int x, int y)
 }
 
 /* a row of the card list: icon and name */
-#if defined(__MWERKS__) && !defined(REGION_JP)
+#if defined(__MWERKS__) && VERSION >= VERSION_US
 #pragma opt_propagation off /* the original keeps &field_bag in $s1 for the cursor_w read */
 #endif
 void *fbag_item1_draw(void *list, unsigned short i, int x, int y)
 {
-#ifndef REGION_JP
+#if VERSION >= VERSION_US
     FieldBag *b = &field_bag;
 #endif
     int id = field_bag.ids1[i];
     unsigned short *name = YgSys_GetStrFromResource(fld_gim_get(6), id + 0x32);
-#ifndef REGION_JP
+#if VERSION >= VERSION_US
     int w;
 #endif
 
@@ -853,7 +853,7 @@ void *fbag_item1_draw(void *list, unsigned short i, int x, int y)
     YgFont_SetShadowFlg(1);
     YgFont_SetRubyCharFlg(BAG_LANG() == 0);
     YgFont_SetDefaultColor(0xFF000000);
-#ifdef REGION_JP
+#if VERSION == VERSION_JP
     YgFont_PrintLineFit64((x + 0x21) * 64, (y + 1) * 64, (field_bag.w[1].cursor_w - 0x21) * 64, name);
 #else
     w = b->w[1].cursor_w - 10;
@@ -861,7 +861,7 @@ void *fbag_item1_draw(void *list, unsigned short i, int x, int y)
 #endif
     return YgFont_GetEhPckt();
 }
-#if defined(__MWERKS__) && !defined(REGION_JP)
+#if defined(__MWERKS__) && VERSION >= VERSION_US
 #pragma opt_propagation reset
 #endif
 
@@ -960,7 +960,7 @@ void fbag_help(void)
 
     switch (field_bag.tab) {
     case 0:
-#ifndef REGION_JP
+#if VERSION >= VERSION_US
         if (b->sel[0] >= 0) {
 #endif
             id = b->ids0[b->sel[0]];
@@ -968,12 +968,12 @@ void fbag_help(void)
                 fmsg_set_text(YgSys_GetStrFromResource(fld_gim_get(6), id + 100), 0);
             else
                 fmsg_set_text(0, 0);
-#ifndef REGION_JP
+#if VERSION >= VERSION_US
         }
 #endif
         break;
     case 1:
-#ifndef REGION_JP
+#if VERSION >= VERSION_US
         if (b->sel[1] >= 0) {
 #endif
             id = b->ids1[b->sel[1]];
@@ -981,7 +981,7 @@ void fbag_help(void)
                 fmsg_set_text(YgSys_GetStrFromResource(fld_gim_get(6), id + 0x96), 0);
             else
                 fmsg_set_text(0, 0);
-#ifndef REGION_JP
+#if VERSION >= VERSION_US
         }
 #endif
         break;

@@ -162,7 +162,7 @@ int fmsg_update(void)
     return m->done;
 }
 
-#ifdef REGION_JP
+#if VERSION == VERSION_JP
 extern unsigned int YgFont_GetStrBoxSize(int w, int h, unsigned short *text);
 void fmsg_draw(void **list)
 {
@@ -451,7 +451,7 @@ void fmsg_type(void)
     }
 }
 
-#ifdef REGION_JP
+#if VERSION == VERSION_JP
 void fmsg_layout(void)
 {
     FieldMsg *const m = &field_msg;
@@ -491,7 +491,7 @@ void fmsg_layout(void)
     int i;
     int x, y, w, h;
 
-#ifdef REGION_JP
+#if VERSION == VERSION_JP
     gap = 1;
 #else
     switch (YgSys_GetSaleZone()) {
@@ -516,7 +516,7 @@ void fmsg_layout(void)
         m->line[i].h = lh;
         m->line[i].start = 0;
         if (YgSys_GetSaleZone())
-#ifdef REGION_JP
+#if VERSION == VERSION_JP
             m->line[i].y += i * 1;
 #else
             m->line[i].y += i * gap;
@@ -526,7 +526,7 @@ void fmsg_layout(void)
 }
 #endif
 
-#ifdef REGION_JP
+#if VERSION == VERSION_JP
 void fmsg_place(void)
 {
     FieldMsg *const m = &field_msg;
@@ -562,7 +562,7 @@ void fmsg_place(void)
     int i;
     int gap;
 
-#ifdef REGION_JP
+#if VERSION == VERSION_JP
     gap = 1;
 #else
     switch (YgSys_GetSaleZone()) {
@@ -583,7 +583,7 @@ void fmsg_place(void)
         m->line[i].x = x;
         m->line[i].y = y + i * lh;
         if (YgSys_GetSaleZone())
-#ifdef REGION_JP
+#if VERSION == VERSION_JP
             m->line[i].y += i * 1;
 #else
             m->line[i].y += i * gap;
@@ -607,7 +607,7 @@ unsigned short fmsg_font_begin(void)
     unsigned short flags = YgFont_GetDrawOption();
     int gap;
 
-#ifdef REGION_JP
+#if VERSION == VERSION_JP
     gap = 1;
 #else
     switch (YgSys_GetSaleZone()) {
@@ -646,7 +646,7 @@ void fmsg_paginate(void)
 {
     FieldMsg *const m = &field_msg;
     FieldMsgLine *l;
-#ifdef REGION_JP
+#if VERSION == VERSION_JP
     int pos;
     int i;
     unsigned short flags;
@@ -667,7 +667,7 @@ void fmsg_paginate(void)
         l->count = YgFont_PrintBox64(m->line[i].x << 6, m->line[i].y << 6, m->w << 6,
                                       (m->line[i].h + 2) << 6, m->text + pos, -1);
         end = pos + l->count;
-#ifndef REGION_JP
+#if VERSION >= VERSION_US
         if (end < YgSys_wcslen(m->text) && m->text[end] == ' ')
             l->count++;
 #endif

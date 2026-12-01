@@ -20,12 +20,12 @@ def skipped():
 
 
 def addresses(module):
-    t = open(f"symbols/{module}.txt").read()
+    t = open(f"symbols/us/{module}.txt").read()
     return {n: a for n, a in re.findall(r"^(\w+) = (0x[0-9A-Fa-f]+);", t, re.M)}
 
 
 def matched(module):  # in C and byte-identical after linking; objdiff can still differ on a relocation's symbol
-    t = open(f"symbols/{module}.txt").read()
+    t = open(f"symbols/us/{module}.txt").read()
     return set(re.findall(r"^(\w+) = 0x[0-9A-Fa-f]+; // type:func matched ", t, re.M))
 
 

@@ -74,7 +74,7 @@ void dk_flight_put(void);
 unsigned int dk_flight_window_state(void);
 void dk_flight_text(void);
 
-#ifdef REGION_JP /* JP does not test dst[0] here */
+#if VERSION == VERSION_JP /* JP does not test dst[0] here */
 #define DK_FLIGHT_SRC2_OK 1
 #else
 #define DK_FLIGHT_SRC2_OK (dk_flight->dst[0] < 2)
@@ -211,10 +211,10 @@ int dk_flight_open(void)
     it->style = 2;
     it->x = dk_flight->x;
     it->y = dk_flight->y;
-    it->w = JPV(0xE0, 0xAE);
+    it->w = VER(0xAE, 0xE0);
     it->h = 0x27;
     it->color = 0xFFFFFFFF;
-    if (dk_flight->w <= JPV(0x70, 0x57))
+    if (dk_flight->w <= VER(0x57, 0x70))
         it->tab = 3;
     else
         it->tab = 4;
@@ -757,8 +757,8 @@ void dk_flight_window_pos(void)
     unsigned short off = tp;
     unsigned short len = tp >> 16;
 
-    if (lay->w < off + JPV(0xE0, 0xAE))
-        dk_flight->x = lay->x + lay->w - JPV(0xE0, 0xAE);
+    if (lay->w < off + VER(0xAE, 0xE0))
+        dk_flight->x = lay->x + lay->w - VER(0xAE, 0xE0);
     else
         dk_flight->x = lay->x + off;
     dk_flight->w = (unsigned int)len / 2 + (lay->x + off) - dk_flight->x;

@@ -4,7 +4,7 @@
 /* Free duel setup: choosing the duelists (sub 8) and the screen that leads into the extra data / ad hoc steps. */
 #include "libtitle.h"
 
-#ifdef REGION_JP
+#if VERSION == VERSION_JP
 #define TFD_AT(t, f, off) typedef char t##_##f##_at[1] /* JP: layout checked by the byte compare */
 #else
 #define TFD_AT(t, f, off) typedef char t##_##f##_at[(int)&((t *)0)->f == (off) ? 1 : -1]

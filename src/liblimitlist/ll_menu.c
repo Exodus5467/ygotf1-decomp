@@ -5,7 +5,7 @@
 #include "liblimitlist.h"
 #include "menu.h"
 
-#ifdef REGION_JP
+#if VERSION == VERSION_JP
 #define LL_ITEM_W 200
 #else
 #define LL_ITEM_W 300

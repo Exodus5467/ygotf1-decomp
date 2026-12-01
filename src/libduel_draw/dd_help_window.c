@@ -166,7 +166,7 @@ void *help_draw(void *dl)
     help_font_white();
     YgFont_SetEhPckt(dl);
     text = YgSys_GetStrFromResource(help_win.texts, l->cursor + help_win.first);
-    #ifdef REGION_JP
+    #if VERSION == VERSION_JP
     YgFont_PrintLine64(80 << 6, 6 << 6, 400 << 6, text);
 #else
     YgFont_PrintLine64(80 << 6, (YgSys_GetSaleZone() == 0 ? 6 : 10) << 6, 400 << 6, text);
@@ -241,7 +241,7 @@ void *help_draw_item(void *dl, int i, int x, int y, int w, int h)
     dl = EhPckt_GuAmbientColor(dl, 0xFFFFFFFF);
     dl = EhPckt_GuEnable(dl, 9);
     dl = EhGimPckt_SetTextureSimple(dl, hw->frame_gim);
-#ifdef REGION_JP
+#if VERSION == VERSION_JP
     dl = ui_sprite(dl, x + 3, y + 6, 42, 0, 16, 16);
 #else
     dl = ui_sprite(dl, x + 3, y + (YgSys_GetSaleZone() == 0 ? 6 : 0), 42, 0, 16, 16);
@@ -294,7 +294,7 @@ int help_item_h(int i, int w)
     return sceVfpuScalarCeil((float)YgFont_GetStrBoxHeight((w - 19) << 6, text) / 64.0f);
 }
 
-#ifdef REGION_JP
+#if VERSION == VERSION_JP
 void help_font_flags(void)
 {
     YgFont_SetRubyCharFlg(1);

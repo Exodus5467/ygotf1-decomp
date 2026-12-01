@@ -4,7 +4,7 @@
 #include "libtitle.h"
 
 /* layout checks (check_file masks relocated offsets) */
-#ifdef REGION_JP
+#if VERSION == VERSION_JP
 #define TFD_AT(t, f, off) typedef char t##_##f##_at[1] /* JP: layout checked by the byte compare */
 #else
 #define TFD_AT(t, f, off) typedef char t##_##f##_at[(int)&((t *)0)->f == (off) ? 1 : -1]

@@ -1,7 +1,7 @@
 #!/usr/bin/env python3
 """Differing words of a failed JP build, grouped by src file and function.
 
-usage: jp_diff.py MODULE [FILE ...] [-n N]     (run in the build tree, after `make REGION=jp MODULE=M check` failed)
+usage: jp_diff.py MODULE [FILE ...] [-n N]     (run in the build tree, after `make VERSION=jp MODULE=M check` failed)
 
 Reads build/jp/elf/<M>.elf (original) against build/jp/<M>.rebuilt.elf, attributes every differing word to the src file
 that owns it in config/jp/<M>.yaml, and names the function from symbols/jp/<M>.txt. With FILE names, only those files

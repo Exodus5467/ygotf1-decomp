@@ -65,7 +65,7 @@ void dd_view_draw3d(void)
 
 void dd_view_update(float dt)
 {
-#ifdef REGION_JP
+#if VERSION == VERSION_JP
     dd_field_update(dt);
 #else
     if (dd_scene_flags(1, -1))

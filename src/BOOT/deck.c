@@ -338,7 +338,7 @@ static int lYgSys_LoadingTerm(void)
 
 int YgSys_GetSaleZone(void)
 {
-#ifdef REGION_JP
+#if VERSION == VERSION_JP
     return 0; /* JP build */
 #else
     return 1; /* US build */

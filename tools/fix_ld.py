@@ -2,10 +2,12 @@
 """Post-process a splat linker script so the data layout matches the Metrowerks link:
  1. inside the DATA block, order input sections by their original file offset (from the yaml),
  2. the C objects' .rodata is merged right after their .data (the original modules have no .rodata).
-usage: fix_ld.py config/MODULE.yaml build/MODULE.ld"""
+usage: VERSION=jp|us|eu fix_ld.py config/<version>/MODULE.yaml build/<version>/MODULE.ld"""
 import os, re, sys
-_JP = os.environ.get("REGION", "us") == "jp"
-SYMDIR, ELFDIR = ("symbols/jp", "build/jp/elf") if _JP else ("symbols", "build/elf")
+sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
+import version as V
+_DERIVED = V.VERSION != "us"  # addresses mapped from the US tables (tools/region_gen.py)
+SYMDIR, ELFDIR = V.SYMDIR, V.ELFDIR
 yaml, ld = sys.argv[1], sys.argv[2]
 order = {}  # object basename -> offset
 for line in open(yaml):
@@ -124,8 +126,8 @@ for line in open(f"{SYMDIR}/{module}.txt"):
     m = re.match(r"(\w+)\s*=\s*(0x[0-9A-Fa-f]+);\s*//\s*type:(?:func static|data alias)", line)
     if m:
         provides.append(f"PROVIDE({m.group(1)} = {m.group(2)});")
-if _JP:
-    # JP: data that moved into a C object (or out of one) leaves asm references without a definition. PROVIDE only
+if _DERIVED:
+    # derived version: data that moved into a C object (or out of one) leaves asm references without a definition. PROVIDE only
     # defines a name nothing else defines, so give every data symbol, and splat's auto names (D_<JP addr>), their address
     have = {p.split("(")[1].split(" ")[0] for p in provides}
     for line in open(f"{SYMDIR}/{module}.txt", encoding="utf8", errors="replace"):
@@ -133,7 +135,7 @@ if _JP:
         if m and m.group(1) not in have:
             provides.append(f"PROVIDE({m.group(1)} = {m.group(2)});"); have.add(m.group(1))
     import glob as _g
-    for sf in _g.glob(f"asm/jp/{module}/**/*.s", recursive=True):
+    for sf in _g.glob(f"{V.ASMDIR}/{module}/**/*.s", recursive=True):
         for dn in re.findall(r"(?<![\w.])D_([0-9A-Fa-f]{8})(?!\w)", open(sf, encoding="utf8", errors="replace").read()):
             if "D_" + dn not in have:
                 provides.append(f"PROVIDE(D_{dn} = 0x{dn});"); have.add("D_" + dn)

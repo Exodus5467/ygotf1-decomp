@@ -82,7 +82,7 @@ void voice_event(ChrModel *m, int ev, void *a, int trigger, int next)
         def.key = ev;
         e = &def;
     }
-#ifdef REGION_JP
+#if VERSION == VERSION_JP
     if (YgSys_GetLang() != 0)          /* JP: the duel voices only in Japanese */
         return;
 #endif

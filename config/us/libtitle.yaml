@@ -2,15 +2,16 @@ options:
   platform: psp
   compiler: GCC
   basename: libtitle
-  base_path: ..
-  target_path: build/elf/libtitle.elf
-  asm_path: asm/libtitle
-  asset_path: assets/libtitle
+  base_path: ../..
+  target_path: build/us/elf/libtitle.elf
+  asm_path: asm/us/libtitle
+  asset_path: assets/us/libtitle
   src_path: src/libtitle
-  ld_script_path: build/libtitle.ld
-  symbol_addrs_path: build/libtitle.syms.txt
-  undefined_funcs_auto_path: build/libtitle.undefined_funcs_auto.txt
-  undefined_syms_auto_path: build/libtitle.undefined_syms_auto.txt
+  ld_script_path: build/us/libtitle.ld
+  symbol_addrs_path: build/us/libtitle.syms.txt
+  undefined_funcs_auto_path: build/us/libtitle.undefined_funcs_auto.txt
+  undefined_syms_auto_path: build/us/libtitle.undefined_syms_auto.txt
+  build_path: build/us
   find_file_boundaries: False
   migrate_rodata_to_functions: False
   section_order: [".text", ".sceStub.text", ".data", ".rodata", ".bss"]

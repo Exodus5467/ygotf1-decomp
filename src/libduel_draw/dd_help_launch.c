@@ -44,7 +44,7 @@ void hl_close(void);
 
 int hl_open(void)
 {
-#ifdef REGION_JP
+#if VERSION == VERSION_JP
     switch (dd_mode_get()) {
     case 6:
     case 8:
@@ -136,7 +136,7 @@ void hl_update(void)
     void *texts;
     int done;
 
-#ifndef REGION_JP
+#if VERSION >= VERSION_US
     dd_mode_set_flag(0);
 #endif
     switch (hl_state) {
@@ -173,7 +173,7 @@ void hl_close_alias(void)
     hl_close();
 }
 
-#ifndef REGION_JP
+#if VERSION >= VERSION_US
 /* the help is available outside link duels, tag-duel partner turns and some modes */
 int hl_allowed(void)
 {

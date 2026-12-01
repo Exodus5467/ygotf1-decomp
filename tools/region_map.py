@@ -1,7 +1,7 @@
 #!/usr/bin/env python3
-"""Map every US function (from symbols/<m>.txt) to its address in another region's build.
+"""Map every US function (from symbols/us/<m>.txt) to its address in another region's build.
 
-usage: region_map.py --us DIR --jp DIR [--out build/region/jp] [--sym symbols] [MODULE ...]
+usage: region_map.py --us DIR --jp DIR [--out build/region/jp] [--sym symbols/us] [MODULE ...]
        region_map.py --selftest --us DIR
 
 DIR holds the extracted raw PRX files either flat (boot.bin, libx.prx) or as extracted/PSP_GAME/...
@@ -247,7 +247,7 @@ def main():
     ap.add_argument("--us", required=True)
     ap.add_argument("--jp")
     ap.add_argument("--out", default="build/region/jp")
-    ap.add_argument("--sym", default="symbols")
+    ap.add_argument("--sym", default="symbols/us")
     ap.add_argument("--selftest", action="store_true")
     ap.add_argument("modules", nargs="*")
     a = ap.parse_args()

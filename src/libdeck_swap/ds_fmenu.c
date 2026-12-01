@@ -38,7 +38,7 @@ typedef struct DsFilterMenu {          /* ds_fmenu 0x0881B99C, 0x18 bytes */
 
 extern DsFilterMenu *ds_fmenu;
 
-#ifdef REGION_JP /* JP's ds_draw_button has no colour argument */
+#if VERSION == VERSION_JP /* JP's ds_draw_button has no colour argument */
 void *ds_draw_button(void *list, DsButton *b, int x, int y);
 #define DS_BUTTON(l, b, x, y) ds_draw_button(l, b, x, y)
 #else
@@ -389,9 +389,9 @@ void ds_fmenu_open_values(unsigned short f)
         m->count = 6;
         break;
     case 7:
-        def->w = JPV(0xB7, 0xA3);
+        def->w = VER(0xA3, 0xB7);
         def->h = 0xCB;
-#ifndef REGION_JP
+#if VERSION >= VERSION_US
         def->pad_l += 10;
         def->pad_r += 10;
 #endif
@@ -418,7 +418,7 @@ void *ds_draw_fmenu_values(void *list, int x, int y, int w, int h)
     int ox = (m->item_w - 0x11) / 2;
     int oy = (m->item_h - 0x11) / 2;
     int bx = x;
-#ifdef REGION_JP
+#if VERSION == VERSION_JP
     int bw;
 #else
     int bw = m->def.w - 0xD;
@@ -432,13 +432,13 @@ void *ds_draw_fmenu_values(void *list, int x, int y, int w, int h)
     int tx;
     int ty;
 
-#ifndef REGION_JP
+#if VERSION >= VERSION_US
     if (w < bw)
         bx -= (bw - w) / 2;
 #endif
     gim = res_get(0x8006);
     if (gim != 0) {
-#ifdef REGION_JP
+#if VERSION == VERSION_JP
         bw = m->def.w - 0xD;
 #endif
         list = EhPckt_GuAmbientColor(list, 0xFFFFFFFF);
@@ -458,7 +458,7 @@ void *ds_draw_fmenu_values(void *list, int x, int y, int w, int h)
             YgFont_SetSize(12, 12);
             YgFont_SetDefaultColor(0xFFFFFFFF);
             YgFont_SetEhPckt(list);
-#ifdef REGION_JP
+#if VERSION == VERSION_JP
             YgFont_PrintLine64((bx + 4) << 6, (y - 0xF) << 6, (480 - (bx + 4)) << 6, label);
 #else
             YgFont_PrintLineFit64((bx + 4) << 6, (y - 0xF) << 6, (bw - 8) << 6, label);

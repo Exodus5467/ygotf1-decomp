@@ -1,5 +1,5 @@
 #!/usr/bin/env python3
-"""sym_update.py SPEC: set names/comments in symbols/$MODULE.txt (default BOOT).
+"""sym_update.py SPEC: set names/comments in symbols/us/$MODULE.txt (default BOOT).
 
 SPEC has one line per symbol: `0xADDR name comment...`, e.g.
     0x08887618 duel_08887618 type:func matched src/libduel_eng/effects_x.c
@@ -41,7 +41,7 @@ if __name__ == '__main__':
                      'h = 0x08800010; // type:func', MARK, 'imp = 0x1;'] and n == 1, L
         print('ok')
         sys.exit()
-    path = f"symbols/{os.environ.get('MODULE', 'BOOT')}.txt"
+    path = f"symbols/us/{os.environ.get('MODULE', 'BOOT')}.txt"
     lines, n = update(open(path).read().rstrip('\n').split('\n'), open(sys.argv[1]).read().strip().split('\n'))
     open(path, 'w').write('\n'.join(lines) + '\n')
     print(n, 'new')

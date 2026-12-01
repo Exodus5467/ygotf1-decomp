@@ -555,7 +555,7 @@ int duel_ai_step_08821ABC(void)
 
     switch (duel_ai_main_step) {
     case 0:
-#ifdef REGION_JP
+#if VERSION == VERSION_JP
         for (i = 0; i < 0x58; i++) {      /* JP: one card more in the table */
 #else
         for (i = 0; i < 0x57; i++) {

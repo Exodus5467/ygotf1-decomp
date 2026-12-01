@@ -247,7 +247,7 @@ DkLayout dk_layouts[5] = {
     { 240, 38, 239, 203, 3, 3, 6, 226, 30, 7, 10, 8, 28, 5, 34 },
 };
 
-#ifdef REGION_JP /* JP has 8 more zero bytes after the table (a ninth, empty row or a pad) */
+#if VERSION == VERSION_JP /* JP has 8 more zero bytes after the table (a ninth, empty row or a pad) */
 DkMode dk_modes[9] = {
 #else
 DkMode dk_modes[8] = {
@@ -260,7 +260,7 @@ DkMode dk_modes[8] = {
     { 0, 3, 0, 4 },
     { 1, 3, 0, 4 },
     { 0, 3, 1, 4 },
-#ifdef REGION_JP
+#if VERSION == VERSION_JP
     { 0, 0, 0, 0 },
 #endif
 };
@@ -333,14 +333,14 @@ void dk_set_mode(unsigned short mode)
             tab = 5;
             break;
         }
-#ifndef REGION_JP
+#if VERSION >= VERSION_US
         dk_select_tab(0, 0, 2);
 #endif
         if (tab >= 0) {
             dk_select_tab(1, tab, 2);
             dkv.side = 1;
         }
-#ifdef REGION_JP
+#if VERSION == VERSION_JP
         dk_select_tab(0, 0, 2);
 #endif
     }

@@ -2,18 +2,19 @@
 """Compile one reconstructed C file and compare every function of its `// @range` against the original
 module bytes (relocated fields masked, see mwcc_check.py). Function names come from symbols/<m>.txt.
 usage: check_file.py MODULE src/MODULE/file.c [--flags "..."]   (exit 0 when every function matches)
-With REGION=jp: -DREGION_JP, the JP ELF and the JP function addresses (symbols/jp/<m>.txt, same names)."""
+VERSION=jp|us|eu (default jp): -DVERSION, that version's ELF and function addresses (symbols/<version>/<m>.txt, same names
+as symbols/us, which says which functions a file defines)."""
 import os, re, struct, subprocess, sys
 sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
+import version as V
 from mwcc_check import object_function, BASE, SEG, R_MIPS_26, R_MIPS_HI16, R_MIPS_LO16, R_MIPS_GPREL16, elf_sections
 
 if sys.argv[1:] == ["--selftest"]:  # GCC-track range lookup: every BOOT `@cc gcc` file is named by some `@gcc` range
     sys.argv[1:] = ["BOOT", "--selftest"]
 module, src = sys.argv[1], sys.argv[2]
-jp = os.environ.get("REGION") == "jp"
+jp = V.VERSION != "us"  # derived version: addresses from its own table
 flags = sys.argv[sys.argv.index("--flags") + 1] if "--flags" in sys.argv else "-O4,p -sdatathreshold 0 -i include"
-if jp:
-    flags += " -DREGION_JP"
+flags += " " + V.CFLAGS
 GCC = re.compile(r"//\s*@gcc\s+0x([0-9A-Fa-f]+)-0x([0-9A-Fa-f]+)(?:[ \t]+(\w+))?")
 
 
@@ -48,17 +49,17 @@ else:
 asm = [(int(a, 16), int(b, 16)) for a, b in re.findall(r"//\s*@asm\s+0x([0-9A-Fa-f]+)-0x([0-9A-Fa-f]+)", text)]
 asm += [(int(g.group(1), 16), int(g.group(2), 16)) for g in GCC.finditer(text)]  # @gcc: in the GCC companion
 FUNC = re.compile(r"^(\w+)\s*=\s*(0x[0-9A-Fa-f]+);\s*//\s*type:func", re.M)
-funcs = sorted((int(m.group(2), 16), m.group(1)) for m in FUNC.finditer(open(f"symbols/{module}.txt").read())
+funcs = sorted((int(m.group(2), 16), m.group(1)) for m in FUNC.finditer(open(f"symbols/us/{module}.txt").read())
                if any(lo <= int(m.group(2), 16) < hi for lo, hi in ranges)
                and not any(a <= int(m.group(2), 16) < b for a, b in asm))
-if jp:  # same names at their JP addresses (a function that does not exist in JP is skipped)
-    jaddr = {m.group(1): int(m.group(2), 16) for m in FUNC.finditer(open(f"symbols/jp/{module}.txt").read())}
+if jp:  # same names at this version's addresses (a function that does not exist there is skipped)
+    jaddr = {m.group(1): int(m.group(2), 16) for m in FUNC.finditer(open(f"{V.SYMDIR}/{module}.txt").read())}
     funcs = [(jaddr[n], n) for a, n in funcs if n in jaddr]
 obj = f"build/{os.path.basename(src)[:-2]}.check.o"
 r = subprocess.run(["tools/mwcc.sh", *flags.split(), "-c", src, "-o", obj], capture_output=True, text=True)
 if r.returncode:
     print(r.stdout, r.stderr); sys.exit("compile failed")
-orig = open(f"build/{'jp/' if jp else ''}elf/{module}.elf", "rb").read()
+orig = open(f"{V.ELFDIR}/{module}.elf", "rb").read()
 _, secs = elf_sections(orig)
 bad = 0
 for addr, name in funcs:

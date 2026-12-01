@@ -27,7 +27,7 @@ void func_08825B7C(int v);
 int func_08825A14(void);
 int dv_08835924(void);
 int dd_is_tag_duel(void);
-#ifndef REGION_JP
+#if VERSION >= VERSION_US
 int hl_allowed(void);
 #endif
 int YgSys_IsNetActive(void);
@@ -84,7 +84,7 @@ void popup_build(void)
         p->items[n] = 2;
         n++;
     }
-#ifdef REGION_JP
+#if VERSION == VERSION_JP
     if (dd_is_tag_duel() == 0 && YgSys_IsNetActive() == 0) {
 #else
     if (hl_allowed() != 0) {

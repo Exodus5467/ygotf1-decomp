@@ -141,12 +141,12 @@ void *hidx_draw_item(void *dl, int i, int x, int y, int w, int h)
         mw = sceVfpuScalarCeil((float)YgFont_GetStrWidth(mark) / 64.0f);
         YgSys_wcscpy(buf, text + 1);
         YgFont_PrintLine64(x << 6, (y + 1) << 6, (480 - x) << 6, mark);
-        YgFont_PrintBox64((x + mw) << 6, (y + 1) << 6, (w - mw + JPV(1, 0)) << 6, (h + JPV(1, 0)) << 6, buf, -1);
+        YgFont_PrintBox64((x + mw) << 6, (y + 1) << 6, (w - mw + VER(0, 1)) << 6, (h + VER(0, 1)) << 6, buf, -1);
     } else {
         mark = YgSys_GetStrFromResource(hi->pack, 4);
         mw = sceVfpuScalarCeil((float)YgFont_GetStrWidth(mark) / 64.0f);
         YgFont_PrintLine64(x << 6, (y + 1) << 6, (480 - x) << 6, mark);
-        YgFont_PrintBox64((x + mw) << 6, (y + 1) << 6, (w - mw + JPV(1, 0)) << 6, (h + JPV(1, 0)) << 6, text, -1);
+        YgFont_PrintBox64((x + mw) << 6, (y + 1) << 6, (w - mw + VER(0, 1)) << 6, (h + VER(0, 1)) << 6, text, -1);
     }
     return YgFont_GetEhPckt();
 }
@@ -197,10 +197,10 @@ int hidx_item_h(int i, int w)
 
     hidx_font();
     mw = sceVfpuScalarCeil((float)YgFont_GetStrWidth(mark) / 64.0f);
-    return sceVfpuScalarCeil((float)YgFont_GetStrBoxHeight((w - mw + JPV(1, 0)) << 6, text) / 64.0f);
+    return sceVfpuScalarCeil((float)YgFont_GetStrBoxHeight((w - mw + VER(0, 1)) << 6, text) / 64.0f);
 }
 
-#ifdef REGION_JP
+#if VERSION == VERSION_JP
 void hidx_font(void)
 {
     YgFont_SetRubyCharFlg(1);

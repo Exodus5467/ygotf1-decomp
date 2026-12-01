@@ -2,15 +2,16 @@ options:
   platform: psp
   compiler: GCC
   basename: libconv_machine
-  base_path: ..
-  target_path: build/elf/libconv_machine.elf
-  asm_path: asm/libconv_machine
-  asset_path: assets/libconv_machine
+  base_path: ../..
+  target_path: build/us/elf/libconv_machine.elf
+  asm_path: asm/us/libconv_machine
+  asset_path: assets/us/libconv_machine
   src_path: src/libconv_machine
-  ld_script_path: build/libconv_machine.ld
-  symbol_addrs_path: build/libconv_machine.syms.txt
-  undefined_funcs_auto_path: build/libconv_machine.undefined_funcs_auto.txt
-  undefined_syms_auto_path: build/libconv_machine.undefined_syms_auto.txt
+  ld_script_path: build/us/libconv_machine.ld
+  symbol_addrs_path: build/us/libconv_machine.syms.txt
+  undefined_funcs_auto_path: build/us/libconv_machine.undefined_funcs_auto.txt
+  undefined_syms_auto_path: build/us/libconv_machine.undefined_syms_auto.txt
+  build_path: build/us
   find_file_boundaries: False
   migrate_rodata_to_functions: False
   section_order: [".text", ".sceStub.text", ".data", ".rodata", ".bss"]

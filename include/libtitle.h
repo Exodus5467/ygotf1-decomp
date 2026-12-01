@@ -15,7 +15,7 @@
 
 typedef void *(*TMenuDrawFn)(void *list, unsigned short index, int x, int y, int w, int h);
 
-#ifdef REGION_JP
+#if VERSION == VERSION_JP
 #define TT_NAMELEN 24  /* JP: deck names are 24 characters */
 #define TSUB(n) ((n) - 1) /* JP: the main menu sub-screens (state 14) are numbered one lower (one entry less) */
 #define TT_MSGLEN 0x100

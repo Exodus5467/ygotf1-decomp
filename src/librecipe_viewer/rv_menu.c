@@ -507,7 +507,7 @@ void *rv_osk_draw(void *dl)
 
 RvMenuItem rv_menu_items[2] = {
     { 0x800B, 0x66, 0x00, 0x9F },
-#ifdef REGION_JP
+#if VERSION == VERSION_JP
     { 0x800B, 0x66, 0x00, 0x7B },
 #else
     { 0x800B, 0x11, 0x11, 0x7B },

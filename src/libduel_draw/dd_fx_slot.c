@@ -139,10 +139,10 @@ void dd_fx_start(DdFxOwner *o, int id)
                 dim = 0;
             }
             break;
-        case FXID(247): case FXID(248): case FXID(249): case FXID(250): case FXID(251): case FXID(253): case FXID(254): case FXID(255): case FXID(256): case FXID(257):
-        case FXID(258): case FXID(259): case FXID(260): case FXID(261): case FXID(262): case FXID(263): case FXID(264): case FXID(266): case FXID(267): case FXID(268):
-        case FXID(269): case FXID(270): case FXID(271): case FXID(272): case FXID(273): case FXID(274): case FXID(276): case FXID(277): case FXID(279): case FXID(280):
-        case FXID(281):
+        case FXID(248): case FXID(249): case FXID(250): case FXID(251): case FXID(252): case FXID(254): case FXID(255): case FXID(256): case FXID(257): case FXID(258):
+        case FXID(259): case FXID(260): case FXID(261): case FXID(262): case FXID(263): case FXID(264): case FXID(265): case FXID(267): case FXID(268): case FXID(269):
+        case FXID(270): case FXID(271): case FXID(272): case FXID(273): case FXID(274): case FXID(275): case FXID(277): case FXID(278): case FXID(280): case FXID(281):
+        case FXID(282):
             s = dd_fx_alloc(type, sub, id, o);
             dd_chr_flag_set(o, 0);
             if (type == 12)
@@ -150,24 +150,24 @@ void dd_fx_start(DdFxOwner *o, int id)
             if (s != 0)
                 s->task = dd_fx_flare_start(s, 0, 0);
             break;
-        case FXID(252): case FXID(278): case FXID(282): case FXID(283): case FXID(284): case FXID(286): case FXID(287): case FXID(288): case FXID(289): case FXID(332):
+        case FXID(253): case FXID(279): case FXID(283): case FXID(284): case FXID(285): case FXID(287): case FXID(288): case FXID(289): case FXID(290): case FXID(333):
             dd_chr_flag_set(o, 0);
             ok = 0;
             dim = 0;
             break;
-        case FXID(204): case FXID(205): case FXID(206): case FXID(207): case FXID(208): case FXID(209): case FXID(210): case FXID(211): case FXID(212): case FXID(213):
-        case FXID(214): case FXID(215): case FXID(216): case FXID(217): case FXID(218): case FXID(219): case FXID(220): case FXID(221): case FXID(223): case FXID(224):
-        case FXID(225): case FXID(226): case FXID(227): case FXID(228): case FXID(229): case FXID(230): case FXID(231): case FXID(232): case FXID(233): case FXID(234):
-        case FXID(235): case FXID(236): case FXID(237): case FXID(238): case FXID(239): case FXID(240): case FXID(241): case FXID(242): case FXID(243): case FXID(244):
-        case FXID(245): case FXID(246): case FXID(290): case FXID(291): case FXID(292): case FXID(293): case FXID(296): case FXID(297): case FXID(298): case FXID(299):
-        case FXID(300): case FXID(301): case FXID(302): case FXID(303): case FXID(304): case FXID(305): case FXID(306): case FXID(307): case FXID(308): case FXID(310):
-        case FXID(311): case FXID(312): case FXID(313): case FXID(314): case FXID(315): case FXID(316): case FXID(317): case FXID(318): case FXID(319): case FXID(320):
-        case FXID(321): case FXID(322): case FXID(323): case FXID(324): case FXID(325): case FXID(326): case FXID(327): case FXID(328): case FXID(329): case FXID(330):
-        case FXID(331): case FXID(333): case FXID(334): case FXID(335): case FXID(336): case FXID(337): case FXID(339): case FXID(340): case FXID(341): case FXID(342):
-        case FXID(343): case FXID(344): case FXID(345): case FXID(346): case FXID(347): case FXID(348): case FXID(349): case FXID(350): case FXID(351): case FXID(353):
-        case FXID(354): case FXID(355): case FXID(356): case FXID(357): case FXID(358): case FXID(359): case FXID(360): case FXID(361): case FXID(362): case FXID(363):
-        case FXID(364): case FXID(365): case FXID(366): case FXID(367): case FXID(368): case FXID(369): case FXID(370): case FXID(371): case FXID(372): case FXID(373):
-        case FXID(374): case FXID(375): case FXID(376):
+        case FXID(205): case FXID(206): case FXID(207): case FXID(208): case FXID(209): case FXID(210): case FXID(211): case FXID(212): case FXID(213): case FXID(214):
+        case FXID(215): case FXID(216): case FXID(217): case FXID(218): case FXID(219): case FXID(220): case FXID(221): case FXID(222): case FXID(224): case FXID(225):
+        case FXID(226): case FXID(227): case FXID(228): case FXID(229): case FXID(230): case FXID(231): case FXID(232): case FXID(233): case FXID(234): case FXID(235):
+        case FXID(236): case FXID(237): case FXID(238): case FXID(239): case FXID(240): case FXID(241): case FXID(242): case FXID(243): case FXID(244): case FXID(245):
+        case FXID(246): case FXID(247): case FXID(291): case FXID(292): case FXID(293): case FXID(294): case FXID(297): case FXID(298): case FXID(299): case FXID(300):
+        case FXID(301): case FXID(302): case FXID(303): case FXID(304): case FXID(305): case FXID(306): case FXID(307): case FXID(308): case FXID(309): case FXID(311):
+        case FXID(312): case FXID(313): case FXID(314): case FXID(315): case FXID(316): case FXID(317): case FXID(318): case FXID(319): case FXID(320): case FXID(321):
+        case FXID(322): case FXID(323): case FXID(324): case FXID(325): case FXID(326): case FXID(327): case FXID(328): case FXID(329): case FXID(330): case FXID(331):
+        case FXID(332): case FXID(334): case FXID(335): case FXID(336): case FXID(337): case FXID(338): case FXID(340): case FXID(341): case FXID(342): case FXID(343):
+        case FXID(344): case FXID(345): case FXID(346): case FXID(347): case FXID(348): case FXID(349): case FXID(350): case FXID(351): case FXID(352): case FXID(354):
+        case FXID(355): case FXID(356): case FXID(357): case FXID(358): case FXID(359): case FXID(360): case FXID(361): case FXID(362): case FXID(363): case FXID(364):
+        case FXID(365): case FXID(366): case FXID(367): case FXID(368): case FXID(369): case FXID(370): case FXID(371): case FXID(372): case FXID(373): case FXID(374):
+        case FXID(375): case FXID(376): case FXID(377):
             s = dd_fx_alloc(type, sub, id, o);
             dim = 0;
             if (s != 0)
@@ -227,7 +227,7 @@ void dd_fx2_start(DdFxOwner *o, int id)
         dd_pair_get(o, &type, &sub);
         switch (type) {
         case 12:
-            if (id == FXID(250)) {
+            if (id == FXID(251)) {
                 s = dd_fx_alloc(type, sub, id, o);
                 if (s != 0)
                     s->task = dd_fx_eyes_start(s, 0, 0);

@@ -29,7 +29,7 @@ typedef struct ScSortMenu {            /* sc_sort_menu 0x0881B988, 0x18 bytes */
 
 extern ScSortMenu *sc_sort_menu;
 
-#ifdef REGION_JP /* JP's sc_draw_button has no colour argument */
+#if VERSION == VERSION_JP /* JP's sc_draw_button has no colour argument */
 void *sc_draw_button(void *list, ScButton *b, int x, int y);
 #define SC_BUTTON(l, b, x, y) sc_draw_button(l, b, x, y)
 #else

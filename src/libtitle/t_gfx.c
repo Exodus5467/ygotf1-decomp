@@ -69,7 +69,7 @@ void title_lang_load(int mode)
 {
     Title *const t = &title;
 
-#ifdef REGION_JP
+#if VERSION == VERSION_JP
     if (mode == 0) {
         YgSys_SetDefaultLang();
     } else if (mode == 1) {

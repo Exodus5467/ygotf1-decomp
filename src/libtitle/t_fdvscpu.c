@@ -56,7 +56,7 @@ void *tdl_cursor(void *list, MenuWidget *w, int x, int y, int cw, int ch);
 void *tfd_draw(void *list)
 {
     switch (title.sub) {
-#ifndef REGION_JP
+#if VERSION >= VERSION_US
     case 0:
         list = tfd_entry_draw(list);
         break;
@@ -65,7 +65,7 @@ void *tfd_draw(void *list)
 #endif
     case 1:
     case 2:
-#ifndef REGION_JP
+#if VERSION >= VERSION_US
     case 3:
 #endif
     case TSUB(10):
@@ -781,7 +781,7 @@ void *tfd_cursor_sprite(void *list, int i, int x, int y, int w, int h)
         n = o->kind + 0x51;
     }
     if (n != 0)
-        list = title_msg_font(list, x, y, w, 12, n, JPV(2, 0), 13, 13, 0xFF002020);
+        list = title_msg_font(list, x, y, w, 12, n, VER(0, 2), 13, 13, 0xFF002020);
     return list;
 }
 
@@ -1144,12 +1144,12 @@ void *tfd_rule_item(void *list, int i, int x, int y, int w, int h)
     Title *t = &title;
     unsigned short *name = title.duel.list.deck[n].name;
     int lit = 0;
-    TFdDeckFlags *f = (TFdDeckFlags *)((char *)t + n * sizeof(TFdDeck) + JPV(0xA8C, 0xA7C));
+    TFdDeckFlags *f = (TFdDeckFlags *)((char *)t + n * sizeof(TFdDeck) + VER(0xA7C, 0xA8C));
 
     if (f->on)
         lit = 1;
     list = tfd_rule_draw(list, x, y, w, h, lit);
-    list = title_msg_font(list, x + JPV(6, 5), y + 5, 0x100, 12, id, 0, 15, 15, 0xFFFFFFFF);
+    list = title_msg_font(list, x + VER(5, 6), y + 5, 0x100, 12, id, 0, 15, 15, 0xFFFFFFFF);
     if (name) {
         YgFont_SetSize(13, 13);
         YgFont_SetDefaultColor(0xFF004040);

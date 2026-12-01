@@ -2,15 +2,16 @@ options:
   platform: psp
   compiler: GCC
   basename: libhtml_view
-  base_path: ..
-  target_path: build/elf/libhtml_view.elf
-  asm_path: asm/libhtml_view
-  asset_path: assets/libhtml_view
+  base_path: ../..
+  target_path: build/us/elf/libhtml_view.elf
+  asm_path: asm/us/libhtml_view
+  asset_path: assets/us/libhtml_view
   src_path: src/libhtml_view
-  ld_script_path: build/libhtml_view.ld
-  symbol_addrs_path: build/libhtml_view.syms.txt
-  undefined_funcs_auto_path: build/libhtml_view.undefined_funcs_auto.txt
-  undefined_syms_auto_path: build/libhtml_view.undefined_syms_auto.txt
+  ld_script_path: build/us/libhtml_view.ld
+  symbol_addrs_path: build/us/libhtml_view.syms.txt
+  undefined_funcs_auto_path: build/us/libhtml_view.undefined_funcs_auto.txt
+  undefined_syms_auto_path: build/us/libhtml_view.undefined_syms_auto.txt
+  build_path: build/us
   find_file_boundaries: False
   migrate_rodata_to_functions: False
   section_order: [".text", ".sceStub.text", ".data", ".rodata", ".bss"]

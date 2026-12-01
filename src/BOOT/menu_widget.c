@@ -23,7 +23,7 @@ unsigned short YgSys_GetAssignButton(int flag);
 int YgSys_GetLang(void);
 void YgSys_SndPlaySE(int id);
 
-#ifdef REGION_JP
+#if VERSION == VERSION_JP
 static unsigned short s_ok[] = { 'O', 'K', 0 };
 static unsigned short s_cancel[] = { 'C', 'A', 'N', 'C', 'E', 'L', 0 };
 static unsigned short s_yes[] = { 'Y', 'E', 'S', 0 };
@@ -586,7 +586,7 @@ void *YgSelWnd_DrawButton(void *dl, MenuWidget *w, int x, int y, int which, int 
         dl = EhPckt_GuDrawSprite(dl, x, y, 0, 60, 48, 0, 0);
         dl = EhPckt_GuBlendFunc(dl, 0, 2, 3, 0, 0);
     }
-#ifdef REGION_JP
+#if VERSION == VERSION_JP
     label = menu_button_labels[which];
 #else
     label = menu_button_labels[YgSys_GetLang()][which];
@@ -594,7 +594,7 @@ void *YgSelWnd_DrawButton(void *dl, MenuWidget *w, int x, int y, int which, int 
     if (label != 0) {
         YgFont_SetSize(10, 12);
         YgFont_SetDefaultColor(0xFF000000);
-#ifndef REGION_JP
+#if VERSION >= VERSION_US
         YgFont_SetSize((unsigned char)YgFont_GetFontSizeFit64(0xF00, label), 12);
 #endif
         tw = YgFont_GetStrWidth(label) >> 6;

@@ -23,7 +23,7 @@ typedef struct ScLineVtx {             /* see sc_draw.c */
 
 int YgSys_GetDeckViewMode(void);
 void YgSys_SetDeckViewMode(int v);
-#ifdef REGION_JP /* JP's sc_draw_button has no colour argument */
+#if VERSION == VERSION_JP /* JP's sc_draw_button has no colour argument */
 void *sc_draw_button(void *list, ScButton *b, int x, int y);
 #define SC_BUTTON(l, b, x, y, c) sc_draw_button(l, b, x, y)
 #else
@@ -269,7 +269,7 @@ void sc_action_clear_open(void)
 /* step 2: clear the list (1) or reset it (0) */
 void sc_action_step2(void)
 {
-#ifndef REGION_JP
+#if VERSION >= VERSION_US
     int done = 0;
 #endif
     MenuWidget *m = sc_action->sub;
@@ -284,19 +284,19 @@ void sc_action_step2(void)
     case 0:
         sc_lists_reset();
         sc.nhist = 0;
-#ifndef REGION_JP
+#if VERSION >= VERSION_US
         done = 1;
 #endif
         break;
     case 1:
         sc_lists_clear();
         sc.nhist = 0;
-#ifndef REGION_JP
+#if VERSION >= VERSION_US
         done = 1;
 #endif
         break;
     }
-#ifdef REGION_JP
+#if VERSION == VERSION_JP
     sc_action->step = 0;
     sc_action->menu->cancelled = sc_action->menu->accepted = 0;
 #else
@@ -396,7 +396,7 @@ void sc_action_mark_open(void)
 
     if (sc_sub_open(0x4B, 0x54, 3, (MenuDrawItemFn)sc_draw_mark_item)) {
         m = sc_action->sub;
-#ifndef REGION_JP
+#if VERSION >= VERSION_US
         m->def.max_w = 0xF4;
 #endif
         m->item_w = 0xF4;
@@ -603,7 +603,7 @@ ScButton sc_action_items[7] = {
 };
 
 /* item i of the action menu, greyed when disabled */
-#ifdef REGION_JP /* JP does not grey the disabled items */
+#if VERSION == VERSION_JP /* JP does not grey the disabled items */
 void *sc_draw_action_item(void *list, unsigned short i, int x, int y)
 {
     return SC_BUTTON(list, &sc_action_items[i], x, y + 1, 0);

@@ -2,15 +2,16 @@ options:
   platform: psp
   compiler: GCC
   basename: libcardalbum
-  base_path: ..
-  target_path: build/elf/libcardalbum.elf
-  asm_path: asm/libcardalbum
-  asset_path: assets/libcardalbum
+  base_path: ../..
+  target_path: build/us/elf/libcardalbum.elf
+  asm_path: asm/us/libcardalbum
+  asset_path: assets/us/libcardalbum
   src_path: src/libcardalbum
-  ld_script_path: build/libcardalbum.ld
-  symbol_addrs_path: build/libcardalbum.syms.txt
-  undefined_funcs_auto_path: build/libcardalbum.undefined_funcs_auto.txt
-  undefined_syms_auto_path: build/libcardalbum.undefined_syms_auto.txt
+  ld_script_path: build/us/libcardalbum.ld
+  symbol_addrs_path: build/us/libcardalbum.syms.txt
+  undefined_funcs_auto_path: build/us/libcardalbum.undefined_funcs_auto.txt
+  undefined_syms_auto_path: build/us/libcardalbum.undefined_syms_auto.txt
+  build_path: build/us
   find_file_boundaries: False
   migrate_rodata_to_functions: False
   section_order: [".text", ".sceStub.text", ".data", ".rodata", ".bss"]

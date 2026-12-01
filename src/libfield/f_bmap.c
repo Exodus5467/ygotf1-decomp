@@ -154,7 +154,7 @@ void fbm_update(void)
     case 5:
         if (m->cmd.on_save != 0)
             m->cmd.on_save();
-        YgSys_Ms_UtilityInit(JPV(5, 4), fld_heap_get());
+        YgSys_Ms_UtilityInit(VER(4, 5), fld_heap_get());
         m->state = 6;
         fbm_fade(0, 0xA0000000, 10, 4);
         break;

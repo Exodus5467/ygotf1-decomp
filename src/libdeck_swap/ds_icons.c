@@ -51,7 +51,7 @@ void *ds_draw_pack_icon(void *list, unsigned short x, unsigned short y, unsigned
 }
 
 /* a button icon and its label */
-#ifdef REGION_JP /* JP buttons have no colour (t.color stays 0) */
+#if VERSION == VERSION_JP /* JP buttons have no colour (t.color stays 0) */
 void *ds_draw_button(void *list, DsButton *b, int x, int y)
 #else
 void *ds_draw_button(void *list, DsButton *b, int x, int y, unsigned int color)
@@ -66,7 +66,7 @@ void *ds_draw_button(void *list, DsButton *b, int x, int y, unsigned int color)
     t.v = b->v;
     t.gim = res_get(b->res);
     t.text = YgSys_GetStrFromResource(res_get(0x8033), b->text);
-#ifndef REGION_JP
+#if VERSION >= VERSION_US
     t.color = color;
 #endif
     return ds_draw_icon_text(list, &t, x, y);

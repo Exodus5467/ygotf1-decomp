@@ -25,7 +25,7 @@ void lYgFont_Free(void *data, void *p);
 void lYgFont_InitIMMS(void);
 int lYgFont_GetStrSizeLocal(FontCtx *f, FontLayout *st, unsigned short *text, int wrap);
 void mem_move(void *dst, void *src, unsigned int n);
-#ifndef REGION_JP
+#if VERSION >= VERSION_US
 extern const unsigned char font_half_width[0x2300];
 #endif
 //   /* .rodata 0x08875760: use font2 for these codes */
@@ -42,13 +42,13 @@ int YgFont_Init(void *fs)
 {
     int status;
     unsigned int err;
-#ifndef REGION_JP
+#if VERSION >= VERSION_US
     SceFontStyle style;
 #endif
     SceFontInfo info;
     FontNewLibParams params;
     FontCtx *f;
-#ifndef REGION_JP
+#if VERSION >= VERSION_US
     int best;
 #endif
 
@@ -61,7 +61,7 @@ int YgFont_Init(void *fs)
     memset(f, 0, sizeof(FontCtx));
     lYgFont_InitIMMS();
     f->lib = sceFontNewLib(&params, &err);
-#ifdef REGION_JP
+#if VERSION == VERSION_JP
     f->font = sceFontOpen(f->lib, 0, 0, &err);
 #else
     memset(&style, 0, sizeof style);
@@ -407,7 +407,7 @@ unsigned int lYgFont_GetAndSetCharCodeInChache(SceFontGlyphImage *img, unsigned 
         f->slots[slot].code = code;
         f->index[pos].code = code;
         f->index[pos].slot = slot;
-#ifndef REGION_JP
+#if VERSION >= VERSION_US
         if (code < 0x2300 && font_half_width[code] != 0)
             font = f->font2;
 #endif
@@ -462,7 +462,7 @@ int lYgFont_ThisCodeSeparate(unsigned short c)
             r = 0;
             break;
         case '!':
-#ifndef REGION_JP
+#if VERSION >= VERSION_US
         case ',':
 #endif
         case '.':
@@ -472,7 +472,7 @@ int lYgFont_ThisCodeSeparate(unsigned short c)
         case '?':
             r = 1;
             break;
-#ifndef REGION_JP
+#if VERSION >= VERSION_US
         case '"':
         case 0x201C:
             r = 2;

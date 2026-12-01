@@ -1,11 +1,11 @@
 #!/usr/bin/env python3
 """Generate the JP symbol files and the JP range table from the US->JP function map.
 
-usage: region_gen.py --us DIR --jp DIR [--map build/region/jp] [--sym symbols] [--out symbols/jp]
+usage: region_gen.py --us DIR --jp DIR [--map build/region/jp] [--sym symbols/us] [--out symbols/jp]
                      [--ranges config/jp/ranges.json] [MODULE ...]
        region_gen.py --selftest      (anchor/interpolation sanity checks, no files needed)
 
-DIR holds the raw extracted BOOT.BIN / gmodule/*.prx (as for tools/region_map.py). Inputs: symbols/<m>.txt
+DIR holds the raw extracted BOOT.BIN / gmodule/*.prx (as for tools/region_map.py). Inputs: symbols/us/<m>.txt
 (US) and <map>/<m>.tsv (tools/region_map.py). Outputs:
 
 * symbols/jp/<m>.txt: every US symbol moved to its JP address. Functions come from the map (all classes but
@@ -17,7 +17,7 @@ DIR holds the raw extracted BOOT.BIN / gmodule/*.prx (as for tools/region_map.py
 * config/jp/ranges.json: for every src/<m>/*.c with `// @range`, whether the file can be reused unchanged for JP
   (every function it compiles is identical, every @data/@rodata/@bss block maps to a JP block of the same
   size and, for data, the same bytes outside relocated words) and the US->JP address of each marker, which
-  tools/splat_config.py applies when REGION=jp. A file that does not qualify becomes asm in the JP config.
+  tools/splat_config.py applies when VERSION=jp. A file that does not qualify becomes asm in the JP config.
 Stdlib only."""
 import argparse
 import bisect
@@ -389,7 +389,7 @@ def read_asm_list(path):
 # hand-kept list, and the list tools/region_loop.py fills from the real build (differing words, link errors)
 FORCE = read_asm_list("config/jp/force_asm.txt")
 AUTO_ASM = read_asm_list("config/jp/auto_asm.txt")
-# files edited for JP (`#ifdef REGION_JP`, built with -DREGION_JP): the function-class, call/data-reference, data-bytes and
+# files edited for JP (`#if VERSION == VERSION_JP`, built with -DVERSION=VERSION_JP): the function-class, call/data-reference, data-bytes and
 # data-size checks do not apply to them (the byte compare of the build decides); "uses a name with no JP address" looks at
 # their JP branches only (tools/region_loop.py demotes them to auto_asm on failure)
 JP_EDIT = read_asm_list("config/jp/jp_edit.txt")
@@ -444,15 +444,27 @@ def content_find(U, J, a, b):
     return lo + hits[0] + BASE if len(hits) == 1 else None
 
 
-def jp_text(src):
-    """The text of src the JP build compiles: drops the US branch of `#ifdef REGION_JP ... #else ... #endif` and
-    the body of `#ifndef REGION_JP ... (#else) ... #endif` (other conditionals kept as they are, not nested)."""
+VERSION_IDS = {"JP": 0, "US": 1, "EU": 2}  # include/version.h
+VERSION_IF = re.compile(r"#if\s+VERSION\s*(==|!=|>=|<=|>|<)\s*VERSION_(JP|US|EU)\b")
+
+
+def version_if(t, version):
+    """True/False for `#if VERSION <op> VERSION_X` evaluated for `version`; None for any other conditional."""
+    m = VERSION_IF.match(t)
+    if not m:
+        return None
+    a, b = VERSION_IDS[version.upper()], VERSION_IDS[m.group(2)]
+    return {"==": a == b, "!=": a != b, ">=": a >= b, "<=": a <= b, ">": a > b, "<": a < b}[m.group(1)]
+
+
+def jp_text(src, version="jp"):
+    """The text of src that `version` compiles: keeps one branch of each `#if VERSION <op> VERSION_X ... (#else) ...
+    #endif` (other conditionals kept as they are, not nested; the forms that test __MWERKS__ too stay unevaluated)."""
     out, stack = [], []  # stack: per open #if, None (not ours) or True/False (keep this branch)
     for ln in src.split("\n"):
         t = ln.strip()
         if t.startswith("#if"):
-            stack.append(True if re.match(r"#ifdef\s+REGION_JP\b", t) else False if re.match(r"#ifndef\s+REGION_JP\b", t)
-                         else None)
+            stack.append(version_if(t, version))
             continue
         if t.startswith("#else") and stack:
             if stack[-1] is not None:
@@ -558,8 +570,12 @@ def gen_ranges(mod, rows, anchors, U, J, stubs=None, bad_names=(), extra=None, d
 
 
 def selftest():
-    jt = jp_text("a\n#ifdef REGION_JP\nb\n#else\nc\n#endif\n#ifndef REGION_JP\nd\n#endif\n#if 0\ne\n#endif")
+    src = "a\n#if VERSION == VERSION_JP\nb\n#else\nc\n#endif\n#if VERSION >= VERSION_US\nd\n#endif\n#if 0\ne\n#endif"
+    jt = jp_text(src)
     assert jt.split("\n") == ["a", "b", "e"], jt
+    assert jp_text(src, "us").split("\n") == ["a", "c", "d", "e"]
+    assert jp_text(src, "eu").split("\n") == ["a", "c", "d", "e"]
+    assert version_if("#if defined(__MWERKS__) && VERSION >= VERSION_US", "jp") is None
     an = Anchors({0x100: {0x200: 5}, 0x110: {0x210: 3}, 0x200: {0x300: 2}, 0x300: {0x500: 4}})
     assert an.map(0x100) == 0x200 and an.map(0x108) == 0x208  # same delta on both sides
     assert an.map(0x250) is None  # different delta: not interpolated
@@ -605,7 +621,7 @@ def main():
     ap.add_argument("--us")
     ap.add_argument("--jp")
     ap.add_argument("--map", default="build/region/jp")
-    ap.add_argument("--sym", default="symbols")
+    ap.add_argument("--sym", default="symbols/us")
     ap.add_argument("--out", default="symbols/jp")
     ap.add_argument("--ranges", default="config/jp/ranges.json")
     ap.add_argument("--offset-check", choices=("strict", "sized", "off"), default="strict",

@@ -2,15 +2,16 @@ options:
   platform: psp
   compiler: GCC
   basename: libduel_mgr
-  base_path: ..
-  target_path: build/elf/libduel_mgr.elf
-  asm_path: asm/libduel_mgr
-  asset_path: assets/libduel_mgr
+  base_path: ../..
+  target_path: build/us/elf/libduel_mgr.elf
+  asm_path: asm/us/libduel_mgr
+  asset_path: assets/us/libduel_mgr
   src_path: src/libduel_mgr
-  ld_script_path: build/libduel_mgr.ld
-  symbol_addrs_path: build/libduel_mgr.syms.txt
-  undefined_funcs_auto_path: build/libduel_mgr.undefined_funcs_auto.txt
-  undefined_syms_auto_path: build/libduel_mgr.undefined_syms_auto.txt
+  ld_script_path: build/us/libduel_mgr.ld
+  symbol_addrs_path: build/us/libduel_mgr.syms.txt
+  undefined_funcs_auto_path: build/us/libduel_mgr.undefined_funcs_auto.txt
+  undefined_syms_auto_path: build/us/libduel_mgr.undefined_syms_auto.txt
+  build_path: build/us
   find_file_boundaries: False
   migrate_rodata_to_functions: False
   section_order: [".text", ".sceStub.text", ".data", ".rodata", ".bss"]

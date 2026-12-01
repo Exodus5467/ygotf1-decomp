@@ -460,7 +460,7 @@ void Sndi_StopPlayer(SndObj *o, int fade, int reset)
     SndVoiceSlot *v;
     int i;
 
-#ifndef REGION_JP
+#if VERSION >= VERSION_US
     if (st & 0x1000) {
         fade = 0;
     }

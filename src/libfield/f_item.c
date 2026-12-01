@@ -43,7 +43,7 @@ int fld_story_flag(int id, int mode)
     return r;
 }
 
-#ifndef REGION_JP /* JP has no ambient BGM volume (f_amb.c does not call it) */
+#if VERSION >= VERSION_US /* JP has no ambient BGM volume (f_amb.c does not call it) */
 void fld_bgm_volume(int a, int b)
 {
     YgSys_SndSetMute(a, b, 1500);

@@ -33,7 +33,7 @@ Economia de contexto (importa mais que tudo):
   só aquele trecho (`Read` com offset/limit).
 - Use `tools/asm_try.sh` (só as palavras diferentes) em vez de `mwcc_check.py` ou `func_diff.sh` completos.
   `func_diff.sh` só com limite de linhas, e só quando precisar ver o contexto de uma diferença.
-- `make MODULE=<m> verify` é caro (roda o check-all de 23 módulos): **uma vez por lote**, no fim, filtrado por
+- `make VERSION=us MODULE=<m> verify` é caro (roda o check-all de 23 módulos): **uma vez por lote**, no fim, filtrado por
   `grep "ALL MATCH\|BAD\|check-all"`. Durante o laço, use só `asm_try.sh`.
 - Não rode `objdiff_gen.py`/`bytematch.py` a cada lote (minutos e saída grande): uma vez por dia ou ao fim de um
   módulo, para regenerar a fila (`python3 tools/asm_queue.py`).
@@ -56,7 +56,7 @@ MODULE=$M tools/raw_asm.sh 0xLO 0xHI            # o asm original (a verdade), qu
    - apague a linha `// @asm 0xA-0xB` da função e o `#ifdef NON_MATCHING` / `#endif` em volta do C dela;
    - se o C emite strings, templates locais ou jump tables, o `// @data`/`// @rodata` do arquivo precisa cobrir
      esses dados (e um global definido só para o asm deixa de existir);
-   - em `symbols/<m>.txt`, troque o status da linha para `matched src/<m>/<f>.c`
+   - em `symbols/us/<m>.txt`, troque o status da linha para `matched src/<m>/<f>.c`
      (`MODULE=<m> python3 tools/sym_update.py arquivo` com `0xADDR nome type:func matched src/<m>/<f>.c`);
    - `python3 tools/check_file.py <m> src/<m>/<f>.c` deve dar OK para a função.
    - tire a função da fila: `sed -i "/\t$F\t/d" docs/matching_queue.tsv` (vai no mesmo commit).
@@ -65,7 +65,7 @@ MODULE=$M tools/raw_asm.sh 0xLO 0xHI            # o asm original (a verdade), qu
    de uma função ainda em asm do mesmo `.c` não pode ser promovida mesmo com 0 palavras.
    `asm_try.sh` e `check_file.py` mascaram os operandos relocados: stores em campos do mesmo global em ordem
    trocada (`sw a0,%lo(g+0x0C)` contra `%lo(g+0x08)`) dão 0 palavras e só o `make check` acusa (`fbm_setup`,
-   2026-11-03). Rode `make MODULE=<m> check` depois de promover.
+   2026-11-03). Rode `make VERSION=us MODULE=<m> check` depois de promover.
    Verificação barata de lógica: compare a sequência de alvos `jal` do original com as relocações `R_MIPS_26` do
    objeto `-DNON_MATCHING` (achou chamadas trocadas e funções inexistentes em vários drafts).
    Draft com helpers `static` que o original expande inline: compile uma cópia com `static inline` e `-inline all`
@@ -531,12 +531,12 @@ era idêntica e só faltavam registradores. O que resolveu, além da regra da ro
 ## Gate e commit (uma vez por lote)
 
 ```sh
-make MODULE=<m> verify 2>&1 | grep "ALL MATCH\|BAD\|check-all"   # tem de imprimir ALL MATCH
+make VERSION=us MODULE=<m> verify 2>&1 | grep "ALL MATCH\|BAD\|check-all"   # tem de imprimir ALL MATCH
 ```
-Se der `BAD`, `make MODULE=<m> check 2>&1 | grep -A3 "Error\|undefined"` mostra o motivo. Headers não têm
+Se der `BAD`, `make VERSION=us MODULE=<m> check 2>&1 | grep -A3 "Error\|undefined"` mostra o motivo. Headers não têm
 dependência no make: depois de editar `include/`, `rm -rf build/src/<m>`. Nunca dois `verify` ao mesmo tempo.
 
-Commit em pt-BR, só os arquivos do lote (o `config/<m>.yaml` muda sempre que uma linha `@asm` sai — não esqueça): `src/<m>/`, `symbols/<m>.txt`, `config/<m>.yaml`, `docs/matching_queue.tsv`, `docs/matching_skip.tsv`.
+Commit em pt-BR, só os arquivos do lote (o `config/us/<m>.yaml` muda sempre que uma linha `@asm` sai — não esqueça): `src/<m>/`, `symbols/us/<m>.txt`, `config/us/<m>.yaml`, `docs/matching_queue.tsv`, `docs/matching_skip.tsv`.
 Mensagem: `<m> <arquivo>: <funções> batendo (<idioma que resolveu>); <m> MATCH, check-all MATCH`.
 Idioma novo que resolveu mais de uma função: acrescente uma linha na seção de `docs/build.md` e na tabela acima.
 
@@ -559,12 +559,12 @@ asm antes de mexer na forma.
 ## Sessões em paralelo
 
 Se mais de uma sessão trabalhar ao mesmo tempo, cada uma num **módulo diferente** e numa worktree própria
-(`git worktree add ../tf-wt/<x> -b agent-<x>`; ligar `build/elf`, `build/decomp`, `tools/ext`, `.venv`, `extracted`
+(`git worktree add ../tf-wt/<x> -b agent-<x>`; ligar `build/us/elf`, `build/decomp`, `tools/ext`, `.venv`, `extracted`
 por symlink e copiar o resto de `build/`; scripts auxiliares numa subpasta própria do scratchpad). Os agentes não
 editam `docs/matching_queue.tsv`/`docs/matching_skip.tsv` (o coordenador regenera depois do merge). Um `check-all`
-que falha só num módulo alheio costuma ser split velho copiado: `rm -rf build/asm/<m> build/src/<m>`. Merge: `symbols/<m>.txt` em conflito se resolve por endereço
-(`build/tmp/resolve_status.py`, que descarta linhas `alias`: confira-as depois), `config/<m>.yaml` se regenera
-(`python3 tools/splat_config.py <m> > config/<m>.yaml`), e `make MODULE=<m> verify` antes de commitar o merge.
+que falha só num módulo alheio costuma ser split velho copiado: `rm -rf build/asm/<m> build/src/<m>`. Merge: `symbols/us/<m>.txt` em conflito se resolve por endereço
+(`build/tmp/resolve_status.py`, que descarta linhas `alias`: confira-as depois), `config/us/<m>.yaml` se regenera
+(`python3 tools/splat_config.py <m> > config/us/<m>.yaml`), e `make VERSION=us MODULE=<m> verify` antes de commitar o merge.
 
 ## Reescrita estrutural de funções grandes (rodada 7)
 
@@ -2164,7 +2164,7 @@ coloração depois que a estrutura (`fd.py --struct`) bate.
 
 Bateram as cinco `*_draw_counters` e as cinco `*_draw_help`; `*_draw_digits` 60 -> 2 palavras nas cinco.
 Caminho: casar a cópia do libdeck e copiar a forma para as outras quatro (só renomear), como na rodada 9.
-- **Procure a gêmea fora da família antes de reescrever** (`grep` do nome curto em `symbols/*.txt`):
+- **Procure a gêmea fora da família antes de reescrever** (`grep` do nome curto em `symbols/us/*.txt`):
   `ll_draw_counters` (liblimitlist) já batia; a forma dela, com os arrays locais `offs`/`widths` e `p = c` antes do
   laço, bateu de primeira depois do protótipo certo do callee.
 - **Parâmetro `short` no callee** (`*_draw_num_text(list, short x, short y, ...)`, como `ll_draw_number`): o
@@ -2203,7 +2203,7 @@ Caminho: casar a cópia do libdeck e copiar a forma para as outras quatro (só r
 Bateram `tosk_open`/`tosk_update` (64%/69%: gêmeas byte a byte de `ds_osk_open`/`ds_osk_update`; o rascunho tinha
 `sceUtilityOskUpdate(1)` em vez de 2 e outro tratamento dos estados; o símbolo `tosk` apontava para `intext`, +0x78),
 `shop_list_row` (159), `tdl_deck_item` (212), `rv_draw_recipe` (343), `shop_buy_step` (307) e `shop_draw_shelf_3d` (248).
-Antes de reescrever uma função de 64-70% num módulo de menu, procure a gêmea pelo tamanho (`symbols/*.txt`): o
+Antes de reescrever uma função de 64-70% num módulo de menu, procure a gêmea pelo tamanho (`symbols/us/*.txt`): o
 `t_osk.c` era a mesma coisa que `ds_osk.c`/`dk_osk.c`/`rv_menu.c` já batendo.
 - **Posições de pilha = ordem das declarações** (maior endereço = declarado antes), inclusive o ponteiro `text`
   que só recebe o retorno de uma chamada (`tdl_deck_item`) e os `done`/`limit` de cada seção, que eram variáveis
@@ -2695,7 +2695,7 @@ Bateram 6 das 25: `duel_0888A88C`, `duel_0888A938`, `duel_088C1B88`, `duel_wfmt_
   anônimos na `.data` do objeto; sem `// @data 0x089134F0-0x08913518` o `fix_ld` não tem onde pôr a `.data` do
   objeto (vai para 0x08904288, junto com `.lib.ent`) e TODAS as seções do módulo divergem no `make check` (o
   `check_file` passa). Os 16 bytes de -1 seguintes (0x08913518) são o modelo de `duel_checks.c`: confira pelos
-  subsegmentos `.data` do `config/<m>.yaml` a quem pertence cada pedaço de uma sequência de -1.
+  subsegmentos `.data` do `config/us/<m>.yaml` a quem pertence cada pedaço de uma sequência de -1.
 - **Forma de laço da gêmea já batendo** (`duel_088862DC`, 14 -> 4): `for (i = 0; i < n_hand; i++, p = a->player)`
   (de `duel_0886E590`); as 4 palavras que faltam são o `andi 0xff` de `p` antes do `p & 1` do índice no topo do
   laço (o original estreita `p` uma vez e deriva o índice do valor estreitado).
@@ -2993,7 +2993,7 @@ Pergunta: depois de `func_0882228C` (callback `void` cujo chamador usa o retorno
 dos gmodules devolvem valor no original? Resposta: poucas, e nenhuma em `@asm`. O método (scripts descartáveis, a
 descrição basta para refazer):
 
-1. **Evidência do binário, por função** (`objdump` do ELF + `symbols/<m>.txt`): anda para trás de cada `jr ra` por
+1. **Evidência do binário, por função** (`objdump` do ELF + `symbols/us/<m>.txt`): anda para trás de cada `jr ra` por
    todos os caminhos e classifica o `v0`: `W` escrito e não lido depois, `C` a última coisa é um `jal`/`jalr`,
    `R` só lido, `E` intocado; e conta os chamadores diretos (`jal`) que leem `v0` depois da chamada.
    Só a segunda medida é confiável. `W` tem falso positivo (o mwcc deixa `li v0,10` de uma divisão no delay slot do
@@ -4100,7 +4100,7 @@ Resultados nas 14 entradas mwcc do skip (25 min cada, mais 25 a partir da melhor
 `permute.py` passa a pontuar funções da trilha GCC: dado o `_gcc.c` (`permute.py src/BOOT/vfpu_mem_gcc.c
 sceVfpuMemset`), a função é a ÚLTIMA definição dela no `.c` incluído (o ramo `#else` do GCC; um `_gcc.c` sem
 `#include` é editado ele mesmo), compilada por `tools/psp_gcc.sh`; a pontuação aplica as relocações cujo alvo tem
-endereço conhecido (`symbols/BOOT.txt`, `D_XXXXXXXX`, a própria seção) e mascara as outras. Mutações novas
+endereço conhecido (`symbols/us/BOOT.txt`, `D_XXXXXXXX`, a própria seção) e mascara as outras. Mutações novas
 (também valem no mwcc): troca de dois comandos vizinhos independentes (locais/memória/chamadas checados), `if/else`
 de atribuição <-> ternário, ordem de dois grupos `case` que terminam em `break`/`return`, `(int)` no operando de
 `switch` ou num operando `int/short/char` de comparação. O cast redundante não é aplicado a operandos de `asm`

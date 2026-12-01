@@ -1489,7 +1489,7 @@ int duel_088AC4CC(DuelAct *a)
 }
 
 /* JP passes no card id to duel_0884C588 here */
-#ifdef REGION_JP
+#if VERSION == VERSION_JP
 #define DESC_ID(id) 0
 #else
 #define DESC_ID(id) (id)

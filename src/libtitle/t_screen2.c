@@ -114,7 +114,7 @@ void title_load_save_update(void)
     case 0:
     case 1:
     case 2:
-#ifdef REGION_JP
+#if VERSION == VERSION_JP
         if (YgSys_Ms_UtilityInit(3, t->heap))
             t->step = 3;
         /* JP falls through */
@@ -131,7 +131,7 @@ void title_load_save_update(void)
             break;
         case 2:
             title_apply_volumes();
-#ifndef REGION_JP
+#if VERSION >= VERSION_US
             YgSys_SetLoading(1);
 #endif
             DuelCard_Init();
@@ -144,7 +144,7 @@ void title_load_save_update(void)
         break;
     case 4:
         if (DuelCard_IsReady()) {
-#ifndef REGION_JP
+#if VERSION >= VERSION_US
             YgSys_SetLoading(0);
 #endif
             title_set_state(9, 0);

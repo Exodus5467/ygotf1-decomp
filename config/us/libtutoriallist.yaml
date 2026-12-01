@@ -2,15 +2,16 @@ options:
   platform: psp
   compiler: GCC
   basename: libtutoriallist
-  base_path: ..
-  target_path: build/elf/libtutoriallist.elf
-  asm_path: asm/libtutoriallist
-  asset_path: assets/libtutoriallist
+  base_path: ../..
+  target_path: build/us/elf/libtutoriallist.elf
+  asm_path: asm/us/libtutoriallist
+  asset_path: assets/us/libtutoriallist
   src_path: src/libtutoriallist
-  ld_script_path: build/libtutoriallist.ld
-  symbol_addrs_path: build/libtutoriallist.syms.txt
-  undefined_funcs_auto_path: build/libtutoriallist.undefined_funcs_auto.txt
-  undefined_syms_auto_path: build/libtutoriallist.undefined_syms_auto.txt
+  ld_script_path: build/us/libtutoriallist.ld
+  symbol_addrs_path: build/us/libtutoriallist.syms.txt
+  undefined_funcs_auto_path: build/us/libtutoriallist.undefined_funcs_auto.txt
+  undefined_syms_auto_path: build/us/libtutoriallist.undefined_syms_auto.txt
+  build_path: build/us
   find_file_boundaries: False
   migrate_rodata_to_functions: False
   section_order: [".text", ".sceStub.text", ".data", ".rodata", ".bss"]

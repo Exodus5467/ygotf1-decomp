@@ -226,7 +226,7 @@ int dt_text_update(void)
     return t->done;
 }
 
-#ifdef REGION_JP
+#if VERSION == VERSION_JP
 extern unsigned int YgFont_GetStrBoxSize(int w, int h, unsigned short *text);
 void dt_text_draw(void **list)
 {
@@ -512,7 +512,7 @@ void dt_text_advance(void)
     }
 }
 
-#ifdef REGION_JP
+#if VERSION == VERSION_JP
 void dt_text_layout(void)
 {
     DtText *t = &dt_tb;
@@ -578,7 +578,7 @@ void dt_text_layout(void)
 }
 #endif
 
-#ifdef REGION_JP
+#if VERSION == VERSION_JP
 void dt_text_relayout(void)
 {
     DtText *t = &dt_tb;
@@ -652,7 +652,7 @@ unsigned short dt_text_font_begin(void)
     int g;
 
     flags = YgFont_GetDrawOption();
-#ifdef REGION_JP
+#if VERSION == VERSION_JP
     g = 1;
 #else
     switch (YgSys_GetSaleZone()) {
@@ -686,7 +686,7 @@ void dt_text_font_end(unsigned short flags)
 }
 
 /* split the text from pos into the lines of a page (a space at a line end is skipped) */
-#ifdef REGION_JP
+#if VERSION == VERSION_JP
 void dt_text_paginate(void)
 {
     DtText *t = &dt_tb;

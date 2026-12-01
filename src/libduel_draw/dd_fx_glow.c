@@ -133,11 +133,11 @@ void dd_fx_glow_times(int id, int who, int f, int *delay, int *len, int *fade_in
     switch (id) {
     case 18:
         if (who == 0) {
-            if (f >= FXID(247) && f <= FXID(289)) {
+            if (f >= FXID(248) && f <= FXID(290)) {
                 *delay = 120;
                 *len = -1;
                 *fade_in = 1;
-            } else if ((f >= FXID(204) && f <= FXID(246)) || (f >= FXID(290) && f <= FXID(333)) || (f >= FXID(334) && f <= FXID(376))) {
+            } else if ((f >= FXID(205) && f <= FXID(247)) || (f >= FXID(291) && f <= FXID(334)) || (f >= FXID(335) && f <= FXID(377))) {
                 *delay = 0;
                 *len = 30;
                 *fade_in = 0;

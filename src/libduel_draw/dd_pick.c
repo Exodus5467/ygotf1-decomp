@@ -363,7 +363,7 @@ unsigned int *dd_pick_confirm_draw(unsigned int *list, int x, int y, int w, int 
     int bh = c->def.h - 9;
 
     if (dd_pick.cur_y == 9)
-#ifdef REGION_JP
+#if VERSION == VERSION_JP
         list = YgSelWnd_DrawSelectCsr(list, c, x, y, bw, bh);
 #else
         list = YgSelWnd_DrawSelectCsr(list, c, x - 1, y - 2, bw + 2, bh + 2);

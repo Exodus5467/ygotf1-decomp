@@ -196,7 +196,7 @@ void *dk_draw_window(void *list)
     return EhfDraw_SetupViewPost(list);
 }
 
-#ifndef REGION_JP
+#if VERSION >= VERSION_US
 short dk_title_x[6] = { 0x19D, 0x1AA, 0x1AA, 0x1AA, 0x1AA, 0x1AA };
 #endif
 

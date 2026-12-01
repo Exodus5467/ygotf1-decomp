@@ -586,7 +586,7 @@ int dmgr_pt_flip(int mode, int i)
     return 0;
 }
 
-#ifdef REGION_JP
+#if VERSION == VERSION_JP
 #define DMGR_PT_NAMES 32
 #else
 #define DMGR_PT_NAMES 38
@@ -601,7 +601,7 @@ char dmgr_pt_names[DMGR_PT_NAMES][0x40] = {
     "vs_much2_j.ehf", "vs_much2_e.ehf", "vs_much2_g.ehf", "vs_much2_f.ehf", "vs_much2_i.ehf",
     "vs_much2_s.ehf", "vs_much3_j.ehf", "vs_much3_e.ehf", "vs_much3_g.ehf", "vs_much3_f.ehf",
     "vs_much3_i.ehf", "vs_much3_s.ehf",
-#ifndef REGION_JP
+#if VERSION >= VERSION_US
     "d_menu_partner_j.ehf", "d_menu_partner_e.ehf", "d_menu_partner_g.ehf", "d_menu_partner_f.ehf",
     "d_menu_partner_i.ehf", "d_menu_partner_s.ehf",
 #endif
@@ -615,7 +615,7 @@ void dmgr_pt_load(int i, int mode, int from, int to)
     int n;
     int k = i;
 
-#ifndef REGION_JP
+#if VERSION >= VERSION_US
     if (i == 0 && (unsigned int)(dmgr_pt->mode - 8) < 2) {
         k = YgSys_GetLang() + 0x20;
     }

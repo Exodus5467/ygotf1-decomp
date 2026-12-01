@@ -106,7 +106,7 @@ void opt_init(void *heap, void *pack, int full)
         o->color = 0xFFFFFFFF;
         o->color_sel = 0xFF000000;
     } else {
-        o->cursor = JPV(3, 2);
+        o->cursor = VER(2, 3);
         o->color = 0xFF000000;
         o->color_sel = 0xFF000000;
     }
@@ -156,7 +156,7 @@ int opt_update(void)
     c->drawn = 1;
     first = 0;
     if (c->full == 1)
-        first = JPV(3, 2);
+        first = VER(2, 3);
     rep = pad->b.rep;
     trig = pad->b.trig;
     if (rep & YgSys_GetAssignButton(0)) {
@@ -276,7 +276,7 @@ int opt_update(void)
         }
     } else if ((trig & 0x10) || (rep & 0x10)) {
         if (c->cursor > first) {
-#ifdef REGION_JP
+#if VERSION == VERSION_JP
             YgSys_SndPlaySE(0x6212);
             c->cursor--;
             if (YgSys_GetLang() != 0 && c->cursor == 2)
@@ -794,7 +794,7 @@ void *opt_arrows_draw(void *list, Options *c, int x, int y, unsigned char pos, u
     off = ((OptRect2 *)s)->s[1];
     for (i = 0; i < 2; i++) {
         show = 1;
-        sx = x + i * JPV(68, 48);
+        sx = x + i * VER(48, 68);
         if (!i) {
             cur = *(OptRectA *)&s[0];
             if ((unsigned char)pos == 0)
@@ -863,12 +863,12 @@ void *opt_text(void *dl, int x, int y, int w, int msg, int center)
     Options *o = options;
     OptNames names = *(OptNames *)opt_msg_files;
     unsigned short *text;
-#ifndef REGION_JP
+#if VERSION >= VERSION_US
     int tw;
 #endif
 
     text = YgSys_GetStrFromResource(EhFolder_SearchFile(o->pack, names.s[YgSys_GetLang()], 0), msg);
-#ifndef REGION_JP /* JP: the texts are not centred */
+#if VERSION >= VERSION_US /* JP: the texts are not centred */
     if (center != 0) {
         tw = YgFont_GetStrWidth(text) >> 6;
         if (tw < w) {

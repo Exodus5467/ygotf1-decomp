@@ -2,15 +2,16 @@ options:
   platform: psp
   compiler: GCC
   basename: libcharalist
-  base_path: ..
-  target_path: build/elf/libcharalist.elf
-  asm_path: asm/libcharalist
-  asset_path: assets/libcharalist
+  base_path: ../..
+  target_path: build/us/elf/libcharalist.elf
+  asm_path: asm/us/libcharalist
+  asset_path: assets/us/libcharalist
   src_path: src/libcharalist
-  ld_script_path: build/libcharalist.ld
-  symbol_addrs_path: build/libcharalist.syms.txt
-  undefined_funcs_auto_path: build/libcharalist.undefined_funcs_auto.txt
-  undefined_syms_auto_path: build/libcharalist.undefined_syms_auto.txt
+  ld_script_path: build/us/libcharalist.ld
+  symbol_addrs_path: build/us/libcharalist.syms.txt
+  undefined_funcs_auto_path: build/us/libcharalist.undefined_funcs_auto.txt
+  undefined_syms_auto_path: build/us/libcharalist.undefined_syms_auto.txt
+  build_path: build/us
   find_file_boundaries: False
   migrate_rodata_to_functions: False
   section_order: [".text", ".sceStub.text", ".data", ".rodata", ".bss"]

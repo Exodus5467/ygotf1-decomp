@@ -1,7 +1,7 @@
 #!/usr/bin/env python3
 """find_twins.py [--min N] [--ratio R] [--all] [--check]: twin functions across all modules.
 
-Reads every build/elf/<m>.elf and symbols/<m>.txt (function size = distance to the next type:func symbol, or to
+Reads every build/us/elf/<m>.elf and symbols/us/<m>.txt (function size = distance to the next type:func symbol, or to
 the end of .text), masks what relocation changes (j/jal targets, lui immediates, the immediate of an I-type whose
 base register came from a lui) and groups functions whose masked word sequences are identical ("=") or, for
 queue functions (docs/matching_queue.tsv), near-identical ("~", difflib ratio >= R, default 0.90) to a matched one.
@@ -50,11 +50,11 @@ def load():
         f = l.split("\t")
         queue[(f[2], f[3])] = 1
     funcs = []                                 # (module, name, addr, size, status, masked)
-    for path in sorted(glob.glob("symbols/*.txt")):
+    for path in sorted(glob.glob("symbols/us/*.txt")):
         m = os.path.basename(path)[:-4]
-        if not os.path.exists(f"build/elf/{m}.elf"):
+        if not os.path.exists(f"build/us/elf/{m}.elf"):
             continue
-        elf = open(f"build/elf/{m}.elf", "rb").read()
+        elf = open(f"build/us/elf/{m}.elf", "rb").read()
         lo, hi = text_range(elf)
         syms = {}
         for l in open(path):

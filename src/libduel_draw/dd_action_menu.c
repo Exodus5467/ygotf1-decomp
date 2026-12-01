@@ -429,7 +429,7 @@ int func_08821BAC(void)
     int i;
 
     if (dd_input_on()) {
-#ifdef REGION_JP
+#if VERSION == VERSION_JP
         if ((m->bits & 0x1000) && (pad[1] & 0x200)) {
 #else
         if ((m->bits & 0x1000) && (pad[1] & 0x200) && m->w->state == 3) {

@@ -83,7 +83,7 @@ typedef struct DmgrModArgs {           /* EhModule_LoadEx option block */
     int a, b, c, d;
 } DmgrModArgs;
 
-#ifdef REGION_JP
+#if VERSION == VERSION_JP
 #define DMGR_GS_SIZE 0x700  /* GameState: 0x40 smaller in JP */
 #else
 #define DMGR_GS_SIZE 0x740

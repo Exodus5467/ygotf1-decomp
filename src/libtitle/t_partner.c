@@ -557,7 +557,7 @@ void tpt_load(int i, int mode, int from, int to)
 {
     TPartner *p = tpt;
     void **slot = &tpt->ehf[i];
-#ifdef REGION_JP
+#if VERSION == VERSION_JP
     char names[32][0x40] = {
 #else
     char names[38][0x40] = {
@@ -569,7 +569,7 @@ void tpt_load(int i, int mode, int from, int to)
         "vs_much2_j.ehf", "vs_much2_e.ehf", "vs_much2_g.ehf", "vs_much2_f.ehf", "vs_much2_i.ehf",
         "vs_much2_s.ehf", "vs_much3_j.ehf", "vs_much3_e.ehf", "vs_much3_g.ehf", "vs_much3_f.ehf",
         "vs_much3_i.ehf", "vs_much3_s.ehf",
-#ifndef REGION_JP
+#if VERSION >= VERSION_US
         "d_menu_partner_j.ehf", "d_menu_partner_e.ehf", "d_menu_partner_g.ehf", "d_menu_partner_f.ehf",
         "d_menu_partner_i.ehf", "d_menu_partner_s.ehf",
 #endif
@@ -577,7 +577,7 @@ void tpt_load(int i, int mode, int from, int to)
     int n;
     int k = i;
 
-#ifndef REGION_JP
+#if VERSION >= VERSION_US
     if (i == 0 && (unsigned int)(tpt->mode - 8) < 2) {
         k = YgSys_GetLang() + 0x20;
     }

@@ -149,7 +149,7 @@ arquivos, além de structs com ponteiros que são carregadas de arquivo (EHP rel
 
 ## 2. API do firmware que `platform/` precisa cobrir
 
-Só o BOOT importa do firmware: **274 funções em 28 bibliotecas** (`symbols/BOOT.txt`, `type:func import:`).
+Só o BOOT importa do firmware: **274 funções em 28 bibliotecas** (`symbols/us/BOOT.txt`, `type:func import:`).
 Os gmodules quase não têm imports de firmware próprios (exceções: 23 do `libhtml_view`, rede/HTTP/navegador, e
 `sceRtcGetCurrentClockLocalTime` do `libdeck`; achado no passo 4a), mas o BOOT **reexporta** parte deles pela `libehsys`
 (o export aponta direto para o stub): 18 funções `sce*` são chamadas de gmodules assim (Fpl, Module start/stop,
@@ -210,12 +210,12 @@ Nada em `src/`, `include/` ou `symbols/` mudou: o matching não é afetado. Eram
 | objetos | `gcc -m32 -std=gnu89 -w -O0 -g -fno-common -fno-pie -DNON_MATCHING` por arquivo → `build/host/obj/<m>/` (cache por data); cópias editáveis em `build/host/work/` |
 | `inline` de header | `gnu89` emite uma definição externa de `inline` em cada objeto: `cl_entry` (libcharalist), `dmgr_slot` (libduel_mgr), `drec_entry` (libduelrecord) viram `weak` (cópias idênticas) |
 | `static` chamado de outro arquivo | `objcopy --globalize-symbol` quando há um só: `Sndi_ThreadAtracSurroundFilter`, `Sndi_ThreadAtracLowPassFilter` (`static` só sob `NON_MATCHING` em `BOOT/snd_mix.c`, chamados de `snd_out.c`) e `duel_088A8B94` (libduel_eng; o matching resolve pelo linker script) |
-| dados | `tools/host_data.py` → `build/host/data/<m>.s` (x86, `as --32`): `.data` e `.bss` do `build/elf/<m>.elf` em ordem de endereço; cada `R_MIPS_32` (lido das seções de relocação do PRX que o `prx2elf` deixa no ELF) vira `.long alvo`; rótulos globais para os `type:data` de `symbols/<m>.txt` e os `D_XXXXXXXX` pedidos que o C não define; `--selftest MODULE` remonta e compara cada palavra não relocada com o ELF |
+| dados | `tools/host_data.py` → `build/host/data/<m>.s` (x86, `as --32`): `.data` e `.bss` do `build/us/elf/<m>.elf` em ordem de endereço; cada `R_MIPS_32` (lido das seções de relocação do PRX que o `prx2elf` deixa no ELF) vira `.long alvo`; rótulos globais para os `type:data` de `symbols/us/<m>.txt` e os `D_XXXXXXXX` pedidos que o C não define; `--selftest MODULE` remonta e compara cada palavra não relocada com o ELF |
 | nomes sem `symbols/` | `extern ... nome; /* 0x08XXXXXX */` no C do módulo (`gu_debug_*`, `gu_one`, `sce_newlib_stop_func`...), mais `__fdlib_version` (0x08873880, endereço no comentário de `libm.c`); `func_XXXXXXXX` vira `--defsym` para o nome do endereço em `symbols/` (`func_088047B8` = `_write` etc.) |
 | apelidos dentro de tabelas do C | um `type:data` que cai dentro de um objeto que o C define (os `alias` de `symbols/`) vira `--defsym nome=objeto+off` no `ld -r` do módulo, para apontar para a tabela do C e não para a cópia (155 `--defsym` ao todo, contando os `func_`) |
 | módulo | `ld -r` de objetos + dados → `build/host/mod/<m>.o` |
 | repetidos entre módulos | ficam no BOOT; em cada gmodule viram `<m>_nome` (`objcopy --redefine-sym`; quem importa de um gmodule segue a linha `import:<lib>`): `module_entry` (13), `_start` (8 + BOOT), `res_get` (libdeck_swap, libpassword, libselect_card), `Snd_PlayVOICE` (libduel_draw contra BOOT). Tabela gerada em `platform/pc/modules.c` (`host_mod_syms`: módulo, nome original, endereço) para o carregador de gmodules do PC |
-| firmware | `platform/pc/stubs.c` (`tools/host_stubs.py`, `--selftest` compila): 294 `sce*`/NIDs de todos os `symbols/*.txt` (não só do BOOT); 98 com o protótipo do `include/psp.h`, o resto `int nome()`; cada um loga o nome uma vez e retorna 0 |
+| firmware | `platform/pc/stubs.c` (`tools/host_stubs.py`, `--selftest` compila): 294 `sce*`/NIDs de todos os `symbols/us/*.txt` (não só do BOOT); 98 com o protótipo do `include/psp.h`, o resto `int nome()`; cada um loga o nome uma vez e retorna 0 |
 | resto do `platform/pc` | `libc.c`: `platform_malloc/free/realloc/memalign` (sobre `__libc_*` da glibc), `libc_init/fini` vazios, `libc_thread_reent` → 0; `missing.c` removido em 2026-11-15 (o menu de debug tem C) |
 
 Log por módulo (weak, globalize, estatística dos dados) em `build/host/host_link.log`; saída do `ld` em
@@ -299,13 +299,13 @@ o fim de um delay não preempta a thread que está rodando (é visto no próximo
   `dd_fx2_set_param` (`dd_fx_slot.c`, `int` em `include/dd_duelui.h`); conferir se o chamador usa o valor quando
   o caminho chegar nelas. As outras 22 definem um valor que o chamador ignora (benignas de fato).
 
-Matching: `make MODULE=BOOT verify` → ALL MATCH (inclui `check-all` dos 23 módulos); `tools/check_file.py` dos 5
+Matching: `make VERSION=us MODULE=BOOT verify` → ALL MATCH (inclui `check-all` dos 23 módulos); `tools/check_file.py` dos 5
 arquivos de `src/BOOT` mexidos: todas as funções batendo.
 
 ### 5.2 Achados
 
 - **Dados do host sem cópia dupla (tarefa 1 do passo):** o endereço de cada global ou `static` de nome único que o C
-  define vem de `symbols/` ou da tabela de símbolos do link de matching (`build/<m>.rebuilt.elf`); os bytes e as
+  define vem de `symbols/` ou da tabela de símbolos do link de matching (`build/us/<m>.rebuilt.elf`); os bytes e as
   relocações dentro desses objetos saem do `.s` (69527 bytes, 1544 relocações, que eram os ponteiros das tabelas do
   próprio C). Nenhum dado em asm aponta para objeto do C: os 1070 rótulos locais que sobram são asm → asm.
   `--selftest` continua batendo (sem objetos do host nada é tirado).
@@ -373,7 +373,7 @@ threads ainda varia), `TAGFORCE_GE_TRACE=<quadro>` (uma linha por draw daquele q
   (segfault na primeira mudança de LP do duelo). Classe nova, que o `host-lto` não vê: **float antes de inteiros num
   ponteiro de função chamado com outro protótipo** (os outros callbacks da lista declaram `float dt` primeiro).
 
-`make MODULE=libduel_draw verify` → ALL MATCH (com o `check-all` dos 23 módulos); `make host-check` 0 falhas;
+`make VERSION=us MODULE=libduel_draw verify` → ALL MATCH (com o `check-all` dos 23 módulos); `make host-check` 0 falhas;
 `make host-lto` 4 severos (os mesmos de antes); `make host-run` vivo depois de 60 s.
 
 ### 6.2 Achados

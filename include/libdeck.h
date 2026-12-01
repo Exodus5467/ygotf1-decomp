@@ -14,7 +14,7 @@
 #include "game.h"
 
 /* JP (ULJM05151): deck names and search words are 24 characters (US 32) */
-#ifdef REGION_JP
+#if VERSION == VERSION_JP
 #define DK_NAMELEN 24
 #define DK_OSK_MAX 9
 #define DK_SORT_ITEM_W 0x60

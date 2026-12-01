@@ -10,6 +10,8 @@ usage: tools/proto_conflicts.py libduel_eng -n 20        sanity: tools/proto_con
 --unify tries each signature (plus K&R and the given declarations) in every file that declares CALLEE and reports
 matched functions lost and @asm words changed (a few minutes for a callee declared in 50 files)."""
 import re, glob, sys, collections
+import os
+os.environ.setdefault("VERSION", "us")  # follows the hand-maintained US tables (symbols/us, build/us/elf)
 
 KW = {"int", "short", "char", "long", "unsigned", "signed", "void", "float", "double", "const", "volatile",
       "struct", "union", "enum"}
@@ -93,7 +95,7 @@ def unify(module, callee, extra):
     import subprocess, tempfile, os
     sigs, _ = scan(module)
     syms = {int(m.group(2), 16): m.group(1) for m in
-            re.finditer(r"^(\w+) = (0x[0-9A-Fa-f]+);", open(f"symbols/{module}.txt").read(), re.M)}
+            re.finditer(r"^(\w+) = (0x[0-9A-Fa-f]+);", open(f"symbols/us/{module}.txt").read(), re.M)}
     pat = re.compile(r"^[A-Za-z][^\n(]*\b%s\([^;{\n]*\);" % callee, re.M)
     tmp = tempfile.mkdtemp(dir="build")
 

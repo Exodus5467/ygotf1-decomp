@@ -231,7 +231,7 @@ void title_menu_open(int cursor)
         m->y = 61;
         m->h = 26;
     } else {
-#ifdef REGION_JP
+#if VERSION == VERSION_JP
         m->x = 160;
         m->w = 160;
         m->y = 50;
@@ -363,9 +363,9 @@ void title_sub_open_play(void)
         m->w = 160;
         m->h = 26;
     } else {
-        m->x = JPV(160, 180);
+        m->x = VER(180, 160);
         m->y = 70;
-        m->w = JPV(200, 160);
+        m->w = VER(160, 200);
         m->h = 26;
     }
     m->style = 4;
@@ -459,9 +459,9 @@ void title_sub_open_extra(void)
         m->w = 160;
         m->h = 26;
     } else {
-        m->x = JPV(160, 180);
+        m->x = VER(180, 160);
         m->y = 118;
-        m->w = JPV(200, 160);
+        m->w = VER(160, 200);
         m->h = 26;
     }
     m->style = 4;
@@ -548,9 +548,9 @@ void title_sub_open_opt(void)
         m->w = 160;
         m->h = 26;
     } else {
-        m->x = JPV(160, 180);
+        m->x = VER(180, 160);
         m->y = 70;
-        m->w = JPV(200, 160);
+        m->w = VER(160, 200);
         m->h = 26;
     }
     m->style = 4;

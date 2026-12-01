@@ -48,7 +48,7 @@ int dd_chara_get_08813FBC(void);
 /* the halo starts lit except for the ids 247-289 */
 static inline int aura_on(int id)
 {
-    if (id >= FXID(247) && id <= FXID(289))
+    if (id >= FXID(248) && id <= FXID(290))
         return 0;
     return 1;
 }

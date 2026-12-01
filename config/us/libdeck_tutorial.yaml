@@ -2,15 +2,16 @@ options:
   platform: psp
   compiler: GCC
   basename: libdeck_tutorial
-  base_path: ..
-  target_path: build/elf/libdeck_tutorial.elf
-  asm_path: asm/libdeck_tutorial
-  asset_path: assets/libdeck_tutorial
+  base_path: ../..
+  target_path: build/us/elf/libdeck_tutorial.elf
+  asm_path: asm/us/libdeck_tutorial
+  asset_path: assets/us/libdeck_tutorial
   src_path: src/libdeck_tutorial
-  ld_script_path: build/libdeck_tutorial.ld
-  symbol_addrs_path: build/libdeck_tutorial.syms.txt
-  undefined_funcs_auto_path: build/libdeck_tutorial.undefined_funcs_auto.txt
-  undefined_syms_auto_path: build/libdeck_tutorial.undefined_syms_auto.txt
+  ld_script_path: build/us/libdeck_tutorial.ld
+  symbol_addrs_path: build/us/libdeck_tutorial.syms.txt
+  undefined_funcs_auto_path: build/us/libdeck_tutorial.undefined_funcs_auto.txt
+  undefined_syms_auto_path: build/us/libdeck_tutorial.undefined_syms_auto.txt
+  build_path: build/us
   find_file_boundaries: False
   migrate_rodata_to_functions: False
   section_order: [".text", ".sceStub.text", ".data", ".rodata", ".bss"]
