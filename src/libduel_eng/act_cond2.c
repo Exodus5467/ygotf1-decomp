@@ -5934,3 +5934,16 @@ int duel_0887D990(DuelAct *a)
     }
     return 0;
 }
+
+#ifdef REGION_JP
+/* JP only (handler table, card 0x1AAD): a field card (kind 5) whose flags have neither bit 22 nor bit 23 set. */
+int func_0887DB3C(DuelAct *a)
+{
+    if (a->kind == 5) {
+        unsigned int f = duel.players[a->player & 1].field[a->zone].flags;
+
+        return !((f >> 22 & 1) + (f >> 23 & 1) != 0);
+    }
+    return 1;
+}
+#endif

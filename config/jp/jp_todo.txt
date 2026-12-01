@@ -26,7 +26,6 @@ libduel_draw/dd_help_index 13/16 functions match
 libduel_draw/dd_help_launch 6/8 functions match
 libduel_draw/dd_help_window 22/25 functions match
 libduel_draw/dd_pad_guide 5/7 functions match
-libduel_eng/act_cond2 428/429 functions match
 libduel_eng/ai_08811BDC 1/2 functions match
 libduel_eng/ai_08820618 39/40 functions match
 libduel_eng/ai_08838548 3/4 functions match

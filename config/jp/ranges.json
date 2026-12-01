@@ -3725,8 +3725,8 @@
     "0x886f23c": 143061564,
     "0x887db24": 143121328
    },
-   "qualified": false,
-   "why": "duel_08871008 is large; build: JP-only function at 0x0887DB3C (handler table) not in the C; duel_08871008 matches with the edit"
+   "qualified": true,
+   "why": ""
   },
   "act_target": {
    "map": {

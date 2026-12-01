@@ -110,3 +110,4 @@ libtutorial/tut_script  sizeof(GameState)
 libtutorial/tut_window  box w/h, line pitch
 libtutoriallist/tlist_draw  line pitch 0x280
 libtitle/t_update  title_update: no language test before the logo fade; JP movie is movie/opening.pmf (tlang_update placed by region_map func_start)
+libduel_eng/act_cond2  duel_08871008 needs a face-up 0x13C7; JP-only func_0887DB3C (handler table, card 0x1AAD)

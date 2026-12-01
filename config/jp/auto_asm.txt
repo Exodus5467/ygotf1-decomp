@@ -1,3 +1,2 @@
 # module/file  reason  -- written by tools/region_loop.py: the JP build of this file as C differs
 libdeck_tutorial/dt_parts  layout: dt_list_alloc placed at 0x0880b678, expected 0x0880b600 (object size)
-libduel_eng/act_cond2  JP-only function at 0x0887DB3C (handler table) not in the C; duel_08871008 matches with the edit
