@@ -74,6 +74,11 @@ void dk_flight_put(void);
 unsigned int dk_flight_window_state(void);
 void dk_flight_text(void);
 
+#ifdef REGION_JP /* JP does not test dst[0] here */
+#define DK_FLIGHT_SRC2_OK 1
+#else
+#define DK_FLIGHT_SRC2_OK (dk_flight->dst[0] < 2)
+#endif
 /* adds destination k to the window */
 #define DK_FLIGHT_ADD(k) (dk_flight->dst[dk_flight->n++] = (k))
 /* the next destination offered cannot take the card */
@@ -261,7 +266,7 @@ int dk_flight_undo(void)
     dk_flight->idx = h.pos;
     DK_FLIGHT_ADD(h.src);
     if (dkv.mode > 1) {
-        if (dk_flight->src == 2 && dk_flight->dst[0] < 2)
+        if (dk_flight->src == 2 && DK_FLIGHT_SRC2_OK)
             dk_flight->src = 4;
         if (dk_flight->dst[0] == 2)
             dk_flight->dst[0] = 4;

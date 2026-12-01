@@ -1946,8 +1946,8 @@
     "0x8823184": 142749304,
     "0x8823940": 142751284
    },
-   "qualified": false,
-   "why": "dk_help_draw_header is close"
+   "qualified": true,
+   "why": "edited for JP"
   },
   "dk_help_ui": {
    "map": {
@@ -2014,8 +2014,8 @@
     "0x88224e0": 142746096,
     "0x8822534": 142746180
    },
-   "qualified": false,
-   "why": "dk_flight_open is close"
+   "qualified": true,
+   "why": "edited for JP"
   },
   "dk_osk": {
    "map": {
@@ -2382,8 +2382,8 @@
     "0x8822578": 142746584,
     "0x88228c0": 142747424
    },
-   "qualified": false,
-   "why": "dt_cmd_hint is close"
+   "qualified": true,
+   "why": "edited for JP"
   },
   "dt_lists": {
    "map": {
@@ -2422,8 +2422,8 @@
     "0x8820f9c": 142741004,
     "0x8820ff0": 142741088
    },
-   "qualified": false,
-   "why": "dt_flight_open is close"
+   "qualified": true,
+   "why": "edited for JP"
   },
   "dt_pane": {
    "map": {

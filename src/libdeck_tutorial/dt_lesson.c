@@ -6,6 +6,7 @@
    boards, highlighted areas, the buttons the player may use or that the lesson presses for him,
    goals to reach (a move opened, a card put...), loops, menu locks, the search word and the end. */
 #include "libdeck_tutorial.h"
+#include "region.h"
 
 typedef struct DtButton {
     unsigned short res;
@@ -637,12 +638,12 @@ void dt_cmd_hint(void)
     d->style = 0;
     switch (a[0]) {
     case 0:
-        d->w = 0x93;
+        d->w = JPV(0x93, 0x6B);
         d->h = 0x2F;
         m->draw_all = (MenuDrawRectFn)dt_draw_hint2;
         break;
     case 1:
-        d->w = 0x93;
+        d->w = JPV(0x93, 0x6B);
         d->h = 0x41;
         m->draw_all = (MenuDrawRectFn)dt_draw_hint3;
         break;
@@ -842,8 +843,10 @@ void dt_win_open(int x, int y, unsigned short msg)
     d->visible = 1;
     d->auto_size = 1;
     d->font_flag4 = 1;
+#ifndef REGION_JP
     d->max_w = 0x1DC - x;
     d->max_h = 0x10C - y;
+#endif
     d->color = 0xFFFFFFFF;
     d->style = 0;
     d->x = x;

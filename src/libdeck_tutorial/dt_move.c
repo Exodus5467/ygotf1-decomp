@@ -5,6 +5,7 @@
    out, the card flown along a curve from its slot to the slot it lands in, the result checks of the
    deck limits, and the slot positions on screen. */
 #include "libdeck_tutorial.h"
+#include "region.h"
 int dt_slot_pos(float *out, int side, unsigned int tab, int pos, int scroll);
 int dt_dst_pos(int tab, int id);
 
@@ -86,6 +87,11 @@ void dt_flight_put(void);
 unsigned int dt_flight_window_state(void);
 void dt_flight_text(void);
 
+#ifdef REGION_JP /* see dk_move.c */
+#define DT_FLIGHT_SRC2_OK 1
+#else
+#define DT_FLIGHT_SRC2_OK (dt_flight->dst[0] < 2)
+#endif
 /* adds destination k to the window */
 #define DK_FLIGHT_ADD(k) (dt_flight->dst[dt_flight->n++] = (k))
 /* the next destination offered cannot take the card */
@@ -218,10 +224,10 @@ int dt_flight_open(void)
     it->style = 2;
     it->x = dt_flight->x;
     it->y = dt_flight->y;
-    it->w = 0xE0;
+    it->w = JPV(0xE0, 0xAE);
     it->h = 0x27;
     it->color = 0xFFFFFFFF;
-    if (dt_flight->w <= 0x70)
+    if (dt_flight->w <= JPV(0x70, 0x57))
         it->tab = 3;
     else
         it->tab = 4;
@@ -275,7 +281,7 @@ int dt_flight_undo(void)
     dt_flight->idx = h.pos;
     DK_FLIGHT_ADD(h.src);
     if (dtv.mode > 1) {
-        if (dt_flight->src == 2 && dt_flight->dst[0] < 2)
+        if (dt_flight->src == 2 && DT_FLIGHT_SRC2_OK)
             dt_flight->src = 4;
         if (dt_flight->dst[0] == 2)
             dt_flight->dst[0] = 4;
@@ -765,8 +771,8 @@ void dt_flight_window_pos(void)
     unsigned short off = tp;
     unsigned short len = tp >> 16;
 
-    if (lay->w < off + 0xE0)
-        dt_flight->x = lay->x + lay->w - 0xE0;
+    if (lay->w < off + JPV(0xE0, 0xAE))
+        dt_flight->x = lay->x + lay->w - JPV(0xE0, 0xAE);
     else
         dt_flight->x = lay->x + off;
     dt_flight->w = (unsigned int)len / 2 + (lay->x + off) - dt_flight->x;

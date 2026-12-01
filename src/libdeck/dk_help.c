@@ -6,6 +6,7 @@
    help id (topic and page tables), per-frame input/fade state machine, drawing and teardown. */
 #include "libdeck.h"
 #include "menu.h"
+#include "region.h"
 
 typedef struct DkHelpSection {         /* rows of a topic in the page list (strtbl indices) */
     unsigned short first;
@@ -421,17 +422,23 @@ void *dk_help_draw_header(void *list)
     list = dk_help_sprite(list, 10, 10, 32, 0, 9, 14);
     dk_help_header_font();
     YgFont_SetEhPckt(list);
+#ifdef REGION_JP
+    YgFont_PrintLine64(0x580, 0x280, 29312, YgSys_GetStrFromResource(dk_help.strtbl_ui, 1));
+#else
     YgFont_PrintLineFit64(0x580, 0x280, 0xD40, YgSys_GetStrFromResource(dk_help.strtbl_ui, 1));
+#endif
     list = YgFont_GetEhPckt();
     return list;
 }
 
 void dk_help_header_font(void)
 {
+#ifndef REGION_JP
     if (YgSys_GetSaleZone() == 0)
         YgFont_SetJpnTabooFlg(1);
     else
         YgFont_SetWordSeparateFlg(1);
+#endif
     YgFont_SetRubyCharFlg(0);
     YgFont_SetShadowFlg(1);
     YgFont_SetSize(15, 15);

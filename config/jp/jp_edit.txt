@@ -170,3 +170,7 @@ libdeck/dk_action  step2 without the done close, mark_open without max_w
 libdeck/dk_fmenu  values window width, no bx recentre, PrintLine64 label
 libdeck_tutorial/dt_fmenu  fmenu values window like dk_fmenu
 libdeck_tutorial/dt_action  step2 without done, mark_open without max_w
+libdeck/dk_help  JP constants and flight/help variants
+libdeck/dk_move  JP constants and flight/help variants
+libdeck_tutorial/dt_lesson  JP constants and flight/help variants
+libdeck_tutorial/dt_move  JP constants and flight/help variants
