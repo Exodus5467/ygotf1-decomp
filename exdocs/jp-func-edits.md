@@ -239,4 +239,4 @@ As quatro telas de deck (`dk`, `ds`, `dt`, `sc`) são clones: uma mesma edição
 - **`dt_text`**: as funções `draw/layout/relayout/paginate/font_begin` são cópias das de `tut_text`; o port foi mecânico (`build/_port_text.py`).
 - **`sc_input`**: uma só linguagem nas tabelas de abas (`SC_TAB_LANGS`, `SC_TABS()`); o `sc_tab_pos/rect` não chama `YgSys_GetLang`.
 - Em aberto: `ds_layout_scroll`/`sc_layout_scroll` (o JP mascara `total` antes de `view`; nenhuma variação de tipos/ordem de locais reproduziu os 109 words),
-  `dk_help_ui` (`dk_help_bar_draw` grande), `dt_draw_info` pequenos.
+  `dk_help_ui` (`dk_help_bar_draw` grande).
