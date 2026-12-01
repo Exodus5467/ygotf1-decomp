@@ -80,3 +80,10 @@ wr("docs/progress.md", "\n".join(pg))
 if not a.dry:
     for o in a.old: os.remove(f"src/{M}/{o}.c")
 print("old rows:", " / ".join(descs)[:300])
+# 4. lists keyed by `BOOT/<id>` (JP edits, JP todo, matching queues): name the new file by hand
+for lp in ("config/jp/jp_edit.txt", "config/jp/jp_todo.txt", "config/jp/force_asm.txt", "config/jp/auto_asm.txt",
+           "docs/matching_queue.tsv", "docs/matching_skip.tsv"):
+    if os.path.exists(lp):
+        for i, ln in enumerate(open(lp, encoding="utf8"), 1):
+            if any(re.match(rf"{M}/{re.escape(o)}(\s|$)", ln) for o in a.old):
+                print(f"UPDATE BY HAND {lp}:{i}: {ln.rstrip()}")
