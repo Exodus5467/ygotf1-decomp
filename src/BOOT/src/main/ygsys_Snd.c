@@ -1,10 +1,7 @@
-// @range 0x08865260-0x08866068
-// @data 0x088F04AC-0x088F078C
-// @rodata 0x088EAFE0-0x088EB030
-/* Game-side sound glue: heap and loader callbacks handed to the sound library (0x0885C688..0x08865260,
-   still asm), the BGM/SE API exported to the gmodules (thin wrappers), character voice tables,
-   per-player voice channels, YgSys_Movie_PlayFile with the configured volume, and the save-data path helpers
-   (game id ULUS10136 + "0001", ms0:/PSP/SAVEDATA). */
+// @range 0x08865260-0x08865CB0
+// @data 0x088F04AC-0x088F073C
+/* original file: src\main\ygsys_Snd.c (JP BOOT debug info, symbols/jp/BOOT.files.tsv); was the start of sndapi.c: game-side sound API */
+
 #include "psp.h"
 #include "libc.h"
 #include "game.h"
@@ -14,7 +11,6 @@
 int EhFile_NbReadPartially(int dir, const char *name, void *buf, int offset, int size, EhfileCallback cb, void *arg);
 int EhModule_Load(int id);
 int EhModule_IsAllLoaded(void);
-
 typedef struct SndCallbacks {          /* handed to Snd_Init; Snd_InitHookParam fills the rest */
     int (*read)(void *name, void *buf, int size, int off);
     void *(*alloc)(int size);
@@ -22,18 +18,15 @@ typedef struct SndCallbacks {          /* handed to Snd_Init; Snd_InitHookParam 
     void *unk0C;
     void *unk10;
 } SndCallbacks;
-
 typedef struct SndChannelSlot {        /* queued voice for one player slot, 4 per slot */
     int state;                         /* 0 queued, 1 playing */
     int se_id;
     int delay;                         /* frames before the next one */
     int pad;
 } SndChannelSlot;
-
 typedef struct SndChannel {            /* 0x80 */
     SndChannelSlot q[8];
 } SndChannel;
-
 extern unsigned int g_sndflag;          /* 0x08C1FCF8 bit0: muted */
 extern void *g_sndheap_handle;                  /* 0x08C1FCFC current heap for sound data */
 extern void *g_sndheap_syshandle;             /* 0x08C1FD00 the 2 MB heap created by YgSys_SndInit */
@@ -42,10 +35,8 @@ typedef struct SndChannelTab {         /* 0x08C1FAE8, 0x210: one table, indexed 
     int active[4];                     /* queue length per player slot */
     SndChannel ch[4];                  /* 0x08C1FAF8 */
 } SndChannelTab;
-
 extern SndChannelTab s_CvCue;
 extern unsigned char _binary_sysmsg_bin_end[];    /* 0x088B7DE0 "SHDS" sound bank configuration */
-
 void *EhHeap_Create(void *mem, unsigned int size);
 void *EhHeap_Alloc(void *heap, int size);
 void EhHeap_Free(void *heap, void *p);
@@ -77,7 +68,6 @@ SysConfig *YgSys_GetOption(void);
 int YgSys_GetChrPatternID(int ch, int *kind_out);
 int YgSys_GetChrVoiceKind(int c);
 unsigned short YgSys_GetAssignButton(int flag);
-
 int lSnd_FileReadStart(void *name, void *buf, int size, int off);
 int lSnd_FileReadEndCB(void *arg, int result);
 void *lSndMemAlloc(int size);
@@ -492,109 +482,4 @@ void YgSys_SndCvCue_Act(void)
             }
         }
     }
-}
-
-/* Plays a PMF with the configured BGM volume (silent when muted). */
-int YgSys_Movie_PlayFile(const char *path, unsigned int flags, int arg)
-{
-    int vol = YgSys_SndGetVolume(0) * 0x8000 / 15;
-    if (YgSys_SndIsSilent())
-        vol = 0;
-    return movie_play_simple2(path, flags | 1, vol, arg);
-}
-
-/* Save-data game id: region code + "0001". */
-void YgSys_Ms_GetDirName(char *out)
-{
-    switch (YgSys_GetSaleZone()) {
-    case 0:
-        strcpy(out, "ULJM05151");
-        break;
-    case 1:
-        strcpy(out, "ULUS10136");
-        break;
-    case 2: case 3: case 4: case 5: case 6:
-        strcpy(out, "SLPS10000");
-        break;
-    }
-    strcat(out, "0001");
-}
-
-void YgSys_Ms_GetDirPath(char *out)
-{
-    char id[32];
-
-    strcpy(out, "ms0:PSP/SAVEDATA/");
-    YgSys_Ms_GetDirName(id);
-    strcat(out, id);
-}
-
-/* Reads a whole file from the save-data directory; 1 when `size` bytes were read. */
-int YgSys_Ms_ReadDirect(const char *name, void *buf, int size)
-{
-    char path[64];
-    int fd, n;
-
-    YgSys_Ms_GetDirPath(path);
-    strcat(path, "/");
-    strcat(path, name);
-    strcat(path, "");
-    fd = sceIoOpen(path, 0x2030001, 0);
-    if (fd < 0)
-        return 0;
-    n = sceIoRead(fd, buf, size);
-    sceIoClose(fd);
-    if (n < 0 || n != size)
-        return 0;
-    return 1;
-}
-
-/* Common sceUtility dialog parameters: language, button swap, sysmsg ids of the four buttons. */
-void lMs_UtilityInitBase(int *p, int base)
-{
-    int lang;
-
-    p[0] = base;
-    switch (YgSys_GetLang()) {
-    case 0: lang = 0; break;
-    case 2: lang = 4; break;
-    case 3: lang = 2; break;
-    case 4: lang = 5; break;
-    case 5: lang = 3; break;
-    case 1:
-    default: lang = 1; break;
-    }
-    p[1] = lang;
-    if (YgSys_GetAssignButton(0) == 0x2000)
-        p[2] = 0;
-    else
-        p[2] = 1;
-    p[3] = 0x11;
-    p[4] = 0x13;
-    p[5] = 0x12;
-    p[6] = 0x10;
-}
-
-char savedata_data0[] = "DATA0";   /* named: also read by the save-data asm after this file */
-
-/* Fills the save-data game name / save name / file name of a sceUtilitySavedata param block. */
-void lMs_UtilitySetTitles(char *p)
-{
-    switch (YgSys_GetSaleZone()) {
-    case 0:
-        strcat(p + 0x3C, "ULJM05151");
-        break;
-    case 1:
-        strcat(p + 0x3C, "ULUS10136");
-        break;
-    case 2: case 3: case 4: case 5: case 6:
-        strcat(p + 0x3C, "SLPS10000");
-        break;
-    default:
-        strcat(p + 0x3C, "ULUS10136");
-        break;
-    }
-    strcpy(p + 0x4C, "0001");
-    *(int *)(p + 0x60) = 0;
-    strcpy(p + 0x64, savedata_data0);
 }

@@ -23,6 +23,9 @@ for m in FUNC.finditer(us):
             tgt = [n for n, (lo, hi) in new_range.items() if lo <= ad < hi]
         else:  # data: the file whose @data/@rodata/@bss range holds it
             tgt = sorted({n for n, ms in new_marks.items() for k, lo, hi in ms if k in ("data", "rodata", "bss") and lo <= ad < hi})
+            if not tgt:  # no marker holds it (common/.bss without @bss): the new file that defines it
+                d = re.compile(rf"^(?!extern)[^\n(]*\b{m.group(1)}\b[^\n(]*(=|;)", re.M)
+                tgt = [n for n in a.new if d.search(rd(f"src/{M}/{n}.c"))]
         assert len(tgt) == 1, (m.group(1), hex(ad), tgt)
         owner[m.group(1)] = tgt[0]; old_of[m.group(1)] = m.group(4)
 for p in ("symbols/us/BOOT.txt", "symbols/jp/BOOT.txt"):

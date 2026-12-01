@@ -101,7 +101,7 @@ libduel_eng/req_effect  counter message counts
 libfield/f_talk  RUBY_LANG, no fmsg_def toggle
 libfield/f_npc  no fld_cell_marked
 libfield/f_amb  no ambience volume
-BOOT/sndapi  voice volume in every language
+BOOT/src/main/ygsys_Snd  voice volume in every language
 BOOT/common/snd/snd_main  no 0x1000 state test
 libcharalist/cl_list  voice mark without sale zone
 libpassword/draw  no SetLinePitch

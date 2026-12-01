@@ -1037,16 +1037,6 @@
    "qualified": true,
    "why": ""
   },
-  "msd": {
-   "map": {
-    "0x88eb030": 143505708,
-    "0x88eb050": 143505740,
-    "0x88f07a4": 143527684,
-    "0x88f07ac": 143527692
-   },
-   "qualified": false,
-   "why": "range 0x88668c0-0x8868dc8 not mappable; uses msd_run_autoload, which has no JP address; msd_run_autoload is missing"
-  },
   "net_ctl": {
    "map": {
     "0x886b654": 143043140,
@@ -1416,28 +1406,6 @@
    "qualified": true,
    "why": ""
   },
-  "savedata": {
-   "map": {
-    "0x8866068": 143022192,
-    "0x88668c0": 143024328,
-    "0x88f078c": 143527660,
-    "0x88f07a4": 143527684
-   },
-   "qualified": true,
-   "why": ""
-  },
-  "sndapi": {
-   "map": {
-    "0x8865260": 143018644,
-    "0x8866068": 143022192,
-    "0x88eafe0": 143505632,
-    "0x88eb030": 143505712,
-    "0x88f04ac": 143526924,
-    "0x88f078c": 143527660
-   },
-   "qualified": true,
-   "why": ""
-  },
   "src/duel_card/card_psp/Card_Info": {
    "map": {
     "0x884d794": 142921840,
@@ -1536,6 +1504,14 @@
    "qualified": true,
    "why": "edited for JP"
   },
+  "src/main/ygsys_Movie": {
+   "map": {
+    "0x8865cb0": 143021240,
+    "0x8865d40": 143021384
+   },
+   "qualified": false,
+   "why": "range 0x88668c0-0x8868dc8 not mappable; uses msd_run_autoload, which has no JP address; msd_run_autoload is missing"
+  },
   "src/main/ygsys_PerfectDetail": {
    "map": {
     "0x8859df0": 142972512,
@@ -1545,6 +1521,15 @@
    },
    "qualified": false,
    "why": "lYgSys_PerfectDetail_DrawAOCGPack is large"
+  },
+  "src/main/ygsys_Snd": {
+   "map": {
+    "0x8865260": 143018644,
+    "0x8865cb0": 143021240,
+    "0x88f04ac": 143526924
+   },
+   "qualified": false,
+   "why": "range 0x88668c0-0x8868dc8 not mappable; uses msd_run_autoload, which has no JP address; msd_run_autoload is missing"
   },
   "src/main/ygsys_dlfile": {
    "map": {
@@ -1567,6 +1552,17 @@
    },
    "qualified": true,
    "why": "edited for JP"
+  },
+  "src/main/ygsys_ms": {
+   "map": {
+    "0x8865d40": 143021384,
+    "0x8868dc8": 143033072,
+    "0x88eafe0": 143505632,
+    "0x88eb050": 143505740,
+    "0x88f07ac": 143527692
+   },
+   "qualified": false,
+   "why": "range 0x88668c0-0x8868dc8 not mappable; uses msd_run_autoload, which has no JP address; msd_run_autoload is missing"
   },
   "src/main/ygsys_recipe": {
    "map": {
