@@ -64,6 +64,8 @@ for cf in sorted(glob.glob(f"src/{m}/*.c")):
         if cur < b:  # an @asm range that ends the file leaves no trailing C segment
             ranges.append((cur, b, cname))
     for md in re.finditer(r"//\s*@data\s+0x([0-9A-Fa-f]+)-0x([0-9A-Fa-f]+)", src):
+        if md.group(1) == md.group(2):  # a data block that does not exist in this region (JP): no piece
+            continue
         dranges.append((int(md.group(1), 16), int(md.group(2), 16), os.path.basename(cf)[:-2]))
     # `// @rodata 0xA-0xB`: the object's .rodata (jump tables, const arrays). The original linker put all
     # .rodata inputs before all .data inputs inside .data, so it lands far from the file's literals; it is

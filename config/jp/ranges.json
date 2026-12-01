@@ -819,11 +819,11 @@
    "map": {
     "0x884a9b4": 142910144,
     "0x884c8d0": 142918060,
-    "0x88eea58": 143520344,
+    "0x88eea58": 143520584,
     "0x88eeba0": 143520672
    },
-   "qualified": false,
-   "why": "data 0x88eea58-0x88eeba0 bytes differ; uses menu_button_labels, which has no JP address; YgSelWnd_DrawButton is small"
+   "qualified": true,
+   "why": "edited for JP"
   },
   "model": {
    "map": {
@@ -842,8 +842,8 @@
     "0x88efff8": 143525720,
     "0x88f00e4": 143525956
    },
-   "qualified": false,
-   "why": "data 0x88efff8-0x88f00e4 bytes differ"
+   "qualified": true,
+   "why": "edited for JP"
   },
   "movie": {
    "map": {
@@ -1740,8 +1740,8 @@
     "0x880dcb8": 142663032,
     "0x880dd08": 142663112
    },
-   "qualified": false,
-   "why": "data 0x880dcb8-0x880dd08 bytes differ"
+   "qualified": true,
+   "why": "edited for JP"
   },
   "ca_input": {
    "map": {
@@ -1903,11 +1903,11 @@
     "0x880e4d0": 142664876,
     "0x88225b8": 142746312,
     "0x88225d8": 142746344,
-    "0x8822ed8": 142748620,
+    "0x8822ed8": 142748632,
     "0x8822ee4": 142748632
    },
-   "qualified": false,
-   "why": "data 0x8822ed8-0x8822ee4 bytes differ; uses dk_title_x, which has no JP address; dk_draw_overlay is small"
+   "qualified": true,
+   "why": "JP has no dk_title_x table (empty @data range)"
   },
   "dk_filter": {
    "map": {
@@ -2692,8 +2692,8 @@
     "0x8c5b440": 147172992,
     "0x8c5b44c": 147173004
    },
-   "qualified": false,
-   "why": "data 0x8878cc0-0x8878ea0 bytes differ"
+   "qualified": true,
+   "why": "edited for JP"
   },
   "dd_chr_models3": {
    "map": {
@@ -2706,8 +2706,8 @@
     "0x8c5b9ac": 147174380,
     "0x8c5b9b8": 147174392
    },
-   "qualified": false,
-   "why": "data 0x887c9d4-0x887cbd0 bytes differ"
+   "qualified": true,
+   "why": "edited for JP"
   },
   "dd_chr_voice": {
    "map": {
@@ -6138,8 +6138,8 @@
     "0x880e8bc": 142666108,
     "0x880e8d4": 142666132
    },
-   "qualified": false,
-   "why": "data 0x880e8bc-0x880e8d4 bytes differ; rv_rename_deck is close"
+   "qualified": true,
+   "why": "edited for JP"
   },
   "rv_res": {
    "map": {
@@ -6420,8 +6420,8 @@
     "0x881c2b8": 142721496,
     "0x881c890": 142722992
    },
-   "qualified": false,
-   "why": "data 0x881c2b8-0x881c890 bytes differ"
+   "qualified": true,
+   "why": "edited for JP"
   },
   "shop_msgwin": {
    "map": {

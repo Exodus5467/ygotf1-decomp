@@ -33,7 +33,7 @@ segments:
       - [0x1D04, c, ca_draw]
       - [0x287C, c, ca_input]
       - [0x3D30, c, ca_list]
-      - [0x4EBC, asm, text_0]
+      - [0x4EBC, c, ca_index]
       - [0x5B90, asm, sceStub_text]
       - [0x82F8, bin, lib_ent_top]
       - [0x82FC, bin, lib_ent]
@@ -53,7 +53,8 @@ segments:
       - [0x9B60, .data, ca_gfx]
       - [0x9CC0, .data, ca_draw]
       - [0x9D70, .data, ca_list]
-      - [0x9DD8, data, data_1]
+      - [0x9DD8, .data, ca_index]
+      - [0x9E28, data, data_1]
       - { start: 0x9E40, type: bss, vram: 0x880DDE0, name: bss }
   - [0x9E40]
 

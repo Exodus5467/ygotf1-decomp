@@ -23,6 +23,14 @@ unsigned short YgSys_GetAssignButton(int flag);
 int YgSys_GetLang(void);
 void YgSys_SndPlaySE(int id);
 
+#ifdef REGION_JP
+static unsigned short s_ok[] = { 'O', 'K', 0 };
+static unsigned short s_cancel[] = { 'C', 'A', 'N', 'C', 'E', 'L', 0 };
+static unsigned short s_yes[] = { 'Y', 'E', 'S', 0 };
+static unsigned short s_no[] = { 'N', 'O', 0 };
+/* [button]: 1 OK, 2 YES, 3 NO, 4 CANCEL (one language in JP) */
+unsigned short *menu_button_labels[5] = { 0, s_ok, s_yes, s_no, s_cancel };
+#else
 static unsigned short s_ok[] = { 'O', 'K', 0 };
 static unsigned short s_aceptar[] = { 'A', 'C', 'E', 'P', 'T', 'A', 'R', 0 };
 static unsigned short s_cancel[] = { 'C', 'A', 'N', 'C', 'E', 'L', 0 };
@@ -47,6 +55,7 @@ unsigned short *menu_button_labels[6][5] = {
     { 0, s_ok, s_si_it, s_no, s_annulla },
     { 0, s_aceptar, s_si_es, s_no, s_cancelar },
 };
+#endif
 /* buttons present per button set (bit n = button n) */
 unsigned char menu_button_bits[5] = { 0x00, 0x02, 0x12, 0x0C, 0x1C };
 char buttom_icon1_gim[] = "buttom_icon1.gim"; /* (sic) the icon sheet of the buttons and arrows */
@@ -577,11 +586,17 @@ void *YgSelWnd_DrawButton(void *dl, MenuWidget *w, int x, int y, int which, int 
         dl = EhPckt_GuDrawSprite(dl, x, y, 0, 60, 48, 0, 0);
         dl = EhPckt_GuBlendFunc(dl, 0, 2, 3, 0, 0);
     }
+#ifdef REGION_JP
+    label = menu_button_labels[which];
+#else
     label = menu_button_labels[YgSys_GetLang()][which];
+#endif
     if (label != 0) {
         YgFont_SetSize(10, 12);
         YgFont_SetDefaultColor(0xFF000000);
+#ifndef REGION_JP
         YgFont_SetSize((unsigned char)YgFont_GetFontSizeFit64(0xF00, label), 12);
+#endif
         tw = YgFont_GetStrWidth(label) >> 6;
         YgFont_SetEhPckt(dl);
         dy = (24 - (YgFont_GetStrHeight() >> 6)) / 2;

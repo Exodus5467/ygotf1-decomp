@@ -23,8 +23,13 @@ ModTableEntry SYSTEM_MODULES[] = {
     { 2, -1, "videocodec.prx", 0xFF, 0 },
     { 3, -1, "audiocodec.prx", 2, 0 },
     { 4, -1, "mpegbase.prx", 0xFF, 0 },
+#ifdef REGION_JP
+    { 5, -2, "mpeg.prx", 0, 0 },
+    { 6, -2, "libatrac3plus.prx", 0, 0 },
+#else
     { 5, -2, "mpeg.prx", 2, 3 },
     { 6, -2, "libatrac3plus.prx", 2, 2 },
+#endif
     { 7, -1, "sc_sascore.prx", 2, 1 },
     { 0, 0, 0, 0, 0 },
 };
