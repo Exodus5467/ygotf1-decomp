@@ -64,8 +64,17 @@ void *fld_hud_draw_all(void *list)
     YgFont_SetDefaultColor(0xFF000000);
     if (p[0] != 0) {
         YgFont_SetEhPckt(list);
+#ifdef REGION_JP
+        {
+            int x = s->pos.x + (float)field_hudbox_pos[2][0];
+
+            YgFont_PrintLine64(x << 6, (int)(s->pos.y + (float)field_hudbox_pos[2][1]) << 6, (480 - x) << 6,
+                               (unsigned short *)p[0]);
+        }
+#else
         YgFont_PrintLineFit64((int)(s->pos.x + (float)field_hudbox_pos[2][0]) << 6,
                         (int)(s->pos.y + (float)field_hudbox_pos[2][1]) << 6, 0x2580, (unsigned short *)p[0]);
+#endif
         list = YgFont_GetEhPckt();
     }
     if (YgSys_GetSaleZone() == 0) {

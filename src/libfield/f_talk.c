@@ -5,6 +5,7 @@
    message window (closing it when the text is done) and a numbered choice list centered on the
    screen; R held slides the message window out of the way. */
 #include "libfield.h"
+#include "region.h"
 
 int YgSys_GetLang(void);
 int fmsg_done(void);
@@ -163,14 +164,16 @@ void ftalk_choice(FieldList *l)
     w->button = 0;
     w->selected = 0;
     w->item_w = width + 0x23;
-    w->item_h = YgSys_GetLang() == 0 ? 0x19 : YgSys_GetLang() == 0 ? 0x11 : 0x13;
-    w->cursor_h = YgSys_GetLang() == 0 ? 0x17 : YgSys_GetLang() == 0 ? 0xF : 0x11;
+    w->item_h = RUBY_LANG() == 0 ? 0x19 : RUBY_LANG() == 0 ? 0x11 : 0x13;
+    w->cursor_h = RUBY_LANG() == 0 ? 0x17 : RUBY_LANG() == 0 ? 0xF : 0x11;
     w->draw_item = (MenuDrawItemFn)ftalk_item;
     w->heap = fld_heap_get();
     YgSelWnd_Init(w);
     d->x = 240.0f - 0.5f * d->w;
+#ifndef REGION_JP
     d2 = fmsg_def();
     d2->pad74 = (d2->pad74 != 0) ^ 1;
+#endif
     t->state = 2;
 }
 
@@ -200,7 +203,7 @@ void *ftalk_item(void *list, unsigned short i, int x, int y)
     buf[1] = 0;
     YgSys_wcscat(buf, ftalk_sep);
     YgSys_wcscat(buf, field_talk.ch.texts[i]);
-    YgFont_SetRubyCharFlg(YgSys_GetLang() == 0);
+    YgFont_SetRubyCharFlg(RUBY_LANG() == 0);
     YgFont_SetEhPckt(list);
     YgFont_SetSize(15, 15);
     YgFont_SetShadowFlg(1);
