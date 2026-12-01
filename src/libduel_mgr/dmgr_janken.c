@@ -222,7 +222,7 @@ int dmgr_menu_update(void)
             break;
         case 1:
             if (YgAdh_Game_ActTrans128() != 0) {
-                for (i = 0, off = 0; i < 4; i++, off += 0x188) {
+                for (i = 0, off = 0; i < 4; i++, off += sizeof(PlayerSlot)) {
                     s = (PlayerSlot *)((char *)YgSys_GetDuelSettingPtr() + off + 0x120);
                     {
                         unsigned char *src = dmgr_jk->netbuf + s->net_id * 0x180;

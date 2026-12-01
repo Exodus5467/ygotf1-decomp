@@ -99,7 +99,8 @@ typedef struct PlayerSlot {            /* GameState +0x120, 4 entries */
     unsigned short name[24];
     unsigned short deck_name[DECK_NAME_LEN];
     RecipeData recipe;
-} PlayerSlot;                          /* 0x188 */
+} PlayerSlot;                          /* 0x188 (JP 0x178) */
+#define SLOT_RECIPE_OFF (0x40 + DECK_NAME_LEN * 2) /* PlayerSlot.recipe: 0x80 (JP 0x70) */
 
 typedef struct GameState {             /* 0x08A76840, 0x740 */
     RecipeData deck;                   /* player's deck for the session */

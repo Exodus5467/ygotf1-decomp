@@ -34,7 +34,7 @@ segments:
       - [0x2124, c, ll_main]
       - [0x24F0, c, ll_screen]
       - [0x346C, c, ll_list]
-      - [0x4994, asm, text_0]
+      - [0x4994, c, ll_menu]
       - [0x5598, asm, sceStub_text]
       - [0x7D00, bin, lib_ent_top]
       - [0x7D04, bin, lib_ent]
@@ -55,7 +55,8 @@ segments:
       - [0x9708, .data, ll_main]
       - [0x970C, .data, ll_screen]
       - [0x9754, .data, ll_list]
-      - [0x975C, data, data_0]
+      - [0x975C, .data, ll_menu]
+      - [0x9760, data, data_0]
       - { start: 0x9770, type: bss, vram: 0x880D710, name: bss }
   - [0x9770]
 

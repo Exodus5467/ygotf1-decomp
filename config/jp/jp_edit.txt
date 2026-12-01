@@ -55,3 +55,11 @@ libtitle/t_fdduelist  JP edit batch
 libtitle/t_panel  JP edit batch
 libtitle/t_screen  JP edit batch
 libtitle/t_sub  JP edit batch
+libfield/f_choice  RUBY_LANG (YgSys_GetSaleZone)
+libfield/f_dlg  RUBY_LANG (YgSys_GetSaleZone)
+libfield/f_hud  RUBY_LANG (YgSys_GetSaleZone)
+libcharalist/cl_draw  CL_NAME_PRINT (YgFont_PrintLine64)
+libfield/f_player  run button test order (sale zone == 0 first)
+libduel_mgr/dmgr_janken  sizeof(PlayerSlot), SLOT_RECIPE_OFF
+liblimitlist/ll_menu  LL_ITEM_W 200
+libhtml_view/html_viewer  SceUtilityHtmlViewerParam 0x98

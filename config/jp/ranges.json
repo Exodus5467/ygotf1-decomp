@@ -1794,8 +1794,8 @@
     "0x880e01c": 142663900,
     "0x880e138": 142664184
    },
-   "qualified": false,
-   "why": "build: .text 0x08806668 orig 0e20302c rebuilt 0e203030"
+   "qualified": true,
+   "why": ""
   },
   "cl_list": {
    "map": {
@@ -5396,8 +5396,8 @@
     "0x881a6f8": 142714776,
     "0x881a774": 142714900
    },
-   "qualified": false,
-   "why": "dmgr_menu_update is close; build: .text 0x08809128 orig 24c40070 rebuilt 24c40080"
+   "qualified": true,
+   "why": ""
   },
   "dmgr_main": {
    "map": {
@@ -5556,8 +5556,8 @@
     "0x8839a4c": 142840756,
     "0x8839a74": 142840796
    },
-   "qualified": false,
-   "why": "build: .text 0x08829fb0 orig 0e20b4bd rebuilt 0e20b4c1"
+   "qualified": true,
+   "why": ""
   },
   "f_chr": {
    "map": {
@@ -5616,8 +5616,8 @@
     "0x8839a74": 142840796,
     "0x8839ad4": 142840892
    },
-   "qualified": false,
-   "why": "build: .text 0x0882b114 orig 0e20b4bd rebuilt 0e20b4c1"
+   "qualified": true,
+   "why": ""
   },
   "f_egg": {
    "map": {
@@ -5676,8 +5676,8 @@
     "0x883892c": 142836364,
     "0x8838948": 142836392
    },
-   "qualified": false,
-   "why": "build: .text 0x088123d8 orig 0e20b4bd rebuilt 0e20b4c1"
+   "qualified": true,
+   "why": ""
   },
   "f_hud2": {
    "map": {
@@ -5818,8 +5818,8 @@
     "0x883a51c": 142843532,
     "0x883a534": 142843556
    },
-   "qualified": false,
-   "why": "fld_player_move is close; build: .text 0x0880b6ac orig 54400002 rebuilt 50400002"
+   "qualified": true,
+   "why": ""
   },
   "f_pool": {
    "map": {
@@ -5924,8 +5924,8 @@
     "0x8804508": 142624008,
     "0x88047f4": 142624756
    },
-   "qualified": false,
-   "why": "html_viewer_start is close; build: .text 0x08804530 orig 24060098 rebuilt 240600a4"
+   "qualified": true,
+   "why": ""
   },
   "lang_remap": {
    "map": {
@@ -6006,8 +6006,8 @@
     "0x880d63c": 142661372,
     "0x880d640": 142661376
    },
-   "qualified": false,
-   "why": "ll_menu_open_help is close; build: .text 0x08808a24 orig 240200c8 rebuilt 2402012c"
+   "qualified": true,
+   "why": ""
   },
   "ll_res": {
    "map": {

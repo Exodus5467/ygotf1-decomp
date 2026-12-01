@@ -30,7 +30,11 @@ typedef struct {
     unsigned int connectmode;
     unsigned int disconnectmode;
     unsigned int memused;
+#ifdef REGION_JP
+    int unknown4[7];                   /* JP: 0x98 bytes (older SDK) */
+#else
     int unknown4[10];
+#endif
 } SceUtilityHtmlViewerParam;
 
 extern void *memset(void *, int, unsigned int);

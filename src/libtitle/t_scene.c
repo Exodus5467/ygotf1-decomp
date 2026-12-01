@@ -9,7 +9,7 @@
 
 unsigned short title_scene_push(int scene, int arg);
 
-#define SLOT_RECIPE(s) ((RecipeData *)((int)(s) + 0x80))
+#define SLOT_RECIPE(s) ((RecipeData *)((int)(s) + SLOT_RECIPE_OFF))
 
 unsigned short title_scene_push(int scene, int arg)
 {

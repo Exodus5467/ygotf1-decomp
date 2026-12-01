@@ -5,6 +5,12 @@
 #include "liblimitlist.h"
 #include "menu.h"
 
+#ifdef REGION_JP
+#define LL_ITEM_W 200
+#else
+#define LL_ITEM_W 300
+#endif
+
 typedef struct LlMenu {        /* llm 0x0880D6CC (.bss), 0x530 bytes */
     unsigned short kind;       /* +0x00 0 list menu, 1 saved lists, 3 illegal card warning */
     unsigned short step;       /* +0x02 extra data dialog step */
@@ -69,7 +75,7 @@ void ll_menu_open_help(void)
     d->title_font_size = 12;
     d->title_color = 0xFFFFFFFF;
     w->style = 2;
-    w->item_w = 300;
+    w->item_w = LL_ITEM_W;
     w->item_h = 16;
     w->draw_item = ll_menu_draw_help;
     llm.kind = 0;
@@ -156,7 +162,7 @@ void ll_menu_open_saves(void)
     d->title_color = 0xFFFFFFFF;
     w->style = 2;
     w->rows = 8;
-    w->item_w = 300;
+    w->item_w = LL_ITEM_W;
     w->item_h = 16;
     w->draw_item = ll_menu_draw_save;
     llm.kind = 1;
@@ -277,13 +283,13 @@ void *ll_menu_draw_save(void *dl, int index, int x, int y)
     YgFont_SetEhPckt(dl);
     switch (index) {
     case 0:
-        YgFont_PrintLineFit64(x << 6, (y + 2) << 6, 19200, YgSys_GetSysMessage(23));
+        YgFont_PrintLineFit64(x << 6, (y + 2) << 6, LL_ITEM_W * 64, YgSys_GetSysMessage(23));
         break;
     case 1:
-        YgFont_PrintLineFit64(x << 6, (y + 2) << 6, 19200, YgSys_GetStrFromResource(llres_get(0x1020), 9));
+        YgFont_PrintLineFit64(x << 6, (y + 2) << 6, LL_ITEM_W * 64, YgSys_GetStrFromResource(llres_get(0x1020), 9));
         break;
     default:
-        YgFont_PrintLineFit64(x << 6, (y + 2) << 6, 19200, llm.saves[index - 2].name);
+        YgFont_PrintLineFit64(x << 6, (y + 2) << 6, LL_ITEM_W * 64, llm.saves[index - 2].name);
         break;
     }
     return YgFont_GetEhPckt();

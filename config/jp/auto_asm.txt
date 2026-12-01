@@ -1,6 +1,2 @@
 # module/file  reason  -- written by tools/region_loop.py: the JP build of this file as C differs
 libdeck_tutorial/dt_parts  layout: dt_list_alloc placed at 0x0880b678, expected 0x0880b600 (object size)
-libfield/f_player  .text 0x0880b6ac orig 54400002 rebuilt 50400002
-libduel_mgr/dmgr_janken  .text 0x08809128 orig 24c40070 rebuilt 24c40080
-liblimitlist/ll_menu  .text 0x08808a24 orig 240200c8 rebuilt 2402012c
-libhtml_view/html_viewer  .text 0x08804530 orig 24060098 rebuilt 240600a4

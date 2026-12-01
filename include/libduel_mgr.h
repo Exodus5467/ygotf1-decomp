@@ -26,7 +26,7 @@ typedef struct DmgrGameHdr {           /* view of GameState +0x108.. used by the
 } DmgrGameHdr;
 
 /* the deck of a PlayerSlot; the original adds the offset as an integer (two addiu, not folded) */
-#define SLOT_RECIPE(s) ((RecipeData *)((int)(s) + 0x80))
+#define SLOT_RECIPE(s) ((RecipeData *)((int)(s) + SLOT_RECIPE_OFF))
 
 typedef struct DmgrBgm {               /* sound ids per duel kind */
     unsigned short a[3];

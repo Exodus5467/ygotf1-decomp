@@ -398,10 +398,17 @@ void fld_player_move(void)
 
     fld_map_get();
     flag = 0;
+#ifdef REGION_JP
+    if (YgSys_GetSaleZone() == 0)
+        mask = 0x4000;
+    else
+        mask = 0x2000;
+#else
     if (YgSys_GetSaleZone() != 0)
         mask = 0x2000;
     else
         mask = 0x4000;
+#endif
     if (EhPad_Get()->b.down & mask)
         c->run = 1;
     else
