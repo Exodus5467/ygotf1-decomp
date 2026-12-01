@@ -174,3 +174,5 @@ libdeck/dk_help  JP constants and flight/help variants
 libdeck/dk_move  JP constants and flight/help variants
 libdeck_tutorial/dt_lesson  JP constants and flight/help variants
 libdeck_tutorial/dt_move  JP constants and flight/help variants
+libdeck/dk_mode  set_mode selects tab 0 after the right tab
+libdeck_tutorial/dt_mode  set_mode selects tab 0 after the right tab

@@ -47,6 +47,25 @@ DtLayout dt_layouts[5] = {
     { 240, 38, 239, 203, 3, 3, 6, 226, 30, 7, 10, 8, 28, 5, 34 },
 };
 
+#ifdef REGION_JP /* JP: the table is followed by 4 zero bytes (the tab table after it starts 16-aligned) */
+struct {
+    DtMode m[8];
+    short pad[2];
+} dt_modes = {
+    {
+        { 1, 0, -1, -1 },
+        { 0, 0, -1, -1 },
+        { 0, 1, 0, 2 },
+        { 0, 1, 1, 2 },
+        { 1, 3, 1, 4 },
+        { 0, 3, 0, 4 },
+        { 1, 3, 0, 4 },
+        { 0, 3, 1, 4 },
+    },
+    { 0, 0 },
+};
+#define DT_MODE(i) dt_modes.m[i]
+#else
 DtMode dt_modes[9] = {   /* one zero row more than libdeck */
     { 1, 0, -1, -1 },
     { 0, 0, -1, -1 },
@@ -58,11 +77,13 @@ DtMode dt_modes[9] = {   /* one zero row more than libdeck */
     { 0, 3, 1, 4 },
     { 0, 0, 0, 0 },
 };
+#define DT_MODE(i) dt_modes[i]
+#endif
 
 /* switches the pane layout (dt_modes row), keeping each list's scroll position */
 void dt_set_mode(unsigned short mode)
 {
-    DtMode *md = &dt_modes[mode];
+    DtMode *md = &DT_MODE(mode);
     int tab_a = dtv.pane[0].list->tab;
     int tab_b = dtv.pane[1].list->tab;
     int i;
@@ -127,11 +148,16 @@ void dt_set_mode(unsigned short mode)
             tab = 5;
             break;
         }
+#ifndef REGION_JP
         dt_select_tab(0, 0, 2);
+#endif
         if (tab >= 0) {
             dt_select_tab(1, tab, 2);
             dtv.side = 1;
         }
+#ifdef REGION_JP
+        dt_select_tab(0, 0, 2);
+#endif
     }
     for (i = 0; i < 2; i++) {
         keep = 0;

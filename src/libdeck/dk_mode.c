@@ -247,7 +247,11 @@ DkLayout dk_layouts[5] = {
     { 240, 38, 239, 203, 3, 3, 6, 226, 30, 7, 10, 8, 28, 5, 34 },
 };
 
+#ifdef REGION_JP /* JP has 8 more zero bytes after the table (a ninth, empty row or a pad) */
+DkMode dk_modes[9] = {
+#else
 DkMode dk_modes[8] = {
+#endif
     { 1, 0, -1, -1 },
     { 0, 0, -1, -1 },
     { 0, 1, 0, 2 },
@@ -256,6 +260,9 @@ DkMode dk_modes[8] = {
     { 0, 3, 0, 4 },
     { 1, 3, 0, 4 },
     { 0, 3, 1, 4 },
+#ifdef REGION_JP
+    { 0, 0, 0, 0 },
+#endif
 };
 
 /* switches the pane layout (dk_modes row), keeping each list's scroll position */
@@ -326,11 +333,16 @@ void dk_set_mode(unsigned short mode)
             tab = 5;
             break;
         }
+#ifndef REGION_JP
         dk_select_tab(0, 0, 2);
+#endif
         if (tab >= 0) {
             dk_select_tab(1, tab, 2);
             dkv.side = 1;
         }
+#ifdef REGION_JP
+        dk_select_tab(0, 0, 2);
+#endif
     }
     for (i = 0; i < 2; i++) {
         keep = 0;

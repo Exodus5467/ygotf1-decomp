@@ -2002,10 +2002,12 @@
     "0x880a694": 142648968,
     "0x880b874": 142653544,
     "0x8822554": 142746212,
-    "0x8822574": 142746244
+    "0x8822574": 142746244,
+    "0x8822a24": 142747420,
+    "0x8822be4": 142747876
    },
-   "qualified": false,
-   "why": "data 0x8822a24-0x8822be4 size changed (0x1c0 -> 0x1c8); uses dk_layouts, which has no JP address; dk_set_mode is small"
+   "qualified": true,
+   "why": "edited for JP"
   },
   "dk_move": {
    "map": {
@@ -2412,8 +2414,8 @@
     "0x8822050": 142745264,
     "0x88221e4": 142745668
    },
-   "qualified": false,
-   "why": "data 0x8822050-0x88221e4 bytes differ; uses dt_modes, which has no JP address; dt_set_mode is small"
+   "qualified": true,
+   "why": "edited for JP"
   },
   "dt_move": {
    "map": {
