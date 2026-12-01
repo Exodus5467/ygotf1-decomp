@@ -202,7 +202,7 @@ Nenhuma em runtime. Ferramentas externas: REA (MCP local), Ghidra (headless, dis
 
 ## Convenções para agentes
 
-- Idioma: documentação e commits em pt-BR; identificadores de código em inglês. Exceção: `README.md` e `CONTRIBUTING.md` em inglês, para colaboradores de fora.
+- Idioma: commits, documentação nova e comentários em inglês (en-US), como o código. Documentos antigos em pt-BR (`docs/`, `exdocs/`, este arquivo) podem ser traduzidos aos poucos; ao editar um trecho, prefira escrevê-lo em inglês.
 - Ao fechar um arquivo `src/`, acrescentar a linha dele em `docs/progress.md` (faixa, batendo, asm, conteúdo) e rodar `make VERSION=us MODULE=<m> verify` e o gate das duas versões (`make VERSION=us check-all`, `make VERSION=jp check-all`) antes do commit.
 - Diferenças entre versões vão como deltas sobre o código JP (`#if VERSION ...`, `VER(jp, us)`); nunca `REGION_JP`. Mudança em arquivo com entrada em `config/jp/jp_edit.txt` exige o check JP desse arquivo (`VERSION=jp tools/check_file.py`).
 - Antes de decompilar uma função, verificar se já existe em `symbols/` ou `src/`. Antes de escrever um parser, verificar se o repositório do TF5 já tem um equivalente.
