@@ -89,6 +89,50 @@
    "qualified": true,
    "why": ""
   },
+  "common/efscrsys/efs_efscr": {
+   "map": {
+    "0x8822f84": 142748324,
+    "0x8822fe4": 142748420
+   },
+   "qualified": true,
+   "why": "edited for JP"
+  },
+  "common/efscrsys/efs_frame": {
+   "map": {
+    "0x8822fe4": 142748420,
+    "0x882315c": 142748796
+   },
+   "qualified": true,
+   "why": "edited for JP"
+  },
+  "common/efscrsys/efs_ge": {
+   "map": {
+    "0x882315c": 142748796,
+    "0x88231d0": 142748912
+   },
+   "qualified": true,
+   "why": "edited for JP"
+  },
+  "common/efscrsys/efs_geom": {
+   "map": {
+    "0x88231d0": 142748912,
+    "0x88245cc": 142754028,
+    "0x88ed200": 143514360,
+    "0x88ed2e0": 143514576
+   },
+   "qualified": true,
+   "why": "edited for JP"
+  },
+  "common/efscrsys/efs_misc": {
+   "map": {
+    "0x88245cc": 142754028,
+    "0x88253fc": 142757660,
+    "0x88ed2e0": 143514576,
+    "0x88ed380": 143514736
+   },
+   "qualified": true,
+   "why": "edited for JP"
+  },
   "common/efscrsys/efs_prim": {
    "map": {
     "0x88253fc": 142757660,
@@ -310,46 +354,6 @@
     "0x8833420": 142815040,
     "0x88ed960": 143516240,
     "0x88ed9a8": 143516312
-   },
-   "qualified": true,
-   "why": ""
-  },
-  "ehf_cmd": {
-   "map": {
-    "0x8822f84": 142748324,
-    "0x8823bd0": 142751472,
-    "0x88ed200": 143514360,
-    "0x88ed230": 143514400
-   },
-   "qualified": true,
-   "why": "edited for JP"
-  },
-  "ehf_cmd2": {
-   "map": {
-    "0x8823bd0": 142751472,
-    "0x8824040": 142752608,
-    "0x88ed230": 143514400,
-    "0x88ed278": 143514472
-   },
-   "qualified": true,
-   "why": ""
-  },
-  "ehf_cmd3": {
-   "map": {
-    "0x8824040": 142752608,
-    "0x88243e4": 142753540,
-    "0x88ed278": 143514472,
-    "0x88ed284": 143514484
-   },
-   "qualified": true,
-   "why": ""
-  },
-  "ehf_cmd4": {
-   "map": {
-    "0x88243e4": 142753540,
-    "0x88253fc": 142757660,
-    "0x88ed284": 143514484,
-    "0x88ed380": 143514736
    },
    "qualified": true,
    "why": ""

@@ -1,14 +1,12 @@
-// @range 0x088243E4-0x088253FC
-// @data 0x088ED284-0x088ED380
-/* EHF command handlers, part 4: an axis billboard turned towards a fixed up vector, points carried
-   by a bone, trails (a ring of positions, one or two channels, optionally smoothed by a cyclic
-   spline), interpolation between keyframes and callbacks. The constants are named globals because
-   the first function stays in asm (see docs/build.md). */
+// @range 0x088245CC-0x088253FC
+// @data 0x088ED2E0-0x088ED380
+/* original file: common\efscrsys\efs_misc.c (JP BOOT debug info, symbols/jp/BOOT.files.tsv); was the rest of ehf_cmd4.c:
+   bone position, history buffers, vectors, destroy callbacks. */
+
 #include "psp.h"
 #include "libc.h"
 #include "allegrex.h"
 #include "ehfcmd.h"
-
 typedef struct EhfTrailCh {
     int max;                           /* capacity */
     int n;                             /* points stored */
@@ -21,25 +19,17 @@ typedef struct EhfTrailCh {
     unsigned char ring : 1;
     unsigned char pad1a[6];
 } EhfTrailCh;
-
 typedef struct EhfTrail {              /* state of command 0x10301, followed by the buffers */
     EhfTrailCh a;
     EhfTrailCh b;                      /* +0x20 second channel (kind 2) */
 } EhfTrail;
-
 typedef struct EhfKey {
     int frame;
     float v[4];
 } EhfKey;
-
-unsigned char ehf_fmt_ii2[4] = "II";
-Vec4 ehf_up = { 0.0f, 1.0f, 0.0f, 1.0f };
-Mat4 ehf_billboard_basis2 = { 0.0f, 0.0f, 0.0f, 0.0f, 0.0f, 0.0f, 0.0f, 0.0f, 0.0f, 0.0f, 0.0f, 0.0f, 0.0f, 0.0f, 0.0f, 1.0f };
 unsigned char ehf_fmt_nnn[4] = "nnn";
 char ehf_fmt_ffff[8] = "FFff";
-
 extern EhfTrail *gpEfs_MiscHistoryHeader;            /* 0x088FA004 trail of the command being drawn */
-
 int EhMath_Spline_Prepare_RingBuffer(Vec4 *d, Vec4 *p, int start, int ring, int n);
 Vec4 *sceVfpuVector4AddXYZ(Vec4 *out, Vec4 *a, Vec4 *b);
 Vec4 *sceVfpuVector4SubXYZ(Vec4 *out, Vec4 *a, Vec4 *b);
@@ -50,66 +40,6 @@ void vec4_lerp(float t, Vec4 *out, Vec4 *a, Vec4 *b);
 void vec4_lerp(Vec4 *out, Vec4 *a, Vec4 *b, float t);
 #define vec4_lerp(t, out, a, b) vec4_lerp(out, a, b, t) /* port: argument order of the definition */
 #endif
-
-/* 0x10013: billboard at `pos` whose y axis is `dir`, its z axis facing the up vector. */
-int Efs_GeomStatic_DirVar(void *ctx, EhfNode *node, EhfCmd *cmd, int phase)
-{
-    Vec4 pos;
-    Vec4 y;
-    Vec4 dir;
-    Vec4 x;
-    Mat4 cur;
-    Vec4 z;
-    void *out[2] = { &pos, &dir };
-    char fmt[3];
-
-    {
-        typedef struct { char c[3]; } F3;
-
-        *(F3 *)fmt = *(F3 *)ehf_fmt_ii2;
-    }
-    if (phase != 5) {
-        return 0;
-    }
-    EfsNode_GetGeneralParam(0, cmd, 0, out, fmt);
-    EhGum_StoreMatrix(&cur);
-    sceVfpuMatrix4Transform(&pos, &cur, &pos);
-    sceVfpuVector4NormalizeXYZ(&dir, &dir);
-    {
-        Vec4 *u = &z;
-
-        *u = ehf_up;
-        sceVfpuVector4OuterProductXYZ(&x, &dir, u);
-    }
-    sceVfpuVector4NormalizeXYZ(&x, &x);
-    sceVfpuVector4OuterProductXYZ(&y, &x, &dir);
-    sceVfpuVector4NormalizeXYZ(&y, &y);
-    {
-        Mat4 m;
-
-        m.m[0] = x.x;
-        m.m[1] = x.y;
-        m.m[2] = x.z;
-        m.m[3] = ehf_billboard_basis2.m[3];
-        m.m[4] = y.x;
-        m.m[5] = y.y;
-        m.m[6] = y.z;
-        m.m[7] = ehf_billboard_basis2.m[7];
-        m.m[8] = dir.x;
-        m.m[9] = dir.y;
-        m.m[10] = dir.z;
-        m.m[11] = ehf_billboard_basis2.m[11];
-        m.m[12] = pos.x;
-        m.m[13] = pos.y;
-        m.m[14] = pos.z;
-        m.m[15] = ehf_billboard_basis2.m[15];
-
-        cur = m;
-    }
-    EhGum_PushMatrix();
-    EhGum_LoadMatrix(&cur);
-    return 2;
-}
 
 /* 0x10300: moves the points arg0 and arg1 by bone arg3 of the model arg2. */
 int Efs_Misc_Get_tgModelBonePosVector(void *ctx, EhfNode *node, EhfCmd *cmd, int phase)
