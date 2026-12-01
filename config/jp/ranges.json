@@ -71,18 +71,6 @@
    "qualified": true,
    "why": ""
   },
-  "cip": {
-   "map": {
-    "0x8853a2c": 142947080,
-    "0x8854920": 142950908,
-    "0x88b4960": 143291424,
-    "0x88b499c": 143291484,
-    "0x88ef28c": 143522444,
-    "0x88ef468": 143522760
-   },
-   "qualified": true,
-   "why": "edited for JP"
-  },
   "common/effect/eff_outline": {
    "map": {
     "0x881ffb0": 142736080,
@@ -1436,6 +1424,16 @@
    "qualified": false,
    "why": "YgSys_CardDetail_Draw_WithPosition is small"
   },
+  "src/main/ygsys_CardImgPack": {
+   "map": {
+    "0x8853d1c": 142947832,
+    "0x8854920": 142950908,
+    "0x88ef348": 143522632,
+    "0x88ef468": 143522760
+   },
+   "qualified": true,
+   "why": "edited for JP"
+  },
   "src/main/ygsys_PerfectDetail": {
    "map": {
     "0x8859df0": 142972512,
@@ -1455,6 +1453,18 @@
    },
    "qualified": true,
    "why": ""
+  },
+  "src/main/ygsys_modeshift": {
+   "map": {
+    "0x8853a2c": 142947080,
+    "0x8853d1c": 142947832,
+    "0x88b4960": 143291424,
+    "0x88b499c": 143291484,
+    "0x88ef28c": 143522444,
+    "0x88ef348": 143522632
+   },
+   "qualified": true,
+   "why": "edited for JP"
   },
   "src/main/ygsys_sysmsg": {
    "map": {

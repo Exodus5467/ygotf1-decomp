@@ -156,7 +156,7 @@ libtitle/t_fdvscpu  TSUB sub numbers, entry screen draws nothing, struct offsets
 libhtml_view/html_url  JP has 2 URLs (dl/, konami.co.jp)
 libfield/f_chr  data block at JP address (alignment padding differs)
 BOOT/ehf_cmd  data block 0x28 in JP
-BOOT/cip  JP only has j/e card files
+BOOT/src/main/ygsys_CardImgPack  JP only has j/e card files
 libfield/f_face  data block at JP address
 libtitle/t_msg  paginate without the trailing-space skip; layout/place mixed tmsg./m-> style
 libfield/f_msg  layout/place/paginate/draw rewritten for JP (see t_msg)
