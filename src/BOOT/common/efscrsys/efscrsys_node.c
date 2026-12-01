@@ -1,4 +1,5 @@
-// @range 0x08820ED4-0x08822F84
+// @range 0x08820EBC-0x08822F84
+/* original file: common\efscrsys\efscrsys_node.c (JP BOOT debug info, symbols/jp/BOOT.files.tsv); was the packet accessors at the end of postfx.c + ehf_args.c */
 /* EHF typed command arguments: converts the argument words of a command into the caller's outputs.
    The first argument word (at index `first`) points to a type string with one letter per source
    value; the following words are the values. `fmt` has one letter per output (`out[k]`):
@@ -25,6 +26,18 @@
    words consumed; the return is the output count. */
 #include "libc.h"
 #include "ehfcmd.h"
+
+extern unsigned int *gEfsEfscr_pvOpenedPacket;       /* 0x088FA000 */
+
+unsigned int *EfsNode_GetPckt(void)
+{
+    return gEfsEfscr_pvOpenedPacket;
+}
+
+void EfsNode_SetPckt(unsigned int *v)
+{
+    gEfsEfscr_pvOpenedPacket = v;
+}
 
 /* One component from a scalar source into lvalue D of an int / float output. */
 #define SCALAR_INT(D)                         \

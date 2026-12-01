@@ -1,4 +1,5 @@
-// @range 0x0881FFB0-0x08820ED4
+// @range 0x0881FFB0-0x08820EBC
+/* original file: common\effect\eff_outline.c (JP BOOT debug info, symbols/jp/BOOT.files.tsv); was postfx.c up to lEffect_Outline_DrawCore */
 /* Full-screen effects drawn from the frame buffer through two 256x128 work textures in VRAM
    (0x1F0000 and 0x1E0000): a shrink, a darkened copy and additive blends of offset copies
    (blur/glow), and a threshold pass through a CLUT that keeps only the bright half. The vertex
@@ -37,7 +38,6 @@ extern unsigned short postfx_vtx_088ED080[];
 extern unsigned short postfx_vtx_088ED180[];
 extern unsigned int postfx_clut_a[256];  /* 0x088F9800 */
 extern unsigned int postfx_clut_b[256];  /* 0x088F9C00 */
-extern int gEfsEfscr_pvOpenedPacket;                 /* 0x088FA000 */
 
 void *sceGeEdramGetAddr(void);
 unsigned int *EhGe_GetInfo(void);
@@ -293,14 +293,4 @@ void lEffect_Outline_DrawCore(unsigned int *list, int src, int dst, int w, void 
     list = EhPckt_GuDrawArray(list, 6, 0x800182, n3, 0, v3);
     list = EhPckt_GuDisable(list, 9);
     EhPckt_GuDisable(list, 4);
-}
-
-int EfsNode_GetPckt(void)
-{
-    return gEfsEfscr_pvOpenedPacket;
-}
-
-void EfsNode_SetPckt(int v)
-{
-    gEfsEfscr_pvOpenedPacket = v;
 }

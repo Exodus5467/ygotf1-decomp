@@ -83,6 +83,14 @@
    "qualified": true,
    "why": "edited for JP"
   },
+  "common/effect/eff_outline": {
+   "map": {
+    "0x881ffb0": 142736080,
+    "0x8820ebc": 142739932
+   },
+   "qualified": true,
+   "why": ""
+  },
   "common/efscrsys/efs_prim": {
    "map": {
     "0x88253fc": 142757660,
@@ -99,6 +107,14 @@
     "0x882ad90": 142780592,
     "0x88ed758": 143515720,
     "0x88ed770": 143515744
+   },
+   "qualified": true,
+   "why": ""
+  },
+  "common/efscrsys/efscrsys_node": {
+   "map": {
+    "0x8820ebc": 142739932,
+    "0x8822f84": 142748324
    },
    "qualified": true,
    "why": ""
@@ -208,14 +224,6 @@
     "0x8833420": 142815040,
     "0x88ed960": 143516240,
     "0x88ed9a8": 143516312
-   },
-   "qualified": true,
-   "why": ""
-  },
-  "ehf_args": {
-   "map": {
-    "0x8820ed4": 142739956,
-    "0x8822f84": 142748324
    },
    "qualified": true,
    "why": ""
@@ -1212,14 +1220,6 @@
     "0x88aebec": 143267500,
     "0x88eef50": 143521616,
     "0x88ef098": 143521944
-   },
-   "qualified": true,
-   "why": ""
-  },
-  "postfx": {
-   "map": {
-    "0x881ffb0": 142736080,
-    "0x8820ed4": 142739956
    },
    "qualified": true,
    "why": ""
