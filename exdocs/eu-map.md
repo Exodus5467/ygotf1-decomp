@@ -41,14 +41,16 @@ Sample of up to 6 differing (small/medium/large) functions with US C per module,
 | libduel_mgr | 6 | 0 | 1 | 5 |
 | libdeck, libdeck_tutorial, libselect_card, libshop, libtitle, libfield, libstory, ... | 1-6 each | 0 | 0 | all |
 
-**Inferred:** BOOT, `libduel_eng`, `libduel_draw` and probably `libdeck_swap` were rebuilt with `-O4,s` for EU; the remaining
+**Inferred:** BOOT, `libduel_eng`, `libduel_draw` and `libdeck_swap` were rebuilt with `-O4,s` for EU; the remaining
 gmodules keep `-O4,p` (their identical functions are identical under the `,p` codegen) and differ by real code changes, mostly the
-UI of a 5-language release (text placement, language tables). Whether the flag is per module or per file is **unknown**: a module
-can mix both (`libduel_mgr` 1 of 6 matched with `,s`).
+UI of a 5-language release (text placement, language tables). `libduel_mgr` is mixed (1 of 6 sampled functions matched with `,s`),
+so it stays at `-O4,p` at the module level and will use per-file overrides where needed.
 
 ## Consequences for the build (inferred)
 
-- `MWCC_FLAGS` needs a per-version, per-module (maybe per-file) optimization setting: EU = `-O4,s` for the modules above.
+- Per-version, per-module (and optional per-file) optimization flags live in `config/<v>/flags.json`, read by `tools/version.py`
+  `opt_flags(version, module, file_id)` and shared by the `Makefile` and `tools/`: `config/eu/flags.json` sets `-O4,s` for BOOT,
+  `libduel_eng`, `libduel_draw`, and `libdeck_swap`, and leaves `libduel_mgr` (mixed) and the other 17 gmodules at `-O4,p`.
 - The EU symbol table can be generated like JP's (`tools/region_gen.py` from `symbols/us`), but `region_map.py` will under-count
   identical functions for the `,s` modules: it compares code, and the same C gives different code. A better map for those
   modules compiles the US C with `-O4,s` first and compares that against EU.
@@ -62,8 +64,7 @@ can mix both (`libduel_mgr` 1 of 6 matched with `,s`).
 python3 tools/extract_iso.py "ISO/Yu-Gi-Oh! GX - Tag Force (Europe) (En,Fr,De,Es,It).iso" build/eu/extracted
 python3 tools/prx2elf.py build/eu/extracted/PSP_GAME/SYSDIR/BOOT.BIN build/eu/elf/BOOT.elf   # and every gmodule/*.prx
 python3 tools/region_map.py --us build/us/extracted --jp build/eu/extracted --out build/region/eu
-VERSION=eu python3 tools/mwcc_check.py src/libduel_eng/field_count.c duel_count_monsters libduel_eng 0x088e6354 \
-  --flags "-O4,s -sdatathreshold 0 -i include"
+VERSION=eu python3 tools/mwcc_check.py src/libduel_eng/field_count.c duel_count_monsters libduel_eng 0x088e6354
 ```
 
 EU tables (all-asm baseline, 2026-12-01): `python3 tools/region_gen.py --us build/us/extracted --jp build/eu/extracted --map build/region/eu --out symbols/eu --ranges config/eu/ranges.json --asm-only`, then `VERSION=eu tools/splat_config.py <m> > config/eu/<m>.yaml` per module. `--asm-only` writes no C files into `ranges.json` and drops symbols whose fuzzy mapping lands on an address already taken (splat rejects duplicates). `make VERSION=eu check-all` is 23/23.
