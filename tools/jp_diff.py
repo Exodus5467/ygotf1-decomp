@@ -1,10 +1,11 @@
 #!/usr/bin/env python3
-"""Differing words of a failed JP build, grouped by src file and function.
+"""Differing words of a failed derived-version (JP or EU) build, grouped by src file and function.
 
-usage: jp_diff.py MODULE [FILE ...] [-n N]     (run in the build tree, after `make VERSION=jp MODULE=M check` failed)
+usage: [VERSION=jp|eu] jp_diff.py MODULE [FILE ...] [-n N]   (after `make VERSION=<v> MODULE=M check` failed)
+       jp_diff.py --selftest
 
-Reads build/jp/elf/<M>.elf (original) against build/jp/<M>.rebuilt.elf, attributes every differing word to the src file
-that owns it in config/jp/<M>.yaml, and names the function from symbols/jp/<M>.txt. With FILE names, only those files
+Reads build/<v>/elf/<M>.elf (original) against build/<v>/<M>.rebuilt.elf, attributes every differing word to the src file
+that owns it in config/<v>/<M>.yaml, and names the function from symbols/<v>/<M>.txt. With FILE names, only those files
 are printed, with up to N (default 6) differing words per function (original word / rebuilt word, disassembled when
 psp-objdump is available). Stdlib only."""
 import os
@@ -13,12 +14,13 @@ import subprocess
 import sys
 
 sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
+import version as V  # noqa: E402
 from region_loop import diff_words, owner, segments  # noqa: E402
 
 
 def funcs(mod):
     out = []
-    for ln in open(f"symbols/jp/{mod}.txt", encoding="utf8", errors="replace"):
+    for ln in open(f"{V.SYMDIR}/{mod}.txt", encoding="utf8", errors="replace"):
         m = re.match(r"(\w+)\s*=\s*0x([0-9A-Fa-f]+);\s*//\s*type:func", ln)
         if m:
             out.append((int(m.group(2), 16), m.group(1)))
@@ -48,7 +50,18 @@ def dis(path, a):
     return "?"
 
 
+def selftest():
+    fs = [(0x08804000, "f0"), (0x08804020, "f1")]
+    assert func_of(fs, 0x08804000) == (0x08804000, "f0")
+    assert func_of(fs, 0x0880401C) == (0x08804000, "f0")
+    assert func_of(fs, 0x08804020) == (0x08804020, "f1")
+    assert V.ELFDIR == f"build/{V.VERSION}/elf" and V.CFGDIR == f"config/{V.VERSION}"
+    print("jp_diff.py selftest ok")
+
+
 def main():
+    if sys.argv[1:] == ["--selftest"]:
+        return selftest()
     args = [a for a in sys.argv[1:]]
     n = 6
     if "-n" in args:
@@ -56,8 +69,8 @@ def main():
         n = int(args[i + 1])
         del args[i:i + 2]
     mod, want = args[0], set(args[1:])
-    orig, new = f"build/jp/elf/{mod}.elf", f"build/jp/{mod}.rebuilt.elf"
-    segs = segments(f"config/jp/{mod}.yaml")
+    orig, new = f"{V.ELFDIR}/{mod}.elf", f"{V.BUILD}/{mod}.rebuilt.elf"
+    segs = segments(f"{V.CFGDIR}/{mod}.yaml")
     fs = funcs(mod)
     by = {}
     for sec, a, wo, wn in diff_words(orig, new):

@@ -70,6 +70,22 @@ class Prx:
         self.bss_start = self.filesz  # vaddr
         self.bss_end = self.memsz
 
+    def exports(self):
+        """{nid: vaddr} from .lib.ent for named library exports (raw PRX offsets + BASE)."""
+        out = {}
+        if ".lib.ent" not in self.sec:
+            return out
+        v, n = self.sec[".lib.ent"]
+        pos = v
+        while pos < v + n:
+            nm, _, _, ln, vc, fc, tb = struct.unpack_from("<IHHBBHI", self.d, pos + self.off0)
+            if nm or pos > v:  # in raw PRX, R_MIPS_32 nm at offset 0 of .rodata can be 0 before relocation; check rel or nm
+                if nm or self.rel.get(pos) == R32:
+                    for k in range(fc):
+                        out[self.word(tb + 4 * k)] = self.word(tb + 4 * (vc + fc + k)) + BASE
+            pos += 4 * max(ln, 4)
+        return out
+
     def stubs(self):
         """{nid: vaddr of its import stub} from .lib.stub (entry: name, ver, attr, len, vcnt, fcnt, nid_ptr, stub_ptr)."""
         out = {}
@@ -269,20 +285,37 @@ def stub_map(U, J):
     return {a: uj[nid] for (nid, _), a in U.stubs().items() if nid in uj}
 
 
-def gen_symbols(mod, symdir, rows, anchors, out, unmapped, stubs=None, U=None, J=None, dedupe=False):
+def export_map(U, J):
+    """US export address -> target export address for the same .lib.ent NID."""
+    je = J.exports()
+    return {ua: je[nid] for nid, ua in U.exports().items() if nid in je}
+
+
+def gen_symbols(mod, symdir, rows, anchors, out, unmapped, stubs=None, U=None, J=None, dedupe=True, ver="jp", exps=None):
     fmap = {a: (j, cls) for a, nm, n, j, cls in rows}
     for a, j in (stubs or {}).items():
         if fmap.get(a, (None, "missing"))[0] is None:
             fmap[a] = (j, "identical")
+    for a, j in (exps or {}).items():
+        cur_j, cur_cls = fmap.get(a, (None, "missing"))
+        if cur_j != j:
+            fmap[a] = (j, cur_cls if cur_cls not in ("identical", "missing") else "close")
     stats = {"func": 0, "data": 0, "func_un": 0, "data_un": 0}
     lines = []
-    # dedupe (asm-only versions): two US symbols whose fuzzy map lands on one address would make splat fail on a
+    # dedupe: two US symbols whose fuzzy map lands on one address would make splat fail on a
     # duplicate; an identical match keeps the address, otherwise the first symbol does (aliases are exempt)
     ident = {j for j, cls in fmap.values() if cls == "identical"} if dedupe else set()
     seen = set()
+    out_path = os.path.join(out, mod + ".txt")
+    old_tail = []
+    if os.path.exists(out_path):
+        old_lines = list(sym_lines(out_path))
+        hi = next((k for k, l in enumerate(old_lines) if l.startswith(HEAD)), None)
+        if hi is not None:
+            old_tail = old_lines[hi:]
     for line in sym_lines(os.path.join(symdir, mod + ".txt")):
         if line.startswith(HEAD):
-            lines.append(line)
+            lines.extend(old_tail or [line])
             break
         m = SYM.match(line)
         if not m:
@@ -302,7 +335,7 @@ def gen_symbols(mod, symdir, rows, anchors, out, unmapped, stubs=None, U=None, J
             stats["func"] += 1
         else:
             j = anchors.map(addr)
-            ja = re.search(r"\bjpaddr:(0x[0-9A-Fa-f]+)", rest)  # read from the JP code by hand (no anchor around)
+            ja = re.search(rf"\b{ver}addr:(0x[0-9A-Fa-f]+)", rest)  # read from the target code by hand (no anchor around)
             if j is None and ja:
                 j = int(ja.group(1), 16)
             sz = re.search(r"size:(0x[0-9A-Fa-f]+)", rest)
@@ -328,8 +361,8 @@ def gen_symbols(mod, symdir, rows, anchors, out, unmapped, stubs=None, U=None, J
         if typ == "data" and " alias" in rest and re.fullmatch(r"D_[0-9A-Fa-f]{8}", name) and name != f"D_{j:08X}":
             lines.append(f"D_{j:08X} = 0x{j:08X}; // type:data alias jp-asm-name")
     else:
-        lines.append(HEAD + " (tools/link_map.py); edit lines above only ---")
-    open(os.path.join(out, mod + ".txt"), "w", newline="\n", encoding="utf8").write("\n".join(lines) + "\n")
+        lines.extend(old_tail or [HEAD + " (tools/link_map.py); edit lines above only ---"])
+    open(out_path, "w", newline="\n", encoding="utf8").write("\n".join(lines) + "\n")
     return stats
 
 
@@ -401,12 +434,41 @@ def read_asm_list(path):
     return out
 
 
+def version_of_ranges(ranges_path):
+    """(cfg_dir, ver) for a ranges.json path (e.g. config/eu/ranges.json -> ('config/eu', 'eu'))."""
+    cfg_dir = os.path.dirname(os.path.normpath(ranges_path)) or "config/jp"
+    base = os.path.basename(cfg_dir).lower()
+    return cfg_dir, (base if base in ("jp", "us", "eu") else "jp")
+
+
+def merge_ranges(existing, updates, partial):
+    """When regenerating selected modules (`partial=True`), keep untouched modules in ranges.json as they are."""
+    base = dict(existing) if partial else {}
+    base.update(updates)
+    return base
+
+
+def merge_unmapped(old_lines, new_rows, updated_mods, partial):
+    """Keep unmapped.tsv rows for untouched modules when regenerating a module subset."""
+    kept = []
+    if partial:
+        skip = set(updated_mods)
+        for i, ln in enumerate(old_lines):
+            if i == 0 or not ln.strip():
+                continue
+            if ln.split("\t", 1)[0] not in skip:
+                kept.append(ln.rstrip("\n"))
+    for mod, nm, ad, t, c in new_rows:
+        kept.append(f"{mod}\t{nm}\t{ad:#010x}\t{t}\t{c}")
+    return ["module\tname\tus_addr\ttype\tclass", *kept]
+
+
 # hand-kept list, and the list tools/region_loop.py fills from the real build (differing words, link errors)
 FORCE = read_asm_list("config/jp/force_asm.txt")
 AUTO_ASM = read_asm_list("config/jp/auto_asm.txt")
-# files edited for JP (`#if VERSION == VERSION_JP`, built with -DVERSION=VERSION_JP): the function-class, call/data-reference, data-bytes and
-# data-size checks do not apply to them (the byte compare of the build decides); "uses a name with no JP address" looks at
-# their JP branches only (tools/region_loop.py demotes them to auto_asm on failure)
+# files edited for the target version (`config/<v>/<v>_edit.txt`): the function-class, call/data-reference, data-bytes and
+# data-size checks do not apply to them (the byte compare of the build decides); "uses a name with no <V> address" looks at
+# that version's preprocessor branches only
 JP_EDIT = read_asm_list("config/jp/jp_edit.txt")
 # offset check of call_mismatch: "strict" = symbol size, or 0x1000 for unsized symbols; "sized" = only inside a known
 # size (the relaxed check); "off" = no check. tools/region_loop.py relaxes it and lets the build decide.
@@ -493,7 +555,7 @@ def jp_text(src, version="jp"):
     return "\n".join(out)
 
 
-def gen_ranges(mod, rows, anchors, U, J, stubs=None, bad_names=(), extra=None, dmap=()):
+def gen_ranges(mod, rows, anchors, U, J, stubs=None, bad_names=(), extra=None, dmap=(), ver="jp"):
     start, end = text_map(rows)
     stubs = stubs or {}
     extra = {} if extra is None else extra
@@ -552,11 +614,12 @@ def gen_ranges(mod, rows, anchors, U, J, stubs=None, bad_names=(), extra=None, d
         # file statics: every mwcc object with a .bss has `// @bss`, mapped above like @data (a GCC object's .bss
         # enters the link only where the file declares it: tools/fix_ld.py); a misplaced static is a differing word
         # in the build (tools/region_loop.py), so there is no rule on the object's own .bss any more
-        ids = set(re.findall(r"\w+", jp_text(src) if edited else src))  # an edited file: its JP branches only
+        vsrc = jp_text(src, ver)  # inspect only preprocessor branches compiled for `ver`
+        ids = set(re.findall(r"\w+", vsrc))
         hit = sorted(ids & set(bad_names))
         if hit:
-            why.append(f"uses {hit[0]}, which has no JP address")
-        for d in AUTO.finditer(src):  # splat's auto names for unlabeled data (`D_08873880`) need a JP symbol
+            why.append(f"uses {hit[0]}, which has no {ver.upper()} address")
+        for d in AUTO.finditer(vsrc):  # splat's auto names for unlabeled data (`D_08873880`) need a target symbol
             ua = int(d.group(1), 16)
             ja = anchors.map(ua)
             if ja is None:
@@ -627,12 +690,23 @@ def selftest():
     assert text_mapper(U3, rows2)(0x14 + BASE) == 0x24 + BASE
     pv = pointer_votes(U3, J3, rows2, Anchors({}))
     assert pv == {0x100 + BASE: {0x204 + BASE: 1}}, pv
+    assert version_of_ranges("config/eu/ranges.json")[1] == "eu"
+    assert version_of_ranges("config/jp/ranges.json")[1] == "jp"
+    eu_src = "#if VERSION == VERSION_JP\njponly\n#else\n#if VERSION >= VERSION_EU\neuonly\n#else\nusonly\n#endif\n#endif"
+    assert jp_text(eu_src, "eu").split("\n") == ["euonly"]
+    assert jp_text(eu_src, "us").split("\n") == ["usonly"]
+    assert jp_text(eu_src, "jp").split("\n") == ["jponly"]
+    assert merge_ranges({"BOOT": {}, "liblabo": {"old": 1}}, {"liblabo": {"new": 2}}, True) == {"BOOT": {}, "liblabo": {"new": 2}}
+    assert merge_ranges({"BOOT": {}}, {"liblabo": {"new": 2}}, False) == {"liblabo": {"new": 2}}
+    um = merge_unmapped(["module\tname\tus_addr\ttype\tclass\n", "BOOT\tx\t0x08804000\tfunc\tmissing\n", "liblabo\ty\t0x08804010\tfunc\tdup\n"],
+                        [("liblabo", "z", 0x08804020, "data", "")], ["liblabo"], True)
+    assert um == ["module\tname\tus_addr\ttype\tclass", "BOOT\tx\t0x08804000\tfunc\tmissing", "liblabo\tz\t0x08804020\tdata\t"], um
     print("selftest OK")
 
 
 def main():
     ap = argparse.ArgumentParser()
-    ap.add_argument("--us")
+    ap.add_argument("--us", default="build/us/extracted")
     ap.add_argument("--jp")
     ap.add_argument("--map", default="build/region/jp")
     ap.add_argument("--sym", default="symbols/us")
@@ -647,16 +721,20 @@ def main():
     a = ap.parse_args()
     if a.selftest:
         return selftest()
-    global OFFSET_CHECK
+    global OFFSET_CHECK, FORCE, AUTO_ASM, JP_EDIT
     OFFSET_CHECK = a.offset_check
     if not (a.us and a.jp):
         ap.error("--us and --jp required")
+    cfg_dir, ver = version_of_ranges(a.ranges)
+    FORCE = read_asm_list(os.path.join(cfg_dir, "force_asm.txt"))
+    AUTO_ASM = read_asm_list(os.path.join(cfg_dir, "auto_asm.txt"))
+    JP_EDIT = read_asm_list(os.path.join(cfg_dir, f"{ver}_edit.txt"))
     os.makedirs(a.out, exist_ok=True)
-    os.makedirs(os.path.dirname(a.ranges), exist_ok=True)
+    os.makedirs(os.path.dirname(a.ranges) or ".", exist_ok=True)
     mods = a.modules or sorted(f[:-4] for f in os.listdir(a.sym) if f.endswith(".txt"))
-    allr, unmapped = {}, []
+    existing, updates, unmapped = {}, {}, []
     try:
-        allr = json.load(open(a.ranges)) if a.modules else {}
+        existing = json.load(open(a.ranges)) if a.modules else {}
     except OSError:
         pass
     for mod in mods:
@@ -668,26 +746,30 @@ def main():
         U, J = Prx(up), Prx(jp)
         rows = read_map(os.path.join(a.map, mod + ".tsv"))
         an = gather_anchors(U, J, rows)
-        st = gen_symbols(mod, a.sym, rows, an, a.out, unmapped, stub_map(U, J) if mod == "BOOT" else None, U, J, a.asm_only)
+        exps = export_map(U, J)
+        st = gen_symbols(mod, a.sym, rows, an, a.out, unmapped, stub_map(U, J) if mod == "BOOT" else None, U, J,
+                         dedupe=True, ver=ver, exps=exps)
         if a.asm_only:
-            allr[mod] = {}
+            updates[mod] = {}
             print(f"{mod:18} anchors={len(an.pairs):5} func {st['func']}/{st['func'] + st['func_un']} "
                   f"data {st['data']}/{st['data'] + st['data_un']} (asm only)", flush=True)
             continue
         stubs = stub_map(U, J)
         bad = {nm for m_, nm, _, _, _ in unmapped if m_ == mod}
         extra = {}
-        rg = gen_ranges(mod, rows, an, U, J, stubs, bad, extra, sorted(st.get('dmap', [])))
+        rg = gen_ranges(mod, rows, an, U, J, stubs, bad, extra, sorted(st.get('dmap', [])), ver=ver)
         add_aliases(os.path.join(a.out, mod + ".txt"), mod, a.sym, extra)
-        allr[mod] = rg
+        updates[mod] = rg
         q = sum(e["qualified"] for e in rg.values())
         print(f"{mod:18} anchors={len(an.pairs):5} func {st['func']}/{st['func'] + st['func_un']} "
               f"data {st['data']}/{st['data'] + st['data_un']} files C-reusable {q}/{len(rg)}", flush=True)
+    allr = merge_ranges(existing, updates, bool(a.modules))
     json.dump(allr, open(a.ranges, "w", newline="\n"), indent=1, sort_keys=True)
-    with open(os.path.join(a.map, "unmapped.tsv"), "w") as f:
-        f.write("module\tname\tus_addr\ttype\tclass\n")
-        for mod, nm, ad, t, c in unmapped:
-            f.write(f"{mod}\t{nm}\t{ad:#010x}\t{t}\t{c}\n")
+    um_path = os.path.join(a.map, "unmapped.tsv")
+    old_um = open(um_path).readlines() if a.modules and os.path.exists(um_path) else []
+    with open(um_path, "w", newline="\n") as f:
+        for ln in merge_unmapped(old_um, unmapped, updates.keys(), bool(a.modules)):
+            f.write(ln + "\n")
 
 
 if __name__ == "__main__":
