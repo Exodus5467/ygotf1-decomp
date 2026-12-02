@@ -2,16 +2,25 @@
 /* original file: src\net_src\adhoc\ygadh_game_net.c (JP BOOT debug info, symbols/jp/BOOT.files.tsv); was netsync.c */
 /* Ad hoc state exchange over one PDP port (0x315): every player owns a 0x100-byte record;
    the local record is sent to the other PSP and the received one copied into s_gameDataBuf_Recv.
-   In queued mode (netsync_mode) packets go through a ring of 32 heap copies, one per 5 frames.
+   In queued mode (netsync_mode) packets go through a ring of NETQ_LEN heap copies (16 in JP, 32 in US), one per 5 frames.
    YgAdh_Game_ActTrans128 moves a block of 0x80-byte chunks from the host to the guest. */
 #include "psp.h"
 #include "libc.h"
 #include "game.h"
 #include "net.h"
 
+/* the localized builds doubled the send queue and quadrupled its heap */
+#if VERSION >= VERSION_US
+#define NETQ_LEN 32
+#define NETQ_HEAP 0x800
+#else
+#define NETQ_LEN 16
+#define NETQ_HEAP 0x200
+#endif
+
 extern unsigned char s_gameDataBuf_Recv[4][0x100];   /* 0x08E34BF0 */
 extern unsigned char s_gameDataBuf_Send[0x100];      /* 0x08E34FF0 */
-extern unsigned char netsync_heap_mem[0x800];  /* 0x08E350F0 */
+extern unsigned char netsync_heap_mem[NETQ_HEAP];  /* 0x08E350F0 */
 extern unsigned char netsync_mac[6];           /* 0x08E358F0 own ether address */
 extern unsigned char netsync_host_mac[6];      /* 0x08E358F6 */
 extern int netsync_pdp;                        /* 0x08E358FC */
@@ -25,13 +34,13 @@ typedef struct NetXfer {
     int ready;                         /* every player answered the start packet */
 } NetXfer;
 
-typedef struct NetQueue {              /* 0x10C cleared by YgAdh_Game_InitSendQueue, then delay and send_size */
+typedef struct NetQueue {              /* head..heap cleared by YgAdh_Game_InitSendQueue (0x10C US, 0x8C JP), then delay and send_size */
     int head;
     int tail;
-    int size[32];
-    void *buf[32];
-    void *heap;                        /* +0x108 */
-    int delay;                         /* +0x10C (was netsync_q_delay): frames since the last pop */
+    int size[NETQ_LEN];
+    void *buf[NETQ_LEN];
+    void *heap;                        /* +0x108 (JP +0x88) */
+    int delay;                         /* +0x10C (JP +0x8C) (was netsync_q_delay): frames since the last pop */
     int send_size;                     /* +0x110 (was netsync_send_size): bytes of s_gameDataBuf_Send to send */
 } NetQueue;
 
@@ -141,7 +150,7 @@ void lAdh_Game_CheckSendQueue2(void)
         EhHeap_Free(q->heap, q->buf[q->head]);
         i = q->head;
         size = q->size[i];
-        q->head = (i + 1) & 0x1F;
+        q->head = (i + 1) & (NETQ_LEN - 1);
         netsync_q.send_size = size + 4;
         netsync_q.delay = 0;
     }
@@ -184,8 +193,8 @@ void YgAdh_Game_InitSendQueue(void)
 {
     NetQueue *q = (NetQueue *)(char *)&netsync_q;
 
-    memset(q, 0, 0x10C);
-    q->heap = EhHeap_Create(netsync_heap_mem, 0x800);
+    memset(q, 0, NETQ_LEN * 8 + 0xC);
+    q->heap = EhHeap_Create(netsync_heap_mem, NETQ_HEAP);
 }
 
 /* Exported: queues a packet of `size` bytes (sent in queued mode). */
@@ -196,15 +205,22 @@ void YgAdh_Game_SendQueue(void *data, int size)
     if (YgSys_IsNetActive() == 0) {
         return;
     }
-    if (((q->tail + 1) & 0x1F) == q->head) {
+    if (((q->tail + 1) & (NETQ_LEN - 1)) == q->head) {
+#if VERSION == VERSION_JP
+        goto fail;                      /* JP reports a full queue; the localized builds drop the packet */
+#else
         return;
+#endif
     }
     q->size[q->tail] = size;
     q->buf[q->tail] = EhHeap_Alloc(q->heap, size);
     if (q->buf[q->tail] != 0) {
         memcpy(q->buf[q->tail], data, size);
-        q->tail = (q->tail + 1) & 0x1F;
+        q->tail = (q->tail + 1) & (NETQ_LEN - 1);
     } else {
+#if VERSION == VERSION_JP
+fail:
+#endif
         YgAdh_StartErrorDialog();
     }
 }

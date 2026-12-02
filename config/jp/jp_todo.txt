@@ -5,14 +5,11 @@ BOOT/crt0 only @gcc ranges (crt0_gcc); asm while crt0_gcc is
 BOOT/crt0_gcc 27/28 functions match (_start differs in JP: 45 words)
 BOOT/src/main/ygfont 70/72 functions match
 BOOT/libgu only @gcc ranges (libgu_gcc); asm while libgu_gcc is
-BOOT/libgu_ctx 3/5 functions match (sceGupDepthRange, sceGupDepthOffset)
+BOOT/libgu_ctx 3/5 functions match (sceGupDepthRange 4 words, sceGupDepthOffset 8: FP register allocation only, 2026-12-01)
 BOOT/libgu_ctx_gcc 18/22 functions match (gu_ctx_light, sceGuDebugPrint, sceGuDebugFlush, _sceGuDebugFontInit)
 BOOT/libgu_gcc 34/41 functions match (sceGuInit, sceGuStart, gu_set_display_mode, gu_DrawBuffer, sceGuSpecular, sceGuTexScale, gu_draw_buffer_cur)
 BOOT/libgu_state only @gcc ranges (libgu_state_gcc); asm while libgu_state_gcc is
 BOOT/libgu_state_gcc 49/56 functions match (sceGuCopyImage, sceGuLightAtt, sceGuLightSpot, sceGuTexOffset, sceGuTexSlope, sceGuFog, sceGuMorphWeight)
-BOOT/src/net_src/adhoc/matching/net 19/23 functions of the old net_ctl.c matched (now net.c + net_multi_player.c; recheck)
-BOOT/src/net_src/adhoc/ygadh 46/48 functions of the old net_main.c matched (now snd_seq.c, ygadh.c, utility.c, load_modules.c; recheck)
-BOOT/vfpu_mem_gcc 9/9 functions match; asm only because its parent vfpu_mem is
 libduel_draw/dd_chr_models 208/210 functions match
 libduel_draw/dd_duel_options 17/19 functions match (opt_draw 713 words, opt_row 239: JP rewrites)
 libduel_draw/dd_pad_guide 5/7 functions match
@@ -27,4 +24,3 @@ libfield/f_pdamenu 18/22 functions match
 libshop/shop_list 10/13 functions match
 libtitle/t_cfgdraw 3/7 functions match
 libtitle/t_lang 3/6 functions match
-libtitle/t_fddraw 8/8 functions match in check_file, but qualified the JP link shifts .data by 0x170 (rodata/data order?); not explained yet

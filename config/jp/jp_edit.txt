@@ -147,7 +147,7 @@ libtitle/t_state  Ms_UtilityInit modes
 libtitle/t_cfg  config rows: one fewer
 libtitle/t_partner  32 file names, deck name buffer
 libduel_mgr/dmgr_partner  32 file names (data), deck name buffer
-libtitle/t_fddraw  sub-screen numbers (TSUB)
+libtitle/t_fddraw  sub-screen numbers (TSUB); no entry screen (tfd_entry_update/draw) in JP
 libtitle/t_menu  JP menu positions
 libtitle/t_fdvscpu  TSUB sub numbers, entry screen draws nothing, struct offsets
 libhtml_view/html_url  JP has 2 URLs (dl/, konami.co.jp)
@@ -177,3 +177,6 @@ libdeck_swap/ds_cards  row draw without the WordSeparate flags
 libselect_card/sc_panes  row draw without the WordSeparate flags
 libdeck_tutorial/dt_text  ported the JP text box of tut_text
 libselect_card/sc_input  tab tables of one language, JP data block
+BOOT/src/net_src/adhoc/ygadh_game_net  send queue 16 entries / heap 0x200 in JP (NETQ_LEN)
+BOOT/src/net_src/adhoc/matching/net  no states 0x24-0x26 in JP (the net_finish path is US)
+BOOT/src/net_src/adhoc/ygadh  no pad/UMD exit and no net_finish in JP

@@ -288,10 +288,13 @@ fail:
     }
 }
 
-/* Called from main every frame while ad hoc is on. */
+/* Called from main every frame while ad hoc is on. The localized builds added the way out: holding
+   the first pad button for 90 frames or opening the UMD for 900 goes to state 0x24 (net_finish path). */
 void YgAdh_Update(void)
 {
+#if VERSION >= VERSION_US
     PadState *pad = EhPad_Get();
+#endif
 
     if (YgSys_IsNetActive() == 0) {
         return;
@@ -304,9 +307,12 @@ void YgAdh_Update(void)
         utility_update_netconf();
         break;
     case 10:
+#if VERSION >= VERSION_US
     case 0x26:
+#endif
         utility_update_msgdialog();
         break;
+#if VERSION >= VERSION_US
     case 0x24:
     case 0x25:
     case 0x21:
@@ -331,6 +337,7 @@ void YgAdh_Update(void)
             net_umd_count = 0;
         }
         break;
+#endif
     }
     net_update();
     switch (net.state) {
@@ -629,6 +636,7 @@ void YgAdh_StartErrorDialog(void)
     }
 }
 
+#if VERSION >= VERSION_US
 void net_finish(void)
 {
     if (utility_msgdialog_sysmsg(0x1A) < 0) {
@@ -637,6 +645,7 @@ void net_finish(void)
         change_state(10);
     }
 }
+#endif
 
 /* Reserve the memory the net modules need while ad hoc is off. */
 void YgAdh_CreateFpl(void)

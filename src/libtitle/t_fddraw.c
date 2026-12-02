@@ -570,6 +570,8 @@ void tfd_unload_modules(void)
     }
 }
 
+/* The free-duel entry screen (sub 0): only in the localized builds; JP has neither function. */
+#if VERSION >= VERSION_US
 void tfd_entry_update(void)
 {
     Title *t = &title;
@@ -613,3 +615,4 @@ void *tfd_entry_draw(void *list)
         list = twin_draw_center(list, w, 1);
     return list;
 }
+#endif

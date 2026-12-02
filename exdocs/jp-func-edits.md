@@ -240,3 +240,23 @@ As quatro telas de deck (`dk`, `ds`, `dt`, `sc`) são clones: uma mesma edição
 - **`sc_input`**: uma só linguagem nas tabelas de abas (`SC_TAB_LANGS`, `SC_TABS()`); o `sc_tab_pos/rect` não chama `YgSys_GetLang`.
 - Em aberto: `ds_layout_scroll`/`sc_layout_scroll` (o JP mascara `total` antes de `view`; nenhuma variação de tipos/ordem de locais reproduziu os 109 words),
   `dk_help_ui` (`dk_help_bar_draw` grande).
+
+## Update 2026-12-01 (9): 758/799, ad hoc network and free-duel entry (tier 1)
+
+- **Already identical** (qualified without C edits; their only blocker was declaring `net_finish`, which JP lacks): `utility`,
+  `load_modules`, `matching`, `matching_handler`, `net_multi_player`, `snd_seq`. Their `.data` maps were missing endpoints;
+  in this stretch US -> JP is a constant `.data` shift of 0xF8A0 and `.rodata` 0xF704 (checked: equal bytes apart from
+  relocated code pointers).
+- **`ygadh_game_net`**: the send queue holds 16 packets in JP (mask 0xF, `memset` 0x8C, heap 0x200) against 32 in US
+  (`NETQ_LEN`, `NETQ_HEAP`); a full queue opens the error dialog in JP (`goto fail`) where US drops the packet. New JP symbols:
+  `netsync_q` 0x08E1D5E0, `netsync_heap_mem` 0x08E1D3B0 (between `s_gameDataBuf_Send` + 0x100 and `netsync_mac`).
+- **`net` / `ygadh`**: the US quit path (hold the first pad button 90 frames or open the UMD 900 frames -> state 0x24 ->
+  0x25 -> `net_finish` -> 0x26) does not exist in JP: no `EhPad_Get` in `YgAdh_Update`, no cases 0x24-0x26 in
+  `net_update`/`net_disconnect`/`check_adhocctl_disconnect_completed`/`check_error_dialog_closed`, no `net_finish`.
+  `net_wait` is at 0x08E08058 in JP (no `net_umd_count`/`net_pad_count` before it).
+- **`t_fddraw`** (the 0x170 `.data` shift): `tfd_entry_update` and `tfd_entry_draw` are US-only (0x130 + 0x3C of code past the
+  JP range, which `check_file` never compared because they have no JP address). Under `#if VERSION >= VERSION_US`;
+  `t_freeduel` (asm in JP) is their only caller there.
+- Not bookkeeping after all: `crt0`, `libgu`, `libgu_state` and `libgu_ctx` are asm because their `_gcc` halves are not
+  identical (`_start` 45 words; libgu functions 4-156 words), not the other way round; `libgu_ctx`'s two mwcc functions
+  differ only in FP register allocation.

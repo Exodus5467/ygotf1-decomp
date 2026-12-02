@@ -220,6 +220,7 @@ int net_connect(void)
     return r;
 }
 
+/* JP has no state 0x24 (the localized builds added the net_finish path: 0x24 -> 0x25 -> net_finish) */
 int net_disconnect(void)
 {
     net_delete_ptp();
@@ -236,9 +237,11 @@ int net_disconnect(void)
         case 0x21:
             change_state(0x22);
             break;
+#if VERSION >= VERSION_US
         case 0x24:
             change_state(0x25);
             break;
+#endif
         }
     }
     return 0;
@@ -314,9 +317,11 @@ int check_adhocctl_disconnect_completed(void)
         case 0x22:
             change_state(-1);
             break;
+#if VERSION >= VERSION_US
         case 0x25:
             net_finish();
             break;
+#endif
         case 7:
             if (net.hello.role == 1) {
                 r = net_dialog_func[1](game_group_name);
@@ -353,17 +358,21 @@ int check_error_dialog_closed(void)
 
     utility_check_msgdialog_completed(&res);
     if (res != 0) {
+#if VERSION >= VERSION_US
         if (net.state == 0x26) {
             change_state(-1);
         } else {
             change_state(0x21);
         }
+#else
+        change_state(0x21);
+#endif
         net.failed = 1;
     }
     return 0;
 }
 
-/* Exported: one frame of the ad hoc state machine. */
+/* Exported: one frame of the ad hoc state machine. JP has no states 0x24-0x26 */
 int net_update(void)
 {
     switch (net.state) {
@@ -383,20 +392,26 @@ int net_update(void)
     case 0x13:
     case 0x12:
     case 0x21:
+#if VERSION >= VERSION_US
     case 0x24:
+#endif
         net_disconnect();
         break;
     case 7:
     case 9:
     case 0x22:
+#if VERSION >= VERSION_US
     case 0x25:
+#endif
         check_adhocctl_disconnect_completed();
         break;
     case 0x1F:
         YgAdh_Game_send_recv();
         break;
     case 10:
+#if VERSION >= VERSION_US
     case 0x26:
+#endif
         check_error_dialog_closed();
         break;
     default:
