@@ -2,6 +2,7 @@
 // @rodata 0x0880B444-0x0880B460
 /* Password screen drawing: background, monitor, message window (typed-out text, card name, the card
    image waving in), keypad and nixie digits (EHF animations), blinking text cursor. */
+#include "region.h"
 #include "libpassword.h"
 
 typedef struct DrawOpts {              /* EhfOpts of BOOT ehf.c, 0x60 */
@@ -206,7 +207,7 @@ unsigned int *draw_messages(unsigned int *list)
         }
         YgFont_PrintBox64(0x780, y << 6, 0x4380, 0x25C0, pw.text, pw.text_pos);
         if (pw.step >= 2) {
-            y = (YgFont_GetNextDrawYPos() >> 6) + 16;
+            y = (YgFont_GetNextDrawYPos() >> 6) + EUV(16, 12);
             YgFont_PrintBox64(0x780, y << 6, 0x4380, (151 - (y - 83)) << 6, pw.text2, pw.text2_pos);
         }
         if (pw.step >= 3)

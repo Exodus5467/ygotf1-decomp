@@ -27,7 +27,8 @@ segments:
     bss_size: 0x100080
     subalign: null
     subsegments:
-      - [0x60, asm, text]
+      - [0x60, c, labo_menu]
+      - [0xB30, c, voicetest]
       - [0x1558, asm, sceStub_text]
       - [0x3D38, bin, lib_ent_top]
       - [0x3D3C, bin, lib_ent]
@@ -39,7 +40,10 @@ segments:
       - [0x3E54, bin, rodata_sceResident]
       - [0x3EEC, bin, rodata_sceNid]
       - [0x52DC, bin, rodata_sceVstub]
-      - [0x52FC, data, data]
+      - [0x52FC, data, data_0]
+      - [0x5300, .data, labo_menu]
+      - [0x56D4, .data, voicetest]
+      - [0x665C, data, data_1]
       - { start: 0x6670, type: bss, vram: 0x880A610, name: bss }
   - [0x6670]
 

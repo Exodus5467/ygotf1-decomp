@@ -34,4 +34,10 @@
 #define FXID(n) ((n) > 0x81 ? (n) - 1 : (n))
 #endif
 
+#if VERSION >= VERSION_EU
+#define EUV(us, eu) (eu)
+#else
+#define EUV(us, eu) (us)
+#endif
+
 #endif

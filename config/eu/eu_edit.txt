@@ -1,0 +1,5 @@
+# module/file  note -- files edited for EU (#if VERSION >= VERSION_EU / EUV): region_gen skips the identical-function and reference checks, the build decides
+libduelrecord/drec_main  parts_%c.gim localized texture name
+libconv_machine/cm_main  39 card-pack files (0x8038..0x8045 per-region ocg_packname/packlist)
+libpassword/password_main  key_%c.ehf localized keypad animation (no key.tmf)
+libpassword/draw  scene 5 text2 y spacing 12 (was 16)

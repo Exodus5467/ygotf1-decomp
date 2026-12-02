@@ -4,6 +4,7 @@
 /* Entry points of the convert machine (init / per-frame update), its release, and the resources: two
    packs (deck/all_<lang>.ehp with the card art, labo/conv_machine.ehp with the machine), textures and
    strings looked up by id, the two machine models, and the loading of libselect_card.prx. */
+#include "region.h"
 #include "libconv_machine.h"
 
 typedef struct CmPack {
@@ -174,7 +175,9 @@ CmPack cm_packs[2] = {
     { 2, 0, "labo/conv_machine.ehp" },
 };
 
-CmFile cm_files[25] = {
+#define CM_NFILES EUV(25, 39)
+
+CmFile cm_files[CM_NFILES] = {
     { 0x8001, 1, 0, "cis_all.gim" },
     { 0x8002, 1, 0, "ciss.gim" },
     { 0x8006, 1, 0, "panel.gim" },
@@ -200,6 +203,22 @@ CmFile cm_files[25] = {
     { 0x8035, 1, 0, "help_strtbl_label.bin" },
     { 0x8036, 1, 0, "ocg_packname_%c.bin" },
     { 0x8037, 1, 0, "ocg_packlist_%c.bin" },
+#if VERSION >= VERSION_EU
+    { 0x8038, 1, 0, "ocg_packname_j.bin" },
+    { 0x8039, 1, 0, "ocg_packlist_j.bin" },
+    { 0x803A, 1, 0, "ocg_packname_a.bin" },
+    { 0x803B, 1, 0, "ocg_packlist_a.bin" },
+    { 0x803C, 1, 0, "ocg_packname_g.bin" },
+    { 0x803D, 1, 0, "ocg_packlist_g.bin" },
+    { 0x803E, 1, 0, "ocg_packname_f.bin" },
+    { 0x803F, 1, 0, "ocg_packlist_f.bin" },
+    { 0x8040, 1, 0, "ocg_packname_i.bin" },
+    { 0x8041, 1, 0, "ocg_packlist_i.bin" },
+    { 0x8042, 1, 0, "ocg_packname_s.bin" },
+    { 0x8043, 1, 0, "ocg_packlist_s.bin" },
+    { 0x8044, 1, 0, "ocg_packname_b.bin" },
+    { 0x8045, 1, 0, "ocg_packlist_b.bin" },
+#endif
 };
 
 CmFile2 cm_files2[12] = {
@@ -226,7 +245,7 @@ void cm_res_init(void)
 {
     memset(&cm_res, 0, 1);
     cm_res.ready = 1;
-    qsort(cm_files, 25, sizeof(CmFile), cm_res_cmp12);
+    qsort(cm_files, CM_NFILES, sizeof(CmFile), cm_res_cmp12);
     qsort(cm_files2, 12, sizeof(CmFile2), cm_res_cmp);
     qsort(cm_models, 2, sizeof(CmModel), cm_res_cmp);
 }
@@ -299,7 +318,7 @@ void *cm_res_get(unsigned short id)
     void *pack;
 
     if (id & 0x8000) {
-        i = cm_bsearch12(id, cm_files, 25);
+        i = cm_bsearch12(id, cm_files, CM_NFILES);
         if (i < 0)
             return 0;
         f = &cm_files[i];

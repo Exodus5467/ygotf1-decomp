@@ -1,0 +1,4 @@
+# files tried for EU whose functions or data do not all match yet (module/file  reason); see VERSION=eu tools/jp_diff.py
+libduelrecord/drec_build  3/4 functions match, drec_tab_rows rewritten for 10-line pages and item table size changed
+libduelrecord/drec_draw  9/10 functions match, drec_draw_scrollbar rewritten (165 words differ)
+libconv_machine/cm_states  11/12 functions match, cm_state_result rewritten for 7-region OCG pack list

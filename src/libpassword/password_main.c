@@ -48,7 +48,11 @@ PwRes res_table[17] = {
     { RES_ICON03, 0, "icon03.gim", 0 },
     { RES_FRAME, 0, "frame.gim", 0 },
     { RES_SPELLTRAP, 0, "spelltrap_%c.gim", 0 },
+#if VERSION >= VERSION_EU
+    { RES_KEYPAD, 0, "key_%c.ehf", 0 },
+#else
     { RES_KEYPAD, 0, "key.ehf", "key.tmf" },
+#endif
     { 0x1011, 0, "nixi.ehf", "nixi.tmf" },
     { 0x1012, 0, "nixi.ehf", "nixi.tmf" },
     { 0x1013, 0, "nixi.ehf", "nixi.tmf" },

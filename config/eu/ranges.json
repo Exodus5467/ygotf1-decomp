@@ -1,25 +1,240 @@
 {
  "BOOT": {},
  "libcardalbum": {},
- "libcharalist": {},
- "libconv_machine": {},
+ "libcharalist": {
+  "cl_draw": {
+   "map": {
+    "0x8804f48": 142626632,
+    "0x8807f68": 142638952,
+    "0x880e01c": 142663724,
+    "0x880e138": 142664008
+   },
+   "qualified": true,
+   "why": ""
+  },
+  "cl_list": {
+   "map": {
+    "0x8807f68": 142638952,
+    "0x880a34c": 142648140,
+    "0x880e138": 142664008,
+    "0x880ea74": 142666372
+   },
+   "qualified": true,
+   "why": ""
+  },
+  "cl_main": {
+   "map": {
+    "0x8804810": 142624784,
+    "0x8804f48": 142626632,
+    "0x880dea0": 142663344,
+    "0x880debc": 142663372,
+    "0x880e018": 142663720,
+    "0x880e01c": 142663724
+   },
+   "qualified": true,
+   "why": ""
+  },
+  "cl_res": {
+   "map": {
+    "0x8804000": 142622720,
+    "0x8804810": 142624784,
+    "0x880debc": 142663372,
+    "0x880e018": 142663720
+   },
+   "qualified": true,
+   "why": ""
+  }
+ },
+ "libconv_machine": {
+  "cm_draw": {
+   "map": {
+    "0x8804b50": 142625616,
+    "0x8805ff8": 142630904,
+    "0x880cbbc": 142659084,
+    "0x880cc1c": 142659180
+   },
+   "qualified": true,
+   "why": ""
+  },
+  "cm_gfx": {
+   "map": {
+    "0x8805ff8": 142630904,
+    "0x8806d4c": 142634316,
+    "0x880cc1c": 142659180,
+    "0x880cd20": 142659440
+   },
+   "qualified": true,
+   "why": ""
+  },
+  "cm_main": {
+   "map": {
+    "0x8804000": 142622720,
+    "0x8804b50": 142625616,
+    "0x880c5f0": 142657152,
+    "0x880c620": 142657200,
+    "0x880c684": 142657300,
+    "0x880cbbc": 142659084
+   },
+   "qualified": true,
+   "why": ""
+  },
+  "cm_states": {
+   "map": {
+    "0x8806d4c": 142634316,
+    "0x8808a38": 142641848,
+    "0x880c620": 142657200,
+    "0x880c684": 142657300,
+    "0x880cd20": 142659440,
+    "0x880d314": 142660964
+   },
+   "qualified": false,
+   "why": "cm_state_result is small"
+  }
+ },
  "libdeck": {},
  "libdeck_swap": {},
  "libdeck_tutorial": {},
  "libduel_draw": {},
  "libduel_eng": {},
  "libduel_mgr": {},
- "libduelrecord": {},
+ "libduelrecord": {
+  "drec_build": {
+   "map": {},
+   "qualified": false,
+   "why": "range 0x88060a4-0x8806a2c not mappable; data 0x880a5d4-0x880a7d0 size changed (0x1fc -> 0x1f8); drec_tab_rows is large"
+  },
+  "drec_draw": {
+   "map": {
+    "0x8804690": 142624400,
+    "0x88060a4": 142631088,
+    "0x880a5cc": 142648832,
+    "0x880a5d4": 142648840
+   },
+   "qualified": false,
+   "why": "drec_draw_scrollbar is medium"
+  },
+  "drec_main": {
+   "map": {
+    "0x8804000": 142622720,
+    "0x8804690": 142624400,
+    "0x880a560": 142648720,
+    "0x880a5cc": 142648832
+   },
+   "qualified": true,
+   "why": ""
+  }
+ },
  "libfield": {},
  "libhtml_view": {},
- "liblabo": {},
+ "liblabo": {
+  "labo_menu": {
+   "map": {
+    "0x8804000": 142622720,
+    "0x8804ad0": 142625488,
+    "0x8809290": 142643872,
+    "0x8809664": 142644852
+   },
+   "qualified": true,
+   "why": ""
+  },
+  "voicetest": {
+   "map": {
+    "0x8804ad0": 142625488,
+    "0x88054f8": 142628088,
+    "0x8809664": 142644852,
+    "0x880a5ec": 142648828
+   },
+   "qualified": true,
+   "why": ""
+  }
+ },
  "liblimitlist": {},
- "libpassword": {},
+ "libpassword": {
+  "draw": {
+   "map": {
+    "0x8804844": 142624836,
+    "0x880597c": 142629244,
+    "0x880b444": 142652500,
+    "0x880b460": 142652528
+   },
+   "qualified": true,
+   "why": ""
+  },
+  "keypad": {
+   "map": {
+    "0x8807460": 142636128,
+    "0x88078d0": 142637264,
+    "0x880b650": 142653020,
+    "0x880b65c": 142653032
+   },
+   "qualified": true,
+   "why": ""
+  },
+  "password_main": {
+   "map": {
+    "0x8804000": 142622720,
+    "0x8804844": 142624836,
+    "0x880b420": 142652464,
+    "0x880b444": 142652500,
+    "0x880b484": 142652564,
+    "0x880b650": 142653020
+   },
+   "qualified": true,
+   "why": ""
+  },
+  "states": {
+   "map": {
+    "0x880597c": 142629244,
+    "0x8807460": 142636128,
+    "0x880b460": 142652528,
+    "0x880b484": 142652564
+   },
+   "qualified": true,
+   "why": ""
+  }
+ },
  "librecipe_viewer": {},
  "libselect_card": {},
  "libshop": {},
  "libstory": {},
  "libtitle": {},
  "libtutorial": {},
- "libtutoriallist": {}
+ "libtutoriallist": {
+  "tlist_draw": {
+   "map": {
+    "0x88042f4": 142623476,
+    "0x8805b0c": 142629644
+   },
+   "qualified": true,
+   "why": ""
+  },
+  "tlist_list": {
+   "map": {
+    "0x8805f10": 142630672,
+    "0x88065b0": 142632368
+   },
+   "qualified": true,
+   "why": ""
+  },
+  "tlist_main": {
+   "map": {
+    "0x8804000": 142622720,
+    "0x88042f4": 142623476,
+    "0x880a0f0": 142647552,
+    "0x880a0f4": 142647556
+   },
+   "qualified": true,
+   "why": ""
+  },
+  "tlist_res": {
+   "map": {
+    "0x8805b0c": 142629644,
+    "0x8805f10": 142630672,
+    "0x880a0f4": 142647556,
+    "0x880a174": 142647684
+   },
+   "qualified": true,
+   "why": ""
+  }
+ }
 }

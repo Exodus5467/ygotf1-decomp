@@ -5,6 +5,7 @@
 #include "psp.h"
 #include "libc.h"
 #include "font.h"
+#include "region.h"
 #include "libduelrecord.h"
 int YgSys_GetLang(void);
 
@@ -49,7 +50,7 @@ void duelrecord_init(void *heap)
 
 DrecFile drec_files[3] = {
     { 0x1002, 0, "tab.gim" },
-    { 0x1003, 0, "parts.gim" },
+    { 0x1003, 0, EUV("parts.gim", "parts_%c.gim") },
     { 0x1020, 0, "strTbl_%c.bin" },
 };
 
