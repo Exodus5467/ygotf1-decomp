@@ -135,6 +135,8 @@ void *sc_draw_pack_icon(void *list, unsigned short x, unsigned short y, unsigned
 /* a button icon and its label */
 #if VERSION == VERSION_JP /* JP buttons have no colour (t.color stays 0) */
 void *sc_draw_button(void *list, ScButton *b, int x, int y)
+#elif VERSION >= VERSION_EU
+void *sc_draw_button(void *list, ScButton *b, int x, int y, int w, unsigned int color)
 #else
 void *sc_draw_button(void *list, ScButton *b, int x, int y, unsigned int color)
 #endif
@@ -151,7 +153,11 @@ void *sc_draw_button(void *list, ScButton *b, int x, int y, unsigned int color)
 #if VERSION >= VERSION_US
     t.color = color;
 #endif
+#if VERSION >= VERSION_EU
+    return sc_draw_icon_text(list, &t, x, y, w);
+#else
     return sc_draw_icon_text(list, &t, x, y);
+#endif
 }
 
 /* darkens pane side and tab button tab */
@@ -348,7 +354,7 @@ void sc_action_open(ScEnt *e)
     m->keep_open = 1;
     m->style = 2;
     m->count = n;
-    m->item_w = 0xD4;
+    m->item_w = EUV(0xD4, 0xE8);
     m->item_h = 0x13;
     m->draw_all = sc_action_draw_items;
     if (sc.nhist <= 0)
@@ -356,8 +362,8 @@ void sc_action_open(ScEnt *e)
     if (scv.pane[scv.side].list->filter == 0)
         m->disabled |= 0x20;
     YgSelWnd_Init(m);
-    if (def->w < 0xD4)
-        def->w = 0xD4;
+    if (def->w < EUV(0xD4, 0xE8))
+        def->w = EUV(0xD4, 0xE8);
     def->h += (short)dy;
     def->x = (0x1E0 - def->w) / 2;
     sc.state = 3;

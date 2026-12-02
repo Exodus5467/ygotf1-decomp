@@ -268,7 +268,11 @@ void *sc_draw_card_marks(void *list, int x, int y, ScEnt *e, int show_count, int
 void *sc_draw_row_frame(void *list, ScPt pos, unsigned short w, unsigned short kind, void *gim);
 void *sc_draw_flag_icon(void *list, ScPt pos, unsigned short kind, void *gim);
 void *sc_draw_counters(void *list, ScPt pos, ScCounter *c, void *gim_strip, void *gim);
+#if VERSION >= VERSION_EU
+void *sc_draw_icon_text(void *list, ScIconText *t, int x, int y, int w);
+#else
 void *sc_draw_icon_text(void *list, ScIconText *t, int x, int y);
+#endif
 void *sc_draw_arrow(void *list, int x, int y, unsigned char dir, unsigned int period, int blink, int base, unsigned int t, void *gim);
 void *sc_draw_scrollbar(void *list, int x, int y, int h, int pos, int first, int total, int frame, void *gim);
 void sc_scroll_analog(ScScroll *s);

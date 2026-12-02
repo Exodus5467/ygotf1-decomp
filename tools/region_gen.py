@@ -572,6 +572,7 @@ def gen_ranges(mod, rows, anchors, U, J, stubs=None, bad_names=(), extra=None, d
     # then edited ranged files, then the companions (no @range of their own) that follow their parent
     order = sorted(files, key=lambda c: (c in parent, f"{mod}/{c}" in JP_EDIT))
     bmap = {}  # US boundary -> target boundary from verified unchanged @data/@rodata/@bss slices
+    dexact = {u: j for u, j, _ in dmap}
     for cname in order:
         src = files[cname]
         if not re.search(r"//\s*@range\s", src) and cname not in parent:
@@ -594,9 +595,9 @@ def gen_ranges(mod, rows, anchors, U, J, stubs=None, bad_names=(), extra=None, d
                 ja, jb = anchors.map(a), anchors.map(b)
                 if edited:
                     if ja is None:
-                        ja = bmap.get(a)
+                        ja = bmap.get(a, dexact.get(a))
                     if jb is None:
-                        jb = bmap.get(b)
+                        jb = bmap.get(b, dexact.get(b))
                 # one end without an anchor: the other end +/- the size (the byte check below, and the build,
                 # confirm it; a block whose size changed fails both)
                 if ja is None and jb is not None:

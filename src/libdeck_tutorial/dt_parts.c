@@ -28,7 +28,11 @@ void *dt_draw_card_marks(void *list, int x, int y, DtEnt *e, int show_count, int
 void *dt_draw_row_frame(void *list, ScPt pos, unsigned short w, unsigned short kind, void *gim);
 void *dt_draw_flag_icon(void *list, ScPt pos, unsigned short kind, void *gim);
 void *dt_draw_counters(void *list, ScPt pos, ScCounter *c, void *gim_strip, void *gim);
+#if VERSION >= VERSION_EU
+void *dt_draw_icon_text(void *list, ScIconText *t, int x, int y, int w);
+#else
 void *dt_draw_icon_text(void *list, ScIconText *t, int x, int y);
+#endif
 void *dt_draw_arrow(void *list, int x, int y, unsigned char dir, unsigned int period, int blink, int base, unsigned int t, void *gim);
 void *dt_draw_scrollbar(void *list, int x, int y, int h, int pos, int first, int total, int frame, void *gim);
 void dt_scroll_analog(DtScroll *s);
@@ -590,7 +594,11 @@ void *dt_draw_counters(void *list, ScPt pos, ScCounter *c, void *gim_strip, void
 }
 
 /* an icon with a text on its right */
+#if VERSION >= VERSION_EU
+void *dt_draw_icon_text(void *list, ScIconText *t, int x, int y, int w)
+#else
 void *dt_draw_icon_text(void *list, ScIconText *t, int x, int y)
+#endif
 {
     ScSprite s;
     short tx;
@@ -610,7 +618,11 @@ void *dt_draw_icon_text(void *list, ScIconText *t, int x, int y)
         YgFont_SetDefaultColor(0xFF000000);
     tx = x + t->w + 4;
     ty = y + (t->h - 13) / 2;
+#if VERSION >= VERSION_EU
+    YgFont_PrintLineFit64(tx << 6, ty << 6, (w - (t->w + 6)) << 6, t->text);
+#else
     YgFont_PrintLine64(tx << 6, ty << 6, (480 - tx) << 6, t->text);
+#endif
     return YgFont_GetEhPckt();
 }
 

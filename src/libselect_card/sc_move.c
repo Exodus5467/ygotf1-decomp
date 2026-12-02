@@ -43,7 +43,7 @@ typedef struct ScOsk {                 /* sc_osk 0x0881B9A4, 0x1B0 bytes */
     unsigned char pad1[3];
     ScOskParams params;                /* +0x04 */
     ScOskData data;                    /* +0x44 */
-    unsigned short intext[24];         /* +0x78 */
+    unsigned short intext[EUV(24, 25)]; /* +0x78 */
     unsigned short outtext[128];       /* +0xA8 */
     unsigned short *target;            /* +0x1A8 */
     void (*done)(unsigned short *text, int r); /* +0x1AC */

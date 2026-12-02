@@ -51,7 +51,11 @@ void dt_set_mode(unsigned short mode);
 void dt_cardlist_setup(void);
 void dt_layout_scroll(int keep, int count, unsigned short view, unsigned short total,
                       unsigned short *top, unsigned short *cx, unsigned short *cy);
+#if VERSION >= VERSION_EU
+void *dt_draw_ibutton(void *list, DtButton *b, int x, int y, int w, unsigned int color);
+#else
 void *dt_draw_ibutton(void *list, DtButton *b, int x, int y, unsigned int color);
+#endif
 int dt_text_update(void);
 void dt_text_init(void *heap, int x, int w, int size, int wait, int style);
 void dt_text_set_icon(void *gim);
@@ -373,7 +377,7 @@ void dt_cmd_board(void)
     d->x = 0x28;
     d->y = 0x23;
     d->w = 400;
-    d->h = 0xC0;
+    d->h = EUV(0xC0, 0xC8);
     d->style = 0;
     if (YgSys_GetLang() == 0)
         d->font_flag8000 = 1;
@@ -808,17 +812,37 @@ void *dt_draw_hint2(void *list, int x, int y)
 {
     DtButtonBf a = { 0x8008, 0x00, 0x20, 6 };
 
+#if VERSION >= VERSION_EU
+    list = dt_draw_ibutton(list, (DtButton *)&a, x, y + 1, 0x88, 0);
+    {
+        DtButtonRaw b = { { 0x8008, 0x3133, 0x14 } };
+        return dt_draw_ibutton(list, (DtButton *)&b, x, y + 0x13, 0x88, 0);
+    }
+#else
     list = dt_draw_ibutton(list, (DtButton *)&a, x, y + 1, 0);
     {
         DtButtonRaw b = { { 0x8008, 0x3133, 0x14 } };
         return dt_draw_ibutton(list, (DtButton *)&b, x, y + 0x13, 0);
     }
+#endif
 }
 
 void *dt_draw_hint3(void *list, int x, int y)
 {
     DtButtonBf a = { 0x800A, 0x33, 0x00, 0x35 };
 
+#if VERSION >= VERSION_EU
+    list = dt_draw_ibutton(list, (DtButton *)&a, x, y + 1, 0x88, 0);
+    {
+        DtButtonBf b = { 0x800A, 0x44, 0x00, 0x36 };
+
+        list = dt_draw_ibutton(list, (DtButton *)&b, x, y + 0x13, 0x88, 0);
+        {
+            DtButtonRaw c = { { 0x800A, 0x0055, 0x37 } };
+            return dt_draw_ibutton(list, (DtButton *)&c, x, y + 0x25, 0x88, 0);
+        }
+    }
+#else
     list = dt_draw_ibutton(list, (DtButton *)&a, x, y + 1, 0);
     {
         DtButtonBf b = { 0x800A, 0x44, 0x00, 0x36 };
@@ -829,6 +853,7 @@ void *dt_draw_hint3(void *list, int x, int y)
             return dt_draw_ibutton(list, (DtButton *)&c, x, y + 0x25, 0);
         }
     }
+#endif
 }
 
 /* the message window at (x, y) */

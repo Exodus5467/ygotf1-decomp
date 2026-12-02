@@ -11,3 +11,14 @@ libcardalbum/ca_list  14/15 functions match, ca_detail_update rewritten for 7-re
 librecipe_viewer/rv_list  11/12 functions match, rv_info_update rewritten for 7-region OCG pack list
 liblimitlist/ll_list  12/13 functions match, ll_info_update rewritten for 7-region OCG pack list
 liblimitlist/ll_screen  7/8 functions match, ll_draw_row rewritten (315 words differ)
+libselect_card/sc_action  13/22 functions match, action/layout menus rewritten for wider EU labels
+libselect_card/sc_fmenu  12/15 functions match, filter menu value layout and mark input rewritten
+libselect_card/sc_sort  6/9 functions match, sc_input_sort rewritten for 5-language sort menu widths (284 words differ)
+libselect_card/sc_state  10/11 functions match, sc_info_anim rewritten for 7-region OCG pack list
+libselect_card/sc_word  9/11 functions match, sc_draw_word_win and sc_osk_open rewritten for EU word window
+libdeck_tutorial/dt_action  15/25 functions match, action/layout menus rewritten for wider EU labels
+libdeck_tutorial/dt_fmenu  12/14 functions match, filter menu value layout rewritten
+libdeck_tutorial/dt_sort  11/14 functions match, dt_sort_menu_open rewritten for 5-language sort menu widths (294 words differ)
+libdeck_tutorial/dt_word  9/11 functions match, dt_word_open and dt_draw_word_win rewritten for EU word window
+libshop/shop_sort  6/9 functions match, shop_sort_open rewritten for 5-language sort menu widths (301 words differ)
+libshop/shop_state  10/11 functions match, shop_info_step rewritten for 7-region OCG pack list

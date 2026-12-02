@@ -92,7 +92,9 @@ ShopModelRes shop_models[5] = {
       "duel-bg-fmagic0000-base.tma" },
 };
 
-ShopRes shop_strs[7] = {
+#define SHOP_NSTRS EUV(7, 21)
+
+ShopRes shop_strs[SHOP_NSTRS] = {
     { 0xC001, 0x1001, 0, "strTbl_%c.bin" },
     { 0xC002, 0x1001, 0, "pack_str_%c.bin" },
     { 0xC003, 0x1002, 0, "fileTbl.dat" },
@@ -100,16 +102,34 @@ ShopRes shop_strs[7] = {
     { 0xC005, 0x1002, 0, "strTbl.bin" },
     { 0xC006, 0x1002, 0, "ocg_packname_%c.bin" },
     { 0xC007, 0x1002, 0, "ocg_packlist_%c.bin" },
+#if VERSION >= VERSION_EU
+    { 0xC008, 0x1002, 0, "ocg_packname_j.bin" },
+    { 0xC009, 0x1002, 0, "ocg_packlist_j.bin" },
+    { 0xC00A, 0x1002, 0, "ocg_packname_a.bin" },
+    { 0xC00B, 0x1002, 0, "ocg_packlist_a.bin" },
+    { 0xC00C, 0x1002, 0, "ocg_packname_g.bin" },
+    { 0xC00D, 0x1002, 0, "ocg_packlist_g.bin" },
+    { 0xC00E, 0x1002, 0, "ocg_packname_f.bin" },
+    { 0xC00F, 0x1002, 0, "ocg_packlist_f.bin" },
+    { 0xC010, 0x1002, 0, "ocg_packname_i.bin" },
+    { 0xC011, 0x1002, 0, "ocg_packlist_i.bin" },
+    { 0xC012, 0x1002, 0, "ocg_packname_s.bin" },
+    { 0xC013, 0x1002, 0, "ocg_packlist_s.bin" },
+    { 0xC014, 0x1002, 0, "ocg_packname_b.bin" },
+    { 0xC015, 0x1002, 0, "ocg_packlist_b.bin" },
+#endif
 };
 
 /* textures of a pack model, numbered by the pack */
 const char *shop_box_names[3] = { "box_tex%02d.iff", "box_side%02d.iff", "pack_tex%02d.iff" };
 
+#define SHOP_HEAP_SIZE EUV(0x600000, 0x640000)
+
 /* export: starts the shop as a sub-screen of libstory */
 void shop_init(int mode, int arg)
 {
     memset(&shop, 0, 0x450);
-    shop.heap = EhHeap_Create(shop_heap_mem, 0x600000);
+    shop.heap = EhHeap_Create(shop_heap_mem, SHOP_HEAP_SIZE);
     shop.arg = arg;
     shop_setup(mode);
     shop_res_init();
@@ -176,7 +196,7 @@ void shop_scene_init(void)
 {
     sceKernelChangeCurrentThreadAttr(0, 0x4000);
     memset(&shop, 0, 0x450);
-    shop.heap = EhHeap_Create(shop_heap_mem, 0x600000);
+    shop.heap = EhHeap_Create(shop_heap_mem, SHOP_HEAP_SIZE);
     shop_setup(1);
     shop_res_init();
     while (!shop_load_poll())
@@ -374,7 +394,7 @@ void *shop_ehf_get(unsigned short id)
 /* string tables; the OCG pack names and lists are picked by region */
 void *shop_str_get(unsigned short id)
 {
-    int i = shop_bsearch(id, shop_strs, 7, sizeof(ShopRes));
+    int i = shop_bsearch(id, shop_strs, SHOP_NSTRS, sizeof(ShopRes));
     ShopRes *f;
     void *pack;
     char name[256];

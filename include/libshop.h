@@ -6,6 +6,7 @@
 #include "ehsys.h"
 #include "font.h"
 #include "menu.h"
+#include "region.h"
 
 typedef struct Vec3 {
     float x, y, z;
@@ -451,8 +452,13 @@ int shop_bsearch(unsigned short key, void *base, int n, int size);
 void shop_clerk_load(void);
 void shop_menu_init(void *gim);
 void shop_tabs_init(void);
+#if VERSION >= VERSION_EU
+unsigned int *shop_draw_box(void *list, ShopBox *b, int x, int y, int w);
+void *shop_ui_draw_icon_text(void *list, UiIconText *t, int x, int y, int w);
+#else
 unsigned int *shop_draw_box(void *list, ShopBox *b, int x, int y);
 void *shop_ui_draw_icon_text(void *list, UiIconText *t, int x, int y);
+#endif
 void shop_packs_free(void);
 void shop_models_free(void);
 void shop_model_set_box(unsigned short id, int pack);

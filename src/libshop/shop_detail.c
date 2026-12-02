@@ -37,7 +37,11 @@ void shop_detail_menu(void);
 int shop_detail_wait(void);
 unsigned int *shop_detail_line(unsigned int *list, ShopLineVtx *v, int x, int y, int w);
 unsigned int *shop_detail_draw_all(unsigned int *list, int x, int y);
+#if VERSION >= VERSION_EU
+unsigned int *shop_detail_label(unsigned int *list, unsigned short line, int x, int y, int w);
+#else
 unsigned int *shop_detail_label(unsigned int *list, unsigned short line, int x, int y);
+#endif
 
 void shop_card_detail(ShopItem *it)
 {
@@ -78,12 +82,12 @@ void shop_card_detail(ShopItem *it)
     w->keep_open = 1;
     w->style = 2;
     w->count = 3;
-    w->item_w = 0xD4;
+    w->item_w = EUV(0xD4, 0xE8);
     w->item_h = 0x13;
     w->draw_all = (MenuDrawRectFn)shop_detail_draw_all;
     YgSelWnd_Init(w);
-    if (d->w < 0xD4)
-        d->w = 0xD4;
+    if (d->w < EUV(0xD4, 0xE8))
+        d->w = EUV(0xD4, 0xE8);
     d->h += 4;
     d->x = (480 - d->w) / 2;
     shop.state = 13;
@@ -220,7 +224,11 @@ unsigned int *shop_detail_draw_all(unsigned int *list, int x, int y)
         }
         if (w->cursor == i)
             list = YgSelWnd_DrawSelectCsr(list, w, w->item_x + (x + dx), y + w->item_y, w->cursor_w - dx, w->cursor_h);
+#if VERSION >= VERSION_EU
+        list = shop_detail_label(list, i, x + dx, y, w->cursor_w - dx);
+#else
         list = shop_detail_label(list, i, x + dx, y);
+#endif
         y += w->item_h;
         switch (i) {
         case 1: {
@@ -241,7 +249,14 @@ ShopBox shop_detail_lines[3] = {
     { 0x2027, 0x11, 0x00, 7 },
 };
 
+#if VERSION >= VERSION_EU
+unsigned int *shop_detail_label(unsigned int *list, unsigned short line, int x, int y, int w)
+{
+    return shop_draw_box(list, &shop_detail_lines[line], x, y + 1, w);
+}
+#else
 unsigned int *shop_detail_label(unsigned int *list, unsigned short line, int x, int y)
 {
     return shop_draw_box(list, &shop_detail_lines[line], x, y + 1);
 }
+#endif

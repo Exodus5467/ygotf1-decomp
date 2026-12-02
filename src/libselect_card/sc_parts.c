@@ -481,7 +481,11 @@ void *sc_draw_counters(void *list, ScPt pos, ScCounter *c, void *gim_strip, void
 }
 
 /* an icon with a text on its right */
+#if VERSION >= VERSION_EU
+void *sc_draw_icon_text(void *list, ScIconText *t, int x, int y, int w)
+#else
 void *sc_draw_icon_text(void *list, ScIconText *t, int x, int y)
+#endif
 {
     ScSprite s;
     short tx;
@@ -501,7 +505,11 @@ void *sc_draw_icon_text(void *list, ScIconText *t, int x, int y)
         YgFont_SetDefaultColor(0xFF000000);
     tx = x + t->w + 4;
     ty = y + (t->h - 13) / 2;
+#if VERSION >= VERSION_EU
+    YgFont_PrintLineFit64(tx << 6, ty << 6, (w - (t->w + 6)) << 6, t->text);
+#else
     YgFont_PrintLine64(tx << 6, ty << 6, (480 - tx) << 6, t->text);
+#endif
     return YgFont_GetEhPckt();
 }
 

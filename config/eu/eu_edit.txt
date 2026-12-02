@@ -11,3 +11,18 @@ librecipe_viewer/rv_draw  rv_draw_label takes max width and uses YgFont_PrintLin
 librecipe_viewer/rv_screen  rv_draw_title uses YgFont_PrintLineFit64 with width 128<<6
 librecipe_viewer/rv_menu  RvOsk.intext[25], menu item width 232 passed to rv_draw_label
 librecipe_viewer/rv_main  FPL/heap size 0x420000 (was 0x400000)
+libtutorial/tut_script  PlayerSlot.name[25] (sizeof(PlayerSlot) 0x18C, sizeof(GameState) 0x750)
+libselect_card/sc_parts  sc_draw_icon_text takes max width and uses YgFont_PrintLineFit64
+libselect_card/sc_info  sc_draw_button takes max width; sc_action_open item width 232
+libselect_card/sc_main  39 card-pack files (0x8038..0x8045 per-region ocg_packname/packlist)
+libselect_card/sc_input  sc_tabs_rental IT/ES and sc_tabs_conv 5-language tab widths
+libselect_card/sc_move  ScOsk.intext[25]
+libdeck_tutorial/dt_parts  dt_draw_icon_text takes max width and uses YgFont_PrintLineFit64
+libdeck_tutorial/dt_edraw  dt_draw_ibutton takes max width
+libdeck_tutorial/dt_eres  39 card-pack files (0x8038..0x8045 per-region ocg_packname/packlist)
+libdeck_tutorial/dt_lesson  dt_cmd_board height 200; dt_draw_hint2/3 pass width 0x88
+libdeck_tutorial/dt_move  flight window width 256 (was 224)
+libshop/shop_parts  shop_ui_draw_icon_text takes max width and uses YgFont_PrintLineFit64
+libshop/shop_gfx  shop_draw_box takes max width
+libshop/shop_detail  shop_card_detail item width 232; shop_detail_label takes max width
+libshop/shop_main  21 shop_strs (0xC008..0xC015 per-region pack lists); heap size 0x640000

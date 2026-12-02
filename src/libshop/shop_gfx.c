@@ -156,7 +156,11 @@ void shop_items_commit(void)
 }
 
 /* a pack on the shelf with its picture and name */
+#if VERSION >= VERSION_EU
+unsigned int *shop_draw_box(void *list, ShopBox *b, int x, int y, int w)
+#else
 unsigned int *shop_draw_box(void *list, ShopBox *b, int x, int y)
+#endif
 {
     UiIconText p;
 
@@ -167,7 +171,11 @@ unsigned int *shop_draw_box(void *list, ShopBox *b, int x, int y)
     p.v = b->y;
     p.gim = shop_res_get(b->gim);
     p.text = YgSys_GetStrFromResource(shop_str_get(0xC001), b->name);
+#if VERSION >= VERSION_EU
+    return shop_ui_draw_icon_text(list, &p, x, y, w);
+#else
     return shop_ui_draw_icon_text(list, &p, x, y);
+#endif
 }
 
 /* copies of card `id` in the bought list */

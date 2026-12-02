@@ -66,6 +66,8 @@ typedef struct FlagRec {               /* SysSave +0x8FF0, 48 records (sysflag2)
     unsigned short data[0x14];
 } FlagRec;                             /* 0x2A */
 
+#include "region.h"
+
 /* JP (ULJM05151): deck names are 24 characters, the save blob 0x100 bytes */
 #if VERSION == VERSION_JP
 #define DECK_NAME_LEN 24
@@ -80,6 +82,8 @@ typedef struct FlagRec {               /* SysSave +0x8FF0, 48 records (sysflag2)
 #define SAVE_GAP_SHRINK 0
 #define SYSSAVE_USED 0xFCA4
 #endif
+
+#define SLOT_NAME_LEN EUV(24, 25)
 
 typedef struct SaveRec {               /* SysSave +0x4BF8, saved decks (YgSys_GetUserRecipePtr) */
     int used;
@@ -96,11 +100,11 @@ typedef struct PlayerSlot {            /* GameState +0x120, 4 entries */
     unsigned short net_id;             /* +0x08 ad hoc player index */
     unsigned short pad0a;
     int voice_obj;                     /* +0x0C sound object of the character's voices */
-    unsigned short name[24];
+    unsigned short name[SLOT_NAME_LEN];
     unsigned short deck_name[DECK_NAME_LEN];
     RecipeData recipe;
-} PlayerSlot;                          /* 0x188 (JP 0x178) */
-#define SLOT_RECIPE_OFF (0x40 + DECK_NAME_LEN * 2) /* PlayerSlot.recipe: 0x80 (JP 0x70) */
+} PlayerSlot;                          /* 0x188 (JP 0x178, EU 0x18C) */
+#define SLOT_RECIPE_OFF (((0x10 + SLOT_NAME_LEN * 2 + DECK_NAME_LEN * 2) + 3) & ~3) /* 0x80 (JP 0x70, EU 0x84) */
 
 typedef struct GameState {             /* 0x08A76840, 0x740 */
     RecipeData deck;                   /* player's deck for the session */

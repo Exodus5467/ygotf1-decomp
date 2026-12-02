@@ -71,7 +71,11 @@ void *dt_draw_card_marks(void *list, int x, int y, DtEnt *e, int show_count, int
 void *dt_draw_row_frame(void *list, ScPt pos, unsigned short w, unsigned short kind, void *gim);
 void *dt_draw_flag_icon(void *list, ScPt pos, unsigned short kind, void *gim);
 void *dt_draw_counters(void *list, ScPt pos, DtCounter *c, void *gim_strip, void *gim);
+#if VERSION >= VERSION_EU
+void *dt_draw_icon_text(void *list, ScIconText *t, int x, int y, int w);
+#else
 void *dt_draw_icon_text(void *list, ScIconText *t, int x, int y);
+#endif
 void *dt_draw_scrollbar(void *list, int x, int y, int h, int pos, int first, int total, int frame, void *gim);
 void *dt_draw_box(void *list, int x, int y, int w, int h, void *gim);
 void *dt_draw_help(void *list, int x, int y, int alt, unsigned int flags, void *gim, void *strtbl);
@@ -210,7 +214,11 @@ void *dt_draw_pack_icon(void *list, unsigned short x, unsigned short y, unsigned
 }
 
 /* a button icon and its label */
+#if VERSION >= VERSION_EU
+void *dt_draw_ibutton(void *list, DtButton *b, int x, int y, int w, unsigned int color)
+#else
 void *dt_draw_ibutton(void *list, DtButton *b, int x, int y, unsigned int color)
+#endif
 {
     ScIconText t;
 
@@ -222,7 +230,11 @@ void *dt_draw_ibutton(void *list, DtButton *b, int x, int y, unsigned int color)
     t.gim = dt_eres_get(b->res);
     t.text = YgSys_GetStrFromResource(dt_eres_get(0x8033), b->text);
     t.color = color;
+#if VERSION >= VERSION_EU
+    return dt_draw_icon_text(list, &t, x, y, w);
+#else
     return dt_draw_icon_text(list, &t, x, y);
+#endif
 }
 
 /* darkens pane side and tab button tab */

@@ -27,7 +27,15 @@ segments:
     bss_size: 0x7B50
     subalign: null
     subsegments:
-      - [0x60, asm, text]
+      - [0x60, c, tut_main]
+      - [0x714, c, tut_cmd]
+      - [0x1094, c, tut_res]
+      - [0x1740, c, tut_window]
+      - [0x2C20, c, tut_sprite]
+      - [0x3A70, c, tut_arrow]
+      - [0x3E84, c, tut_script]
+      - [0x5ABC, c, tut_text]
+      - [0x6CCC, c, tut_face]
       - [0x72E4, asm, sceStub_text]
       - [0x9F7C, bin, lib_ent_top]
       - [0x9F80, bin, lib_ent]
@@ -39,7 +47,19 @@ segments:
       - [0xA020, bin, rodata_sceResident]
       - [0xA094, bin, rodata_sceNid]
       - [0xB6E0, bin, rodata_sceVstub]
-      - [0xB700, data, data]
+      - [0xB700, .data, tut_main__rodata]
+      - [0xB740, .data, tut_cmd__rodata]
+      - [0xB7C0, .data, tut_window__rodata]
+      - [0xB8B0, .data, tut_arrow__rodata]
+      - [0xB8E4, .data, tut_script__rodata]
+      - [0xB998, .data, tut_text]
+      - [0xB9B4, .data, tut_res]
+      - [0xBA7C, .data, tut_window]
+      - [0xBAE8, .data, tut_sprite]
+      - [0xBAF8, .data, tut_arrow]
+      - [0xBB08, .data, tut_script]
+      - [0xBB20, .data, tut_face]
+      - [0xC008, data, data_0]
       - { start: 0xC020, type: bss, vram: 0x880FFC0, name: bss }
   - [0xC020]
 

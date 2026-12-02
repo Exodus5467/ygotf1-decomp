@@ -52,7 +52,9 @@ void dt_cursor_update(void)
 
 const unsigned char dt_elang[] = "jegfis";
 
-DtERes dt_eres[25] = {
+#define DT_NERES EUV(25, 39)
+
+DtERes dt_eres[DT_NERES] = {
     { 0x8001, 0, 0, "cis_all.gim" },
     { 0x8002, 0, 0, "ciss.gim" },
     { 0x8006, 0, 0, "panel.gim" },
@@ -78,6 +80,22 @@ DtERes dt_eres[25] = {
     { 0x8035, 0, 0, "help_strtbl_label.bin" },
     { 0x8036, 0, 0, "ocg_packname_%c.bin" },
     { 0x8037, 0, 0, "ocg_packlist_%c.bin" },
+#if VERSION >= VERSION_EU
+    { 0x8038, 0, 0, "ocg_packname_j.bin" },
+    { 0x8039, 0, 0, "ocg_packlist_j.bin" },
+    { 0x803A, 0, 0, "ocg_packname_a.bin" },
+    { 0x803B, 0, 0, "ocg_packlist_a.bin" },
+    { 0x803C, 0, 0, "ocg_packname_g.bin" },
+    { 0x803D, 0, 0, "ocg_packlist_g.bin" },
+    { 0x803E, 0, 0, "ocg_packname_f.bin" },
+    { 0x803F, 0, 0, "ocg_packlist_f.bin" },
+    { 0x8040, 0, 0, "ocg_packname_i.bin" },
+    { 0x8041, 0, 0, "ocg_packlist_i.bin" },
+    { 0x8042, 0, 0, "ocg_packname_s.bin" },
+    { 0x8043, 0, 0, "ocg_packlist_s.bin" },
+    { 0x8044, 0, 0, "ocg_packname_b.bin" },
+    { 0x8045, 0, 0, "ocg_packlist_b.bin" },
+#endif
 };
 
 int dt_u16_cmp(const void *a, const void *b)
@@ -105,7 +123,7 @@ void dt_files_init(void)
 {
     memset(&dt_eload, 0, sizeof(dt_eload));
     dt_eload.ready = 1;
-    qsort(dt_eres, 25, sizeof(DtERes), dt_u16_cmp);
+    qsort(dt_eres, DT_NERES, sizeof(DtERes), dt_u16_cmp);
 }
 
 /* the pack, then the card image reader; 1 when both are ready */
@@ -158,7 +176,7 @@ void *dt_eres_get(unsigned short id)
     void *pack;
     char name[256];
 
-    i = dt_eres_find(id, dt_eres, 25);
+    i = dt_eres_find(id, dt_eres, DT_NERES);
     if (i < 0)
         return 0;
     r = &dt_eres[i];

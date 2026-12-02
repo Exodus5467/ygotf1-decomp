@@ -68,7 +68,9 @@ ScPack sc_packs[4] = {
     { 4, 0, "trade.ehp" },
 };
 
-ScRes sc_res[25] = {
+#define SC_NRES EUV(25, 39)
+
+ScRes sc_res[SC_NRES] = {
     { 0x8001, 1, 0, "cis_all.gim" },
     { 0x8002, 1, 0, "ciss.gim" },
     { 0x8006, 1, 0, "panel.gim" },
@@ -94,6 +96,22 @@ ScRes sc_res[25] = {
     { 0x8035, 1, 0, "help_strtbl_label.bin" },
     { 0x8036, 1, 0, "ocg_packname_%c.bin" },
     { 0x8037, 1, 0, "ocg_packlist_%c.bin" },
+#if VERSION >= VERSION_EU
+    { 0x8038, 1, 0, "ocg_packname_j.bin" },
+    { 0x8039, 1, 0, "ocg_packlist_j.bin" },
+    { 0x803A, 1, 0, "ocg_packname_a.bin" },
+    { 0x803B, 1, 0, "ocg_packlist_a.bin" },
+    { 0x803C, 1, 0, "ocg_packname_g.bin" },
+    { 0x803D, 1, 0, "ocg_packlist_g.bin" },
+    { 0x803E, 1, 0, "ocg_packname_f.bin" },
+    { 0x803F, 1, 0, "ocg_packlist_f.bin" },
+    { 0x8040, 1, 0, "ocg_packname_i.bin" },
+    { 0x8041, 1, 0, "ocg_packlist_i.bin" },
+    { 0x8042, 1, 0, "ocg_packname_s.bin" },
+    { 0x8043, 1, 0, "ocg_packlist_s.bin" },
+    { 0x8044, 1, 0, "ocg_packname_b.bin" },
+    { 0x8045, 1, 0, "ocg_packlist_b.bin" },
+#endif
 };
 
 /* the window of each kind, one table each */
@@ -180,7 +198,7 @@ void sc_res_init(void)
 {
     memset(&sc_load, 0, sizeof(sc_load));
     sc_load.ready = 1;
-    qsort(sc_res, 25, sizeof(ScRes), res_cmp);
+    qsort(sc_res, SC_NRES, sizeof(ScRes), res_cmp);
     qsort(sc_res_rental, 1, sizeof(ScRes), res_cmp);
     qsort(sc_res_conv, 1, sizeof(ScRes), res_cmp);
     qsort(sc_res_trade, 1, sizeof(ScRes), res_cmp);
@@ -322,7 +340,7 @@ void *res_get(unsigned short id)
 
     if (id & 0x8000) {
         t = sc_res;
-        n = 25;
+        n = SC_NRES;
     } else if (id & 0x1000) {
         t = sc_res_rental;
         n = 1;
