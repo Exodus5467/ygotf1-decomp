@@ -14,7 +14,8 @@ if sys.argv[1:] == ["--selftest"]:  # GCC-track range lookup: every BOOT `@cc gc
     sys.argv[1:] = ["BOOT", "--selftest"]
 module, src = sys.argv[1], sys.argv[2]
 jp = V.VERSION != "us"  # derived version: addresses from its own table
-flags = sys.argv[sys.argv.index("--flags") + 1] if "--flags" in sys.argv else "-O4,p -sdatathreshold 0 -i include"
+flags = (sys.argv[sys.argv.index("--flags") + 1] if "--flags" in sys.argv
+         else f"{V.opt_flags(V.VERSION, module, src)} -sdatathreshold 0 -i include")
 flags += " " + V.CFLAGS
 GCC = re.compile(r"//\s*@gcc\s+0x([0-9A-Fa-f]+)-0x([0-9A-Fa-f]+)(?:[ \t]+([\w/]+))?")
 

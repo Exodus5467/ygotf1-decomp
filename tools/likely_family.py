@@ -15,9 +15,10 @@ usage: likely_family.py [MODULE|FUNC ...]   one TSV line per function with a hit
 import os, re, struct, subprocess, sys
 os.environ.setdefault("VERSION", "us")  # follows the hand-maintained US tables (symbols/us, build/us/elf)
 sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
+import version as V
 from mwcc_check import object_function, BASE, SEG, R_MIPS_26, R_MIPS_HI16, R_MIPS_LO16, R_MIPS_GPREL16
 
-FLAGS = "-O4,p -sdatathreshold 0 -i include -DNON_MATCHING".split()
+FLAGS_OVERRIDE = None
 
 
 def off(w):
@@ -92,16 +93,19 @@ def ndiff(new, rel, old):
 _objs = {}
 
 
-def compiled(src, fn):
-    if src not in _objs:
-        obj = f"build/tmp/likely/{os.path.basename(src)[:-2]}.o"
+def compiled(m, src, fn):
+    key = (m, src, FLAGS_OVERRIDE)
+    if key not in _objs:
+        obj = f"build/tmp/likely/{m}_{os.path.basename(src)[:-2]}.o"
         os.makedirs(os.path.dirname(obj), exist_ok=True)
-        r = subprocess.run(["tools/mwcc.sh", *FLAGS, "-c", src, "-o", obj], capture_output=True)
-        _objs[src] = obj if r.returncode == 0 else None
-    if not _objs[src]:
+        flags = ([*FLAGS_OVERRIDE.split(), *V.CFLAGS.split()] if FLAGS_OVERRIDE is not None
+                 else [*V.opt_flags(V.VERSION, m, src).split(), "-sdatathreshold", "0", "-i", "include", "-DNON_MATCHING", *V.CFLAGS.split()])
+        r = subprocess.run(["tools/mwcc.sh", *flags, "-c", src, "-o", obj], capture_output=True)
+        _objs[key] = obj if r.returncode == 0 else None
+    if not _objs[key]:
         return None, None
     try:
-        code, rel = object_function(_objs[src], fn)
+        code, rel = object_function(_objs[key], fn)
     except SystemExit:
         return None, None
     return words(code), rel
@@ -112,8 +116,8 @@ _mods = {}
 
 def original(m, addr, size):
     if m not in _mods:
-        fs = sorted(int(x, 16) for x in re.findall(r"= (0x[0-9A-Fa-f]+); // type:func", open(f"symbols/us/{m}.txt").read()))
-        _mods[m] = fs, open(f"build/us/elf/{m}.elf", "rb").read()
+        fs = sorted(int(x, 16) for x in re.findall(r"= (0x[0-9A-Fa-f]+); // type:func", open(f"{V.SYMDIR}/{m}.txt").read()))
+        _mods[m] = fs, open(f"{V.ELFDIR}/{m}.elf", "rb").read()
     fs, d = _mods[m]
     end = next((x for x in fs if x > addr), addr + size)
     return words(d[addr - BASE + SEG:end - BASE + SEG])
@@ -121,7 +125,7 @@ def original(m, addr, size):
 
 def classify(m, fn, addr, src, size=0):
     old = original(m, addr, size)
-    new, rel = compiled(src, fn)
+    new, rel = compiled(m, src, fn)
     if new is None:
         return None
     r, l = likely(new, old)
@@ -140,9 +144,15 @@ def check():
 
 
 def main():
-    if "--check" in sys.argv:
+    global FLAGS_OVERRIDE
+    args = sys.argv[1:]
+    if "--flags" in args:
+        i = args.index("--flags")
+        FLAGS_OVERRIDE = args[i + 1]
+        del args[i:i + 2]
+    if "--check" in args:
         return check()
-    sel = set(sys.argv[1:])
+    sel = set(args)
     rows = [l.rstrip("\n").split("\t") for l in open("docs/matching_queue.tsv")][1:]
     for fz, size, m, fn, addr, src in rows:
         if sel and m not in sel and fn not in sel:

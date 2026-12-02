@@ -1,12 +1,14 @@
 #!/usr/bin/env python3
-"""perm_locals.py SRC.c FUNC [--apply]: try every order of FUNC's leading local declarations (the lines
+"""perm_locals.py SRC.c FUNC [--apply] [--flags "..."]: try every order of FUNC's leading local declarations (the lines
 up to the first blank line of its body), compile each with tools/check_file.py and print the best
-`words-differ | declarations`. --apply writes the best order back into SRC.c. $MODULE as usual.
+`words-differ | declarations`. --apply writes the best order back into SRC.c. $MODULE and $VERSION as usual.
 
 Declaration order decides mwccpsp's register allocation, so this often finishes a function whose
 shape is right. Keep it to <= 7 declarations (n! compiles). For template-based variants of whole
 expressions use tools/perm_decls.py. Sanity check: `python3 tools/perm_locals.py --selftest`."""
 import itertools, os, re, subprocess, sys
+sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
+import version as V
 
 
 def decl_block(s, fn):
@@ -20,8 +22,9 @@ def decl_block(s, fn):
     return a, i
 
 
-def score(path, fn, module):
-    out = subprocess.run(['python3', 'tools/check_file.py', module, path], capture_output=True, text=True).stdout
+def score(path, fn, module, flags):
+    out = subprocess.run(['python3', 'tools/check_file.py', module, path, '--flags', flags],
+                         capture_output=True, text=True).stdout
     m = re.search(r'^(OK |BAD) ' + re.escape(fn) + r'\s.*?(?:(\d+) words differ)?$', out, re.M)
     if not m:
         return 999
@@ -35,7 +38,19 @@ def main(argv):
         assert s[a:b] == '    int i;\n    int j;\n', s[a:b]
         print('ok')
         return
-    src, fn, module = argv[0], argv[1], os.environ.get('MODULE', 'BOOT')
+    args = list(argv)
+    flags = None
+    if '--flags' in args:
+        i = args.index('--flags')
+        flags = args[i + 1]
+        del args[i:i + 2]
+    apply = '--apply' in args
+    args = [x for x in args if x != '--apply']
+    src, fn = args[0], args[1]
+    norm = src.replace('\\', '/')
+    module = os.environ.get('MODULE') or (norm[4:].split('/', 1)[0] if norm.startswith('src/') and '/' in norm[4:] else 'BOOT')
+    if flags is None:
+        flags = f'{V.opt_flags(V.VERSION, module, src)} -sdatathreshold 0 -i include'
     s = open(src).read()
     a, b = decl_block(s, fn)
     lines = s[a:b].splitlines(keepends=True)
@@ -44,13 +59,13 @@ def main(argv):
     best = (999, lines)
     for perm in itertools.permutations(lines):
         open(tmp, 'w').write(s[:a] + ''.join(perm) + s[b:])
-        n = score(tmp, fn, module)
+        n = score(tmp, fn, module, flags)
         if n < best[0]:
             best = (n, list(perm))
         if n == 0:
             break
     print(best[0], ''.join(best[1]).replace('\n', ' | '))
-    if '--apply' in argv and best[0] < 999:
+    if apply and best[0] < 999:
         open(src, 'w').write(s[:a] + ''.join(best[1]) + s[b:])
 
 

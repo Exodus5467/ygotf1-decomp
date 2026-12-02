@@ -1,18 +1,32 @@
 #!/usr/bin/env python3
-"""shape_diff.py SRC.c FUNC 0xADDR [--regs]: compile SRC, compare FUNC with the original ignoring register
+"""shape_diff.py SRC.c FUNC 0xADDR [--regs] [--flags "..."]: compile SRC, compare FUNC with the original ignoring register
 names (structure diff). --regs keeps register names. Uses psp-objdump on raw bytes for both sides."""
 import difflib, re, struct, subprocess, sys, os
 os.environ.setdefault("VERSION", "us")  # follows the hand-maintained US tables (symbols/us, build/us/elf)
-sys.path.insert(0, "tools"); from mwcc_check import object_function, BASE, SEG
-src, fn, addr = sys.argv[1], sys.argv[2], int(sys.argv[3], 16); keep = "--regs" in sys.argv
+sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
+import version as V
+from mwcc_check import object_function, BASE, SEG
+
+args = sys.argv[1:]
+flags_arg = None
+if "--flags" in args:
+    i = args.index("--flags")
+    flags_arg = args[i + 1]
+    del args[i:i + 2]
+keep = "--regs" in args
+args = [x for x in args if x != "--regs"]
+src, fn, addr = args[0], args[1], int(args[2], 16)
+norm = src.replace("\\", "/")
+MOD = os.environ.get("MODULE") or (norm[4:].split("/", 1)[0] if norm.startswith("src/") and "/" in norm[4:] else "BOOT")
+flags = (flags_arg if flags_arg is not None else f"{V.opt_flags(V.VERSION, MOD, src)} -sdatathreshold 0 -i include") + " " + V.CFLAGS
+os.makedirs("build/tmp", exist_ok=True)
 obj = "build/tmp/shape.o"
-r = subprocess.run(["tools/mwcc.sh", "-O4,p", "-sdatathreshold", "0", "-i", "include", "-c", src, "-o", obj], capture_output=True, text=True)
+r = subprocess.run(["tools/mwcc.sh", *flags.split(), "-c", src, "-o", obj], capture_output=True, text=True)
 if r.returncode: print(r.stdout, r.stderr); sys.exit(1)
 code, relocs = object_function(obj, fn)
-MOD = os.environ.get("MODULE", "BOOT")
-orig = open(f"build/us/elf/{MOD}.elf", "rb").read()
-# original size: up to the next function symbol in symbols/us/BOOT.txt
-funcs = sorted(int(m.group(1), 16) for m in re.finditer(r"= 0x([0-9A-Fa-f]+); // type:func", open(f"symbols/us/{MOD}.txt").read()))
+orig = open(f"{V.ELFDIR}/{MOD}.elf", "rb").read()
+# original size: up to the next function symbol in symbols/<version>/<MOD>.txt
+funcs = sorted(int(m.group(1), 16) for m in re.finditer(r"= 0x([0-9A-Fa-f]+); // type:func", open(f"{V.SYMDIR}/{MOD}.txt").read()))
 end = next((a for a in funcs if a > addr), addr + len(code))
 want = orig[addr - BASE + SEG: end - BASE + SEG]
 def dis(b, path):

@@ -54,15 +54,16 @@ def object_function(obj, func):
 def main():
     ap = argparse.ArgumentParser()
     ap.add_argument("src"); ap.add_argument("func"); ap.add_argument("module"); ap.add_argument("addr")
-    ap.add_argument("--flags", default="-O4,p -sdatathreshold 0 -i include"); ap.add_argument("--build", default=os.environ.get("MWCC_BUILD", "219"))
+    ap.add_argument("--flags", default=None); ap.add_argument("--build", default=os.environ.get("MWCC_BUILD", "219"))
     ap.add_argument("--size", type=int, default=0)
     a = ap.parse_args()
-    # VERSION=jp|us|eu (default jp): -DVERSION, the original from build/<version>/elf, ADDR is that version's
+    # VERSION=jp|us|eu (default jp): -DVERSION, opt_flags(version, module, file), original from build/<version>/elf
     import version as V
-    a.flags += " " + V.CFLAGS
+    flags = a.flags if a.flags is not None else f"{V.opt_flags(V.VERSION, a.module, a.src)} -sdatathreshold 0 -i include"
+    flags += " " + V.CFLAGS
     obj = os.path.join("build", os.path.basename(a.src)[:-2] + f".{a.build}.o")
     env = dict(os.environ, MWCC_BUILD=a.build)
-    r = subprocess.run([os.path.join(HERE, "mwcc.sh"), *a.flags.split(), "-c", a.src, "-o", obj], env=env, capture_output=True, text=True)
+    r = subprocess.run([os.path.join(HERE, "mwcc.sh"), *flags.split(), "-c", a.src, "-o", obj], env=env, capture_output=True, text=True)
     if r.returncode != 0:
         print(r.stdout, r.stderr); raise SystemExit("compile failed")
     code, relocs = object_function(obj, a.func)
@@ -90,7 +91,7 @@ def main():
             diffs += 1
         mark = "  " if ok else "!!"
         print(f"{mark} {addr + i:08x}  orig {'%08x' % v if v is not None else '--------'}  new {'%08x' % w if w is not None else '--------'}" + (f"  (reloc {t})" if t else ""))
-    print(f"\n{a.func}: {len(code)} B compiled vs {n} B original, {diffs} differing words, build {a.build}, flags '{a.flags}'")
+    print(f"\n{a.func}: {len(code)} B compiled vs {n} B original, {diffs} differing words, build {a.build}, flags '{flags}'")
     sys.exit(1 if diffs else 0)
 
 

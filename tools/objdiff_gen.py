@@ -7,11 +7,13 @@ fuzzy score (falls back to the plain build when a draft does not compile). Asm-o
 no base (count as unmatched). usage: objdiff_gen.py [MODULE...]   (default: every build/us/elf/*.elf)"""
 import glob, json, os, re, struct, subprocess, sys
 os.environ.setdefault("VERSION", "us")  # objdiff/progress reports follow the hand-maintained US tables
+sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
+import version as V
 
 PSPDEV = os.environ.get("PSPDEV", os.path.expanduser("~/opt/pspdev"))
 AS = [f"{PSPDEV}/bin/psp-as", "-march=allegrex", "-mabi=eabi", "-EL", "-I", "include"]
 LD = f"{PSPDEV}/bin/psp-ld"
-MWCC = ["tools/mwcc.sh", "-O4,p", "-sdatathreshold", "0", "-i", "include"]
+FLAGS_OVERRIDE = None
 SEG = re.compile(r"^(\s*- \[0x[0-9A-Fa-f]+, )(c|asm|\.data|data), (\w+)\]", re.M)
 
 
@@ -146,10 +148,13 @@ def module(m):
         if name in c_units:
             src, base = f"src/{m}/{name}.c", f"{out}/base/{name}.o"
             os.makedirs(os.path.dirname(base), exist_ok=True)
-            r = subprocess.run([*MWCC, "-DNON_MATCHING", "-c", src, "-o", base], capture_output=True)
+            mwcc = ["tools/mwcc.sh", *(FLAGS_OVERRIDE.split() if FLAGS_OVERRIDE is not None
+                                       else [*V.opt_flags(V.VERSION, m, src).split(), "-sdatathreshold", "0", "-i", "include"]),
+                    *V.CFLAGS.split()]
+            r = subprocess.run([*mwcc, "-DNON_MATCHING", "-c", src, "-o", base], capture_output=True)
             if r.returncode:
                 print(f"{src}: NON_MATCHING draft does not compile, using the matching build")
-                run([*MWCC, "-c", src, "-o", base])
+                run([*mwcc, "-c", src, "-o", base])
             unit["base_path"] = base
             unit["metadata"]["source_path"] = src
             align_refs(srcs, base, addr)
@@ -168,7 +173,13 @@ def module(m):
 
 
 def main():
-    mods = sys.argv[1:] or sorted(os.path.basename(f)[:-4] for f in glob.glob("build/us/elf/*.elf"))
+    global FLAGS_OVERRIDE
+    args = sys.argv[1:]
+    if "--flags" in args:
+        i = args.index("--flags")
+        FLAGS_OVERRIDE = args[i + 1]
+        del args[i:i + 2]
+    mods = args or sorted(os.path.basename(f)[:-4] for f in glob.glob(f"{V.ELFDIR}/*.elf"))
     units = []
     for m in mods:
         print(f"{m}...", flush=True)

@@ -12,6 +12,8 @@ matched functions lost and @asm words changed (a few minutes for a callee declar
 import re, glob, sys, collections
 import os
 os.environ.setdefault("VERSION", "us")  # follows the hand-maintained US tables (symbols/us, build/us/elf)
+sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
+import version as V
 
 KW = {"int", "short", "char", "long", "unsigned", "signed", "void", "float", "double", "const", "volatile",
       "struct", "union", "enum"}
@@ -88,24 +90,27 @@ def conflicts(sigs):
     return sorted(res, key=lambda x: (-x[0], x[1]))
 
 
-def unify(module, callee, extra):
+def unify(module, callee, extra, flags_override=None):
     """put each candidate prototype of CALLEE (every signature seen, K&R, EXTRA) in every file of the module that
     declares it locally; print matched functions lost (check_file) and @asm word changes (mwcc_check). A candidate
     with `lost 0` is a prototype all the matching code agrees with: the original header, most likely."""
     import subprocess, tempfile, os
     sigs, _ = scan(module)
     syms = {int(m.group(2), 16): m.group(1) for m in
-            re.finditer(r"^(\w+) = (0x[0-9A-Fa-f]+);", open(f"symbols/us/{module}.txt").read(), re.M)}
+            re.finditer(r"^(\w+) = (0x[0-9A-Fa-f]+);", open(f"{V.SYMDIR}/{module}.txt").read(), re.M)}
     pat = re.compile(r"^[A-Za-z][^\n(]*\b%s\([^;{\n]*\);" % callee, re.M)
     tmp = tempfile.mkdtemp(dir="build")
 
-    def check(path):
-        out = subprocess.run(["python3", "tools/check_file.py", module, path], capture_output=True, text=True).stdout
+    def check(path, orig):
+        fl = flags_override if flags_override is not None else f"{V.opt_flags(V.VERSION, module, orig)} -sdatathreshold 0 -i include"
+        out = subprocess.run(["python3", "tools/check_file.py", module, path, "--flags", fl], capture_output=True, text=True).stdout
         return set(re.findall(r"^OK\s+(\w+)", out, re.M))
 
-    def words(path, fn, a):
-        out = subprocess.run(["python3", "tools/mwcc_check.py", path, fn, module, hex(a), "--flags",
-                              "-O4,p -sdatathreshold 0 -i include -DNON_MATCHING"], capture_output=True, text=True).stdout
+    def words(path, orig, fn, a):
+        fl = (f"{flags_override} -DNON_MATCHING" if flags_override is not None
+              else f"{V.opt_flags(V.VERSION, module, orig)} -sdatathreshold 0 -i include -DNON_MATCHING")
+        out = subprocess.run(["python3", "tools/mwcc_check.py", path, fn, module, hex(a), "--flags", fl],
+                             capture_output=True, text=True).stdout
         m = re.search(r"(\d+) B compiled vs (\d+) B original, (\d+) differing", out)
         return "err" if not m else int(m.group(3)) + (0 if m.group(1) == m.group(2) else 1000)
 
@@ -129,7 +134,7 @@ def unify(module, callee, extra):
     base = {}
     for f, s, asm in files:
         path = variant(f, s, pat.search(s).group(0))
-        base[f] = (check(path), {fn: words(path, fn, a) for fn, a in asm})
+        base[f] = (check(path, f), {fn: words(path, f, fn, a) for fn, a in asm})
     cands = []
     for sig in sigs[callee]:
         ret, params = sig.split(" (", 1)
@@ -140,9 +145,9 @@ def unify(module, callee, extra):
         lost, asm_d = [], []
         for f, s, asm in files:
             path = variant(f, s, decl)
-            lost += sorted(base[f][0] - check(path))
+            lost += sorted(base[f][0] - check(path, f))
             for fn, a in asm:
-                w = words(path, fn, a)
+                w = words(path, f, fn, a)
                 if w != base[f][1][fn]:
                     asm_d.append(f"{fn} {base[f][1][fn]}->{w}")
         print(f"{decl}\n   lost {len(lost)}: {' '.join(lost)[:300]}\n   asm: {' '.join(asm_d)}", flush=True)
@@ -152,6 +157,11 @@ def unify(module, callee, extra):
 
 def main():
     args = sys.argv[1:]
+    flags_override = None
+    if "--flags" in args:
+        fi = args.index("--flags")
+        flags_override = args[fi + 1]
+        del args[fi:fi + 2]
     if "--check" in args:
         sigs, asmcall = scan("libduel_eng")
         d = sigs["duel_088C77D4"]
@@ -163,7 +173,7 @@ def main():
     if "--unify" in args:
         i = args.index("--unify")
         module = args[0] if i else "libduel_eng"
-        return unify(module, args[i + 1], args[i + 2:])
+        return unify(module, args[i + 1], args[i + 2:], flags_override=flags_override)
     n = int(args[args.index("-n") + 1]) if "-n" in args else 30
     only = args[args.index("--name") + 1] if "--name" in args else None
     module = next((a for a in args if not a.startswith("-") and not a.isdigit() and a != only), "libduel_eng")

@@ -1,13 +1,14 @@
 #!/bin/sh
 # func_diff.sh SRC.c FUNC [LINES]: side-by-side disassembly, original | compiled from SRC.c, of a
-# function named in symbols/us/$MODULE.txt (default BOOT). `|`, `<` and `>` mark the differences;
-# relocated operands (lui/addiu of globals, jal targets) show as 0 on the right and are not real diffs.
+# function named in symbols/$VERSION/$MODULE.txt (defaults: VERSION=us, MODULE=BOOT). `|`, `<` and `>` mark the
+# differences; relocated operands (lui/addiu of globals, jal targets) show as 0 on the right and are not real diffs.
+V=${VERSION:-us}
 M=${MODULE:-BOOT}
 PSPDEV=${PSPDEV:-$HOME/opt/pspdev}
-A=$(grep "^$2 = " symbols/us/$M.txt | sed 's/.*= \(0x[0-9A-Fa-f]*\).*/\1/')
-[ -n "$A" ] || { echo "func_diff.sh: $2 not in symbols/us/$M.txt" >&2; exit 1; }
+A=$(grep "^$2 = " "symbols/$V/$M.txt" | sed 's/.*= \(0x[0-9A-Fa-f]*\).*/\1/')
+[ -n "$A" ] || { echo "func_diff.sh: $2 not in symbols/$V/$M.txt" >&2; exit 1; }
 mkdir -p build/tmp
-MODULE=$M python3 tools/shape_diff.py "$1" "$2" "$A" >/dev/null 2>&1 || { python3 tools/shape_diff.py "$1" "$2" "$A"; exit 1; }
+VERSION=$V MODULE=$M python3 tools/shape_diff.py "$1" "$2" "$A" >/dev/null 2>&1 || { VERSION=$V MODULE=$M python3 tools/shape_diff.py "$1" "$2" "$A"; exit 1; }
 for f in orig new; do
   "$PSPDEV/bin/psp-objdump" -D -b binary -mmips:allegrex -EL build/tmp/shape_$f.bin | grep -P '^\s+[0-9a-f]+:' | cut -f3- > build/tmp/full_$f.txt
 done

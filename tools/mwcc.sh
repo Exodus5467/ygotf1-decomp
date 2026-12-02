@@ -1,6 +1,7 @@
 #!/bin/bash
 # Run Metrowerks mwccpsp under wibo. usage: MWCC_BUILD=219 tools/mwcc.sh [mwcc args...]
-# Flags of the game: -O4,p -sdatathreshold 0 (EU builds BOOT, libduel_eng, libduel_draw with -O4,s; exdocs/eu-map.md)
+# Flags of the game come from tools/version.py opt_flags(version, module, file) (config/<v>/flags.json; default -O4,p,
+# EU builds BOOT, libduel_eng, libduel_draw, libdeck_swap with -O4,s) plus -sdatathreshold 0 -i include.
 # A source whose header has `// @cc gcc` (SDK code that GCC compiled) goes to tools/psp_gcc.sh instead, so every
 # tool that compiles through this script follows the marker.
 HERE=$(cd "$(dirname "$0")" && pwd)

@@ -28,6 +28,7 @@ import argparse, os, random, re, struct, subprocess, sys, threading, time
 os.environ.setdefault("VERSION", "us")  # follows the hand-maintained US tables (symbols/us, build/us/elf)
 
 sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
+import version as V
 from mwcc_check import object_function, elf_sections, BASE, SEG, R_MIPS_26, R_MIPS_HI16, R_MIPS_LO16, R_MIPS_GPREL16
 
 # ---------------------------------------------------------------- tokens
@@ -866,7 +867,7 @@ def parse_params(s):
 
 def orig_size(module, addr):
     nxt = None
-    for m in re.finditer(r"^\w+ = (0x[0-9A-Fa-f]+);", open("symbols/us/%s.txt" % module).read(), re.M):
+    for m in re.finditer(r"^\w+ = (0x[0-9A-Fa-f]+);", open(f"{V.SYMDIR}/{module}.txt").read(), re.M):
         v = int(m.group(1), 16)
         if v > addr and (nxt is None or v < nxt): nxt = v
     return nxt - addr
@@ -922,14 +923,15 @@ class Scorer:
     """path = src/<m>/x.c (mwccpsp) or src/<m>/x_gcc.c (the SDK's GCC, tools/psp_gcc.sh): then the function is the
     last definition of FUNC in the file the _gcc.c includes (the `#else` GCC branch), and the score applies the
     relocations whose target is known (gcc_function)."""
-    def __init__(self, module, path, func, workdir):
+    def __init__(self, module, path, func, workdir, flags=None):
         self.module, self.func, self.dir = module, func, workdir
-        syms = open("symbols/us/%s.txt" % module).read()
+        orig_path = path
+        syms = open(f"{V.SYMDIR}/{module}.txt").read()
         self.known = {m.group(1): int(m.group(2), 16) for m in re.finditer(r"^(\w+) = (0x[0-9A-Fa-f]+);", syms, re.M)}
         self.addr = self.known[func]
         self.size = orig_size(module, self.addr)
         o = self.addr - BASE + SEG
-        self.want = open("build/us/elf/%s.elf" % module, "rb").read()[o:o + self.size]
+        self.want = open(f"{V.ELFDIR}/{module}.elf", "rb").read()[o:o + self.size]
         self.gcc = None
         if path.endswith("_gcc.c"):
             self.gcc = open(path).read()
@@ -945,7 +947,9 @@ class Scorer:
         else:
             self.a, self.b, self.params = find_func(self.text, func)
         self.srcdir = os.path.dirname(path)
-        self.flags = ["-O4,p", "-sdatathreshold", "0", "-i", "include", "-i", os.path.dirname(path), "-DNON_MATCHING"]
+        self.flags = ([*flags.split(), *V.CFLAGS.split()] if flags is not None
+                      else [*V.opt_flags(V.VERSION, module, orig_path).split(),
+                            "-sdatathreshold", "0", "-i", "include", "-i", os.path.dirname(path), "-DNON_MATCHING", *V.CFLAGS.split()])
 
     def score(self, ftext, slot):
         src = os.path.join(self.dir, "w%02d.c" % slot); obj = src[:-2] + ".o"
@@ -987,9 +991,9 @@ class Scorer:
         return d
 
 
-def search(path, func, module, minutes, jobs, seed, start=None):
+def search(path, func, module, minutes, jobs, seed, start=None, flags=None):
     wd = os.path.join("build", "tmp", "permute", func); os.makedirs(wd, exist_ok=True)
-    sc = Scorer(module, path, func, wd)
+    sc = Scorer(module, path, func, wd, flags=flags)
     ftext = open(start).read() if start else sc.text[sc.a:sc.b]
     ctx = Ctx(typedef_names(module), parse_params(sc.params))
     base = sc.score(ftext, 0)
@@ -1092,7 +1096,7 @@ def selftest():
     # the scorer must report 0 for a function that already matches (needs the toolchain and build/elf)
     if os.path.exists("build/us/elf/BOOT.elf"):
         wd = os.path.join("build", "tmp", "permute", "_selftest"); os.makedirs(wd, exist_ok=True)
-        sc = Scorer("BOOT", "src/BOOT/anim.c", "anim_eval", wd)
+        sc = Scorer("BOOT", "src/BOOT/common/tgdraw/tgMotionFn.c", "anim_eval", wd)
         assert sc.score(sc.text[sc.a:sc.b], 0) == 0
         sc = Scorer("BOOT", "src/BOOT/vfpu_mem_gcc.c", "sceVfpuInitializeContext", wd)   # the SDK's GCC
         assert sc.score(sc.text[sc.a:sc.b], 0) == 0
@@ -1106,8 +1110,11 @@ def main():
     ap.add_argument("--minutes", type=float, default=30); ap.add_argument("-j", type=int, default=4)
     ap.add_argument("--seed", type=int, default=1)
     ap.add_argument("--start", help="function text to start from (a score_N.c of an earlier run)")
+    ap.add_argument("--flags", default=None)
     a = ap.parse_args()
-    search(a.src, a.func, os.environ.get("MODULE", "BOOT"), a.minutes, a.j, a.seed, a.start)
+    norm = a.src.replace("\\", "/")
+    mod = os.environ.get("MODULE") or (norm[4:].split("/", 1)[0] if norm.startswith("src/") and "/" in norm[4:] else "BOOT")
+    search(a.src, a.func, mod, a.minutes, a.j, a.seed, a.start, a.flags)
 
 
 if __name__ == "__main__":
