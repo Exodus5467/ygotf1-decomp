@@ -27,7 +27,11 @@ segments:
     bss_size: 0x6003B0
     subalign: null
     subsegments:
-      - [0x60, asm, text]
+      - [0x60, c, html_net]
+      - [0x3FC, c, lang_remap]
+      - [0x474, c, html_url]
+      - [0x518, c, save_path]
+      - [0x568, c, html_viewer]
       - [0x854, asm, sceStub_text]
       - [0x2FFC, bin, lib_ent_top]
       - [0x3000, bin, lib_ent]
@@ -39,7 +43,11 @@ segments:
       - [0x3104, bin, rodata_sceResident]
       - [0x3190, bin, rodata_sceNid]
       - [0x47B4, bin, rodata_sceVstub]
-      - [0x47D4, data, data]
+      - [0x47D4, data, data_0]
+      - [0x47E0, .data, lang_remap]
+      - [0x47F8, .data, html_url]
+      - [0x48A0, .data, save_path]
+      - [0x48B0, data, data_1]
       - { start: 0x48C0, type: bss, vram: 0x8808860, name: bss }
   - [0x48C0]
 

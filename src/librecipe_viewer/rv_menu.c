@@ -44,7 +44,7 @@ typedef struct RvOsk {         /* rvosk 0x0880E904 (.bss), 0x1B0 bytes */
         int unk60;
     } params;
     RvOskData data;            /* +0x44 */
-    unsigned short intext[24]; /* +0x78 */
+    unsigned short intext[EUV(24, 25)]; /* +0x78 */
     unsigned short outtext[128]; /* +0xA8 */
     unsigned short *target;    /* +0x1A8 */
     void (*done)(unsigned short *text, int r); /* +0x1AC */
@@ -79,7 +79,11 @@ int sceUtilityOskGetStatus(void);
 void sceGuSync(int mode, int what);
 void *EhPckt_Open(int layer, unsigned int *size);
 int EhPckt_Close(void *list);
+#if VERSION >= VERSION_EU
+void *rv_draw_label(void *list, RvLabel *b, int x, int y, int w);
+#else
 void *rv_draw_label(void *list, RvLabel *b, int x, int y);
+#endif
 void rv_select(void);
 
 int rv_osk_open(unsigned short *text, unsigned short *desc, int maxlen, void (*done)(unsigned short *, int));
@@ -248,7 +252,7 @@ int rv_osk_open(unsigned short *text, unsigned short *desc, int maxlen, void (*d
     YgSys_SoftResetDisable(1);
     rvosk.target = text;
     rvosk.done = done;
-    for (i = 0, s = text, out = in; i < YgSys_wcslen(text) && (int)i < 23; s++, i++) {
+    for (i = 0, s = text, out = in; i < YgSys_wcslen(text) && (int)i < EUV(23, 24); s++, i++) {
         unsigned short c = *s;
 
         if (c == '$') {
@@ -415,7 +419,7 @@ void rv_menu_open(unsigned short kind)
         w->buttons = 2;
         break;
     case 5:
-        w->item_w = 212;
+        w->item_w = EUV(212, 232);
         d->auto_size = 1;
         w->item_h = 19;
         w->count = 2;
@@ -526,5 +530,9 @@ void *rv_menu_draw_item(void *dl, int index, int x, int y)
     b.w = 17;
     b.h = 17;
     b.text = YgSys_GetStrFromResource(rvres_get(0x8033), m->text);
+#if VERSION >= VERSION_EU
+    return rv_draw_label(dl, &b, x, y + 1, 232);
+#else
     return rv_draw_label(dl, &b, x, y + 1);
+#endif
 }

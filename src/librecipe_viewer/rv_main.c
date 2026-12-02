@@ -4,9 +4,12 @@
 /* Entry points of the recipe viewer sub-screen (init / per-frame update): working heap, the lists
    of existing recipes and saved decks, the load -> fade in -> list / recipe / menu -> fade out ->
    release state machine and the result (selected recipe). */
+#include "region.h"
 #include "librecipe_viewer.h"
 #include "game.h"
 #include "card_db.h"
+
+#define RV_HEAP_SIZE EUV(0x400000, 0x420000)
 
 DeckName *YgSys_GetFixRecipeInfo(int i);
 void YgSysDLFile_LoadInit(void *heap);
@@ -46,9 +49,9 @@ void recipe_viewer_init(int mode, RvParams *p)
     }
     rv.mode = mode;
     if (rv.heap == 0) {
-        rv.fpl = sceKernelCreateFpl("", 2, 0, 0x400000, 1, 0);
+        rv.fpl = sceKernelCreateFpl("", 2, 0, RV_HEAP_SIZE, 1, 0);
         sceKernelAllocateFpl(rv.fpl, &rv.fpl_mem, 0);
-        rv.heap = EhHeap_Create(rv.fpl_mem, 0x400000);
+        rv.heap = EhHeap_Create(rv.fpl_mem, RV_HEAP_SIZE);
     }
     n = 0;
     rv.n_recipes = 0;

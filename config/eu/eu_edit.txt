@@ -3,3 +3,11 @@ libduelrecord/drec_main  parts_%c.gim localized texture name
 libconv_machine/cm_main  39 card-pack files (0x8038..0x8045 per-region ocg_packname/packlist)
 libpassword/password_main  key_%c.ehf localized keypad animation (no key.tmf)
 libpassword/draw  scene 5 text2 y spacing 12 (was 16)
+libhtml_view/html_net  sceNetApctlInit stack 0x5400 (was 0x1800)
+libcardalbum/ca_res  icon06_%c.gim, ocglist_%c.gim, 32 cardalbum files (0x1033..0x1040)
+liblimitlist/ll_res  39 card-pack files (0x8038..0x8045 per-region ocg_packname/packlist)
+librecipe_viewer/rv_res  no rodata pad before rvres_lang; 39 card-pack files (0x8038..0x8045)
+librecipe_viewer/rv_draw  rv_draw_label takes max width and uses YgFont_PrintLineFit64
+librecipe_viewer/rv_screen  rv_draw_title uses YgFont_PrintLineFit64 with width 128<<6
+librecipe_viewer/rv_menu  RvOsk.intext[25], menu item width 232 passed to rv_draw_label
+librecipe_viewer/rv_main  FPL/heap size 0x420000 (was 0x400000)

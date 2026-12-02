@@ -4,6 +4,7 @@
 /* Resources of the screen: two packs (deck/all_<l>.ehp with the card art, database/limitlist.ehp
    with the screen's textures, frames and string tables) read asynchronously into the heap and
    mounted, the CIP card picture reader and the BOOT card list; entries looked up by id on demand. */
+#include "region.h"
 #include "liblimitlist.h"
 
 typedef struct LlPack {
@@ -32,7 +33,9 @@ LlPack llres_packs[2] = {
     { 2, 0, "database/limitlist.ehp" },
 };
 
-LlRes llres_table[25] = {
+#define LL_NFILES EUV(25, 39)
+
+LlRes llres_table[LL_NFILES] = {
     { 0x8001, 1, 0, "cis_all.gim" },
     { 0x8002, 1, 0, "ciss.gim" },
     { 0x8006, 1, 0, "panel.gim" },
@@ -58,6 +61,22 @@ LlRes llres_table[25] = {
     { 0x8035, 1, 0, "help_strtbl_label.bin" },
     { 0x8036, 1, 0, "ocg_packname_%c.bin" },
     { 0x8037, 1, 0, "ocg_packlist_%c.bin" },
+#if VERSION >= VERSION_EU
+    { 0x8038, 1, 0, "ocg_packname_j.bin" },
+    { 0x8039, 1, 0, "ocg_packlist_j.bin" },
+    { 0x803A, 1, 0, "ocg_packname_a.bin" },
+    { 0x803B, 1, 0, "ocg_packlist_a.bin" },
+    { 0x803C, 1, 0, "ocg_packname_g.bin" },
+    { 0x803D, 1, 0, "ocg_packlist_g.bin" },
+    { 0x803E, 1, 0, "ocg_packname_f.bin" },
+    { 0x803F, 1, 0, "ocg_packlist_f.bin" },
+    { 0x8040, 1, 0, "ocg_packname_i.bin" },
+    { 0x8041, 1, 0, "ocg_packlist_i.bin" },
+    { 0x8042, 1, 0, "ocg_packname_s.bin" },
+    { 0x8043, 1, 0, "ocg_packlist_s.bin" },
+    { 0x8044, 1, 0, "ocg_packname_b.bin" },
+    { 0x8045, 1, 0, "ocg_packlist_b.bin" },
+#endif
 };
 
 LlRes llres_table2[3] = {
@@ -95,7 +114,7 @@ void llres_init(void)
 {
     memset(&llres_flags, 0, 1);
     llres_flags.ready = 1;
-    qsort(llres_table, 25, sizeof(LlRes), llres_cmp);
+    qsort(llres_table, LL_NFILES, sizeof(LlRes), llres_cmp);
     qsort(llres_table2, 3, sizeof(LlRes), llres_cmp);
 }
 
@@ -206,7 +225,7 @@ void *llres_get(unsigned short id)
 
     if (id & 0x8000) {
         tab = llres_table;
-        n = 25;
+        n = LL_NFILES;
     } else if (id & 0x1000) {
         tab = llres_table2;
         n = 3;

@@ -174,7 +174,11 @@ void *rv_draw_title(void *dl)
     YgFont_SetEhPckt(dl);
     YgFont_SetDefaultColor(0xFFFFFFFF);
     YgFont_SetSize(12, 12);
+#if VERSION >= VERSION_EU
+    YgFont_PrintLineFit64(157 << 6, 3 << 6, 128 << 6, YgSys_GetStrFromResource(rvres_get(0x8033), rv_title_ids[rv.mode]));
+#else
     YgFont_PrintLine64(157 << 6, 3 << 6, 323 << 6, YgSys_GetStrFromResource(rvres_get(0x8033), rv_title_ids[rv.mode]));
+#endif
     return YgFont_GetEhPckt();
 }
 

@@ -8,6 +8,7 @@ rvres_load_pack = 0x08804480; // type:func matched src/librecipe_viewer/rv_res.c
 rvres_get = 0x088045AC; // type:func jp:close usrc:src/librecipe_viewer/rv_res.c
 rvres_loaded_cb = 0x088046E8; // type:func matched src/librecipe_viewer/rv_res.c
 rvres_rodata_pad = 0x0880E570; // type:data
+rvres_lang = 0x0880E570; // type:data alias
 rvres_packs = 0x0880E61C; // type:data
 rvres_table = 0x0880E8BC; // type:data
 rvres_table2 = 0x0880EAAC; // type:data

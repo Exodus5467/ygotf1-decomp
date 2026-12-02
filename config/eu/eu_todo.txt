@@ -2,3 +2,12 @@
 libduelrecord/drec_build  3/4 functions match, drec_tab_rows rewritten for 10-line pages and item table size changed
 libduelrecord/drec_draw  9/10 functions match, drec_draw_scrollbar rewritten (165 words differ)
 libconv_machine/cm_states  11/12 functions match, cm_state_result rewritten for 7-region OCG pack list
+libduel_mgr/dmgr_event  15/31 functions match (-O4,p; 16/31 with -O4,s), cutin and event handlers changed for EU
+libduel_mgr/dmgr_janken  18/26 functions match (-O4,p; 22/26 with -O4,s), dmgr_menu_update and dmgr_jk_pick rewritten
+libduel_mgr/dmgr_main  12/23 functions match (-O4,p; 13/23 with -O4,s), GameState/PlayerSlot layout and voice/start setup changed
+libduel_mgr/dmgr_partner  30/38 functions match (-O4,p; 32/38 with -O4,s), partner UI drawing rewritten for 5 languages
+libduel_mgr/dmgr_result  22/40 functions match (-O4,p; 31/40 with -O4,s), result summary and header rewritten for 5 languages
+libcardalbum/ca_list  14/15 functions match, ca_detail_update rewritten for 7-region OCG pack list
+librecipe_viewer/rv_list  11/12 functions match, rv_info_update rewritten for 7-region OCG pack list
+liblimitlist/ll_list  12/13 functions match, ll_info_update rewritten for 7-region OCG pack list
+liblimitlist/ll_screen  7/8 functions match, ll_draw_row rewritten (315 words differ)

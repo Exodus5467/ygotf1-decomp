@@ -254,10 +254,16 @@ badge:
     return list;
 }
 
+#if VERSION >= VERSION_EU
+void *rv_draw_label(void *list, RvLabel *b, int x, int y, int w)
+#else
 void *rv_draw_label(void *list, RvLabel *b, int x, int y)
+#endif
 {
     RvSprite s;
+#if VERSION < VERSION_EU
     short tx;
+#endif
 
     s.x = x;
     s.y = y;
@@ -271,8 +277,12 @@ void *rv_draw_label(void *list, RvLabel *b, int x, int y)
         YgFont_SetDefaultColor(b->color);
     else
         YgFont_SetDefaultColor(0xFF000000);
+#if VERSION >= VERSION_EU
+    YgFont_PrintLineFit64((short)(x + b->w + 4) << 6, (short)(y + (b->h - 13) / 2) << 6, (w - (b->w + 6)) << 6, b->text);
+#else
     tx = x + b->w + 4;
     YgFont_PrintLine64(tx << 6, (short)(y + (b->h - 13) / 2) << 6, (480 - tx) << 6, b->text);
+#endif
     return YgFont_GetEhPckt();
 }
 

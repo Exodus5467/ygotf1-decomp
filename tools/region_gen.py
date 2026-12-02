@@ -350,10 +350,13 @@ def gen_symbols(mod, symdir, rows, anchors, out, unmapped, stubs=None, U=None, J
             stats.setdefault("dmap", []).append((addr, j, int(sz.group(1), 16) if sz else 0))
         if dedupe and " alias" not in rest:
             if (typ, j) in seen or (typ == "func" and cls != "identical" and j in ident):
-                stats["func_un" if typ == "func" else "data_un"] += 1
-                stats["func" if typ == "func" else "data"] -= 1
-                unmapped.append((mod, name, addr, typ, "dup"))
-                continue
+                if typ == "data":
+                    rest = " alias" + rest
+                else:
+                    stats["func_un"] += 1
+                    stats["func"] -= 1
+                    unmapped.append((mod, name, addr, typ, "dup"))
+                    continue
             seen.add((typ, j))
         lines.append(f"{name} = 0x{j:08X}; // type:{typ}{rest}")
         # splat names an address after the JP address (D_<JP>) in the asm; a C view of that data (alias) must answer
@@ -565,8 +568,10 @@ def gen_ranges(mod, rows, anchors, U, J, stubs=None, bad_names=(), extra=None, d
     for cname, src in files.items():
         for g in re.finditer(r"//\s*@gcc\s+0x[0-9A-Fa-f]+-0x[0-9A-Fa-f]+(?:[ \t]+([\w/]+))?", src):
             parent[g.group(1) or cname + "_gcc"] = cname
-    # ranged files first, then the companions (no @range of their own) that follow their parent
-    order = sorted(files, key=lambda c: c in parent)
+    # non-edited ranged files first (so their verified data/rodata/bss ends populate bmap for adjacent edited files),
+    # then edited ranged files, then the companions (no @range of their own) that follow their parent
+    order = sorted(files, key=lambda c: (c in parent, f"{mod}/{c}" in JP_EDIT))
+    bmap = {}  # US boundary -> target boundary from verified unchanged @data/@rodata/@bss slices
     for cname in order:
         src = files[cname]
         if not re.search(r"//\s*@range\s", src) and cname not in parent:
@@ -587,6 +592,11 @@ def gen_ranges(mod, rows, anchors, U, J, stubs=None, bad_names=(), extra=None, d
                     ja = end(a)
             else:
                 ja, jb = anchors.map(a), anchors.map(b)
+                if edited:
+                    if ja is None:
+                        ja = bmap.get(a)
+                    if jb is None:
+                        jb = bmap.get(b)
                 # one end without an anchor: the other end +/- the size (the byte check below, and the build,
                 # confirm it; a block whose size changed fails both)
                 if ja is None and jb is not None:
@@ -604,9 +614,14 @@ def gen_ranges(mod, rows, anchors, U, J, stubs=None, bad_names=(), extra=None, d
             if k in ("data", "rodata", "bss") and jb - ja != b - a and not (edited and ja < jb):
                 why.append(f"{k} {a:#x}-{b:#x} size changed ({b - a:#x} -> {jb - ja:#x})")
                 continue
+            ok_bytes = True
             if k in ("data", "rodata") and jb - ja == b - a and not edited:
                 if U.masked(a - BASE, b - BASE) != J.masked(ja - BASE, jb - BASE):
                     why.append(f"{k} {a:#x}-{b:#x} bytes differ")
+                    ok_bytes = False
+            if not edited and k in ("data", "rodata", "bss") and jb - ja == b - a and ok_bytes:
+                bmap[a] = ja
+                bmap[b] = jb
             ent["map"][f"{a:#x}"] = ja
             ent["map"][f"{b:#x}"] = jb
         if rng and not edited:

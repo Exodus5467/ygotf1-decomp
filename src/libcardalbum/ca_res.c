@@ -3,6 +3,7 @@
 /* Resources of the screen: database/cardalbum.ehp is read asynchronously into the heap and mounted;
    textures, strings and the binder models (cover, pages, cursor) are looked up by id on demand. The two
    card picture readers (small and large CIP) are opened here, and a queue of card ids is prefetched. */
+#include "region.h"
 #include "libcardalbum.h"
 
 typedef struct CaFile {
@@ -36,17 +37,19 @@ int ca_res_cmp(const void *a, const void *b);
 int ca_pack_loaded(void *pack, int size);
 int ca_bsearch(unsigned short key, void *base, int n, int size);
 
-CaFile ca_files[18] = {
+#define CA_NFILES EUV(18, 32)
+
+CaFile ca_files[CA_NFILES] = {
     { 0x1001, 0, "bg.gim", 0 },
     { 0x1002, 0, "misc.gim", 0 },
     { 0x1003, 0, "hand.gim", 0 },
     { 0x1004, 0, "icon01.gim", 0 },
     { 0x1005, 0, "icon03.gim", 0 },
-    { 0x1006, 0, "icon06.gim", 0 },
+    { 0x1006, 0, EUV("icon06.gim", "icon06_%c.gim"), 0 },
     { 0x1007, 0, "frame.gim", 0 },
     { 0x1008, 0, "spelltrap_%c.gim", 0 },
     { 0x1009, 0, "detail_bg.gim", 0 },
-    { 0x100A, 0, "ocglist.gim", 0 },
+    { 0x100A, 0, EUV("ocglist.gim", "ocglist_%c.gim"), 0 },
     { 0x100B, 0, "dmy_card01.gim", 0 },
     { 0x100C, 0, "dmy_card02.gim", 0 },
     { 0x100D, 0, "dmy_card03.gim", 0 },
@@ -55,6 +58,22 @@ CaFile ca_files[18] = {
     { 0x1030, 0, "strTbl_%c.bin", 0 },
     { 0x1031, 0, "ocg_packname_%c.bin", 0 },
     { 0x1032, 0, "ocg_packlist_%c.bin", 0 },
+#if VERSION >= VERSION_EU
+    { 0x1033, 0, "ocg_packname_j.bin", 0 },
+    { 0x1034, 0, "ocg_packlist_j.bin", 0 },
+    { 0x1035, 0, "ocg_packname_a.bin", 0 },
+    { 0x1036, 0, "ocg_packlist_a.bin", 0 },
+    { 0x1037, 0, "ocg_packname_g.bin", 0 },
+    { 0x1038, 0, "ocg_packlist_g.bin", 0 },
+    { 0x1039, 0, "ocg_packname_f.bin", 0 },
+    { 0x103A, 0, "ocg_packlist_f.bin", 0 },
+    { 0x103B, 0, "ocg_packname_i.bin", 0 },
+    { 0x103C, 0, "ocg_packlist_i.bin", 0 },
+    { 0x103D, 0, "ocg_packname_s.bin", 0 },
+    { 0x103E, 0, "ocg_packlist_s.bin", 0 },
+    { 0x103F, 0, "ocg_packname_b.bin", 0 },
+    { 0x1040, 0, "ocg_packlist_b.bin", 0 },
+#endif
 };
 
 CaModel ca_models[5] = {
@@ -69,7 +88,7 @@ void ca_res_init(void)
 {
     memset(&ca_res, 0, 0x26);
     ca_res.ready = 1;
-    qsort(ca_files, 18, sizeof(CaFile), ca_res_cmp);
+    qsort(ca_files, CA_NFILES, sizeof(CaFile), ca_res_cmp);
     qsort(ca_models, 5, sizeof(CaModel), ca_res_cmp);
 }
 
@@ -162,7 +181,7 @@ void *ca_res_get(unsigned short id)
 {
     CaFile *f;
     void *pack;
-    int i = ca_bsearch(id, ca_files, 18, sizeof(CaFile));
+    int i = ca_bsearch(id, ca_files, CA_NFILES, sizeof(CaFile));
 
     if (i < 0)
         return 0;

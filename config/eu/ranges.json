@@ -1,6 +1,79 @@
 {
  "BOOT": {},
- "libcardalbum": {},
+ "libcardalbum": {
+  "ca_draw": {
+   "map": {
+    "0x8805ca4": 142630052,
+    "0x880681c": 142632988,
+    "0x880dba0": 142663200,
+    "0x880dc50": 142663376
+   },
+   "qualified": true,
+   "why": ""
+  },
+  "ca_gfx": {
+   "map": {
+    "0x8804d08": 142626056,
+    "0x8805ca4": 142630052,
+    "0x880da40": 142662848,
+    "0x880dba0": 142663200
+   },
+   "qualified": true,
+   "why": ""
+  },
+  "ca_index": {
+   "map": {
+    "0x8808e5c": 142642908,
+    "0x8809b30": 142646192,
+    "0x880dcb8": 142663480,
+    "0x880dd08": 142663560
+   },
+   "qualified": true,
+   "why": ""
+  },
+  "ca_input": {
+   "map": {
+    "0x880681c": 142632988,
+    "0x8807cd0": 142638288,
+    "0x880d694": 142661396,
+    "0x880d6ac": 142661420
+   },
+   "qualified": true,
+   "why": ""
+  },
+  "ca_list": {
+   "map": {
+    "0x8807cd0": 142638288,
+    "0x8808e5c": 142642908,
+    "0x880dc50": 142663376,
+    "0x880dcb8": 142663480
+   },
+   "qualified": false,
+   "why": "ca_detail_update is medium"
+  },
+  "ca_main": {
+   "map": {
+    "0x8804000": 142622720,
+    "0x8804408": 142623752,
+    "0x880d670": 142661360,
+    "0x880d694": 142661396,
+    "0x880d6ac": 142661420,
+    "0x880d6b0": 142661424
+   },
+   "qualified": true,
+   "why": ""
+  },
+  "ca_res": {
+   "map": {
+    "0x8804408": 142623752,
+    "0x8804d08": 142626056,
+    "0x880d6b0": 142661424,
+    "0x880da40": 142662848
+   },
+   "qualified": true,
+   "why": ""
+  }
+ },
  "libcharalist": {
   "cl_draw": {
    "map": {
@@ -96,7 +169,62 @@
  "libdeck_tutorial": {},
  "libduel_draw": {},
  "libduel_eng": {},
- "libduel_mgr": {},
+ "libduel_mgr": {
+  "dmgr_event": {
+   "map": {
+    "0x8805ff8": 142631076,
+    "0x8808a20": 142641848,
+    "0x8819d90": 142712596,
+    "0x8819f34": 142713016,
+    "0x881a1d4": 142713728,
+    "0x881a6f8": 142715044
+   },
+   "qualified": false,
+   "why": "uses dmgr_cutin_attack, which has no EU address; dmgr_cutin_card is medium"
+  },
+  "dmgr_janken": {
+   "map": {
+    "0x8808a20": 142641848,
+    "0x880c8e8": 142657912,
+    "0x881a6f8": 142715044,
+    "0x881a774": 142715168
+   },
+   "qualified": false,
+   "why": "rodata 0x8819f34-0x8819ff8 size changed (0xc4 -> 0xc8); dmgr_menu_update is small"
+  },
+  "dmgr_main": {
+   "map": {
+    "0x8804000": 142622720,
+    "0x8805ff8": 142631076,
+    "0x8819d20": 142712484,
+    "0x8819d90": 142712596
+   },
+   "qualified": false,
+   "why": "data 0x881a14c-0x881a1d4 not mappable; rodata 0x8819d20-0x8819d90 bytes differ; dmgr_start_free reaches 0x931c5d8 (offset 0x928 into a symbol) at another offset in JP"
+  },
+  "dmgr_partner": {
+   "map": {
+    "0x880c8e8": 142657912,
+    "0x880f9c0": 142670644,
+    "0x8819ff8": 142713216,
+    "0x881a0d0": 142713432,
+    "0x881a774": 142715168,
+    "0x881b9b0": 142719836
+   },
+   "qualified": false,
+   "why": "dmgr_pt_setup reaches 0x881a024 (offset 0x68 into a symbol) at another offset in JP; dmgr_pt_fill is medium"
+  },
+  "dmgr_result": {
+   "map": {
+    "0x881a0d0": 142713432,
+    "0x881a14c": 142713556,
+    "0x881b9b0": 142719836,
+    "0x881bc88": 142720564
+   },
+   "qualified": false,
+   "why": "range 0x880f9c0-0x8815888 not mappable; dmgr_result_update reaches 0x881a0d0 (offset 0x114 into a symbol) at another offset in JP; uses dmgr_res_bob2, which has no EU address"
+  }
+ },
  "libduelrecord": {
   "drec_build": {
    "map": {},
@@ -125,7 +253,54 @@
   }
  },
  "libfield": {},
- "libhtml_view": {},
+ "libhtml_view": {
+  "html_net": {
+   "map": {
+    "0x8804000": 142622720,
+    "0x880439c": 142623644
+   },
+   "qualified": true,
+   "why": ""
+  },
+  "html_url": {
+   "map": {
+    "0x8804414": 142623764,
+    "0x88044b8": 142623928,
+    "0x8808788": 142641048,
+    "0x8808830": 142641216
+   },
+   "qualified": true,
+   "why": ""
+  },
+  "html_viewer": {
+   "map": {
+    "0x8804508": 142624008,
+    "0x88047f4": 142624756
+   },
+   "qualified": true,
+   "why": ""
+  },
+  "lang_remap": {
+   "map": {
+    "0x880439c": 142623644,
+    "0x8804414": 142623764,
+    "0x8808770": 142641024,
+    "0x8808788": 142641048
+   },
+   "qualified": true,
+   "why": ""
+  },
+  "save_path": {
+   "map": {
+    "0x88044b8": 142623928,
+    "0x8804508": 142624008,
+    "0x8808830": 142641216,
+    "0x8808840": 142641232
+   },
+   "qualified": true,
+   "why": ""
+  }
+ },
  "liblabo": {
   "labo_menu": {
    "map": {
@@ -148,7 +323,92 @@
    "why": ""
   }
  },
- "liblimitlist": {},
+ "liblimitlist": {
+  "ll_draw": {
+   "map": {
+    "0x8804128": 142623016,
+    "0x8805948": 142629192,
+    "0x880d230": 142660320,
+    "0x880d2b4": 142660452
+   },
+   "qualified": true,
+   "why": ""
+  },
+  "ll_list": {
+   "map": {
+    "0x880740c": 142636080,
+    "0x8808934": 142641624,
+    "0x880d634": 142661796,
+    "0x880d63c": 142661804
+   },
+   "qualified": false,
+   "why": "ll_info_update is small"
+  },
+  "ll_main": {
+   "map": {
+    "0x88060c4": 142631108,
+    "0x8806490": 142632080,
+    "0x880d09c": 142659916,
+    "0x880d0bc": 142659948,
+    "0x880d5e8": 142661720,
+    "0x880d5ec": 142661724
+   },
+   "qualified": true,
+   "why": ""
+  },
+  "ll_menu": {
+   "map": {
+    "0x8808934": 142641624,
+    "0x8809538": 142644700,
+    "0x880d63c": 142661804,
+    "0x880d640": 142661808
+   },
+   "qualified": true,
+   "why": ""
+  },
+  "ll_res": {
+   "map": {
+    "0x8805a00": 142629376,
+    "0x88060c4": 142631108,
+    "0x880d094": 142659908,
+    "0x880d09c": 142659916,
+    "0x880d2b4": 142660452,
+    "0x880d5e8": 142661720
+   },
+   "qualified": true,
+   "why": ""
+  },
+  "ll_screen": {
+   "map": {
+    "0x8806490": 142632080,
+    "0x880740c": 142636080,
+    "0x880d5ec": 142661724,
+    "0x880d634": 142661796
+   },
+   "qualified": false,
+   "why": "ll_draw_row is small"
+  },
+  "ll_scroll": {
+   "map": {
+    "0x8805948": 142629192,
+    "0x8805a00": 142629376
+   },
+   "qualified": true,
+   "why": ""
+  },
+  "ll_util": {
+   "map": {
+    "0x8804000": 142622720,
+    "0x8804128": 142623016,
+    "0x880d06c": 142659868,
+    "0x880d094": 142659908,
+    "0x880d0bc": 142659948,
+    "0x880d230": 142660320
+   },
+   "qualified": true,
+   "why": ""
+  }
+ },
  "libpassword": {
   "draw": {
    "map": {
@@ -193,7 +453,82 @@
    "why": ""
   }
  },
- "librecipe_viewer": {},
+ "librecipe_viewer": {
+  "rv_draw": {
+   "map": {
+    "0x8804918": 142625048,
+    "0x8805874": 142628992,
+    "0x880e888": 142666456,
+    "0x880e88c": 142666460
+   },
+   "qualified": true,
+   "why": ""
+  },
+  "rv_list": {
+   "map": {
+    "0x8807a44": 142637648,
+    "0x8809274": 142643968
+   },
+   "qualified": false,
+   "why": "rv_info_update is medium"
+  },
+  "rv_main": {
+   "map": {
+    "0x880a248": 142648024,
+    "0x880a99c": 142649900,
+    "0x880e544": 142665172,
+    "0x880e564": 142665204,
+    "0x880e8d4": 142666532,
+    "0x880e8d8": 142666536
+   },
+   "qualified": true,
+   "why": ""
+  },
+  "rv_menu": {
+   "map": {
+    "0x8809274": 142643968,
+    "0x880a248": 142648024,
+    "0x880e50c": 142665116,
+    "0x880e544": 142665172,
+    "0x880e8bc": 142666508,
+    "0x880e8d4": 142666532
+   },
+   "qualified": true,
+   "why": ""
+  },
+  "rv_res": {
+   "map": {
+    "0x8804000": 142622720,
+    "0x8804778": 142624632,
+    "0x880e4d4": 142665072,
+    "0x880e4e8": 142665080,
+    "0x880e564": 142665204,
+    "0x880e888": 142666456
+   },
+   "qualified": true,
+   "why": ""
+  },
+  "rv_screen": {
+   "map": {
+    "0x8805874": 142628992,
+    "0x8807a44": 142637648,
+    "0x880e88c": 142666460,
+    "0x880e8bc": 142666508
+   },
+   "qualified": true,
+   "why": ""
+  },
+  "rv_util": {
+   "map": {
+    "0x8804778": 142624632,
+    "0x8804918": 142625048,
+    "0x880e4e8": 142665080,
+    "0x880e50c": 142665116
+   },
+   "qualified": true,
+   "why": ""
+  }
+ },
  "libselect_card": {},
  "libshop": {},
  "libstory": {},

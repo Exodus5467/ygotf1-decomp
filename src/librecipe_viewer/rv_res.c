@@ -5,6 +5,7 @@
    already has it in memory, and deck/recipe_view_<l>.ehp with the screen's textures and frames)
    read asynchronously into the heap and mounted, the CIP card picture reader and the BOOT card
    list; entries looked up by id on demand. Same code as liblimitlist's ll_res.c. */
+#include "region.h"
 #include "librecipe_viewer.h"
 
 typedef struct RvPack {
@@ -26,7 +27,9 @@ void rvres_free_all(void);
 void *rvres_load_pack(unsigned short id);
 int rvres_loaded_cb(void *pack, int size);
 
+#if VERSION < VERSION_EU
 const int rvres_rodata_pad[3] = { 0, 0, 0 };             /* start of the module's read-only data */
+#endif
 static const unsigned char rvres_lang[8] = "jegfis";   /* language letters by YgSys_GetLang() */
 
 RvPack rvres_packs[2] = {
@@ -34,7 +37,9 @@ RvPack rvres_packs[2] = {
     { 2, 0, "deck/recipe_view_%c.ehp" },
 };
 
-RvRes rvres_table[25] = {
+#define RV_NFILES EUV(25, 39)
+
+RvRes rvres_table[RV_NFILES] = {
     { 0x8001, 1, 0, "cis_all.gim" },
     { 0x8002, 1, 0, "ciss.gim" },
     { 0x8006, 1, 0, "panel.gim" },
@@ -60,6 +65,22 @@ RvRes rvres_table[25] = {
     { 0x8035, 1, 0, "help_strtbl_label.bin" },
     { 0x8036, 1, 0, "ocg_packname_%c.bin" },
     { 0x8037, 1, 0, "ocg_packlist_%c.bin" },
+#if VERSION >= VERSION_EU
+    { 0x8038, 1, 0, "ocg_packname_j.bin" },
+    { 0x8039, 1, 0, "ocg_packlist_j.bin" },
+    { 0x803A, 1, 0, "ocg_packname_a.bin" },
+    { 0x803B, 1, 0, "ocg_packlist_a.bin" },
+    { 0x803C, 1, 0, "ocg_packname_g.bin" },
+    { 0x803D, 1, 0, "ocg_packlist_g.bin" },
+    { 0x803E, 1, 0, "ocg_packname_f.bin" },
+    { 0x803F, 1, 0, "ocg_packlist_f.bin" },
+    { 0x8040, 1, 0, "ocg_packname_i.bin" },
+    { 0x8041, 1, 0, "ocg_packlist_i.bin" },
+    { 0x8042, 1, 0, "ocg_packname_s.bin" },
+    { 0x8043, 1, 0, "ocg_packlist_s.bin" },
+    { 0x8044, 1, 0, "ocg_packname_b.bin" },
+    { 0x8045, 1, 0, "ocg_packlist_b.bin" },
+#endif
 };
 
 RvRes rvres_table2[3] = {
@@ -97,7 +118,7 @@ void rvres_init(void)
 {
     memset(&rvres_flags, 0, 1);
     rvres_flags.ready = 1;
-    qsort(rvres_table, 25, sizeof(RvRes), rvres_cmp);
+    qsort(rvres_table, RV_NFILES, sizeof(RvRes), rvres_cmp);
     qsort(rvres_table2, 3, sizeof(RvRes), rvres_cmp);
 }
 
@@ -229,7 +250,7 @@ void *rvres_get(unsigned short id)
         n = 3;
     } else {
         tab = rvres_table;
-        n = 25;
+        n = RV_NFILES;
     }
     i = rvres_bsearch(id, tab, n);
     if (i < 0)

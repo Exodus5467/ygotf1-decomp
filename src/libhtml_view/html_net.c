@@ -3,6 +3,7 @@
    viewer needs: net modules, sceNet/Inet/Resolver/Apctl, then SSL, HTTP, HTTPS and the cookie store. */
 #include "psp.h"
 #include "ehsys.h"
+#include "region.h"
 
 void YgSys_ModeShift_Return(int scene, int arg);
 int sceNetInit(int poolsize, int calloutprio, int calloutstack, int netintrprio, int netintrstack);
@@ -150,7 +151,7 @@ int html_net_init(void)
         html_net_term();
         return r;
     }
-    r = sceNetApctlInit(0x1800, 48);
+    r = sceNetApctlInit(EUV(0x1800, 0x5400), 48);
     if (r < 0) {
         html_net_term();
         return r;
