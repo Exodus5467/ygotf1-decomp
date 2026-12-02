@@ -45,7 +45,14 @@ BIN_OBJS := $(BIN_SRCS:%.bin=$(B)/%.bin.o)
 
 # split first in a sub-make: the object lists above are computed when the Makefile is parsed,
 # so the asm files must already exist when the link rule is evaluated.
+# The splat config is refreshed from the @range/@asm headers first and rewritten only when it changes: after a
+# promotion (an `// @asm` line removed) the yaml changes, so the module is re-split and the stale .s of the
+# promoted function is not linked next to its C (which failed with "multiple definition").
 all:
+	@mkdir -p $(B)
+	@python3 tools/splat_config.py $(MODULE) > $(B)/$(MODULE).yaml.new
+	@cmp -s $(B)/$(MODULE).yaml.new $(CFGDIR)/$(MODULE).yaml && rm -f $(B)/$(MODULE).yaml.new \
+	  || { mv $(B)/$(MODULE).yaml.new $(CFGDIR)/$(MODULE).yaml; echo "$(CFGDIR)/$(MODULE).yaml regenerated"; }
 	$(MAKE) --no-print-directory $(LD_SCRIPT)
 	$(MAKE) --no-print-directory $(OUT)
 
@@ -96,7 +103,6 @@ check-all:
 # full gate before a commit: regenerate the splat config from the @range/@data headers, re-split,
 # check $(MODULE), refresh the generated imports of every symbols file, check all modules.
 verify:
-	python3 tools/splat_config.py $(MODULE) > $(CFGDIR)/$(MODULE).yaml
 	rm -rf $(B)/asm/$(MODULE)
 	@$(MAKE) --no-print-directory check 2>&1 | tail -1 | grep -qx MATCH || { echo "$(MODULE) BAD"; exit 1; }
 	python3 tools/link_map.py $(ELFDIR) $(SYMDIR) tools/psp_nids.txt >/dev/null

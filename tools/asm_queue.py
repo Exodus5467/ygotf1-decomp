@@ -1,15 +1,15 @@
 #!/usr/bin/env python3
 """Work queue for matching the functions kept in @asm (docs/matching.md). Reads the objdiff report
-(build/objdiff/report.json: tools/objdiff_gen.py, then tools/bytematch.py) and writes docs/original/matching_queue.tsv:
+(build/objdiff/report.json: tools/objdiff_gen.py, then tools/bytematch.py) and writes docs/matching_queue.tsv:
 every function with C that does not match yet, easiest first (highest fuzzy %, then smallest).
 Left out: GCC-compiled SDK files of BOOT (files with `__MWERKS__` asm functions, a separate track) and the
-functions in docs/original/matching_skip.tsv (known unfixable, so no session retries them).
-usage: asm_queue.py                    regenerate docs/original/matching_queue.tsv from the report
+functions in docs/matching_skip.tsv (known unfixable, so no session retries them).
+usage: asm_queue.py                    regenerate docs/matching_queue.tsv from the report
        asm_queue.py --next [N] [MOD]   print the next N entries (default 10), optionally of one module
        asm_queue.py --check            sanity check of the committed queue"""
 import json, os, re, sys
 
-QUEUE, SKIP, REPORT = "docs/original/matching_queue.tsv", "docs/original/matching_skip.tsv", "build/objdiff/report.json"
+QUEUE, SKIP, REPORT = "docs/matching_queue.tsv", "docs/matching_skip.tsv", "build/objdiff/report.json"
 HEAD = "fuzzy\tsize\tmodule\tfunction\taddress\tfile"
 
 

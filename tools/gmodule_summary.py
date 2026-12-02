@@ -1,7 +1,7 @@
 #!/usr/bin/env python3
 """Summarize each exported gmodule decompilation (build/decomp/<m>/index.tsv + module_entry.c) as a Markdown table:
 role (scene/library), scene main/exit, function count, biggest function, distinct libehsys calls, top engine calls.
-usage: gmodule_summary.py build/decomp symbols > docs/original/gmodules.md"""
+usage: gmodule_summary.py build/decomp symbols > docs/gmodules.md"""
 import collections
 import glob
 import os
