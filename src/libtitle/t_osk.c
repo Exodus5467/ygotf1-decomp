@@ -3,6 +3,7 @@
 /* On-screen keyboard of the title (the same code as librecipe_viewer's and libselect_card's): opens
    the SceUtility OSK on a text and copies the result back when it is closed. */
 #include "libtitle.h"
+#include "region.h"
 
 typedef struct TOskData {     /* SceUtilityOskData */
     int unk00;
@@ -41,7 +42,7 @@ typedef struct TOsk {         /* tosk 0x09433CC8 (.bss), 0x1B0 bytes */
     unsigned char pad1[3];
     TOskParams params;         /* +0x04 */
     TOskData data;            /* +0x44 */
-    unsigned short intext[24]; /* +0x78 */
+    unsigned short intext[EUV(24, 25)]; /* +0x78 */
     unsigned short outtext[128]; /* +0xA8 */
     unsigned short *target;    /* +0x1A8 */
     void (*done)(unsigned short *text, int r); /* +0x1AC */
@@ -76,7 +77,7 @@ int tosk_open(unsigned short *text, unsigned short *desc, int maxlen, void (*don
     YgSys_SoftResetDisable(1);
     tosk.target = text;
     tosk.done = done;
-    for (i = 0, s = text, o = in; i < YgSys_wcslen(text) && (int)i < 23; s++, i++) {
+    for (i = 0, s = text, o = in; i < YgSys_wcslen(text) && (int)i < EUV(23, 24); s++, i++) {
         unsigned short c = *s;
         if (c == '$') {
             if (dollar) {

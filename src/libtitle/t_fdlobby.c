@@ -5,6 +5,7 @@
    panel, the vs CPU entry, the option list drawing, the character pick (libcharalist) and the entry
    message. */
 #include "libtitle.h"
+#include "region.h"
 
 void *tpt_sprite_def(void *list, int i, short x, short y);
 void YgFont_SetSize(int w, int h);
@@ -683,9 +684,9 @@ void tfd_vscpu_entry_update(void)
                     YgSys_UpdateTrunk(card, 1);
                     YgSys_UpdateTrunk(card, 1);
                     YgSys_UpdateTrunk(card, 1);
-                    tfd_show_msgbox(w, 0x75);
+                    tfd_show_msgbox(w, EUV(0x75, 0x76));
                 } else {
-                    tfd_show_msgbox(w, 0x76);
+                    tfd_show_msgbox(w, EUV(0x76, 0x77));
                 }
                 t->step = 0x14;
                 YgSys_SndPlaySE(0x621A);

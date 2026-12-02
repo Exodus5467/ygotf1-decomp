@@ -4,6 +4,7 @@
    button icon with its label, the shade over a pane and its list tab, and the bubble beside the
    scroll bar with the sort value of the cursor's card. */
 #include "libdeck.h"
+#include "region.h"
 
 #define PT(x, y) ((unsigned short)(x) | (unsigned short)(y) << 16)
 #define DK_ENT(l, i) ((i) >= (l)->count ? 0 : &(l)->ents[(l)->order[i]])
@@ -26,7 +27,11 @@ void *dk_draw_icon_b(void *list, int pos, unsigned short id, void *gim);
 void *dk_draw_icon_c(void *list, int pos, unsigned short id, void *gim);
 void *dk_draw_icon_d(void *list, int pos, unsigned short id, void *gim);
 void *dk_draw_icon_e(void *list, int pos, unsigned short id, void *gim);
+#if VERSION >= VERSION_EU
+void *dk_draw_icon_text(void *list, DkIconText *t, int x, int y, int w);
+#else
 void *dk_draw_icon_text(void *list, DkIconText *t, int x, int y);
+#endif
 unsigned int dk_tab_pos(unsigned short tab);
 
 void *dk_draw_type_icon(void *list, unsigned short x, unsigned short y, unsigned short type)
@@ -55,7 +60,11 @@ void *dk_draw_pack_icon(void *list, unsigned short x, unsigned short y, unsigned
 }
 
 /* a button icon and its label */
+#if VERSION >= VERSION_EU
+void *dk_draw_button(void *list, DkButton *b, int x, int y, int w, unsigned int color)
+#else
 void *dk_draw_button(void *list, DkButton *b, int x, int y, unsigned int color)
+#endif
 {
     DkIconText t;
 
@@ -67,7 +76,11 @@ void *dk_draw_button(void *list, DkButton *b, int x, int y, unsigned int color)
     t.gim = dk_res_get(b->res);
     t.text = YgSys_GetStrFromResource(dk_res_get(0x8033), b->text);
     t.color = color;
+#if VERSION >= VERSION_EU
+    return dk_draw_icon_text(list, &t, x, y, w);
+#else
     return dk_draw_icon_text(list, &t, x, y);
+#endif
 }
 
 /* darkens pane side and, with show_tab, its list tab */

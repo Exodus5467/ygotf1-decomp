@@ -211,10 +211,10 @@ int dk_flight_open(void)
     it->style = 2;
     it->x = dk_flight->x;
     it->y = dk_flight->y;
-    it->w = VER(0xAE, 0xE0);
+    it->w = VER(0xAE, EUV(0xE0, 0x100));
     it->h = 0x27;
     it->color = 0xFFFFFFFF;
-    if (dk_flight->w <= VER(0x57, 0x70))
+    if (dk_flight->w <= VER(0x57, EUV(0x70, 0x80)))
         it->tab = 3;
     else
         it->tab = 4;
@@ -757,8 +757,8 @@ void dk_flight_window_pos(void)
     unsigned short off = tp;
     unsigned short len = tp >> 16;
 
-    if (lay->w < off + VER(0xAE, 0xE0))
-        dk_flight->x = lay->x + lay->w - VER(0xAE, 0xE0);
+    if (lay->w < off + VER(0xAE, EUV(0xE0, 0x100)))
+        dk_flight->x = lay->x + lay->w - VER(0xAE, EUV(0xE0, 0x100));
     else
         dk_flight->x = lay->x + off;
     dk_flight->w = (unsigned int)len / 2 + (lay->x + off) - dk_flight->x;

@@ -1,0 +1,3 @@
+# module  symbol  address -- EU data tools/region_gen.py cannot place, read from the EU code
+libdeck dk_scene_data 0x088245AC
+libdeck dk_heap_mem 0x088245C0

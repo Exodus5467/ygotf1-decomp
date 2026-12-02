@@ -4,6 +4,7 @@
    in the game's strings and single in the keyboard's), then run it with the fade until it closes and
    copy the result back. */
 #include "libdeck.h"
+#include "region.h"
 
 typedef struct DkOskData {             /* SceUtilityOskData */
     int unk00;
@@ -42,7 +43,7 @@ typedef struct DkOsk {                 /* dk_osk 0x095D2734 (.bss), 0x1B0 bytes 
     unsigned char pad1[3];
     DkOskParams params;                /* +0x04 */
     DkOskData data;                    /* +0x44 */
-    unsigned short intext[24];         /* +0x78 */
+    unsigned short intext[EUV(24, 25)];         /* +0x78 */
     unsigned short outtext[128];       /* +0xA8 */
     unsigned short *target;            /* +0x1A8 */
     void (*done)(unsigned short *text, int r); /* +0x1AC */
@@ -79,7 +80,7 @@ int dk_osk_open(unsigned short *text, unsigned short *desc, int maxlen, void (*d
     YgSys_SoftResetDisable(1);
     dk_osk.target = text;
     dk_osk.done = done;
-    for (i = 0, s = text, o = in; i < YgSys_wcslen(text) && (int)i < 23; s++, i++) {
+    for (i = 0, s = text, o = in; i < YgSys_wcslen(text) && (int)i < EUV(23, 24); s++, i++) {
         unsigned short c = *s;
         if (c == '$') {
             if (dollar) {

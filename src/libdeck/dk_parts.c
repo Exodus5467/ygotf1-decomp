@@ -6,6 +6,7 @@
    tile, the kind frame of a list row, the per-card counters, the scroll bar with its blinking
    arrows, the analog scroll and the button help window. */
 #include "libdeck.h"
+#include "region.h"
 #include "allegrex.h"
 
 #define MIN(a, b) ((a) < (b) ? (a) : (b))
@@ -592,7 +593,11 @@ void *dk_draw_counters(void *list, DkPt pos, DkCounter *c, void *gim_strip, void
 
 
 /* an icon with a text on its right */
+#if VERSION >= VERSION_EU
+void *dk_draw_icon_text(void *list, DkIconText *t, int x, int y, int w)
+#else
 void *dk_draw_icon_text(void *list, DkIconText *t, int x, int y)
+#endif
 {
     DkSprite s;
     short tx;
@@ -612,7 +617,11 @@ void *dk_draw_icon_text(void *list, DkIconText *t, int x, int y)
         YgFont_SetDefaultColor(0xFF000000);
     tx = x + t->w + 4;
     ty = y + (t->h - 13) / 2;
+#if VERSION >= VERSION_EU
+    YgFont_PrintLineFit64(tx << 6, ty << 6, (w - (t->w + 6)) << 6, t->text);
+#else
     YgFont_PrintLine64(tx << 6, ty << 6, (480 - tx) << 6, t->text);
+#endif
     return YgFont_GetEhPckt();
 }
 

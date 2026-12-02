@@ -313,7 +313,7 @@ void *tcfg_row(void *list, TCfg *c, int group, int row, unsigned char sel, int x
         tx = x + 8;
         ty = y + 5;
     } else {
-        tx = x + 16;
+        tx = x + EUV(16, 10);
         ty = y + 5 + row * 17;
     }
     switch (group) {
@@ -323,7 +323,7 @@ void *tcfg_row(void *list, TCfg *c, int group, int row, unsigned char sel, int x
         break;
     case 1:
         id = row + 2;
-        w = 120;
+        w = EUV(120, 123);
         break;
     case 2:
         id = row + 3;
@@ -331,10 +331,10 @@ void *tcfg_row(void *list, TCfg *c, int group, int row, unsigned char sel, int x
         if (YgSys_GetLang() != 0 && id > 3)
             id++;
         if (id > 3)
-            w = 75;
+            w = EUV(75, 92);
         break;
     case 3:
-        w = 112;
+        w = EUV(112, 122);
         switch (row) {
         default:
             id = 7;
@@ -425,7 +425,7 @@ void *tcfg_row(void *list, TCfg *c, int group, int row, unsigned char sel, int x
             list = tcfg_arrows(list, c, cx - 12, ty, val, max);
         break;
     case 3:
-        cx = x + 94;
+        cx = x + EUV(94, 106);
         if (YgSys_GetLang() != 0) {
             switch (row) {
             case 1:

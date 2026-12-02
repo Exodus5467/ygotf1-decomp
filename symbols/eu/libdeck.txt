@@ -20,8 +20,6 @@ dk_exit = 0x0880BAB4; // type:func matched src/libdeck/dk_main.c
 dk_draw = 0x0880BB88; // type:func matched src/libdeck/dk_main.c
 dk_draw_exit = 0x0880BC30; // type:func matched src/libdeck/dk_main.c
 dk_setup = 0x0880BC38; // type:func matched src/libdeck/dk_main.c
-dk_scene_data = 0x08823F7C; // type:data jpaddr:0x08823F7C
-dk_heap_mem = 0x08823F90; // type:data jpaddr:0x08823F90
 dk_scene_arg = 0x095D2764; // type:data
 dk_profile = 0x095D2776; // type:data
 dk_deck_name = 0x095D2720; // type:data
@@ -429,6 +427,8 @@ dk_draw_hist_item = 0x0881A4BC; // type:func matched src/libdeck/dk_word.c
 dk_draw_word_bar = 0x0881A594; // type:func matched src/libdeck/dk_word.c
 dk_word_input_done = 0x0881A7A0; // type:func matched src/libdeck/dk_word.c
 dk_word = 0x095D2A60; // type:data
+dk_scene_data = 0x088245AC; // type:data
+dk_heap_mem = 0x088245C0; // type:data
 // --- generated imports below (tools/link_map.py); edit lines above only ---
 sceCccUTF8toUTF16 = 0x0881E9CC; // type:func import:libehsys nid:00D1378F
 sceCccStrlenUTF16 = 0x0881E9D4; // type:func import:libehsys nid:4BDEB2A8

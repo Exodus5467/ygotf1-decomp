@@ -15,7 +15,7 @@ A single `src/` builds the three versions; `VERSION=jp|us|eu` selects one (defau
 - Differences are deltas over the JP code: `#if VERSION == VERSION_JP ... #else ... #endif`, `#if VERSION >= VERSION_US` (what the localized versions changed), `VER(jp, us)` for a constant, `FXID(n)` with the JP numbering of effect ids (`include/region.h`).
 - `symbols/us/` remains the hand-maintained table (names, `matched src/...`); `symbols/jp/` and `config/jp/ranges.json` are generated from it (`tools/region_gen.py`), and the JP build compiles only the qualified files (`tools/region_srcs.py`). The matching and port tooling (`asm_try.sh`, `permute.py`, `host_*.py`, `objdiff_gen.py` ...) follows the US table and uses `VERSION=us` by default.
 - Gate: `make VERSION=us check-all` and `make VERSION=jp check-all`, 23/23 each.
-- EU (ULES-00600): BOOT, `libduel_eng`, `libduel_draw` and `libdeck_swap` use `-O4,s` (`config/eu/flags.json`; `libduel_mgr` is mixed and stays at `-O4,p` with per-file overrides as needed); see `exdocs/eu-map.md`.
+- EU (ULES-00600): BOOT, `libduel_eng`, `libduel_draw` and `libdeck_swap` use `-O4,s` (`config/eu/flags.json`; `libduel_mgr` is mixed and stays at `-O4,p` with per-file overrides as needed); see `exdocs/eu-map.md`. Data symbols the EU map cannot place are listed by hand in `config/eu/eu_syms.txt` (read by `tools/region_gen.py`).
 
 ## Original BOOT files
 

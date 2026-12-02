@@ -662,6 +662,28 @@ def gen_ranges(mod, rows, anchors, U, J, stubs=None, bad_names=(), extra=None, d
     return res
 
 
+def hand_syms(path, mod):
+    """[(name, addr)] of `mod` in config/<v>/<v>_syms.txt: data addresses read by hand from the target's code."""
+    try:
+        rows = [ln.split() for ln in open(path, encoding="utf8") if ln.strip() and not ln.startswith("#")]
+    except OSError:
+        return []
+    return [(n, int(a, 16)) for m, n, a in rows if m == mod]
+
+
+def add_hand_syms(path, mod, symfile, unmapped):
+    """Adds the hand-read data symbols to `symfile` and drops them from `unmapped`."""
+    hand = hand_syms(path, mod)
+    if not hand:
+        return
+    names = {n for n, _ in hand}
+    unmapped[:] = [r for r in unmapped if not (r[0] == mod and r[1] in names)]
+    lines = [ln for ln in open(symfile, encoding="utf8").read().split("\n") if ln.split(" ", 1)[0] not in names]
+    at = next((i for i, ln in enumerate(lines) if ln.startswith(HEAD)), len(lines))
+    lines[at:at] = [f"{n} = 0x{a:08X}; // type:data" for n, a in hand]
+    open(symfile, "w", newline="\n").write("\n".join(lines).rstrip("\n") + "\n")
+
+
 def selftest():
     src = "a\n#if VERSION == VERSION_JP\nb\n#else\nc\n#endif\n#if VERSION >= VERSION_US\nd\n#endif\n#if 0\ne\n#endif"
     jt = jp_text(src)
@@ -765,6 +787,7 @@ def main():
         exps = export_map(U, J)
         st = gen_symbols(mod, a.sym, rows, an, a.out, unmapped, stub_map(U, J) if mod == "BOOT" else None, U, J,
                          dedupe=True, ver=ver, exps=exps)
+        add_hand_syms(os.path.join(cfg_dir, f"{ver}_syms.txt"), mod, os.path.join(a.out, mod + ".txt"), unmapped)
         if a.asm_only:
             updates[mod] = {}
             print(f"{mod:18} anchors={len(an.pairs):5} func {st['func']}/{st['func'] + st['func_un']} "

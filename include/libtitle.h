@@ -195,9 +195,9 @@ typedef struct TFdSeat {               /* a player of the free duel setup list, 
     unsigned short *name;              /* +0x0C */
 } TFdSeat;
 
-typedef struct TFdDeck {               /* 0x80 */
+typedef struct TFdDeck {               /* 0x80 (EU 0x84) */
     unsigned short *name;              /* +0x00 */
-    unsigned short nick[0x18];         /* +0x04 */
+    unsigned short nick[SLOT_NAME_LEN]; /* +0x04 */
     unsigned short deckname[TT_NAMELEN]; /* +0x34 */
     unsigned short type;               /* +0x74 */
     unsigned char u76;                 /* +0x76 */
@@ -210,12 +210,12 @@ typedef struct TFdDeck {               /* 0x80 */
     unsigned char pad7d[3];
 } TFdDeck;
 
-typedef struct TFdScanEnt {            /* a player joined to the host (BOOT NetScanEntry), 0x40 */
+typedef struct TFdScanEnt {            /* a player joined to the host (BOOT NetScanEntry), 0x40 (EU 0x44) */
     int valid;                         /* +0x00 */
     int joined;                        /* +0x04 */
     int index;                         /* +0x08 */
     int tag;                           /* +0x0C */
-    unsigned short name[0x18];         /* +0x10 */
+    unsigned short name[SLOT_NAME_LEN]; /* +0x10 */
 } TFdScanEnt;
 
 typedef struct TFdScan {               /* YgAdh_Parent_GetMemberList (BOOT NetScan head), 0x244 */
@@ -223,9 +223,9 @@ typedef struct TFdScan {               /* YgAdh_Parent_GetMemberList (BOOT NetSc
     TFdScanEnt e[9];                   /* +0x04 */
 } TFdScan;
 
-typedef struct TFdImp {                /* a host seen on the network (BOOT NetPeerInfo), 0x3C */
+typedef struct TFdImp {                /* a host seen on the network (BOOT NetPeerInfo), 0x3C (EU 0x40) */
     int side;                          /* +0x00 valid */
-    unsigned short name[0x18];         /* +0x04 */
+    unsigned short name[SLOT_NAME_LEN]; /* +0x04 */
     unsigned char kind;                /* +0x34 ver[0..4] */
     unsigned char b5;                  /* +0x35 */
     unsigned char b6;                  /* +0x36 */

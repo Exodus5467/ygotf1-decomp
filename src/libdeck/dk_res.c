@@ -5,6 +5,7 @@
    image reader opened on its own heap block, and the resources looked up in the pack by id through
    a table sorted at startup (pack names in the language or, for the OCG pack lists, the region). */
 #include "libdeck.h"
+#include "region.h"
 
 typedef struct DkRes {                 /* dk_res: resources of the pack, 12 bytes */
     unsigned short id;
@@ -32,7 +33,9 @@ void *dk_pack_get(void);
 
 const unsigned char dk_lang[] = "jegfis";
 
-DkRes dk_res[25] = {
+#define DK_NRES EUV(25, 39)
+
+DkRes dk_res[DK_NRES] = {
     { 0x8001, 0, 0, "cis_all.gim" },
     { 0x8002, 0, 0, "ciss.gim" },
     { 0x8006, 0, 0, "panel.gim" },
@@ -58,6 +61,22 @@ DkRes dk_res[25] = {
     { 0x8035, 0, 0, "help_strtbl_label.bin" },
     { 0x8036, 0, 0, "ocg_packname_%c.bin" },
     { 0x8037, 0, 0, "ocg_packlist_%c.bin" },
+#if VERSION >= VERSION_EU
+    { 0x8038, 0, 0, "ocg_packname_j.bin" },
+    { 0x8039, 0, 0, "ocg_packlist_j.bin" },
+    { 0x803A, 0, 0, "ocg_packname_a.bin" },
+    { 0x803B, 0, 0, "ocg_packlist_a.bin" },
+    { 0x803C, 0, 0, "ocg_packname_g.bin" },
+    { 0x803D, 0, 0, "ocg_packlist_g.bin" },
+    { 0x803E, 0, 0, "ocg_packname_f.bin" },
+    { 0x803F, 0, 0, "ocg_packlist_f.bin" },
+    { 0x8040, 0, 0, "ocg_packname_i.bin" },
+    { 0x8041, 0, 0, "ocg_packlist_i.bin" },
+    { 0x8042, 0, 0, "ocg_packname_s.bin" },
+    { 0x8043, 0, 0, "ocg_packlist_s.bin" },
+    { 0x8044, 0, 0, "ocg_packname_b.bin" },
+    { 0x8045, 0, 0, "ocg_packlist_b.bin" },
+#endif
 };
 
 int dk_u16_cmp(const void *a, const void *b)
@@ -85,7 +104,7 @@ void dk_res_init(void)
 {
     memset(&dk_load, 0, sizeof(dk_load));
     dk_load.ready = 1;
-    qsort(dk_res, 25, sizeof(DkRes), dk_u16_cmp);
+    qsort(dk_res, DK_NRES, sizeof(DkRes), dk_u16_cmp);
 }
 
 /* the pack, then the card image reader; 1 when both are ready */
@@ -157,7 +176,7 @@ void *dk_res_get(unsigned short id)
     void *pack;
     char name[256];
 
-    i = dk_res_find(id, dk_res, 25);
+    i = dk_res_find(id, dk_res, DK_NRES);
     if (i < 0)
         return 0;
     r = &dk_res[i];

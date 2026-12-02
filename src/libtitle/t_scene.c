@@ -5,12 +5,13 @@
 /* the callers see `arg` as unsigned short (they mask it); the definition takes an int */
 #define title_scene_push title_scene_push_proto
 #include "libtitle.h"
+#include "region.h"
 
 #if VERSION == VERSION_JP
 #define TFD_TAIL ((unsigned char *)&title.duel.tail)   /* JP: title.duel +0x10F0 */
 #define TFD_DECKS ((int)&((TFdTail *)0)->decks)        /* JP: 0xFE0 */
 #else
-#define TFD_TAIL ((unsigned char *)&title.duel + 0x1180)
+#define TFD_TAIL ((unsigned char *)&title.duel + EUV(0x1180, 0x11F0))
 #define TFD_DECKS 0xFF0
 #endif
 #undef title_scene_push

@@ -5,6 +5,7 @@
    the menu (librecipe_viewer, libcharalist, libcardalbum, libduelrecord, liblimitlist,
    libtutoriallist, libdeck_tutorial). */
 #include "libtitle.h"
+#include "region.h"
 
 typedef struct TRvParams {             /* recipe_viewer_init argument */
     void *heap;
@@ -157,7 +158,7 @@ int title_chara_pick_update(int state)
                 mode = 3;
             title_story_start(mode, charalist_result_id());
             title_module_stop();
-            return 40;
+            return EUV(40, 41);
         case 2:
             t->sub_shown = 0;
             title_module_stop();
@@ -314,7 +315,7 @@ int title_limit_update(void)
         title_module_stop();
         title_set_state(20, 2);
         t->prev_sub = t->sub;
-        return 40;
+        return EUV(40, 41);
     case 1:
         t->sub_shown = 0;
         title_module_stop();

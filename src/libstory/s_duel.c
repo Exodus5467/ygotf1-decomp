@@ -3,6 +3,7 @@
    decks and costumes, tag partner), filled piece by piece by the script; five ready bits say when it
    is complete. Also the lesson duels and the 8 words of lesson parameters. */
 #include "libstory.h"
+#include "region.h"
 
 typedef struct StDuelSetup {           /* 0x08ACB36C, a GameState (0x740) with the header bytes named */
     RecipeData deck;                   /* +0x000 */
@@ -324,7 +325,7 @@ void st_duel_prepare(void)
             break;
         case 5:
             for (i = 0; i < 2; i++) {
-                memcpy(st_duel.slot[i].name, YgSys_GetChrNameFromID(0, st_duel.slot[i].type), 0x30);
+                memcpy(st_duel.slot[i].name, YgSys_GetChrNameFromID(0, st_duel.slot[i].type), EUV(0x30, 0x32));
                 memcpy(st_duel.slot[i].deck_name, YgSys_Recipe_GetNameFromID(st_duel.slot[i].deck_id), sizeof(st_duel.slot[i].deck_name));
                 YgSys_Recipe_Id2Deck(st_duel.slot[i].deck_id, &st_duel.slot[i].recipe);
             }

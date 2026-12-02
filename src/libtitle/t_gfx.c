@@ -5,6 +5,7 @@
    and their message tables, sprites from the sprite tables, a color fade, the screen fade with the
    queued state change, and the system window used for the prompts. */
 #include "libtitle.h"
+#include "region.h"
 
 void *title_draw_konami(void *list);
 void *title_draw_jump(void *list);
@@ -52,8 +53,8 @@ unsigned short *title_text(int id, int file)
     void *tab = EhFolder_SearchFile(title_pack(), title_res_name(file), 0);
 
     switch (id) {
-    case 117:
-    case 118:
+    case EUV(117, 118):
+    case EUV(118, 119):
         {
             unsigned short *f = YgSys_GetStrFromResource(tab, id);
             unsigned short *n = CARD_GetCardName(d->card);

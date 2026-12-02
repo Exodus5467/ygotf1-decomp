@@ -4,6 +4,7 @@
    window combining them with a system list (TPanel), the nine-piece frames drawn from title_sprites2,
    the blinking cursor frame, and preset boxes and help windows used by the duel setup screens. */
 #include "libtitle.h"
+#include "region.h"
 
 /* first piece of a nine-piece frame in title_sprites2 (an enum: the original converts it at every use) */
 typedef enum TFrameKind { TFK_WINDOW = 30, TFK_BOX = 40, TFK_BAR = 70, TFK_73 = 73, TFK_75 = 75, TFK_84 = 84, TFK_93 = 93, TFK_102 = 102 } TFrameKind;
@@ -833,7 +834,7 @@ void *tbox_small(void *list, int id, int x, int y, int w, int h)
     b->draw = 0;
     list = tbox_draw(list, b);
     if (id)
-        list = title_msg_font(list, b->ix, b->iy, b->iw, 12, id, 0, 13, 13, 0xFF002020);
+        list = title_msg_font(list, b->ix, b->iy, b->iw, 12, id, EUV(0, 2), 13, 13, 0xFF002020);
     return list;
 }
 

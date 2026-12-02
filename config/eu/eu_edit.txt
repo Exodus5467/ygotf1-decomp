@@ -26,3 +26,20 @@ libshop/shop_parts  shop_ui_draw_icon_text takes max width and uses YgFont_Print
 libshop/shop_gfx  shop_draw_box takes max width
 libshop/shop_detail  shop_card_detail item width 232; shop_detail_label takes max width
 libshop/shop_main  21 shop_strs (0xC008..0xC015 per-region pack lists); heap size 0x640000
+libstory/s_duel  PlayerSlot.name[25] copy size 0x32
+libdeck/dk_osk  DkOsk.intext[25]
+libdeck/dk_res  39 card-pack files (0x8038..0x8045 per-region ocg_packname/packlist)
+libdeck/dk_move  flight window width 256 (was 224)
+libdeck/dk_parts  dk_draw_icon_text takes max width and uses YgFont_PrintLineFit64
+libdeck/dk_icons  dk_draw_button takes max width
+libdeck/dk_lists  every function matches; the data check does not apply
+libdeck/dk_main  every function matches; dk_scene_data/dk_heap_mem from eu_syms.txt
+libtitle/t_osk  TOsk.intext[25]
+libtitle/t_gfx  title_text card-name ids 118/119
+libtitle/t_sub  title exit state 41 (was 40)
+libtitle/t_fdlobby  message ids 0x76/0x77
+libtitle/t_panel  tbox_small align 2
+libtitle/t_cfgdraw  option row layout changed
+libtitle/t_duel  every function matches; reference check does not apply
+libtitle/t_partner  every function matches; reference check does not apply
+libtitle/t_scene  TDuelCfg tail offset 0x11F0
