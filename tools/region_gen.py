@@ -2,7 +2,9 @@
 """Generate the JP symbol files and the JP range table from the US->JP function map.
 
 usage: region_gen.py --us DIR --jp DIR [--map build/region/jp] [--sym symbols/us] [--out symbols/jp]
-                     [--ranges config/jp/ranges.json] [MODULE ...]
+                     [--ranges config/jp/ranges.json] [--asm-only] [MODULE ...]
+(--jp is the other version's extracted ISO, whichever it is; EU: --jp build/eu/extracted --map build/region/eu
+ --out symbols/eu --ranges config/eu/ranges.json --asm-only)
        region_gen.py --selftest      (anchor/interpolation sanity checks, no files needed)
 
 DIR holds the raw extracted BOOT.BIN / gmodule/*.prx (as for tools/region_map.py). Inputs: symbols/us/<m>.txt
@@ -267,13 +269,17 @@ def stub_map(U, J):
     return {a: uj[nid] for (nid, _), a in U.stubs().items() if nid in uj}
 
 
-def gen_symbols(mod, symdir, rows, anchors, out, unmapped, stubs=None, U=None, J=None):
+def gen_symbols(mod, symdir, rows, anchors, out, unmapped, stubs=None, U=None, J=None, dedupe=False):
     fmap = {a: (j, cls) for a, nm, n, j, cls in rows}
     for a, j in (stubs or {}).items():
         if fmap.get(a, (None, "missing"))[0] is None:
             fmap[a] = (j, "identical")
     stats = {"func": 0, "data": 0, "func_un": 0, "data_un": 0}
     lines = []
+    # dedupe (asm-only versions): two US symbols whose fuzzy map lands on one address would make splat fail on a
+    # duplicate; an identical match keeps the address, otherwise the first symbol does (aliases are exempt)
+    ident = {j for j, cls in fmap.values() if cls == "identical"} if dedupe else set()
+    seen = set()
     for line in sym_lines(os.path.join(symdir, mod + ".txt")):
         if line.startswith(HEAD):
             lines.append(line)
@@ -309,6 +315,13 @@ def gen_symbols(mod, symdir, rows, anchors, out, unmapped, stubs=None, U=None, J
             stats["data"] += 1
             sz = re.search(r"size:(0x[0-9A-Fa-f]+)", rest)
             stats.setdefault("dmap", []).append((addr, j, int(sz.group(1), 16) if sz else 0))
+        if dedupe and " alias" not in rest:
+            if (typ, j) in seen or (typ == "func" and cls != "identical" and j in ident):
+                stats["func_un" if typ == "func" else "data_un"] += 1
+                stats["func" if typ == "func" else "data"] -= 1
+                unmapped.append((mod, name, addr, typ, "dup"))
+                continue
+            seen.add((typ, j))
         lines.append(f"{name} = 0x{j:08X}; // type:{typ}{rest}")
         # splat names an address after the JP address (D_<JP>) in the asm; a C view of that data (alias) must answer
         # to that name too, or the asm reference stays undefined
@@ -627,6 +640,8 @@ def main():
     ap.add_argument("--ranges", default="config/jp/ranges.json")
     ap.add_argument("--offset-check", choices=("strict", "sized", "off"), default="strict",
                     help="symbol+offset check of the data references (OFFSET_CHECK)")
+    ap.add_argument("--asm-only", action="store_true",
+                    help="symbols only; ranges.json lists no C file (every file of the version stays asm: EU baseline)")
     ap.add_argument("--selftest", action="store_true")
     ap.add_argument("modules", nargs="*")
     a = ap.parse_args()
@@ -653,7 +668,12 @@ def main():
         U, J = Prx(up), Prx(jp)
         rows = read_map(os.path.join(a.map, mod + ".tsv"))
         an = gather_anchors(U, J, rows)
-        st = gen_symbols(mod, a.sym, rows, an, a.out, unmapped, stub_map(U, J) if mod == "BOOT" else None, U, J)
+        st = gen_symbols(mod, a.sym, rows, an, a.out, unmapped, stub_map(U, J) if mod == "BOOT" else None, U, J, a.asm_only)
+        if a.asm_only:
+            allr[mod] = {}
+            print(f"{mod:18} anchors={len(an.pairs):5} func {st['func']}/{st['func'] + st['func_un']} "
+                  f"data {st['data']}/{st['data'] + st['data_un']} (asm only)", flush=True)
+            continue
         stubs = stub_map(U, J)
         bad = {nm for m_, nm, _, _, _ in unmapped if m_ == mod}
         extra = {}
