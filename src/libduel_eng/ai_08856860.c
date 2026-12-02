@@ -1,5 +1,4 @@
 // @range 0x08856860-0x08856EE0
-// @asm 0x08856860-0x08856EE0
 /* Computer player: test by card id of a monster to tribute or send (duel_0884E690 callback). */
 #include "duel.h"
 
@@ -23,7 +22,6 @@ int duel_088580B8(DuelAct *a, unsigned int p, int z);
 int duel_0885A15C(DuelAct *a, unsigned int p, int z);
 int duel_0885F2E4(DuelAct *a, unsigned int p, int z);
 
-#ifdef NON_MATCHING /* só o escalonamento do prólogo (lhu de a->kind) difere */
 int duel_08856860(DuelAct *a, unsigned int p, int z)
 {
     DuelStats st;
@@ -113,4 +111,3 @@ int duel_08856860(DuelAct *a, unsigned int p, int z)
     }
     return 0;
 }
-#endif

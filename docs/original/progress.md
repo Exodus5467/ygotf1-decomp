@@ -331,7 +331,7 @@ Nenhum (2026-10-30): todo o `.text` de todos os módulos está em `.c`. O que fa
 | [`ai_08854D4C.c`](../../src/libduel_eng/ai_08854D4C.c) | 0x08854D4C-0x08855214 | 6 | 0 | IA: ajudantes de checagem de ação |
 | [`ai_08855214.c`](../../src/libduel_eng/ai_08855214.c) | 0x08855214-0x08855908 | 1 | 0 | IA: checagem de ação isolada |
 | [`ai_08855908.c`](../../src/libduel_eng/ai_08855908.c) | 0x08855908-0x08856860 | 14 | 0 | IA: filtros de alvo e condições por carta |
-| [`ai_08856860.c`](../../src/libduel_eng/ai_08856860.c) | 0x08856860-0x08856EE0 | 0 | 1 | IA: condição por carta (em asm) |
+| [`ai_08856860.c`](../../src/libduel_eng/ai_08856860.c) | 0x08856860-0x08856EE0 | 1 | 0 | IA: condição por carta |
 | [`ai_08856EE0.c`](../../src/libduel_eng/ai_08856EE0.c) | 0x08856EE0-0x08857B34 | 13 | 0 | IA: filtros de alvo e condições por carta |
 | [`ai_08857B34.c`](../../src/libduel_eng/ai_08857B34.c) | 0x08857B34-0x08858A30 | 16 | 0 | IA: filtros de alvo e condições por carta |
 | [`ai_08858A30.c`](../../src/libduel_eng/ai_08858A30.c) | 0x08858A30-0x088594D0 | 6 | 0 | IA: filtros de alvo e condições por carta |
