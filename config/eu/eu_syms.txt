@@ -1,3 +1,7 @@
 # module  symbol  address -- EU data tools/region_gen.py cannot place, read from the EU code
 libdeck dk_scene_data 0x088245AC
 libdeck dk_heap_mem 0x088245C0
+# `file@US_end` rows: end of a file's @range or data block that the map does not give
+libfield f_chr@0x883a160 0x0883B298
+libfield f_face@0x883dbc0 0x0883EE18
+libfield f_dlg@0x882be80 0x0882CF40

@@ -558,7 +558,7 @@ def jp_text(src, version="jp"):
     return "\n".join(out)
 
 
-def gen_ranges(mod, rows, anchors, U, J, stubs=None, bad_names=(), extra=None, dmap=(), ver="jp"):
+def gen_ranges(mod, rows, anchors, U, J, stubs=None, bad_names=(), extra=None, dmap=(), ver="jp", ends=None):
     start, end = text_map(rows)
     stubs = stubs or {}
     extra = {} if extra is None else extra
@@ -607,6 +607,8 @@ def gen_ranges(mod, rows, anchors, U, J, stubs=None, bad_names=(), extra=None, d
                 elif ja is None and k in ("data", "rodata"):  # no anchor at either end: the block's own bytes
                     ja = content_find(U, J, a, b)
                     jb = None if ja is None else ja + b - a
+            if k in ("range", "data", "rodata", "bss"):
+                jb = (ends or {}).get((cname, b), jb)
             if k in ("asm", "gcc") and (ja is None) != (jb is None):  # a hole that starts or ends off the map
                 ja, jb = (jb - (b - a), jb) if ja is None else (ja, ja + (b - a))
             if ja is None or jb is None:
@@ -668,7 +670,17 @@ def hand_syms(path, mod):
         rows = [ln.split() for ln in open(path, encoding="utf8") if ln.strip() and not ln.startswith("#")]
     except OSError:
         return []
-    return [(n, int(a, 16)) for m, n, a in rows if m == mod]
+    return [(n, int(a, 16)) for m, n, a in rows if m == mod and "@" not in n]
+
+
+def hand_ends(path, mod):
+    """{(file, US end): target end} from `module file@0xUS 0xTARGET` lines: a marker end that the next symbol
+    does not give (the target pads between two blocks)."""
+    try:
+        rows = [ln.split() for ln in open(path, encoding="utf8") if ln.strip() and not ln.startswith("#")]
+    except OSError:
+        return {}
+    return {(n.split("@")[0], int(n.split("@")[1], 16)): int(a, 16) for m, n, a in rows if m == mod and "@" in n}
 
 
 def add_hand_syms(path, mod, symfile, unmapped):
@@ -796,7 +808,8 @@ def main():
         stubs = stub_map(U, J)
         bad = {nm for m_, nm, _, _, _ in unmapped if m_ == mod}
         extra = {}
-        rg = gen_ranges(mod, rows, an, U, J, stubs, bad, extra, sorted(st.get('dmap', [])), ver=ver)
+        rg = gen_ranges(mod, rows, an, U, J, stubs, bad, extra, sorted(st.get('dmap', [])), ver=ver,
+                        ends=hand_ends(os.path.join(cfg_dir, f"{ver}_syms.txt"), mod))
         add_aliases(os.path.join(a.out, mod + ".txt"), mod, a.sym, extra)
         updates[mod] = rg
         q = sum(e["qualified"] for e in rg.values())

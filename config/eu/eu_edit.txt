@@ -43,3 +43,13 @@ libtitle/t_cfgdraw  option row layout changed
 libtitle/t_duel  every function matches; reference check does not apply
 libtitle/t_partner  every function matches; reference check does not apply
 libtitle/t_scene  TDuelCfg tail offset 0x11F0
+libfield/f_bag  title x of the bag window per language
+libfield/f_cam  every function matches; the data check does not apply
+libfield/f_chr  every function matches; the data check does not apply
+libfield/f_clock  every function matches; the data check does not apply
+libfield/f_digits  every function matches; the data check does not apply
+libfield/f_dlg  button text offsets for 5 languages, wider panel, labels use YgFont_PrintLineFit64
+libfield/f_egg  every function matches; the data check does not apply
+libfield/f_face  every function matches; the data check does not apply
+libfield/f_mark  every function matches; the data check does not apply
+libfield/f_pool  30 field gims (was 20)

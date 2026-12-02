@@ -308,19 +308,19 @@ void fbag_open(void)
         break;
     case 2:
         tabs = fbag_tabs_en;
-        x = 0xBE;
+        x = EUV(0xBE, 0x9E);
         break;
     case 3:
         tabs = fbag_tabs_en;
-        x = 0xBE;
+        x = EUV(0xBE, 0x96);
         break;
     case 4:
         tabs = fbag_tabs_en;
-        x = 0xBE;
+        x = EUV(0xBE, 0x9E);
         break;
     case 5:
         tabs = fbag_tabs_en;
-        x = 0xBE;
+        x = EUV(0xBE, 0x96);
         break;
     case 0:
         tabs = fbag_tabs_jp;

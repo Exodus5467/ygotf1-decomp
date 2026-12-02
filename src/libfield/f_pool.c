@@ -266,7 +266,7 @@ void fld_req_init(void)
     do {
         g->gim = 0;
         g++;
-    } while (++i < 20);
+    } while (++i < EUV(20, 30));
     memset(&field_pool_chr, 0, sizeof(field_pool_chr));
     memset(&field_pool_chr2, 0, sizeof(field_pool_chr2));
     memset(&field_pool_bg, 0, sizeof(field_pool_bg));

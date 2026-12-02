@@ -16,11 +16,19 @@ void *fld_draw_frame(void *list, int x, int y, int u, int v, int cw, int ch, int
 /* text offsets of the four buttons in the panel, by language */
 const FdlgPos fdlg_pos[6][4] = {
     { { 109, 47 }, { 61, 20 }, { 7, 47 }, { 61, 75 } },
+#if VERSION >= VERSION_EU
+    { { 66, 75 }, { 66, 20 }, { 24, 47 }, { 109, 47 } },
+    { { 66, 75 }, { 66, 20 }, { 4, 47 }, { 103, 47 } },
+    { { 63, 75 }, { 66, 20 }, { 9, 47 }, { 104, 47 } },
+    { { 64, 75 }, { 61, 20 }, { 5, 47 }, { 108, 47 } },
+    { { 58, 75 }, { 60, 20 }, { 9, 47 }, { 109, 47 } },
+#else
     { { 66, 75 }, { 66, 20 }, { 24, 47 }, { 109, 47 } },
     { { 66, 75 }, { 66, 20 }, { 24, 47 }, { 109, 47 } },
     { { 66, 75 }, { 66, 20 }, { 24, 47 }, { 109, 47 } },
     { { 66, 75 }, { 66, 20 }, { 24, 47 }, { 109, 47 } },
     { { 66, 75 }, { 66, 20 }, { 24, 47 }, { 109, 47 } },
+#endif
 };
 
 void fld_dlg_open(unsigned short *text, int buttons, int button)
@@ -146,7 +154,7 @@ void *fdlg_draw_buttons(void *list, unsigned int mask)
     unsigned short *text;
 
     list = EhGimPckt_SetTextureSimple(list, fld_gim_get(0));
-    list = fld_draw_frame(list, 0xA0, 0x9F, 0x59, 0x3B, 10, 10, 0xA1, 0x50, 4, 5, 4, 5);
+    list = fld_draw_frame(list, 0xA0, 0x9F, 0x59, 0x3B, 10, 10, EUV(0xA1, 0xA5), 0x50, 4, 5, 4, 5);
     list = fld_draw_cell1(list, 0xA0, 0x91, 0x59, 0x2B, 3, 0x10);
     list = fld_draw_cell1(list, 0xCA, 0x91, 0x5F, 0x2B, 8, 0x10);
     list = fld_draw_cell(list, 0xA3, 0x91, 0x5C, 0x2B, 3, 0x10, 0x27, 0x10);
@@ -158,19 +166,35 @@ void *fdlg_draw_buttons(void *list, unsigned int mask)
     YgFont_SetDefaultColor(0xFFFFFFFF);
     if (mask & 1) {
         text = YgSys_GetStrFromResource(fld_gim_get(5), 1);
+#if VERSION >= VERSION_EU
+        YgFont_PrintLineFit64((p[0].x + 0xA0) << 6, (p[0].y + 0x91) << 6, 152 << 6, text);
+#else
         YgFont_PrintLine64((p[0].x + 0xA0) << 6, (p[0].y + 0x91) << 6, (0x1E0 - (p[0].x + 0xA0)) << 6, text);
+#endif
     }
     if (mask & 2) {
         text = YgSys_GetStrFromResource(fld_gim_get(5), 3);
+#if VERSION >= VERSION_EU
+        YgFont_PrintLineFit64((p[1].x + 0xA0) << 6, (p[1].y + 0x91) << 6, 152 << 6, text);
+#else
         YgFont_PrintLine64((p[1].x + 0xA0) << 6, (p[1].y + 0x91) << 6, (0x1E0 - (p[1].x + 0xA0)) << 6, text);
+#endif
     }
     if (mask & 4) {
         text = YgSys_GetStrFromResource(fld_gim_get(5), 2);
+#if VERSION >= VERSION_EU
+        YgFont_PrintLineFit64((p[2].x + 0xA0) << 6, (p[2].y + 0x91) << 6, 60 << 6, text);
+#else
         YgFont_PrintLine64((p[2].x + 0xA0) << 6, (p[2].y + 0x91) << 6, (0x1E0 - (p[2].x + 0xA0)) << 6, text);
+#endif
     }
     if (mask & 8) {
         text = YgSys_GetStrFromResource(fld_gim_get(5), 6);
+#if VERSION >= VERSION_EU
+        YgFont_PrintLineFit64((p[3].x + 0xA0) << 6, (p[3].y + 0x91) << 6, 60 << 6, text);
+#else
         YgFont_PrintLine64((p[3].x + 0xA0) << 6, (p[3].y + 0x91) << 6, (0x1E0 - (p[3].x + 0xA0)) << 6, text);
+#endif
     }
     YgFont_PrintLine64(0xBD << 6, 0x93 << 6, (0x1E0 - 0xBD) << 6, YgSys_GetStrFromResource(fld_gim_get(5), 0x69));
     return YgFont_GetEhPckt();

@@ -45,3 +45,11 @@ libtitle/t_screen2  10/11 functions match, title_load_save_update changed, rodat
 libtitle/t_state  11/13 functions match, title_set_state has a new state (exit 41)
 libtitle/t_tmenu  9/10 functions match, tmenu_update changed
 libtitle/t_update  7/10 functions match, title_update, title_movie_play and title_draw changed
+libfield/f_date  7/10 functions match, fdate_start switches on the language and calls new fr/de/it/es date builders
+libfield/f_get  14/15 functions match, fget_card_update changed (50 words longer)
+libfield/f_hour  15/17 functions match, fclk_time_draw changed, fclk_label uses YgFont_PrintLineFit64
+libfield/f_hud  23/24 functions match, fld_sctab_draw_text changed
+libfield/f_hud2  5/6 functions match, fld_hud_clock_draw switches on the language and calls new per-language variants
+libfield/f_hud3  20/22 functions match, day suffix and clock variant changed
+libfield/f_pdapage  9/13 functions match, PDA status/options/tab pages changed for 5 languages
+libfield/f_pdaparts  9/10 functions match, pda_date_text changed for 5 languages
