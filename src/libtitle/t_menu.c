@@ -236,6 +236,11 @@ void title_menu_open(int cursor)
         m->w = 160;
         m->y = 50;
         m->h = 26;
+#elif VERSION >= VERSION_EU
+        m->x = 140;
+        m->y = 50;
+        m->w = 200;
+        m->h = 26;
 #else
         m->n = 8;
         m->x = 140;

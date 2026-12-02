@@ -6,6 +6,9 @@
    the cards that came out (scrolling, marks, jumps between groups of the sort key) and the card info
    window; the button code on the shelf. */
 #include "libshop.h"
+#if VERSION >= VERSION_EU
+#include "ocg_eu.h"
+#endif
 void shop_wait_deck_pack(void);
 
 
@@ -632,6 +635,11 @@ void shop_info_step(void)
             return;
         it = shop_cur_item();
         YgSys_PerfectDetail_Init(it->id, shop_res_get(0x2028), shop_res_get(0x2029));
+#if VERSION >= VERSION_EU
+        if (YgSys_GetSaleZone() == 6)
+            OCG_SET_ALL_ZONES(shop_str_get, shop_res_get(0x2032), 0xC008)
+        else
+#endif
         YgSys_PerfectDetail_SetViewOCGPackList(shop_res_get(0x2032), shop_str_get(0xC006), shop_str_get(0xC007));
         YgSys_PerfectDetail_SetPictChange();
         shop.info_open = 1;

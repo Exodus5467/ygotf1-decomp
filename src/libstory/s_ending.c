@@ -163,7 +163,12 @@ void st_movie_play(void)
     case 0:
         name = "movie/staffroll.pmf";
         break;
+#if VERSION >= VERSION_EU
+    case 6:
+    default:
+#else
     case 1:
+#endif
         name = "movie/staffroll_a.pmf";
         break;
     }

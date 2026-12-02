@@ -33,6 +33,7 @@ segments:
       - [0x1A60, c, ll_res]
       - [0x2124, c, ll_main]
       - [0x24F0, asm, text_0]
+      - [0x3490, c, ll_list]
       - [0x4A38, c, ll_menu]
       - [0x563C, asm, sceStub_text]
       - [0x7D2C, bin, lib_ent_top]
@@ -53,6 +54,7 @@ segments:
       - [0x93C4, .data, ll_res]
       - [0x98B8, .data, ll_main]
       - [0x98BC, data, data_0]
+      - [0x9904, .data, ll_list]
       - [0x990C, .data, ll_menu]
       - [0x9910, data, data_1]
       - { start: 0x9920, type: bss, vram: 0x880D8C0, name: bss }

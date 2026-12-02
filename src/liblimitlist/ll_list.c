@@ -4,6 +4,9 @@
    cursor movement with paging, tab switching, the card info state and the deck check run when
    leaving (first card in the player's decks over its limit). */
 #include "liblimitlist.h"
+#if VERSION >= VERSION_EU
+#include "ocg_eu.h"
+#endif
 #include "card_db.h"
 
 typedef struct LlCount {       /* card of the deck check and its copies */
@@ -219,6 +222,11 @@ void ll_info_update(void)
             ll.step = 3;
         } else {
             YgSys_PerfectDetail_Init(e->id, llres_get(0x800C), llres_get(0x8012));
+#if VERSION >= VERSION_EU
+            if (YgSys_GetSaleZone() == 6)
+                OCG_SET_ALL_ZONES(llres_get, llres_get(0x8015), 0x8038)
+            else
+#endif
             YgSys_PerfectDetail_SetViewOCGPackList(llres_get(0x8015), llres_get(0x8036), llres_get(0x8037));
             ll.info = 1;
             ll.step++;

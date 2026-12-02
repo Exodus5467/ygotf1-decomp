@@ -98,13 +98,24 @@ void tname_win_init(void)
 /* a prompt window with message `id`; kind 1 YES/NO, 2 OK/CANCEL, 3 OK; `no` puts the cursor on NO */
 void title_prompt(int id, int kind, int no)
 {
+#if VERSION >= VERSION_EU
+    Title *t = &title;
+    MenuWidget *w = &t->win[0];
+#else
     MenuWidget *w = &title.win[0];
+#endif
     MenuItemDef *d = &w->def;
 
     twin_init(w);
     d->style = 2;
     d->open_anim = 2;
     d->close_anim = 2;
+#if VERSION >= VERSION_EU
+    if (id == 73) {
+        d->style = 0;
+        d->text_color = 0xFF000000;
+    }
+#endif
     d->auto_size = 1;
     d->pad_l = 10;
     d->pad_r = 10;
@@ -117,8 +128,13 @@ void title_prompt(int id, int kind, int no)
     d->color = 0xFFFFFFFF;
     d->pad_b = 0;
     d->title = 0;
+#if VERSION >= VERSION_EU
+    YgSys_swprintf(t->msg_buf, title_msg(id), 0x2122, 0x2122);
+    d->text = t->msg_buf;
+#else
     YgSys_swprintf(title.msg_buf, title_msg(id), 0x2122, 0x2122);
     d->text = title.msg_buf;
+#endif
     w->no_input = 0;
     w->no_cancel = 0;
     w->cancel_blocked = 0;

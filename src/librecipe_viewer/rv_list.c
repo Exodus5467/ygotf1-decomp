@@ -3,6 +3,9 @@
    state (tabs, cursor with fast scrolling, open/menu), of the recipe grid, the card info state,
    the blink before a menu, and building the recipe grid (copies owned, partners, new cards). */
 #include "librecipe_viewer.h"
+#if VERSION >= VERSION_EU
+#include "ocg_eu.h"
+#endif
 #include "card_db.h"
 
 int YgSysDLFile_CheckFile(int kind, int *count);
@@ -296,6 +299,11 @@ void rv_info_update(void)
         if (!YgFade_IsFadeFinish())
             break;
         YgSys_PerfectDetail_Init(rv_grid_entry()->id, rvres_get(0x800C), rvres_get(0x8012));
+#if VERSION >= VERSION_EU
+        if (YgSys_GetSaleZone() == 6)
+            OCG_SET_ALL_ZONES(rvres_get, rvres_get(0x8015), 0x8038)
+        else
+#endif
         YgSys_PerfectDetail_SetViewOCGPackList(rvres_get(0x8015), rvres_get(0x8036), rvres_get(0x8037));
         YgSys_PerfectDetail_SetPictChange();
         rv.info_open = 1;

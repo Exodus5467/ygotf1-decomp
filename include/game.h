@@ -140,7 +140,7 @@ typedef struct SysSave {               /* 0x08A66B98, 0xFCA4 bytes used (+4 pad 
     unsigned int flags;                /* +0x04 bit flags (YgSys_IsExtra/set) */
     unsigned int play_counter;         /* +0x08 frames played, saturating */
     unsigned char psid[16];            /* +0x0C sceOpenPSIDGetOpenPSID; checksum covers from here */
-    unsigned short name[24];           /* +0x1C player name, UTF-16, '$' doubled */
+    unsigned short name[EUV(24, 25)];   /* +0x1C player name, UTF-16, '$' doubled (EU: later fields +4) */
     int day;                           /* +0x4C 0..99 */
     int day_progress;                  /* +0x50 */
     int money;                         /* +0x54 0..999999999 */

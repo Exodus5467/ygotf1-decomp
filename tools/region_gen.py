@@ -598,6 +598,8 @@ def gen_ranges(mod, rows, anchors, U, J, stubs=None, bad_names=(), extra=None, d
                         ja = bmap.get(a, dexact.get(a))
                     if jb is None:
                         jb = bmap.get(b, dexact.get(b))
+                if k in ("data", "rodata", "bss"):  # a hand-read start (`file^US`, hand_ends)
+                    ja = (ends or {}).get((cname + "^", a), ja)
                 # one end without an anchor: the other end +/- the size (the byte check below, and the build,
                 # confirm it; a block whose size changed fails both)
                 if ja is None and jb is not None:
@@ -675,12 +677,13 @@ def hand_syms(path, mod):
 
 def hand_ends(path, mod):
     """{(file, US end): target end} from `module file@0xUS 0xTARGET` lines: a marker end that the next symbol
-    does not give (the target pads between two blocks)."""
+    does not give (the target pads between two blocks). `file^0xUS` rows give a data block start."""
     try:
         rows = [ln.split() for ln in open(path, encoding="utf8") if ln.strip() and not ln.startswith("#")]
     except OSError:
         return {}
-    return {(n.split("@")[0], int(n.split("@")[1], 16)): int(a, 16) for m, n, a in rows if m == mod and "@" in n}
+    return {(n.split("@")[0] + ("^" if "^" in n else ""), int(n.split("@")[1].rstrip("^"), 16)): int(a, 16)
+            for m, n, a in rows if m == mod and "@" in n}
 
 
 def add_hand_syms(path, mod, symfile, unmapped):
@@ -690,9 +693,13 @@ def add_hand_syms(path, mod, symfile, unmapped):
         return
     names = {n for n, _ in hand}
     unmapped[:] = [r for r in unmapped if not (r[0] == mod and r[1] in names)]
-    lines = [ln for ln in open(symfile, encoding="utf8").read().split("\n") if ln.split(" ", 1)[0] not in names]
+    old = open(symfile, encoding="utf8").read().split("\n")
+    # a function the map put at the wrong address keeps its line (type, source file), with the hand-read address
+    funcs = {ln.split(" ", 1)[0]: ln for ln in old if "// type:func" in ln}
+    lines = [ln for ln in old if ln.split(" ", 1)[0] not in names]
     at = next((i for i, ln in enumerate(lines) if ln.startswith(HEAD)), len(lines))
-    lines[at:at] = [f"{n} = 0x{a:08X}; // type:data" for n, a in hand]
+    lines[at:at] = [re.sub(r"= 0x[0-9A-Fa-f]+;", f"= 0x{a:08X};", funcs[n]) if n in funcs
+                    else f"{n} = 0x{a:08X}; // type:data" for n, a in hand]
     open(symfile, "w", newline="\n").write("\n".join(lines).rstrip("\n") + "\n")
 
 

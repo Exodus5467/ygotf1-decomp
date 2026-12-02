@@ -48,8 +48,8 @@
     "0x880dc50": 142663376,
     "0x880dcb8": 142663480
    },
-   "qualified": false,
-   "why": "ca_detail_update is medium"
+   "qualified": true,
+   "why": ""
   },
   "ca_main": {
    "map": {
@@ -160,8 +160,8 @@
     "0x880cd20": 142659440,
     "0x880d314": 142660964
    },
-   "qualified": false,
-   "why": "cm_state_result is small"
+   "qualified": true,
+   "why": ""
   }
  },
  "libdeck": {
@@ -366,8 +366,8 @@
     "0x8822bf4": 142749028,
     "0x8822c24": 142749076
    },
-   "qualified": false,
-   "why": "dk_info_run is medium"
+   "qualified": true,
+   "why": ""
   },
   "dk_sortmenu": {
    "map": {
@@ -1186,8 +1186,8 @@
     "0x880d634": 142661796,
     "0x880d63c": 142661804
    },
-   "qualified": false,
-   "why": "ll_info_update is small"
+   "qualified": true,
+   "why": ""
   },
   "ll_main": {
    "map": {
@@ -1314,8 +1314,8 @@
     "0x8807a44": 142637648,
     "0x8809274": 142643968
    },
-   "qualified": false,
-   "why": "rv_info_update is medium"
+   "qualified": true,
+   "why": ""
   },
   "rv_main": {
    "map": {
@@ -1516,8 +1516,8 @@
     "0x880c940": 142657868,
     "0x880d54c": 142661080
    },
-   "qualified": false,
-   "why": "sc_info_anim is medium"
+   "qualified": true,
+   "why": ""
   },
   "sc_word": {
    "map": {
@@ -1704,8 +1704,8 @@
     "0x881c900": 142724016,
     "0x881c970": 142724128
    },
-   "qualified": false,
-   "why": "shop_info_step is small"
+   "qualified": true,
+   "why": ""
   }
  },
  "libstory": {
@@ -1754,8 +1754,8 @@
     "0x881d7b0": 142727088,
     "0x881d7e8": 142727144
    },
-   "qualified": false,
-   "why": "st_movie_play is medium"
+   "qualified": true,
+   "why": ""
   },
   "s_ev": {
    "map": {
@@ -2033,8 +2033,8 @@
     "0x882f290": 142801100,
     "0x882f370": 142801324
    },
-   "qualified": false,
-   "why": "tfd_adhoctop_init is medium"
+   "qualified": true,
+   "why": ""
   },
   "t_fddraw": {
    "map": {
@@ -2079,8 +2079,8 @@
     "0x882af94": 142783932,
     "0x882afd8": 142784000
    },
-   "qualified": false,
-   "why": "tfd_pt_send_packet is medium"
+   "qualified": true,
+   "why": ""
   },
   "t_fdvscpu": {
    "map": {
@@ -2099,8 +2099,8 @@
     "0x882af38": 142783840,
     "0x882af94": 142783932
    },
-   "qualified": false,
-   "why": "tfd_clear is close"
+   "qualified": true,
+   "why": ""
   },
   "t_gfx": {
    "map": {
@@ -2141,8 +2141,8 @@
     "0x882a97c": 142782348,
     "0x882aa70": 142782592
    },
-   "qualified": false,
-   "why": "title_menu_open is small"
+   "qualified": true,
+   "why": ""
   },
   "t_msg": {
    "map": {
@@ -2159,8 +2159,8 @@
     "0x882ae08": 142783536,
     "0x882aea0": 142783688
    },
-   "qualified": false,
-   "why": "title_prompt is medium"
+   "qualified": true,
+   "why": ""
   },
   "t_osk": {
    "map": {
@@ -2197,10 +2197,12 @@
   "t_res": {
    "map": {
     "0x880a41c": 142648540,
-    "0x880afa0": 142651516
+    "0x880afa0": 142651516,
+    "0x882ac60": 142783096,
+    "0x882aca0": 142783160
    },
-   "qualified": false,
-   "why": "rodata 0x882ac60-0x882aca0 not mappable; title_screen_label is small"
+   "qualified": true,
+   "why": ""
   },
   "t_scene": {
    "map": {
@@ -2252,11 +2254,13 @@
    "map": {
     "0x8808d48": 142642676,
     "0x8809dc4": 142646916,
+    "0x882ac40": 142783064,
+    "0x882ac60": 142783096,
     "0x882e404": 142797376,
     "0x882e414": 142797392
    },
-   "qualified": false,
-   "why": "rodata 0x882ac40-0x882ac60 not mappable; tmenu_update is small"
+   "qualified": true,
+   "why": ""
   },
   "t_update": {
    "map": {

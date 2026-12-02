@@ -442,7 +442,6 @@ tfd_draw = 0x088167D4; // type:func matched src/libtitle/t_fdvscpu.c
 tfd_vscpu_init = 0x08816898; // type:func jp:close usrc:src/libtitle/t_fdvscpu.c
 tfd_vscpu_panel_init = 0x08816998; // type:func matched src/libtitle/t_fdvscpu.c
 tfd_show_msgbox = 0x08816B00; // type:func matched src/libtitle/t_fdvscpu.c
-tfd_vscpu_update = 0x08816CAC; // type:func jp:small usrc:src/libtitle/t_fdvscpu.c
 tfd_vscpu_draw = 0x088171D0; // type:func matched src/libtitle/t_fdvscpu.c
 tfd_cursor_init = 0x08817380; // type:func jp:small usrc:src/libtitle/t_fdvscpu.c
 tfd_cursor_update = 0x08817560; // type:func matched src/libtitle/t_fdvscpu.c
@@ -572,6 +571,7 @@ tdl_deck_input = 0x08825D30; // type:func matched src/libtitle/t_deckpick.c
 tdl_deck_draw = 0x088261CC; // type:func matched src/libtitle/t_deckpick.c
 tdl_deck_item = 0x0882638C; // type:func matched src/libtitle/t_deckpick.c
 tdl_deck_record = 0x088268D8; // type:func matched src/libtitle/t_deckpick.c
+tfd_vscpu_update = 0x08816CC8; // type:func jp:small usrc:src/libtitle/t_fdvscpu.c
 // --- generated imports below (tools/link_map.py); edit lines above only ---
 sceCccUTF8toUTF16 = 0x0882719C; // type:func import:libehsys nid:00D1378F
 sceCccStrlenUTF16 = 0x088271A4; // type:func import:libehsys nid:4BDEB2A8

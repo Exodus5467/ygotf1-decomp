@@ -53,3 +53,18 @@ libfield/f_egg  every function matches; the data check does not apply
 libfield/f_face  every function matches; the data check does not apply
 libfield/f_mark  every function matches; the data check does not apply
 libfield/f_pool  30 field gims (was 20)
+libshop/shop_state  card info window passes all five OCG pack lists when the sale zone is 6
+libconv_machine/cm_states  card info window passes all five OCG pack lists when the sale zone is 6
+libcardalbum/ca_list  card info window passes all five OCG pack lists when the sale zone is 6
+librecipe_viewer/rv_list  card info window passes all five OCG pack lists when the sale zone is 6
+liblimitlist/ll_list  card info window passes all five OCG pack lists when the sale zone is 6
+libselect_card/sc_state  card info window passes all five OCG pack lists when the sale zone is 6
+libdeck/dk_scene  card info window passes all five OCG pack lists when the sale zone is 6
+libtitle/t_fdnet  SysSave.name[25] (partner_state +0x4934)
+libtitle/t_freeduel  join tag name[25], message ids +1
+libtitle/t_fdadhoc  u879 stored before u003 (JP order)
+libstory/s_ending  staff roll: zone 6 and every zone but 0 play staffroll_a
+libtitle/t_menu  main menu x 140 y 50 w 200, item count not forced to 8
+libtitle/t_name  prompt 73 uses style 0 and black text
+libtitle/t_res  screen state 40 label
+libtitle/t_tmenu  cancel_anim 4 disables the cancel button

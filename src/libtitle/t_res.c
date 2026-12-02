@@ -101,6 +101,11 @@ void *title_screen_label(void *list)
         layer = 15;
         idx = 118;
         break;
+#if VERSION >= VERSION_EU
+    case 40:
+        layer = 13;
+        break;
+#endif
     }
     switch (t->state) {
     case 9:
@@ -121,6 +126,11 @@ void *title_screen_label(void *list)
     case 19:
         v = 105;
         break;
+#if VERSION >= VERSION_EU
+    case 40:
+        v = 105;
+        break;
+#endif
     case 12:
         y = 4;
         u = 15;

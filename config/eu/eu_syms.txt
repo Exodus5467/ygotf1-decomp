@@ -5,3 +5,12 @@ libdeck dk_heap_mem 0x088245C0
 libfield f_chr@0x883a160 0x0883B298
 libfield f_face@0x883dbc0 0x0883EE18
 libfield f_dlg@0x882be80 0x0882CF40
+libdeck dk_res@0x8822c24^ 0x08822D94
+# functions the map put at the wrong address
+libtitle tfd_vscpu_update 0x08816CC8
+# `file@US^` rows: start of a data block
+# libtitle rodata blocks with no or a wrong anchor
+libtitle t_tmenu@0x882ac40^ 0x0882B258
+libtitle t_tmenu@0x882ac60 0x0882B278
+libtitle t_res@0x882ac60^ 0x0882B278
+libtitle t_res@0x882aca0 0x0882B2B8

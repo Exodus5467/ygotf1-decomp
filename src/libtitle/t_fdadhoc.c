@@ -761,7 +761,7 @@ void tfd_adhoctop_draw2(void)
     title.arg = 0;
     title.u874 = 1;
     title.u878 = 0;
-#if VERSION == VERSION_JP
+#if VERSION == VERSION_JP || VERSION >= VERSION_EU
     title.u879 = 6;
     q->u003 = d->u000;
 #else

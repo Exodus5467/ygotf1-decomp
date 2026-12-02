@@ -2,6 +2,7 @@
 // @rodata 0x0882AF38-0x0882AF94
 /* Free duel setup (state 3 and its sub-screens): the player list, the deck list, the options panel. */
 #include "libtitle.h"
+#include "region.h"
 
 /* layout checks (check_file masks relocated offsets) */
 #if VERSION != VERSION_US
@@ -280,7 +281,7 @@ int tfd_evt_handler(int a, int b)
     struct {
         unsigned short tag;
         unsigned short pad;
-        unsigned short name[0x18];
+        unsigned short name[EUV(0x18, 0x19)];
     } jt;
     int r;
     Title *t = &title;
@@ -390,10 +391,10 @@ int tfd_evt_handler(int a, int b)
         case 11:
         case 12:
             t->step = 20;
-            m = 0x72;
+            m = EUV(0x72, 0x73);
             YgSys_SndPlaySE(0x621A);
             if (t->next_sub == 0x13)
-                m = 0x77;
+                m = EUV(0x77, 0x78);
             tfd_show_msgbox(win, m);
             break;
         case 20:
@@ -419,7 +420,7 @@ int tfd_evt_handler(int a, int b)
         } else if (t->step != 20) {
             t->step = 20;
             YgSys_SndPlaySE(0x621A);
-            tfd_show_msgbox(win, 0x73);
+            tfd_show_msgbox(win, EUV(0x73, 0x74));
         }
         break;
     case 8:

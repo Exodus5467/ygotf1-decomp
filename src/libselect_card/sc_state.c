@@ -3,6 +3,9 @@
    first setup after loading (lists, saved layout, card list sprites), cursor index and entry, tab
    switching with the saved scroll of each list, scroll clamping, and the undo history of moves. */
 #include "libselect_card.h"
+#if VERSION >= VERSION_EU
+#include "ocg_eu.h"
+#endif
 
 typedef struct ScCardListCfg {         /* BOOT YgSys_CardDetail_Init */
     void *gim;
@@ -67,6 +70,11 @@ void sc_info_anim(void)
             return;
         e = sc_cur_entry(scv.side);
         YgSys_PerfectDetail_Init(e->id, res_get(0x800C), res_get(0x8012));
+#if VERSION >= VERSION_EU
+        if (YgSys_GetSaleZone() == 6)
+            OCG_SET_ALL_ZONES(res_get, res_get(0x8015), 0x8038)
+        else
+#endif
         YgSys_PerfectDetail_SetViewOCGPackList(res_get(0x8015), res_get(0x8036), res_get(0x8037));
         YgSys_PerfectDetail_SetPictChange();
         scv.info = 1;

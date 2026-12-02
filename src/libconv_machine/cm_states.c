@@ -7,6 +7,9 @@
    card detail, and the "convert again?" question. The card that comes out is a random one of the
    group indexed by the number of cards fed in (cm_groups). */
 #include "libconv_machine.h"
+#if VERSION >= VERSION_EU
+#include "ocg_eu.h"
+#endif
 
 typedef struct RandSeed {       /* BOOT rand3_seeds entry, 12 bytes */
     unsigned int lcg;           /* x * 0x41C64E6D + 0x3039 */
@@ -498,6 +501,11 @@ void cm_state_result(void)
             cm.step++;
             cm.detail = 1;
             YgSys_PerfectDetail_Init(cm.result, cm_res_get(0x800C), cm_res_get(0x8012));
+#if VERSION >= VERSION_EU
+            if (YgSys_GetSaleZone() == 6)
+                OCG_SET_ALL_ZONES(cm_res_get, cm_res_get(0x8015), 0x8038)
+            else
+#endif
             YgSys_PerfectDetail_SetViewOCGPackList(cm_res_get(0x8015), cm_res_get(0x8036), cm_res_get(0x8037));
             YgSys_PerfectDetail_SetPictChange();
         }

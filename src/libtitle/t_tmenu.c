@@ -144,7 +144,11 @@ int tmenu_update(TMenu *m, int mode)
             } else {
                 YgSys_SndPlaySE(0x6215);
             }
+#if VERSION >= VERSION_EU
+        } else if ((pad->b.trig & YgSys_GetAssignButton(1)) && m->cancel_anim != 4) {
+#else
         } else if (pad->b.trig & YgSys_GetAssignButton(1)) {
+#endif
             m->mode = 2;
             YgSys_SndPlaySE(0x6214);
             m->state = 5;

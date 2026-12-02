@@ -5,6 +5,9 @@
    the next/previous group of the sort order, the card detail screen, fast turning while L/R is held,
    the skip-menu animation, and the list of page objects (created, shifted, freed, placed by slot). */
 #include "libcardalbum.h"
+#if VERSION >= VERSION_EU
+#include "ocg_eu.h"
+#endif
 
 typedef struct CaSlot {        /* position of each stack slot */
     float x, y, z;
@@ -183,6 +186,11 @@ void ca_detail_update(void)
         if (YgFade_IsFadeFinish()) {
             YgSys_PerfectDetail_Init(ca_cur_card(), ca_res_get(0x1006), ca_res_get(0x1009));
             YgSys_PerfectDetail_SetPictChange();
+#if VERSION >= VERSION_EU
+            if (YgSys_GetSaleZone() == 6)
+                OCG_SET_ALL_ZONES(ca_res_get, ca_res_get(0x100A), 0x1033)
+            else
+#endif
             YgSys_PerfectDetail_SetViewOCGPackList(ca_res_get(0x100A), ca_res_get(0x1031), ca_res_get(0x1032));
             ca.detail = 1;
             ca.step++;

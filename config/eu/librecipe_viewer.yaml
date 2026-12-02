@@ -31,7 +31,7 @@ segments:
       - [0x7D8, c, rv_util]
       - [0x978, c, rv_draw]
       - [0x18E0, c, rv_screen]
-      - [0x3AB0, asm, text_0]
+      - [0x3AB0, c, rv_list]
       - [0x5360, c, rv_menu]
       - [0x6338, c, rv_main]
       - [0x6A8C, asm, sceStub_text]

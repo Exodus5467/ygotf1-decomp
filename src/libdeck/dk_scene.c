@@ -6,6 +6,9 @@
    recipe viewer, deck tutorial, each faded in and out) and the cursor's info text, and the
    callback that keeps the id of a sub-screen module loaded asynchronously. */
 #include "libdeck.h"
+#if VERSION >= VERSION_EU
+#include "ocg_eu.h"
+#endif
 
 unsigned char YgSys_GetTutorialStatus(int i);
 void YgSys_SetTutorialStatus(int i, unsigned char v);
@@ -206,6 +209,11 @@ void dk_info_run(void)
             return;
         e = dk_cur_entry(dkv.side);
         YgSys_PerfectDetail_Init(e->id, dk_res_get(0x800C), dk_res_get(0x8012));
+#if VERSION >= VERSION_EU
+        if (YgSys_GetSaleZone() == 6)
+            OCG_SET_ALL_ZONES(dk_res_get, dk_res_get(0x8015), 0x8038)
+        else
+#endif
         YgSys_PerfectDetail_SetViewOCGPackList(dk_res_get(0x8015), dk_res_get(0x8036), dk_res_get(0x8037));
         YgSys_PerfectDetail_SetPictChange();
         dkv.info = 1;
