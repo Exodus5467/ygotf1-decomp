@@ -274,13 +274,24 @@ void *ll_draw_row(void *dl, unsigned short x, unsigned short y, LlEntry *e)
     YgFont_SetEhPckt(dl);
     YgFont_SetSize(12, 12);
     YgFont_SetDefaultColor(0xFF000000);
-    if (YgSys_GetLang() != 0)
+    if (YgSys_GetLang() != 0) {
         YgFont_SetMatrixFontFlg(1);
+#if VERSION >= VERSION_EU
+        YgFont_SetWordSeparateFlg(0);
+#endif
+    }
     {
         unsigned short *name = CARD_GetCardName(e->id);
         YgFont_PrintLine64(x << 6, (y + 2) << 6, 16896, name);
     }
+#if VERSION >= VERSION_EU
+    if (YgSys_GetLang() != 0) {
+        YgFont_SetMatrixFontFlg(0);
+        YgFont_SetWordSeparateFlg(1);
+    }
+#else
     YgFont_SetMatrixFontFlg(0);
+#endif
     dl = YgFont_GetEhPckt();
     if (icon == 7 || icon == 8) {
         unsigned short type = CARD_GetIcon(e->id);

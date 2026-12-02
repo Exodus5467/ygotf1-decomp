@@ -110,6 +110,62 @@ void title_load_save_update(void)
 {
     Title *const t = &title;
 
+#if VERSION >= VERSION_EU
+    /* EU: the title pack is reloaded when the save holds another language */
+    switch (title.step) {
+    case 0:
+    case 1:
+    case 2:
+        t->lang = YgSys_GetLang();
+        if (YgSys_Ms_UtilityInit(4, t->heap) == 0)
+            break;
+        t->step = 3;
+        break;
+    case 3:
+        switch (YgSys_Ms_UtilityAct()) {
+        case 0:
+        case 1:
+            break;
+        case 2:
+            title_apply_volumes();
+            t->step = 4;
+            break;
+        case 3:
+            t->step = 7;
+            break;
+        }
+        break;
+    case 4:
+        t->cfg_lang = YgSys_GetLang();
+        if (t->lang != t->cfg_lang) {
+            title_lang_load(1);
+            YgSys_SetLoading(1);
+            t->step = 5;
+        } else {
+            DuelCard_Init();
+            YgSys_SetLoading(1);
+            t->step = 6;
+        }
+        break;
+    case 5:
+        if (t->sub == 6) {
+            DuelCard_Init();
+            t->step = 6;
+        }
+        break;
+    case 6:
+        if (DuelCard_IsReady()) {
+            YgSys_SetLoading(0);
+            title_set_state(9, 0);
+        }
+        break;
+    case 7:
+        title_set_state(5, 0);
+        break;
+    case 8:
+        break;
+    }
+#else
     switch (title.step) {
     case 0:
     case 1:
@@ -156,6 +212,7 @@ void title_load_save_update(void)
     case 6:
         break;
     }
+#endif
     t->prev_sub = t->sub;
 }
 

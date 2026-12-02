@@ -68,3 +68,13 @@ libtitle/t_menu  main menu x 140 y 50 w 200, item count not forced to 8
 libtitle/t_name  prompt 73 uses style 0 and black text
 libtitle/t_res  screen state 40 label
 libtitle/t_tmenu  cancel_anim 4 disables the cancel button
+libdeck/dk_fmenu  values window button label shrinks to fit
+libfield/f_hud  scene tab label fitted to the per-language tab width
+libfield/f_get  card info window passes all five OCG pack lists for sale zones above 1
+libtitle/t_screen2  save load reloads the title pack when the save holds another language
+liblimitlist/ll_screen  card name drawn with word separation off
+libduelrecord/drec_draw  scrollbar thumb sized on the lines below the first page
+libduelrecord/drec_build  whole entries per page; drec_items2[128]
+libfield/f_pdaparts  German and Spanish mail dates; one weekday table
+libfield/f_hud2  clock layout chosen by language, with four new variants
+libfield/f_hud3  five clock date layouts by language; 24-hour digital time

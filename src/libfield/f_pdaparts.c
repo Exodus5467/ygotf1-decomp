@@ -16,7 +16,9 @@ unsigned short pda_tab_states[8] = { 8, 4, 6, 5, 10 };                     /* st
 
 extern unsigned short pda_month_names[8];      /* 0x0883D4D0 */
 extern unsigned short pda_wday_names[8];       /* 0x0883D4E0 */
+#if VERSION < VERSION_EU
 extern unsigned short pda_wday_names_en[8];    /* 0x0883D4F0 */
+#endif
 
 /* calendar cell: pos packs x | y << 16; day 0 = empty cell */
 void *pda_draw_day(void *list, int pos, int weekday, int today, int day)
@@ -68,6 +70,12 @@ void *pda_draw_mark(void *list, int pos, int mark)
     list = EhPckt_GuSpriteMode(list, 0x17, 0x14, 0x17, 0x14);
     return EhPckt_GuDrawSprite(list, x, y, 0, (mark - 1) * 0x17 + 0x9F, 0x51, 0, 0);
 }
+
+#if VERSION >= VERSION_EU
+#define PDA_WDAY_LONG pda_wday_names /* EU: the strings of each language share one table */
+#else
+#define PDA_WDAY_LONG pda_wday_names_en
+#endif
 
 /* "<month> <day>(<weekday>)" in the language of the game */
 void pda_date_text(unsigned short *buf, int month, int day, int wday)
@@ -122,8 +130,44 @@ void pda_date_text(unsigned short *buf, int month, int day, int wday)
         buf[n++] = '-';
         buf[n++] = ' ';
         buf[n++] = 0;
-        YgSys_wcscat(buf, YgSys_GetStrFromResource(fld_gim_get(5), pda_wday_names_en[wday]));
+        YgSys_wcscat(buf, YgSys_GetStrFromResource(fld_gim_get(5), PDA_WDAY_LONG[wday]));
         break;
+#if VERSION >= VERSION_EU
+    case 2: /* German: "5. <month>" */
+        n = 0;
+        if (day >= 10)
+            buf[n++] = day / 10 + '0';
+        buf[n++] = day % 10 + '0';
+        buf[n++] = '.';
+        buf[n++] = ' ';
+        buf[n++] = 0;
+        YgSys_wcscat(buf, YgSys_GetStrFromResource(fld_gim_get(5), pda_month_names[month]));
+        n = YgSys_wcslen(buf);
+        buf[n++] = ' ';
+        buf[n++] = '-';
+        buf[n++] = ' ';
+        buf[n++] = 0;
+        YgSys_wcscat(buf, YgSys_GetStrFromResource(fld_gim_get(5), PDA_WDAY_LONG[wday]));
+        break;
+    case 5: /* Spanish: "5 de <month>" */
+        n = 0;
+        if (day >= 10)
+            buf[n++] = day / 10 + '0';
+        buf[n++] = day % 10 + '0';
+        buf[n++] = ' ';
+        buf[n++] = 'd';
+        buf[n++] = 'e';
+        buf[n++] = ' ';
+        buf[n++] = 0;
+        YgSys_wcscat(buf, YgSys_GetStrFromResource(fld_gim_get(5), pda_month_names[month]));
+        n = YgSys_wcslen(buf);
+        buf[n++] = ' ';
+        buf[n++] = '-';
+        buf[n++] = ' ';
+        buf[n++] = 0;
+        YgSys_wcscat(buf, YgSys_GetStrFromResource(fld_gim_get(5), PDA_WDAY_LONG[wday]));
+        break;
+#endif
     default:
         n = 0;
         if (day >= 10)
@@ -137,7 +181,7 @@ void pda_date_text(unsigned short *buf, int month, int day, int wday)
         buf[n++] = '-';
         buf[n++] = ' ';
         buf[n++] = 0;
-        YgSys_wcscat(buf, YgSys_GetStrFromResource(fld_gim_get(5), pda_wday_names_en[wday]));
+        YgSys_wcscat(buf, YgSys_GetStrFromResource(fld_gim_get(5), PDA_WDAY_LONG[wday]));
         break;
     }
 }

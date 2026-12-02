@@ -8,6 +8,7 @@
 #include "ehsys.h"
 #include "game.h"
 #include "libduelrecord.h"
+#include "region.h"
 
 typedef struct DrecItem {
     unsigned short visible : 1;
@@ -46,7 +47,7 @@ DrecItem drec_items1[83] = {
     { 1, 0x078 }, { 1, 0x079 }, { 1, 0x109 }, { 1, 0x10A }, { 1, 0x0EF },
 };
 
-DrecItem drec_items2[130] = { /* 12 unused zero entries at the end */
+DrecItem drec_items2[EUV(130, 128)] = { /* unused zero entries at the end */
     { 1, 0x07A }, { 1, 0x07B }, { 1, 0x07C }, { 1, 0x07D }, { 1, 0x07E }, { 1, 0x07F },
     { 1, 0x080 }, { 1, 0x081 }, { 1, 0x082 }, { 1, 0x083 }, { 1, 0x084 }, { 1, 0x085 },
     { 1, 0x086 }, { 1, 0x087 }, { 1, 0x088 }, { 1, 0x089 }, { 1, 0x08A }, { 1, 0x08B },
@@ -267,6 +268,18 @@ unsigned short tab;
         return 0;
     i = 0;
     lines = 0;
+#if VERSION >= VERSION_EU
+    /* EU: the last page holds the entries that fit in 9 lines as a whole */
+    while (i < n) {
+        lines += drec_entry(tab, n - i - 1)->lines;
+        if (lines >= 10)
+            break;
+        i++;
+    }
+    if (n == i)
+        return 0;
+    return n - i;
+#else
     do {
         lines += drec_entry(tab, n - i - 1)->lines;
         if (n - 1 <= i)
@@ -274,4 +287,5 @@ unsigned short tab;
         i++;
     } while (lines < 9);
     return n - i;
+#endif
 }

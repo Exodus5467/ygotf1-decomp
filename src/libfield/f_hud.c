@@ -361,12 +361,21 @@ void fld_sctab_open2(void)
 void *fld_sctab_draw_text(void *list, unsigned short i, int x, int y)
 {
     int k = field_scene_tab.idx[i];
+#if VERSION >= VERSION_EU
+    int lang = YgSys_GetLang();
+#endif
 
     YgFont_SetEhPckt(list);
     YgFont_SetSize(15, 15);
     YgFont_SetShadowFlg(1);
     YgFont_SetDefaultColor(0xFF000000);
+#if VERSION >= VERSION_EU
+    YgFont_PrintLineFit64((x + 4) << 6, y << 6,
+                          ((const unsigned short *)((const char *)field_sctab_item_w + lang * 10))[(int)field_scene_tab.texts2[2]] << 6,
+                          field_scene_tab.texts[k]);
+#else
     YgFont_PrintLine64((x + 4) << 6, y << 6, (480 - (x + 4)) << 6, field_scene_tab.texts[k]);
+#endif
     return YgFont_GetEhPckt();
 }
 

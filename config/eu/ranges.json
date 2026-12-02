@@ -218,8 +218,8 @@
     "0x8822f94": 142750404,
     "0x882300c": 142750524
    },
-   "qualified": false,
-   "why": "dk_draw_fmenu_values is small"
+   "qualified": true,
+   "why": ""
   },
   "dk_help": {
    "map": {
@@ -635,9 +635,14 @@
  },
  "libduelrecord": {
   "drec_build": {
-   "map": {},
-   "qualified": false,
-   "why": "range 0x88060a4-0x8806a2c not mappable; data 0x880a5d4-0x880a7d0 size changed (0x1fc -> 0x1f8); drec_tab_rows is large"
+   "map": {
+    "0x88060a4": 142631088,
+    "0x8806a2c": 142633540,
+    "0x880a5d4": 142648840,
+    "0x880a7d0": 142649344
+   },
+   "qualified": true,
+   "why": ""
   },
   "drec_draw": {
    "map": {
@@ -646,8 +651,8 @@
     "0x880a5cc": 142648832,
     "0x880a5d4": 142648840
    },
-   "qualified": false,
-   "why": "drec_draw_scrollbar is medium"
+   "qualified": true,
+   "why": ""
   },
   "drec_main": {
    "map": {
@@ -852,8 +857,8 @@
     "0x8839368": 142845064,
     "0x8839458": 142845304
    },
-   "qualified": false,
-   "why": "fget_card_update is small"
+   "qualified": true,
+   "why": ""
   },
   "f_hour": {
    "map": {
@@ -872,24 +877,24 @@
     "0x883892c": 142842364,
     "0x8838948": 142842392
    },
-   "qualified": false,
-   "why": "fld_sctab_draw_text is medium"
+   "qualified": true,
+   "why": ""
   },
   "f_hud2": {
    "map": {
     "0x8812fbc": 142684160,
     "0x8813308": 142685100
    },
-   "qualified": false,
-   "why": "fld_hud_clock_draw is small"
+   "qualified": true,
+   "why": ""
   },
   "f_hud3": {
    "map": {
     "0x8813308": 142685100,
     "0x8814d94": 142693864
    },
-   "qualified": false,
-   "why": "uses field_day_suffix, which has no EU address; fld_hud_clock_draw_b is medium"
+   "qualified": true,
+   "why": ""
   },
   "f_item": {
    "map": {
@@ -996,8 +1001,8 @@
     "0x883d504": 142862148,
     "0x883d530": 142862192
    },
-   "qualified": false,
-   "why": "uses pda_wday_names_en, which has no EU address; pda_date_text is small"
+   "qualified": true,
+   "why": ""
   },
   "f_pict": {
    "map": {
@@ -1230,8 +1235,8 @@
     "0x880d5ec": 142661724,
     "0x880d634": 142661796
    },
-   "qualified": false,
-   "why": "ll_draw_row is small"
+   "qualified": true,
+   "why": ""
   },
   "ll_scroll": {
    "map": {
@@ -2227,10 +2232,12 @@
   "t_screen2": {
    "map": {
     "0x880b7d0": 142653640,
-    "0x880c0f0": 142656092
+    "0x880c0f0": 142656092,
+    "0x882ad1c": 142783292,
+    "0x882ad68": 142783376
    },
-   "qualified": false,
-   "why": "rodata 0x882ad1c-0x882ad68 size changed (0x4c -> 0x54); title_load_save_update is medium"
+   "qualified": true,
+   "why": ""
   },
   "t_state": {
    "map": {

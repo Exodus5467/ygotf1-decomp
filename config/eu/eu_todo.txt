@@ -1,12 +1,9 @@
 # files tried for EU whose functions or data do not all match yet (module/file  reason); see VERSION=eu tools/jp_diff.py
-libduelrecord/drec_build  3/4 functions match, drec_tab_rows rewritten for 10-line pages and item table size changed
-libduelrecord/drec_draw  9/10 functions match, drec_draw_scrollbar rewritten (165 words differ)
 libduel_mgr/dmgr_event  15/31 functions match (-O4,p; 16/31 with -O4,s), cutin and event handlers changed for EU
 libduel_mgr/dmgr_janken  18/26 functions match (-O4,p; 22/26 with -O4,s), dmgr_menu_update and dmgr_jk_pick rewritten
 libduel_mgr/dmgr_main  12/23 functions match (-O4,p; 13/23 with -O4,s), GameState/PlayerSlot layout and voice/start setup changed
 libduel_mgr/dmgr_partner  30/38 functions match (-O4,p; 32/38 with -O4,s), partner UI drawing rewritten for 5 languages
 libduel_mgr/dmgr_result  22/40 functions match (-O4,p; 31/40 with -O4,s), result summary and header rewritten for 5 languages
-liblimitlist/ll_screen  7/8 functions match, ll_draw_row rewritten (315 words differ)
 libselect_card/sc_action  13/22 functions match, action/layout menus rewritten for wider EU labels
 libselect_card/sc_fmenu  12/15 functions match, filter menu value layout and mark input rewritten
 libselect_card/sc_sort  6/9 functions match, sc_input_sort rewritten for 5-language sort menu widths (284 words differ)
@@ -17,7 +14,6 @@ libdeck_tutorial/dt_sort  11/14 functions match, dt_sort_menu_open rewritten for
 libdeck_tutorial/dt_word  9/11 functions match, dt_word_open and dt_draw_word_win rewritten for EU word window
 libshop/shop_sort  6/9 functions match, shop_sort_open rewritten for 5-language sort menu widths (301 words differ)
 libdeck/dk_action  16/26 functions match, item widths 232 and button width argument; action layout menu rewritten for wider EU labels
-libdeck/dk_fmenu  7/8 functions match, dk_draw_fmenu_values rewritten (46 words differ)
 libdeck/dk_help_ui  72/74 functions match; dk_help_topics_draw_title width 0x62C0, dk_help_pages_row_height skips the heading mark (code shape not found yet)
 libdeck/dk_sortmenu  11/15 functions match, dk_sort_menu_open rewritten for 5-language sort menu widths
 libdeck/dk_word  9/11 functions match, dk_word_open and dk_draw_word_win rewritten for EU word window
@@ -27,14 +23,8 @@ libtitle/t_fdvscpu  18/24 functions match, tfd_vscpu_update and tfd_show_msgbox 
 libtitle/t_lang  3/6 functions match, language screen changed
 libtitle/t_main  4/6 functions match, title_main changed; title_init clears 4 more bytes
 libtitle/t_screen  3/7 functions match, new screen sub-state (ids +1), title_screen_draw changed
-libtitle/t_screen2  10/11 functions match, title_load_save_update changed, rodata grew
 libtitle/t_state  11/13 functions match, title_set_state has a new state (exit 41)
 libtitle/t_update  7/10 functions match, title_update, title_movie_play and title_draw changed
 libfield/f_date  7/10 functions match, fdate_start switches on the language and calls new fr/de/it/es date builders
-libfield/f_get  14/15 functions match, fget_card_update changed (50 words longer)
 libfield/f_hour  15/17 functions match, fclk_time_draw changed, fclk_label uses YgFont_PrintLineFit64
-libfield/f_hud  23/24 functions match, fld_sctab_draw_text changed
-libfield/f_hud2  5/6 functions match, fld_hud_clock_draw switches on the language and calls new per-language variants
-libfield/f_hud3  20/22 functions match, day suffix and clock variant changed
 libfield/f_pdapage  9/13 functions match, PDA status/options/tab pages changed for 5 languages
-libfield/f_pdaparts  9/10 functions match, pda_date_text changed for 5 languages

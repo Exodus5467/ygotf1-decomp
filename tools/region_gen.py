@@ -691,6 +691,10 @@ def add_hand_syms(path, mod, symfile, unmapped):
     hand = hand_syms(path, mod)
     if not hand:
         return
+    # `name()` rows are functions the map does not have (new in this version)
+    new = {n for n, _ in hand if n.endswith("()")}
+    hand = [(n[:-2] if n in new else n, a) for n, a in hand]
+    kinds = {n[:-2]: "func" for n in new}
     names = {n for n, _ in hand}
     unmapped[:] = [r for r in unmapped if not (r[0] == mod and r[1] in names)]
     old = open(symfile, encoding="utf8").read().split("\n")
@@ -699,7 +703,7 @@ def add_hand_syms(path, mod, symfile, unmapped):
     lines = [ln for ln in old if ln.split(" ", 1)[0] not in names]
     at = next((i for i, ln in enumerate(lines) if ln.startswith(HEAD)), len(lines))
     lines[at:at] = [re.sub(r"= 0x[0-9A-Fa-f]+;", f"= 0x{a:08X};", funcs[n]) if n in funcs
-                    else f"{n} = 0x{a:08X}; // type:data" for n, a in hand]
+                    else f"{n} = 0x{a:08X}; // type:{kinds.get(n, 'data')}" for n, a in hand]
     open(symfile, "w", newline="\n").write("\n".join(lines).rstrip("\n") + "\n")
 
 

@@ -882,6 +882,14 @@ field_hudbox_pos = 0x08839B04; // type:data jpaddr:0x08838394
 field_panel_pos = 0x08839AD4; // type:data
 field_hudbox_icons = 0x08839BB8; // type:data jpaddr:0x088383DC
 str_d = 0x0883DA74; // type:data
+fld_hud_clock_draw_de = 0x08813954; // type:func
+fld_hud_clock_draw_fr = 0x08813BA4; // type:func
+fld_hud_clock_draw_it = 0x08813D9C; // type:func
+fld_hud_clock_draw_es = 0x08813F94; // type:func
+field_day_suffix = 0x08839B4C; // type:data
+field_month_cells = 0x08839B7C; // type:data
+field_day_mark = 0x08839BAC; // type:data
+str_02d = 0x0883DA78; // type:data
 // --- generated imports below (tools/link_map.py); edit lines above only ---
 sceCccUTF8toUTF16 = 0x0882CF40; // type:func import:libehsys nid:00D1378F
 sceCccStrlenUTF16 = 0x0882CF48; // type:func import:libehsys nid:4BDEB2A8

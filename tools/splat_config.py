@@ -45,6 +45,9 @@ for cf in c_files(m):
     src = open(cf, encoding="utf8", errors="replace").read()
     if DERIVED:
         src = to_region(file_id(m, cf), src)
+        # `// @rodata-<version> 0xA-0xB`: a .rodata block only that version's object has, in its own addresses
+        for md in re.finditer(rf"//\s*@rodata-{V.VERSION}\s+0x([0-9A-Fa-f]+)-0x([0-9A-Fa-f]+)", src):
+            dranges.append((int(md.group(1), 16), int(md.group(2), 16), file_id(m, cf) + "__rodata"))
     mm = re.search(r"//\s*@range\s+0x([0-9A-Fa-f]+)-0x([0-9A-Fa-f]+)", src)
     if mm:
         a, b, cname = int(mm.group(1), 16), int(mm.group(2), 16), file_id(m, cf)

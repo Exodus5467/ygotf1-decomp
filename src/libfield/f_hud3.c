@@ -66,6 +66,168 @@ void *fld_hud_clock_draw_a(void *list)
     return list;
 }
 
+#if VERSION >= VERSION_EU
+extern const FieldHudCell field_month_cells[4]; /* 0x08839B7C month names, May..August */
+extern const FieldHudCell field_day_mark;       /* 0x08839BAC sprite after the day (German, Spanish) */
+extern const FieldHudCell field_day_suffix[4];  /* 0x08839B4C st, nd, rd, th */
+
+/* clock of the HUD, English: the face, then (unless blinking off) the month name (st->w[0], 5..8)
+   and the day st->w[1] with its ordinal suffix */
+void *fld_hud_clock_draw_b(void *list)
+{
+    char buf[256];
+    FieldHud *h = &field_hud;
+    FieldHudSlide *s = &field_hud.clock;
+    FieldStory *st = fld_story_get();
+    int m = *(int *)st->w[0] - 5;
+    const FieldHudCell *c;
+    int d;
+
+    list = EhPckt_GuAmbientColor(list, 0xFFFFFFFF);
+    list = EhPckt_GuTexFilter(list, 0, 0);
+    list = fld_hud_clock_face(list, -20, 18, 24);
+    if (field_hud.blink_kind != 1 || h->blink_on == 0 || h->blink == 0) {
+        list = EhGimPckt_SetTextureSimple(list, h->gim1);
+        if (st->w[0] != 0)
+            list = fld_draw_cell1(list, 31.0f + s->pos.x, 3.0f + s->pos.y, field_month_cells[m].u,
+                                  field_month_cells[m].v, field_month_cells[m].w, field_month_cells[m].h);
+        if (st->w[1] != 0) {
+            sprintf(buf, str_d, *(int *)st->w[1]);
+            list = fld_digits(list, buf, s->pos.x - 3.0f, 3.0f + s->pos.y - 1.0f, 0, 0, 32, 16, 16, -4, 1.0f);
+            switch (d = *(int *)st->w[1]) {
+            case 11:
+            case 12:
+            case 13:
+                c = &field_day_suffix[3];
+                break;
+            default:
+                switch (d % 10) {
+                case 1:
+                    c = &field_day_suffix[0];
+                    break;
+                case 2:
+                    c = &field_day_suffix[1];
+                    break;
+                case 3:
+                    c = &field_day_suffix[2];
+                    break;
+                default:
+                    c = &field_day_suffix[3];
+                    break;
+                }
+                break;
+            }
+            list = fld_draw_cell1(list, 11.0f + s->pos.x, 3.0f + s->pos.y, c->u, c->v, c->w, c->h);
+        }
+    }
+    return list;
+}
+
+/* German layout */
+void *fld_hud_clock_draw_de(void *list)
+{
+    char buf[256];
+    FieldHud *h = &field_hud;
+    FieldHudSlide *s = &field_hud.clock;
+    FieldStory *st = fld_story_get();
+    int m = *(int *)st->w[0] - 5;
+
+    list = EhPckt_GuAmbientColor(list, 0xFFFFFFFF);
+    list = EhPckt_GuTexFilter(list, 0, 0);
+    list = fld_hud_clock_face(list, -20, 18, 24);
+    if (field_hud.blink_kind != 1 || h->blink_on == 0 || h->blink == 0) {
+        list = EhGimPckt_SetTextureSimple(list, h->gim1);
+        if (st->w[0] != 0)
+            list = fld_draw_cell1(list, 31.0f + s->pos.x, 3.0f + s->pos.y, field_month_cells[m].u,
+                                  field_month_cells[m].v, field_month_cells[m].w, field_month_cells[m].h);
+        if (st->w[1] != 0) {
+            sprintf(buf, str_d, *(int *)st->w[1]);
+            list = fld_digits(list, buf, 2.0f + s->pos.x, 3.0f + s->pos.y - 1.0f, 0, 0, 32, 16, 16, -4, 1.0f);
+            list = fld_draw_cell1(list, 17.0f + s->pos.x, 3.0f + s->pos.y, field_day_mark.u, field_day_mark.v,
+                                  field_day_mark.w, field_day_mark.h);
+        }
+    }
+    return list;
+}
+
+/* French layout */
+void *fld_hud_clock_draw_fr(void *list)
+{
+    char buf[256];
+    FieldHud *h = &field_hud;
+    FieldHudSlide *s = &field_hud.clock;
+    FieldStory *st = fld_story_get();
+    int m = *(int *)st->w[0] - 5;
+
+    list = EhPckt_GuAmbientColor(list, 0xFFFFFFFF);
+    list = EhPckt_GuTexFilter(list, 0, 0);
+    list = fld_hud_clock_face(list, -10, 16, 24);
+    if (field_hud.blink_kind != 1 || h->blink_on == 0 || h->blink == 0) {
+        list = EhGimPckt_SetTextureSimple(list, h->gim1);
+        if (st->w[0] != 0)
+            list = fld_draw_cell1(list, 31.0f + s->pos.x, 3.0f + s->pos.y, field_month_cells[m].u,
+                                  field_month_cells[m].v, field_month_cells[m].w, field_month_cells[m].h);
+        if (st->w[1] != 0) {
+            sprintf(buf, str_d, *(int *)st->w[1]);
+            list = fld_digits(list, buf, 12.0f + s->pos.x, 3.0f + s->pos.y - 1.0f, 0, 0, 32, 16, 16, -4, 1.0f);
+        }
+    }
+    return list;
+}
+
+/* Italian layout */
+void *fld_hud_clock_draw_it(void *list)
+{
+    char buf[256];
+    FieldHud *h = &field_hud;
+    FieldHudSlide *s = &field_hud.clock;
+    FieldStory *st = fld_story_get();
+    int m = *(int *)st->w[0] - 5;
+
+    list = EhPckt_GuAmbientColor(list, 0xFFFFFFFF);
+    list = EhPckt_GuTexFilter(list, 0, 0);
+    list = fld_hud_clock_face(list, -10, 16, 24);
+    if (field_hud.blink_kind != 1 || h->blink_on == 0 || h->blink == 0) {
+        list = EhGimPckt_SetTextureSimple(list, h->gim1);
+        if (st->w[0] != 0)
+            list = fld_draw_cell1(list, 31.0f + s->pos.x, 3.0f + s->pos.y, field_month_cells[m].u,
+                                  field_month_cells[m].v, field_month_cells[m].w, field_month_cells[m].h);
+        if (st->w[1] != 0) {
+            sprintf(buf, str_d, *(int *)st->w[1]);
+            list = fld_digits(list, buf, 12.0f + s->pos.x, 3.0f + s->pos.y - 1.0f, 0, 0, 32, 16, 16, -4, 1.0f);
+        }
+    }
+    return list;
+}
+
+/* Spanish layout */
+void *fld_hud_clock_draw_es(void *list)
+{
+    char buf[256];
+    FieldHud *h = &field_hud;
+    FieldHudSlide *s = &field_hud.clock;
+    FieldStory *st = fld_story_get();
+    int m = *(int *)st->w[0] - 5;
+
+    list = EhPckt_GuAmbientColor(list, 0xFFFFFFFF);
+    list = EhPckt_GuTexFilter(list, 0, 0);
+    list = fld_hud_clock_face(list, -20, 18, 24);
+    if (field_hud.blink_kind != 1 || h->blink_on == 0 || h->blink == 0) {
+        list = EhGimPckt_SetTextureSimple(list, h->gim1);
+        if (st->w[0] != 0)
+            list = fld_draw_cell1(list, 31.0f + s->pos.x, 3.0f + s->pos.y, field_month_cells[m].u,
+                                  field_month_cells[m].v, field_month_cells[m].w, field_month_cells[m].h);
+        if (st->w[1] != 0) {
+            sprintf(buf, str_d, *(int *)st->w[1]);
+            list = fld_digits(list, buf, s->pos.x - 4.0f, 3.0f + s->pos.y - 1.0f, 0, 0, 32, 16, 16, -4, 1.0f);
+            list = fld_draw_cell1(list, 12.0f + s->pos.x, 3.0f + s->pos.y, field_day_mark.u, field_day_mark.v,
+                                  field_day_mark.w, field_day_mark.h);
+        }
+    }
+    return list;
+}
+
+#else
 typedef struct FieldMonthW { int w[4]; } FieldMonthW;
 typedef struct FieldMonthUv { int uv[4][2]; } FieldMonthUv;
 extern const FieldMonthW field_month_w;         /* 0x0883C7F8 width of the month names */
@@ -125,6 +287,8 @@ void *fld_hud_clock_draw_b(void *list)
     return list;
 }
 
+#endif
+
 /* the clock face of the HUD slid to field_hud.clock.pos: the two plates, then the weekday icon unless
    it blinks off (blink_kind 2) */
 void *fld_hud_clock_face(void *list, int dx1, int dx2, int dx3)
@@ -151,6 +315,46 @@ extern const char str_d[];
 void *fld_digits(void *list, char *s, int x, int y, int z, int u, int v, int w, int h, int gap,
                  float scale);
 
+#if VERSION >= VERSION_EU
+/* the digital time of the HUD clock: the colon, the hour (24-hour clock) and the minutes */
+void *fld_hud_clock_time(void *list)
+{
+    FieldHud *h = &field_hud;
+    FieldHudSlide *s = &field_hud.clock;
+    FieldStory *st = fld_story_get();
+    int cx;
+    int hx;
+    char buf[256];
+
+    switch (YgSys_GetSaleZone()) {
+    case 6:
+    default:
+        cx = 90;
+        hx = 78;
+        break;
+    case 1:
+        cx = 66;
+        hx = 54;
+        break;
+    case 0:
+        cx = 90;
+        hx = 78;
+        break;
+    }
+    list = EhGimPckt_SetTextureSimple(list, h->gim0);
+    list = fld_draw_cell1(list, s->pos.x + (float)cx, 40.0f + s->pos.y, 81, 0, 6, 16);
+    if (st->w[3] != 0) {
+        sprintf(buf, str_d, *(int *)st->w[3]);
+        list = fld_digits(list, buf, s->pos.x + (float)hx, 40.0f + s->pos.y, 0, 87, 0, 12, 16, -1, 1.0f);
+    }
+    if (st->w[4] != 0) {
+        sprintf(buf, str_02d, *(int *)st->w[4]);
+        list = fld_digits(list, buf, 30.0f + (s->pos.x + (float)hx), 40.0f + s->pos.y, 0, 87, 0, 12, 16, -1,
+                          1.0f);
+    }
+    return list;
+}
+#else
 /* the digital time of the HUD clock: the colon, AM/PM (hour >= 12), the hour % 12 and the minutes */
 void *fld_hud_clock_time(void *list)
 {
@@ -191,6 +395,7 @@ void *fld_hud_clock_time(void *list)
     }
     return list;
 }
+#endif
 
 /* the hands of the small clock of the HUD at the hour and minute of the story */
 void *fld_hud_clock_mark(void *list)

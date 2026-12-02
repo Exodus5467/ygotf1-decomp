@@ -3,6 +3,9 @@
 /* "You got ..." messages of the map (field_get): an item with its icon, or a card that spins into
    view in 3D (its face rendered into VRAM by a model hook) and can be opened in the card viewer. */
 #include "libfield.h"
+#if VERSION >= VERSION_EU
+#include "ocg_eu.h"
+#endif
 
 void *fld_cip_get(void);
 void fmsg_lock(int on);
@@ -245,6 +248,12 @@ void fget_card_update(void)
     void **lists;
     void *gim;
     float a;
+#if VERSION >= VERSION_EU
+    struct {
+        int unused[2];
+        OcgPackSet set;
+    } ocg; /* the original keeps 8 bytes between the set and the matrices */
+#endif
     Mat4 view;
     Mat4 t;
     Mat4 m;
@@ -294,8 +303,33 @@ void fget_card_update(void)
         if (YgFade_IsFadeFinish()) {
             gim = fld_gim_get(12);
             YgSys_PerfectDetail_Init(g->id, gim, fld_gim_get(14));
+#if VERSION >= VERSION_EU
+            /* EU: zones 2..6 get the OCG pack names and lists of all five languages (see ocg_eu.h) */
+            switch (YgSys_GetSaleZone()) {
+            case 0:
+            case 1:
+                lists = fld_gim_get(18);
+                YgSys_PerfectDetail_SetViewOCGPackList(fld_gim_get(13), lists[1], lists[0]);
+                break;
+            default:
+                memset(&ocg.set, 0, sizeof(ocg.set));
+                ocg.set.names[6] = fld_gim_get(20);
+                ocg.set.names[3] = fld_gim_get(21);
+                ocg.set.names[2] = fld_gim_get(22);
+                ocg.set.names[4] = fld_gim_get(23);
+                ocg.set.names[5] = fld_gim_get(24);
+                ocg.set.lists[6] = fld_gim_get(25);
+                ocg.set.lists[3] = fld_gim_get(26);
+                ocg.set.lists[2] = fld_gim_get(27);
+                ocg.set.lists[4] = fld_gim_get(28);
+                ocg.set.lists[5] = fld_gim_get(29);
+                ehsys_0885A298(fld_gim_get(13), &ocg.set);
+                break;
+            }
+#else
             lists = fld_gim_get(18);
             YgSys_PerfectDetail_SetViewOCGPackList(fld_gim_get(13), lists[1], lists[0]);
+#endif
             g->step = 4;
         }
         break;

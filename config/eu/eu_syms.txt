@@ -14,3 +14,16 @@ libtitle t_tmenu@0x882ac40^ 0x0882B258
 libtitle t_tmenu@0x882ac60 0x0882B278
 libtitle t_res@0x882ac60^ 0x0882B278
 libtitle t_res@0x882aca0 0x0882B2B8
+# libduelrecord: items2 is shorter, so the end of drec_build's range and data block do not map
+libduelrecord drec_build@0x8806a2c 0x08806A44
+libduelrecord drec_build@0x880a7d0 0x0880A800
+# libfield: the clock layouts EU added
+libfield fld_hud_clock_draw_de() 0x08813954
+libfield fld_hud_clock_draw_fr() 0x08813BA4
+libfield fld_hud_clock_draw_it() 0x08813D9C
+libfield fld_hud_clock_draw_es() 0x08813F94
+# libfield: HUD date sprites
+libfield field_day_suffix 0x08839B4C
+libfield field_month_cells 0x08839B7C
+libfield field_day_mark 0x08839BAC
+libfield str_02d 0x0883DA78

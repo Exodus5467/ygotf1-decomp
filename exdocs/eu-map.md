@@ -68,3 +68,7 @@ VERSION=eu python3 tools/mwcc_check.py src/libduel_eng/field_count.c duel_count_
 ```
 
 EU tables (all-asm baseline, 2026-12-01): `python3 tools/region_gen.py --us build/us/extracted --jp build/eu/extracted --map build/region/eu --out symbols/eu --ranges config/eu/ranges.json --asm-only`, then `VERSION=eu tools/splat_config.py <m> > config/eu/<m>.yaml` per module. `--asm-only` writes no C files into `ranges.json` and drops symbols whose fuzzy mapping lands on an address already taken (splat rejects duplicates). `make VERSION=eu check-all` is 23/23.
+
+`// @rodata-eu 0xA-0xB` in a source header declares a `.rodata` block that only the EU object has (a jump table of an EU-only
+`switch`), in EU addresses; `tools/splat_config.py` places it. Functions EU added that the map does not know are
+`module name() 0xADDR` rows of `config/eu/eu_syms.txt`.

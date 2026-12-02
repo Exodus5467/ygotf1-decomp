@@ -424,6 +424,16 @@ void *drec_draw_scrollbar(void *list, int x, int y, int h, int pos, int page, in
     gim = drec_get_file(0x1003);
     if (gim == 0)
         return list;
+#if VERSION >= VERSION_EU
+    /* EU: total counts the lines below the first page, and the thumb is drawn for it too */
+    if (pos > total)
+        pos = total;
+    len = ALLEGREX_MAX(page * at / (total + page), 10);
+    if (total == 0)
+        at = 0;
+    else
+        at = ALLEGREX_MIN(ALLEGREX_MAX(pos * (at - len) / total, 0), h - 2 - len);
+#else
     if (total <= page) {
         len = at;
         at = 0;
@@ -431,6 +441,7 @@ void *drec_draw_scrollbar(void *list, int x, int y, int h, int pos, int page, in
         len = ALLEGREX_MAX(page * at / total, 10);
         at = ALLEGREX_MIN(ALLEGREX_MAX(pos * (at - len) / total, 0), h - 2 - len);
     }
+#endif
     list = EhPckt_GuTexFilter(list, 0, 0);
     list = EhPckt_GuAmbientColor(list, 0xFFFFFFFF);
     list = EhGimPckt_SetTextureSimple(list, gim);
