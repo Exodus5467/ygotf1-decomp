@@ -22,7 +22,8 @@ OBJCOPY := $(PSPDEV)/bin/psp-objcopy
 MWCC    := tools/mwcc.sh
 # -D before -include: mwcc reads the forced include where it appears on the command line
 VERSION_CFLAGS := -DVERSION=VERSION_$(shell echo $(VERSION) | tr a-z A-Z) -include version.h
-MWCC_FLAGS ?= -O4,p -sdatathreshold 0 -i include
+$(foreach r,$(shell python3 tools/version.py --make-flags $(MODULE)),$(eval $(subst |, ,$(r))))
+MWCC_FLAGS ?= $(MWCC_OPT) -sdatathreshold 0 -i include
 MWCC_FLAGS += $(VERSION_CFLAGS)
 ASFLAGS := -march=allegrex -mabi=eabi -EL -I include -I $(ASMDIR)/$(MODULE)
 SPLAT   := .venv/bin/splat
@@ -78,6 +79,7 @@ $(B)/%.c.o: %.c
 	$(MWCC) $(MWCC_FLAGS) -c $< -o $@
 	@python3 tools/rename_sections.py $@
 	@python3 tools/min_align.py $@
+$(C_OBJS): $(wildcard $(CFGDIR)/flags.json)
 
 # GCC-track objects (// @cc gcc) also depend on the GCC wrapper/peephole, and a <lib>_gcc.c on the <lib>.c it includes
 GCC_SRCS := $(shell grep -l '@cc gcc' $(C_SRCS) /dev/null 2>/dev/null)
