@@ -1,0 +1,45 @@
+options:
+  platform: psp
+  compiler: GCC
+  basename: libduel_draw
+  base_path: ../..
+  target_path: build/eu/elf/libduel_draw.elf
+  asm_path: asm/eu/libduel_draw
+  asset_path: assets/eu/libduel_draw
+  src_path: src/libduel_draw
+  ld_script_path: build/eu/libduel_draw.ld
+  symbol_addrs_path: build/eu/libduel_draw.syms.txt
+  undefined_funcs_auto_path: build/eu/libduel_draw.undefined_funcs_auto.txt
+  undefined_syms_auto_path: build/eu/libduel_draw.undefined_syms_auto.txt
+  build_path: build/eu
+  find_file_boundaries: False
+  migrate_rodata_to_functions: False
+  section_order: [".text", ".sceStub.text", ".data", ".rodata", ".bss"]
+  ld_dependencies: False
+  ld_align_section_vram_end: False
+  ld_align_segment_start: 0
+segments:
+  - [0x0, bin, header]
+  - name: libduel_draw
+    type: code
+    start: 0x60
+    vram: 0x8804000
+    bss_size: 0x3DEA50
+    subalign: null
+    subsegments:
+      - [0x60, asm, text]
+      - [0x65AB0, asm, sceStub_text]
+      - [0x68618, bin, lib_ent_top]
+      - [0x6861C, bin, lib_ent]
+      - [0x6863C, bin, lib_ent_btm]
+      - [0x68640, bin, lib_stub_top]
+      - [0x68644, bin, lib_stub]
+      - [0x68670, bin, lib_stub_btm]
+      - [0x68674, bin, rodata_sceModuleInfo]
+      - [0x686A8, bin, rodata_sceResident]
+      - [0x68808, bin, rodata_sceNid]
+      - [0x69DBC, bin, rodata_sceVstub]
+      - [0x6A54C, data, data]
+      - { start: 0x77A90, type: bss, vram: 0x887BA30, name: bss }
+  - [0x77A90]
+

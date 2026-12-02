@@ -1,0 +1,44 @@
+options:
+  platform: psp
+  compiler: GCC
+  basename: BOOT
+  base_path: ../..
+  target_path: build/eu/elf/BOOT.elf
+  asm_path: asm/eu/BOOT
+  asset_path: assets/eu/BOOT
+  src_path: src/BOOT
+  ld_script_path: build/eu/BOOT.ld
+  symbol_addrs_path: build/eu/BOOT.syms.txt
+  undefined_funcs_auto_path: build/eu/BOOT.undefined_funcs_auto.txt
+  undefined_syms_auto_path: build/eu/BOOT.undefined_syms_auto.txt
+  build_path: build/eu
+  find_file_boundaries: False
+  migrate_rodata_to_functions: False
+  section_order: [".text", ".sceStub.text", ".data", ".rodata", ".bss"]
+  ld_dependencies: False
+  ld_align_section_vram_end: False
+  ld_align_segment_start: 0
+segments:
+  - [0x0, bin, header]
+  - name: BOOT
+    type: code
+    start: 0x60
+    vram: 0x8804000
+    bss_size: 0x54CE30
+    subalign: null
+    subsegments:
+      - [0x60, asm, text]
+      - [0x689AC, asm, sceStub_text]
+      - [0x6923C, bin, lib_ent_top]
+      - [0x69240, bin, lib_ent]
+      - [0x69260, bin, lib_ent_btm]
+      - [0x69264, bin, lib_stub_top]
+      - [0x69268, bin, lib_stub]
+      - [0x69498, bin, lib_stub_btm]
+      - [0x6949C, bin, rodata_sceModuleInfo]
+      - [0x694D0, bin, rodata_sceResident]
+      - [0x6BE00, bin, rodata_sceNid]
+      - [0x6C760, data, data]
+      - { start: 0xEB5B0, type: bss, vram: 0x88EF550, name: bss }
+  - [0xEB5B0]
+

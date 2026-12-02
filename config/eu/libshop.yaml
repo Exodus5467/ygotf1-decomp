@@ -1,0 +1,45 @@
+options:
+  platform: psp
+  compiler: GCC
+  basename: libshop
+  base_path: ../..
+  target_path: build/eu/elf/libshop.elf
+  asm_path: asm/eu/libshop
+  asset_path: assets/eu/libshop
+  src_path: src/libshop
+  ld_script_path: build/eu/libshop.ld
+  symbol_addrs_path: build/eu/libshop.syms.txt
+  undefined_funcs_auto_path: build/eu/libshop.undefined_funcs_auto.txt
+  undefined_syms_auto_path: build/eu/libshop.undefined_syms_auto.txt
+  build_path: build/eu
+  find_file_boundaries: False
+  migrate_rodata_to_functions: False
+  section_order: [".text", ".sceStub.text", ".data", ".rodata", ".bss"]
+  ld_dependencies: False
+  ld_align_section_vram_end: False
+  ld_align_segment_start: 0
+segments:
+  - [0x0, bin, header]
+  - name: libshop
+    type: code
+    start: 0x60
+    vram: 0x8804000
+    bss_size: 0x7B8810
+    subalign: null
+    subsegments:
+      - [0x60, asm, text]
+      - [0x14698, asm, sceStub_text]
+      - [0x16D88, bin, lib_ent_top]
+      - [0x16D8C, bin, lib_ent]
+      - [0x16DAC, bin, lib_ent_btm]
+      - [0x16DB0, bin, lib_stub_top]
+      - [0x16DB4, bin, lib_stub]
+      - [0x16DCC, bin, lib_stub_btm]
+      - [0x16DD0, bin, rodata_sceModuleInfo]
+      - [0x16E04, bin, rodata_sceResident]
+      - [0x16E48, bin, rodata_sceNid]
+      - [0x181C0, bin, rodata_sceVstub]
+      - [0x18230, data, data]
+      - { start: 0x1C830, type: bss, vram: 0x88207D0, name: bss }
+  - [0x1C830]
+

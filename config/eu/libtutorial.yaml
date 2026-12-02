@@ -1,0 +1,45 @@
+options:
+  platform: psp
+  compiler: GCC
+  basename: libtutorial
+  base_path: ../..
+  target_path: build/eu/elf/libtutorial.elf
+  asm_path: asm/eu/libtutorial
+  asset_path: assets/eu/libtutorial
+  src_path: src/libtutorial
+  ld_script_path: build/eu/libtutorial.ld
+  symbol_addrs_path: build/eu/libtutorial.syms.txt
+  undefined_funcs_auto_path: build/eu/libtutorial.undefined_funcs_auto.txt
+  undefined_syms_auto_path: build/eu/libtutorial.undefined_syms_auto.txt
+  build_path: build/eu
+  find_file_boundaries: False
+  migrate_rodata_to_functions: False
+  section_order: [".text", ".sceStub.text", ".data", ".rodata", ".bss"]
+  ld_dependencies: False
+  ld_align_section_vram_end: False
+  ld_align_segment_start: 0
+segments:
+  - [0x0, bin, header]
+  - name: libtutorial
+    type: code
+    start: 0x60
+    vram: 0x8804000
+    bss_size: 0x7B50
+    subalign: null
+    subsegments:
+      - [0x60, asm, text]
+      - [0x72E4, asm, sceStub_text]
+      - [0x9F7C, bin, lib_ent_top]
+      - [0x9F80, bin, lib_ent]
+      - [0x9FA0, bin, lib_ent_btm]
+      - [0x9FA4, bin, lib_stub_top]
+      - [0x9FA8, bin, lib_stub]
+      - [0x9FE8, bin, lib_stub_btm]
+      - [0x9FEC, bin, rodata_sceModuleInfo]
+      - [0xA020, bin, rodata_sceResident]
+      - [0xA094, bin, rodata_sceNid]
+      - [0xB6E0, bin, rodata_sceVstub]
+      - [0xB700, data, data]
+      - { start: 0xC020, type: bss, vram: 0x880FFC0, name: bss }
+  - [0xC020]
+

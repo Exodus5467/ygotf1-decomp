@@ -1,0 +1,45 @@
+options:
+  platform: psp
+  compiler: GCC
+  basename: libdeck
+  base_path: ../..
+  target_path: build/eu/elf/libdeck.elf
+  asm_path: asm/eu/libdeck
+  asset_path: assets/eu/libdeck
+  src_path: src/libdeck
+  ld_script_path: build/eu/libdeck.ld
+  symbol_addrs_path: build/eu/libdeck.syms.txt
+  undefined_funcs_auto_path: build/eu/libdeck.undefined_funcs_auto.txt
+  undefined_syms_auto_path: build/eu/libdeck.undefined_syms_auto.txt
+  build_path: build/eu
+  find_file_boundaries: False
+  migrate_rodata_to_functions: False
+  section_order: [".text", ".sceStub.text", ".data", ".rodata", ".bss"]
+  ld_dependencies: False
+  ld_align_section_vram_end: False
+  ld_align_segment_start: 0
+segments:
+  - [0x0, bin, header]
+  - name: libdeck
+    type: code
+    start: 0x60
+    vram: 0x8804000
+    bss_size: 0xDAF510
+    subalign: null
+    subsegments:
+      - [0x60, asm, text]
+      - [0x1AA2C, asm, sceStub_text]
+      - [0x1D154, bin, lib_ent_top]
+      - [0x1D158, bin, lib_ent]
+      - [0x1D178, bin, lib_ent_btm]
+      - [0x1D17C, bin, lib_stub_top]
+      - [0x1D180, bin, lib_stub]
+      - [0x1D1D4, bin, lib_stub_btm]
+      - [0x1D1D8, bin, rodata_sceModuleInfo]
+      - [0x1D20C, bin, rodata_sceResident]
+      - [0x1D25C, bin, rodata_sceNid]
+      - [0x1E688, bin, rodata_sceVstub]
+      - [0x1E6A8, data, data]
+      - { start: 0x1FCE0, type: bss, vram: 0x8823C80, name: bss }
+  - [0x1FCE0]
+

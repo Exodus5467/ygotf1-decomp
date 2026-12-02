@@ -1,0 +1,24 @@
+module_entry = 0x08804000; // type:func matched src/libhtml_view/html_net.c
+lang_to_dl_index = 0x0880439C; // type:func matched src/libhtml_view/lang_remap.c
+save_path_build = 0x088044B8; // type:func matched src/libhtml_view/save_path.c
+html_main = 0x08804034; // type:func matched src/libhtml_view/html_net.c
+html_exit = 0x08804084; // type:func matched src/libhtml_view/html_net.c
+html_net_modules_load = 0x0880408C; // type:func matched src/libhtml_view/html_net.c
+html_net_modules_unload = 0x08804134; // type:func matched src/libhtml_view/html_net.c
+html_http_init = 0x08804178; // type:func matched src/libhtml_view/html_net.c
+html_http_end = 0x08804244; // type:func matched src/libhtml_view/html_net.c
+html_net_init = 0x08804278; // type:func jp:close usrc:src/libhtml_view/html_net.c
+html_net_term = 0x08804358; // type:func matched src/libhtml_view/html_net.c
+html_url_build = 0x08804414; // type:func matched src/libhtml_view/html_url.c
+html_viewer_start = 0x08804508; // type:func matched src/libhtml_view/html_viewer.c
+html_viewer_update = 0x08804634; // type:func matched src/libhtml_view/html_viewer.c
+html_init = 0x088046E4; // type:func matched src/libhtml_view/html_viewer.c
+html_step = 0x08804704; // type:func matched src/libhtml_view/html_viewer.c
+html_scene_data = 0x08808860; // type:data
+html_mem = 0x08808870; // type:data
+html_state = 0x08E08870; // type:data
+html_param = 0x08E08874; // type:data
+html_url = 0x08E08928; // type:data
+html_savedir = 0x08E08B28; // type:data
+html_mem_ptr = 0x08E08BAC; // type:data
+// --- generated imports below (tools/link_map.py); edit lines above only ---

@@ -1,0 +1,45 @@
+options:
+  platform: psp
+  compiler: GCC
+  basename: libduel_mgr
+  base_path: ../..
+  target_path: build/eu/elf/libduel_mgr.elf
+  asm_path: asm/eu/libduel_mgr
+  asset_path: assets/eu/libduel_mgr
+  src_path: src/libduel_mgr
+  ld_script_path: build/eu/libduel_mgr.ld
+  symbol_addrs_path: build/eu/libduel_mgr.syms.txt
+  undefined_funcs_auto_path: build/eu/libduel_mgr.undefined_funcs_auto.txt
+  undefined_syms_auto_path: build/eu/libduel_mgr.undefined_syms_auto.txt
+  build_path: build/eu
+  find_file_boundaries: False
+  migrate_rodata_to_functions: False
+  section_order: [".text", ".sceStub.text", ".data", ".rodata", ".bss"]
+  ld_dependencies: False
+  ld_align_section_vram_end: False
+  ld_align_segment_start: 0
+segments:
+  - [0x0, bin, header]
+  - name: libduel_mgr
+    type: code
+    start: 0x60
+    vram: 0x8804000
+    bss_size: 0xB009C0
+    subalign: null
+    subsegments:
+      - [0x60, asm, text]
+      - [0x11A5C, asm, sceStub_text]
+      - [0x14744, bin, lib_ent_top]
+      - [0x14748, bin, lib_ent]
+      - [0x14768, bin, lib_ent_btm]
+      - [0x1476C, bin, lib_stub_top]
+      - [0x14770, bin, lib_stub]
+      - [0x147D8, bin, lib_stub_btm]
+      - [0x147DC, bin, rodata_sceModuleInfo]
+      - [0x14810, bin, rodata_sceResident]
+      - [0x14868, bin, rodata_sceNid]
+      - [0x15EDC, bin, rodata_sceVstub]
+      - [0x15EFC, data, data]
+      - { start: 0x17EB0, type: bss, vram: 0x881BE50, name: bss }
+  - [0x17EB0]
+

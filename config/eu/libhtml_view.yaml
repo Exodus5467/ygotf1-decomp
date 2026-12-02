@@ -1,0 +1,45 @@
+options:
+  platform: psp
+  compiler: GCC
+  basename: libhtml_view
+  base_path: ../..
+  target_path: build/eu/elf/libhtml_view.elf
+  asm_path: asm/eu/libhtml_view
+  asset_path: assets/eu/libhtml_view
+  src_path: src/libhtml_view
+  ld_script_path: build/eu/libhtml_view.ld
+  symbol_addrs_path: build/eu/libhtml_view.syms.txt
+  undefined_funcs_auto_path: build/eu/libhtml_view.undefined_funcs_auto.txt
+  undefined_syms_auto_path: build/eu/libhtml_view.undefined_syms_auto.txt
+  build_path: build/eu
+  find_file_boundaries: False
+  migrate_rodata_to_functions: False
+  section_order: [".text", ".sceStub.text", ".data", ".rodata", ".bss"]
+  ld_dependencies: False
+  ld_align_section_vram_end: False
+  ld_align_segment_start: 0
+segments:
+  - [0x0, bin, header]
+  - name: libhtml_view
+    type: code
+    start: 0x60
+    vram: 0x8804000
+    bss_size: 0x6003B0
+    subalign: null
+    subsegments:
+      - [0x60, asm, text]
+      - [0x854, asm, sceStub_text]
+      - [0x2FFC, bin, lib_ent_top]
+      - [0x3000, bin, lib_ent]
+      - [0x3020, bin, lib_ent_btm]
+      - [0x3024, bin, lib_stub_top]
+      - [0x3028, bin, lib_stub]
+      - [0x30CC, bin, lib_stub_btm]
+      - [0x30D0, bin, rodata_sceModuleInfo]
+      - [0x3104, bin, rodata_sceResident]
+      - [0x3190, bin, rodata_sceNid]
+      - [0x47B4, bin, rodata_sceVstub]
+      - [0x47D4, data, data]
+      - { start: 0x48C0, type: bss, vram: 0x8808860, name: bss }
+  - [0x48C0]
+

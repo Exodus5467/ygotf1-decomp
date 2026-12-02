@@ -1,0 +1,45 @@
+options:
+  platform: psp
+  compiler: GCC
+  basename: libcharalist
+  base_path: ../..
+  target_path: build/eu/elf/libcharalist.elf
+  asm_path: asm/eu/libcharalist
+  asset_path: assets/eu/libcharalist
+  src_path: src/libcharalist
+  ld_script_path: build/eu/libcharalist.ld
+  symbol_addrs_path: build/eu/libcharalist.syms.txt
+  undefined_funcs_auto_path: build/eu/libcharalist.undefined_funcs_auto.txt
+  undefined_syms_auto_path: build/eu/libcharalist.undefined_syms_auto.txt
+  build_path: build/eu
+  find_file_boundaries: False
+  migrate_rodata_to_functions: False
+  section_order: [".text", ".sceStub.text", ".data", ".rodata", ".bss"]
+  ld_dependencies: False
+  ld_align_section_vram_end: False
+  ld_align_segment_start: 0
+segments:
+  - [0x0, bin, header]
+  - name: libcharalist
+    type: code
+    start: 0x60
+    vram: 0x8804000
+    bss_size: 0x5F0
+    subalign: null
+    subsegments:
+      - [0x60, asm, text]
+      - [0x63AC, asm, sceStub_text]
+      - [0x8A9C, bin, lib_ent_top]
+      - [0x8AA0, bin, lib_ent]
+      - [0x8AC0, bin, lib_ent_btm]
+      - [0x8AC4, bin, lib_stub_top]
+      - [0x8AC8, bin, lib_stub]
+      - [0x8AE0, bin, lib_stub_btm]
+      - [0x8AE4, bin, rodata_sceModuleInfo]
+      - [0x8B18, bin, rodata_sceResident]
+      - [0x8B74, bin, rodata_sceNid]
+      - [0x9EEC, bin, rodata_sceVstub]
+      - [0x9F0C, data, data]
+      - { start: 0xAB00, type: bss, vram: 0x880EAA0, name: bss }
+  - [0xAB00]
+

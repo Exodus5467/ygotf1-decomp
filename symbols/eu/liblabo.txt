@@ -1,0 +1,26 @@
+module_entry = 0x08804000; // type:func seed
+labo_main = 0x08804034; // type:func matched src/liblabo/labo_menu.c
+labo_exit = 0x088048C4; // type:func matched src/liblabo/labo_menu.c
+labo_draw = 0x088048CC; // type:func matched src/liblabo/labo_menu.c
+labo_draw_exit = 0x08804954; // type:func matched src/liblabo/labo_menu.c
+labo_menu_draw = 0x0880495C; // type:func matched src/liblabo/labo_menu.c
+labo_module_loaded = 0x08804AA8; // type:func matched src/liblabo/labo_menu.c
+voicetest_load = 0x08804AD0; // type:func matched src/liblabo/voicetest.c
+voicetest_update = 0x08804C2C; // type:func matched src/liblabo/voicetest.c
+voicetest_draw = 0x08805378; // type:func matched src/liblabo/voicetest.c
+labo_scene_data = 0x0880A610; // type:data
+labo = 0x0890A634; // type:data
+voicetest_play_bgm = 0x08804B34; // type:func matched src/liblabo/voicetest.c
+voicetest_draw_name = 0x08804FFC; // type:func matched src/liblabo/voicetest.c
+voicetest_draw_line = 0x08805248; // type:func matched src/liblabo/voicetest.c
+voicetest_buf = 0x0880A620; // type:data
+voicetest = 0x0890A620; // type:data
+voicetest_bgm_table = 0x08809688; // type:data
+voicetest_bgm_index = 0x088097A4; // type:data
+voicetest_formats = 0x088098D8; // type:data
+voicetest_pack_names = 0x08809904; // type:data
+voicetest_npc_formats = 0x08809970; // type:data
+voicetest_voice_names = 0x0880A1E4; // type:data
+voicetest_npc_voice_names = 0x0880A424; // type:data
+voicetest_lang_chars = 0x0880A4F8; // type:data
+// --- generated imports below (tools/link_map.py); edit lines above only ---

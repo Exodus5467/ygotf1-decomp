@@ -1,0 +1,45 @@
+options:
+  platform: psp
+  compiler: GCC
+  basename: libcardalbum
+  base_path: ../..
+  target_path: build/eu/elf/libcardalbum.elf
+  asm_path: asm/eu/libcardalbum
+  asset_path: assets/eu/libcardalbum
+  src_path: src/libcardalbum
+  ld_script_path: build/eu/libcardalbum.ld
+  symbol_addrs_path: build/eu/libcardalbum.syms.txt
+  undefined_funcs_auto_path: build/eu/libcardalbum.undefined_funcs_auto.txt
+  undefined_syms_auto_path: build/eu/libcardalbum.undefined_syms_auto.txt
+  build_path: build/eu
+  find_file_boundaries: False
+  migrate_rodata_to_functions: False
+  section_order: [".text", ".sceStub.text", ".data", ".rodata", ".bss"]
+  ld_dependencies: False
+  ld_align_section_vram_end: False
+  ld_align_segment_start: 0
+segments:
+  - [0x0, bin, header]
+  - name: libcardalbum
+    type: code
+    start: 0x60
+    vram: 0x8804000
+    bss_size: 0x1470
+    subalign: null
+    subsegments:
+      - [0x60, asm, text]
+      - [0x5C10, asm, sceStub_text]
+      - [0x8300, bin, lib_ent_top]
+      - [0x8304, bin, lib_ent]
+      - [0x8324, bin, lib_ent_btm]
+      - [0x8328, bin, lib_stub_top]
+      - [0x832C, bin, lib_stub]
+      - [0x8344, bin, lib_stub_btm]
+      - [0x8348, bin, rodata_sceModuleInfo]
+      - [0x837C, bin, rodata_sceResident]
+      - [0x83B8, bin, rodata_sceNid]
+      - [0x9730, bin, rodata_sceVstub]
+      - [0x9750, data, data]
+      - { start: 0xA000, type: bss, vram: 0x880DFA0, name: bss }
+  - [0xA000]
+
