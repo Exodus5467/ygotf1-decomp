@@ -23,13 +23,17 @@ typedef struct ScLineVtx {             /* see sc_draw.c */
 
 int YgSys_GetDeckViewMode(void);
 void YgSys_SetDeckViewMode(int v);
-#if VERSION == VERSION_JP /* JP's sc_draw_button has no colour argument */
+#if VERSION == VERSION_JP /* JP's sc_draw_button has no colour argument, EU's takes the label width */
 void *sc_draw_button(void *list, ScButton *b, int x, int y);
-#define SC_BUTTON(l, b, x, y, c) sc_draw_button(l, b, x, y)
-#else
+#define SC_BUTTON_W(l, b, x, y, w, c) sc_draw_button(l, b, x, y)
+#elif VERSION == VERSION_US
 void *sc_draw_button(void *list, ScButton *b, int x, int y, unsigned int color);
-#define SC_BUTTON(l, b, x, y, c) sc_draw_button(l, b, x, y, c)
+#define SC_BUTTON_W(l, b, x, y, w, c) sc_draw_button(l, b, x, y, c)
+#else
+void *sc_draw_button(void *list, ScButton *b, int x, int y, int w, unsigned int color);
+#define SC_BUTTON_W(l, b, x, y, w, c) sc_draw_button(l, b, x, y, w, c)
 #endif
+#define SC_BUTTON(l, b, x, y, c) SC_BUTTON_W(l, b, x, y, ACT_ITEM_W, c)
 void sc_lists_reset(void);
 void sc_lists_clear(void);
 int sc_input_move(void);
@@ -47,7 +51,7 @@ void sc_action_layout_open(void);
 void sc_action_mark_open(void);
 void sc_action_confirm_open(void);
 void *sc_draw_rule(void *list, ScLineVtx *v, int x, int y, int w);
-void *sc_draw_action_item(void *list, unsigned short i, int x, int y);
+void *sc_draw_action_item(void *list, unsigned short i, int x, int y ACT_W_PARAM);
 void *sc_draw_layouts(void *list, int x, int y);
 void *sc_draw_sub_item(void *list, unsigned short i, int x, int y);
 void *sc_draw_clear_item(void *list, unsigned short i, int x, int y);
@@ -191,7 +195,7 @@ int sc_sub_open(unsigned short title, unsigned short text, unsigned short count,
     m->no_cancel = 1;
     m->style = 2;
     m->count = count;
-    m->item_w = 0xD4;
+    m->item_w = ACT_ITEM_W;
     m->item_h = 0x13;
     m->draw_item = draw;
     return 1;
@@ -319,10 +323,16 @@ void sc_action_layout_open(void)
         return;
     m = sc_action->sub;
     m->def.auto_size = 0;
-    m->def.w = 0x98;
-    m->def.h = 0x30;
+    m->def.w = EUV(0x98, 0xB3);
+    m->def.h = EUV(0x30, 0x43);
     m->def.x = sc_action->menu->def.x + 0x28;
     m->def.y = 0x7C;
+#if VERSION >= VERSION_EU
+    m->def.pad_l = 6;
+    m->def.pad_t = 6;
+    m->def.pad_r = 6;
+    m->def.pad_b = 6;
+#endif
     sc_action->mode = sc_mode_for(scv.mode > 1 ? 2 : 1, scv.mode < 4, scv.pane[0].list_mode, scv.pane[1].list_mode);
     m->cursor = sc_action->mode;
     if (scv.side == 0) {
@@ -397,9 +407,9 @@ void sc_action_mark_open(void)
     if (sc_sub_open(0x4B, 0x54, 3, (MenuDrawItemFn)sc_draw_mark_item)) {
         m = sc_action->sub;
 #if VERSION >= VERSION_US
-        m->def.max_w = 0xF4;
+        m->def.max_w = EUV(0xF4, 0x108);
 #endif
-        m->item_w = 0xF4;
+        m->item_w = EUV(0xF4, 0x108);
         m->selected = 1 << YgSys_GetDeckViewMode();
         YgSelWnd_Init(m);
     }
@@ -580,7 +590,7 @@ void *sc_action_draw_items(void *list, int x, int y, int w, int h)
         }
         if (m->cursor == i)
             list = YgSelWnd_DrawSelectCsr(list, m, m->item_x + (x + dx), y + m->item_y, m->cursor_w - dx, m->cursor_h);
-        list = sc_draw_action_item(list, k, x + dx, y);
+        list = sc_draw_action_item(list, k, x + dx, y ACT_W_ARG(m->cursor_w - dx));
         y += m->item_h;
         switch (k) {
         case 1:
@@ -604,12 +614,12 @@ ScButton sc_action_items[7] = {
 
 /* item i of the action menu, greyed when disabled */
 #if VERSION == VERSION_JP /* JP does not grey the disabled items */
-void *sc_draw_action_item(void *list, unsigned short i, int x, int y)
+void *sc_draw_action_item(void *list, unsigned short i, int x, int y ACT_W_PARAM)
 {
-    return SC_BUTTON(list, &sc_action_items[i], x, y + 1, 0);
+    return SC_BUTTON_W(list, &sc_action_items[i], x, y + 1, w, 0);
 }
 #else
-void *sc_draw_action_item(void *list, unsigned short i, int x, int y)
+void *sc_draw_action_item(void *list, unsigned short i, int x, int y ACT_W_PARAM)
 {
     ScButton *b = &sc_action_items[i];
     unsigned int color = 0;
@@ -621,7 +631,7 @@ void *sc_draw_action_item(void *list, unsigned short i, int x, int y)
             color = 0xFF808080;
         break;
     }
-    return SC_BUTTON(list, b, x, y + 1, color);
+    return SC_BUTTON_W(list, b, x, y + 1, w, color);
 }
 #endif
 
@@ -636,7 +646,7 @@ void *sc_draw_layouts(void *list, int x, int y)
     int u;
     int v;
 
-    list = YgSelWnd_DrawSelectCsr(list, m, x + c % 4 * 36 - 2, y + (unsigned char)c / 4 * 20 - 2, 36, 20);
+    list = YgSelWnd_DrawSelectCsr(list, m, x + c % 4 * LAYOUT_CELL_W - 2, y + (unsigned char)c / 4 * LAYOUT_CELL_H - 2, LAYOUT_CELL_W, LAYOUT_CELL_H);
     if (gim == 0)
         return list;
     list = EhPckt_GuAmbientColor(list, 0xFFFFFFFF);
@@ -648,10 +658,10 @@ void *sc_draw_layouts(void *list, int x, int y)
         v = i % 4 * 16 + 64;
         if (i == 4) {
             px = x;
-            y += 20;
+            y += LAYOUT_CELL_H;
         }
-        list = EhPckt_GuDrawSprite(list, px, y, 0, u, v, 0, 0);
-        px += 36;
+        list = EhPckt_GuDrawSprite(list, px + LAYOUT_PAD, y + LAYOUT_PAD, 0, u, v, 0, 0);
+        px += LAYOUT_CELL_W;
     }
     return list;
 }

@@ -78,3 +78,8 @@ libduelrecord/drec_build  whole entries per page; drec_items2[128]
 libfield/f_pdaparts  German and Spanish mail dates; one weekday table
 libfield/f_hud2  clock layout chosen by language, with four new variants
 libfield/f_hud3  five clock date layouts by language; 24-hour digital time
+libdeck/dk_action  action menu items 232 wide (mark 264), dk_draw_button takes a width, layout picker with 40x24 cells
+libdeck_tutorial/dt_action  as libdeck/dk_action
+libselect_card/sc_action  as libdeck/dk_action
+libtitle/t_fdvscpu  message ids +1, TFdDeck flags at 0xA90, message box 0x79 uses style 0 and black text
+libtitle/t_fdduelist  TDuelCfg.ready at 0xF1C
