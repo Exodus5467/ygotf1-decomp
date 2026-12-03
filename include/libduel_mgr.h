@@ -86,7 +86,7 @@ typedef struct DmgrModArgs {           /* EhModule_LoadEx option block */
 #if VERSION == VERSION_JP
 #define DMGR_GS_SIZE 0x700  /* GameState: 0x40 smaller in JP */
 #else
-#define DMGR_GS_SIZE 0x740
+#define DMGR_GS_SIZE EUV(0x740, 0x750)
 #endif
 typedef struct DuelMgr {               /* dmgr 0x0931BCB0, 0x92C bytes zeroed by dmgr_main */
     unsigned char pad00[0x10];

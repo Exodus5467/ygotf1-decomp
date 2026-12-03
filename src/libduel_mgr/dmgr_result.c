@@ -140,7 +140,11 @@ void dmgr_result_init(void)
     int pay;
     int i;
     int n;
+#if VERSION >= VERSION_EU
+    int partners;
+#else
     int k;
+#endif
 
     dmgr_res = EhHeap_Alloc(heap, sizeof *dmgr_res);
     memset(dmgr_res, 0, sizeof *dmgr_res);
@@ -157,11 +161,10 @@ void dmgr_result_init(void)
     dmgr_res->rec = (DmgrResRec *)((char *)YgSys_GetDuelResultLatestPtr() + 0x3C);
     t = &dmgr_res->tabs[1];
     n = 0;
-    for (i = 0, k = 0; i < 0x53; i++) {
+    for (i = 0; i < 0x53; i++) {
         if (((DmgrResItem *)dmgr_res_bonus_text)[i].on && dmgr_res->rec->bonus[i] != 0) {
-            n++;
             dmgr_res->total[0] += dmgr_res->rec->bonus[i];
-            t->ids[k++] = i;
+            t->ids[n++] = i;
         }
     }
     t->count = n;
@@ -172,17 +175,27 @@ void dmgr_result_init(void)
     }
     t = &dmgr_res->tabs[3];
     n = 0;
-    for (i = 0, k = 0; i < 0x76; i++) {
+    for (i = 0; i < 0x76; i++) {
         if (((DmgrResItem *)dmgr_res_title_text)[i].on && dmgr_res->rec->title[i] == 1) {
-            n++;
             dmgr_res->total[2] += 30;
-            t->ids[k++] = i;
+            t->ids[n++] = i;
         }
     }
     t->count = n;
     {
-    /* contador c e deslocamento off próprios do laço, com off criado antes de partners: assim o mwcc dá
-       off/partners/c em s2/s1/s0 como o original (com extra[i] a indução sai abaixo de partners) */
+#if VERSION >= VERSION_EU
+    partners = 0;
+    for (i = 0; i < YgSys_GetRentalCount(); i++) {
+        switch (((DmgrGameHdr *)YgSys_GetDuelSettingPtr())->extra[i]) {
+        case 1:
+        case 3:
+            partners++;
+            break;
+        }
+    }
+#else
+    /* the loop has its own counter c and offset off, with off created before partners: mwcc then puts
+       off/partners/c in s2/s1/s0 as the original does (extra[i] puts the induction variable below partners) */
     int off;
     int partners;
     int c;
@@ -201,6 +214,7 @@ void dmgr_result_init(void)
             c++;
         } while (c < YgSys_GetRentalCount());
     }
+#endif
 
     {
     unsigned short div[4] = { 0, 5, 6, 8 };
@@ -233,10 +247,9 @@ void dmgr_result_init(void)
     dmgr_res->total[3] = -(total - pay);
     t = &dmgr_res->tabs[2];
     n = 0;
-    for (i = 0, k = 0; i < 0x28; i++) {
+    for (i = 0; i < 0x28; i++) {
         if (dmgr_res->rec->rec[i] != 0) {
-            n++;
-            t->ids[k++] = i;
+            t->ids[n++] = i;
         }
     }
     t->count = n;
@@ -795,8 +808,20 @@ void dmgr_res_input(void)
     } else if (pad->b.rep & 0x40) {
         k = dmgr_res->tab;
         if (k != 0) {
-            t = &dmgr_res->tabs[k];
             sum = 0;
+            t = &dmgr_res->tabs[k];
+#if VERSION >= VERSION_EU
+            for (i = t->scroll; i < t->count; i++) {
+                sum += t->lines[i];
+                if (sum > 10) {
+                    i--;
+                    break;
+                }
+            }
+            if (t->count - 1 > i) {
+                t->scroll++;
+            }
+#else
             last = 0;
             for (i = t->count - 1; i >= 0; i--) {
                 sum += t->lines[i];
@@ -808,6 +833,7 @@ void dmgr_res_input(void)
             if (t->scroll < last) {
                 t->scroll++;
             }
+#endif
         }
     }
 }
@@ -885,6 +911,9 @@ void dmgr_res_menu_open(unsigned short kind)
         }
         break;
     case 2:
+#if VERSION >= VERSION_EU
+        w->no_input = 1;
+#endif
         d->text = YgSys_GetStrFromResource(dmgr_res_file(7), 0x103);
         d->pad_b = 8;
         break;
@@ -985,8 +1014,6 @@ unsigned int *dmgr_res_draw_bar(unsigned int *list)
     int f;
     int i;
     int v;
-    int u;
-    int x;
 
     e = dmgr_res_file(1);
     if (e == 0) {
@@ -1024,8 +1051,8 @@ unsigned int *dmgr_res_draw_bar(unsigned int *list)
                 list = EhPckt_GuSpriteMode(list, 0x40, 0x15, 0x40, 0x15);
                 v = 8;
             }
-            for (i = 0, u = 0, x = 0x70; i < 4; i++, u += 0x40, x += 0x40) {
-                list = EhPckt_GuDrawSprite(list, x, v, 0, u, dmgr_res->bar * 0x15, 0, 0);
+            for (i = 0; i < 4; i++) {
+                list = EhPckt_GuDrawSprite(list, i * 0x40 + 0x70, v, 0, i * 0x40, dmgr_res->bar * 0x15, 0, 0);
             }
         }
     }
@@ -1212,8 +1239,6 @@ unsigned int *dmgr_res_page_summary(unsigned int *list, int x)
     int i;
     int l;
     int sum;
-    int *p;
-    int y;
 
     g = dmgr_res_file(5);
     if (g == 0) {
@@ -1263,20 +1288,22 @@ unsigned int *dmgr_res_page_summary(unsigned int *list, int x)
         list = EhPckt_GuDrawSprite(list, (unsigned short)(bob.v[*(unsigned int *)EhGe_GetInfo() >> 2 & 2] + 0x18), 0x7B, 0, 0x90, 0x18, 0, 0);
         list = EhPckt_GuDrawSprite(list, (unsigned short)(0x1BB - bob.v[*(unsigned int *)EhGe_GetInfo() >> 2 & 2]), 0x7B, 0, 0x9F, 0x18, 0, 0);
     }
+    i = 0;                             /* entries of idx */
     sum = 0;
     memset(idx, -1, sizeof idx);
     {
-        int n = 0;
         DmgrRes *r = dmgr_res;
-        for (i = 0; i < 4; i++) {
-            if (r->total[i] != 0) {
-                idx[n++] = i;
-                sum += r->total[i];
+        int k;
+
+        for (k = 0; k < 4; k++) {
+            if (r->total[k] != 0) {
+                idx[i++] = k;
+                sum += r->total[k];
             }
         }
     }
-    for (i = 0, p = idx, y = 0x5F; i < 4; i++, p++, y += 0x13) {
-        list = dmgr_res_summary_row(list, l + 6, y, *p);
+    for (i = 0; i < 4; i++) {
+        list = dmgr_res_summary_row(list, l + 6, i * 0x13 + 0x5F, idx[i]);
     }
     list = EhGimPckt_SetTextureSimple(list, g);
     list = EhPckt_GuAmbientColor(list, 0xFFFFFFFF);
@@ -1455,7 +1482,7 @@ unsigned int *dmgr_res_page_records(unsigned int *list, int x)
     list = dmgr_res_draw_box(list, bx + 0x18A, 0x2B, 0x26, 0xE, 0x41, 0);
     YgFont_SetDefaultColor(0xFFFFFFFF);
     YgFont_SetEhPckt(list);
-    dmgr_res_text_fit(bx + 0x14F, 0x2B, 0x38, 0xE, 0xE, YgSys_GetStrFromResource(dmgr_res_file(7), 0xF2));
+    dmgr_res_text_fit(bx + EUV(0x14F, 0x14E), 0x2B, EUV(0x38, 0x3A), 0xE, 0xE, YgSys_GetStrFromResource(dmgr_res_file(7), 0xF2));
     YgFont_SetSize(0xE, 0xE);
     YgFont_SetDefaultColor(0xFF000000);
     YgFont_PrintLine64((bx + 0x193) * 0x40, 0xB00, (0x1E0 - (bx + 0x193)) * 0x40, dmgr_res_pt);
@@ -1745,6 +1772,11 @@ unsigned int *dmgr_res_page_header(unsigned int *list, int x, int page)
     int tw;
     int tx;
     void *s;
+#if VERSION >= VERSION_EU
+    int pos;
+    int rows;
+    int i;
+#endif
 
     YgFont_SetSize(0xE, 0xE);
     YgFont_SetEhPckt(list);
@@ -1762,7 +1794,20 @@ unsigned int *dmgr_res_page_header(unsigned int *list, int x, int page)
     YgFont_SetSize(0xC, 0xD);
     YgFont_SetDefaultColor(0xFFFFFFFF);
     list = dmgr_res_draw_number(list, (short)(x2 + 0x19E), 0xE5, dmgr_res->total[page], 9, 5, 0);
+#if VERSION >= VERSION_EU
+    /* in text lines: an entry can take more than one */
+    pos = 0;
+    rows = 0;
+    for (i = 0; i < t->count; i++) {
+        rows += t->lines[i];
+        if (t->scroll > i) {
+            pos += t->lines[i];
+        }
+    }
+    list = dmgr_res_draw_scrollbar(list, x2 + 0x1B4, 0x45, 0x8E, pos, 10, rows);
+#else
     list = dmgr_res_draw_scrollbar(list, x2 + 0x1B4, 0x45, 0x8E, t->scroll, 10, t->count);
+#endif
     if (x == 0) {
         DmgrBob bob = *(DmgrBob *)dmgr_res_bob2;
 
@@ -2005,5 +2050,5 @@ unsigned int *dmgr_res_series_mark(unsigned int *list, int x, int y, unsigned sh
     list = EhPckt_GuSpriteMode(list, 0x18, 0x18, 0x18, 0x18);
     list = EhPckt_GuDrawSprite(list, x + 0xF, y, 0, u, 0, 0, 0);
     list = EhPckt_GuSpriteMode(list, 0x36, 0x10, 0x36, 0x10);
-    return EhPckt_GuDrawSprite(list, x, y + 0x16, 0, u2, 0x2F, 0, 0);
+    return EhPckt_GuDrawSprite(list, x + EUV(0, 1), y + 0x16, 0, u2, 0x2F, 0, 0);
 }

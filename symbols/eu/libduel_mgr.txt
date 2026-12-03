@@ -260,6 +260,13 @@ D_0881BC66 = 0x0881BE12; // type:data alias (element of a table defined in src/l
 D_0881BE12 = 0x0881BE12; // type:data alias jp-asm-name
 D_0881BC72 = 0x0881BE1E; // type:data alias (element of a table defined in src/libduel_mgr/dmgr_result.c)
 D_0881BE1E = 0x0881BE1E; // type:data alias jp-asm-name
+dmgr_mode_tab = 0x0881A2D4; // type:data
+dmgr_bgm_sets = 0x0881A2F4; // type:data
+dmgr_cutin_attack = 0x0881A380; // type:data
+dmgr_cutin_effect = 0x0881A3D8; // type:data
+dmgr_cutin_spell = 0x0881A5FC; // type:data
+dmgr_res_bob2 = 0x0881BE28; // type:data
+dmgr_res_digit = 0x0881BE30; // type:data
 // --- generated imports below (tools/link_map.py); edit lines above only ---
 sceCccUTF8toUTF16 = 0x088159FC; // type:func import:libehsys nid:00D1378F
 sceCccStrlenUTF16 = 0x08815A04; // type:func import:libehsys nid:4BDEB2A8

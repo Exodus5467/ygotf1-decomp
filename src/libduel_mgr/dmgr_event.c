@@ -267,13 +267,11 @@ int dmgr_cutin_card(int kind, int chr, int card)
         default:
             return 0;
         }
-        if (t->chr != 0) {
-            do {
-                if (t->chr == chr && t->card == card) {
-                    return 1;
-                }
-                t++;
-            } while (t->chr != 0);
+        while (t->chr != 0) {
+            if (t->chr == chr && t->card == card) {
+                return 1;
+            }
+            t++;
         }
     } else if (kind == 1 && CARD_GetLevel(card) >= 5) {
         return 1;
@@ -442,7 +440,7 @@ void dmgr_ev_start(int *args)
     DmgrEvent ev;
     int order[2];
     int shown;
-    int t;
+    int t;                             /* swap temporary, then the loop index */
 
     YgSys_InitDuelFrame();
     res->lp_left[1] = 0;
@@ -485,22 +483,19 @@ void dmgr_ev_start(int *args)
         order[1] = t;
     }
     if (order[0] >= 0 || order[1] >= 0) {
-        int *o;
-        int i;
-
         shown = 0;
-        for (i = 0, o = order; i < 2; i++, o++) {
-            if (*o >= 0) {
+        for (t = 0; t < 2; t++) {
+            if (order[t] >= 0) {
                 if (shown == 0) {
                     dmgr_cutin_show(1);
-                    dd_voice_state(*o, 1);
+                    dd_voice_state(order[t], 1);
                     dd_voice_play(0, 0);
                     shown++;
                 } else {
                     memset(&ev, 0, sizeof ev);
                     ev.type = 1;
                     ev.b = 1;
-                    ev.a = *o;
+                    ev.a = order[t];
                     dmgr_event_push(&ev);
                     memset(&ev, 0, sizeof ev);
                     ev.type = 15;
@@ -553,9 +548,7 @@ void dmgr_ev_end(int *args)
     unsigned short id;
     unsigned short kind;
     unsigned short pose;
-    int t;
-    int *o;
-    int i;
+    int t;                             /* swap temporary, then the loop index */
 
     res->frames = YgSys_GetDuelFrame();
     YgSys_SndStopBGMAll_FadeOut(100);
@@ -611,11 +604,11 @@ void dmgr_ev_end(int *args)
         order[1] = t;
     }
     if (order[0] >= 0 || order[1] >= 0) {
-        for (i = 0, o = order; i < 2; i++, o++) {
-            if (*o >= 0) {
+        for (t = 0; t < 2; t++) {
+            if (order[t] >= 0) {
                 switch (args[1]) {
                 case 1:
-                    if (i == 0) {
+                    if (t == 0) {
                         kind = 0x11;
                         pose = 0x19;
                     } else {
@@ -624,7 +617,7 @@ void dmgr_ev_end(int *args)
                     }
                     break;
                 case 2:
-                    if (i == 0) {
+                    if (t == 0) {
                         kind = 0x10;
                         pose = 0x18;
                     } else {
@@ -642,8 +635,8 @@ void dmgr_ev_end(int *args)
                 }
                 memset(&ev, 0, sizeof ev);
                 ev.type = 1;
+                ev.a = order[t];
                 ev.b = kind;
-                ev.a = *o;
                 dmgr_event_push(&ev);
                 memset(&ev, 0, sizeof ev);
                 ev.type = 15;
@@ -815,10 +808,9 @@ void dmgr_ev_attack(int *args)
     int st[8];
     PlayerSlot *s;
     int k;
-    int id;
     int kind;
+    int id;
     int fl;
-    int pose;
 
     if (dmgr_cutins_off() == 0 && args[3] >= 0) {
         duel_tag_slot(args[2]);
@@ -843,15 +835,15 @@ void dmgr_ev_attack(int *args)
             dd_voice_state(k, kind);
             dd_voice_set(id);
             if (args[3] >= 5) {
-                pose = 0x11;
+                kind = 0x11;
             } else {
-                pose = 0x10;
+                kind = 0x10;
             }
             duel_088FE87C(q->turn_player, args[1], args[3], 1, st);
             if (duel_lp_get(args[2]) <= st[7]) {
                 fl |= 0x80;
             }
-            dd_voice_play(pose, fl);
+            dd_voice_play(kind, fl);
             memset(&ev, 0, sizeof ev);
             ev.type = 2;
             dmgr_event_push(&ev);

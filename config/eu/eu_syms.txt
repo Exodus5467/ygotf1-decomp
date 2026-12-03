@@ -49,3 +49,15 @@ libfield f_date@0x8839924 0x0883AA5C
 # libfield: f_pdapage's data block lost the second weekday table
 libfield f_pdapage@0x883d44c^ 0x0883E69C
 libfield f_pdapage@0x883d504 0x0883E744
+# libduel_mgr: data the map does not place, the start of dmgr_main's data and the end of the module's code
+libduel_mgr dmgr_mode_tab 0x0881A2D4
+libduel_mgr dmgr_bgm_sets 0x0881A2F4
+libduel_mgr dmgr_cutin_attack 0x0881A380
+libduel_mgr dmgr_cutin_effect 0x0881A3D8
+libduel_mgr dmgr_cutin_spell 0x0881A5FC
+libduel_mgr dmgr_res_bob2 0x0881BE28
+libduel_mgr dmgr_res_digit 0x0881BE30
+libduel_mgr dmgr_main@0x8819d20^ 0x08819EA0
+libduel_mgr dmgr_main@0x881a14c^ 0x0881A2D4
+libduel_mgr dmgr_main@0x881a1d4 0x0881A380
+libduel_mgr dmgr_result@0x8815888 0x088159FC
