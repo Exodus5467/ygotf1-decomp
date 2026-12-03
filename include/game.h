@@ -1,3 +1,5 @@
+/* "cheat:" notes below come from third-party CWCheat lists (ISO/cheats, not in the repo): their addresses
+   agree with these offsets, but nothing was checked at runtime. */
 /* BOOT's game-level globals: one 0x107A4-byte block at 0x08A66A80 zeroed by YgSys_InitApplication, holding
    runtime flags, the save state ("sysstate", 0x08A66B98) and the per-session game state. Field names
    are partial; offsets are the ground truth. */
@@ -10,7 +12,7 @@ typedef struct DuelOppRec {            /* per-opponent counters, 8 bytes */
 } DuelOppRec;
 
 typedef struct DuelRecords {           /* SysSave +0xEA4 */
-    int total[3];                      /* +0x00 kind 1..3 (999999 cap) */
+    int total[3];                      /* +0x00 kind 1..3 (999999 cap); cheat (EU): wins, losses, draws */
     int streak;                        /* +0x0C kind-1 streak */
     int best_streak;                   /* +0x10 */
     int streak2;                       /* +0x14 kind-2 streak */
@@ -142,7 +144,7 @@ typedef struct SysSave {               /* 0x08A66B98, 0xFCA4 bytes used (+4 pad 
     unsigned char psid[16];            /* +0x0C sceOpenPSIDGetOpenPSID; checksum covers from here */
     unsigned short name[EUV(24, 25)];   /* +0x1C player name, UTF-16, '$' doubled (EU: later fields +4) */
     int day;                           /* +0x4C 0..99 */
-    int day_progress;                  /* +0x50 */
+    int day_progress;                  /* +0x50; cheat (EU): experience / level */
     int money;                         /* +0x54 0..999999999 */
     int money_total;                   /* +0x58 */
     SysConfig cfg;                     /* +0x5C */
@@ -151,7 +153,7 @@ typedef struct SysSave {               /* 0x08A66B98, 0xFCA4 bytes used (+4 pad 
     DuelRecords records;               /* +0xEA4 */
     SaveExtra extra;                   /* +0x13C0 */
     unsigned char unk145c[0x1558 - 0x145C];
-    InvRec inv[2600];                  /* +0x1558 indexed by card index */
+    InvRec inv[2600];                  /* +0x1558 indexed by card index; cheat (US, EU): confirms the InvRec bits */
     unsigned char event_seen[0x40];    /* +0x3DF8 YgSys_SetMovieFlag */
     unsigned char flag_3e38[0x4820 - 0x3E38];
     RecipeData deck;                   /* +0x4820 current deck */
@@ -169,6 +171,7 @@ typedef struct SysSave {               /* 0x08A66B98, 0xFCA4 bytes used (+4 pad 
     int unk97e8;                       /* +0x97E8 max stage reached (YgSys_InitChapter) */
     DeckCur deck_cur;                  /* +0x97EC */
     unsigned char pad97ee[2];
+    /* cheat (US offsets, EU +4, JP unknown): +0xF394 GX medals, +0xF4B8 golden eggs */
     unsigned char unk97f0[0xFCA8 - 0x97F0];
 } SysSave;
 

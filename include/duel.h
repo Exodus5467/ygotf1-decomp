@@ -28,7 +28,7 @@ typedef struct DuelSlot {              /* 0x14: a field zone */
     unsigned short pos;                /* +0x06 */
     unsigned short faceup;             /* +0x08 */
     unsigned short effects;            /* +0x0A head of its effect list */
-    unsigned int link;                 /* +0x0C */
+    unsigned int link;                 /* +0x0C; probably counters for some cards (cheat (EU): spell counters) */
     unsigned int flags;                /* +0x10 */
 } DuelSlot;
 
@@ -44,7 +44,7 @@ typedef struct DuelPlayer {            /* 0xFAC, two from 0x08915E5C */
     int unk4;                          /* +0x004 */
     int unk8;                          /* +0x008 */
     unsigned int n_hand;               /* +0x00C zone 0xB */
-    int n_d;                           /* +0x010 zone 0xD */
+    int n_d;                           /* +0x010 zone 0xD; cheat (US): the deck (0 = decked out) */
     unsigned int n_grave;              /* +0x014 zone 0xE */
     int n_18;                          /* +0x018 */
     unsigned int n_f;                  /* +0x01C zone 0xF and marks[] */
