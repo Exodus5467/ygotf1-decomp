@@ -456,9 +456,13 @@ const char *dd_cutin_name(int id, int sub)
     case 13:
         return "cutin_tania01.ehp";
     case 14:
+#if VERSION == VERSION_JP
+        return "cutin_zaloog01.ehp";
+#else
         if (YgSys_GetSaleZone() == 0)
             return "cutin_zaloog01.ehp";
         return "cutin_zaloog01_a.ehp";
+#endif
     case 15:
         return "cutin_abdos01.ehp";
     case 16:
@@ -466,11 +470,16 @@ const char *dd_cutin_name(int id, int sub)
     case 17:
         return "cutin_amunael01.ehp";
     case 18:
+#if VERSION == VERSION_JP
+        if (sub == 0)
+            return "cutin_kagemaru02.ehp";
+#else
         if (sub == 0) {
             if (YgSys_GetSaleZone() == 0)
                 return "cutin_kagemaru02.ehp";
             return "cutin_kagemaru02_a.ehp";
         }
+#endif
         return "cutin_kagemaru01.ehp";
     case 19:
         return "cutin_taizan01.ehp";

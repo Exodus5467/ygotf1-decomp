@@ -104,7 +104,7 @@ void fdate_draw(void)
         w = YgFont_GetStrWidth(d->text) >> 6;
         list = fdate_text(list, d->text, 22, (int)(240.0f - (float)w * 0.5f), 110, d->color, d->shadow);
         YgFont_SetSize(15, 15);
-        YgFont_SetRubyCharFlg(YgSys_GetLang() == 0);
+        YgFont_SetRubyCharFlg(VER(1, YgSys_GetLang() == 0));
         sub = d->sub;
         if (sub != -1) {
             text = YgSys_GetStrFromResource(fld_gim_get(7), sub);
@@ -203,6 +203,25 @@ void fdate_text_jp(void)
 
 unsigned short field_date_space[2] = { ' ', 0 };
 
+#if VERSION == VERSION_JP
+/* "<month> <day> (<weekday>)" */
+void fdate_text_us(void)
+{
+    FieldStory *st = fld_story_get();
+    unsigned short day[4];
+    unsigned short open[2] = { '(', 0 };
+    unsigned short close[2] = { ')', 0 };
+
+    YgSys_wcscpy(field_date.text, YgSys_GetStrFromResource(fld_gim_get(5), *(int *)st->w[0] + 0x47));
+    YgSys_wcscat(field_date.text, field_date_space);
+    YgSys_itow10(*(int *)st->w[1], day);
+    YgSys_wcscat(field_date.text, day);
+    YgSys_wcscat(field_date.text, field_date_space);
+    YgSys_wcscat(field_date.text, open);
+    YgSys_wcscat(field_date.text, YgSys_GetStrFromResource(fld_gim_get(5), *(int *)st->w[2] + MSG_WEEKDAY));
+    YgSys_wcscat(field_date.text, close);
+}
+#else
 /* "<day><st/nd/rd/th> <month> (<weekday>)" */
 void fdate_text_us(void)
 {
@@ -256,6 +275,7 @@ void fdate_text_us(void)
     YgSys_wcscat(d->text, close);
 #endif
 }
+#endif
 
 #if VERSION >= VERSION_EU
 /* "<day>. <month> - <weekday>" */

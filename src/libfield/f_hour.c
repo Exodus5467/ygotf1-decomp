@@ -3,6 +3,7 @@
 /* Menu of the hour to wait until (field_hour_menu): the title window, the choice list with its help
    text and the hour picker that moves by quarters of hour between the current time and 23:45. */
 #include "libfield.h"
+#include "region.h"
 
 int YgSys_GetChapterNum(void);
 FieldStory *fld_story_get(void);
@@ -22,28 +23,44 @@ void fclk_time_to_index(int *i, int hour, int minute);
 
 /* positions inside the hour picker, by region: two labels, AM/PM, hour, ':', minutes, frame and
    the two arrows */
+#if VERSION == VERSION_JP
+#define FCLK_P(i) fclk_pos[0][i]
+#define FCLK_P6 fclk_pos[0][6]
+const FclkPos fclk_pos[1][9] = {
+#else
+#define FCLK_P(i) p[i]
+#define FCLK_P6 ((volatile FclkPos *)p)[6]
 const FclkPos fclk_pos[2][9] = {
+#endif
     { { 0x0D, 0x0C }, { 0x90, 0x0C }, { 0x03, 0x0C }, { 0x1E, 0x0C }, { 0x35, 0x0B },
       { 0x3A, 0x0C }, { 0x00, 0x11 }, { 0x30, 0x06 }, { 0x30, 0x23 } },
+#if VERSION >= VERSION_US
     { { 0x0D, 0x0C }, { 0x90, 0x0C }, { 0x37, 0x0C }, { 0x03, 0x0C }, { 0x1A, 0x0B },
       { 0x1F, 0x0C }, { 0x00, 0x11 }, { 0x16, 0x06 }, { 0x16, 0x23 } },
+#endif
 };
 
 void fclk_title_setup(void)
 {
     FieldHourMenu *c = &field_hour_menu;
-    MenuItemDef *d = &field_hour_menu.title;
+    MenuItemDef *d = &c->title;
 
     memset(d, 0, sizeof(*d));
     d->visible = 1;
-    d->x = 0;
-    d->y = YgSys_GetLang() == 0 ? 0x43 : 0x4B;
+#if VERSION == VERSION_JP
     d->auto_size = 1;
+    d->x = 140;
+    d->y = 0x43;
+#else
+    d->x = 0;
+    d->y = RUBY_LANG() == 0 ? 0x43 : 0x4B;
+    d->auto_size = 1;
+#endif
     d->color = 0xFFFFFFFF;
     d->style = 2;
     d->text = YgSys_GetStrFromResource(fld_gim_get(5), 0x1D);
     d->font_flag4 = 1;
-    d->font_flag8000 = YgSys_GetLang() == 0;
+    d->font_flag8000 = RUBY_LANG() == 0 ? 1 : 0;
     d->font_size = 15;
     d->text_color = 0xFFFFFFFF;
     d->pad_b = -1;
@@ -59,12 +76,15 @@ void fclk_list_setup(void)
 {
     MenuWidget *w = &field_hour_menu.w[0];
     MenuItemDef *d = &field_hour_menu.w[0].def;
+#if VERSION >= VERSION_US
     FieldStory *st = fld_story_get();
     int more = 0;
+#endif
 
     field_hour_menu.texts[0] = YgSys_GetStrFromResource(fld_gim_get(5), 0x1E);
     field_hour_menu.texts[1] = YgSys_GetStrFromResource(fld_gim_get(5), 0x1F);
     field_hour_menu.texts[2] = YgSys_GetStrFromResource(fld_gim_get(5), 0x20);
+#if VERSION >= VERSION_US
     if (YgSys_GetChapterNum() >= 2) {
         if (*(int *)st->w[0] == 7) {
             if (*(int *)st->w[1] != 0x1F)
@@ -73,6 +93,7 @@ void fclk_list_setup(void)
             more = 1;
         }
     }
+#endif
     memset(w, 0, sizeof(*w));
     d->visible = 1;
     d->x = 0x9D;
@@ -89,11 +110,15 @@ void fclk_list_setup(void)
     d->pad_b = 1;
     d->pad_l = 1;
     d->pad_r = 1;
+#if VERSION == VERSION_JP
+    w->count = YgSys_GetChapterNum() >= 2 ? 3 : 2;
+#else
     w->count = more == 1 ? 3 : 2;
+#endif
     w->item_w = fclk_list_width() + 8;
     /* the second test of the language is in the original */
-    w->item_h = YgSys_GetLang() == 0 ? 0x19 : YgSys_GetLang() == 0 ? 0x11 : 0x13;
-    w->cursor_h = YgSys_GetLang() == 0 ? 0x17 : YgSys_GetLang() == 0 ? 0xF : 0x11;
+    w->item_h = RUBY_LANG() == 0 ? 0x19 : RUBY_LANG() == 0 ? 0x11 : 0x13;
+    w->cursor_h = RUBY_LANG() == 0 ? 0x17 : RUBY_LANG() == 0 ? 0xF : 0x11;
     w->draw_item = (MenuDrawItemFn)fclk_list_item;
     w->heap = fld_heap_get();
     YgSelWnd_Init(w);
@@ -297,7 +322,7 @@ void *fclk_list_item(void *list, unsigned int i, int x, int y)
     YgFont_SetEhPckt(list);
     YgFont_SetSize(15, 15);
     YgFont_SetShadowFlg(1);
-    YgFont_SetRubyCharFlg(YgSys_GetLang() == 0);
+    YgFont_SetRubyCharFlg(RUBY_LANG() == 0);
     YgFont_SetDefaultColor(0xFF000000);
     YgFont_PrintLine64((x + 4) << 6, (y + 1) << 6, (0x1E0 - (x + 4)) << 6, c->texts[i & 0xFFFF]);
     list = YgFont_GetEhPckt();
@@ -313,7 +338,9 @@ void *fclk_time_draw(void *list)
     FieldHourMenu *c = &field_hour_menu;
     MenuWidget *w = &field_hour_menu.w[1];
     MenuItemDef *d = &field_hour_menu.w[1].def;
+#if VERSION >= VERSION_US
     const FclkPos *p;
+#endif
     int x = d->x;
     int y = d->y;
     int flag = YgFont_GetRubyCharFlg();
@@ -325,7 +352,20 @@ void *fclk_time_draw(void *list)
     unsigned char a;
     unsigned int color;
 
-    switch (YgSys_GetLang()) {
+#if VERSION == VERSION_JP
+    switch (RUBY_LANG()) {
+    case 0:
+    default:
+        list = fclk_label_jp(list, x, y);
+        dx = 0x39;
+        break;
+    case 1:
+        list = fclk_label(list, x, y);
+        dx = 0x82;
+        break;
+    }
+#else
+    switch (RUBY_LANG()) {
 #if VERSION < VERSION_EU /* EU: with `case 1:` kept, mwcc tests for 1 as well */
     case 1:
 #endif
@@ -347,9 +387,10 @@ void *fclk_time_draw(void *list)
         p = fclk_pos[0];
         break;
     }
+#endif
     list = EhPckt_GuAmbientColor(list, 0xFFFFFFFF);
     list = EhGimPckt_SetTextureSimple(list, w->menu.window_gim);
-    list = fld_draw_cell(list, dx + (x + ((volatile FclkPos *)p)[6].x), y + ((volatile FclkPos *)p)[6].y, 0x10, 0x37, 1, 1, EUV(0x53, 0x3A), 0x12);
+    list = fld_draw_cell(list, dx + (x + FCLK_P6.x), y + FCLK_P6.y, 0x10, 0x37, 1, 1, EUV(0x53, 0x3A), 0x12);
     if (c->hour < 12)
         text = YgSys_GetStrFromResource(fld_gim_get(5), 0x26);
     else
@@ -357,10 +398,10 @@ void *fclk_time_draw(void *list)
     YgFont_SetEhPckt(list);
     YgFont_SetDefaultColor(0xFFFFFFFF);
 #if VERSION < VERSION_EU /* EU shows a 24-hour time: AM/PM is still looked up but not printed */
-    YgFont_PrintLine64((dx + (x + p[2].x)) << 6, (y + p[2].y) << 6, (0x1E0 - (dx + (x + p[2].x))) << 6, text);
+    YgFont_PrintLine64((dx + (x + FCLK_P(2).x)) << 6, (y + FCLK_P(2).y) << 6, (0x1E0 - (dx + (x + FCLK_P(2).x))) << 6, text);
 #endif
     text = YgSys_GetStrFromResource(fld_gim_get(5), 0x28);
-    YgFont_PrintLine64((dx + (x + p[4].x)) << 6, (y + p[4].y) << 6, (0x1E0 - (dx + (x + p[4].x))) << 6, text);
+    YgFont_PrintLine64((dx + (x + FCLK_P(4).x)) << 6, (y + FCLK_P(4).y) << 6, (0x1E0 - (dx + (x + FCLK_P(4).x))) << 6, text);
     list = YgFont_GetEhPckt();
     h = EUV(c->hour % 12, c->hour);
     hh[2] = 0;
@@ -368,14 +409,14 @@ void *fclk_time_draw(void *list)
     hh[1] = h % 10 + '0';
     YgFont_SetEhPckt(list);
     YgFont_SetDefaultColor(0xFFFFFFFF);
-    YgFont_PrintLine64((dx + (x + p[3].x)) << 6, (y + p[3].y) << 6, (0x1E0 - (dx + (x + p[3].x))) << 6, hh);
+    YgFont_PrintLine64((dx + (x + FCLK_P(3).x)) << 6, (y + FCLK_P(3).y) << 6, (0x1E0 - (dx + (x + FCLK_P(3).x))) << 6, hh);
     list = YgFont_GetEhPckt();
     mm[2] = 0;
     mm[0] = c->minute / 10 + '0';
     mm[1] = c->minute % 10 + '0';
     YgFont_SetEhPckt(list);
     YgFont_SetDefaultColor(0xFFFFFFFF);
-    YgFont_PrintLine64((dx + (x + p[5].x)) << 6, (y + p[5].y) << 6, (0x1E0 - (dx + (x + p[5].x))) << 6, mm);
+    YgFont_PrintLine64((dx + (x + FCLK_P(5).x)) << 6, (y + FCLK_P(5).y) << 6, (0x1E0 - (dx + (x + FCLK_P(5).x))) << 6, mm);
     list = YgFont_GetEhPckt();
     if ((int)(c->blink % 24) < 16)
         a = 0xFF;
@@ -394,7 +435,7 @@ void *fclk_time_draw(void *list)
         break;
     }
     list = EhPckt_GuAmbientColor(list, color);
-    list = fld_draw_cell1(list, dx + (x + p[7].x), y + p[7].y, 100, 0x49, 0xE, 0xE);
+    list = fld_draw_cell1(list, dx + (x + FCLK_P(7).x), y + FCLK_P(7).y, 100, 0x49, 0xE, 0xE);
     switch (c->right) {
     case 1:
         color = 0xFFFFFFFF;
@@ -407,7 +448,7 @@ void *fclk_time_draw(void *list)
         break;
     }
     list = EhPckt_GuAmbientColor(list, color);
-    list = fld_draw_cell1(list, dx + (x + p[8].x), y + p[8].y, 0x72, 0x49, 0xE, 0xE);
+    list = fld_draw_cell1(list, dx + (x + FCLK_P(8).x), y + FCLK_P(8).y, 0x72, 0x49, 0xE, 0xE);
     YgFont_SetRubyCharFlg(flag);
     return list;
 }

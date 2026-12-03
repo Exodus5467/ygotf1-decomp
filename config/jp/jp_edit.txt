@@ -182,3 +182,18 @@ BOOT/src/net_src/adhoc/matching/net  no states 0x24-0x26 in JP (the net_finish p
 BOOT/src/net_src/adhoc/ygadh  no pad/UMD exit and no net_finish in JP
 libtitle/t_lang  tlang_update: JP state machine (no blink skip, no reload state); tlang_enter: hilite_idx = lang
 libfield/f_pdapage  JP options page without the English layout; no pda_opt_rows_en
+libstory/s_ending  one staff roll movie, utility mode 4
+libfield/f_date  fixed ruby flag, shorter month-day text, no suffix table
+libfield/f_hour  sale zone instead of language, one position table, no chapter date test
+libtitle/t_freeduel  sub-screen numbers one lower, no entry screen
+libtitle/t_fdnet  no name terminators, no slot type reset
+libduel_draw/dd_cache  no _a cut-ins
+libduel_draw/dd_chara06  45 movies, only the Ouija board ending depends on the zone
+liblabo/labo_menu  Japanese menu texts, fixed buttons
+liblabo/voicetest  fixed buttons, _j words table
+libduel_mgr/dmgr_result  footer and summary text are printed without fitting
+libduel_mgr/dmgr_main  voices_load skips on a nonzero language
+libduel_draw/dd_chr_models  bone rest poses and bone id maps
+libduelrecord/drec_draw  header at fixed positions; entry line pitch
+libfield/f_bmap  sale zone instead of language; ruby layout
+BOOT/src/main/ygsys_CardDetail  no scrolling card name in DrawCurrentStatus

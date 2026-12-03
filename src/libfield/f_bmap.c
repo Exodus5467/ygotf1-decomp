@@ -333,7 +333,7 @@ void fbm_cmd_open(void)
     d->y = 4;
     d->color = 0xFFFFFFFF;
     d->text = 0;
-    d->font_flag8000 = YgSys_GetLang() == 0;
+    d->font_flag8000 = RUBY_LANG() == 0;
     d->font_size = 15;
     d->text_color = 0xFFFFFFFF;
     d->pad_b = -1;
@@ -1024,7 +1024,7 @@ void fbm_sub_open(void)
     w->scroll = 0;
     w->button = 0;
     w->selected = 0;
-    if (YgSys_GetLang() == 0)
+    if (RUBY_LANG() == 0)
         dx = 5;
     else
         dx = 0;
@@ -1071,7 +1071,7 @@ void *fbm_sub_item(void *list, unsigned short i, int x, int y)
     int ix;
     unsigned short *t;
 
-    switch (YgSys_GetLang()) {
+    switch (RUBY_LANG()) {
     case 0:
         dx = fbm_lang_dx[i];
         break;
@@ -1084,16 +1084,20 @@ void *fbm_sub_item(void *list, unsigned short i, int x, int y)
         color = 0xFF808080;
     else
         color = 0xFF000000;
-    YgFont_SetRubyCharFlg(YgSys_GetLang() == 0);
+    YgFont_SetRubyCharFlg(VER(1, YgSys_GetLang() == 0));
     YgFont_SetEhPckt(list);
     YgFont_SetSize(15, 15);
     YgFont_SetShadowFlg(1);
     YgFont_SetDefaultColor(color);
     t = YgSys_GetStrFromResource(fld_gim_get(8), id);
+#if VERSION == VERSION_JP
+    dy = 1;
+#else
     if (YgSys_GetLang() == 0)
         dy = 1;
     else
         dy = 5;
+#endif
     YgFont_PrintLine64((x + dx) * 64, (y + dy) * 64, (480 - (x + dx)) * 64, t);
     list = YgFont_GetEhPckt();
     list = EhPckt_GuAmbientColor(list, 0xFFFFFFFF);

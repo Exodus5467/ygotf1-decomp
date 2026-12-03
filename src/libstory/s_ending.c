@@ -4,6 +4,7 @@
    tournament), the names of the crowd extras, the room-link callbacks, and the end of the story: the
    staff roll movie (its own 5 MB HeapMovie pool, with the duel modules unloaded) and the clear save. */
 #include "libstory.h"
+#include "region.h"
 
 int st_pl_room_get(void);
 void st_pl_item_add(int a, int b, int c, int d);
@@ -156,6 +157,10 @@ void st_staffroll_play(void)
 void st_movie_play(void)
 {
     StoryCtx *c = &story_ctx;
+#if VERSION == VERSION_JP
+    char *name = "movie/staffroll.pmf";
+    char path[0x100];
+#else
     char *name = 0;
     char path[0x100];
 
@@ -172,6 +177,7 @@ void st_movie_play(void)
         name = "movie/staffroll_a.pmf";
         break;
     }
+#endif
     if (name == 0)
         return;
     EhFile_MakeFileName(path, 3, name);
@@ -197,7 +203,7 @@ void st_ending_save(void)
     st_msg_unload(0);
     for (i = 0; i < 12; i++)
         st_mod_switch(i, 0);
-    if (YgSys_Ms_UtilityInit(5, st_save_buf()) == 0)
+    if (YgSys_Ms_UtilityInit(VER(4, 5), st_save_buf()) == 0)
         c->state = 0x34;
     switch (stage = story_mode_get()) {
     case 3:

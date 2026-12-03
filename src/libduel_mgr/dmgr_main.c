@@ -895,6 +895,10 @@ void dmgr_voices_load(void)
             s->voice_obj = 0;
         }
     }
+#if VERSION == VERSION_JP
+    if (YgSys_GetLang() != 0)
+        return;
+#endif
     n = gs->partner_mode == 2 ? 4 : 2;
     for (j = 0; j < n; j++) {
         PlayerSlot *s = &gs->slot[j];

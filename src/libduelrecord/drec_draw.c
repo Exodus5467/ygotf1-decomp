@@ -6,6 +6,7 @@
 #include "allegrex.h"
 #include "font.h"
 #include "libduelrecord.h"
+#include "region.h"
 int YgSys_GetLang(void);
 
 void *EhPckt_Open(int layer, unsigned int *size);
@@ -111,9 +112,11 @@ void *drec_clear_bg(void *list)
 void *drec_draw_header(void *list)
 {
     void *gim;
+#if VERSION >= VERSION_US
     int w;
     int x;
     int end;
+#endif
 
     gim = drec_get_file(0x1003);
     if (gim == 0)
@@ -127,6 +130,13 @@ void *drec_draw_header(void *list)
     list = EhPckt_GuSpriteMode(list, 1, 0x17, 0x1C8, 0x17);
     list = EhPckt_GuDrawSprite(list, 0xC, 0, 0, 0xC, 0x14, 0, 0);
 
+#if VERSION == VERSION_JP
+    list = EhPckt_GuSpriteMode(list, 4, 0x10, 4, 0x10);
+    list = EhPckt_GuDrawSprite(list, 0x16C, 3, 0, 0x40, 0, 0, 0);
+    list = EhPckt_GuDrawSprite(list, 0x1D7, 3, 0, 0x4C, 0, 0, 0);
+    list = EhPckt_GuSpriteMode(list, 1, 0x10, 0x67, 0x10);
+    list = EhPckt_GuDrawSprite(list, 0x170, 3, 0, 0x44, 0, 0, 0);
+#else
     YgFont_SetSize(0xE, 0xE);
     w = (YgFont_GetStrWidth(YgSys_GetStrFromResource(drec_get_file(0x1020), 0xFC)) >> 6) + 0x2E;
     x = 0x1DB - w;
@@ -136,6 +146,7 @@ void *drec_draw_header(void *list)
     list = EhPckt_GuDrawSprite(list, end - 4, 3, 0, 0x4C, 0, 0, 0);
     list = EhPckt_GuSpriteMode(list, 1, 0x10, w - 8, 0x10);
     list = EhPckt_GuDrawSprite(list, x + 4, 3, 0, 0x44, 0, 0, 0);
+#endif
 
     YgFont_SetSize(0xE, 0xE);
     YgFont_SetDefaultColor(0xFFFFFFFF);
@@ -144,12 +155,16 @@ void *drec_draw_header(void *list)
     {
         short pct[2] = { '%', 0 };
 
+#if VERSION == VERSION_JP
+        YgFont_PrintLine64(0x1CE << 6, 4 << 6, (0x1E0 - 0x1CE) << 6, (unsigned short *)pct);
+#else
         YgFont_PrintLine64((end - 0xD) << 6, 4 << 6, (0x1E0 - (end - 0xD)) << 6, (unsigned short *)pct);
+#endif
     }
     YgFont_SetSize(0xC, 0xE);
-    drec_draw_number(end - 0x16, 4, drec.percent, 3, 9, 0);
+    drec_draw_number(VER(0x1C5, end - 0x16), 4, drec.percent, 3, 9, 0);
     YgFont_SetSize(0xE, 0xE);
-    YgFont_PrintLineFit64((x + 1) << 6, 4 << 6, (w - 0x2A) << 6, YgSys_GetStrFromResource(drec_get_file(0x1020), 0xFC));
+    YgFont_PrintLineFit64(VER(0x16D, x + 1) << 6, 4 << 6, VER(0x45, w - 0x2A) << 6, YgSys_GetStrFromResource(drec_get_file(0x1020), 0xFC));
     return YgFont_GetEhPckt();
 }
 
@@ -262,10 +277,14 @@ void *drec_draw_entry(void *list, int x, int y, DrecEntry *e)
     list = EhPckt_GuDrawSprite(list, x + 0xC, y + 1, 0, 0xC, 0x2B, 0, 0);
     h = e->lines * 24;
     list = drec_draw_new_mark(list, x + 0x2A, y, 0x1A3, h - 1);
+#if VERSION == VERSION_JP
+    YgFont_SetLinePitch(0x280);
+#else
     if (YgSys_GetLang() == 0)
         YgFont_SetLinePitch(0x280);
     else
         YgFont_SetLinePitch(0x180);
+#endif
     YgFont_SetEhPckt(list);
     YgFont_SetSize(0xC, 0xE);
     YgFont_SetDefaultColor(0xFFFFFFFF);

@@ -260,3 +260,20 @@ As quatro telas de deck (`dk`, `ds`, `dt`, `sc`) são clones: uma mesma edição
 - Not bookkeeping after all: `crt0`, `libgu`, `libgu_state` and `libgu_ctx` are asm because their `_gcc` halves are not
   identical (`_start` 45 words; libgu functions 4-156 words), not the other way round; `libgu_ctx`'s two mwcc functions
   differ only in FP register allocation.
+
+## Update 2026-12-03 (10): 769/799, nine low-cost files
+
+- `s_ending`, `f_date`, `f_hour`, `t_freeduel`, `t_fdnet`, `dd_cache`, `dd_chara06`, `labo_menu` and `voicetest` are C in JP
+  (`make check-all` 23/23 for JP, US and EU).
+- `f_hour`: JP asks the sale zone, not the language (`RUBY_LANG`); only the full link or the call list shows it.
+  `fclk_title_setup` needs `RUBY_LANG() == 0 ? 1 : 0` to keep the struct base in a register.
+- `dd_chara06`: the camera tables are 16-byte aligned (8 bytes of padding before `dd_c6a_cams` in JP).
+- `labo_menu`: the JP menu has its own Japanese texts and fixed button masks.
+
+## Update 2026-12-03 (11): 775/799, six almost-matching files
+
+- `dmgr_result`, `dmgr_main`, `dd_chr_models`, `drec_draw`, `f_bmap` and `ygsys_CardDetail` are C in JP.
+- `dd_chr_models`: 42 bone rest-pose floats differ (`VER`), and kinds 7 and 8 share the bone id map of kind 9 in JP.
+- `ygsys_CardDetail`: `lYgSys_CardDetail_DrawCurrentStatus` has no `scroll` parameter in JP (no scrolling card name).
+- `drec_draw_header` draws at fixed positions in JP; `dmgr_res_draw_footer` prints without fitting.
+- `f_bmap`: `fbm_cmd_open`, `fbm_sub_item` and the list setup ask the sale zone (`RUBY_LANG`).
