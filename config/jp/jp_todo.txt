@@ -1,7 +1,6 @@
 # files tried for JP whose functions do not all match yet (module/file  progress); see tools/jp_diff.py
 BOOT/crt0 only @gcc ranges (crt0_gcc); asm while crt0_gcc is
 BOOT/crt0_gcc 27/28 functions match (_start differs in JP: 45 words)
-BOOT/src/main/ygfont 70/72 functions match
 BOOT/libgu only @gcc ranges (libgu_gcc); asm while libgu_gcc is
 BOOT/libgu_ctx 3/5 functions match (sceGupDepthRange 4 words, sceGupDepthOffset 8: FP register allocation only, 2026-12-01)
 BOOT/libgu_ctx_gcc 18/22 functions match (gu_ctx_light, sceGuDebugPrint, sceGuDebugFlush, _sceGuDebugFontInit)

@@ -452,7 +452,7 @@ unsigned int lYgFont_GetAndSetCharCodeInChache(SceFontGlyphImage *img, unsigned 
 #endif
 
 /* 0: breakable/space, 1: punctuation that may end a line, 2: opening quote, -1: other. */
-int lYgFont_ThisCodeSeparate(unsigned short c)
+static int lYgFont_ThisCodeSeparate(unsigned short c)
 {
     int r;
 
