@@ -208,3 +208,4 @@ libfield/f_egg  weighted lottery
 libdeck/dk_help_ui  no language layouts
 libtitle/t_cfgdraw  uncentred texts
 libduel_draw/dd_duel_options  uncentred texts
+BOOT/src/main/ygfont  simpler word wrap; no second font

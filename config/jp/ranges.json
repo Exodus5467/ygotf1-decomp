@@ -1410,8 +1410,8 @@
     "0x88ee8c4": 143520180,
     "0x88eea58": 143520584
    },
-   "qualified": false,
-   "why": "uses font_half_width, which has no JP address; YgFont_Init is large"
+   "qualified": true,
+   "why": "edited for JP"
   },
   "src/main/ygmain": {
    "map": {

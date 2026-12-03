@@ -294,3 +294,9 @@ As quatro telas de deck (`dk`, `ds`, `dt`, `sc`) são clones: uma mesma edição
 - `ygfont` still 70/72: in JP `lYgFont_PrintLine64Local` and `lYgFont_GetStrSizeLocal` call `lYgFont_GetWordWidth` when
   `lYgFont_ThisCodeSeparate(c) >= 0`, and keep `extra` in a1 across that call. Not reproduced; the C has the plain logic.
   The small-capital height adds `unk50c3c` instead of -0x20.
+
+## Update 2026-12-03 (14): 788/799, ygfont
+
+- `ygfont` is 72/72 in JP. The missing piece was `static` on `lYgFont_ThisCodeSeparate` (local in the JP `.symtab`): mwcc
+  then knows which registers the function uses and keeps `extra` in a1 across the call. Without `static` it assumes every
+  caller-saved register is lost. Worth trying on other functions that keep a value in a caller-saved register over a call.
