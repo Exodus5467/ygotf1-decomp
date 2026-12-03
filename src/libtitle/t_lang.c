@@ -8,8 +8,16 @@
 void *tlang_label(void *list, int i0, int x, int y, int w);
 void *tlang_flag(void *list, int cur);
 void *tlang_marker(void *list, int i, int x, int y);
+#if VERSION >= VERSION_EU
+void title_state40_load(void);
+void title_state40_setup(void);
+#endif
 
+#if VERSION >= VERSION_EU
+void tlang_enter(int state, int sub)
+#else
 void tlang_enter(void)
+#endif
 {
     Title *const t = &title;
     TMenu *const m = &title.tm[0];
@@ -17,11 +25,22 @@ void tlang_enter(void)
     title_goto_fade(0, 0xFFF, 0xFFE);
     tmenu_init(m);
     m->done_state = 3;
+#if VERSION >= VERSION_EU
+    m->anim = 0;
+    m->open_anim = 0;
+    m->ok_anim = 0;
+    if (title.state == 40)
+        m->cancel_anim = 4;
+    else
+        m->cancel_anim = 0;
+    m->n = 5;
+#else
     m->n = 5;
     m->anim = 0;
     m->open_anim = 0;
     m->ok_anim = 0;
     m->cancel_anim = 0;
+#endif
     m->b07 = 0;
     tmenu_set_fade(m, 4, 1);
     m->x = 140;
@@ -32,7 +51,7 @@ void tlang_enter(void)
     m->style_hilite = 1;
     m->hilite = 1;
     m->style_sel = 0;
-    if (title.lang != 0) {
+    if (EUV(title.lang, t->lang) != 0) {
 #if VERSION == VERSION_JP
         m->hilite_idx = t->cfg_lang = t->lang;
 #else
@@ -52,6 +71,72 @@ void tlang_enter(void)
     title_ehf_load(13, 2, 0, 16);
 }
 
+#if VERSION == VERSION_JP
+void tlang_update(void)
+{
+    Title *const t = &title;
+    TMenu *const m = &title.tm[0];
+    int open = 1;
+    int f;
+    int r;
+
+    switch (title.sub) {
+    case 0:
+    case 3:
+    case 5:
+        break;
+    case 1:
+        f = title_ehf_frame(13);
+        switch (f) {
+        case 16:
+            title_ehf_anim(13, 2, 17, 96);
+            t->sub++;
+            break;
+        default:
+            if (f < 16)
+                open = 0;
+            break;
+        }
+    case 2:
+        r = tmenu_update(m, open);
+        switch (r) {
+        case -2:
+            title_goto_fade(1, 0xFFF, 4);
+            t->sub++;
+            break;
+        case 0:
+        case 1:
+        case 2:
+        case 3:
+        case 4:
+            m->hilite_idx = r;
+            t->cfg_lang = r;
+            break;
+        case -3:
+        case -1:
+            break;
+        }
+        break;
+    case 4:
+        if (t->lang != t->cfg_lang) {
+            DuelCard_Init();
+            title_lang_load(1);
+            t->sub = 5;
+            YgSys_SetLoading(1);
+        } else {
+            t->sub = 6;
+        }
+        break;
+    case 6:
+        if (DuelCard_IsReady()) {
+            YgSys_SetLoading(0);
+            title_set_state(9, 10);
+        }
+        break;
+    }
+    t->prev_sub = t->sub;
+}
+#else
 void tlang_update(void)
 {
     TMenu *const m = &title.tm[0];
@@ -119,6 +204,15 @@ void tlang_update(void)
         }
         break;
     case 5:
+#if VERSION >= VERSION_EU
+        if (t->state == 40) {
+            title_pack_free(t->lang + 3);
+            YgSys_SetLang(t->cfg_lang);
+            t->eu_u34c4 = 0;
+            t->state = 0;
+            t->sub = 0;
+        } else
+#endif
         if (t->lang != t->cfg_lang) {
             title_lang_load(1);
             DuelCard_Init();
@@ -137,6 +231,7 @@ void tlang_update(void)
     }
     t->prev_sub = t->sub;
 }
+#endif
 
 void *tlang_draw(void *list)
 {
@@ -203,7 +298,11 @@ void *tlang_flag(void *list, int unused)
     short u = title_sprites[35].u;
     short v = title_sprites[35].v;
     unsigned int region = YgSys_GetSaleZone();
+#if VERSION == VERSION_JP
+    int k = title.cfg_lang;
+#else
     int k = title.tm[0].hilite_idx;
+#endif
 
     switch (k) {
     case 0:
@@ -254,3 +353,113 @@ void *tlang_marker(void *list, int i, int x, int y)
     list = EhPckt_GuSpriteMode(list, tw, th, tw, th);
     return EhPckt_GuDrawSprite(list, x, y, 0, u, v, 0, 0);
 }
+
+#if VERSION >= VERSION_EU
+/* EU state 40: the language is asked at boot, around a memory stick load of the settings */
+void title_state40_enter(void)
+{
+    title.eu_u34c4 = 0;
+}
+
+void title_state40_update(void)
+{
+    Title *const t = &title;
+
+    switch (title.eu_u34c4) {
+    case 0:
+        t->eu_u34c4 = 1;
+        t->sub = 0;
+        break;
+    case 1:
+        title_state40_load();
+        break;
+    case 2:
+        title_state40_setup();
+        break;
+    case 3:
+        tlang_update();
+        break;
+    case 4:
+        break;
+    }
+}
+
+void *title_state40_draw(void *list)
+{
+    switch (title.eu_u34c4) {
+    case 0:
+    case 1:
+    case 2:
+        break;
+    case 3:
+        list = tlang_draw(list);
+        break;
+    case 4:
+        break;
+    }
+    return list;
+}
+
+/* loads the saved settings; without a save the language screen follows */
+void title_state40_load(void)
+{
+    Title *const t = &title;
+
+    switch (title.sub) {
+    case 0:
+        YgSys_SetLoading(1);
+        title_sound_reset(1);
+        t->sub++;
+        YgSys_SetLoading(0);
+        break;
+    case 1:
+        if (YgSys_Ms_UtilityInit(3, t->heap))
+            t->sub++;
+        break;
+    case 2:
+        switch (YgSys_Ms_UtilityAct()) {
+        case 2:
+            t->lang = YgSys_GetLang();
+            YgSys_SetLang(t->lang);
+            DuelCard_Init();
+            t->sub++;
+            break;
+        case 3:
+            t->sub = 0;
+            t->eu_u34c4 = 2;
+            break;
+        }
+        break;
+    case 3:
+        if (DuelCard_IsReady()) {
+            t->eu_u34c4 = 0;
+            t->state = 0;
+            t->sub = 0;
+        }
+        break;
+    }
+}
+
+void title_state40_setup(void)
+{
+    Title *const t = &title;
+
+    switch (title.sub) {
+    case 0:
+        YgSys_SetLoading(1);
+        title_sound_reset(0);
+        title_lang_load(0);
+        t->sub++;
+        break;
+    case 1:
+        break;
+    case 2:
+        YgSys_SetLoading(0);
+        t->eu_u34c4 = 3;
+        t->sub = 0;
+        tlang_enter(0, 0);
+        break;
+    }
+    t->prev_sub = t->sub;
+}
+#endif

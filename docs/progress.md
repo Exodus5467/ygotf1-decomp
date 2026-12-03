@@ -616,7 +616,7 @@ None (2026-10-30): all the `.text` of every module is in `.c`. What is missing a
 | [`t_msg.c`](../src/libtitle/t_msg.c) | 0x0880C0F0-0x0880C998 | 12 | 0 | message window (up to three lines, paging) |
 | [`t_cfg.c`](../src/libtitle/t_cfg.c) | 0x0880C998-0x0880D454 | 8 | 0 | options screen (state 17) and copying of the system options |
 | [`t_cfgdraw.c`](../src/libtitle/t_cfgdraw.c) | 0x0880D454-0x0880EB20 | 8 | 0 | options drawing (groups, volume gauge, arrows, ON/OFF) |
-| [`t_lang.c`](../src/libtitle/t_lang.c) | 0x0880EB20-0x0880F438 | 6 | 0 | language selection (state 19), reload of the pack and card database |
+| [`t_lang.c`](../src/libtitle/t_lang.c) | 0x0880EB20-0x0880F438 | 6 | 0 | language selection (state 19), reload of the pack and card database; JP has its own `tlang_update`, EU adds 5 functions for the boot-time state 40 |
 | [`t_osk.c`](../src/libtitle/t_osk.c) | 0x0880F438-0x0880F900 | 2 | 0 | on-screen keyboard (SceUtility OSK), same code as librecipe_viewer |
 | [`t_name.c`](../src/libtitle/t_name.c) | 0x0880F900-0x088106D8 | 14 | 0 | new game (state 8: name, confirmation, saving) and title_prompt |
 | [`t_panel.c`](../src/libtitle/t_panel.c) | 0x088106D8-0x08813088 | 27 | 0 | cell box with scrolling, tabs, window with tabs, nine-piece frames, blinking cursor, ready boxes and hints |
@@ -775,12 +775,12 @@ None (2026-10-30): all the `.text` of every module is in `.c`. What is missing a
 | [`f_shadow.c`](../src/libfield/f_shadow.c) | 0x0881C240-0x0881CE68 | 15 | 0 | field draw list (field_draw) sorted by depth, stencil shadows (12-sided cylinder lit by field_shadow) and room cell attributes (fld_map_attr/fld_cell_mark) |
 | [`f_bag.c`](../src/libfield/f_bag.c) | 0x0881CE68-0x0881EDC8 | 28 | 0 | bag window (field_bag): item and card tabs switched with L/R, input help under the cursor in the message window, choose/discard card menu |
 | [`f_cal.c`](../src/libfield/f_cal.c) | 0x0881EDC8-0x0881FFEC | 11 | 0 | PDA (field_pda, in the heap): opening, page slide, states, frame, lines, title, note box and tabs |
-| [`f_pdapage.c`](../src/libfield/f_pdapage.c) | 0x0881FFEC-0x08822898 | 13 | 0 | PDA pages: player status (days, duels W/L/D, record, cards), options, page titles, month calendar, e-mail list and open e-mail; 9-slice frame, cursor, gauge and right-aligned number |
+| [`f_pdapage.c`](../src/libfield/f_pdapage.c) | 0x0881FFEC-0x08822898 | 13 | 0 | PDA pages: player status (days, duels W/L/D, record, cards), options, page titles, month calendar, e-mail list and open e-mail; 9-slice frame, cursor, gauge and right-aligned number; EU: labels fitted to fixed widths |
 | [`f_pdaparts.c`](../src/libfield/f_pdaparts.c) | 0x08822898-0x08824028 | 10 | 0 | PDA page parts: calendar cell and mark, date text (ja/en), arrow and scroll bar, e-mail item and header, progress bar, selected-text mask, page bar entry |
 | [`f_pdamenu.c`](../src/libfield/f_pdamenu.c) | 0x08824028-0x08825F7C | 22 | 0 | PDA page logic: options (cfg/volumes), choice between two options, event log and reader with scrolling and voice, calendar, pdapack files (cover, event_name, option_msg_%c) and 3D cover |
 | [`f_get.c`](../src/libfield/f_get.c) | 0x08825F7C-0x08826BB0 | 15 | 0 | "you obtained" message: item with icon, or a card spinning in 3D (face rendered to VRAM by the model hook) that opens the card viewer |
 | [`f_fx.c`](../src/libfield/f_fx.c) | 0x08826BB0-0x088274B4 | 10 | 0 | emotion balloons over characters (pool of 32), animated icon or the caller's sprite, facing the camera |
-| [`f_date.c`](../src/libfield/f_date.c) | 0x088274B4-0x08827C44 | 10 | 0 | strip with the date of the new day (JP: month/day (weekday); US: 3rd month (weekday)) with outline, optional second line and fade |
+| [`f_date.c`](../src/libfield/f_date.c) | 0x088274B4-0x08827C44 | 10 | 0 | strip with the date of the new day (JP: month/day (weekday); US: 3rd month (weekday)) with outline, optional second line and fade; EU: one builder per language (JP, EN, DE, FR, IT, ES) |
 | [`f_clock.c`](../src/libfield/f_clock.c) | 0x08827C44-0x08827FE4 | 4 | 0 | start of the time menu (field_hour_menu): opening, update, drawing, result |
 | [`f_hour.c`](../src/libfield/f_hour.c) | 0x08827FE4-0x088290BC | 17 | 0 | menu for the time to wait until: title window, list with help text, and time picker in quarter hours up to 23:45 |
 | [`f_egg.c`](../src/libfield/f_egg.c) | 0x088290BC-0x08829F5C | 14 | 0 | golden egg draw: items spinning over the player until a button is pressed; the golden egg shows the goldegg_pan model and the Effect_04 effect |

@@ -848,7 +848,11 @@ void tname_enter(void);
 void tdl_enter(); /* (int state, int sub): same, a0/a1 */
 
 void tfd_config_init();
+#if VERSION >= VERSION_EU
+void tlang_enter(int state, int sub); /* unused; EU state 40 passes (0, 0) */
+#else
 void tlang_enter(void);
+#endif
 void title_random_duel_start(void);
 void title_lesson_start(void);
 void title_free_duel_start(void);

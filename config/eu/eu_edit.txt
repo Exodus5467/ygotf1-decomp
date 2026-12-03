@@ -99,3 +99,6 @@ libdeck_tutorial/dt_action  as libdeck/dk_action
 libselect_card/sc_action  as libdeck/dk_action
 libtitle/t_fdvscpu  message ids +1, TFdDeck flags at 0xA90, message box 0x79 uses style 0 and black text
 libtitle/t_fdduelist  TDuelCfg.ready at 0xF1C
+libtitle/t_lang  state 40 functions (language asked at boot), tlang_enter(st, sub), reload path for state 40
+libfield/f_date  fdate_start switches on the language; de/fr/it/es date builders; dash instead of parentheses, weekday messages +7
+libfield/f_pdapage  labels fitted to fixed widths for 5 languages; option value width capped at 60; no separate EN weekday table

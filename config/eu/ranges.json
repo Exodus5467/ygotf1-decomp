@@ -791,10 +791,14 @@
   "f_date": {
    "map": {
     "0x88274b4": 142770432,
-    "0x8827c44": 142773608
+    "0x8827c44": 142773608,
+    "0x88398e4": 142846468,
+    "0x8839924": 142846556,
+    "0x883d650": 142862480,
+    "0x883d67c": 142862548
    },
-   "qualified": false,
-   "why": "rodata 0x88398e4-0x8839924 size changed (0x40 -> 0x58); data 0x883d650-0x883d67c size changed (0x2c -> 0x44); uses field_date_space, which has no EU address"
+   "qualified": true,
+   "why": ""
   },
   "f_digits": {
    "map": {
@@ -989,10 +993,12 @@
     "0x881ffec": 142739520,
     "0x8822898": 142750064,
     "0x8839344": 142845028,
-    "0x8839368": 142845064
+    "0x8839368": 142845064,
+    "0x883d44c": 142861980,
+    "0x883d504": 142862148
    },
-   "qualified": false,
-   "why": "data 0x883d44c-0x883d504 size changed (0xb8 -> 0xa8); pda_draw_number reaches 0x883d500 (offset 0x20 into a symbol) at another offset in JP; uses pda_wday_names_en, which has no EU address"
+   "qualified": true,
+   "why": ""
   },
   "f_pdaparts": {
    "map": {
@@ -2126,8 +2132,8 @@
     "0x882adc8": 142783472,
     "0x882ae08": 142783536
    },
-   "qualified": false,
-   "why": "tlang_enter is medium"
+   "qualified": true,
+   "why": "edited for EU"
   },
   "t_main": {
    "map": {
