@@ -5952,10 +5952,12 @@
     "0x881ffec": 142736184,
     "0x8822898": 142746420,
     "0x8839344": 142838876,
-    "0x8839368": 142838912
+    "0x8839368": 142838912,
+    "0x883d44c": 142855468,
+    "0x883d504": 142855636
    },
-   "qualified": false,
-   "why": "data 0x883d44c-0x883d504 size changed (0xb8 -> 0xa8); uses pda_opt_names, which has no JP address; pda_draw_options is medium"
+   "qualified": true,
+   "why": "edited for JP"
   },
   "f_pdaparts": {
    "map": {
