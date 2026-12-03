@@ -48,6 +48,9 @@ extern ScWordWin *sc_word;
 #if VERSION == VERSION_JP /* JP's sc_draw_button has no colour argument */
 void *sc_draw_button(void *list, ScButton *b, int x, int y);
 #define SC_BUTTON(l, b, x, y) sc_draw_button(l, b, x, y)
+#elif VERSION >= VERSION_EU
+void *sc_draw_button(void *list, ScButton *b, int x, int y, int w, unsigned int color);
+#define SC_BUTTON(l, b, x, y) sc_draw_button(l, b, x, y, 0xA4, 0) /* only the filter kinds use it */
 #else
 void *sc_draw_button(void *list, ScButton *b, int x, int y, unsigned int color);
 #define SC_BUTTON(l, b, x, y) sc_draw_button(l, b, x, y, 0)
@@ -500,10 +503,22 @@ void *sc_draw_fmenu_values(void *list, int x, int y, int w, int h)
     tx = x + (w - 0x3C) / 2;
     ty = y + h - 0x18;
     list = YgSelWnd_DrawButton(list, m, tx, ty, 0, sc_fmenu->page == 0xF);
+#if VERSION >= VERSION_EU
+    YgFont_SetSize(10, 12);
+    YgFont_SetDefaultColor(0xFF000000);
+    YgFont_SetSize((unsigned char)YgFont_GetFontSizeFit64(0xF00, label), 12);
+    {
+        int tw = YgFont_GetStrWidth(label) >> 6;
+
+        YgFont_SetEhPckt(list);
+        tx += (0x3C - tw) / 2;
+    }
+#else
     YgFont_SetSize(12, 12);
     YgFont_SetEhPckt(list);
     YgFont_SetDefaultColor(0xFF000000);
     tx += (0x3C - (YgFont_GetStrWidth(label) >> 6)) / 2;
+#endif
     YgFont_PrintLine64(tx << 6, (ty + (0x18 - (YgFont_GetStrHeight() >> 6)) / 2) << 6, (480 - tx) << 6, label);
     return YgFont_GetEhPckt();
 }
@@ -635,8 +650,8 @@ unsigned short *sc_filter_label(unsigned short f, unsigned short v)
 /* opens the word search window */
 void sc_input_mark(void)
 {
-    MenuWidget *m;
     MenuItemDef *def;
+    MenuWidget *m;
 
     sc_word = EhHeap_Alloc(sc.heap, sizeof(ScWordWin));
     if (sc_word == 0)
@@ -676,6 +691,9 @@ void sc_input_mark(void)
     m->no_input = 1;
     m->draw_all = (MenuDrawRectFn)sc_draw_word_win;
     YgSelWnd_Init(m);
+#if VERSION >= VERSION_EU
+    def->h = ygBasicWindow_GetWndStringBottom(&m->menu, def) - def->y + 30;
+#endif
     sc_word_reset();
     sc.state = 6;
 }

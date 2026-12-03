@@ -326,7 +326,9 @@ void *fclk_time_draw(void *list)
     unsigned int color;
 
     switch (YgSys_GetLang()) {
+#if VERSION < VERSION_EU /* EU: with `case 1:` kept, mwcc tests for 1 as well */
     case 1:
+#endif
     default:
         list = fclk_label(list, x, y);
         dx = 0x82;
@@ -347,18 +349,20 @@ void *fclk_time_draw(void *list)
     }
     list = EhPckt_GuAmbientColor(list, 0xFFFFFFFF);
     list = EhGimPckt_SetTextureSimple(list, w->menu.window_gim);
-    list = fld_draw_cell(list, dx + (x + ((volatile FclkPos *)p)[6].x), y + ((volatile FclkPos *)p)[6].y, 0x10, 0x37, 1, 1, 0x53, 0x12);
+    list = fld_draw_cell(list, dx + (x + ((volatile FclkPos *)p)[6].x), y + ((volatile FclkPos *)p)[6].y, 0x10, 0x37, 1, 1, EUV(0x53, 0x3A), 0x12);
     if (c->hour < 12)
         text = YgSys_GetStrFromResource(fld_gim_get(5), 0x26);
     else
         text = YgSys_GetStrFromResource(fld_gim_get(5), 0x27);
     YgFont_SetEhPckt(list);
     YgFont_SetDefaultColor(0xFFFFFFFF);
+#if VERSION < VERSION_EU /* EU shows a 24-hour time: AM/PM is still looked up but not printed */
     YgFont_PrintLine64((dx + (x + p[2].x)) << 6, (y + p[2].y) << 6, (0x1E0 - (dx + (x + p[2].x))) << 6, text);
+#endif
     text = YgSys_GetStrFromResource(fld_gim_get(5), 0x28);
     YgFont_PrintLine64((dx + (x + p[4].x)) << 6, (y + p[4].y) << 6, (0x1E0 - (dx + (x + p[4].x))) << 6, text);
     list = YgFont_GetEhPckt();
-    h = c->hour % 12;
+    h = EUV(c->hour % 12, c->hour);
     hh[2] = 0;
     hh[0] = h / 10 + '0';
     hh[1] = h % 10 + '0';
@@ -434,7 +438,11 @@ void *fclk_label(void *list, int x, int y)
     YgFont_SetRubyCharFlg(1);
     YgFont_SetDefaultColor(0xFF000000);
     text = YgSys_GetStrFromResource(fld_gim_get(5), 0x25);
+#if VERSION >= VERSION_EU
+    YgFont_PrintLineFit64((x + fclk_pos[0][0].x) << 6, (y + fclk_pos[0][0].y) << 6, 0x74 << 6, text);
+#else
     YgFont_PrintLine64((x + fclk_pos[0][0].x) << 6, (y + fclk_pos[0][0].y) << 6, (0x1E0 - (x + fclk_pos[0][0].x)) << 6, text);
+#endif
     return YgFont_GetEhPckt();
 }
 

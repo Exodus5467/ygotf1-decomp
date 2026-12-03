@@ -28,7 +28,11 @@ typedef struct DkSortMenu {            /* dk_sort_menu 0x095D2714, 0x18 bytes, h
 
 extern DkSortMenu *dk_sort_menu;
 
+#if VERSION >= VERSION_EU
+void *dk_draw_button(void *list, DkButton *b, int x, int y, int w, unsigned int color);
+#else
 void *dk_draw_button(void *list, DkButton *b, int x, int y, unsigned int color);
+#endif
 void *dk_draw_shade(void *list, unsigned short side, unsigned short tab, int dim);
 void dk_list_sort(DkList *l, unsigned short sort, unsigned short dir);
 void dk_sort_menu_place(void);
@@ -120,6 +124,10 @@ void dk_sort_menu_open(void)
         b = YgFont_GetStrWidth(YgSys_GetStrFromResource(dk_res_get(0x8033), 0x15));
         a = a > b ? a : b;
         m->item_w = (a >> 6) + 0x19;
+#if VERSION >= VERSION_EU
+        if (d->x + m->item_w >= 464) /* EU: the longer labels stay on screen */
+            m->item_w = 464 - d->x;
+#endif
         m->item_h = 0x12;
         m->draw_item = (MenuDrawItemFn)dk_draw_dir_item;
         YgSelWnd_Init(m);
@@ -234,12 +242,20 @@ DkButton dk_dir_icons[2] = { { 0x8008, 0x33, 0x31, 0x14 }, { 0x8008, 0x22, 0x31,
 
 void *dk_draw_sort_item(void *list, int i, int x, int y)
 {
+#if VERSION >= VERSION_EU
+    return dk_draw_button(list, &dk_sort_icons[i + 1], x, y + 1, DK_SORT_ITEM_W, 0);
+#else
     return dk_draw_button(list, &dk_sort_icons[i + 1], x, y + 1, 0);
+#endif
 }
 
 void *dk_draw_dir_item(void *list, int i, int x, int y)
 {
+#if VERSION >= VERSION_EU
+    return dk_draw_button(list, &dk_dir_icons[i], x, y + 1, dk_sort_menu->dirs->item_w, 0);
+#else
     return dk_draw_button(list, &dk_dir_icons[i], x, y + 1, 0);
+#endif
 }
 
 /* keeps the direction menu beside the key under the cursor */
@@ -546,5 +562,9 @@ DkButton dk_filter_icons[9] = {
 
 void *dk_draw_fmenu_kind(void *list, int i, int x, int y)
 {
+#if VERSION >= VERSION_EU
+    return dk_draw_button(list, &dk_filter_icons[i + 1], x, y + 1, 0xA4, 0);
+#else
     return dk_draw_button(list, &dk_filter_icons[i + 1], x, y + 1, 0);
+#endif
 }

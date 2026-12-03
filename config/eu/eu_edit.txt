@@ -78,3 +78,19 @@ libduelrecord/drec_build  whole entries per page; drec_items2[128]
 libfield/f_pdaparts  German and Spanish mail dates; one weekday table
 libfield/f_hud2  clock layout chosen by language, with four new variants
 libfield/f_hud3  five clock date layouts by language; 24-hour digital time
+libselect_card/sc_fmenu  filter kind items take a max width; OK label shrinks to fit
+libselect_card/sc_sort  sort menu items take a max width; the direction window is clamped to the screen
+libselect_card/sc_word  word window sized from its text; OK label shrinks to fit
+libdeck_tutorial/dt_fmenu  filter kind items take a max width; OK label shrinks to fit
+libdeck_tutorial/dt_sort  sort menu items take a max width; the direction window is clamped to the screen
+libdeck_tutorial/dt_word  word window sized from its text; OK label shrinks to fit
+libshop/shop_sort  sort menu items take a max width; the direction window is clamped to the screen
+libdeck/dk_sortmenu  sort menu items take a max width; the direction window is clamped to the screen
+libdeck/dk_word  word window sized from its text; OK label shrinks to fit
+libtitle/t_state  new scene state 40 (title_state40_enter), loop exit 41
+libtitle/t_main  boot starts in scene state 40; loop exit 41; Title is 4 bytes longer
+libtitle/t_screen  second save-load sub (6): later title screen subs shift by one (TSCR)
+libtitle/t_update  scene state 40 update/draw; French opening movie
+libtitle/t_fddraw  duelist panel: narrower kind text, own label for level 0; message id 0x79
+libdeck/dk_help_ui  topic title fitted to 0x62C0; page row height measures a heading without its mark
+libfield/f_hour  24-hour time in the hour picker; label fitted to its width

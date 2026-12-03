@@ -10,6 +10,10 @@ void title_boot_update(void);
 void title_wait_update(void);
 void title_logo_update(void);
 void title_movie_play(void);
+#if VERSION >= VERSION_EU
+void title_state40_update(void); /* EU state 40, in t_lang's range */
+void *title_state40_draw(void *list);
+#endif
 
 int title_update(void)
 {
@@ -108,6 +112,11 @@ int title_update(void)
     case 36:
         r = title_load_update();
         break;
+#if VERSION >= VERSION_EU
+    case 40:
+        title_state40_update();
+        break;
+#endif
     }
     t->prev_state = t->state;
     t->ticks++;
@@ -316,6 +325,17 @@ void title_movie_enter(int state, int sub)
 void title_movie_play(void)
 {
     char path[256];
+#if VERSION >= VERSION_EU
+    Title *const t = &title;
+
+    const char *name = "movie/opening_a.pmf";
+    const char *french = "movie/opening_f.pmf"; /* EU: the French release has its own opening */
+
+    if (YgSys_GetLang() == 3)
+        EhFile_MakeFileName(path, 3, french);
+    else
+        EhFile_MakeFileName(path, 3, name);
+#else
 #if VERSION == VERSION_JP
     const char *name = "movie/opening.pmf";
 #else
@@ -323,6 +343,16 @@ void title_movie_play(void)
 #endif
 
     EhFile_MakeFileName(path, 3, name);
+#endif
+#if VERSION >= VERSION_EU
+    YgSys_Movie_PlayFile(path, 3, 64);
+    memset(sceGeEdramGetAddr(), 0, 0x110000);
+    movie_set_workarea(0, 0);
+    EhHeap_Free(t->heap, t->movie_mem);
+    movie_unload_prx();
+    t->sub = 1;
+    t->no_movie = 1;
+#else
     YgSys_Movie_PlayFile(path, 3, 64);
     memset(sceGeEdramGetAddr(), 0, 0x110000);
     movie_set_workarea(0, 0);
@@ -330,6 +360,7 @@ void title_movie_play(void)
     movie_unload_prx();
     title.sub = 1;
     title.no_movie = 1;
+#endif
 }
 
 void title_draw(void)
@@ -402,6 +433,11 @@ void title_draw(void)
     case 36:
         list = title_load_draw(list);
         break;
+#if VERSION >= VERSION_EU
+    case 40:
+        list = title_state40_draw(list);
+        break;
+#endif
     }
     if (YgFade_Draw(&list) == 1 && t->yfl == 1)
         t->yfl = 2;
@@ -462,5 +498,11 @@ void title_draw(void)
     case 39:
         title_dtut_draw();
         break;
+#if VERSION >= VERSION_EU
+    case 40:
+        if (t->eu_u34c4 == 1 && t->sub < 3)
+            YgSys_Ms_UtilityDraw();
+        break;
+#endif
     }
 }

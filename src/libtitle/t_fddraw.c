@@ -175,7 +175,7 @@ void *tfd_sprite_draw(void *list, unsigned short i, int x, int y, int w, int h)
             tx = bx + 3;
             ty = by + 2;
             color = 0xFFFFFFFF;
-            tw = 0x38;
+            tw = EUV(0x38, 0x36);
             fk = 0x5D;
             fstyle = 0xF;
             if (kind == 0) {
@@ -228,7 +228,18 @@ void *tfd_sprite_draw(void *list, unsigned short i, int x, int y, int w, int h)
                 tx = bx + 0x78;
                 ty = by + 2;
                 tw = 0x34;
+#if VERSION >= VERSION_EU
+                {
+                    unsigned char lv = e->hi;
+
+                    if (!lv) /* `lv == 0` drops one of the two andi */
+                        id = 0x72;
+                    else
+                        id = lv + 0x6D;
+                }
+#else
                 id = e->hi + 0x6D;
+#endif
             }
             if (e->side == 0 || (t->sub == TSUB(5) && t->step2 < 6)) {
                 icon = 0xB;
@@ -584,7 +595,7 @@ void tfd_entry_update(void)
     case 3:
         YgFade_FadeIn(1, 0xFF000000, 0x10);
         YgFade_DoFadeFinish();
-        tfd_show_msgbox(w, 0x78);
+        tfd_show_msgbox(w, EUV(0x78, 0x79));
         t->step = 0x14;
         break;
     case 0x14:

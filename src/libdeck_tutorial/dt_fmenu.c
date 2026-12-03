@@ -14,7 +14,11 @@ typedef struct DtButton {
     unsigned short text;
 } DtButton;
 
+#if VERSION >= VERSION_EU
+void *dt_draw_ibutton(void *list, DtButton *b, int x, int y, int w, unsigned int color);
+#else
 void *dt_draw_ibutton(void *list, DtButton *b, int x, int y, unsigned int color);
+#endif
 void dt_menu_lock(MenuWidget *m);
 void *dt_eres_get(unsigned short id);
 void *dt_draw_limit_icon(void *list, unsigned short x, unsigned short y, unsigned short v);
@@ -305,7 +309,11 @@ DtButton dt_filter_icons[9] = {
 
 void *dt_draw_fmenu_kind(void *list, int i, int x, int y)
 {
+#if VERSION >= VERSION_EU
+    return dt_draw_ibutton(list, &dt_filter_icons[i + 1], x, y + 1, 0xA4, 0);
+#else
     return dt_draw_ibutton(list, &dt_filter_icons[i + 1], x, y + 1, 0);
+#endif
 }
 
 
@@ -485,10 +493,22 @@ void *dt_draw_fmenu_values(void *list, int x, int y, int w, int h)
     tx = x + (w - 0x3C) / 2;
     ty = y + h - 0x18;
     list = YgSelWnd_DrawButton(list, m, tx, ty, 0, dt_fmenu->page == 0xF);
+#if VERSION >= VERSION_EU
+    YgFont_SetSize(10, 12);
+    YgFont_SetDefaultColor(0xFF000000);
+    YgFont_SetSize((unsigned char)YgFont_GetFontSizeFit64(0xF00, label), 12);
+    {
+        int tw = YgFont_GetStrWidth(label) >> 6;
+
+        YgFont_SetEhPckt(list);
+        tx += (0x3C - tw) / 2;
+    }
+#else
     YgFont_SetSize(12, 12);
     YgFont_SetEhPckt(list);
     YgFont_SetDefaultColor(0xFF000000);
     tx += (0x3C - (YgFont_GetStrWidth(label) >> 6)) / 2;
+#endif
     YgFont_PrintLine64(tx << 6, (ty + (0x18 - (YgFont_GetStrHeight() >> 6)) / 2) << 6, (480 - tx) << 6, label);
     return YgFont_GetEhPckt();
 }

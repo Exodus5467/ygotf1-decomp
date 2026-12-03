@@ -24,10 +24,10 @@ void title_main(void)
     YgSys_ModeShift_GetLatestInfo(&title.trans);
     switch (title.trans.type) {
     case 0:
-        t->state = 0;
+        t->state = EUV(0, 40);
         break;
     case 1:
-        t->state = 0;
+        t->state = EUV(0, 40);
         break;
     case 2:
         switch (t->trans.from) {
@@ -84,7 +84,7 @@ void title_main(void)
     }
     EhSys_ChangeMode(13, (int (*)(void))title_draw_cb, (int (*)(void))title_exit_cb);
     for (;;) {
-        if (title_update() == 0x28)
+        if (title_update() == EUV(40, 41))
             break;
         blkVSync();
     }

@@ -35,7 +35,7 @@ void title_screen_enter(short state, short sub)
         t->step = 0;
         t->frame = 0;
         break;
-    case 11:
+    case TSCR(11):
         t->color0 = 0xFF404040;
         t->color1 = 0xFFFFFFFF;
         title_goto_fade(0, 5, 4);
@@ -49,7 +49,7 @@ void title_screen_enter(short state, short sub)
     }
     title_ehf_load(0, 2, 0, 89);
     title_ehf_load(1, 2, 0, 119);
-    if (sub != 8)
+    if (sub != TSCR(8))
         YgSys_SndPlayBGM(4);
 }
 
@@ -62,9 +62,9 @@ void title_screen_update(void)
         title_ehf_anim(0, 2, 90, 129);
     switch (t->sub) {
     case 0:
-    case 8:
-    case 9:
-    case 11:
+    case TSCR(8):
+    case TSCR(9):
+    case TSCR(11):
         break;
     case 1:
         if (YgSys_GetLang() == 0) {
@@ -108,15 +108,18 @@ void title_screen_update(void)
         title_start_menu_update();
         break;
     case 5:
+#if VERSION >= VERSION_EU
+    case 6:
+#endif
         title_load_save_update();
         break;
-    case 6:
+    case TSCR(6):
         title_newgame_update();
         break;
-    case 7:
+    case TSCR(7):
         title_continue_update();
         break;
-    case 10:
+    case TSCR(10):
         if (t->step == 0) {
             title_goto_fade(1, 31, 0);
             t->step++;
@@ -130,27 +133,38 @@ void *title_screen_draw(void *list)
 {
     Title *const t = &title;
 
+#if VERSION >= VERSION_EU
+    if (title.sub != 9 && t->sub != 5 && t->sub != 6) {
+#else
     if (title.sub != 8) {
+#endif
         YgSys_GetLang();
         list = title_ehf_draw(list, 0);
         switch (t->sub) {
         case 0:
         case 1:
+#if VERSION >= VERSION_EU
+        case 8:
+        case 9:
+        case 10:
+            break;
+#else
         case 5:
         case 7:
         case 8:
         case 9:
             break;
+#endif
         case 2:
         case 3:
-        case 10:
+        case TSCR(10):
             list = title_ehf_draw(list, 1);
             break;
         case 4:
-        case 11:
+        case TSCR(11):
             list = tmenu_draw(list, &t->tm[0]);
             break;
-        case 6:
+        case TSCR(6):
             if (t->step >= 3)
                 list = twin_draw(list, &t->win[0]);
             break;
@@ -206,7 +220,7 @@ void title_start_menu_update(void)
             t->step = 2;
             break;
         case 2:
-            title_goto_fade(1, 0xFFF, 8);
+            title_goto_fade(1, 0xFFF, TSCR(8));
             t->step++;
             break;
         case 3:

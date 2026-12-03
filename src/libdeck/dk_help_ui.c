@@ -477,7 +477,11 @@ void *dk_help_topics_draw_title(void *list)
     dk_help_font_white();
     YgFont_SetEhPckt(list);
     t = YgSys_GetStrFromResource(dk_help_topics.strtbl, p->cur + dk_help_topics.first);
+#if VERSION >= VERSION_EU
+    YgFont_PrintLineFit64(0x1400, (YgSys_GetSaleZone() == 0 ? 6 : 10) << 6, 0x62C0, t);
+#else
     YgFont_PrintLine64(0x1400, (YgSys_GetSaleZone() == 0 ? 6 : 10) << 6, 0x6400, t);
+#endif
     return YgFont_GetEhPckt();
 }
 
@@ -915,7 +919,13 @@ int dk_help_pages_row_height(int i, int w)
 
     dk_help_pages_font();
     indent = sceVfpuScalarCeil(YgFont_GetStrWidth(mark) / 64.0f);
+#if VERSION >= VERSION_EU
+    /* EU measures a heading without its mark, and truncates instead of rounding up */
+    text = dk_help_pages_is_heading(text) ? text + 1 : text; /* an `if` fills the branch delay slot */
+    return YgFont_GetStrBoxHeight((w - indent + 1) << 6, text) / 64.0f;
+#else
     return sceVfpuScalarCeil(YgFont_GetStrBoxHeight((w - indent + 1) << 6, text) / 64.0f);
+#endif
 }
 
 void dk_help_pages_font(void)

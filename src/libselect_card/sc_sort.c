@@ -31,10 +31,13 @@ extern ScSortMenu *sc_sort_menu;
 
 #if VERSION == VERSION_JP /* JP's sc_draw_button has no colour argument */
 void *sc_draw_button(void *list, ScButton *b, int x, int y);
-#define SC_BUTTON(l, b, x, y) sc_draw_button(l, b, x, y)
+#define SC_BUTTON(l, b, x, y, w) sc_draw_button(l, b, x, y)
+#elif VERSION >= VERSION_EU
+void *sc_draw_button(void *list, ScButton *b, int x, int y, int w, unsigned int color);
+#define SC_BUTTON(l, b, x, y, w) sc_draw_button(l, b, x, y, w, 0)
 #else
 void *sc_draw_button(void *list, ScButton *b, int x, int y, unsigned int color);
-#define SC_BUTTON(l, b, x, y) sc_draw_button(l, b, x, y, 0)
+#define SC_BUTTON(l, b, x, y, w) sc_draw_button(l, b, x, y, 0)
 #endif
 void *sc_draw_shade(void *list, unsigned short side, unsigned short tab);
 void sc_sort_menu_place(void);
@@ -115,6 +118,10 @@ void sc_input_sort(void)
         b = YgFont_GetStrWidth(YgSys_GetStrFromResource(res_get(0x8033), 0x15));
         a = a > b ? a : b;
         m->item_w = (a >> 6) + 0x19;
+#if VERSION >= VERSION_EU
+        if (d->x + m->item_w >= 464) /* EU: the longer labels stay on screen */
+            m->item_w = 464 - d->x;
+#endif
         m->item_h = 0x12;
         m->draw_item = (MenuDrawItemFn)sc_draw_dir_item;
         YgSelWnd_Init(m);
@@ -232,12 +239,12 @@ ScButton sc_dir_icons[2] = { { 0x8008, 0x33, 0x31, 0x14 }, { 0x8008, 0x22, 0x31,
 
 void *sc_draw_sort_item(void *list, int i, int x, int y)
 {
-    return SC_BUTTON(list, &sc_sort_icons[i + 1], x, y + 1);
+    return SC_BUTTON(list, &sc_sort_icons[i + 1], x, y + 1, 136);
 }
 
 void *sc_draw_dir_item(void *list, int i, int x, int y)
 {
-    return SC_BUTTON(list, &sc_dir_icons[i], x, y + 1);
+    return SC_BUTTON(list, &sc_dir_icons[i], x, y + 1, sc_sort_menu->dirs->item_w);
 }
 
 /* keeps the direction menu beside the key under the cursor */

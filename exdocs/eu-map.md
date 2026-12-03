@@ -72,3 +72,50 @@ EU tables (all-asm baseline, 2026-12-01): `python3 tools/region_gen.py --us buil
 `// @rodata-eu 0xA-0xB` in a source header declares a `.rodata` block that only the EU object has (a jump table of an EU-only
 `switch`), in EU addresses; `tools/splat_config.py` places it. Functions EU added that the map does not know are
 `module name() 0xADDR` rows of `config/eu/eu_syms.txt`.
+
+## Quirks found matching the leftover files (2026-12-02)
+
+204 -> 220 of 233 files compile as C for EU; `make check-all` is 23/23 for eu, us and jp. Left over: `config/eu/eu_todo.txt`.
+
+### Checking
+
+- **A per-function check masks `jal` targets** (as `tools/mwcc_check.py` does), so calling the wrong function passes it.
+  `dk_help_topics_draw_title` looked like a one-constant change (`0x6400` -> `0x62C0`); EU also calls
+  `YgFont_PrintLineFit64` instead of `YgFont_PrintLine64`. Only the module link showed it (one `jal` word).
+- **A check of an incremental build tree is not the gate.** Run the clean check of all three versions afterwards.
+- Functions that EU added sit inside the map's range of the previous function, and show up as `0w 98/277`
+  (no differing word, but far shorter than the space): `tlang_marker` is followed by the new scene state 40.
+
+### Rodata and data blocks (`config/eu/eu_syms.txt`)
+
+- A jump table that grows by one entry (title state 40, the new title screen sub) makes the file's block
+  "not mappable", or maps it a few words off into the neighbour. Give both ends by hand (`file@US_start^`,
+  `file@US_end`) and compare the words of `.data` in the original and rebuilt ELF: duplicated table entries in the
+  rebuilt one mean that a block starts or ends in the wrong place.
+- `t_state`'s block holds two tables (`title_set_state`, then `title_load_update`'s six entries).
+- A new string literal (the French opening movie) lands in `.data`, and the map put the block start on the second string.
+
+### Code shapes (mwccpsp 3.0.1 219, `-O4,p`)
+
+- `x = c ? p + 1 : p;` leaves the branch delay slot empty (`beqz; nop`); `if (c) p++;` and every `if`/`switch`
+  spelling tried fills it with a branch-likely (`dk_help_pages_row_height`).
+- With `unsigned char lv = e->hi;` (a bitfield), `if (!lv) a else b` emits `andi 0xff` before the test and again
+  before the use; `if (lv == 0)` emits neither the same way and is two words short (`tfd_sprite_draw`).
+- `switch (x) { case 1: default: A; case 0: B; }` tests only for 0 under US; the EU code of `fclk_time_draw` needed
+  `case 1:` removed, otherwise a compare with 1 is emitted.
+- Two calls under `if`/`else` with both string addresses in locals set before the condition's call
+  (`title_movie_play`); a single call with a ternary argument is shorter than the original.
+- Swapping the declaration order of two pointer locals swaps their `s0`/`s1` (`sc_input_mark`), once EU code made the
+  second one live after a call.
+
+### What EU changed
+
+- The deck-style menus are one change copied across `libselect_card`, `libdeck_tutorial`, `libdeck` and `libshop`:
+  the button-with-label draw takes a max width (sort key items 0x88, filter kinds 0xA4, direction items the
+  menu's `item_w`), the sort direction window is clamped to x 464, the OK label shrinks to fit (font width 10..,
+  `YgFont_GetFontSizeFit64(0xF00, label)`), and the word window height follows its text (`+30` in card select,
+  `+34` in the deck and tutorial deck editors).
+- `libtitle` has a new scene state 40, entered at boot, so the "leave the loop" value is 41; `Title` is 4 bytes longer
+  (a `short` at +0x34C4 that state 40 reads while drawing). The title screen has a second save-load sub-state (6),
+  shifting later sub ids (`TSCR`).
+- The hour picker shows 24-hour time; AM/PM is still looked up and not printed.

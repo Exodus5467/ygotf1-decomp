@@ -57,7 +57,7 @@ typedef struct ScOsk {                 /* sc_osk 0x0881B9A4, 0x1B0 bytes */
     unsigned char pad1[3];
     ScOskParams params;                /* +0x04 */
     ScOskData data;                    /* +0x44 */
-    unsigned short intext[24];         /* +0x78 */
+    unsigned short intext[EUV(24, 25)]; /* +0x78 */
     unsigned short outtext[128];       /* +0xA8 */
     unsigned short *target;            /* +0x1A8 */
     void (*done)(unsigned short *text, int r); /* +0x1AC */
@@ -397,10 +397,22 @@ void *sc_draw_word_win(void *list, int x, int y)
     label = YgSys_GetStrFromResource(res_get(0x8033), 0x17);
     tx = x + 0xD6;
     list = YgSelWnd_DrawButton(list, m, tx, y, 0, sc_word->focus == 2);
+#if VERSION >= VERSION_EU
+    YgFont_SetSize(10, 12);
+    YgFont_SetDefaultColor(0xFF000000);
+    YgFont_SetSize((unsigned char)YgFont_GetFontSizeFit64(0xF00, label), 12);
+    {
+        int tw = YgFont_GetStrWidth(label) >> 6;
+
+        YgFont_SetEhPckt(list);
+        tx += (0x3C - tw) / 2;
+    }
+#else
     YgFont_SetSize(12, 12);
     YgFont_SetEhPckt(list);
     YgFont_SetDefaultColor(0xFF000000);
     tx += (0x3C - (YgFont_GetStrWidth(label) >> 6)) / 2;
+#endif
     YgFont_PrintLine64(tx << 6, (y + (0x18 - (YgFont_GetStrHeight() >> 6)) / 2) << 6, (480 - tx) << 6, label);
     list = YgFont_GetEhPckt();
     return list;
@@ -480,7 +492,7 @@ int sc_osk_open(unsigned short *text, unsigned short *desc, int maxlen, void (*d
     YgSys_SoftResetDisable(1);
     sc_osk.target = text;
     sc_osk.done = done;
-    for (i = 0, s = text, o = in; i < YgSys_wcslen(text) && (int)i < 23; s++, i++) {
+    for (i = 0, s = text, o = in; i < YgSys_wcslen(text) && (int)i < EUV(23, 24); s++, i++) {
         unsigned short c = *s;
         if (c == '$') {
             if (dollar) {

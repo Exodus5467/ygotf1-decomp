@@ -126,6 +126,10 @@ void shop_sort_open(void)
         tw2 = YgFont_GetStrWidth(YgSys_GetStrFromResource(shop_str_get(0xC001), 0x17));
         tw = tw > tw2 ? tw : tw2;
         w->item_w = (tw >> 6) + 0x19;
+#if VERSION >= VERSION_EU
+        if (d->x + w->item_w >= 464) /* EU: the longer labels stay on screen */
+            w->item_w = 464 - d->x;
+#endif
         w->item_h = 0x12;
         w->draw_item = (MenuDrawItemFn)shop_sort_dir_item;
         YgSelWnd_Init(w);
@@ -235,12 +239,20 @@ unsigned int *shop_sort_draw(unsigned int *list)
 
 unsigned int *shop_sort_key_item(unsigned int *list, int i, int x, int y)
 {
+#if VERSION >= VERSION_EU
+    return shop_draw_box(list, &shop_sort_keys[i + 1], x, y + 1, SORT_MENU_ITEM_W);
+#else
     return shop_draw_box(list, &shop_sort_keys[i + 1], x, y + 1);
+#endif
 }
 
 unsigned int *shop_sort_dir_item(unsigned int *list, int i, int x, int y)
 {
+#if VERSION >= VERSION_EU
+    return shop_draw_box(list, &shop_sort_dirs[i], x, y + 1, shop_sort->sub->item_w);
+#else
     return shop_draw_box(list, &shop_sort_dirs[i], x, y + 1);
+#endif
 }
 
 /* the direction window follows the key cursor */

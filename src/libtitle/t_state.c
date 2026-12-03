@@ -158,6 +158,9 @@ void title_goto(short state, short sub)
     title.next_sub = sub;
 }
 
+#if VERSION >= VERSION_EU
+void title_state40_enter(void); /* EU state 40, follows tlang_marker in t_lang's range */
+#endif
 /* enters a scene state; 0x28 = the state left the title loop (scene change) */
 int title_set_state(int st, int sub)
 {
@@ -211,7 +214,7 @@ int title_set_state(int st, int sub)
         break;
     case 20:
         title_scene_push(4, sub);
-        return 40;
+        return EUV(40, 41);
     case 21:
         title_recipe_open();
         break;
@@ -233,7 +236,7 @@ int title_set_state(int st, int sub)
     case 27:
     case 28:
         title_story_start(state - 27, 0);
-        return 40;
+        return EUV(40, 41);
     case 29:
     case 30:
         title_chara_open();
@@ -241,34 +244,39 @@ int title_set_state(int st, int sub)
     case 31:
         YgSys_InitPersonalInfo();
         title_scene_push(2, 0);
-        return 40;
+        return EUV(40, 41);
     case 32:
         title_random_duel_start();
-        return 40;
+        return EUV(40, 41);
     case 33:
         title_lesson_start();
-        return 40;
+        return EUV(40, 41);
     case 34:
         charalist_res_free();
         title_module_stop();
         title_free_duel_start();
-        return 40;
+        return EUV(40, 41);
     case 35:
         tfd_chr_setup();
-        return 40;
+        return EUV(40, 41);
     case 36:
         title_load_enter(st);
         break;
     case 37:
         YgSys_SoftResetDisable(1);
         title_scene_push(14, 0);
-        return 40;
+        return EUV(40, 41);
     case 38:
         title_dtut_duel_start();
-        return 40;
+        return EUV(40, 41);
     case 39:
         title_dtut_open(st);
         break;
+#if VERSION >= VERSION_EU
+    case 40:
+        title_state40_enter();
+        break;
+#endif
     }
     return state;
 }
@@ -307,7 +315,7 @@ int title_load_update(void)
         break;
     case 5:
         title_set_state(37, 0);
-        return 40;
+        return EUV(40, 41);
     }
     return 36;
 }

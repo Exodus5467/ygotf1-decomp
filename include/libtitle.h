@@ -24,6 +24,7 @@ typedef void *(*TMenuDrawFn)(void *list, unsigned short index, int x, int y, int
 #define TSUB(n) (n)
 #define TT_MSGLEN 0x200
 #endif
+#define TSCR(n) EUV(n, (n) + 1) /* EU: a second save-load sub-screen (6) shifts the title screen subs from 6 up */
 
 typedef struct TMenu {                 /* list of panels with fading items, 0x7C */
     unsigned char state;               /* +0x00 0 start, 1 opening, 2 open, 3 input, 4 accepted, 5 anim, 6 cancel, 7 done */
@@ -534,6 +535,10 @@ typedef struct Title {                 /* title 0x094306F0, 0x3454 bytes cleared
     unsigned short msg_buf[TT_MSGLEN];     /* +0x3050 */
     short u3450;                       /* +0x3450 frames of the random duelist roll (tfd_adhoctop_handler) */
     short cursor_blink;                /* +0x3452 */
+#if VERSION >= VERSION_EU
+    short eu_u34c4;                    /* +0x34C4 EU: state 40 draws the memory stick dialog when 1 */
+    short eu_pad34c6;
+#endif
 } Title;
 
 typedef struct TMsgLine {              /* a line of TMsgWin, 0x18 */

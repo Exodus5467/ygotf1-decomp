@@ -87,6 +87,9 @@ void dt_word_open(void)
     m->no_input = 1;
     m->draw_all = (MenuDrawRectFn)dt_draw_word_win;
     YgSelWnd_Init(m);
+#if VERSION >= VERSION_EU
+    def->h = ygBasicWindow_GetWndStringBottom(&m->menu, def) - def->y + 34;
+#endif
     dt_word_hist_open();
     dts.state = 5;
 }
@@ -408,10 +411,22 @@ void *dt_draw_word_win(void *list, int x, int y)
     label = YgSys_GetStrFromResource(dt_eres_get(0x8033), 0x17);
     tx = x + 0xD6;
     list = YgSelWnd_DrawButton(list, m, tx, y, 0, dt_word->focus == 2);
+#if VERSION >= VERSION_EU
+    YgFont_SetSize(10, 12);
+    YgFont_SetDefaultColor(0xFF000000);
+    YgFont_SetSize((unsigned char)YgFont_GetFontSizeFit64(0xF00, label), 12);
+    {
+        int tw = YgFont_GetStrWidth(label) >> 6;
+
+        YgFont_SetEhPckt(list);
+        tx += (0x3C - tw) / 2;
+    }
+#else
     YgFont_SetSize(12, 12);
     YgFont_SetEhPckt(list);
     YgFont_SetDefaultColor(0xFF000000);
     tx += (0x3C - (YgFont_GetStrWidth(label) >> 6)) / 2;
+#endif
     YgFont_PrintLine64(tx << 6, (y + (0x18 - (YgFont_GetStrHeight() >> 6)) / 2) << 6, (480 - tx) << 6, label);
     list = YgFont_GetEhPckt();
     return list;

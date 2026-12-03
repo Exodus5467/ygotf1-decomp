@@ -240,8 +240,8 @@
     "0x8822688": 142747640,
     "0x88226c0": 142747696
    },
-   "qualified": false,
-   "why": "dk_help_topics_draw_title is close"
+   "qualified": true,
+   "why": ""
   },
   "dk_icons": {
    "map": {
@@ -376,16 +376,16 @@
     "0x8822f14": 142750276,
     "0x8822f94": 142750404
    },
-   "qualified": false,
-   "why": "dk_sort_menu_open is small"
+   "qualified": true,
+   "why": ""
   },
   "dk_word": {
    "map": {
     "0x88192c8": 142709732,
     "0x881a69c": 142714856
    },
-   "qualified": false,
-   "why": "dk_word_open is medium"
+   "qualified": true,
+   "why": ""
   }
  },
  "libdeck_swap": {},
@@ -445,8 +445,8 @@
     "0x8821f74": 142745700,
     "0x8822024": 142745876
    },
-   "qualified": false,
-   "why": "dt_draw_fmenu_kind is close"
+   "qualified": true,
+   "why": ""
   },
   "dt_input": {
    "map": {
@@ -553,8 +553,8 @@
     "0x8822520": 142747600,
     "0x8822578": 142747688
    },
-   "qualified": false,
-   "why": "dt_sort_menu_open is small"
+   "qualified": true,
+   "why": ""
   },
   "dt_text": {
    "map": {
@@ -571,8 +571,8 @@
     "0x8818e94": 142708528,
     "0x881a20c": 142713560
    },
-   "qualified": false,
-   "why": "dt_word_open is medium"
+   "qualified": true,
+   "why": ""
   }
  },
  "libduel_draw": {},
@@ -867,8 +867,8 @@
     "0x8839924": 142846556,
     "0x88399b4": 142846700
    },
-   "qualified": false,
-   "why": "fclk_time_draw is medium"
+   "qualified": true,
+   "why": ""
   },
   "f_hud": {
    "map": {
@@ -1419,8 +1419,8 @@
     "0x881b460": 142718848,
     "0x881b510": 142719024
    },
-   "qualified": false,
-   "why": "sc_draw_fmenu_kind is close"
+   "qualified": true,
+   "why": ""
   },
   "sc_info": {
    "map": {
@@ -1513,8 +1513,8 @@
     "0x881b3dc": 142718716,
     "0x881b424": 142718788
    },
-   "qualified": false,
-   "why": "sc_input_sort is small"
+   "qualified": true,
+   "why": ""
   },
   "sc_state": {
    "map": {
@@ -1531,8 +1531,8 @@
     "0x881b510": 142719024,
     "0x881b51c": 142719036
    },
-   "qualified": false,
-   "why": "sc_draw_word_win is small"
+   "qualified": true,
+   "why": ""
   }
  },
  "libshop": {
@@ -1697,8 +1697,8 @@
     "0x8820494": 142739268,
     "0x88204f4": 142739364
    },
-   "qualified": false,
-   "why": "shop_sort_open is small"
+   "qualified": true,
+   "why": ""
   },
   "shop_state": {
    "map": {
@@ -2050,8 +2050,8 @@
     "0x882f384": 142801344,
     "0x882f398": 142801364
    },
-   "qualified": false,
-   "why": "tfd_sprite_draw is small"
+   "qualified": true,
+   "why": ""
   },
   "t_fdduelist": {
    "map": {
@@ -2136,8 +2136,8 @@
     "0x882a940": 142782288,
     "0x882a97c": 142782348
    },
-   "qualified": false,
-   "why": "title_main is small"
+   "qualified": true,
+   "why": ""
   },
   "t_menu": {
    "map": {
@@ -2223,11 +2223,11 @@
    "map": {
     "0x880afa0": 142651516,
     "0x880b7d0": 142653640,
-    "0x882aca0": 142783168,
+    "0x882aca0": 142783160,
     "0x882ad1c": 142783292
    },
-   "qualified": false,
-   "why": "title_screen_enter is close"
+   "qualified": true,
+   "why": ""
   },
   "t_screen2": {
    "map": {
@@ -2242,10 +2242,12 @@
   "t_state": {
    "map": {
     "0x88062b4": 142631612,
-    "0x8806ef0": 142634760
+    "0x8806ef0": 142634760,
+    "0x882aa70": 142782592,
+    "0x882ab28": 142782784
    },
-   "qualified": false,
-   "why": "rodata 0x882aa70-0x882ab28 not mappable; title_set_state is medium"
+   "qualified": true,
+   "why": ""
   },
   "t_sub": {
    "map": {
@@ -2275,11 +2277,11 @@
     "0x8807c98": 142638404,
     "0x882ab28": 142782784,
     "0x882abec": 142782980,
-    "0x882e3d4": 142797328,
+    "0x882e3d4": 142797308,
     "0x882e3e8": 142797348
    },
-   "qualified": false,
-   "why": "data 0x882e3d4-0x882e3e8 bytes differ; title_update is medium"
+   "qualified": true,
+   "why": ""
   }
  },
  "libtutorial": {

@@ -40,7 +40,7 @@ segments:
       - [0xD8B4, c, shop_open]
       - [0xED5C, c, shop_anim]
       - [0xF904, c, shop_detail]
-      - [0x100F8, asm, text_0]
+      - [0x100F8, c, shop_sort]
       - [0x10D2C, c, shop_dialog]
       - [0x1109C, c, shop_glow]
       - [0x13F18, c, shop_lsort]
@@ -75,9 +75,9 @@ segments:
       - [0x1C6B0, .data, shop_open]
       - [0x1C720, .data, shop_anim]
       - [0x1C790, .data, shop_detail]
-      - [0x1C7A4, data, data_2]
+      - [0x1C7A4, .data, shop_sort]
       - [0x1C804, .data, shop_lsort]
-      - [0x1C814, data, data_3]
+      - [0x1C814, data, data_2]
       - { start: 0x1C830, type: bss, vram: 0x88207D0, name: bss }
   - [0x1C830]
 
