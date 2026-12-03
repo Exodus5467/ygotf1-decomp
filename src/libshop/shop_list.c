@@ -6,6 +6,7 @@
    picture, marks, name, icons, ATK/DEF and counters, the cursor frame, the header and the bubble that
    shows the sort key of the line under the cursor on the scroll bar. */
 #include "libshop.h"
+#include "region.h"
 void shop_gfx_shelf(void);
 
 void EhGum_Translate(float *v);
@@ -220,13 +221,13 @@ void shop_draw_list(void)
     switch (shop.state) {
     case 10: {
         int y = shop.cursor >= 2 ? 0x36 : 0xA2;
-        list = shop_ui_draw_help(list, 0xD0, y, 0, 0xF000, shop_res_get(0x202A), shop_str_get(0xC005));
+        list = shop_ui_draw_help(list, VER(0xE8, 0xD0), y, 0, 0xF000, shop_res_get(0x202A), shop_str_get(0xC005));
         list = shop_list_key_bubble(list);
         break;
     }
     case 11: {
         int y = shop.cursor >= 2 ? 0x36 : 0xA2;
-        list = shop_ui_draw_help(list, 0xD0, y, 1, YgSys_GetAssignButton(1) | 0x8000, shop_res_get(0x202A),
+        list = shop_ui_draw_help(list, VER(0xE8, 0xD0), y, 1, VER(0xC000, YgSys_GetAssignButton(1) | 0x8000), shop_res_get(0x202A),
                                  shop_str_get(0xC005));
         break;
     }
@@ -258,7 +259,9 @@ unsigned int *shop_list_bg(unsigned int *list)
 }
 
 /* x of the card count by language */
+#if VERSION >= VERSION_US
 short shop_count_x[6] = { 0x1CD, 0x1D7, 0x1D7, 0x1D7, 0x1D7, 0x1D7 };
+#endif
 
 /* tabs, sort and order, card count, page and scroll bar */
 unsigned int *shop_list_header(unsigned int *list)
@@ -292,7 +295,7 @@ unsigned int *shop_list_header(unsigned int *list)
     }
     YgFont_SetSize(10, 12);
     YgFont_SetDefaultColor(0xFF000000);
-    list = shop_ui_draw_num_text(list, shop_count_x[YgSys_GetLang()], 5, shop.n_items, 8, 4, 0);
+    list = shop_ui_draw_num_text(list, VER(0x1CD, shop_count_x[YgSys_GetLang()]), 5, shop.n_items, 8, 4, 0);
     YgFont_SetSize(11, 12);
     list = shop_ui_draw_num_text(list, 0x116, 12, shop.n_owned, 8, 6, 0);
     return shop_ui_draw_scrollbar(list, 0x1D5, 0x23, 0xCF, shop.top, 5, shop.n_items, 2, shop_res_get(0x2023));
@@ -372,13 +375,19 @@ unsigned int *shop_list_row(unsigned int *list, ShopItem *it, int row)
     YgFont_SetEhPckt(list);
     if (YgSys_GetLang()) {
         YgFont_SetMatrixFontFlg(1);
+#if VERSION >= VERSION_US
         YgFont_SetWordSeparateFlg(0);
+#endif
     }
     YgFont_PrintLine64(0x2D00, (y + 2) << 6, 0x4100, name);
+#if VERSION == VERSION_JP
+    YgFont_SetMatrixFontFlg(0);
+#else
     if (YgSys_GetLang()) {
         YgFont_SetMatrixFontFlg(0);
         YgFont_SetWordSeparateFlg(1);
     }
+#endif
     list = YgFont_GetEhPckt();
     if (YgSys_IsVisible(it->id))
         list = shop_ui_draw_flag_icon(list, PT(0x1BC, y + 2), 2, shop_res_get(0x2026));

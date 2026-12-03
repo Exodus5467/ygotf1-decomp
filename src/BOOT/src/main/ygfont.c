@@ -7,6 +7,7 @@
 /* Font layer: libfont.prx setup, the 256-slot glyph atlas with LRU replacement, glyph quads,
    size/color state and the UCS-2 line-breaking character classes. Text layout is in font_draw.c. */
 #include "psp.h"
+#include "region.h"
 #include "libc.h"
 #include "ehsys.h"
 #include "stdarg.h"
@@ -711,7 +712,9 @@ int lYgFont_PrintLine64Local(FontCtx *f, FontLayout *st, unsigned short *text, i
     unsigned short *p, *end;
     unsigned short c;
     unsigned short pad;
+#if VERSION >= VERSION_US
     int pending = 0;
+#endif
     int slot, adv, extra, w, yoff;
     unsigned char sx, sy;
     unsigned short n;
@@ -786,7 +789,7 @@ int lYgFont_PrintLine64Local(FontCtx *f, FontLayout *st, unsigned short *text, i
                     st->flags |= 0x10;
                     st->cur_size_x = sx;
                     st->cur_size_y = sy;
-                    st->yoff = f->line_h * (f->size_y - sy) / 20 - 0x20;
+                    st->yoff = f->line_h * (f->size_y - sy) / 20 + VER(f->unk50c3c, -0x20);
                 }
                 c = n;
             } else if (st->flags & 0x10) {
@@ -809,6 +812,10 @@ int lYgFont_PrintLine64Local(FontCtx *f, FontLayout *st, unsigned short *text, i
             if (f->flags & 1)
                 extra = lYgFont_GetNextStringNoTaboo(f, st, &img, p - 1, wrap);
             if (f->flags & 8) {
+#if VERSION == VERSION_JP
+                if (lYgFont_ThisCodeSeparate(c) >= 0)
+                    extra = lYgFont_GetWordWidth(f, st, &img, p);
+#else
                 w = lYgFont_ThisCodeSeparate(c);
                 if (pending) {
                     extra = lYgFont_GetWordWidth(f, st, &img, p);
@@ -822,6 +829,7 @@ int lYgFont_PrintLine64Local(FontCtx *f, FontLayout *st, unsigned short *text, i
                 } else if (w == 0 || w == 2) {
                     extra = lYgFont_GetWordWidth(f, st, &img, p);
                 }
+#endif
             }
             w = st->x + pad + adv + extra;
             if (st->xmax < w) {
@@ -1083,7 +1091,9 @@ int lYgFont_GetStrSizeLocal(FontCtx *f, FontLayout *st, unsigned short *text, in
     unsigned short *p, *end;
     unsigned short c;
     unsigned short pad;
+#if VERSION >= VERSION_US
     int pending = 0;
+#endif
     int slot, adv, extra, w, sx, sy;
     unsigned short n;
 
@@ -1130,7 +1140,7 @@ int lYgFont_GetStrSizeLocal(FontCtx *f, FontLayout *st, unsigned short *text, in
                             st->flags |= 0x10;
                             st->cur_size_x = sx;
                             st->cur_size_y = sy;
-                            st->yoff = f->line_h * (f->size_y - (sy & 0xFF)) / 20 - 0x20;
+                            st->yoff = f->line_h * (f->size_y - (sy & 0xFF)) / 20 + VER(f->unk50c3c, -0x20);
                         }
                         c = n;
                     } else if (st->flags & 0x10) {
@@ -1148,6 +1158,10 @@ int lYgFont_GetStrSizeLocal(FontCtx *f, FontLayout *st, unsigned short *text, in
                     if (f->flags & 1)
                         extra = lYgFont_GetNextStringNoTaboo(f, st, &img, p - 1, wrap);
                     if (f->flags & 8) {
+#if VERSION == VERSION_JP
+                        if (lYgFont_ThisCodeSeparate(c) >= 0)
+                            extra = lYgFont_GetWordWidth(f, st, &img, p);
+#else
                         w = lYgFont_ThisCodeSeparate(c);
                         if (pending) {
                             extra = lYgFont_GetWordWidth(f, st, &img, p);
@@ -1161,6 +1175,7 @@ int lYgFont_GetStrSizeLocal(FontCtx *f, FontLayout *st, unsigned short *text, in
                         } else if (w == 0 || w == 2) {
                             extra = lYgFont_GetWordWidth(f, st, &img, p);
                         }
+#endif
                     }
                     w = st->x + pad + adv + extra;
                     if (st->xmax < w) {

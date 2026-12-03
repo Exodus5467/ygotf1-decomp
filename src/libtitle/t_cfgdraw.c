@@ -22,8 +22,16 @@ void *tcfg_meter(void *list, TCfg *c, unsigned char level, int x, int y);
 void *tcfg_arrows(void *list, TCfg *c, int x, int y, unsigned char pos, unsigned char max);
 void *tcfg_check(void *list, TCfg *c, unsigned char kind, unsigned char on, int x, int y);
 void *tcfg_gfx(void *list, void *gim);
+#if VERSION == VERSION_JP
+void *tcfg_text(void *list, int x, int y, int w, int id);
+#else
 void *tcfg_text(void *list, int x, int y, int w, int id, int center);
+#endif
+#if VERSION == VERSION_JP
+#define tcfg_label tcfg_text
+#else
 void *tcfg_label(void *list, int x, int y, int w, int id);
+#endif
 
 void *tcfg_draw(void *list)
 {
@@ -65,7 +73,9 @@ void *tcfg_draw(void *list)
     short u, v;
     short base_x, base_y, mw, mh;
 
+#if VERSION >= VERSION_US
     YgSys_GetLang();
+#endif
     if (c->mode == 1)
         first = 2;
     if (YgSys_GetLang() != 0) {
@@ -81,7 +91,7 @@ void *tcfg_draw(void *list)
         c->gim2 = EhFolder_SearchFile(c->pack, gims[1], 0);
     }
     /* group and row of the cursor */
-    for (g = 0; g < 4; g++) {
+    for (g = 0; g < 4; g++, sel_group++) {
         if (rows[g] < 2) {
             sel_row = 0;
             if (cur == n)
@@ -102,7 +112,6 @@ void *tcfg_draw(void *list)
         }
         if (found)
             break;
-        sel_group++;
     }
     /* group positions */
     for (g = first; g < 4; g++) {
@@ -112,8 +121,10 @@ void *tcfg_draw(void *list)
             top[g] = top[g - 1] + rows[g - 1];
         gx[g] = 131;
         gy[g] = top[g] * 17 + 34 + g * 6;
+#if VERSION >= VERSION_US
         if (YgSys_GetLang() != 0)
             gy[g] = top[g] * 17 + 42 + g * 6;
+#endif
     }
     for (; first < 4; first++) {
         pieces = rows[first] == 1 ? 3 : 9;
@@ -290,6 +301,11 @@ TCfgSpr tcfg_meter_spr[2] = { { 32, 16, 6, 12 }, { 38, 16, 6, 12 } };
 TCfgSpr tcfg_arrow_spr[2] = { { 48, 0, 8, 12 }, { 56, 0, 8, 12 } };
 TCfgSpr tcfg_check_spr[2] = { { 0, 32, 32, 13 }, { 0, 48, 32, 13 } };
 
+#if VERSION == VERSION_JP
+#define CENTER
+#else
+#define CENTER , 1
+#endif
 /* row `row` of group `group`: the label and its control */
 void *tcfg_row(void *list, TCfg *c, int group, int row, unsigned char sel, int x, int y, int w, int h)
 {
@@ -319,26 +335,41 @@ void *tcfg_row(void *list, TCfg *c, int group, int row, unsigned char sel, int x
     switch (group) {
     case 0:
         id = row + 1;
+#if VERSION >= VERSION_US
         w = 120;
+#endif
         break;
     case 1:
         id = row + 2;
+#if VERSION >= VERSION_US
         w = EUV(120, 123);
+#endif
         break;
     case 2:
         id = row + 3;
+#if VERSION >= VERSION_US
         w = 202;
+#endif
+#if VERSION == VERSION_JP
+        if (YgSys_GetLang() != 0)
+            id++;
+#else
         if (YgSys_GetLang() != 0 && id > 3)
             id++;
         if (id > 3)
             w = EUV(75, 92);
+#endif
         break;
     case 3:
+#if VERSION >= VERSION_US
         w = EUV(112, 122);
+#endif
         switch (row) {
         default:
             id = 7;
+#if VERSION >= VERSION_US
             w = 202;
+#endif
             break;
         case 1:
             id = 8;
@@ -405,12 +436,15 @@ void *tcfg_row(void *list, TCfg *c, int group, int row, unsigned char sel, int x
             }
         }
         list = tcfg_check(list, c, sel2, on, cx, ty);
-        cx = x + 136;
-        list = tcfg_text(list, cx, ty, 30, 12, 1);
-        list = tcfg_text(list, cx + 35, ty, 30, 13, 1);
+        cx = x + VER(140, 136);
+        list = tcfg_text(list, cx, ty, VER(w, 30), 12 CENTER);
+        list = tcfg_text(list, cx + VER(32, 35), ty, VER(w, 30), 13 CENTER);
         break;
     case 2:
         max = 3;
+#if VERSION == VERSION_JP
+        cx = x + 160;
+#endif
         if (group == 1) {
             max = 2;
             val = v->speed;
@@ -419,10 +453,12 @@ void *tcfg_row(void *list, TCfg *c, int group, int row, unsigned char sel, int x
             val = v->b134;
             id = val + 14;
         }
+#if VERSION >= VERSION_US
         cx = x + 144;
-        list = tcfg_text(list, cx, ty, 54, id, 1);
+#endif
+        list = tcfg_text(list, cx, ty, VER(w, 54), id CENTER);
         if (sel)
-            list = tcfg_arrows(list, c, cx - 12, ty, val, max);
+            list = tcfg_arrows(list, c, cx - VER(16, 12), ty, val, max);
         break;
     case 3:
         cx = x + EUV(94, 106);
@@ -565,7 +601,11 @@ void *tcfg_gfx(void *list, void *gim)
 }
 
 /* text `id` of option_msg_X.bin, centered in w when `center` */
+#if VERSION == VERSION_JP
+void *tcfg_text(void *list, int x, int y, int w, int id)
+#else
 void *tcfg_text(void *list, int x, int y, int w, int id, int center)
+#endif
 {
     TCfg *c = tcfg;
     char names[6][64] = {
@@ -573,9 +613,12 @@ void *tcfg_text(void *list, int x, int y, int w, int id, int center)
         "option_msg_f.bin", "option_msg_i.bin", "option_msg_s.bin",
     };
     unsigned short *text;
+#if VERSION >= VERSION_US
     int n;
+#endif
 
     text = YgSys_GetStrFromResource(EhFolder_SearchFile(c->pack, names[YgSys_GetLang()], 0), id);
+#if VERSION >= VERSION_US
     if (center) {
         n = YgFont_GetStrWidth(text) >> 6;
         if (n < w) {
@@ -585,12 +628,15 @@ void *tcfg_text(void *list, int x, int y, int w, int id, int center)
             x += d / 2;
         }
     }
+#endif
     YgFont_SetEhPckt(list);
     YgFont_PrintLineFit64(x << 6, y << 6, (w + 2) << 6, text);
     return YgFont_GetEhPckt();
 }
 
+#if VERSION >= VERSION_US
 void *tcfg_label(void *list, int x, int y, int w, int id)
 {
     return tcfg_text(list, x, y, w, id, 0);
 }
+#endif

@@ -87,8 +87,16 @@ void *opt_gauge_draw(void *list, Options *c, unsigned char level, int x, int y);
 void *opt_arrows_draw(void *list, Options *c, int x, int y, unsigned char pos, unsigned char max);
 void *opt_switch_draw(void *list, Options *c, unsigned char kind, unsigned char on, int x, int y);
 void *opt_tex(void *dl, void *gim);
+#if VERSION == VERSION_JP
+void *opt_text(void *dl, int x, int y, int w, int msg);
+#else
 void *opt_text(void *dl, int x, int y, int w, int msg, int center);
+#endif
+#if VERSION == VERSION_JP
+#define opt_text_left opt_text
+#else
 void *opt_text_left(void *dl, int x, int y, int w, int msg);
+#endif
 
 void opt_init(void *heap, void *pack, int full)
 {
@@ -352,7 +360,9 @@ void *opt_draw(void *list)
     short u, v;
     short base_x, base_y, mw, mh;
 
+#if VERSION >= VERSION_US
     YgSys_GetLang();
+#endif
     if (c->full == 1)
         first = 2;
     if (YgSys_GetLang() != 0) {
@@ -368,7 +378,7 @@ void *opt_draw(void *list)
         c->opt_gim = EhFolder_SearchFile(c->pack, gims[1], 0);
     }
     /* group and row of the cursor */
-    for (g = 0; g < 4; g++) {
+    for (g = 0; g < 4; g++, sel_group++) {
         if (rows[g] < 2) {
             sel_row = 0;
             if (cur == n)
@@ -389,7 +399,6 @@ void *opt_draw(void *list)
         }
         if (found)
             break;
-        sel_group++;
     }
     /* group positions */
     for (g = first; g < 4; g++) {
@@ -399,8 +408,10 @@ void *opt_draw(void *list)
             top[g] = top[g - 1] + rows[g - 1];
         gx[g] = 131;
         gy[g] = top[g] * 17 + 34 + g * 6;
+#if VERSION >= VERSION_US
         if (YgSys_GetLang() != 0)
             gy[g] = top[g] * 17 + 42 + g * 6;
+#endif
     }
     for (; first < 4; first++) {
         pieces = rows[first] == 1 ? 3 : 9;
@@ -582,6 +593,11 @@ char opt_msg_files[6][0x40] = {
 };
 
 /* one row: caption, then its control (gauge, arrows with a value caption, or an on/off switch) */
+#if VERSION == VERSION_JP
+#define CENTER
+#else
+#define CENTER , 1
+#endif
 void *opt_row(void *list, Options *c, int group, int row, unsigned char sel, int x, int y, int w, int h)
 {
     OptValues *v;
@@ -610,26 +626,41 @@ void *opt_row(void *list, Options *c, int group, int row, unsigned char sel, int
     switch (group) {
     case 0:
         id = row + 1;
+#if VERSION >= VERSION_US
         w = 120;
+#endif
         break;
     case 1:
         id = row + 2;
+#if VERSION >= VERSION_US
         w = 120;
+#endif
         break;
     case 2:
         id = row + 3;
+#if VERSION >= VERSION_US
         w = 202;
+#endif
+#if VERSION == VERSION_JP
+        if (YgSys_GetLang() != 0)
+            id++;
+#else
         if (YgSys_GetLang() != 0 && id > 3)
             id++;
         if (id > 3)
             w = 75;
+#endif
         break;
     case 3:
+#if VERSION >= VERSION_US
         w = 112;
+#endif
         switch (row) {
         default:
             id = 7;
+#if VERSION >= VERSION_US
             w = 202;
+#endif
             break;
         case 1:
             id = 8;
@@ -696,12 +727,15 @@ void *opt_row(void *list, Options *c, int group, int row, unsigned char sel, int
             }
         }
         list = opt_switch_draw(list, c, sel2, on, cx, ty);
-        cx = x + 136;
-        list = opt_text(list, cx, ty, 30, 12, 1);
-        list = opt_text(list, cx + 35, ty, 30, 13, 1);
+        cx = x + VER(140, 136);
+        list = opt_text(list, cx, ty, VER(w, 30), 12 CENTER);
+        list = opt_text(list, cx + VER(32, 35), ty, VER(w, 30), 13 CENTER);
         break;
     case 2:
         max = 3;
+#if VERSION == VERSION_JP
+        cx = x + 160;
+#endif
         if (group == 1) {
             max = 2;
             val = v->speed;
@@ -710,10 +744,12 @@ void *opt_row(void *list, Options *c, int group, int row, unsigned char sel, int
             val = v->mode;
             id = val + 14;
         }
+#if VERSION >= VERSION_US
         cx = x + 144;
-        list = opt_text(list, cx, ty, 54, id, 1);
+#endif
+        list = opt_text(list, cx, ty, VER(w, 54), id CENTER);
         if (sel)
-            list = opt_arrows_draw(list, c, cx - 12, ty, val, max);
+            list = opt_arrows_draw(list, c, cx - VER(16, 12), ty, val, max);
         break;
     case 3:
         cx = x + 94;
@@ -858,7 +894,11 @@ void *opt_tex(void *dl, void *gim)
 /* caption msg of option_msg_<language>.bin; center: centered in w when narrower */
 typedef struct { char s[6][0x40]; } OptNames;
 
+#if VERSION == VERSION_JP
+void *opt_text(void *dl, int x, int y, int w, int msg)
+#else
 void *opt_text(void *dl, int x, int y, int w, int msg, int center)
+#endif
 {
     Options *o = options;
     OptNames names = *(OptNames *)opt_msg_files;
@@ -884,10 +924,12 @@ void *opt_text(void *dl, int x, int y, int w, int msg, int center)
     return YgFont_GetEhPckt();
 }
 
+#if VERSION >= VERSION_US
 void *opt_text_left(void *dl, int x, int y, int w, int msg)
 {
     return opt_text(dl, x, y, w, msg, 0);
 }
+#endif
 
 int opt_open(void)
 {

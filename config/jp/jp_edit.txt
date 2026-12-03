@@ -199,3 +199,12 @@ libfield/f_bmap  sale zone instead of language; ruby layout
 BOOT/src/main/ygsys_CardDetail  no scrolling card name in DrawCurrentStatus
 BOOT/src/main/ygsys_Movie  unchanged
 BOOT/src/main/ygsys_ms  no autoload mode; save version 0x10001
+libduel_draw/dd_pad_guide  pad positions
+libfield/f_hud3  clock without day suffix
+BOOT/src/main/ygsys_PerfectDetail  pack list only in the JP sale zone
+libfield/f_pdamenu  voice volume in every language
+libshop/shop_list  no count position table
+libfield/f_egg  weighted lottery
+libdeck/dk_help_ui  no language layouts
+libtitle/t_cfgdraw  uncentred texts
+libduel_draw/dd_duel_options  uncentred texts

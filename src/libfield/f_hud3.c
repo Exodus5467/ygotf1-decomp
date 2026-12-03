@@ -2,6 +2,7 @@
 /* HUD parts sliding in and out: day and date, the moving icon (waits, then flies scaling down),
    the panel and the message box; their drawings are still in asm. */
 #include "libfield.h"
+#include "region.h"
 #include "allegrex.h"
 
 extern Vec2 field_day_from;                    /* 0x0883C830 */
@@ -245,18 +246,23 @@ void *fld_hud_clock_draw_b(void *list)
     int m = *(int *)st->w[0] - 5;
     FieldMonthW w = field_month_w;
     FieldMonthUv uv = field_month_uv;
+#if VERSION >= VERSION_US
     const FieldHudCell *c;
     int d;
+#endif
 
     list = EhPckt_GuAmbientColor(list, 0xFFFFFFFF);
     list = EhPckt_GuTexFilter(list, 0, 0);
-    list = fld_hud_clock_face(list, -20, 18, 24);
+    list = fld_hud_clock_face(list, VER(0, -20), 18, 24);
     if (field_hud.blink_kind != 1 || h->blink_on == 0 || h->blink == 0) {
         list = EhGimPckt_SetTextureSimple(list, h->gim1);
         if (st->w[0] != 0)
-            list = fld_draw_cell1(list, 31.0f + s->pos.x, 3.0f + s->pos.y, uv.uv[m][0], uv.uv[m][1], w.w[m], 16);
+            list = fld_draw_cell1(list, VER(53.0f + s->pos.x - (float)w.w[m], 31.0f + s->pos.x), 3.0f + s->pos.y, uv.uv[m][0], uv.uv[m][1], w.w[m], 16);
         if (st->w[1] != 0) {
             sprintf(buf, str_d, *(int *)st->w[1]);
+#if VERSION == VERSION_JP
+            list = fld_digits(list, buf, 53.0f + s->pos.x + 10.0f, 3.0f + s->pos.y, 0, 0, 32, 16, 16, -4, 1.0f);
+#else
             list = fld_digits(list, buf, s->pos.x - 3.0f, 3.0f + s->pos.y - 1.0f, 0, 0, 32, 16, 16, -4, 1.0f);
             switch (d = *(int *)st->w[1]) {
             case 11:
@@ -282,6 +288,7 @@ void *fld_hud_clock_draw_b(void *list)
                 break;
             }
             list = fld_draw_cell1(list, 11.0f + s->pos.x, 3.0f + s->pos.y, c->u, c->v, c->w, c->h);
+#endif
         }
     }
     return list;

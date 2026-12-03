@@ -101,7 +101,7 @@ void guide_draw(void)
     }
     for (i = 0; i < 2; i++)
 #if VERSION == VERSION_JP
-        dl = guide_pad(dl, cx - tw / 2 + mw / 2 + (i == 0 ? 0 : mw), cy, i, guide_captions[i]);
+        dl = guide_pad(dl, cx + mw * (i * 2 - 1) / 2, cy, i, guide_captions[i]);
 #else
         dl = guide_pad(dl, cx - tw / 2 + w[i] / 2 + (i == 0 ? 0 : w[0]), cy, i, guide_captions[i]);
 #endif

@@ -1,5 +1,4 @@
 # files tried for JP whose functions do not all match yet (module/file  progress); see tools/jp_diff.py
-BOOT/src/main/ygsys_PerfectDetail 24/26 functions match
 BOOT/crt0 only @gcc ranges (crt0_gcc); asm while crt0_gcc is
 BOOT/crt0_gcc 27/28 functions match (_start differs in JP: 45 words)
 BOOT/src/main/ygfont 70/72 functions match
@@ -9,11 +8,4 @@ BOOT/libgu_ctx_gcc 18/22 functions match (gu_ctx_light, sceGuDebugPrint, sceGuDe
 BOOT/libgu_gcc 34/41 functions match (sceGuInit, sceGuStart, gu_set_display_mode, gu_DrawBuffer, sceGuSpecular, sceGuTexScale, gu_draw_buffer_cur)
 BOOT/libgu_state only @gcc ranges (libgu_state_gcc); asm while libgu_state_gcc is
 BOOT/libgu_state_gcc 49/56 functions match (sceGuCopyImage, sceGuLightAtt, sceGuLightSpot, sceGuTexOffset, sceGuTexSlope, sceGuFog, sceGuMorphWeight)
-libduel_draw/dd_duel_options 17/19 functions match (opt_draw 713 words, opt_row 239: JP rewrites)
-libduel_draw/dd_pad_guide 5/7 functions match
 libfield/f_bag 27/28 functions match (fbag_open: shape right, mwcc keeps -1 in an extra callee-saved reg)
-libfield/f_egg 10/14 functions match
-libfield/f_hud3 21/22 functions match (fld_hud_clock_draw_b: JP draws the clock differently, 156 words vs 203, no day suffix field_day_suffix; a rewrite, not a constant)
-libfield/f_pdamenu 18/22 functions match
-libshop/shop_list 10/13 functions match
-libtitle/t_cfgdraw 3/7 functions match
