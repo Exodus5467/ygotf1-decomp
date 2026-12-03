@@ -197,3 +197,5 @@ libduel_draw/dd_chr_models  bone rest poses and bone id maps
 libduelrecord/drec_draw  header at fixed positions; entry line pitch
 libfield/f_bmap  sale zone instead of language; ruby layout
 BOOT/src/main/ygsys_CardDetail  no scrolling card name in DrawCurrentStatus
+BOOT/src/main/ygsys_Movie  unchanged
+BOOT/src/main/ygsys_ms  no autoload mode; save version 0x10001

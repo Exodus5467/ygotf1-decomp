@@ -9,6 +9,7 @@
 #include "ehfile.h"
 #include "ehsys.h"
 #include "movie.h"
+#include "region.h"
 int EhFile_NbReadPartially(int dir, const char *name, void *buf, int offset, int size, EhfileCallback cb, void *arg);
 int EhModule_Load(int id);
 int EhModule_IsAllLoaded(void);
@@ -427,7 +428,7 @@ int sceUtilitySavedataUpdate(int n);
 int sceUtilityMsgDialogGetStatus(void);
 int sceUtilityMsgDialogShutdownStart(void);
 int sceUtilityMsgDialogUpdate(int n);
-#define SAVE_MAGIC 0x10002
+#define SAVE_MAGIC VER(0x10001, 0x10002)
 /* Message box with sysmsg text `msg`. */
 #define MSD_BOX(msg, type)                                  \
     memset(msd_buffer, 0, 0x200);                           \
@@ -436,6 +437,7 @@ int sceUtilityMsgDialogUpdate(int n);
     msd_box_busy = 1
 
 /* Mode 3: autoload at boot, no message unless the data is broken. */
+#if VERSION >= VERSION_US  /* JP has no autoload */
 int msd_run_autoload(void)
 {
     SaveParam *p = msd_param;
@@ -511,6 +513,7 @@ int msd_run_autoload(void)
     }
     return 1;
 }
+#endif
 
 /* Mode 2: check that the save exists (size query). */
 int lMs_UtilityAct_Check2(void)
@@ -666,11 +669,13 @@ int lMs_UtilityAct_Check(void)
             switch (err) {
             case 0:
                 YgSys_SetGameData(1);
+#if VERSION >= VERSION_US  /* JP falls through */
                 YgSys_SysMsg_FinishRequest();
                 msd_state = 97;
                 msd_next[2] = 98;
                 msd_result = 2;
                 break;
+#endif
             case 0x80110327:
                 if (((int *)p->size_info)[9] != 0) {
                     msd_next[2] = 4;
@@ -900,7 +905,7 @@ int lMs_UtilityAct_Load(void)
                 YgSys_SysMsg_FinishRequest();
                 msd_next[2] = 10;
                 msd_state = 97;
-                if (msd_mode == 7) {
+                if (msd_mode == VER(6, 7)) {
                     msd_result = 2;
                     msd_next[2] = 98;
                 }
@@ -1311,17 +1316,19 @@ int YgSys_Ms_UtilityAct(void)
         case 2:
             r = lMs_UtilityAct_Check2();
             break;
+#if VERSION >= VERSION_US
         case 3:
             r = msd_run_autoload();
             break;
-        case 4:
-        case 7:
+#endif
+        case VER(3, 4):
+        case VER(6, 7):
             r = lMs_UtilityAct_Load();
             break;
-        case 5:
+        case VER(4, 5):
             r = lMs_UtilityAct_Save();
             break;
-        case 6:
+        case VER(5, 6):
             r = lMs_UtilityAct_Delete();
             break;
         default:

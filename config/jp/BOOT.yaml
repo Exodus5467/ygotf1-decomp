@@ -258,7 +258,9 @@ segments:
       - [0x5FB80, asm, libwave_asm_08863B2C]
       - [0x5FC98, c, libwave_gcc]
       - [0x5FE80, asm, libwave_asm_08863E2C]
-      - [0x60AE8, asm, text_3]
+      - [0x60AE8, c, src/main/ygsys_Snd]
+      - [0x6150C, c, src/main/ygsys_Movie]
+      - [0x6159C, c, src/main/ygsys_ms]
       - [0x64344, c, common/snd/snd_seq]
       - [0x643BC, c, src/net_src/adhoc/ygadh]
       - [0x65570, c, src/net_src/adhoc/matching/utility]
@@ -325,6 +327,7 @@ segments:
       - [0xA3618, data, data_9]
       - [0xD7918, .data, libwave_gcc__rodata]
       - [0xD7924, data, data_10]
+      - [0xD7934, .data, src/main/ygsys_ms__rodata]
       - [0xD79A0, .data, src/net_src/adhoc/matching/utility__rodata]
       - [0xD79B8, .data, src/net_src/adhoc/matching/matching_handler__rodata]
       - [0xD7A2C, .data, src/net_src/adhoc/matching/net__rodata]
@@ -384,7 +387,8 @@ segments:
       - [0xDC898, data, data_19]
       - [0xDC8C8, .data, common/snd/snd_main]
       - [0xDCBDC, .data, common/snd/snd_param]
-      - [0xDCC60, data, data_20]
+      - [0xDCC60, .data, src/main/ygsys_Snd]
+      - [0xDCEF0, .data, src/main/ygsys_ms]
       - [0xDCF60, .data, src/net_src/adhoc/ygadh]
       - [0xDCF7C, .data, src/net_src/adhoc/matching/utility]
       - [0xDCF88, .data, src/net_src/adhoc/matching/load_modules]
@@ -393,7 +397,7 @@ segments:
       - [0xDD328, .data, src/net_src/adhoc/matching/net]
       - [0xDD32C, .data, src/net_src/adhoc/matching/net_multi_player]
       - [0xDD448, .data, src/main/ygsys_dlfile]
-      - [0xDD464, data, data_21]
+      - [0xDD464, data, data_20]
       - { start: 0xDD474, type: bss, vram: 0x88E1420, name: bss_0 }
       - { start: 0xDD474, type: .bss, vram: 0x88E9DFC, name: nl_findfp }
       - { start: 0xDD474, type: bss, vram: 0x88E9E00, name: bss_1 }

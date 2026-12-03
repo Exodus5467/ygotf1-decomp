@@ -277,3 +277,9 @@ As quatro telas de deck (`dk`, `ds`, `dt`, `sc`) são clones: uma mesma edição
 - `ygsys_CardDetail`: `lYgSys_CardDetail_DrawCurrentStatus` has no `scroll` parameter in JP (no scrolling card name).
 - `drec_draw_header` draws at fixed positions in JP; `dmgr_res_draw_footer` prints without fitting.
 - `f_bmap`: `fbm_cmd_open`, `fbm_sub_item` and the list setup ask the sale zone (`RUBY_LANG`).
+
+## Update 2026-12-03 (12): 778/799, the ygsys_Snd / ygsys_Movie / ygsys_ms block
+
+- `ygsys_Snd` and `ygsys_Movie` already matched; only `ygsys_ms` blocked them.
+- `ygsys_ms`: JP has no autoload (`msd_run_autoload`, US mode 3), so the modes are 1 check, 2 check2, 3 and 6 load,
+  4 save, 5 delete. The save version is 0x10001 (US 0x10002). In `lMs_UtilityAct_Check` a successful check falls through.
