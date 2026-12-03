@@ -22,7 +22,9 @@ typedef struct PdaText2 {
 
 unsigned short pda_times_text[2] = { 'x', 0 };                                    /* "x" before the card count */
 unsigned char pda_opt_rows[16] = { 0x12, 0x29, 0x52, 0x65, 0x78, 0xA3, 0xB6, 0xC9, 0xDC };      /* y of each option */
+#if VERSION >= VERSION_US
 unsigned char pda_opt_rows_en[16] = { 0x12, 0x29, 0x52, 0x58, 0x71, 0xA3, 0xB6, 0xC9, 0xDC };
+#endif
 unsigned short pda_opt_names[16] = { 1, 2, 4, 5, 6, 8, 9, 0x0B, 0x12 };
 unsigned short pda_speed_names[8] = { 0x0F, 0x10, 0x11 };
 unsigned short pda_volume_names[8] = { 0x0E, 0x0F, 0x10, 0x11 };
@@ -262,27 +264,51 @@ unsigned int pda_mail_label_width(void)
     return max;
 }
 
+/* JP has no English layout (its own row positions, the values 3 px left) */
+#if VERSION >= VERSION_US
+#define OPT_SHIFT + shift
+#define OPT_LOOP_INIT , names = pda_opt_names, vx = x + 0xB2 + shift
+#define OPT_LOOP_STEP , names++
+#define OPT_NAME *names
+#else
+#define OPT_SHIFT
+#define OPT_LOOP_INIT
+#define OPT_LOOP_STEP
+#define OPT_NAME pda_opt_names[i]
+#define rows pda_opt_rows
+#endif
+
 /* options page: nine rows, on/off switches, the speed and volume values and the three gauges */
 void *pda_draw_options(void *list, int x, int y)
 {
     void *gim = field_pda->gim;
+#if VERSION >= VERSION_US
     int shift = 0;
+#endif
+#if VERSION >= VERSION_US
     unsigned char *rows = pda_opt_rows;
+#endif
+#if VERSION >= VERSION_US
     unsigned short *names;
+#endif
     unsigned short *v;
     int i;
     int tx;
+#if VERSION >= VERSION_US
     int vx;
+#endif
     int w;
     int cur;
     int fy;
 
     if (gim == 0)
         return list;
+#if VERSION >= VERSION_US
     if (YgSys_GetLang()) {
         shift = -3;
         rows = pda_opt_rows_en;
     }
+#endif
     list = EhGimPckt_SetTextureSimple(list, gim);
     list = EhPckt_GuAmbientColor(list, 0xFFFFFFFF);
     list = EhPckt_GuTexFilter(list, 0, 0);
@@ -297,7 +323,9 @@ void *pda_draw_options(void *list, int x, int y)
     list = EhPckt_GuSpriteMode(list, 1, 1, 0xD2, 0x11);
     list = EhPckt_GuDrawSprite(list, x + 5, y + rows[field_pda->cursor] + 2, 0, 0xB4, 0x20, 0, 0);
     list = pda_draw_cursor(list, x + 3, y + rows[field_pda->cursor], 0xD7, 0x16);
+#if VERSION >= VERSION_US
     if (YgSys_GetLang() == 0)
+#endif
         list = pda_draw_gauge(list, x + 100, y + rows[2] + 5, field_pda->opt[2]);
     list = pda_draw_gauge(list, x + 100, y + rows[3] + 5, field_pda->opt[3]);
     list = pda_draw_gauge(list, x + 100, y + rows[4] + 5, field_pda->opt[4]);
@@ -322,9 +350,9 @@ void *pda_draw_options(void *list, int x, int y)
         cur = field_pda->opt[field_pda->cursor];
         list = EhPckt_GuSpriteMode(list, 8, 0x0C, 8, 0x0C);
         if (cur > 0)
-            list = EhPckt_GuDrawSprite(list, x + 0xA3 + shift - (int)((unsigned int)field_pda->opt_w >> 1), y + rows[field_pda->cursor] + 5, 0, 0xB7, 0x30, 0, 0);
+            list = EhPckt_GuDrawSprite(list, x + 0xA3 OPT_SHIFT - (int)((unsigned int)field_pda->opt_w >> 1), y + rows[field_pda->cursor] + 5, 0, 0xB7, 0x30, 0, 0);
         if (cur < fpda_opt_max(field_pda->cursor))
-            list = EhPckt_GuDrawSprite(list, x + 0xBA + shift + ((unsigned int)field_pda->opt_w >> 1), y + rows[field_pda->cursor] + 5, 0, 0xBF, 0x30, 0, 0);
+            list = EhPckt_GuDrawSprite(list, x + 0xBA OPT_SHIFT + ((unsigned int)field_pda->opt_w >> 1), y + rows[field_pda->cursor] + 5, 0, 0xBF, 0x30, 0, 0);
         }
     }
     YgFont_SetEhPckt(list);
@@ -337,14 +365,16 @@ void *pda_draw_options(void *list, int x, int y)
         PDA_LABEL(tx, (y + 0x44) << 6, 0x32C0, 0x32C0, t);
     }
     PDA_LABEL(tx, (y + 0x95) << 6, 0x32C0, 0x32C0, YgSys_GetStrFromResource(fpda_option_msgs(0), 7));
-    for (i = 0, names = pda_opt_names, vx = x + 0xB2 + shift; i < 9; i++, names++) {
+    for (i = 0 OPT_LOOP_INIT; i < 9; i++ OPT_LOOP_STEP) {
 #if VERSION >= VERSION_EU
         int name_w = 0x80;
 
 #endif
         tx = x + 9;
+#if VERSION >= VERSION_US
         if (YgSys_GetLang() != 0 && i == 2)
             continue;
+#endif
         if (i == field_pda->cursor)
             YgFont_SetDefaultColor(0xFFFFFFFF);
         else
@@ -356,7 +386,7 @@ void *pda_draw_options(void *list, int x, int y)
             name_w = 84;
 #endif
         {
-            unsigned short *t = YgSys_GetStrFromResource(fpda_option_msgs(0), *names);
+            unsigned short *t = YgSys_GetStrFromResource(fpda_option_msgs(0), OPT_NAME);
 
             PDA_LABEL(tx << 6, (y + rows[i] + 4) << 6, 0x2000, name_w << 6, t);
         }
@@ -383,22 +413,35 @@ void *pda_draw_options(void *list, int x, int y)
             break;
         case 1:
             v = &pda_speed_names[field_pda->opt[i]];
+#if VERSION == VERSION_JP
+            w = x + 0xB2 - (YgFont_GetStrWidth(YgSys_GetStrFromResource(fpda_option_msgs(0), *v)) >> 7);
+            YgFont_PrintLine64(w << 6, (y + rows[i] + 4) << 6, 0x1000, YgSys_GetStrFromResource(fpda_option_msgs(0), *v));
+#else
             YgFont_SetSize((unsigned char)YgFont_GetFontSizeFit64(0xF00, YgSys_GetStrFromResource(fpda_option_msgs(0), *v)), 0x0D);
             w = vx - (YgFont_GetStrWidth(YgSys_GetStrFromResource(fpda_option_msgs(0), *v)) >> 7);
             YgFont_PrintLineFit64(w << 6, (y + rows[i] + 4) << 6, 0xF00, YgSys_GetStrFromResource(fpda_option_msgs(0), *v));
             YgFont_SetSize(0x0D, 0x0D);
+#endif
             break;
         case 5:
             v = &pda_volume_names[field_pda->opt[i]];
+#if VERSION == VERSION_JP
+            w = x + 0xB2 - (YgFont_GetStrWidth(YgSys_GetStrFromResource(fpda_option_msgs(0), *v)) >> 7);
+            YgFont_PrintLine64(w << 6, (y + rows[i] + 4) << 6, 0x1000, YgSys_GetStrFromResource(fpda_option_msgs(0), *v));
+#else
             YgFont_SetSize((unsigned char)YgFont_GetFontSizeFit64(0xF00, YgSys_GetStrFromResource(fpda_option_msgs(0), *v)), 0x0D);
             w = vx - (YgFont_GetStrWidth(YgSys_GetStrFromResource(fpda_option_msgs(0), *v)) >> 7);
             YgFont_PrintLineFit64(w << 6, (y + rows[i] + 4) << 6, 0xF00, YgSys_GetStrFromResource(fpda_option_msgs(0), *v));
             YgFont_SetSize(0x0D, 0x0D);
+#endif
             break;
         }
     }
     return YgFont_GetEhPckt();
 }
+#if VERSION == VERSION_JP
+#undef rows
+#endif
 
 /* the highlight of the cursor's tab: blinks (bit 1 of wait) while the page is leaving. A helper that
    returns hl on the "keep" path gives the original's bne + b (the value-returning inline helper of round 27) */
