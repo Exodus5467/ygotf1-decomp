@@ -40,4 +40,21 @@
 #define EUV(us, eu) (us)
 #endif
 
+/* the card action menu of the deck screens: EU is wider, and its button drawer takes the label width */
+#define ACT_ITEM_W EUV(0xD4, 0xE8)    /* action menu item width */
+#define LAYOUT_CELL_W EUV(36, 40)     /* layout picker cell */
+#define LAYOUT_CELL_H EUV(20, 24)
+#define LAYOUT_PAD EUV(0, 2)
+#if VERSION >= VERSION_EU
+#define ACT_ITEM_ARG ACT_ITEM_W,
+#define ACT_W_PARAM , int w
+#define ACT_W_ARG(w) , w
+#define ACT_W_PASS w,
+#else
+#define ACT_ITEM_ARG
+#define ACT_W_PARAM
+#define ACT_W_ARG(w)
+#define ACT_W_PASS
+#endif
+
 #endif

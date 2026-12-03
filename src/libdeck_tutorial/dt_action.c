@@ -21,7 +21,11 @@ typedef struct DtLineVtx {
 int YgSys_GetDeckViewMode(void);
 void YgSys_SetDeckViewMode(int v);
 void *dt_eres_get(unsigned short id);
+#if VERSION >= VERSION_EU
+void *dt_draw_ibutton(void *list, DtButton *b, int x, int y, int w, unsigned int color);
+#else
 void *dt_draw_ibutton(void *list, DtButton *b, int x, int y, unsigned int color);
+#endif
 void *dt_draw_card_pict(void *list, int x, int y, int shadow, unsigned int color, DtEnt *e, void *gim, void *gim_alt, void *alt);
 void dt_set_mode(unsigned short mode);
 int dt_mode_for(unsigned short panes, int narrow, unsigned short a, unsigned short b);
@@ -49,7 +53,7 @@ void dt_action_confirm_open(void);
 void dt_action_set_mode(int mode);
 void dt_menu_lock(MenuWidget *m);
 void *dt_action_draw_items(void *list, int x, int y, int w, int h);
-void *dt_draw_action_item(void *list, unsigned short i, int x, int y);
+void *dt_draw_action_item(void *list, unsigned short i, int x, int y ACT_W_PARAM);
 void *dt_draw_layouts(void *list, int x, int y);
 void *dt_draw_sub_item(void *list, unsigned short i, int x, int y);
 void *dt_draw_deck_item(void *list, unsigned short i, int x, int y);
@@ -102,7 +106,7 @@ void dt_action_open(DtEnt *ent)
     m->keep_open = 1;
     m->style = 2;
     m->count = n;
-    m->item_w = 0xD4;
+    m->item_w = ACT_ITEM_W;
     m->item_h = 0x13;
     m->draw_all = (MenuDrawRectFn)dt_action_draw_items;
     if (dt_undo_count <= 0)
@@ -113,8 +117,8 @@ void dt_action_open(DtEnt *ent)
     if (dt.step == 15)
         dt_menu_lock(m);
     YgSelWnd_Init(m);
-    if (def->w < 0xD4)
-        def->w = 0xD4;
+    if (def->w < ACT_ITEM_W)
+        def->w = ACT_ITEM_W;
     def->h += (short)dy;
     def->x = (0x1E0 - def->w) / 2;
     dts.state = 2;
@@ -299,7 +303,7 @@ int dt_sub_open(unsigned short title, unsigned short text, unsigned short count,
     m->no_cancel = 1;
     m->style = 2;
     m->count = count;
-    m->item_w = 0xD4;
+    m->item_w = ACT_ITEM_W;
     m->item_h = 0x13;
     m->draw_item = draw;
     m->pad = (PadState *)&dt.pad;
@@ -438,10 +442,16 @@ void dt_action_layout_open(void)
         return;
     m = dt_action->sub;
     m->def.auto_size = 0;
-    m->def.w = 0x98;
-    m->def.h = 0x30;
+    m->def.w = EUV(0x98, 0xB3);
+    m->def.h = EUV(0x30, 0x43);
     m->def.x = dt_action->menu->def.x + 0x28;
     m->def.y = 0x7C;
+#if VERSION >= VERSION_EU
+    m->def.pad_l = 6;
+    m->def.pad_t = 6;
+    m->def.pad_r = 6;
+    m->def.pad_b = 6;
+#endif
     dt_action->mode = dt_mode_for(dtv.mode > 1 ? 2 : 1, dtv.mode < 4, dtv.pane[0].list_mode, dtv.pane[1].list_mode);
     m->cursor = dt_action->mode;
     if (dtv.side == 0) {
@@ -516,9 +526,9 @@ void dt_action_mark_open(void)
     if (dt_sub_open(0x4B, 0x54, 3, (MenuDrawItemFn)dt_draw_mark_item)) {
         m = dt_action->sub;
 #if VERSION >= VERSION_US
-        m->def.max_w = 0xF4;
+        m->def.max_w = EUV(0xF4, 0x108);
 #endif
-        m->item_w = 0xF4;
+        m->item_w = EUV(0xF4, 0x108);
         m->selected = 1 << YgSys_GetDeckViewMode();
         YgSelWnd_Init(m);
     }
@@ -680,7 +690,7 @@ void *dt_action_draw_items(void *list, int x, int y, int w, int h)
         }
         if (m->cursor == i)
             list = YgSelWnd_DrawSelectCsr(list, m, m->item_x + (x + dx), y + m->item_y, m->cursor_w - dx, m->cursor_h);
-        list = dt_draw_action_item(list, k, x + dx, y);
+        list = dt_draw_action_item(list, k, x + dx, y ACT_W_ARG(m->cursor_w - dx));
         y += m->item_h;
         switch (k) {
         case 1:
@@ -703,7 +713,7 @@ DtButton dt_action_items[7] = {
 };
 
 /* item i of the action menu, greyed when disabled */
-void *dt_draw_action_item(void *list, unsigned short i, int x, int y)
+void *dt_draw_action_item(void *list, unsigned short i, int x, int y ACT_W_PARAM)
 {
     DtButton *b = &dt_action_items[i];
     unsigned int color = 0;
@@ -715,7 +725,7 @@ void *dt_draw_action_item(void *list, unsigned short i, int x, int y)
             color = 0xFF808080;
         break;
     }
-    return dt_draw_ibutton(list, b, x, y + 1, color);
+    return dt_draw_ibutton(list, b, x, y + 1, ACT_W_PASS color);
 }
 
 /* the layout picker contents: cursor and the 8 layout icons */
@@ -729,21 +739,21 @@ void *dt_draw_layouts(void *list, int x, int y)
     int u;
     int v;
 
-    list = YgSelWnd_DrawSelectCsr(list, m, x + c % 4 * 36 - 2, y + c / 4 * 20 - 2, 36, 20);
+    list = YgSelWnd_DrawSelectCsr(list, m, x + c % 4 * LAYOUT_CELL_W - 2, y + c / 4 * LAYOUT_CELL_H - 2, LAYOUT_CELL_W, LAYOUT_CELL_H);
     if (gim == 0)
         return list;
     list = EhPckt_GuAmbientColor(list, 0xFFFFFFFF);
     list = EhPckt_GuTexFilter(list, 0, 0);
     list = EhGimPckt_SetTextureSimple(list, gim);
     list = EhPckt_GuSpriteMode(list, 32, 16, 32, 16);
-    for (i = 0; i < 8; i++, px += 36) {
+    for (i = 0; i < 8; i++, px += LAYOUT_CELL_W) {
         u = i / 4 * 32 + 64;
         v = i % 4 * 16 + 64;
         if (i == 4) {
             px = x;
-            y += 20;
+            y += LAYOUT_CELL_H;
         }
-        list = EhPckt_GuDrawSprite(list, px, y, 0, u, v, 0, 0);
+        list = EhPckt_GuDrawSprite(list, px + LAYOUT_PAD, y + LAYOUT_PAD, 0, u, v, 0, 0);
     }
     return list;
 }
@@ -754,7 +764,7 @@ DtButton dt_sub_items[4] = {
 
 void *dt_draw_sub_item(void *list, unsigned short i, int x, int y)
 {
-    return dt_draw_ibutton(list, &dt_sub_items[i], x, y + 1, 0);
+    return dt_draw_ibutton(list, &dt_sub_items[i], x, y + 1, ACT_ITEM_ARG 0);
 }
 
 DtButton dt_deck_items[5] = {
@@ -774,14 +784,14 @@ void *dt_draw_deck_item(void *list, unsigned short i, int x, int y)
             color = 0xFF808080;
         break;
     }
-    return dt_draw_ibutton(list, b, x, y + 1, color);
+    return dt_draw_ibutton(list, b, x, y + 1, ACT_ITEM_ARG color);
 }
 
 DtButton dt_mark_items[3] = { { 0x800A, 0x11, 0x22, 0x4C }, { 0x800A, 0x22, 0x22, 0x4D }, { 0x800A, 0x00, 0x22, 0x4E } };
 
 void *dt_draw_mark_item(void *list, unsigned short i, int x, int y)
 {
-    return dt_draw_ibutton(list, &dt_mark_items[i], x, y + 1, 0);
+    return dt_draw_ibutton(list, &dt_mark_items[i], x, y + 1, ACT_ITEM_ARG 0);
 }
 
 /* sets the pane layout; going from one list to two in the narrow layouts shows the list picked */

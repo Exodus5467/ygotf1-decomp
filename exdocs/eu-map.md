@@ -75,7 +75,7 @@ EU tables (all-asm baseline, 2026-12-01): `python3 tools/region_gen.py --us buil
 
 ## Quirks found matching the leftover files (2026-12-02)
 
-204 -> 220 of 233 files compile as C for EU; `make check-all` is 23/23 for eu, us and jp. Left over: `config/eu/eu_todo.txt`.
+204 -> 220 of 233 files compile as C for EU (225 with the heavy menu and title files merged afterwards); `make check-all` is 23/23 for eu, us and jp. Left over: `config/eu/eu_todo.txt`.
 
 ### Checking
 

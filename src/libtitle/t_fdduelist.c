@@ -3,6 +3,7 @@
 // @data 0x0882F238-0x0882F290
 /* Free duel setup: choosing the duelists (sub 8) and the screen that leads into the extra data / ad hoc steps. */
 #include "libtitle.h"
+#include "region.h"
 
 #if VERSION == VERSION_JP
 #define TFD_AT(t, f, off) typedef char t##_##f##_at[1] /* JP: layout checked by the byte compare */
@@ -11,7 +12,7 @@
 #endif
 TFD_AT(Title, u874, 0x874);
 TFD_AT(TFdTail, u002, 0x2);
-TFD_AT(TDuelCfg, ready, 0xEB0);
+TFD_AT(TDuelCfg, ready, EUV(0xEB0, 0xF1C));
 
 void tfd_rule_icon(int on);
 void tfd_rule_sprite(int n);

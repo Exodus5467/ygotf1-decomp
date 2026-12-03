@@ -41,7 +41,7 @@ segments:
       - [0xC480, c, dk_icons]
       - [0xCDC0, c, dk_sortmenu]
       - [0xE644, c, dk_fmenu]
-      - [0xF3B4, asm, text_0]
+      - [0xF3B4, c, dk_action]
       - [0x113F0, c, dk_parts]
       - [0x13E94, c, dk_filter]
       - [0x15444, c, dk_word]
@@ -82,12 +82,12 @@ segments:
       - [0x1F280, .data, dk_cards]
       - [0x1F2A4, .data, dk_sortmenu]
       - [0x1F324, .data, dk_fmenu]
-      - [0x1F39C, data, data_1]
+      - [0x1F39C, .data, dk_action]
       - [0x1F414, .data, dk_parts]
       - [0x1F4CC, .data, dk_filter]
       - [0x1F508, .data, dk_osk]
       - [0x1F514, .data, dk_help]
-      - [0x1FCD0, data, data_2]
+      - [0x1FCD0, data, data_1]
       - { start: 0x1FCE0, type: bss, vram: 0x8823C80, name: bss }
   - [0x1FCE0]
 

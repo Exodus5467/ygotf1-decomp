@@ -120,7 +120,7 @@ void tfd_vscpu_init(void)
     w->cancel_blocked = 1;
     w->accept_blocked = 1;
     w->draw_cursor = (MenuDrawCursorFn)tpanel_cursor;
-    tfd_show_msgbox(&title.win[1], 0x72);
+    tfd_show_msgbox(&title.win[1], EUV(0x72, 0x73));
     title_ehf_load(7, 2, 0, 0x1E0);
     title_ehf_load(14, 2, 0, 0x11);
 }
@@ -169,7 +169,16 @@ void tfd_show_msgbox(MenuWidget *w, int msg)
     MenuItemDef *d = &w->def;
 
     twin_init(w);
+#if VERSION >= VERSION_EU
+    if (msg == 0x79) {
+        d->style = 0;
+        d->text_color = 0xFF000000;
+    } else {
+        d->style = 2;
+    }
+#else
     d->style = 2;
+#endif
     d->open_anim = 2;
     d->close_anim = 2;
     d->auto_size = 1;
@@ -292,13 +301,13 @@ void tfd_vscpu_update(void)
         if (d->anim < 90) {
             d->anim++;
         } else {
-            m = 0x72;
+            m = EUV(0x72, 0x73);
             tframe_cursor_mode(0);
             t->step = 0x15;
             d->anim = 0;
             YgSys_SndPlaySE(0x621A);
             if (t->next_sub == TSUB(0x13))
-                m = 0x77;
+                m = EUV(0x77, 0x78);
             tfd_show_msgbox(win, m);
         }
         break;
@@ -820,7 +829,7 @@ void tfd_regulation_init(void)
     b->pos = 0;
     b->cursor = 0;
     twin_help_init(&title.win[0], 14, tfd_sprite_slidein(), 12);
-    tfd_show_msgbox(&title.win[1], 0x72);
+    tfd_show_msgbox(&title.win[1], EUV(0x72, 0x73));
     if (title.sub == TSUB(6)) {
         d->u001 = 0;
     } else {
@@ -1123,7 +1132,7 @@ void *tfd_regulation_draw(void *list)
 
 void *tfd_rule_init(void *list)
 {
-    return tbox_small(list, 0x74, 9, 0x67, 0x135, 0x10);
+    return tbox_small(list, EUV(0x74, 0x75), 9, 0x67, 0x135, 0x10);
 }
 
 /* the flag byte of a TFdDeck (+0x7C), reached through its own pointer in tfd_rule_item */
@@ -1144,7 +1153,7 @@ void *tfd_rule_item(void *list, int i, int x, int y, int w, int h)
     Title *t = &title;
     unsigned short *name = title.duel.list.deck[n].name;
     int lit = 0;
-    TFdDeckFlags *f = (TFdDeckFlags *)((char *)t + n * sizeof(TFdDeck) + VER(0xA7C, 0xA8C));
+    TFdDeckFlags *f = (TFdDeckFlags *)((char *)t + n * sizeof(TFdDeck) + VER(0xA7C, EUV(0xA8C, 0xA90)));
 
     if (f->on)
         lit = 1;

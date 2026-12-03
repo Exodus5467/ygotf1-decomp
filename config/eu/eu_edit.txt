@@ -94,3 +94,8 @@ libtitle/t_update  scene state 40 update/draw; French opening movie
 libtitle/t_fddraw  duelist panel: narrower kind text, own label for level 0; message id 0x79
 libdeck/dk_help_ui  topic title fitted to 0x62C0; page row height measures a heading without its mark
 libfield/f_hour  24-hour time in the hour picker; label fitted to its width
+libdeck/dk_action  action menu items 232 wide (mark 264), dk_draw_button takes a width, layout picker with 40x24 cells
+libdeck_tutorial/dt_action  as libdeck/dk_action
+libselect_card/sc_action  as libdeck/dk_action
+libtitle/t_fdvscpu  message ids +1, TFdDeck flags at 0xA90, message box 0x79 uses style 0 and black text
+libtitle/t_fdduelist  TDuelCfg.ready at 0xF1C

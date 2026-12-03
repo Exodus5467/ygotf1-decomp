@@ -172,8 +172,8 @@
     "0x882300c": 142750524,
     "0x8823084": 142750644
    },
-   "qualified": false,
-   "why": "dk_action_open is small"
+   "qualified": true,
+   "why": ""
   },
   "dk_cards": {
    "map": {
@@ -397,8 +397,8 @@
     "0x88221e4": 142746324,
     "0x882225c": 142746444
    },
-   "qualified": false,
-   "why": "dt_action_open is small"
+   "qualified": true,
+   "why": ""
   },
   "dt_edraw": {
    "map": {
@@ -1387,8 +1387,8 @@
     "0x881b378": 142718616,
     "0x881b3dc": 142718716
    },
-   "qualified": false,
-   "why": "sc_sub_open is close"
+   "qualified": true,
+   "why": ""
   },
   "sc_draw": {
    "map": {
@@ -2062,8 +2062,8 @@
     "0x882f238": 142801012,
     "0x882f290": 142801100
    },
-   "qualified": false,
-   "why": "tfd_duelist_draw is medium"
+   "qualified": true,
+   "why": ""
   },
   "t_fdlobby": {
    "map": {
@@ -2094,8 +2094,8 @@
     "0x882afd8": 142784000,
     "0x882b118": 142784320
    },
-   "qualified": false,
-   "why": "tfd_vscpu_init is close"
+   "qualified": true,
+   "why": ""
   },
   "t_freeduel": {
    "map": {

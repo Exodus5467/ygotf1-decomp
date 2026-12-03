@@ -4,11 +4,6 @@ libduel_mgr/dmgr_janken  18/26 functions match (-O4,p; 22/26 with -O4,s), dmgr_m
 libduel_mgr/dmgr_main  12/23 functions match (-O4,p; 13/23 with -O4,s), GameState/PlayerSlot layout and voice/start setup changed
 libduel_mgr/dmgr_partner  30/38 functions match (-O4,p; 32/38 with -O4,s), partner UI drawing rewritten for 5 languages
 libduel_mgr/dmgr_result  22/40 functions match (-O4,p; 31/40 with -O4,s), result summary and header rewritten for 5 languages
-libselect_card/sc_action  13/22 functions match, action/layout menus rewritten for wider EU labels
-libdeck_tutorial/dt_action  15/25 functions match, action/layout menus rewritten for wider EU labels
-libdeck/dk_action  16/26 functions match, item widths 232 and button width argument; action layout menu rewritten for wider EU labels
-libtitle/t_fdduelist  does not compile for EU: TDuelCfg layout assert (ready at 0xEB0)
-libtitle/t_fdvscpu  18/24 functions match, tfd_vscpu_update and tfd_show_msgbox changed; message ids +1, TFdDeck flags at 0xA90
 libtitle/t_lang  3/6 functions match, language screen changed
 libfield/f_date  7/10 functions match, fdate_start switches on the language and calls new fr/de/it/es date builders
 libfield/f_pdapage  9/13 functions match, PDA status/options/tab pages changed for 5 languages
