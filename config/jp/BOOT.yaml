@@ -246,7 +246,7 @@ segments:
       - [0x54908, c, src/scrfunc/ygscrfunc]
       - [0x54BA8, c, common/ehsys/ehmodule]
       - [0x550E8, c, src/main/ygfade]
-      - [0x556B4, asm, text_2]
+      - [0x556B4, c, src/main/ygsys_PerfectDetail]
       - [0x57F20, c, common/snd/snd_thread]
       - [0x59780, c, common/snd/snd_data]
       - [0x59B58, c, common/snd/snd_file]
@@ -384,7 +384,7 @@ segments:
       - [0xDBB9C, .data, src/main/ygsys_CardImgPack]
       - [0xDBC1C, .data, src/main/ygsys_CardDetail]
       - [0xDC7AC, .data, common/ehsys/ehmodule]
-      - [0xDC898, data, data_19]
+      - [0xDC898, .data, src/main/ygsys_PerfectDetail]
       - [0xDC8C8, .data, common/snd/snd_main]
       - [0xDCBDC, .data, common/snd/snd_param]
       - [0xDCC60, .data, src/main/ygsys_Snd]
@@ -397,7 +397,7 @@ segments:
       - [0xDD328, .data, src/net_src/adhoc/matching/net]
       - [0xDD32C, .data, src/net_src/adhoc/matching/net_multi_player]
       - [0xDD448, .data, src/main/ygsys_dlfile]
-      - [0xDD464, data, data_20]
+      - [0xDD464, data, data_19]
       - { start: 0xDD474, type: bss, vram: 0x88E1420, name: bss_0 }
       - { start: 0xDD474, type: .bss, vram: 0x88E9DFC, name: nl_findfp }
       - { start: 0xDD474, type: bss, vram: 0x88E9E00, name: bss_1 }

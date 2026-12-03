@@ -283,3 +283,14 @@ As quatro telas de deck (`dk`, `ds`, `dt`, `sc`) são clones: uma mesma edição
 - `ygsys_Snd` and `ygsys_Movie` already matched; only `ygsys_ms` blocked them.
 - `ygsys_ms`: JP has no autoload (`msd_run_autoload`, US mode 3), so the modes are 1 check, 2 check2, 3 and 6 load,
   4 save, 5 delete. The save version is 0x10001 (US 0x10002). In `lMs_UtilityAct_Check` a successful check falls through.
+
+## Update 2026-12-03 (13): 787/799, nine JP rewrites
+
+- C in JP: `dd_pad_guide`, `f_hud3`, `ygsys_PerfectDetail`, `f_pdamenu`, `shop_list`, `f_egg`, `dk_help_ui`, `t_cfgdraw`,
+  `dd_duel_options`.
+- `f_egg`: JP builds a weighted list (`fegg_weights`) and shuffles it (`fegg_swap`); US picks one of five fixed lists.
+- `t_cfgdraw` / `dd_duel_options`: same JP edits in both; `sel_group` is incremented in the `for` header (matches US too).
+- Maps fixed by hand: `f_egg` rodata 0x088392B4, `shop_list` data 0x088201D4, `dk_help_ui` rodata 0x08822398.
+- `ygfont` still 70/72: in JP `lYgFont_PrintLine64Local` and `lYgFont_GetStrSizeLocal` call `lYgFont_GetWordWidth` when
+  `lYgFont_ThisCodeSeparate(c) >= 0`, and keep `extra` in a1 across that call. Not reproduced; the C has the plain logic.
+  The small-capital height adds `unk50c3c` instead of -0x20.

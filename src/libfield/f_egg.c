@@ -5,6 +5,7 @@
    stops them; the golden egg, when it comes out, shows the goldegg_pan model and the Effect_04
    effect before the message. */
 #include "libfield.h"
+#include "region.h"
 
 typedef struct FeggFrame {
     int unused[2];
@@ -52,10 +53,24 @@ void fegg_draw_model(void);
 void fegg_free(void);
 void fegg_draw_icon(void);
 void fegg_make_list(void);
+#if VERSION == VERSION_JP
+void fegg_swap(int *a, int *b);
+#endif
 void fegg_loaded(int *file);
 
 /* frame of the item icon in the message window */
 const FeggFrame fegg_frame = { { 10, 10 }, 12, 12, 0xE8, 0, 0x18, 0x18 };
+#if VERSION == VERSION_JP
+/* number of entries of each item in the lottery */
+const int fegg_weights[51] = {
+    0, 4, 4, 4, 4, 4, 4, 4, 4, 4,
+    3, 4, 4, 4, 4, 3, 4, 4, 4, 4,
+    3, 4, 4, 4, 4, 3, 4, 4, 4, 4,
+    3, 4, 4, 4, 4, 3, 4, 4, 4, 4,
+    4, 4, 4, 4, 3, 2, 2, 2, 2, 4,
+    1,
+};
+#else
 /* five orders of the ten items of the lottery */
 const signed char fegg_lists[5][10] = {
     { 1, 8, 15, 19, 21, 26, 34, 38, 40, 45 },
@@ -64,6 +79,7 @@ const signed char fegg_lists[5][10] = {
     { 3, 5, 11, 17, 25, 28, 43, 48, 35, 37 },
     { 6, 29, 14, 18, 24, 10, 31, 36, 43, 49 },
 };
+#endif
 
 void fegg_init(int rare, int kind)
 {
@@ -132,8 +148,12 @@ void fegg_start(void)
     fmsg_set_input(0);
     fmsg_set_text(YgSys_GetStrFromResource(fld_gim_get(5), 0x62), 0);
     fegg_make_list();
+#if VERSION == VERSION_JP
+    field_egg.item = field_egg.items[0];
+#else
     field_egg.cur = (int)(rand() & 0xFFFF) % field_egg.n_items;
     field_egg.item = field_egg.items[field_egg.cur];
+#endif
     info = fld_item_info(field_egg.item);
     memset(&field_egg.icon, 0, sizeof(field_egg.icon));
     field_egg.icon.gim = 0;
@@ -208,8 +228,14 @@ void fegg_result(void)
     FieldEgg *e = &field_egg;
     MenuItemDef *m = fmsg_def();
     int input = !field_egg.hit;
+#if VERSION >= VERSION_US
     unsigned short *fmt;
+#endif
 
+#if VERSION == VERSION_JP
+    YgSys_wcscpy(e->text, YgSys_GetStrFromResource(fld_gim_get(6), e->item + 0x32));
+    YgSys_wcscat(e->text, YgSys_GetStrFromResource(fld_gim_get(5), 99));
+#else
     if (YgSys_GetSaleZone() == 0) {
         YgSys_wcscpy(e->text, YgSys_GetStrFromResource(fld_gim_get(6), e->item + 0x32));
         YgSys_wcscat(e->text, YgSys_GetStrFromResource(fld_gim_get(5), 99));
@@ -217,6 +243,7 @@ void fegg_result(void)
         fmt = YgSys_GetStrFromResource(fld_gim_get(5), 99);
         YgSys_swprintf(e->text, fmt, YgSys_GetStrFromResource(fld_gim_get(6), e->item + 0x32));
     }
+#endif
     m->pad_l = 0x28;
     m->pad_t = 5;
     fmsg_set_input(input);
@@ -394,7 +421,12 @@ void fegg_draw_icon(void)
     m = fmsg_def();
     info = fld_item_info(field_egg.item);
     gim = fld_gim_get(0);
+#if VERSION == VERSION_JP
+    YgSys_GetSaleZone();
+    dy = -7;
+#else
     switch (YgSys_GetLang()) { case 0: dy = 0; break; default: dy = -7; break; }
+#endif
     list = EhPckt_Open(4, 0);
     list = EhPckt_GuAmbientColor(list, 0xFFFFFFFF);
     list = EhGimPckt_SetTextureSimple(list, gim);
@@ -402,11 +434,49 @@ void fegg_draw_icon(void)
     x = fegg_frame.x;
     list = fld_draw_cell1(list, m->x + x, dy + (m->y + y), fegg_frame.u, fegg_frame.v, fegg_frame.w,
                           fegg_frame.h);
-    list = EhGimPckt_SetTextureSimple(list, e->icon.gim);
+    list = EhGimPckt_SetTextureSimple(list, VER(field_egg.icon.gim, e->icon.gim));
     list = fld_draw_cell1(list, m->x + x, dy + (m->y + y), info[0], info[1], 0x18, 0x18);
     EhPckt_Close(list);
 }
 
+#if VERSION == VERSION_JP
+void fegg_make_list(void)
+{
+    FieldEgg *e = &field_egg;
+    int total = 0;
+    int k;
+    int i;
+    int j;
+
+    for (i = 0; i < 51; i++) {
+        if (e->rare == 0 && i == 50)
+            continue;
+        total += fegg_weights[i];
+    }
+    e->n_items = total;
+    e->items = fld_alloc(total << 2);
+    memset(e->items, 0, total << 2);
+    k = 0;
+    for (i = 0; i < 51; i++) {
+        if (e->rare == 0 && i == 50)
+            continue;
+        for (j = 0; j < fegg_weights[i]; j++)
+            e->items[k++] = i;
+    }
+    for (i = 0; i < total; i++) {
+        j = (int)(rand() & 0xFFFF) % total;
+        fegg_swap(&e->items[i], &e->items[j]);
+    }
+}
+
+void fegg_swap(int *a, int *b)
+{
+    int t = *a;
+
+    *a = *b;
+    *b = t;
+}
+#else
 void fegg_make_list(void)
 {
     FieldEgg *e = &field_egg;
@@ -446,6 +516,7 @@ void fegg_make_list(void)
         }
     }
 }
+#endif
 
 void fegg_loaded(int *file)
 {

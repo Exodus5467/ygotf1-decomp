@@ -84,16 +84,20 @@ void fpda_options_update(void)
 
     if (pad->b.rep & 0x10) {
         field_pda->cursor = (field_pda->cursor + 8) % 9;
+#if VERSION >= VERSION_US
         if (YgSys_GetLang() != 0 && field_pda->cursor == 2)
             field_pda->cursor--;
+#endif
         YgSelWnd_Term(&field_pda->menu);
         fpda_options_menu();
         YgSys_SndPlaySE(0x6212);
     }
     if (pad->b.rep & 0x40) {
         field_pda->cursor = (field_pda->cursor + 1) % 9;
+#if VERSION >= VERSION_US
         if (YgSys_GetLang() != 0 && field_pda->cursor == 2)
             field_pda->cursor++;
+#endif
         YgSelWnd_Term(&field_pda->menu);
         fpda_options_menu();
         YgSys_SndPlaySE(0x6212);
@@ -152,7 +156,9 @@ void fpda_options_load(void)
         else
             field_pda->opt[0] = 1;
         field_pda->opt[1] = YgSys_GetMessageSpeed();
+#if VERSION >= VERSION_US
         if (YgSys_GetLang() == 0)
+#endif
             field_pda->opt[2] = YgSys_SndGetVolume(2);
         field_pda->opt[3] = YgSys_SndGetVolume(0);
         field_pda->opt[4] = YgSys_SndGetVolume(1);
@@ -183,7 +189,11 @@ void fpda_options_apply(void)
             YgSys_SetTutolial(1);
         if (field_pda->opt[1] <= field_pda_opt_max[1])
             YgSys_SetMessageSpeed(field_pda->opt[1]);
+#if VERSION == VERSION_JP
+        if (field_pda->opt[2] <= field_pda_opt_max[2])
+#else
         if (YgSys_GetLang() == 0 && field_pda->opt[2] <= field_pda_opt_max[2])
+#endif
             YgSys_SndSetVolume(2, field_pda->opt[2]);
         if (field_pda->opt[3] <= field_pda_opt_max[3])
             YgSys_SndSetVolume(0, field_pda->opt[3]);
@@ -610,7 +620,9 @@ void fpda_save_menu(void)
     memset(w, 0, sizeof(MenuWidget));
     d->visible = 1;
     d->style = 0;
+#if VERSION >= VERSION_US
     d->max_w = 0x140;
+#endif
     d->min_w = 0xF0;
     d->min_h = 0x5A;
     d->auto_size = 1;

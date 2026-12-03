@@ -1484,8 +1484,8 @@
     "0x88f00e4": 143525956,
     "0x88f0114": 143526004
    },
-   "qualified": false,
-   "why": "lYgSys_PerfectDetail_DrawAOCGPack is large"
+   "qualified": true,
+   "why": "edited for JP"
   },
   "src/main/ygsys_Snd": {
    "map": {
@@ -2103,11 +2103,11 @@
    "map": {
     "0x881ab64": 142715404,
     "0x881d918": 142726536,
-    "0x8822688": 142746496,
+    "0x8822688": 142746520,
     "0x88226c0": 142746552
    },
-   "qualified": false,
-   "why": "dk_help_bar_draw is large"
+   "qualified": true,
+   "why": "edited for JP"
   },
   "dk_icons": {
    "map": {
@@ -2986,8 +2986,8 @@
     "0x887cbd0": 143115792,
     "0x887cf74": 143116724
    },
-   "qualified": false,
-   "why": "uses opt_text_left, which has no JP address; opt_init is close"
+   "qualified": true,
+   "why": "edited for JP"
   },
   "dd_duel_view": {
    "map": {
@@ -3665,8 +3665,8 @@
     "0x887cf74": 143116724,
     "0x887cff8": 143116856
    },
-   "qualified": false,
-   "why": "guide_draw is medium"
+   "qualified": true,
+   "why": "edited for JP"
   },
   "dd_pick": {
    "map": {
@@ -5793,13 +5793,13 @@
    "map": {
     "0x88290bc": 142772620,
     "0x8829f5c": 142776352,
-    "0x88399e4": 142840652,
+    "0x88399e4": 142840500,
     "0x8839a4c": 142840756,
     "0x883d690": 142856008,
     "0x883d6d8": 142856080
    },
-   "qualified": false,
-   "why": "rodata 0x88399e4-0x8839a4c bytes differ; uses fegg_frame, which has no JP address; fegg_start is medium"
+   "qualified": true,
+   "why": "edited for JP"
   },
   "f_face": {
    "map": {
@@ -5866,8 +5866,8 @@
     "0x8813308": 142684908,
     "0x8814d94": 142691516
    },
-   "qualified": false,
-   "why": "uses field_day_suffix, which has no JP address; fld_hud_clock_draw_b is medium"
+   "qualified": true,
+   "why": "edited for JP"
   },
   "f_item": {
    "map": {
@@ -5954,8 +5954,8 @@
     "0x883d530": 142855680,
     "0x883d630": 142855936
    },
-   "qualified": false,
-   "why": "fpda_options_update is medium"
+   "qualified": true,
+   "why": "edited for JP"
   },
   "f_pdapage": {
    "map": {
@@ -6575,11 +6575,11 @@
     "0x880ef74": 142667332,
     "0x881c1f0": 142721296,
     "0x881c260": 142721408,
-    "0x88202b4": 142737864,
+    "0x88202b4": 142737876,
     "0x88202e4": 142737912
    },
-   "qualified": false,
-   "why": "data 0x88202b4-0x88202e4 bytes differ; uses shop_count_x, which has no JP address; shop_draw_list is medium"
+   "qualified": true,
+   "why": "edited for JP"
   },
   "shop_lsort": {
    "map": {
@@ -6959,8 +6959,8 @@
     "0x882e44c": 142794976,
     "0x882e7f0": 142795908
    },
-   "qualified": false,
-   "why": "uses tcfg_label, which has no JP address; tcfg_draw is medium"
+   "qualified": true,
+   "why": "edited for JP"
   },
   "t_chr": {
    "map": {

@@ -732,7 +732,9 @@ void *lYgSys_PerfectDetail_DrawAGenreIcon(void *list, int x, int y, int genre)
    são unsigned short) sem um registrador a mais. */
 void *lYgSys_PerfectDetail_DrawAOCGPack(void *list, int x, int y, int text_id)
 {
+#if VERSION >= VERSION_US
     unsigned short ty = 3;
+#endif
     int lines, kind;
 
     YgFont_SetDefaultColor(0xFF000000);
@@ -750,6 +752,9 @@ void *lYgSys_PerfectDetail_DrawAOCGPack(void *list, int x, int y, int text_id)
         }
     }
     YgFont_SetEhPckt(list);
+#if VERSION == VERSION_JP
+    YgFont_PrintBox64((x + 0x17) * 0x40, (y + 3) * 0x40, 0x4D40, 0x7800, lYgSys_PerfectDetail_GetOCGPackName(text_id), -1);
+#else
     if (YgSys_GetLang() != 0) {
         ty += 3;
         YgFont_SetLinePitch(0x1C0);
@@ -757,6 +762,7 @@ void *lYgSys_PerfectDetail_DrawAOCGPack(void *list, int x, int y, int text_id)
     YgFont_PrintBox64((x + 0x17) * 0x40, (y + ty) * 0x40, 0x4D40, 0x7800, lYgSys_PerfectDetail_GetOCGPackName(text_id), -1);
     if (YgSys_GetLang() != 0)
         YgFont_SetLinePitch(0);
+#endif
     return YgFont_GetEhPckt();
 }
 
@@ -765,6 +771,9 @@ void *lYgSys_PerfectDetail_DrawAOCGPackList(void *list, int x, int y, int lines)
 {
     int i, ry;
 
+#if VERSION == VERSION_JP
+    if (YgSys_GetSaleZone() == 0) {
+#endif
     list = EhPckt_GuSpriteMode(list, 0x18, 0x16, 0x18, 0x16);
     list = EhPckt_GuDrawSprite(list, x, y, 0, 0x30, 0, 0, 0);
     list = EhPckt_GuSpriteMode(list, 8, 0x16, 8, 0x16);
@@ -786,7 +795,11 @@ void *lYgSys_PerfectDetail_DrawAOCGPackList(void *list, int x, int y, int lines)
     list = EhPckt_GuSpriteMode(list, 8, 5, 8, 5);
     list = EhPckt_GuDrawSprite(list, x + 0x14B, ry, 0, 0x50, 0x16, 0, 0);
     list = EhPckt_GuSpriteMode(list, 1, 5, 0x133, 5);
-    return EhPckt_GuDrawSprite(list, x + 0x18, ry, 0, 0x48, 0x16, 0, 0);
+    list = EhPckt_GuDrawSprite(list, x + 0x18, ry, 0, 0x48, 0x16, 0, 0);
+#if VERSION == VERSION_JP
+    }
+#endif
+    return list;
 }
 
 /* Binary search of the index ({count, entries[count]{id, count, offset}}) for a card id. */

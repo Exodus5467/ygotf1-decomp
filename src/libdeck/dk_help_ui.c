@@ -4,6 +4,7 @@
    height (DkPager: input, layout, clipped drawing through callbacks), the topic list, the page list
    of a topic and the text pane, plus the frame/scroll-bar sprite helpers they share. */
 #include "libdeck.h"
+#include "region.h"
 #include "menu.h"
 #include "allegrex.h"
 
@@ -174,10 +175,37 @@ void dk_help_bar_font(void);
 void *dk_help_bar_draw(void *list, int no_select)
 {
     DkHelpBar *b = &dk_help_bar;
+#if VERSION >= VERSION_US
     int dx1, dx2, dx3;
     int w0, w1, w2, w3;
+#endif
     unsigned short *t;
 
+#if VERSION == VERSION_JP
+    ygBasicWindow_Draw(&list, &dk_help_bar.menu);
+    list = EhPckt_GuAmbientColor(list, 0xFFFFFFFF);
+    list = EhPckt_GuEnable(list, 9);
+    list = EhGimPckt_SetTextureSimple(list, dk_help_bar.gim);
+    list = dk_help_sprite(list, 13, 244, 0, 16, 9, 19);
+    list = dk_help_sprite(list, 109, 244, 13, 16, 15, 19);
+    if (!no_select)
+        list = dk_help_sprite(list, 215, 244, 46, 35, 18, 18);
+    list = dk_help_sprite(list, 315, 250, 0, 35, 26, 11);
+    dk_help_bar_font();
+    YgFont_SetEhPckt(list);
+    t = YgSys_GetStrFromResource(b->strtbl, 5);
+    YgFont_PrintLine64(0x600, 242 << 6, 456 << 6, t);
+    t = YgSys_GetStrFromResource(b->strtbl, 6);
+    YgFont_PrintLine64(125 << 6, 242 << 6, 355 << 6, t);
+    if (!no_select) {
+        t = YgSys_GetStrFromResource(b->strtbl, 7);
+        YgFont_PrintLine64(235 << 6, 242 << 6, 245 << 6, t);
+    }
+    t = YgSys_GetStrFromResource(b->strtbl, 8);
+    YgFont_PrintLine64(345 << 6, 242 << 6, 135 << 6, t);
+    list = YgFont_GetEhPckt();
+    return list;
+#else
     switch (YgSys_GetLang()) {
     case 0:
     default:
@@ -258,6 +286,7 @@ void *dk_help_bar_draw(void *list, int no_select)
     YgFont_PrintLineFit64((dx3 + 345) << 6, ((YgSys_GetSaleZone() ? 5 : 0) + 242) << 6, w3 << 6, t);
     list = YgFont_GetEhPckt();
     return list;
+#endif
 }
 
 void dk_help_bar_free(void)
@@ -269,6 +298,9 @@ void dk_help_bar_free(void)
 /* 14-pixel black text */
 void dk_help_bar_font(void)
 {
+#if VERSION == VERSION_JP
+    YgFont_SetRubyCharFlg(1);
+#else
     if (YgSys_GetSaleZone() == 0) {
         YgFont_SetJpnTabooFlg(1);
         YgFont_SetRubyCharFlg(1);
@@ -276,6 +308,7 @@ void dk_help_bar_font(void)
         YgFont_SetWordSeparateFlg(1);
         YgFont_SetRubyCharFlg(0);
     }
+#endif
     YgFont_SetShadowFlg(1);
     YgFont_SetChColorFlg(1);
     YgFont_SetSize(14, 14);
@@ -480,7 +513,7 @@ void *dk_help_topics_draw_title(void *list)
 #if VERSION >= VERSION_EU
     YgFont_PrintLineFit64(0x1400, (YgSys_GetSaleZone() == 0 ? 6 : 10) << 6, 0x62C0, t);
 #else
-    YgFont_PrintLine64(0x1400, (YgSys_GetSaleZone() == 0 ? 6 : 10) << 6, 0x6400, t);
+    YgFont_PrintLine64(0x1400, VER(6, (YgSys_GetSaleZone() == 0 ? 6 : 10)) << 6, 0x6400, t);
 #endif
     return YgFont_GetEhPckt();
 }
@@ -553,7 +586,7 @@ void *dk_help_topics_draw_row(void *list, int i, int x, int y, int w, int h)
     list = EhPckt_GuAmbientColor(list, 0xFFFFFFFF);
     list = EhPckt_GuEnable(list, 9);
     list = EhGimPckt_SetTextureSimple(list, t->gim);
-    list = dk_help_sprite(list, x + 3, y + (YgSys_GetSaleZone() == 0 ? 6 : 0), 42, 0, 16, 16);
+    list = dk_help_sprite(list, x + 3, y + VER(6, YgSys_GetSaleZone() == 0 ? 6 : 0), 42, 0, 16, 16);
     dk_help_font_black();
     YgFont_SetEhPckt(list);
     YgFont_PrintBox64((x + 21) << 6, y << 6, (w - 19) << 6, h << 6, YgSys_GetStrFromResource(t->strtbl, i + t->first), -1);
@@ -627,6 +660,9 @@ int dk_help_topics_row_height(int i, int w)
 
 void dk_help_font_flags(void)
 {
+#if VERSION == VERSION_JP
+    YgFont_SetRubyCharFlg(1);
+#else
     if (YgSys_GetSaleZone() == 0) {
         YgFont_SetJpnTabooFlg(1);
         YgFont_SetRubyCharFlg(1);
@@ -634,6 +670,7 @@ void dk_help_font_flags(void)
         YgFont_SetWordSeparateFlg(1);
         YgFont_SetRubyCharFlg(0);
     }
+#endif
     YgFont_SetShadowFlg(1);
     YgFont_SetChColorFlg(1);
 }
@@ -861,12 +898,12 @@ void *dk_help_pages_draw_row(void *list, int i, int x, int y, int w, int h)
         indent = sceVfpuScalarCeil(YgFont_GetStrWidth(mark) / 64.0f);
         YgSys_wcscpy(buf, text + 1);
         YgFont_PrintLine64(x << 6, (y + 1) << 6, (480 - x) << 6, mark);
-        YgFont_PrintBox64((x + indent) << 6, (y + 1) << 6, (w - indent + 1) << 6, (h + 1) << 6, buf, -1);
+        YgFont_PrintBox64((x + indent) << 6, (y + 1) << 6, (w - indent + VER(0, 1)) << 6, (h + VER(0, 1)) << 6, buf, -1);
     } else {
         mark = YgSys_GetStrFromResource(pg->strtbl_ui, 4);
         indent = sceVfpuScalarCeil(YgFont_GetStrWidth(mark) / 64.0f);
         YgFont_PrintLine64(x << 6, (y + 1) << 6, (480 - x) << 6, mark);
-        YgFont_PrintBox64((x + indent) << 6, (y + 1) << 6, (w - indent + 1) << 6, (h + 1) << 6, text, -1);
+        YgFont_PrintBox64((x + indent) << 6, (y + 1) << 6, (w - indent + VER(0, 1)) << 6, (h + VER(0, 1)) << 6, text, -1);
     }
     return YgFont_GetEhPckt();
 }
@@ -924,12 +961,15 @@ int dk_help_pages_row_height(int i, int w)
     text = dk_help_pages_is_heading(text) ? text + 1 : text; /* an `if` fills the branch delay slot */
     return YgFont_GetStrBoxHeight((w - indent + 1) << 6, text) / 64.0f;
 #else
-    return sceVfpuScalarCeil(YgFont_GetStrBoxHeight((w - indent + 1) << 6, text) / 64.0f);
+    return sceVfpuScalarCeil(YgFont_GetStrBoxHeight((w - indent + VER(0, 1)) << 6, text) / 64.0f);
 #endif
 }
 
 void dk_help_pages_font(void)
 {
+#if VERSION == VERSION_JP
+    YgFont_SetRubyCharFlg(1);
+#else
     if (YgSys_GetSaleZone() == 0) {
         YgFont_SetJpnTabooFlg(1);
         YgFont_SetRubyCharFlg(1);
@@ -937,10 +977,17 @@ void dk_help_pages_font(void)
         YgFont_SetWordSeparateFlg(1);
         YgFont_SetRubyCharFlg(0);
     }
+#endif
     YgFont_SetShadowFlg(1);
     YgFont_SetChColorFlg(1);
     YgFont_SetSize(14, 14);
     YgFont_SetDefaultColor(0xFF000000);
+#if VERSION == VERSION_JP
+    if (YgSys_GetSaleZone() == 0)
+        YgFont_SetJpnTabooFlg(1);
+    else
+        YgFont_SetWordSeparateFlg(1);
+#endif
 }
 
 /* heading rows start with the mark character of strtbl_ui entry 3 */
@@ -1119,6 +1166,9 @@ void dk_help_text_measure(void)
 
 void dk_help_text_font(void)
 {
+#if VERSION == VERSION_JP
+    YgFont_SetRubyCharFlg(1);
+#else
     if (YgSys_GetSaleZone() == 0) {
         YgFont_SetJpnTabooFlg(1);
         YgFont_SetRubyCharFlg(1);
@@ -1126,10 +1176,21 @@ void dk_help_text_font(void)
         YgFont_SetWordSeparateFlg(1);
         YgFont_SetRubyCharFlg(0);
     }
+#endif
     YgFont_SetShadowFlg(1);
     YgFont_SetChColorFlg(1);
     YgFont_SetSize(14, 14);
     YgFont_SetDefaultColor(0xFF000000);
+#if VERSION == VERSION_JP
+    switch (YgSys_GetSaleZone()) {
+    case 0:
+        YgFont_SetJpnTabooFlg(1);
+        break;
+    default:
+        YgFont_SetWordSeparateFlg(1);
+        break;
+    }
+#endif
 }
 
 /* window01-style box (texels (0, 112), 11x11 with 1-pixel borders) tinted `color` (0: light blue) */
