@@ -41,7 +41,7 @@ segments:
       - [0x9EB8, c, s_fldset]
       - [0xAC98, c, s_mode]
       - [0xBC44, c, s_modtab]
-      - [0xC580, asm, text_0]
+      - [0xC580, c, s_ending]
       - [0xCB0C, c, s_sv]
       - [0xCD4C, c, s_idmap]
       - [0xE750, c, s_msg]
@@ -82,9 +82,9 @@ segments:
       - [0x1940C, .data, s_res]
       - [0x19410, .data, s_fldset]
       - [0x196E8, .data, s_modtab]
-      - [0x19890, data, data_0]
+      - [0x19890, .data, s_ending]
       - [0x198B0, .data, s_msg]
-      - [0x19AC4, data, data_1]
+      - [0x19AC4, data, data_0]
       - { start: 0x19AE0, type: bss, vram: 0x881DA80, name: bss }
   - [0x19AE0]
 

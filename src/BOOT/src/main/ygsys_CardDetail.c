@@ -365,7 +365,15 @@ void *YgSys_CardDetail_Raw_DrawNormalCounter(void *list, int x, int y, int n);
 void *YgSys_CardDetail_Raw_DrawACounter(void *list, int x, int y, int n);
 void *YgSys_CardDetail_Raw_DrawMaidenCounter(void *list, int x, int y, int n);
 void *YgSys_CardDetail_Raw_DrawMGuardCounter(void *list, int x, int y, int n);
-void *lYgSys_CardDetail_DrawCurrentStatus(void *list, int x, int y, unsigned int mask, CardStats *s, CardStats *cmp, int scroll);
+/* JP has no scrolling card name */
+#if VERSION == VERSION_JP
+#define CD_SCROLL_P
+#define CD_SCROLL(v)
+#else
+#define CD_SCROLL_P , int scroll
+#define CD_SCROLL(v) , v
+#endif
+void *lYgSys_CardDetail_DrawCurrentStatus(void *list, int x, int y, unsigned int mask, CardStats *s, CardStats *cmp CD_SCROLL_P);
 void *lYgSys_CardDetail_DrawCurrentStatusIconsH(void *list, int x, int y, int w, unsigned int mask, CardStats *s, CardStats *cmp);
 void *lYgSys_CardDetail_DrawCurrentStatusIconsV(void *list, int x, int y, unsigned int mask, CardStats *s, CardStats *cmp);
 Vtx16 *lYgsys_CardDetail_GetMovedVrts(void **list, short *tab, int n, int x, int y);
@@ -478,7 +486,7 @@ void *YgSys_CardDetail_Draw_WithPosition(void *list, int x, int y, CardView *v)
                 list = YgSys_CardDetail_Raw_DrawScrollBar(list, x + 0x8A, y + 0xB8, 0x4D, 0, 0x4B);
             } else {
                 list = YgSys_CardDetail_Raw_DrawAtkDefBack(list, x, y + 0x9D, s2->attr, 0);
-                list = lYgSys_CardDetail_DrawCurrentStatus(list, x, y + 0x9D, mask2, s2, cs2, v->fade);
+                list = lYgSys_CardDetail_DrawCurrentStatus(list, x, y + 0x9D, mask2, s2, cs2 CD_SCROLL(v->fade));
                 list = lYgSys_CardDetail_DrawCurrentStatusIconsV(list, x + 0x73, y + 0x9B, mask2, s2, cs2);
                 list = YgSys_CardDetail_Raw_DrawCardText(list, x + 1, y + 0xAE, 0x87, 0x61, v->desc_scroll, name2, line2, desc, &v->desc_max);
                 list = lYgSys_CardDetail_DrawScrollBarSet(list, x + 0x8A, y + 0xB0, 0x5D, 0x61, v, c->arrows);
@@ -576,7 +584,7 @@ void *YgSys_CardDetail_Draw2_WithPosition(void *list, int x, int y, CardView *a,
                         desc = CARD_GetCardDesc(id2);
                         line = YgSys_CardDetail_Raw_GetCardTypeText(id2, mask, s, cs);
                         list = YgSys_CardDetail_Raw_DrawAtkDefBack(list, x + pos2[2], y + pos2[3], s->attr, ehf);
-                        list = lYgSys_CardDetail_DrawCurrentStatus(list, x + pos2[2], y + pos2[3], mask, s, cs, v->fade);
+                        list = lYgSys_CardDetail_DrawCurrentStatus(list, x + pos2[2], y + pos2[3], mask, s, cs CD_SCROLL(v->fade));
                         list = lYgSys_CardDetail_DrawCurrentStatusIconsH(list, x + pos2[4], y + pos2[5], 0x91, mask, s, cs);
                         list = YgSys_CardDetail_Raw_DrawCardText(list, x + pos2[0], y + pos2[1], 0x87, 0x68, v->desc_scroll, name, line, desc, &v->desc_max);
                         list = lYgSys_CardDetail_DrawScrollBarSet(list, x + pos2[0] + 0x89, y + pos2[1] + 2, 100, 0x68, v, c->arrows);
@@ -1623,7 +1631,7 @@ int lYgSys_CardDetail_CheckInited(void)
 /* Stats strip under the picture: spell/trap kind icon and scrolling name, or ATK/DEF (red or
    blue against the compared card), kind and type icons. Bits of `mask` pick cmp fields. */
 /* The scrolling name uses block locals (sc, sx, ty): the original gives them the $s of dead parameters. */
-void *lYgSys_CardDetail_DrawCurrentStatus(void *list, int x, int y, unsigned int mask, CardStats *s, CardStats *cmp, int scroll)
+void *lYgSys_CardDetail_DrawCurrentStatus(void *list, int x, int y, unsigned int mask, CardStats *s, CardStats *cmp CD_SCROLL_P)
 {
     unsigned short *name;
     unsigned int color;
@@ -1642,6 +1650,13 @@ void *lYgSys_CardDetail_DrawCurrentStatus(void *list, int x, int y, unsigned int
         w = sub == 0 ? 0x7F : 0x6E;
         list = YgSys_CardDetail_Raw_DrawCardKindIcon(list, x + w, y, attr);
         if (mask & 0x20000) {
+#if VERSION == VERSION_JP
+            YgFont_SetEhPckt(list);
+            YgFont_SetDefaultColor(0xFFFFFFFF);
+            YgFont_SetSize(9, 0xC);
+            YgFont_PrintLine64(x << 6, (y + 4) << 6, w << 6, CARD_GetCardName(cmp->mask));
+            list = YgFont_GetEhPckt();
+#else
             int sc;
             int sx;
             int ty;
@@ -1666,6 +1681,7 @@ void *lYgSys_CardDetail_DrawCurrentStatus(void *list, int x, int y, unsigned int
                 YgFont_PrintLine64(tw * 0x40, ty, (0x1E0 - tw) * 0x40, name);
             }
             list = EhPckt_GuDisable(YgFont_GetEhPckt(), 2);
+#endif
         }
         return list;
     } else {

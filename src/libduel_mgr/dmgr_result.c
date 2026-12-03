@@ -1089,6 +1089,12 @@ unsigned int *(*dmgr_res_pages[4])(unsigned int *list, int x) = {
 };
 unsigned short dmgr_res_tab_text[4] = { 0xF6, 0xF7, 0xF8, 0xF9 };
 
+/* JP prints the footer without fitting */
+#if VERSION == VERSION_JP
+#define RES_PRINT YgFont_PrintLine64
+#else
+#define RES_PRINT YgFont_PrintLineFit64
+#endif
 unsigned int *dmgr_res_draw_footer(unsigned int *list)
 {
     void *left = 0;
@@ -1160,17 +1166,22 @@ unsigned int *dmgr_res_draw_footer(unsigned int *list)
     YgFont_SetDefaultColor(0xFFFFFFFF);
     YgFont_SetEhPckt(list);
     if (left != 0) {
-        YgFont_PrintLineFit64(0x400, 0x4040, ((0x1E0 - w) / 2 - 0x10) * 0x40, left);
+        RES_PRINT(0x400, 0x4040, ((0x1E0 - w) / 2 - 0x10) * 0x40, left);
     }
     if (mid != 0) {
         tw = (YgFont_GetStrWidth(mid) >> 6) + 1;
-        YgFont_PrintLineFit64((0xF0 - tw / 2) * 0x40, 0x4040, w << 6, mid);
+        RES_PRINT((0xF0 - tw / 2) * 0x40, 0x4040, w << 6, mid);
     }
     if (right != 0) {
+#if VERSION == VERSION_JP
+        YgFont_PrintLine64((0x1D0 - ((YgFont_GetStrWidth(right) >> 6) + 1)) * 0x40, 0x4040,
+                           ((0x1E0 - w) / 2 - 0x10) * 0x40, right);
+#else
         w = ((0x1E0 - w) / 2 - 0x10) * 0x40;
         YgFont_SetSize(YgFont_GetFontSizeFit64(w, right), 0xE);
         YgFont_PrintLineFit64((0x1D0 - ((YgFont_GetStrWidth(right) >> 6) + 1)) * 0x40, 0x4040, w, right);
         YgFont_SetSize(0xE, 0xE);
+#endif
     }
     list = YgFont_GetEhPckt();
     if (left != 0 || right != 0) {
@@ -1316,9 +1327,15 @@ unsigned int *dmgr_res_page_summary(unsigned int *list, int x)
     YgFont_SetEhPckt(list);
     YgFont_SetSize(0xE, 0xE);
     YgFont_SetDefaultColor(0xFFFFFFFF);
+#if VERSION == VERSION_JP
+    YgFont_PrintLine64((l + 9) * 0x40, 0x1340, (0x1E0 - (l + 9)) * 0x40, YgSys_GetStrFromResource(dmgr_res_file(7), 2));
+    YgFont_PrintLine64((l + 0x117) * 0x40, 0x1340, (0x1E0 - (l + 0x117)) * 0x40, YgSys_GetStrFromResource(dmgr_res_file(7), 3));
+    YgFont_PrintLine64((l + 6) * 0x40, 0x2C40, (0x1E0 - (l + 6)) * 0x40, YgSys_GetStrFromResource(dmgr_res_file(7), 8));
+#else
     YgFont_PrintLineFit64((l + 9) * 0x40, 0x1340, 0x41C0, YgSys_GetStrFromResource(dmgr_res_file(7), 2));
     YgFont_PrintLineFit64((l + 0x117) * 0x40, 0x1340, 0x11C0, YgSys_GetStrFromResource(dmgr_res_file(7), 3));
     YgFont_PrintLineFit64((l + 6) * 0x40, 0x2C40, 0x41C0, YgSys_GetStrFromResource(dmgr_res_file(7), 8));
+#endif
     YgFont_SetDefaultColor(0xFF00FFFF);
     YgFont_SetSize(0xC, 0xC);
     YgFont_PrintLine64((l + 0x14b) * 0x40, 0x2D00, (0x1E0 - (l + 0x14b)) * 0x40, dmgr_res_pt);

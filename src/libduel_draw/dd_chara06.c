@@ -7,6 +7,13 @@
    (movie/<card>_summon.pmf, _attack.pmf; "_a" variants outside Japan). */
 #include "libduel_draw.h"
 
+/* JP has one cut of every movie but the last one of the Ouija board */
+#if VERSION == VERSION_JP
+#define DD_MOVIES 45
+#else
+#define DD_MOVIES 49
+#endif
+
 void *memset(void *, int, unsigned int);
 void qsort(void *base, unsigned int n, unsigned int es, int (*cmp)(const void *, const void *));
 void *bsearch(const void *key, const void *base, unsigned int n, unsigned int size, int (*cmp)(const void *, const void *));
@@ -74,7 +81,7 @@ char *dd_movie_find(int card, int kind);
 int dd_movie_cmp(const void *a, const void *b);
 int dd_movie_loaded(void *arg, int r);
 
-DdCamEntry dd_c6b_cams[5] = {
+DdCamEntry dd_c6b_cams[5] __attribute__((aligned(16))) = {
     { 40, { -44.2617378f, 2.21720529f, -11.2490053f, -0.00128113083f, 0.0609360449f, -0.00187225256f, 0.998139083f } },
     { 37, { -8.05303478f, -2.24291468f, -0.757364452f, -0.0545635372f, 0.704998374f, 0.0545636602f, 0.704998493f } },
     { 38, { -25.3654652f, 3.62398314f, -12.0894871f, -0.000238778637f, -2.45441497e-05f, 0.00227811304f, 0.999997377f } },
@@ -82,13 +89,15 @@ DdCamEntry dd_c6b_cams[5] = {
     { 41, { 0.0f, 0.0f, 0.0f, 0.0f, 0.0f, 0.0f, 1.0f } },
 };
 
-DdMovie dd_movies[49] = {
+DdMovie dd_movies[DD_MOVIES] = {
     { 6344, 0, "movie/fwm_summon.pmf" },
     { 6344, 1, "movie/fwm_attack.pmf" },
     { 6486, 0, "movie/rampart_summon.pmf" },
     { 6486, 1, "movie/rampart_attack.pmf" },
+#if VERSION >= VERSION_US
     { 106486, 0, "movie/rampart_summon_a.pmf" },
     { 106486, 1, "movie/rampart_attack_a.pmf" },
+#endif
     { 6467, 0, "movie/shining_fwm_summon.pmf" },
     { 6467, 1, "movie/shining_fwm_attack.pmf" },
     { 6639, 0, "movie/eric_summon.pmf" },
@@ -99,8 +108,10 @@ DdMovie dd_movies[49] = {
     { 6127, 1, "movie/oz_attack.pmf" },
     { 6485, 0, "movie/cyb_summon.pmf" },
     { 6485, 1, "movie/cyb_attack.pmf" },
+#if VERSION >= VERSION_US
     { 106485, 0, "movie/cyb_summon_a.pmf" },
     { 106485, 1, "movie/cyb_attack_a.pmf" },
+#endif
     { 6126, 0, "movie/ojama_summon.pmf" },
     { 6126, 1, "movie/ojama_attack.pmf" },
     { 6540, 0, "movie/armed_summon.pmf" },
@@ -134,7 +145,7 @@ DdMovie dd_movies[49] = {
     { 105224, 0, "movie/ouijaboard_final.pmf" },
 };
 
-DdCamEntry dd_c6a_cams[5] = {
+DdCamEntry dd_c6a_cams[5] __attribute__((aligned(16))) = {
     { 40, { -44.2617378f, 2.21720529f, -11.2490053f, -0.00128113385f, 0.0609360449f, -0.00187225267f, 0.998139083f } },
     { 37, { -8.05303478f, -2.24291468f, -0.757364333f, -0.0545635186f, 0.704998434f, 0.0545636788f, 0.704998434f } },
     { 38, { -25.306572f, 3.61661363f, -12.1139879f, -0.000238748864f, -2.48320393e-05f, 0.00107234565f, 0.999999404f } },
@@ -272,21 +283,31 @@ char *dd_movie_find(int card, int kind)
     DdMovie *e;
     static int dd_movie_sorted;
 
+#if VERSION == VERSION_JP
+    if (card == 5224 && YgSys_GetSaleZone() != 0)
+        card = 105224;
+#else
     if (YgSys_GetSaleZone() != 0)
         card += 100000;
+#endif
     if (dd_movie_sorted == 0) {
-        qsort(t, 49, sizeof(DdMovie), dd_movie_cmp);
+        qsort(t, DD_MOVIES, sizeof(DdMovie), dd_movie_cmp);
         dd_movie_sorted = 1;
     }
     key.card = card;
     key.kind = kind;
-    e = bsearch(&key, t, 49, sizeof(DdMovie), dd_movie_cmp);
+    e = bsearch(&key, t, DD_MOVIES, sizeof(DdMovie), dd_movie_cmp);
+#if VERSION == VERSION_JP
+    if (e == 0)
+        return 0;
+#else
     if (e == 0) {
         key.card = card - 100000;
-        e = bsearch(&key, t, 49, sizeof(DdMovie), dd_movie_cmp);
+        e = bsearch(&key, t, DD_MOVIES, sizeof(DdMovie), dd_movie_cmp);
         if (e == 0)
             return 0;
     }
+#endif
     return e->name;
 }
 

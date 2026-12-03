@@ -50,7 +50,9 @@ void tfd_pt_send_packet(TFdPacket *pk, short who, short type, short type2, short
         name = tfd_partner_by_type(type, kind, deck);
         if (name != 0) {
             YgSys_wcsncpy(pk->name, name, 0x18);
+#if VERSION >= VERSION_US
             memset(&pk->name[0x17], 0, 2);
+#endif
         }
         YgSys_wcsncpy(&pk->w38, (unsigned short *)&side, 1);
         YgSys_wcsncpy(&pk->w3a, &otype, 1);
@@ -58,17 +60,23 @@ void tfd_pt_send_packet(TFdPacket *pk, short who, short type, short type2, short
         YgSys_wcsncpy(&pk->w3e, &odk, 1);
         YgSys_wcsncpy(&pk->w40, &odeck, 1);
         YgSys_wcsncpy(pk->name2, own->deckname, 0x18);
+#if VERSION >= VERSION_US
         memset(&pk->name2[0x17], 0, 2);
+#endif
     } else {
         name = tfd_partner_by_type((short)peer->type, peer->dk, (short)peer->deck);
         YgSys_wcsncpy(&pk->w38, (unsigned short *)&side, 1);
         if (name != 0) {
             YgSys_wcsncpy(pk->name, name, 0x18);
+#if VERSION >= VERSION_US
             memset(&pk->name[0x17], 0, 2);
+#endif
         }
         if (kind != 1 && (name = tfd_partner_by_type(type, kind, deck)) != 0) {
             YgSys_wcsncpy(pk->name2, name, 0x18);
+#if VERSION >= VERSION_US
             memset(&pk->name2[0x17], 0, 2);
+#endif
         }
         YgSys_wcsncpy(&pk->w3a, (unsigned short *)&type, 1);
         YgSys_wcsncpy(&pk->w3c, (unsigned short *)&type2, 1);
@@ -475,10 +483,12 @@ void tfd_chr_setup(void)
 
     YgAdh_Game_GetMemberTotal();
     YgAdh_Game_GetMemberTotal();
+#if VERSION >= VERSION_US
     gs->slot[0].type = 0;
     gs->slot[1].type = 0;
     gs->slot[2].type = 0;
     gs->slot[3].type = 0;
+#endif
     n = 2;
     gs->rematch = 2;
     gs->kind = 1;
@@ -640,7 +650,7 @@ int tfd_get_seat(int i)
     int s;
     int r;
 
-    if (title.sub == 8) {
+    if (title.sub == TSUB(8)) {
         r = i != YgAdh_Game_GetMyID();
     } else if (YgAdh_Game_GetMemberTotal() < 3) {
         if (i == YgAdh_Game_GetMyID()) {

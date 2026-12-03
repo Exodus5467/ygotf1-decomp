@@ -1456,8 +1456,8 @@
     "0x88ef468": 143522760,
     "0x88efff8": 143525720
    },
-   "qualified": false,
-   "why": "YgSys_CardDetail_Draw_WithPosition is small"
+   "qualified": true,
+   "why": "edited for JP"
   },
   "src/main/ygsys_CardImgPack": {
    "map": {
@@ -2686,10 +2686,12 @@
     "0x8804788": 142624648,
     "0x8805bf4": 142629824,
     "0x886fd90": 143063216,
-    "0x886fe34": 143063380
+    "0x886fe34": 143063380,
+    "0x8874410": 143081244,
+    "0x8874a2c": 143082760
    },
-   "qualified": false,
-   "why": "data 0x8874410-0x8874a2c size changed (0x61c -> 0x5ec); dd_cutin_name is medium"
+   "qualified": true,
+   "why": "edited for JP"
   },
   "dd_cam": {
    "map": {
@@ -2798,10 +2800,12 @@
     "0x8870c34": 143066968,
     "0x8870d3c": 143067232,
     "0x8c5b248": 147172488,
-    "0x8c5b294": 147172564
+    "0x8c5b294": 147172564,
+    "0x8876e30": 143091984,
+    "0x8877730": 143094128
    },
-   "qualified": false,
-   "why": "data 0x8876e30-0x8877730 size changed (0x900 -> 0x860); uses dd_movies, which has no JP address; dd_movie_find is medium"
+   "qualified": true,
+   "why": "edited for JP"
   },
   "dd_chr": {
    "map": {
@@ -2834,8 +2838,8 @@
     "0x8c5b3c0": 147172864,
     "0x8c5b438": 147172984
    },
-   "qualified": false,
-   "why": "data 0x8877980-0x8878cc0 bytes differ; chr_kind3_bone_id is medium"
+   "qualified": true,
+   "why": "edited for JP"
   },
   "dd_chr_models2": {
    "map": {
@@ -5568,8 +5572,8 @@
     "0x881a14c": 142713324,
     "0x881a1d4": 142713460
    },
-   "qualified": false,
-   "why": "dmgr_main is small"
+   "qualified": true,
+   "why": "edited for JP"
   },
   "dmgr_partner": {
    "map": {
@@ -5592,8 +5596,8 @@
     "0x881b9b0": 142719184,
     "0x881bc88": 142719912
    },
-   "qualified": false,
-   "why": "dmgr_res_draw_footer is small"
+   "qualified": true,
+   "why": "edited for JP"
   }
  },
  "libduelrecord": {
@@ -5614,8 +5618,8 @@
     "0x880a5cc": 142648844,
     "0x880a5d4": 142648852
    },
-   "qualified": false,
-   "why": "drec_draw_header is medium"
+   "qualified": true,
+   "why": "edited for JP"
   },
   "drec_main": {
    "map": {
@@ -5676,8 +5680,8 @@
     "0x883c8b0": 142852528,
     "0x883c9c8": 142852808
    },
-   "qualified": false,
-   "why": "fbm_cmd_open calls another function in JP; fbm_update is close"
+   "qualified": true,
+   "why": "edited for JP"
   },
   "f_bustup": {
    "map": {
@@ -5756,10 +5760,12 @@
     "0x88274b4": 142765768,
     "0x8827c44": 142767460,
     "0x88398e4": 142840316,
-    "0x8839924": 142840380
+    "0x8839924": 142840380,
+    "0x883d650": 142855968,
+    "0x883d67c": 142855988
    },
-   "qualified": false,
-   "why": "data 0x883d650-0x883d67c size changed (0x2c -> 0x14); uses field_date_space, which has no JP address; fdate_draw is small"
+   "qualified": true,
+   "why": "edited for JP"
   },
   "f_digits": {
    "map": {
@@ -5828,10 +5834,12 @@
   "f_hour": {
    "map": {
     "0x8827fe4": 142768388,
-    "0x88290bc": 142772620
+    "0x88290bc": 142772620,
+    "0x8839924": 142840380,
+    "0x88399b4": 142840452
    },
-   "qualified": false,
-   "why": "rodata 0x8839924-0x88399b4 size changed (0x90 -> 0x48); fclk_list_item calls another function in JP; fclk_title_setup is small"
+   "qualified": true,
+   "why": "edited for JP"
   },
   "f_hud": {
    "map": {
@@ -6120,18 +6128,22 @@
   "labo_menu": {
    "map": {
     "0x8804000": 142622720,
-    "0x8804ad0": 142625444
+    "0x8804ad0": 142625444,
+    "0x8809290": 142643952,
+    "0x8809664": 142644940
    },
-   "qualified": false,
-   "why": "data 0x8809290-0x8809664 size changed (0x3d4 -> 0x3e0); labo_main is medium"
+   "qualified": true,
+   "why": "edited for JP"
   },
   "voicetest": {
    "map": {
     "0x8804ad0": 142625444,
-    "0x88054f8": 142627988
+    "0x88054f8": 142627988,
+    "0x8809664": 142644940,
+    "0x880a5ec": 142648908
    },
-   "qualified": false,
-   "why": "data 0x8809664-0x880a5ec size changed (0xf88 -> 0xf80); uses voicetest_lang_chars, which has no JP address; voicetest_update is small"
+   "qualified": true,
+   "why": "edited for JP"
   }
  },
  "liblimitlist": {
@@ -6716,10 +6728,12 @@
   "s_ending": {
    "map": {
     "0x8810520": 142673184,
-    "0x8810ae4": 142674604
+    "0x8810ae4": 142674604,
+    "0x881d7b0": 142727216,
+    "0x881d7e8": 142727248
    },
-   "qualified": false,
-   "why": "data 0x881d7b0-0x881d7e8 size changed (0x38 -> 0x20); st_movie_play is medium"
+   "qualified": true,
+   "why": "edited for JP"
   },
   "s_ev": {
    "map": {
@@ -7039,10 +7053,12 @@
   "t_fdnet": {
    "map": {
     "0x881494c": 142689752,
-    "0x88162cc": 142696324
+    "0x88162cc": 142696324,
+    "0x882af94": 142781484,
+    "0x882afd8": 142781552
    },
-   "qualified": false,
-   "why": "rodata 0x882af94-0x882afd8 not mappable; tfd_pt_send_packet is medium"
+   "qualified": true,
+   "why": "edited for JP"
   },
   "t_fdvscpu": {
    "map": {
@@ -7057,10 +7073,12 @@
   "t_freeduel": {
    "map": {
     "0x8813ac4": 142686052,
-    "0x881494c": 142689752
+    "0x881494c": 142689752,
+    "0x882af38": 142781396,
+    "0x882af94": 142781484
    },
-   "qualified": false,
-   "why": "rodata 0x882af38-0x882af94 not mappable; uses tfd_entry_update, which has no JP address; tfd_clear is close"
+   "qualified": true,
+   "why": "edited for JP"
   },
   "t_gfx": {
    "map": {

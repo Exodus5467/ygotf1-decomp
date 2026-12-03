@@ -82,7 +82,7 @@ int tfd_populate_import(int mode)
     TFdSeat *s;
     int i;
 
-    if (mode == 4) {
+    if (mode == TSUB(4)) {
         for (i = 0; i < 9; i++) {
             s = &l->seat[i];
             e = &ip->e[i];
@@ -192,8 +192,8 @@ void tfd_update(void)
     Title *t = &title;
     TDuelCfg *d = &title.duel;
 
-    if (t->sub < 22) {
-        if (t->sub >= 3) {
+    if (t->sub < TSUB(22)) {
+        if (t->sub >= TSUB(3)) {
             if (!tfd_evt_handler(0, 0))
                 t->busy = 1;
             else
@@ -201,66 +201,68 @@ void tfd_update(void)
         }
         if (!t->busy) {
             switch (t->sub) {
+#if VERSION >= VERSION_US
             case 0:
                 tfd_entry_update();
                 break;
-            case 1:
-            case 2:
+#endif
+            case TSUB(1):
+            case TSUB(2):
                 YgAdh_Init();
-                t->sub = 3;
+                t->sub = TSUB(3);
                 break;
-            case 4:
+            case TSUB(4):
                 tfd_vscpu_update();
                 break;
-            case 5:
+            case TSUB(5):
                 tfd_cursor_update();
                 break;
-            case 6:
-            case 7:
+            case TSUB(6):
+            case TSUB(7):
                 tfd_regulation_update();
                 break;
-            case 8:
+            case TSUB(8):
                 tfd_duelist_update();
                 break;
-            case 9:
+            case TSUB(9):
                 tfd_adhoctop_update();
                 break;
-            case 10:
+            case TSUB(10):
                 tfd_pass_init();
                 break;
-            case 11:
+            case TSUB(11):
                 tfd_pass_setup_init();
                 break;
-            case 12:
+            case TSUB(12):
                 tfd_pass_join_init();
                 break;
-            case 13:
+            case TSUB(13):
                 tfd_pass_select_init();
                 break;
-            case 14:
+            case TSUB(14):
                 tfd_lobby_update();
                 break;
-            case 15:
+            case TSUB(15):
                 tfd_net_event_handler();
                 break;
-            case 16:
-            case 17:
-            case 18:
-            case 19:
+            case TSUB(16):
+            case TSUB(17):
+            case TSUB(18):
+            case TSUB(19):
                 tfd_vscpu_entry_update();
                 break;
-            case 20:
+            case TSUB(20):
                 if (t->b3038_5)
                     break;
-                t->sub = 21;
-            case 21:
+                t->sub = TSUB(21);
+            case TSUB(21):
                 tpartner_free();
                 title_module_stop();
                 tdl_ext_free(0);
                 title_goto_fade(1, 9, 7);
-                t->sub = 22;
+                t->sub = TSUB(22);
                 break;
-            case 22:
+            case TSUB(22):
                 break;
             }
         }
@@ -305,12 +307,12 @@ int tfd_evt_handler(int a, int b)
     case -1:
         YgAdh_Term();
         d->anim = 0;
-        t->sub = 20;
+        t->sub = TSUB(20);
         break;
     case 0:
-        if (t->sub == 3)
+        if (t->sub == TSUB(3))
             YgAdh_ChangeState(4);
-        else if (t->sub == 20)
+        else if (t->sub == TSUB(20))
             YgAdh_Term();
         break;
     case 5:
@@ -321,15 +323,15 @@ int tfd_evt_handler(int a, int b)
         } else if (a == 0) {
             title.duel.list.n = imps->n;
             switch (t->sub) {
-            case 3:
-                t->sub = 4;
+            case TSUB(3):
+                t->sub = TSUB(4);
                 break;
-            case 20:
+            case TSUB(20):
                 YgAdh_ChangeState(0x13);
                 break;
             }
             YgAdh_Lobby_GetGroupList(imps);
-            tfd_populate_import(4);
+            tfd_populate_import(TSUB(4));
         } else if (a == 3) {
             me.kind = o->kind;
             me.b5 = o->tag;
@@ -355,7 +357,7 @@ int tfd_evt_handler(int a, int b)
         if (a == 0) {
             YgAdh_Parent_GetMemberList(scan);
             tfd_populate_config(scan);
-            if (t->sub == 3)
+            if (t->sub == TSUB(3))
                 YgAdh_ChangeState(0x13);
         } else if (a == 6) {
             YgAdh_Parent_LockOnMember(b);
@@ -365,9 +367,9 @@ int tfd_evt_handler(int a, int b)
         }
         break;
     case 0x15:
-        if (t->sub == 4 && t->step == 12) {
+        if (t->sub == TSUB(4) && t->step == 12) {
             t->step = 0x1D;
-        } else if (t->sub == 7) {
+        } else if (t->sub == TSUB(7)) {
             YgAdh_Child_GetParentInfo(&d->host);
             o->name = d->host.name;
             o->kind = d->host.kind;
@@ -393,7 +395,7 @@ int tfd_evt_handler(int a, int b)
             t->step = 20;
             m = EUV(0x72, 0x73);
             YgSys_SndPlaySE(0x621A);
-            if (t->next_sub == 0x13)
+            if (t->next_sub == TSUB(0x13))
                 m = EUV(0x77, 0x78);
             tfd_show_msgbox(win, m);
             break;
@@ -402,11 +404,11 @@ int tfd_evt_handler(int a, int b)
         case 0x16:
             YgAdh_ChangeState(11);
             switch (t->sub) {
-            case 4:
+            case TSUB(4):
                 t->step = 11;
                 break;
-            case 5:
-            case 7:
+            case TSUB(5):
+            case TSUB(7):
                 t->step = 0x1B;
                 break;
             }
@@ -428,15 +430,15 @@ int tfd_evt_handler(int a, int b)
         if (d->u001 && t->step == 11) {
             t->step = 0x1D;
             if (!o->tag)
-                t->next_sub = 8;
+                t->next_sub = TSUB(8);
             else
-                t->next_sub = 9;
+                t->next_sub = TSUB(9);
             text_ext_reset();
         }
         break;
     case 0x1F:
         switch (t->sub) {
-        case 6:
+        case TSUB(6):
             if (t->step == 0x1C)
                 t->step = 0x1D;
             break;

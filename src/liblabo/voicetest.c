@@ -3,6 +3,7 @@
 /* Labo voice test (last entry of the debug menu): picks character / sub id / pack / voice, plays the
    matching BGM or voice, and shows the character name and the line from labo/voicetest.ehp. */
 #include "ehsys.h"
+#include "region.h"
 int YgSys_GetLang(void);
 
 void *memset(void *, int, unsigned int);
@@ -363,7 +364,9 @@ char *voicetest_npc_voice_names[53] = {
 };
 
 /* language suffix of the wordstbl files, indexed by YgSys_GetLang() */
+#if VERSION >= VERSION_US
 char voicetest_lang_chars[] = "jegfis";
+#endif
 
 /* number of values of a row */
 inline int voicetest_row_count(unsigned short row)
@@ -412,7 +415,7 @@ void voicetest_play_bgm(void)
 
 int voicetest_update(void)
 {
-    if (EhPad_Get()->b.trig & YgSys_GetAssignButton(0)) {
+    if (EhPad_Get()->b.trig & VER(0x2000, YgSys_GetAssignButton(0))) {
         unsigned short id;
         if (voicetest.chr >= 50) {
             id = (voicetest.pack + (voicetest.chr - 50) * 3) * 53 + 19778;
@@ -437,7 +440,7 @@ int voicetest_update(void)
             id = (voicetest.pack + (c - 2) * 3) * 144 + 338;
         }
         YgSys_SndPlaySE(id + voicetest.voice);
-    } else if (EhPad_Get()->b.trig & YgSys_GetAssignButton(1)) {
+    } else if (EhPad_Get()->b.trig & VER(0x4000, YgSys_GetAssignButton(1))) {
         return 1;
     } else if (EhPad_Get()->b.trig & 0x1000) {
         voicetest_play_bgm();
@@ -539,7 +542,11 @@ void voicetest_draw_line(void)
 
     sprintf(buf, "chr%03d%02d_voiceidchgtbl.bin", voicetest.chr, voicetest.sub);
     chg = EhFolder_SearchFile(voicetest.ehp, buf, 0);
+#if VERSION == VERSION_JP
+    sprintf(buf, "chr%03d%02d_wordstbl_j.bin", voicetest.chr, voicetest.sub);
+#else
     sprintf(buf, "chr%03d%02d_wordstbl_%c.bin", voicetest.chr, voicetest.sub, voicetest_lang_chars[YgSys_GetLang()]);
+#endif
     words = EhFolder_SearchFile(voicetest.ehp, buf, 0);
     if (chg == 0 || words == 0)
         return;

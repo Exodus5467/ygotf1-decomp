@@ -4,6 +4,7 @@
    gmodule on demand (password machine, card shop, album, duelist list, ...) or opens the voice test. */
 #include "psp.h"
 #include "ehsys.h"
+#include "region.h"
 
 typedef int (*EhfileCallback)(void *arg, int result);
 
@@ -73,7 +74,7 @@ extern char labo_scene_data[];    /* .bss 0x0880A600 */
 static const char labo_module_names[9][32];
 static void (*const labo_draw_table[12])(void);
 static const char labo_menu_items[9][64];
-static const char labo_title[16];
+static const char labo_title[VER(24, 16)];
 static const char labo_cursor_mark[3];
 
 void labo_main(void);
@@ -103,10 +104,10 @@ void labo_main(void)
         switch (labo.state) {
         case 1:
             pad = EhPad_Get();
-            if (pad->b.trig & YgSys_GetAssignButton(1)) {
+            if (pad->b.trig & VER(0x4000, YgSys_GetAssignButton(1))) {
                 YgFade_FadeOut(1, 0xFF000000, 16);
                 labo.state = 11;
-            } else if (pad->b.trig & YgSys_GetAssignButton(0)) {
+            } else if (pad->b.trig & VER(0x2000, YgSys_GetAssignButton(0))) {
                 int arg = 1;
                 if (labo.cursor == 8) {
                     voicetest_load();
@@ -386,9 +387,25 @@ static void (*const labo_draw_table[12])(void) = {
 };
 
 static const char labo_menu_items[9][64] = {
+#if VERSION == VERSION_JP
+    "\x83\x70\x83\x58\x83\x8f\x81\x5b\x83\x68\x83\x7d\x83\x56\x81\x5b\x83\x93", /* パスワードマシーン */
+    "\x83\x8c\x83\x93\x83\x5e\x83\x8b\x83\x4a\x83\x45\x83\x93\x83\x5e\x81\x5b", /* レンタルカウンター */
+    "\x83\x4a\x81\x5b\x83\x68\x95\xcf\x8a\xb7\x83\x7d\x83\x56\x81\x5b\x83\x93", /* カード変換マシーン */
+    "\x83\x4a\x81\x5b\x83\x68\x83\x41\x83\x8b\x83\x6f\x83\x80", /* カードアルバム */
+    "\x83\x4c\x83\x83\x83\x89\x83\x4e\x83\x5e\x81\x5b\x96\xbc\x8a\xd3", /* キャラクター名鑑 */
+    "\x83\x66\x83\x85\x83\x47\x83\x8a\x83\x58\x83\x67\x94\xd4\x95\x74", /* デュエリスト番付 */
+    "\x8b\xd6\x8e\x7e\x81\x45\x90\xa7\x8c\xc0\x83\x4a\x81\x5b\x83\x68\x83\x8a\x83\x58\x83\x67", /* 禁止・制限カードリスト */
+    "\x83\x60\x83\x85\x81\x5b\x83\x67\x83\x8a\x83\x41\x83\x8b\x83\x8a\x83\x58\x83\x67", /* チュートリアルリスト */
+    "\x91\xe4\x8e\x8c\x83\x60\x83\x46\x83\x62\x83\x4e", /* 台詞チェック */
+#else
     "Password Machine", "Rental", "Card Convert Machine", "Card Album", "List of Duelists",
     "Duel Ranking", "Forbidden/Limited Card List", "Tutorial", "Japanese Only",
+#endif
 };
 
+#if VERSION == VERSION_JP
+static const char labo_title[24] = "\x8c\xa4\x8b\x86\x8f\x8a\x83\x66\x83\x6f\x83\x62\x83\x4f\x83\x81\x83\x6a\x83\x85\x81\x5b"; /* 研究所デバッグメニュー */
+#else
 static const char labo_title[16] = "Labo Debug Menu";
+#endif
 static const char labo_cursor_mark[3] = "\x81\x9f";
