@@ -51,6 +51,12 @@ void tut_frame(void);
 int tut_is_finished(void);
 int tut_get_lock(void);
 
+#if VERSION >= VERSION_EU
+char *strcpy(char *, const char *);
+char *strcat(char *, const char *);
+int YgSys_GetLang(void);
+#endif
+
 /* this module */
 void dmgr_menu_draw(void);
 void dmgr_result_draw(void);
@@ -93,15 +99,26 @@ int dmgr_net_lost(void);
 unsigned int dmgr_mode_tab[4][2] = {
     { 0, 0 }, { 0x44CEED80, 0x44CFA3D1 }, { 0x44CF13CB, 0x44CEF7C6 }, { 0x44CFE1E6, 0x44CEEF52 },
 };
-DmgrBgm dmgr_bgm_sets[6] = {
+#if VERSION >= VERSION_EU
+/* EU: the tutorial's set is the last entry of the table */
+#define TUTORIAL_BGM dmgr_bgm_sets[6]
+#else
+#define TUTORIAL_BGM dmgr_tutorial_bgm
+#endif
+DmgrBgm dmgr_bgm_sets[EUV(6, 7)] = {
     { { 0, 0, 0 }, { 0, 0, 0 } },
     { { 0x30, 0x31, 0x32 }, { 9, 0xA, 9 } },
     { { 0x30, 0x31, 0x32 }, { 9, 0xA, 9 } },
     { { 0x33, 0x34, 0x35 }, { 9, 0xA, 9 } },
     { { 0x36, 0x37, 0x38 }, { 9, 0xB, 9 } },
     { { 0x39, 0x3A, 0x3B }, { 9, 0xB, 9 } },
+#if VERSION >= VERSION_EU
+    { { 0x25, 0x25, 0x25 }, { 0x25, 0x25, 0x25 } },
+#endif
 };
+#if VERSION < VERSION_EU
 DmgrBgm dmgr_tutorial_bgm = { { 0x25, 0x25, 0x25 }, { 0x25, 0x25, 0x25 } };
+#endif
 
 int dmgr_main(void);
 int dmgr_exit(void);
@@ -415,6 +432,15 @@ int dmgr_exit(void)
     YgSys_SndSilentOFF();
 }
 
+#if VERSION >= VERSION_EU
+/* -O4,s loads the constant from .rodata; the original has it right after dmgr_draw's jump table, and a literal
+   would go to the end of the object's .rodata */
+extern const float dmgr_frame_time;
+#define FRAME_TIME dmgr_frame_time
+#else
+#define FRAME_TIME (1.0f / 30.0f)
+#endif
+
 int dmgr_draw(void)
 {
     unsigned int size;
@@ -437,7 +463,7 @@ int dmgr_draw(void)
         YgSys_xDuel_ResetBusyALL();
         dd_api_nop1();
         dd_api_update();
-        dd_api_nop2(1.0f / 30.0f);
+        dd_api_nop2(FRAME_TIME);
         dmgr_events_draw();
         dmgr_answer_time_update();
         break;
@@ -448,7 +474,7 @@ int dmgr_draw(void)
             YgSys_xDuel_ResetBusyALL();
             dd_api_nop1();
             dd_api_update();
-            dd_api_nop2(1.0f / 30.0f);
+            dd_api_nop2(FRAME_TIME);
             dmgr_events_draw();
         }
         break;
@@ -480,6 +506,10 @@ int dmgr_draw(void)
     dmgr_fade_update();
 }
 
+#if VERSION >= VERSION_EU
+const float dmgr_frame_time = 1.0f / 30.0f;
+#endif
+
 int dmgr_state_exit(void)
 {
 }
@@ -499,12 +529,43 @@ void dmgr_start_free(void)
     dmgr.start_loaded = 0;
 }
 
+#if VERSION >= VERSION_EU
+#define START_PACK path     /* one pack per language */
+#else
+#define START_PACK "start/start_all.ehp"
+#endif
+
 void dmgr_start_load(void)
 {
+#if VERSION >= VERSION_EU
+    char path[0x40];
+
+#endif
     YgSys_GetDuelSettingPtr();
     dmgr_start_free();
-    dmgr.start_buf = EhHeap_Alloc(dmgr.heap, EhFile_GetFileSize(4, "start/start_all.ehp"));
-    EhFile_NbRead(4, "start/start_all.ehp", dmgr.start_buf, 0x1C8000, dmgr_start_read_done,
+#if VERSION >= VERSION_EU
+    memset(path, 0, sizeof path);
+    strcpy(path, "start/start_");
+    switch (YgSys_GetLang()) {
+    case 2:
+        strcat(path, "g.ehp");
+        break;
+    case 3:
+        strcat(path, "f.ehp");
+        break;
+    case 4:
+        strcat(path, "i.ehp");
+        break;
+    case 5:
+        strcat(path, "s.ehp");
+        break;
+    default:
+        strcat(path, "e.ehp");
+        break;
+    }
+#endif
+    dmgr.start_buf = EhHeap_Alloc(dmgr.heap, EhFile_GetFileSize(4, START_PACK));
+    EhFile_NbRead(4, START_PACK, dmgr.start_buf, 0x1C8000, dmgr_start_read_done,
                             dmgr.start_buf);
 }
 
@@ -562,14 +623,10 @@ int dmgr_view_player(void)
 
 void dmgr_sound_reset(void)
 {
-    int n;
-
     memset(YgSys_GetDuelResultLatestPtr(), 0, 0x2A0);
     YgSys_SndStopAll();
-    n = YgSys_SndGetPlayingNumBGM();
-    while (n + YgSys_SndGetPlayingNumSE() != 0) {
+    while (YgSys_SndGetPlayingNumBGM() + YgSys_SndGetPlayingNumSE() != 0) {
         blkVSync();
-        n = YgSys_SndGetPlayingNumBGM();
     }
     YgSys_SndUnLoadPackAll();
     YgSys_SndLoadPack(0x14A);
@@ -670,9 +727,10 @@ int dmgr_load_modules(void)
             return 0;
         }
         for (i = 0; i < setup.n; i++) {
+            s = &gs->slot[i];
             setup.type[i] = gs->slot[i].type;
             setup.type2[i] = gs->slot[i].type2;
-            setup.deck[i] = SLOT_RECIPE(&gs->slot[i]);
+            setup.deck[i] = SLOT_RECIPE(s);
         }
         switch (gs->partner_mode) {
         case 1:
@@ -763,8 +821,8 @@ void dmgr_tutorial(void)
         }
         tut_init(gs->tutorial, dmgr_tutorial_start_cb, dmgr_host_cb);
         for (done = 0; done < 3; done++) {
-            q->bgm.a[done] = dmgr_tutorial_bgm.a[done];
-            q->bgm.b[done] = dmgr_tutorial_bgm.b[done];
+            q->bgm.a[done] = TUTORIAL_BGM.a[done];
+            q->bgm.b[done] = TUTORIAL_BGM.b[done];
         }
         dmgr.sub++;
         break;
@@ -1056,10 +1114,10 @@ void dmgr_answer_time_update(void)
                 }
             }
         }
-        for (i = 0; i < 4; i++, t++) {
-            if (*t == 0) {
+        for (k = 0; k < 4; k++) {
+            if (t[k] == 0) {
                 duel_0884CE44();
-                switch (i) {
+                switch (k) {
                 case 0:
                 case 2:
                     duel_0884CEBC(0);

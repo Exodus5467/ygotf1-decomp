@@ -43,14 +43,14 @@ Sample of up to 6 differing (small/medium/large) functions with US C per module,
 
 **Inferred:** BOOT, `libduel_eng`, `libduel_draw` and `libdeck_swap` were rebuilt with `-O4,s` for EU; the remaining
 gmodules keep `-O4,p` (their identical functions are identical under the `,p` codegen) and differ by real code changes, mostly the
-UI of a 5-language release (text placement, language tables). `libduel_mgr` is mixed (1 of 6 sampled functions matched with `,s`),
-so it stays at `-O4,p` at the module level and will use per-file overrides where needed.
+UI of a 5-language release (text placement, language tables). `libduel_mgr` was first taken for mixed (1 of 6 sampled functions
+matched with `,s`); tested file by file on 2026-12-03 it is `-O4,s` in all five files (see the last section).
 
 ## Consequences for the build (inferred)
 
 - Per-version, per-module (and optional per-file) optimization flags live in `config/<v>/flags.json`, read by `tools/version.py`
   `opt_flags(version, module, file_id)` and shared by the `Makefile` and `tools/`: `config/eu/flags.json` sets `-O4,s` for BOOT,
-  `libduel_eng`, `libduel_draw`, and `libdeck_swap`, and leaves `libduel_mgr` (mixed) and the other 17 gmodules at `-O4,p`.
+  `libduel_eng`, `libduel_draw`, `libduel_mgr` and `libdeck_swap`, and leaves the other 17 gmodules at `-O4,p`.
 - The EU symbol table can be generated like JP's (`tools/region_gen.py` from `symbols/us`), but `region_map.py` will under-count
   identical functions for the `,s` modules: it compares code, and the same C gives different code. A better map for those
   modules compiles the US C with `-O4,s` first and compares that against EU.
@@ -119,3 +119,40 @@ EU tables (all-asm baseline, 2026-12-01): `python3 tools/region_gen.py --us buil
   (a `short` at +0x34C4 that state 40 reads while drawing). The title screen has a second save-load sub-state (6),
   shifting later sub ids (`TSCR`).
 - The hour picker shows 24-hour time; AM/PM is still looked up and not printed.
+
+## `libduel_mgr` (2026-12-03)
+
+All five files compile as C for EU with `-O4,s` (233/233 files tried so far; `libdeck_swap`, `libduel_eng`, `libduel_draw` and BOOT
+are still asm). Functions matching before any edit, by `check_file.py`, `-O4,p` / `-O4,s`: event 24/27 of 31, janken 18/22 of 26,
+main 13/17 of 23, partner 30/33 of 38, result 22/32 of 40.
+
+### Code shapes: `,s` against `,p` from one source
+
+- **`,s` shows the loops that `,p` hides.** Most differences were in our C, not in the game: the US source had spelled out what
+  `-O4,p` did to a plain loop (unrolling, an extra pointer, an extra counter). Writing the plain form back matches all versions:
+  `for (i = 0; i < 3; i++) { c = &card[side][i]; c->cur = c->to; }` instead of three copies (`dmgr_jk_cards_move`, `dmgr_jk_pick`),
+  `pos.v[i].x` instead of `p[0]; p += 2`, `t->ids[n++] = i` with one counter instead of two, `while (f() + g())` instead of a
+  variable read before and at the end of the loop.
+- **One variable for two jobs.** `dmgr_ev_start` and `dmgr_ev_end` use the same local as swap temporary and as loop index;
+  `dmgr_answer_time_update` reuses its slot variable as the last loop's index; `dmgr_ev_attack` has one variable for the cut-in
+  kind and the pose. With two variables `,p` still matched and `,s` did not (or the reverse).
+- A pointer moved along with the index (`e++`) is in the source only where the US code has it; one declared per block and
+  one per function give different saved registers (`dmgr_pt_draw_faces`, `dmgr_pt_draw_names`, `dmgr_pt_draw_decks`).
+- Three places still need a version switch that is only about code shape: `dmgr_pt_draw_frames` and the mode 10 block of
+  `dmgr_pt_draw_names` (pointers for JP/US, indices for EU) and the partner count of `dmgr_result_init`.
+- **Float literals.** `,s` loads `1.0f / 30.0f` from `.rodata` where `,p` builds it with `lui/ori`. Our mwcc puts the literal at the
+  end of the object's `.rodata`; the original has it right after `dmgr_draw`'s jump table. `extern const float x;` before the function
+  and `const float x = ...;` after it gives that order. Why the original is ordered that way is **unknown**.
+
+### Data blocks
+
+- A rodata start can be off by one word and still "map": `dmgr_main`'s starts at 0x08819EA0 (the map gave 0x08819EA4), because the
+  jump table's first words repeat. The whole module then shifts by 4 bytes.
+
+### What EU changed
+
+- The start menu reads one pack per language (`start/start_g.ehp`, `_f`, `_i`, `_s`, `_e`) instead of `start_all.ehp`.
+- The tutorial's music set is entry 6 of `dmgr_bgm_sets`.
+- The result pages count text lines, not entries, for the scroll limit and the scroll bar, since an entry can take several lines.
+  The "waiting for the other player" window ignores input.
+- `GameState` is 0x750 bytes (four `PlayerSlot`s of 0x18C).

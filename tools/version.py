@@ -100,9 +100,9 @@ def selftest():
         for m in ("BOOT", "libduel_eng", "libduel_mgr", "libhtml_view"):
             assert opt_flags(v, m) == "-O4,p"
         assert opt_flags(v, "BOOT", "src/BOOT/common/ehsys/ehgim.c") == "-O4,p"
-    for m in ("BOOT", "libduel_eng", "libduel_draw", "libdeck_swap"):
+    for m in ("BOOT", "libduel_eng", "libduel_draw", "libduel_mgr", "libdeck_swap"):
         assert opt_flags("eu", m) == "-O4,s", m
-    for m in ("libduel_mgr", "libhtml_view", "libtitle", "libfield", "libstory"):
+    for m in ("libhtml_view", "libtitle", "libfield", "libstory"):
         assert opt_flags("eu", m) == "-O4,p", m
     assert opt_flags("eu", "libduel_eng", "field_count") == "-O4,s"
     assert opt_flags("eu", "libduel_eng", "src/libduel_eng/field_count.c") == "-O4,s"
@@ -112,7 +112,7 @@ def selftest():
     try:
         _flags_cache["eu"] = {
             "default": "-O4,p",
-            "modules": {"BOOT": "-O4,s"},
+            "modules": {"BOOT": "-O4,s", "libduel_mgr": "-O4,p"},
             "files": {"libduel_mgr/some_file": "-O4,s", "BOOT/common/ehsys/ehgim": "-O4,p"},
         }
         assert opt_flags("eu", "libduel_mgr") == "-O4,p"

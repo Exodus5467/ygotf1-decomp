@@ -4,7 +4,8 @@
   "BOOT": "-O4,s",
   "libdeck_swap": "-O4,s",
   "libduel_draw": "-O4,s",
-  "libduel_eng": "-O4,s"
+  "libduel_eng": "-O4,s",
+  "libduel_mgr": "-O4,s"
  },
  "files": {}
 }

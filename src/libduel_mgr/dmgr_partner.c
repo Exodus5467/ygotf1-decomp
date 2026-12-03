@@ -12,7 +12,9 @@ typedef struct DmgrSpr {               /* a sprite of the panel textures, 10 byt
     short r[4];                        /* u, v, w, h */
 } DmgrSpr;
 
-typedef struct DmgrS8 { short v[8]; } DmgrS8;   /* position tables copied to the stack whole */
+typedef struct DmgrXY { short x, y; } DmgrXY;
+typedef struct DmgrXY4 { DmgrXY v[4]; } DmgrXY4;   /* position tables copied to the stack whole */
+typedef struct DmgrXY2 { DmgrXY v[2]; } DmgrXY2;
 typedef struct DmgrS4 { short v[4]; } DmgrS4;
 typedef struct DmgrS2 { short v[2]; } DmgrS2;
 typedef struct DmgrPtGims { char n[10][0x40]; } DmgrPtGims;
@@ -698,82 +700,81 @@ unsigned int *dmgr_pt_draw_faces(unsigned int *list, int mode)
     DmgrPtView *pt = (DmgrPtView *)&dmgr_pt->net;
     DmgrPtEnt *e;
     int dy = 0;
-    short x;
-    int r;
     int i;
+    int r;
 
     if ((unsigned int)(mode - 8) < 2) {
         dy = 10;
     }
     if (mode == 1 || mode == 5 || mode == 8) {
-        DmgrS4 pos = *(DmgrS4 *)dmgr_pt_face_pos2;
+        DmgrXY2 pos = *(DmgrXY2 *)dmgr_pt_face_pos2;
         DmgrS2 spr = *(DmgrS2 *)dmgr_pt_face_spr2;
-        short *p = pos.v;
-        short *k = spr.v;
+        short x;
 
-        for (i = 0, e = pt->ent; i < 2; p += 2, k++, i++, e++) {
+        for (i = 0, e = pt->ent; i < 2; i++, e++) {
             r = dmgr_pt_flip(mode, i);
             if (r != 0) {
-                x = r + p[0];
+                x = r + pos.v[i].x;
             } else {
-                x = p[0];
+                x = pos.v[i].x;
             }
-            list = dmgr_pt_sprite_def(list, *k, x, (short)(dy + p[1]));
+            list = dmgr_pt_sprite_def(list, spr.v[i], x, (short)(dy + pos.v[i].y));
             if (e->kind > 0) {
-                list = dmgr_pt_draw_face(list, mode, pt->ent[i].kind, pt->ent[i].type2, (short)(x + 3), (short)(dy + (p[1] + 3)));
+                list = dmgr_pt_draw_face(list, mode, pt->ent[i].kind, pt->ent[i].type2, (short)(x + 3), (short)(dy + (pos.v[i].y + 3)));
             }
         }
     } else if (mode == 10) {
-        DmgrS4 pos = *(DmgrS4 *)dmgr_pt_face_pos10;
-        short *p = pos.v;
+        DmgrXY2 pos = *(DmgrXY2 *)dmgr_pt_face_pos10;
+        short x;
 
-        for (i = 0; i < 2; i++, p += 2) {
+        for (i = 0; i < 2; i++) {
             e = &pt->ent[i];
             r = dmgr_pt_flip(mode, i);
             if (r != 0) {
-                x = r + p[0];
+                x = r + pos.v[i].x;
             } else {
-                x = p[0];
+                x = pos.v[i].x;
             }
             if (e->kind > 0) {
-                list = dmgr_pt_draw_face(list, mode, pt->ent[i].kind, pt->ent[i].type2, (short)(x + 3), (short)(p[1] + 3));
+                list = dmgr_pt_draw_face(list, mode, pt->ent[i].kind, pt->ent[i].type2, (short)(x + 3), (short)(pos.v[i].y + 3));
             }
         }
     } else {
-        DmgrS8 pos = *(DmgrS8 *)dmgr_pt_face_pos4;
+        DmgrXY4 pos = *(DmgrXY4 *)dmgr_pt_face_pos4;
         DmgrS4 spr = *(DmgrS4 *)dmgr_pt_face_spr4;
-        short *p;
-        short *k = spr.v;
 
         if (mode == 3) {
-            for (i = 0, e = pt->ent, p = pos.v; i < 4; p += 2, k++, i++, e++) {
+            DmgrPtEnt *e;
+            short x;
+
+            for (i = 0, e = pt->ent; i < 4; i++, e++) {
                 if (i % 2 == 0) {
                     r = dmgr_pt_flip(mode, i);
                     if (r != 0) {
-                        x = r + p[0];
+                        x = r + pos.v[i].x;
                     } else {
-                        x = p[0];
+                        x = pos.v[i].x;
                     }
-                    list = dmgr_pt_sprite_def(list, *k, x, p[1]);
+                    list = dmgr_pt_sprite_def(list, spr.v[i], x, pos.v[i].y);
                     if (e->kind == 1) {
-                        list = dmgr_pt_draw_face(list, mode, pt->ent[i].kind, pt->ent[i].type2, (short)(x + 3), (short)(dy + (p[1] + 3)));
+                        list = dmgr_pt_draw_face(list, mode, pt->ent[i].kind, pt->ent[i].type2, (short)(x + 3), (short)(dy + (pos.v[i].y + 3)));
                     }
                 }
             }
         } else {
-            short *q;
-            int j;
+            DmgrPtEnt *e;
+            short x;
 
-            for (j = 0, e = pt->ent, q = pos.v; j < 4; q += 2, k++, j++, e++) {
-                r = dmgr_pt_flip(mode, j);
+            for (i = 0, e = pt->ent; i < 4; i++, e++) {
+                r = dmgr_pt_flip(mode, i);
                 if (r != 0) {
-                    x = r + q[0];
+                    x = r + pos.v[i].x;
                 } else {
-                    x = q[0];
+                    x = pos.v[i].x;
                 }
-                list = dmgr_pt_sprite_def(list, *k, x, (short)(dy + q[1]));
+                list = dmgr_pt_sprite_def(list, spr.v[i], x, (short)(dy + pos.v[i].y));
                 if (e->kind > 0) {
-                    list = dmgr_pt_draw_face(list, mode, pt->ent[j].kind, pt->ent[j].type2, (short)(x + 3), (short)(dy + (q[1] + 3)));
+                    list = dmgr_pt_draw_face(list, mode, pt->ent[i].kind, pt->ent[i].type2, (short)(x + 3), (short)(dy + (pos.v[i].y + 3)));
                 }
             }
         }
@@ -789,80 +790,85 @@ unsigned int *dmgr_pt_draw_names(unsigned int *list, int mode)
 {
     DmgrPtView *pt = (DmgrPtView *)&dmgr_pt->net;
     DmgrPtEnt *e;
-    int x;
-    int r;
     int i;
+    int x;
     int dy = 0;
+    int r;
 
     if ((unsigned int)(mode - 8) < 2) {
         dy = 10;
     }
     if (mode == 1 || mode == 5 || mode == 8) {
-        DmgrS4 pos = *(DmgrS4 *)dmgr_pt_name_pos2;
-        short *p = pos.v;
+        DmgrXY2 pos = *(DmgrXY2 *)dmgr_pt_name_pos2;
 
-        for (i = 0, e = pt->ent; i < 2; p += 2, i++, e++) {
+        for (i = 0, e = pt->ent; i < 2; i++, e++) {
             r = dmgr_pt_flip(mode, i);
             if (r != 0) {
-                x = r + p[0];
+                x = r + pos.v[i].x;
             } else {
-                x = p[0];
+                x = pos.v[i].x;
             }
-            list = dmgr_pt_sprite_def(list, 4, x, dy + p[1]);
+            list = dmgr_pt_sprite_def(list, 4, x, dy + pos.v[i].y);
             if (e->kind > 0) {
-                list = dmgr_pt_draw_name(list, &pt->ent[i], x + 0x12, dy + (p[1] + 5), 0x6D, 0);
+                list = dmgr_pt_draw_name(list, &pt->ent[i], x + 0x12, dy + (pos.v[i].y + 5), 0x6D, 0);
             }
         }
     } else if (mode == 10) {
-        DmgrS4 pos = *(DmgrS4 *)dmgr_pt_name_pos10;
-        short *p = pos.v;
-        DmgrPtEnt *f;
-        int j;
+        DmgrXY2 pos = *(DmgrXY2 *)dmgr_pt_name_pos10;
+#if VERSION >= VERSION_EU
+#define NAME_POS pos.v[i]
+#define NAME_NEXT
+#else
+#define NAME_POS (*p)
+#define NAME_NEXT p++,
+        DmgrXY *p = pos.v;
+#endif
+        DmgrPtEnt *e;
 
-        for (j = 0, f = pt->ent; j < 2; p += 2, j++, f++) {
-            r = dmgr_pt_flip(mode, j);
+        for (i = 0, e = pt->ent; i < 2; NAME_NEXT i++, e++) {
+            r = dmgr_pt_flip(mode, i);
             if (r != 0) {
-                x = r + p[0];
+                x = r + NAME_POS.x;
             } else {
-                x = p[0];
+                x = NAME_POS.x;
             }
-            if (f->kind > 0) {
-                list = dmgr_pt_draw_name(list, &pt->ent[j], x + 0x12, p[1] + 5, 0x6D, 0);
+            if (e->kind > 0) {
+                list = dmgr_pt_draw_name(list, &pt->ent[i], x + 0x12, NAME_POS.y + 5, 0x6D, 0);
             }
         }
     } else {
-        DmgrS8 pos = *(DmgrS8 *)dmgr_pt_name_pos4;
-        short *p;
+        DmgrXY4 pos = *(DmgrXY4 *)dmgr_pt_name_pos4;
 
         if (mode == 3) {
-            for (i = 0, e = pt->ent, p = pos.v; i < 4; p += 2, i++, e++) {
+            DmgrPtEnt *e;
+
+            for (i = 0, e = pt->ent; i < 4; i++, e++) {
                 if (i % 2 == 0) {
                     r = dmgr_pt_flip(mode, i);
                     if (r != 0) {
-                        x = r + p[0];
+                        x = r + pos.v[i].x;
                     } else {
-                        x = p[0];
+                        x = pos.v[i].x;
                     }
-                    list = dmgr_pt_sprite_def(list, 4, x, dy + p[1]);
+                    list = dmgr_pt_sprite_def(list, 4, x, dy + pos.v[i].y);
                     if (e->kind == 1) {
-                        list = dmgr_pt_draw_name(list, &pt->ent[i], x + 0x12, dy + (p[1] + 5), 0x6D, 0);
+                        list = dmgr_pt_draw_name(list, &pt->ent[i], x + 0x12, dy + (pos.v[i].y + 5), 0x6D, 0);
                     }
                 }
             }
         } else {
-            short *q;
-            int j;
+            DmgrPtEnt *e;
 
-            for (j = 0, e = pt->ent, q = pos.v; j < 4; q += 2, j++, e++) {
-                r = dmgr_pt_flip(mode, j);
+            for (i = 0, e = pt->ent; i < 4; i++, e++) {
+                r = dmgr_pt_flip(mode, i);
                 if (r != 0) {
-                    x = r + q[0];
+                    x = r + pos.v[i].x;
                 } else {
-                    x = q[0];
+                    x = pos.v[i].x;
                 }
-                list = dmgr_pt_sprite_def(list, 4, x, dy + q[1]);
+                list = dmgr_pt_sprite_def(list, 4, x, dy + pos.v[i].y);
                 if (mode != 3 && e->kind > 0) {
-                    list = dmgr_pt_draw_name(list, &pt->ent[j], x + 0x12, dy + (q[1] + 5), 0x6D, 0);
+                    list = dmgr_pt_draw_name(list, &pt->ent[i], x + 0x12, dy + (pos.v[i].y + 5), 0x6D, 0);
                 }
             }
         }
@@ -905,68 +911,64 @@ unsigned int *dmgr_pt_draw_decks(unsigned int *list, int mode)
 {
     DmgrPtView *pt = (DmgrPtView *)&dmgr_pt->net;
     DmgrPtEnt *e;
+    int i;
     int dy = 0;
     int x;
     int r;
-    int i;
 
     if ((unsigned int)(mode - 8) < 2) {
         dy = 10;
     }
     if (mode == 1 || mode == 5 || mode == 8) {
-        DmgrS4 pos = *(DmgrS4 *)dmgr_pt_deck_pos2;
+        DmgrXY2 pos = *(DmgrXY2 *)dmgr_pt_deck_pos2;
         DmgrS2 spr = *(DmgrS2 *)dmgr_pt_deck_spr2;
-        short *p = pos.v;
-        short *k = spr.v;
 
-        for (i = 0, e = pt->ent; i < 2; p += 2, k++, i++, e++) {
+        for (i = 0, e = pt->ent; i < 2; i++, e++) {
             r = dmgr_pt_flip(mode, i);
             if (r != 0) {
-                x = r + p[0];
+                x = r + pos.v[i].x;
             } else {
-                x = p[0];
+                x = pos.v[i].x;
             }
-            list = dmgr_pt_sprite_def(list, *k, x, dy + p[1]);
+            list = dmgr_pt_sprite_def(list, spr.v[i], x, dy + pos.v[i].y);
             if (e->kind > 0) {
-                list = dmgr_pt_draw_deck(list, i, &pt->ent[i], x + 0x12, dy + (p[1] + 5), 0x7B);
+                list = dmgr_pt_draw_deck(list, i, &pt->ent[i], x + 0x12, dy + (pos.v[i].y + 5), 0x7B);
             }
         }
     } else if (mode != 10) {
-        DmgrS8 pos = *(DmgrS8 *)dmgr_pt_deck_pos4;
+        DmgrXY4 pos = *(DmgrXY4 *)dmgr_pt_deck_pos4;
         DmgrS2 spr = *(DmgrS2 *)dmgr_pt_deck_spr4;
-        short *p;
         int m;
 
         if (mode == 3) {
-            for (i = 0, e = pt->ent, p = pos.v; i < 4; p += 2, i++, e++) {
+            for (i = 0, e = pt->ent; i < 4; i++, e++) {
                 m = i % 2;
                 if (m == 0) {
                     r = dmgr_pt_flip(mode, i);
                     if (r != 0) {
-                        x = r + p[0];
+                        x = r + pos.v[i].x;
                     } else {
-                        x = p[0];
+                        x = pos.v[i].x;
                     }
-                    list = dmgr_pt_sprite_def(list, spr.v[m], x, dy + p[1]);
+                    list = dmgr_pt_sprite_def(list, spr.v[m], x, dy + pos.v[i].y);
                     if ((mode != 3 && e->kind > 0) || (mode == 3 && e->kind == 1)) {
-                        list = dmgr_pt_draw_deck(list, i, &pt->ent[i], x + 0x12, dy + (p[1] + 5), 0x7B);
+                        list = dmgr_pt_draw_deck(list, i, &pt->ent[i], x + 0x12, dy + (pos.v[i].y + 5), 0x7B);
                     }
                 }
             }
         } else {
-            short *q;
-            int j;
+            DmgrPtEnt *e;
 
-            for (j = 0, e = pt->ent, q = pos.v; j < 4; q += 2, j++, e++) {
-                r = dmgr_pt_flip(mode, j);
+            for (i = 0, e = pt->ent; i < 4; i++, e++) {
+                r = dmgr_pt_flip(mode, i);
                 if (r != 0) {
-                    x = r + q[0];
+                    x = r + pos.v[i].x;
                 } else {
-                    x = q[0];
+                    x = pos.v[i].x;
                 }
-                list = dmgr_pt_sprite_def(list, spr.v[j % 2], x, dy + q[1]);
+                list = dmgr_pt_sprite_def(list, spr.v[i % 2], x, dy + pos.v[i].y);
                 if (mode != 3 && e->kind > 0) {
-                    list = dmgr_pt_draw_deck(list, j, &pt->ent[j], x + 0x12, dy + (q[1] + 5), 0x7B);
+                    list = dmgr_pt_draw_deck(list, i, &pt->ent[i], x + 0x12, dy + (pos.v[i].y + 5), 0x7B);
                 }
             }
         }
@@ -1051,14 +1053,54 @@ unsigned int *dmgr_pt_draw_deck(unsigned int *list, int i, DmgrPtEnt *e, int x, 
 short dmgr_pt_frame_pos[8] = { 0x5A, 0xA8, 0x5A, 0x47, 0x138, 0xA8, 0x138, 0x47 };
 short dmgr_pt_frame_spr[4] = { 7, 5, 8, 6 };
 
+#if VERSION >= VERSION_EU
 unsigned int *dmgr_pt_draw_frames(unsigned int *list, int mode)
 {
-    DmgrS8 pos = *(DmgrS8 *)dmgr_pt_frame_pos;
+    DmgrXY4 pos = *(DmgrXY4 *)dmgr_pt_frame_pos;
     DmgrS4 spr = *(DmgrS4 *)dmgr_pt_frame_spr;
-    short *p;
+    int j;
+    int r;
+    int i;
+
+    switch (mode) {
+    case 2:
+    case 4:
+    case 6:
+        for (j = 0; j < 4; j++) {
+            r = dmgr_pt_flip(mode, j);
+            if (r != 0) {
+                r += pos.v[j].x;
+            } else {
+                r = pos.v[j].x;
+            }
+            list = dmgr_pt_sprite_def(list, spr.v[j], r, pos.v[j].y);
+        }
+        break;
+    case 3:
+        for (i = 0; i < 4; i++) {
+            if (i % 2 == 0) {
+                r = dmgr_pt_flip(mode, i);
+                if (r != 0) {
+                    r += pos.v[i].x;
+                } else {
+                    r = pos.v[i].x;
+                }
+                list = dmgr_pt_sprite_def(list, spr.v[i], r, pos.v[i].y);
+            }
+        }
+        break;
+    }
+    return list;
+}
+#else
+unsigned int *dmgr_pt_draw_frames(unsigned int *list, int mode)
+{
+    DmgrXY4 pos = *(DmgrXY4 *)dmgr_pt_frame_pos;
+    DmgrS4 spr = *(DmgrS4 *)dmgr_pt_frame_spr;
+    DmgrXY *p;
     short *k = spr.v;
     int j;
-    short *q;
+    DmgrXY *q;
     short *m;
     int r;
     int i;
@@ -1067,32 +1109,33 @@ unsigned int *dmgr_pt_draw_frames(unsigned int *list, int mode)
     case 2:
     case 4:
     case 6:
-        for (j = 0, q = pos.v, m = spr.v; j < 4; j++, q += 2, m++) {
+        for (j = 0, q = pos.v, m = spr.v; j < 4; j++, q++, m++) {
             r = dmgr_pt_flip(mode, j);
             if (r != 0) {
-                r += q[0];
+                r += q->x;
             } else {
-                r = q[0];
+                r = q->x;
             }
-            list = dmgr_pt_sprite_def(list, *m, r, q[1]);
+            list = dmgr_pt_sprite_def(list, *m, r, q->y);
         }
         break;
     case 3:
-        for (i = 0, p = pos.v; i < 4; i++, p += 2, k++) {
+        for (i = 0, p = pos.v; i < 4; i++, p++, k++) {
             if (i % 2 == 0) {
                 r = dmgr_pt_flip(mode, i);
                 if (r != 0) {
-                    r += p[0];
+                    r += p->x;
                 } else {
-                    r = p[0];
+                    r = p->x;
                 }
-                list = dmgr_pt_sprite_def(list, *k, r, p[1]);
+                list = dmgr_pt_sprite_def(list, *k, r, p->y);
             }
         }
         break;
     }
     return list;
 }
+#endif
 
 unsigned int *dmgr_pt_draw_face(unsigned int *list, int mode, unsigned short kind, unsigned short var, short x, short y)
 {
@@ -1409,7 +1452,7 @@ DmgrChr *dmgr_chr_find(unsigned short id)
     int mid;
     int k;
 
-    do {
+    while (lo <= hi) {
         mid = (lo + hi) / 2;
         c = &dmgr_chr_tab[mid];
         k = c->id;
@@ -1421,7 +1464,7 @@ DmgrChr *dmgr_chr_find(unsigned short id)
         } else {
             hi = mid - 1;
         }
-    } while (lo <= hi);
+    }
     return 0;
 }
 

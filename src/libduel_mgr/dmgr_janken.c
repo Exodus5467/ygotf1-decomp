@@ -160,7 +160,6 @@ int dmgr_menu_update(void)
     PlayerSlot *s;
     int mode;
     int i;
-    int off;
     int a;
     int b;
 
@@ -222,8 +221,8 @@ int dmgr_menu_update(void)
             break;
         case 1:
             if (YgAdh_Game_ActTrans128() != 0) {
-                for (i = 0, off = 0; i < 4; i++, off += sizeof(PlayerSlot)) {
-                    s = (PlayerSlot *)((char *)YgSys_GetDuelSettingPtr() + off + 0x120);
+                for (i = 0; i < 4; i++) {
+                    s = &((DmgrGameHdr *)YgSys_GetDuelSettingPtr())->slot[i];
                     {
                         unsigned char *src = dmgr_jk->netbuf + s->net_id * 0x180;
                         if (s->type < 2) {
@@ -598,10 +597,10 @@ static int dmgr_jk_cards_move(unsigned short n, unsigned short side)
     t = dmgr_jk->t[side];
     dmgr_jk->t[side] = t + 1;
     if (n < t) {
-        c = dmgr_jk->card[side];
-        c[0].cur = c[0].to;
-        c[1].cur = c[1].to;
-        c[2].cur = c[2].to;
+        for (i = 0; i < 3; i++) {
+            c = &dmgr_jk->card[side][i];
+            c->cur = c->to;
+        }
         dmgr_jk->t[side] = n;
         return 1;
     }
@@ -758,8 +757,9 @@ void dmgr_jk_pick(void)
         break;
     case 4:
         if (dmgr_jk->anim[0] == 3 && dmgr_jk->anim[1] == 3) {
-            dmgr_jk->card[0][0].on = 0;
-            dmgr_jk->card[0][1].on = 0;
+            for (i = 0; i < 2; i++) {
+                dmgr_jk->card[0][i].on = 0;
+            }
             a = &dmgr_jk->card[0][2];
             a->hand = dmgr_jk->pick[0];
             a->from = a->cur;
@@ -768,8 +768,9 @@ void dmgr_jk_pick(void)
             a->to.w = 100;
             a->to.h = 0x168;
             a->on = 1;
-            dmgr_jk->card[1][0].on = 0;
-            dmgr_jk->card[1][1].on = 0;
+            for (i = 0; i < 2; i++) {
+                dmgr_jk->card[1][i].on = 0;
+            }
             a = &dmgr_jk->card[1][2];
             a->hand = dmgr_jk->pick[1];
             a->from = a->cur;
@@ -828,32 +829,20 @@ void dmgr_jk_pick(void)
             *a = *b;
             *b = tmp;
             if (n == 0) {
-                b = &dmgr_jk->card[n][0];
-                b->from = b->cur;
-                b->to.x = 0xF0;
-                b->to.y = 0xD2;
-                b = &dmgr_jk->card[n][1];
-                b->from = b->cur;
-                b->to.x = 0xF0;
-                b->to.y = 0xD2;
-                b = &dmgr_jk->card[n][2];
-                b->from = b->cur;
-                b->to.x = 0xF0;
-                b->to.y = 0xD2;
+                for (j = 0; j < 3; j++) {
+                    b = &dmgr_jk->card[n][j];
+                    b->from = b->cur;
+                    b->to.x = 0xF0;
+                    b->to.y = 0xD2;
+                }
                 dmgr_jk->cursor_on = 0;
             } else {
-                b = &dmgr_jk->card[n][0];
-                b->from = b->cur;
-                b->to.x = 0xF0;
-                b->to.y = 0x40;
-                b = &dmgr_jk->card[n][1];
-                b->from = b->cur;
-                b->to.x = 0xF0;
-                b->to.y = 0x40;
-                b = &dmgr_jk->card[n][2];
-                b->from = b->cur;
-                b->to.x = 0xF0;
-                b->to.y = 0x40;
+                for (j = 0; j < 3; j++) {
+                    b = &dmgr_jk->card[n][j];
+                    b->from = b->cur;
+                    b->to.x = 0xF0;
+                    b->to.y = 0x40;
+                }
             }
             dmgr_jk->anim[n]++;
             dmgr_jk->t[n] = 0;

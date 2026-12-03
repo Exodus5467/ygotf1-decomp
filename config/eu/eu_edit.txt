@@ -102,3 +102,8 @@ libtitle/t_fdduelist  TDuelCfg.ready at 0xF1C
 libtitle/t_lang  state 40 functions (language asked at boot), tlang_enter(st, sub), reload path for state 40
 libfield/f_date  fdate_start switches on the language; de/fr/it/es date builders; dash instead of parentheses, weekday messages +7
 libfield/f_pdapage  labels fitted to fixed widths for 5 languages; option value width capped at 60; no separate EN weekday table
+libduel_mgr/dmgr_event  every function matches (-O4,s); attack cut-in table
+libduel_mgr/dmgr_janken  every function matches (-O4,s); sizeof(PlayerSlot)
+libduel_mgr/dmgr_main  start_<lang>.ehp per language; tutorial music in dmgr_bgm_sets[6]; GameState 0x750
+libduel_mgr/dmgr_partner  every function matches (-O4,s)
+libduel_mgr/dmgr_result  list paging and scrollbar count text lines; wait dialog ignores input

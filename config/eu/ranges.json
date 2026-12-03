@@ -587,28 +587,32 @@
     "0x881a1d4": 142713728,
     "0x881a6f8": 142715044
    },
-   "qualified": false,
-   "why": "uses dmgr_cutin_attack, which has no EU address; dmgr_cutin_card is medium"
+   "qualified": true,
+   "why": ""
   },
   "dmgr_janken": {
    "map": {
     "0x8808a20": 142641848,
     "0x880c8e8": 142657912,
+    "0x8819f34": 142713016,
+    "0x8819ff8": 142713216,
     "0x881a6f8": 142715044,
     "0x881a774": 142715168
    },
-   "qualified": false,
-   "why": "rodata 0x8819f34-0x8819ff8 size changed (0xc4 -> 0xc8); dmgr_menu_update is small"
+   "qualified": true,
+   "why": ""
   },
   "dmgr_main": {
    "map": {
     "0x8804000": 142622720,
     "0x8805ff8": 142631076,
-    "0x8819d20": 142712484,
-    "0x8819d90": 142712596
+    "0x8819d20": 142712480,
+    "0x8819d90": 142712596,
+    "0x881a14c": 142713556,
+    "0x881a1d4": 142713728
    },
-   "qualified": false,
-   "why": "data 0x881a14c-0x881a1d4 not mappable; rodata 0x8819d20-0x8819d90 bytes differ; dmgr_start_free reaches 0x931c5d8 (offset 0x928 into a symbol) at another offset in JP"
+   "qualified": true,
+   "why": ""
   },
   "dmgr_partner": {
    "map": {
@@ -619,18 +623,20 @@
     "0x881a774": 142715168,
     "0x881b9b0": 142719836
    },
-   "qualified": false,
-   "why": "dmgr_pt_setup reaches 0x881a024 (offset 0x68 into a symbol) at another offset in JP; dmgr_pt_fill is medium"
+   "qualified": true,
+   "why": ""
   },
   "dmgr_result": {
    "map": {
+    "0x880f9c0": 142670644,
+    "0x8815888": 142694908,
     "0x881a0d0": 142713432,
     "0x881a14c": 142713556,
     "0x881b9b0": 142719836,
     "0x881bc88": 142720564
    },
-   "qualified": false,
-   "why": "range 0x880f9c0-0x8815888 not mappable; dmgr_result_update reaches 0x881a0d0 (offset 0x114 into a symbol) at another offset in JP; uses dmgr_res_bob2, which has no EU address"
+   "qualified": true,
+   "why": ""
   }
  },
  "libduelrecord": {
