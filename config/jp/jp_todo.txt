@@ -23,4 +23,3 @@ libfield/f_hud3 21/22 functions match (fld_hud_clock_draw_b: JP draws the clock 
 libfield/f_pdamenu 18/22 functions match
 libshop/shop_list 10/13 functions match
 libtitle/t_cfgdraw 3/7 functions match
-libtitle/t_lang 3/6 functions match

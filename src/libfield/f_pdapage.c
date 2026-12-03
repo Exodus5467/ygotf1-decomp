@@ -30,22 +30,34 @@ unsigned short pda_tab_names[8] = { 0x4A, 0x4B };
 unsigned short pda_page_titles[8] = { 0x48, 0x49 };
 unsigned short pda_month_names[8] = { 0x4C, 0x4D, 0x4E, 0x4F };
 unsigned short pda_wday_names[8] = { 0x57, 0x58, 0x59, 0x5A, 0x5B, 0x5C, 0x5D };
+#if VERSION < VERSION_EU /* EU: the strings of each language share one table */
 unsigned short pda_wday_names_en[8] = { 0x50, 0x51, 0x52, 0x53, 0x54, 0x55, 0x56 };
+#endif
 
 #define FONT_BROWN 0xFF492B02
 #define PDA_XY(x, y) ((x) & 0xFFFF | ((y) & 0xFFFF) << 16)   /* packed position or uv */
+
+/* a label at (x, y), 1/64 px: EU squeezes it into fit_w, the other versions have the width w */
+#if VERSION >= VERSION_EU
+#define PDA_LABEL(x, y, w, fit_w, t) YgFont_PrintLineFit64(x, y, fit_w, t)
+#else
+#define PDA_LABEL(x, y, w, fit_w, t) YgFont_PrintLine64(x, y, w, t)
+#endif
 
 /* status page: days played, duel record and win rate, and the card count when the PDA has one */
 void *pda_draw_status(void *list, int x, int y)
 {
     unsigned short dot[2];
     unsigned short unit[2];
+    int r1;
     unsigned int rec[3];
     int cards = -1;
     int total;
     int w;
     int cx;
+#if VERSION < VERSION_EU
     int lw;
+#endif
     int lx;
     int rw;
     int rx;
@@ -53,7 +65,6 @@ void *pda_draw_status(void *list, int x, int y)
     int pct;
     int fy;
     int r0;
-    int r1;
     int r2;
     void *gim = field_pda->gim;
     int sy;
@@ -115,15 +126,17 @@ void *pda_draw_status(void *list, int x, int y)
         YgFont_PrintLine64(cx << 6, ty << 6, (480 - cx) << 6, name);
     }
     /* day */
-    YgFont_PrintLine64((x + 0x2E) << 6, (ty + 0xF) << 6, (480 - (x + 0x2E)) << 6, YgSys_GetStrFromResource(fld_gim_get(5), 0x3F));
+    PDA_LABEL((x + 0x2E) << 6, (ty + 0xF) << 6, (480 - (x + 0x2E)) << 6, 0x2100, YgSys_GetStrFromResource(fld_gim_get(5), 0x3F));
     pda_draw_number(0, x + 0xCF, ty + 0xF, YgSys_GetLevel(), 9, 3);
     /* days */
     {
         unsigned short *t = YgSys_GetStrFromResource(fld_gim_get(5), 0x40);
 
+#if VERSION < VERSION_EU
         lw = (480 - (x + 9)) << 6;
+#endif
         lx = (x + 9) << 6;
-        YgFont_PrintLine64(lx, (ty + 0x26) << 6, lw, t);
+        PDA_LABEL(lx, (ty + 0x26) << 6, lw, 0x2880, t);
     }
     pda_draw_number(0, x + 0xB5, ty + 0x35, YgSys_GetExp(0), 10, 9);
     {
@@ -133,14 +146,14 @@ void *pda_draw_status(void *list, int x, int y)
         rx = (x + 0xB9) << 6;
         YgFont_PrintLine64(rx, (ty + 0x35) << 6, rw, t);
     }
-    YgFont_PrintLine64(lx, (ty + 0x44) << 6, lw, YgSys_GetStrFromResource(fld_gim_get(5), 0x42));
+    PDA_LABEL(lx, (ty + 0x44) << 6, lw, 0x2880, YgSys_GetStrFromResource(fld_gim_get(5), 0x42));
     pda_draw_number(0, x + 0xB5, ty + 0x53, YgSys_GetExp(2), 10, 9);
     YgFont_PrintLine64(rx, (ty + 0x53) << 6, rw, YgSys_GetStrFromResource(fld_gim_get(5), 0x41));
-    YgFont_PrintLine64(lx, (ty + 0x69) << 6, lw, YgSys_GetStrFromResource(fld_gim_get(5), 0x43));
+    PDA_LABEL(lx, (ty + 0x69) << 6, lw, 0x2880, YgSys_GetStrFromResource(fld_gim_get(5), 0x43));
     pda_draw_number(0, x + 0xB5, ty + 0x78, YgSys_GetDuelPoint(0), 10, 9);
-    YgFont_PrintLine64(rx, (ty + 0x78) << 6, rw, YgSys_GetStrFromResource(fld_gim_get(5), 0x30));
+    PDA_LABEL(rx, (ty + 0x78) << 6, rw, 0x2880, YgSys_GetStrFromResource(fld_gim_get(5), 0x30));
     /* duel record */
-    YgFont_PrintLine64(lx, (ty + 0x8F) << 6, lw, YgSys_GetStrFromResource(fld_gim_get(5), 0x44));
+    PDA_LABEL(lx, (ty + 0x8F) << 6, lw, 0x2880, YgSys_GetStrFromResource(fld_gim_get(5), 0x44));
     YgSys_GetVsRecord2(0, rec);
     r0 = rec[0];
     r1 = rec[1];
@@ -165,7 +178,7 @@ void *pda_draw_status(void *list, int x, int y)
         pda_draw_number(0, x + 0xD4, ty + 0x9E, r2, 10, 5);
     }
     /* win rate */
-    YgFont_PrintLine64(lx, sy = (ty + 0xB5) << 6, lw, YgSys_GetStrFromResource(fld_gim_get(5), 0x45));
+    PDA_LABEL(lx, sy = (ty + 0xB5) << 6, lw, 0x2300, YgSys_GetStrFromResource(fld_gim_get(5), 0x45));
     if (r0 == 0) {
         pda_draw_number(0, x + 0xC0, ty + 0xB5, 0, 10, 1);
     } else if (r0 == total) {
@@ -185,7 +198,7 @@ void *pda_draw_status(void *list, int x, int y)
     if (cards >= 0) {
         PdaText2 t = *(PdaText2 *)pda_times_text;
 
-        YgFont_PrintLine64(lx, (ty + 0xCC) << 6, lw, YgSys_GetStrFromResource(fld_gim_get(5), 0x47));
+        PDA_LABEL(lx, (ty + 0xCC) << 6, lw, 0x2500, YgSys_GetStrFromResource(fld_gim_get(5), 0x47));
         pda_draw_number(0, x + 0xD2, ty + 0xDD, cards, 10, 3);
         cx = x + 0xBF;
         if (cards >= 10)
@@ -217,7 +230,14 @@ unsigned char pda_opt_value_width(void)
         if (max < w)
             max = w;
     }
+#if VERSION >= VERSION_EU
+    max >>= 6;
+    if (max > 60)
+        max = 60;
+    return max;
+#else
     return max >> 6;
+#endif
 }
 
 /* widest of the "From/Subject/Date" labels of a mail (1/64 px, at most 48 px) */
@@ -314,10 +334,14 @@ void *pda_draw_options(void *list, int x, int y)
         unsigned short *t = YgSys_GetStrFromResource(fpda_option_msgs(0), 3);
 
         tx = (x + 9) << 6;
-        YgFont_PrintLine64(tx, (y + 0x44) << 6, 0x32C0, t);
+        PDA_LABEL(tx, (y + 0x44) << 6, 0x32C0, 0x32C0, t);
     }
-    YgFont_PrintLine64(tx, (y + 0x95) << 6, 0x32C0, YgSys_GetStrFromResource(fpda_option_msgs(0), 7));
+    PDA_LABEL(tx, (y + 0x95) << 6, 0x32C0, 0x32C0, YgSys_GetStrFromResource(fpda_option_msgs(0), 7));
     for (i = 0, names = pda_opt_names, vx = x + 0xB2 + shift; i < 9; i++, names++) {
+#if VERSION >= VERSION_EU
+        int name_w = 0x80;
+
+#endif
         tx = x + 9;
         if (YgSys_GetLang() != 0 && i == 2)
             continue;
@@ -327,20 +351,35 @@ void *pda_draw_options(void *list, int x, int y)
             YgFont_SetDefaultColor(FONT_BROWN);
         if (i >= 2)
             tx += 7;
+#if VERSION >= VERSION_EU
+        if (i >= 2 && i < 5)
+            name_w = 84;
+#endif
         {
             unsigned short *t = YgSys_GetStrFromResource(fpda_option_msgs(0), *names);
 
-            YgFont_PrintLine64(tx << 6, (y + rows[i] + 4) << 6, 0x2000, t);
+            PDA_LABEL(tx << 6, (y + rows[i] + 4) << 6, 0x2000, name_w << 6, t);
         }
         switch (i) {
         case 0:
         case 6:
         case 7:
         case 8:
+#if VERSION >= VERSION_EU
+            YgFont_SetSize((unsigned char)YgFont_GetFontSizeFit64(0x800, YgSys_GetStrFromResource(fpda_option_msgs(0), 0x0C)), 0x0D);
+            w = x + 0xA0 - (YgFont_GetStrWidth(YgSys_GetStrFromResource(fpda_option_msgs(0), 0x0C)) >> 7);
+            YgFont_PrintLineFit64(w << 6, (y + rows[i] + 4) << 6, 0x800, YgSys_GetStrFromResource(fpda_option_msgs(0), 0x0C));
+            YgFont_SetSize(0x0D, 0x0D);
+            YgFont_SetSize((unsigned char)YgFont_GetFontSizeFit64(0x800, YgSys_GetStrFromResource(fpda_option_msgs(0), 0x0D)), 0x0D);
+            w = x + 0xC4 - (YgFont_GetStrWidth(YgSys_GetStrFromResource(fpda_option_msgs(0), 0x0D)) >> 7);
+            YgFont_PrintLineFit64(w << 6, (y + rows[i] + 4) << 6, 0x800, YgSys_GetStrFromResource(fpda_option_msgs(0), 0x0D));
+            YgFont_SetSize(0x0D, 0x0D);
+#else
             w = x + 0xA0 - (YgFont_GetStrWidth(YgSys_GetStrFromResource(fpda_option_msgs(0), 0x0C)) >> 7);
             YgFont_PrintLine64(w << 6, (y + rows[i] + 4) << 6, 0xA00, YgSys_GetStrFromResource(fpda_option_msgs(0), 0x0C));
             w = x + 0xC4 - (YgFont_GetStrWidth(YgSys_GetStrFromResource(fpda_option_msgs(0), 0x0D)) >> 7);
             YgFont_PrintLine64(w << 6, (y + rows[i] + 4) << 6, 0xA00, YgSys_GetStrFromResource(fpda_option_msgs(0), 0x0D));
+#endif
             break;
         case 1:
             v = &pda_speed_names[field_pda->opt[i]];
@@ -630,7 +669,7 @@ void *pda_draw_tab(void *list, int pos, int uv, unsigned char alpha, unsigned sh
         else
             YgFont_SetDefaultColor((alpha & 0xFF) << 24 | 0x492B02);
         h = (0x1E - (YgFont_GetStrHeight() >> 6)) / 2;
-        YgFont_PrintLine64((x + 0x2D) << 6, (y + h) << 6, (480 - (x + 0x2D)) << 6, title);
+        PDA_LABEL((x + 0x2D) << 6, (y + h) << 6, (480 - (x + 0x2D)) << 6, 0x2A00, title);
         list = YgFont_GetEhPckt();
     }
     if (sel)

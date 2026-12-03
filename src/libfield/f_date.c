@@ -2,9 +2,12 @@
 // @rodata 0x088398E4-0x08839924
 // @data 0x0883D650-0x0883D67C
 /* The date banner of a new day (field_date): the date of the story ("July 3 (Mon)", "3rd July (Mon)"
-   in the western versions) over a black screen, with an optional second line, fading out after a
-   second. */
+   in the western versions, "3. July - Mon" and the like in EU) over a black screen, with an
+   optional second line, fading out after a second. */
 #include "libfield.h"
+#include "region.h"
+
+#define MSG_WEEKDAY EUV(0x50, 0x57) /* message before the first weekday name */
 
 FieldStory *fld_story_get(void);
 #ifdef __MWERKS__
@@ -25,6 +28,12 @@ void *fdate_text(void *list, unsigned short *text, int size, int x, int y, unsig
                  unsigned int shadow);
 void fdate_text_jp(void);
 void fdate_text_us(void);
+#if VERSION >= VERSION_EU
+void fdate_text_de(void);
+void fdate_text_fr(void);
+void fdate_text_it(void);
+void fdate_text_es(void);
+#endif
 extern unsigned short field_date_space[2];
 
 /* offsets of the 8 copies drawn in the shadow color around the text */
@@ -115,6 +124,29 @@ void fdate_start(int sub)
     field_date.color = 0xFFFFFFFF;
     field_date.time = 0;
     field_date.sub = sub;
+#if VERSION >= VERSION_EU
+    switch (YgSys_GetLang()) {
+    default:
+    case 1:
+        fdate_text_us();
+        break;
+    case 2:
+        fdate_text_de();
+        break;
+    case 3:
+        fdate_text_fr();
+        break;
+    case 4:
+        fdate_text_it();
+        break;
+    case 5:
+        fdate_text_es();
+        break;
+    case 0:
+        fdate_text_jp();
+        break;
+    }
+#else
     switch (YgSys_GetSaleZone()) {
     case 0:
         fdate_text_jp();
@@ -123,6 +155,7 @@ void fdate_start(int sub)
         fdate_text_us();
         break;
     }
+#endif
 }
 
 int fdate_done(void)
@@ -164,7 +197,7 @@ void fdate_text_jp(void)
     YgSys_wcscat(field_date.text, YgSys_GetStrFromResource(fld_gim_get(5), 0x50));
     YgSys_wcscat(field_date.text, field_date_space);
     YgSys_wcscat(field_date.text, open);
-    YgSys_wcscat(field_date.text, YgSys_GetStrFromResource(fld_gim_get(5), *(int *)st->w[2] + 0x50));
+    YgSys_wcscat(field_date.text, YgSys_GetStrFromResource(fld_gim_get(5), *(int *)st->w[2] + MSG_WEEKDAY));
     YgSys_wcscat(field_date.text, close);
 }
 
@@ -176,8 +209,12 @@ void fdate_text_us(void)
     FieldDate *d = &field_date;
     FieldStory *st = fld_story_get();
     unsigned short day[4];
+#if VERSION >= VERSION_EU
+    unsigned short dash[2] = { '-', 0 };
+#else
     unsigned short open[2] = { '(', 0 };
     unsigned short close[2] = { ')', 0 };
+#endif
     unsigned short sfx[4][3] = { { 's', 't', 0 }, { 'n', 'd', 0 }, { 'r', 'd', 0 }, { 't', 'h', 0 } };
     int month = *(int *)st->w[0] + 0x47; /* message of the month name */
 
@@ -209,7 +246,92 @@ void fdate_text_us(void)
     YgSys_wcscat(d->text, field_date_space);
     YgSys_wcscat(d->text, YgSys_GetStrFromResource(fld_gim_get(5), month));
     YgSys_wcscat(d->text, field_date_space);
+#if VERSION >= VERSION_EU
+    YgSys_wcscat(d->text, dash);
+    YgSys_wcscat(d->text, field_date_space);
+    YgSys_wcscat(d->text, YgSys_GetStrFromResource(fld_gim_get(5), *(int *)st->w[2] + MSG_WEEKDAY));
+#else
     YgSys_wcscat(d->text, open);
-    YgSys_wcscat(d->text, YgSys_GetStrFromResource(fld_gim_get(5), *(int *)st->w[2] + 0x50));
+    YgSys_wcscat(d->text, YgSys_GetStrFromResource(fld_gim_get(5), *(int *)st->w[2] + MSG_WEEKDAY));
     YgSys_wcscat(d->text, close);
+#endif
 }
+
+#if VERSION >= VERSION_EU
+/* "<day>. <month> - <weekday>" */
+void fdate_text_de(void)
+{
+    FieldStory *st = fld_story_get();
+    unsigned short day[4];
+    unsigned short dash[2] = { '-', 0 };
+    unsigned short dot[2] = { '.', 0 };
+    int month = *(int *)st->w[0] + 0x47;
+
+    YgSys_itow10(*(int *)st->w[1], day);
+    YgSys_wcscpy(field_date.text, day);
+    YgSys_wcscat(field_date.text, dot);
+    YgSys_wcscat(field_date.text, field_date_space);
+    YgSys_wcscat(field_date.text, YgSys_GetStrFromResource(fld_gim_get(5), month));
+    YgSys_wcscat(field_date.text, field_date_space);
+    YgSys_wcscat(field_date.text, dash);
+    YgSys_wcscat(field_date.text, field_date_space);
+    YgSys_wcscat(field_date.text, YgSys_GetStrFromResource(fld_gim_get(5), *(int *)st->w[2] + MSG_WEEKDAY));
+}
+
+/* "<day> <month> - <weekday>" */
+void fdate_text_fr(void)
+{
+    FieldStory *st = fld_story_get();
+    unsigned short day[4];
+    unsigned short dash[2] = { '-', 0 };
+    int month = *(int *)st->w[0] + 0x47;
+
+    YgSys_itow10(*(int *)st->w[1], day);
+    YgSys_wcscpy(field_date.text, day);
+    YgSys_wcscat(field_date.text, field_date_space);
+    YgSys_wcscat(field_date.text, YgSys_GetStrFromResource(fld_gim_get(5), month));
+    YgSys_wcscat(field_date.text, field_date_space);
+    YgSys_wcscat(field_date.text, dash);
+    YgSys_wcscat(field_date.text, field_date_space);
+    YgSys_wcscat(field_date.text, YgSys_GetStrFromResource(fld_gim_get(5), *(int *)st->w[2] + MSG_WEEKDAY));
+}
+
+/* "<day> <month> - <weekday>" */
+void fdate_text_it(void)
+{
+    FieldStory *st = fld_story_get();
+    unsigned short day[4];
+    unsigned short dash[2] = { '-', 0 };
+    int month = *(int *)st->w[0] + 0x47;
+
+    YgSys_itow10(*(int *)st->w[1], day);
+    YgSys_wcscpy(field_date.text, day);
+    YgSys_wcscat(field_date.text, field_date_space);
+    YgSys_wcscat(field_date.text, YgSys_GetStrFromResource(fld_gim_get(5), month));
+    YgSys_wcscat(field_date.text, field_date_space);
+    YgSys_wcscat(field_date.text, dash);
+    YgSys_wcscat(field_date.text, field_date_space);
+    YgSys_wcscat(field_date.text, YgSys_GetStrFromResource(fld_gim_get(5), *(int *)st->w[2] + MSG_WEEKDAY));
+}
+
+/* "<day> de <month> - <weekday>" */
+void fdate_text_es(void)
+{
+    FieldStory *st = fld_story_get();
+    unsigned short day[4];
+    unsigned short dash[2] = { '-', 0 };
+    unsigned short de[3] = { 'd', 'e', 0 };
+    int month = *(int *)st->w[0] + 0x47;
+
+    YgSys_itow10(*(int *)st->w[1], day);
+    YgSys_wcscpy(field_date.text, day);
+    YgSys_wcscat(field_date.text, field_date_space);
+    YgSys_wcscat(field_date.text, de);
+    YgSys_wcscat(field_date.text, field_date_space);
+    YgSys_wcscat(field_date.text, YgSys_GetStrFromResource(fld_gim_get(5), month));
+    YgSys_wcscat(field_date.text, field_date_space);
+    YgSys_wcscat(field_date.text, dash);
+    YgSys_wcscat(field_date.text, field_date_space);
+    YgSys_wcscat(field_date.text, YgSys_GetStrFromResource(fld_gim_get(5), *(int *)st->w[2] + MSG_WEEKDAY));
+}
+#endif

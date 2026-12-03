@@ -180,3 +180,4 @@ libselect_card/sc_input  tab tables of one language, JP data block
 BOOT/src/net_src/adhoc/ygadh_game_net  send queue 16 entries / heap 0x200 in JP (NETQ_LEN)
 BOOT/src/net_src/adhoc/matching/net  no states 0x24-0x26 in JP (the net_finish path is US)
 BOOT/src/net_src/adhoc/ygadh  no pad/UMD exit and no net_finish in JP
+libtitle/t_lang  tlang_update: JP state machine (no blink skip, no reload state); tlang_enter: hilite_idx = lang

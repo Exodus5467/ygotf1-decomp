@@ -210,7 +210,11 @@ int title_set_state(int st, int sub)
         tcfg_enter(st, sub);
         break;
     case 19:
+#if VERSION >= VERSION_EU
+        tlang_enter(st, sub);
+#else
         tlang_enter();
+#endif
         break;
     case 20:
         title_scene_push(4, sub);

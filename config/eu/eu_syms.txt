@@ -37,3 +37,15 @@ libfield str_02d 0x0883DA78
 # libtitle: the title screen jump tables and the second movie name moved block starts
 libtitle t_screen@0x882aca0^ 0x0882B2B8
 libtitle t_update@0x882e3d4^ 0x0882E9FC
+# libfield: the date builders EU added, and the ends of f_date's grown blocks
+libfield fdate_text_de() 0x088288C8
+libfield fdate_text_fr() 0x088289FC
+libfield fdate_text_it() 0x08828B08
+libfield fdate_text_es() 0x08828C14
+libfield field_date_space 0x0883E898
+libfield f_date@0x883d650^ 0x0883E890
+libfield f_date@0x883d67c 0x0883E8D4
+libfield f_date@0x8839924 0x0883AA5C
+# libfield: f_pdapage's data block lost the second weekday table
+libfield f_pdapage@0x883d44c^ 0x0883E69C
+libfield f_pdapage@0x883d504 0x0883E744

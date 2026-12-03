@@ -890,6 +890,11 @@ field_day_suffix = 0x08839B4C; // type:data
 field_month_cells = 0x08839B7C; // type:data
 field_day_mark = 0x08839BAC; // type:data
 str_02d = 0x0883DA78; // type:data
+fdate_text_de = 0x088288C8; // type:func
+fdate_text_fr = 0x088289FC; // type:func
+fdate_text_it = 0x08828B08; // type:func
+fdate_text_es = 0x08828C14; // type:func
+field_date_space = 0x0883E898; // type:data
 // --- generated imports below (tools/link_map.py); edit lines above only ---
 sceCccUTF8toUTF16 = 0x0882CF40; // type:func import:libehsys nid:00D1378F
 sceCccStrlenUTF16 = 0x0882CF48; // type:func import:libehsys nid:4BDEB2A8
