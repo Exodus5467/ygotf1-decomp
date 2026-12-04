@@ -853,7 +853,7 @@ None (2026-10-30): all the `.text` of every module is in `.c`. What is missing a
 | [`dd_event_cmd.c`](../src/libduel_draw/dd_event_cmd.c) | 0x0881794C-0x08819A70 | 65 | 0 | handlers of events 1..73 (banners, attack, flip, movements, messages, choices) |
 | [`dd_voice.c`](../src/libduel_draw/dd_voice.c) | 0x08819A70-0x08819C04 | 7 | 0 | exports of the commentary and of the sounds by duel state |
 | [`dd_card_select.c`](../src/libduel_draw/dd_card_select.c) | 0x08819C04-0x0881CA2C | 43 | 0 | card list window for prompts (choose N, sort, filter, options) |
-| [`dd_scene_mode.c`](../src/libduel_draw/dd_scene_mode.c) | 0x0881CA2C-0x0881DF94 | 55 | 1 | stack of scene input modes (field, list, window, numbers, card sheet), heaps, texts, replay pad, animation camera |
+| [`dd_scene_mode.c`](../src/libduel_draw/dd_scene_mode.c) | 0x0881CA2C-0x0881DF94 | 56 | 0 | stack of scene input modes (field, list, window, numbers, card sheet), heaps, texts, replay pad, animation camera |
 | [`dd_task_list.c`](../src/libduel_draw/dd_task_list.c) | 0x0881DF94-0x0881EBA0 | 19 | 0 | presentation task list, name strip for the summoned/set card, large card |
 | [`dd_card_fx.c`](../src/libduel_draw/dd_card_fx.c) | 0x0881EBA0-0x0881F0A8 | 9 | 0 | card/text popups that wait for the camera and commentary, card glow |
 | [`dd_card_fx2.c`](../src/libduel_draw/dd_card_fx2.c) | 0x0881F0A8-0x08820138 | 28 | 0 | summon beams, target marks, damage and ATK/DEF counters, destruction, cursor lock |

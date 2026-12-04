@@ -1,7 +1,6 @@
 // @range 0x0881CA2C-0x0881DF94
 // @bss 0x08C5745C-0x08C574E4
 // @rodata 0x08870180-0x088701B4
-// @asm 0x0881CA74-0x0881CA80
 // @data 0x08875F84-0x088760B0
 /* The duel scene's input modes: a stack of modes (1 field, 2 card list, 3 yes/no, 4 numbers,
    5 card info, 6.. other sub-screens), each with enter/draw/update/leave; the scene heaps, the
@@ -218,14 +217,11 @@ int dd_free(void *p)
     return EhHeap_Free(dd_heap_main, p);
 }
 
-/* export: the scene heap (in asm: an unnamed export cannot sit between C functions of a file
-   split by @asm, tools/fix_ld.py lists the C functions by their names) */
-#ifdef NON_MATCHING
+/* export: the scene heap */
 void *dd_heap_get(void)
 {
     return dd_heap_main;
 }
-#endif
 
 void *dd_alloc_sub(int n)
 {
