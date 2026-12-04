@@ -460,10 +460,8 @@ unsigned short ds_list_filter_reset(DsList *l)
     int i;
     int n = 0;
 
-    for (i = 0; i < l->n; i++) {
-        n++;
-        l->order[i] = i;
-    }
+    for (i = 0; i < l->n; i++)
+        l->order[n++] = i;
     l->count = n;
     l->filter = 0;
     ds_list_sort(l, 1, 0);

@@ -98,9 +98,9 @@ void *ds_draw_digits(void *list, DsPt pos, int pad, unsigned int value, unsigned
     unsigned char style = fmt >> 8;
     unsigned char n = fmt & 0xFF;
     int step = 0;
-    int w;
     int h;
     short x;
+    int w;
     int i;
 
     if (gim == 0)
@@ -526,16 +526,16 @@ void *ds_draw_counters(void *list, DsPt pos, DsCounter *c, void *gim_strip, void
     unsigned short bx;
     int i;
     short x = pos & 0xFFFF;
-    unsigned short offs[3] = { 0x17, 0x30, 0x50 };
     short y = pos >> 16 & 0xFFFF;
+    unsigned short offs[3] = { 0x17, 0x30, 0x50 };
     DsCounter *p;
     unsigned short widths[3] = { 0x18, 0x1A, 0x14 };
 
     bx = 0;
     if (gim_strip == 0 || gim == 0)
         return list;
-    p = c;
     for (i = 0; i < 3; i++) {
+        p = &c[i];
         if (p->icon != 0) {
             unsigned char *q;
 
@@ -556,13 +556,16 @@ void *ds_draw_counters(void *list, DsPt pos, DsCounter *c, void *gim_strip, void
                 list = ds_draw_num_text(list, x + offs[i], y + 1, p->value, 8, 1, 0);
         }
         bx += widths[i];
-        p++;
     }
     return list;
 }
 
 /* an icon with a text on its right */
+#if VERSION >= VERSION_EU
+void *ds_draw_icon_text(void *list, DsIconText *t, int x, int y, int w)
+#else
 void *ds_draw_icon_text(void *list, DsIconText *t, int x, int y)
+#endif
 {
     DsSprite s;
     short tx;
@@ -582,7 +585,11 @@ void *ds_draw_icon_text(void *list, DsIconText *t, int x, int y)
         YgFont_SetDefaultColor(0xFF000000);
     tx = x + t->w + 4;
     ty = y + (t->h - 13) / 2;
+#if VERSION >= VERSION_EU
+    YgFont_PrintLineFit64(tx << 6, ty << 6, (w - (t->w + 6)) << 6, t->text);
+#else
     YgFont_PrintLine64(tx << 6, ty << 6, (480 - tx) << 6, t->text);
+#endif
     return YgFont_GetEhPckt();
 }
 

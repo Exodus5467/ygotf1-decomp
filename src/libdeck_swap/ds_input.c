@@ -486,6 +486,51 @@ void ds_jump(int up)
 /* index of the first card of the next (up = 0) or previous sort group from the cursor, -1 none */
 int ds_find_group(int up)
 {
+#if VERSION >= VERSION_EU
+    DsList *l = dsv.pane[dsv.side].list;
+    int i = (unsigned short)ds_cur_index(dsv.side);
+    unsigned short sort = l->sort;
+    int n = l->count;
+    DsEnt *e = i >= n ? 0 : &l->ents[l->order[i]];
+    int v;
+    int w;
+
+    if (e == 0)
+        return n - 1;
+    if (up) {
+        if (i <= 0)
+            return -1;
+        i--;
+        v = ds_sort_value(i >= n ? 0 : &l->ents[l->order[i]], sort);
+        if ((sort == 4 || sort == 5) && v > 0)
+            v /= 100;
+        while (--i >= 0) {
+            w = ds_sort_value(DS_ENT(l, i), sort);
+            if ((sort == 4 || sort == 5) && w > 0)
+                w /= 100;
+            if (w != v) {
+                i++;
+                break;
+            }
+        }
+        if (i < 0)
+            i = 0;
+    } else {
+        v = ds_sort_value(e, sort);
+        if ((sort == 4 || sort == 5) && v > 0)
+            v /= 100;
+        while (++i < n) {
+            w = ds_sort_value(DS_ENT(l, i), sort);
+            if ((sort == 4 || sort == 5) && w > 0)
+                w /= 100;
+            if (w != v)
+                break;
+        }
+        if (i >= n)
+            return -1;
+    }
+    return i;
+#else
     int k;
     DsList *l = dsv.pane[dsv.side].list;
     int i = (unsigned short)ds_cur_index(dsv.side);
@@ -531,6 +576,7 @@ int ds_find_group(int up)
             return -1;
     }
     return k;
+#endif
 }
 
 /* analog scrolling of the card info text (one pane) or of the wide view */

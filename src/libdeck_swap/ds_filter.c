@@ -79,6 +79,36 @@ typedef struct DsWordsView {
 /* the matches become the visible order; the word goes on top of the history */
 void ds_search_finish(DsList *l)
 {
+#if VERSION >= VERSION_EU
+    int i;
+    unsigned int n;
+    int k;
+    int len;
+
+    if (ds_search.out != 0) {
+        memcpy(l->order, ds_search.out, ds_search.n << 1);
+        l->count = ds_search.n;
+        EhHeap_Free(ds.heap, ds_search.out);
+        ds_search.out = 0;
+    }
+    l->filter = 8;
+    n = YgSys_wcslen(ds_search.word);
+    len = n;
+    k = 7;
+    for (i = 0; i < 8; i++) {
+        if (ds.words[i][0] == 0) {
+            k = i;
+            break;
+        }
+        if (len == YgSys_wcslen(ds.words[i]) && YgSys_wcscmp(ds.words[i], ds_search.word) == 0) {
+            k = i;
+            break;
+        }
+    }
+    for (i = k; i > 0; i--)
+        YgSys_wcscpy(ds.words[i], ds.words[i - 1]);
+    YgSys_wcscpy(ds.words[0], ds_search.word);
+#else
     int i;
     unsigned int n;
     int k;
@@ -108,6 +138,7 @@ void ds_search_finish(DsList *l)
     for (; k > 0; k--)
         YgSys_wcscpy(ds.words[k], ds.words[k - 1]);
     YgSys_wcscpy(ds.words[0], ds_search.word);
+#endif
 }
 
 DsFilterFn ds_filters[9] = {
@@ -301,6 +332,38 @@ int ds_text_match(unsigned short id, unsigned short *word)
 /* Horspool search of word (n chars) in text */
 unsigned short *ds_find_text(unsigned short *text, unsigned short *word, int n)
 {
+#if VERSION >= VERSION_EU
+    int i;
+    int j;
+    int k;
+    int len;
+    unsigned char *skip = EhHeap_Alloc(ds.heap, 0x10000);
+
+    if (skip == 0)
+        return 0;
+    memset(skip, n, 0x10000);
+    for (i = 0; i < n - 1; i++)
+        skip[word[i]] = n - i - 1;
+    len = 0;
+    while (text[len] != 0)
+        len++;
+    for (k = n - 1; k < len; ) {
+        for (j = n - 1; text[k] == word[j]; k--, j--) {
+            if (j == 0) {
+                if (skip != 0)
+                    EhHeap_Free(ds.heap, skip);
+                return &text[k];
+            }
+        }
+        if (skip[text[k]] > n - j)
+            k += skip[text[k]];
+        else
+            k += n - j;
+    }
+    if (skip != 0)
+        EhHeap_Free(ds.heap, skip);
+    return 0;
+#else
     int i;
     int len;
     int j;
@@ -348,6 +411,7 @@ unsigned short *ds_find_text(unsigned short *text, unsigned short *word, int n)
     if (skip != 0)
         EhHeap_Free(ds.heap, skip);
     return 0;
+#endif
 }
 
 /* upper case, full-width ASCII to half width, katakana to hiragana */

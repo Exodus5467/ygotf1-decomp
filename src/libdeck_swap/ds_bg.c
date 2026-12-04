@@ -317,9 +317,9 @@ void *ds_draw_attr_counts(void *list)
 /* a bar split in the share of each attribute icon */
 void *ds_draw_attr_bars(void *list)
 {
-    int total = 0;
     int i;
     int base;
+    int total = 0;
     int len;
     int sum;
     int pos[7];
@@ -337,9 +337,9 @@ void *ds_draw_attr_bars(void *list)
     if (total > 0) {
         sum = 0;
         pos[0] = base;
-        for (i = 0; i < 6; i++) {
-            sum += ds.attr_count[i];
-            pos[i + 1] = base + len * sum / total;
+        for (i = 1; i < 7; i++) {
+            sum += ds.attr_count[i - 1];
+            pos[i] = base + len * sum / total;
         }
     }
     for (i = 0; i < 6; i++) {

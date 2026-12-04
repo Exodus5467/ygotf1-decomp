@@ -3,8 +3,12 @@
    ("new" mark cleared after 16 frames), the info text when the card changes, and the card info
    screen (same source as libselect_card sc_state.c). */
 #include "libdeck_swap.h"
+#include "ocg_eu.h"
 
 int YgSys_IsNetActive(void);
+#if VERSION >= VERSION_EU
+int YgSys_GetSaleZone(void);
+#endif
 void YgFade_DoFadeFinish(void);
 void YgSys_PerfectDetail_Init(int id, void *gim, void *bg);
 int YgSys_PerfectDetail_Main(void);
@@ -53,6 +57,11 @@ void ds_info_anim(void)
             return;
         e = ds_cur_entry(dsv.side);
         YgSys_PerfectDetail_Init(e->id, res_get(0x800C), res_get(0x8012));
+#if VERSION >= VERSION_EU
+        if (YgSys_GetSaleZone() == 6)
+            OCG_SET_ALL_ZONES(res_get, res_get(0x8015), 0x8038)
+        else
+#endif
         YgSys_PerfectDetail_SetViewOCGPackList(res_get(0x8015), res_get(0x8036), res_get(0x8037));
         YgSys_PerfectDetail_SetPictChange();
         dsv.info = 1;
