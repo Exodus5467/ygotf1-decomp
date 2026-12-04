@@ -170,3 +170,9 @@ libduel_draw/dd_ui_sprites  every function matches (-O4,s)
 libduel_draw/dd_view  every function matches (-O4,s)
 libduel_draw/dd_voice  every function matches (-O4,s)
 libduel_draw/dd_wait_dots  every function matches (-O4,s)
+libduel_draw/dd_cmove  dd_cobj_done keeps a pointer to the link slot (,s shape)
+libduel_draw/dd_fx_slot  plain loop matches all versions
+libduel_draw/dd_zone_cmd  zone_views_init indexes from a base pointer (,s shape)
+libduel_draw/dd_res  loops index their tables, (unsigned int)i tests (,s shape)
+libduel_draw/dd_help_index  hidx_item_h skips a heading mark and does not round up
+libduel_draw/dd_info  dd_info_scroll indexes the views (,s shape)

@@ -172,8 +172,8 @@ int dd_cobj_busy(DdCobj *o)
 /* 1 while any card object has an action pending */
 int dd_cobjs_busy(void)
 {
-    int p;
     DdCobj *o;
+    int p;
     DdCobj *head;
     DdZone z;
 
@@ -239,6 +239,15 @@ int dd_cobjs_free(void)
         for (z = 0; z < 15; z++) {
             head = dd_zone_list(p, z);
             o = head->next;
+#if VERSION >= VERSION_EU
+            if (o != head) {
+                while (o != head) {
+                    if (o->busy)
+                        return 0;
+                    o = o->next;
+                }
+            }
+#else
             if (o != head && o != head) {
                 do {
                     if (o->busy)
@@ -246,6 +255,7 @@ int dd_cobjs_free(void)
                     o = o->next;
                 } while (o != head);
             }
+#endif
         }
     }
     return 1;

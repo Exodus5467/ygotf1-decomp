@@ -66,9 +66,15 @@ void zone_views_init(void)
     DdMat4 *m = zone_views;
     int i;
 
+#if VERSION >= VERSION_EU
+    memset(m, 0, sizeof(zone_views));
+    for (i = 0; i < 3; i++)
+        sceVfpuMatrix4Unit(m + i);
+#else
     memset(zone_views, 0, sizeof(zone_views));
     for (i = 0; i < 3; i++, m++)
         sceVfpuMatrix4Unit(m);
+#endif
 }
 
 void zone_views_term(void)

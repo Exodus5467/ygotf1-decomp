@@ -1016,8 +1016,8 @@
     "0x8874f70": 143079824,
     "0x8874f80": 143079840
    },
-   "qualified": false,
-   "why": "dd_cobj_done is medium"
+   "qualified": true,
+   "why": ""
   },
   "dd_cobj": {
    "map": {
@@ -1527,8 +1527,8 @@
     "0x88701f4": 143059656,
     "0x88707a4": 143061112
    },
-   "qualified": false,
-   "why": "dd_fx_init is medium"
+   "qualified": true,
+   "why": ""
   },
   "dd_fx_spin": {
    "map": {
@@ -1643,8 +1643,8 @@
     "0x88621a0": 143002440,
     "0x8862a60": 143004696
    },
-   "qualified": false,
-   "why": "hidx_item_h is medium"
+   "qualified": true,
+   "why": ""
   },
   "dd_help_launch": {
    "map": {
@@ -1695,8 +1695,8 @@
     "0x886fe34": 143058348,
     "0x886fe64": 143058396
    },
-   "qualified": false,
-   "why": "dd_info_disable uses other data in JP; dd_info_scroll is medium"
+   "qualified": true,
+   "why": ""
   },
   "dd_list_input": {
    "map": {
@@ -1813,8 +1813,8 @@
     "0x8872be0": 143070728,
     "0x8874410": 143076920
    },
-   "qualified": false,
-   "why": "dd_res_term is medium"
+   "qualified": true,
+   "why": ""
   },
   "dd_roll": {
    "map": {
@@ -1977,8 +1977,8 @@
     "0x8859cc0": 142968440,
     "0x8859f18": 142969044
    },
-   "qualified": false,
-   "why": "zone_views_init is medium"
+   "qualified": true,
+   "why": ""
   }
  },
  "libduel_eng": {},

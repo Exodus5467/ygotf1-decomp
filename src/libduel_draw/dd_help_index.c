@@ -197,6 +197,10 @@ int hidx_item_h(int i, int w)
 
     hidx_font();
     mw = sceVfpuScalarCeil((float)YgFont_GetStrWidth(mark) / 64.0f);
+#if VERSION >= VERSION_EU
+    text = hidx_is_heading(text) ? text + 1 : text;
+    return (float)YgFont_GetStrBoxHeight((w - mw + 1) << 6, text) / 64.0f;
+#endif
     return sceVfpuScalarCeil((float)YgFont_GetStrBoxHeight((w - mw + VER(0, 1)) << 6, text) / 64.0f);
 }
 

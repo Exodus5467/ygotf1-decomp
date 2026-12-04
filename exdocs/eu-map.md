@@ -194,3 +194,14 @@ whole. 43 files are now in the EU link as C (`make VERSION=eu check-all` 23/23 f
   its widget in a new global (`dd_cardback_win`, 0x08C56DD4) and lays its items out from the widget's width. One function
   (`func_0882228C`) is left: same shape, different saved registers.
 - `func_08820A8C` (quaternion to angles) needs the products in another order under `,s` (`#if`).
+
+### m2c drafts on EU (2026-12-04)
+
+`build/_m2cv.sh` (`V=eu`) runs m2c on the EU split asm. On the small differing functions its drafts all showed the same thing:
+`,s` keeps a plain indexed loop (`&tab[i]`, `g->glow[i]`) where the US C walks a pointer, and `(unsigned int)i < n` with an
+`int i` gives the `b` to the loop test. Matched that way, with `#if VERSION >= VERSION_EU` where US/JP need the pointer form:
+`dd_cobj_done`, `dd_fx_init` and `dd_field_init` (plain loop, all versions), `zone_views_init`, `dd_glow_all_off`,
+`dd_mark_all_off`, `dd_chara_term`, `dd_res_release`, `dd_res_free_all`, `dd_info_scroll`, `dd_cobjs_free`, and
+`dd_cobjs_busy` (declaration order, all versions). A real change: `hidx_item_h` skips a heading mark (`c ? p + 1 : p`) and no
+longer rounds the height up. `dd_card_fx`, `dd_card_fx2`, `dd_cobj2` and `dd_chara` now match in code but carry `,s` literals
+or a longer EU `.rodata` block, so they wait with the other float-literal files. 49/125 files in C.
