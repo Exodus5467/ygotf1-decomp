@@ -209,3 +209,6 @@ libdeck/dk_help_ui  no language layouts
 libtitle/t_cfgdraw  uncentred texts
 libduel_draw/dd_duel_options  uncentred texts
 BOOT/src/main/ygfont  simpler word wrap; no second font
+libdeck_swap/ds_state  ds_layout_scroll: no cols <= 0 test
+libselect_card/sc_state  sc_layout_scroll: no cols <= 0 test
+libfield/f_bag  JP fbag_open, one language, no English tab table

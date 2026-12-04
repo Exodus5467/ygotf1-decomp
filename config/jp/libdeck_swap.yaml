@@ -28,7 +28,7 @@ segments:
     subalign: null
     subsegments:
       - [0x60, c, ds_res]
-      - [0x668, asm, text_0]
+      - [0x668, c, ds_state]
       - [0xE84, c, ds_lists]
       - [0x1EB0, c, ds_mode]
       - [0x26AC, c, ds_draw]

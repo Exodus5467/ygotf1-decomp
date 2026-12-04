@@ -77,10 +77,12 @@ FieldBagTab fbag_tabs_jp[2] = {
     { 0, 0xEF, 0x28, { 0x99, 0x38, 0x5F, 0x12 } },
     { 0, 0x91, 0x28, { 0x99, 0x26, 0x5F, 0x12 } },
 };
+#if VERSION >= VERSION_US
 FieldBagTab fbag_tabs_en[2] = {
     { 0, 0xEF, 0x28, { 0x99, 0x38, 0x5F, 0x12 } },
     { 0, 0x69, 0x28, { 0x99, 0x26, 0x5F, 0x12 } },
 };
+#endif
 
 void fbag_init(void)
 {
@@ -236,13 +238,12 @@ void *fbag_draw(void *list)
 
 #if VERSION == VERSION_JP
 /* JP: one language; the title is centred after it is created, from its width */
-#pragma opt_propagation off /* the original keeps &field_bag in $s1 for the window creates */
 void fbag_open(void)
 {
+    FieldBag *b = (FieldBag *)&field_bag.state; /* a member address: mwcc keeps it in $s1 */
     FieldStory *st = fld_story_get();
-    FieldBag *b = &field_bag;
-    MenuItemDef *f;
     MenuItemDef *d;
+    MenuItemDef *f;
 
     field_bag.sel[0] = -1;
     field_bag.sel[1] = -1;
@@ -267,7 +268,7 @@ void fbag_open(void)
     d->font_flag4 = 1;
     d->font_size = 0xF;
     d->text_color = 0xFFFFFFFF;
-    d->font_flag8000 = YgSys_GetLang() == 0;
+    d->font_flag8000 = RUBY_LANG() == 0;
     d->pad_t = 1;
     d->pad_b = -1;
     d->pad_l = 3;
@@ -287,11 +288,8 @@ void fbag_open(void)
     fbag_list1_open();
     fbag_tabs_jp[0].text = YgSys_GetStrFromResource(fld_gim_get(5), 0x13);
     fbag_tabs_jp[1].text = YgSys_GetStrFromResource(fld_gim_get(5), 0x14);
-    fbag_list0_resume();
-    fbag_list1_resume();
     b->state = 3;
 }
-#pragma opt_propagation reset
 #else
 void fbag_open(void)
 {
@@ -560,8 +558,8 @@ void fbag_menu0_open(void)
     w->style = 2;
     w->buttons = 0;
     w->item_w = (YgFont_GetStrWidth(YgSys_GetStrFromResource(fld_gim_get(5), 0x15)) >> 6) + 9;
-    w->item_h = YgSys_GetLang() == 0 ? 0x11 : 0x13;
-    w->cursor_h = YgSys_GetLang() == 0 ? 0xF : 0x11;
+    w->item_h = RUBY_LANG() == 0 ? 0x11 : 0x13;
+    w->cursor_h = RUBY_LANG() == 0 ? 0xF : 0x11;
     w->draw_item = (MenuDrawItemFn)fbag_menu0_item;
     w->heap = fld_heap_get();
     YgSelWnd_Init(w);
@@ -623,8 +621,8 @@ void fbag_menu1_open(void)
     w->style = 2;
     w->buttons = 0;
     w->item_w = fbag_menu1_width() + 8;
-    w->item_h = YgSys_GetLang() == 0 ? 0x11 : 0x13;
-    w->cursor_h = YgSys_GetLang() == 0 ? 0xF : 0x11;
+    w->item_h = RUBY_LANG() == 0 ? 0x11 : 0x13;
+    w->cursor_h = RUBY_LANG() == 0 ? 0xF : 0x11;
     w->draw_item = (MenuDrawItemFn)fbag_menu1_item;
     w->heap = fld_heap_get();
     YgSelWnd_Init(w);

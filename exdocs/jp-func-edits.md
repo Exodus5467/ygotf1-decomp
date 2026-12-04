@@ -300,3 +300,12 @@ As quatro telas de deck (`dk`, `ds`, `dt`, `sc`) são clones: uma mesma edição
 - `ygfont` is 72/72 in JP. The missing piece was `static` on `lYgFont_ThisCodeSeparate` (local in the JP `.symtab`): mwcc
   then knows which registers the function uses and keeps `extra` in a1 across the call. Without `static` it assumes every
   caller-saved register is lost. Worth trying on other functions that keep a value in a caller-saved register over a call.
+
+## Update 2026-12-04 (15): 791/799, ds_state, sc_state, f_bag
+
+- `ds_layout_scroll` / `sc_layout_scroll`: JP has no `cols <= 0` test, and `cols` is `(unsigned char)view` (matches all versions).
+- `fbag_open`: JP does not call `fbag_list0_resume` / `fbag_list1_resume`; `b` is a member address (`&field_bag.state`), which mwcc
+  keeps in $s1 where it would fold `&field_bag`; locals in the order `d, f`. The item heights of both small menus and the title ruby
+  use `RUBY_LANG()` (the full link caught these, `check_file` masks `jal`).
+- `f_bag` data: JP has no `fbag_tabs_en`; rodata starts at 0x0883897C, data is 0x0883CCC0-0x0883CCE8.
+- All game files are C in JP; the 8 left are SDK (`crt0*`, `libgu*`).
