@@ -245,7 +245,7 @@ void sc_select_tab(unsigned short side, unsigned short tab, unsigned short how)
    view >> 8 rows; keep puts the cursor back on the entry it was on */
 void sc_layout_scroll(unsigned short keep, int count, unsigned short view, unsigned short total, unsigned short *top, unsigned short *cx, unsigned short *cy)
 {
-    int cols = view & 0xFF;
+    int cols = (unsigned char)view;
     int rows = (view >> 8) & 0xFF;
     unsigned short area = cols * rows;
     unsigned short otop = *top;
@@ -253,8 +253,10 @@ void sc_layout_scroll(unsigned short keep, int count, unsigned short view, unsig
     int i;
     unsigned short r;
 
+#if VERSION >= VERSION_US
     if (cols <= 0)
         return;
+#endif
     if (total < 2) {
         *top = 0;
         if (keep == 0) {

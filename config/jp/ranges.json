@@ -2442,8 +2442,8 @@
     "0x8804608": 142624264,
     "0x8804e2c": 142626340
    },
-   "qualified": false,
-   "why": "ds_layout_scroll is medium"
+   "qualified": true,
+   "why": "edited for JP"
   },
   "ds_word": {
    "map": {
@@ -5647,13 +5647,13 @@
    "map": {
     "0x881ce68": 142724228,
     "0x881edc8": 142731540,
-    "0x883904c": 142838116,
+    "0x883904c": 142838140,
     "0x88392e0": 142838776,
-    "0x883d3c0": 142855328,
-    "0x883d410": 142855408
+    "0x883d3c0": 142855360,
+    "0x883d410": 142855400
    },
-   "qualified": false,
-   "why": "rodata 0x883904c-0x88392e0 bytes differ; data 0x883d3c0-0x883d410 bytes differ; uses fbag_icons0, which has no JP address"
+   "qualified": true,
+   "why": "edited for JP"
   },
   "f_bg": {
    "map": {
@@ -6496,8 +6496,8 @@
     "0x880c940": 142657416,
     "0x880d54c": 142660492
    },
-   "qualified": false,
-   "why": "sc_layout_scroll is medium"
+   "qualified": true,
+   "why": "edited for JP"
   },
   "sc_word": {
    "map": {
