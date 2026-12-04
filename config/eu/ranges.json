@@ -1745,8 +1745,8 @@
     "0x8870df0": 143063036,
     "0x8870e90": 143063196
    },
-   "qualified": false,
-   "why": "lps_digits is medium"
+   "qualified": true,
+   "why": ""
   },
   "dd_menu_hooks": {
    "map": {

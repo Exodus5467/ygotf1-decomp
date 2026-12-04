@@ -80,6 +80,76 @@ void *lps_back(void *dl, DdLpShow *s)
 }
 
 /* the five characters of one player (top: player 0) */
+#if VERSION == VERSION_EU
+void *lps_digits(void *dl, DdLpShow *s, int top)
+{
+    int i;
+    int gw;
+    void *gim;
+    int gh;
+    int w0;
+    int w1;
+    int dy1;
+    DdLpMgr *lp = &dd_lp;
+    int x0;
+    int n0;
+    int sp0;
+    int dy0;
+    int sp1;
+    int n1;
+
+    if (YgSys_GetSaleZone() == 0) {
+        w0 = 17;
+        gim = lp->nmb02;
+        gh = 24;
+        w1 = 17;
+        gw = 17;
+        x0 = 25;
+        dy1 = 24;
+        dy0 = 65;
+        n0 = 5;
+        sp0 = 0;
+        sp1 = 0;
+        n1 = 5;
+    } else {
+        gw = 20;
+        gh = 27;
+        gim = lp->nmb01_a;
+        dy1 = 22;
+        dy0 = 72;
+        x0 = 69;
+        sp0 = 3;
+        sp1 = 3;
+        if (s->wide[0] != 0) {
+            w0 = 17;
+            n0 = 5;
+        } else {
+            w0 = 20;
+            n0 = 4;
+        }
+        if (s->wide[1] != 0) {
+            w1 = 17;
+            n1 = 5;
+        } else {
+            w1 = 20;
+            n1 = 4;
+        }
+    }
+    dl = EhPckt_GuBlendFunc(dl, 0, 2, 3, 0, 0);
+    dl = EhPckt_GuTexFilter(dl, 1, 1);
+    dl = EhGimPckt_SetTextureSimple(dl, gim);
+    for (i = 0; i < 5; i++) {
+        if (top != 0) {
+            dl = EhPckt_GuSpriteMode(dl, gw, gh, w0, gh);
+            dl = lps_glyph(dl, s->sx + x0 + (w0 - sp0) * (n0 - 1 - i), s->sy + dy1, s->text[0][i]);
+        } else {
+            dl = EhPckt_GuSpriteMode(dl, gw, gh, w1, gh);
+            dl = lps_glyph(dl, s->sx + x0 + (w1 - sp1) * (n1 - 1 - i), s->sy + dy0, s->text[1][i]);
+        }
+    }
+    return dl;
+}
+#else
 void *lps_digits(void *dl, DdLpShow *s, int top)
 {
     int i;
@@ -148,6 +218,7 @@ void *lps_digits(void *dl, DdLpShow *s, int top)
     }
     return dl;
 }
+#endif
 
 /* one character of the LP text; '?' keeps the region's default glyph */
 void *lps_glyph(void *dl, int x, int y, char c)
