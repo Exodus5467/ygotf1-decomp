@@ -160,7 +160,9 @@ main 13/17 of 23, partner 30/33 of 38, result 22/32 of 40.
 ## `libdeck_swap` leftovers (2026-12-03)
 
 All 204 functions of the 20 files match EU per file (`check_file.py`, `-O4,s`) and all 1373 `jal` targets of the EU objects are
-the original ones. The module is not yet in `config/eu/ranges.json`, so its data, rodata and `.bss` are unverified in a link.
+the original ones. All 20 files are in the EU link as C (`make VERSION=eu check-all` 23/23); the link needed two hand rows in
+`config/eu/eu_syms.txt`: the start of `ds_res`'s `.data` block (`ds_res@0x8819d00^`) and `ds_packs`. A new function
+needs the `name()` form there, or `region_gen.py` writes it as data.
 
 - **Check the symbol table first.** `ds_lists_init` had the name `ds_list_build_main` and `ds_draw_attr_bars` had no EU symbol
   (both now in `config/eu/eu_syms.txt`); `check_file.py` skips a function with no symbol without saying so.
