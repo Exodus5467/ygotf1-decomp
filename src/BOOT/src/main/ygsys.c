@@ -328,16 +328,16 @@ void YgSys_InitPersonalInfo(void)
         YgSys_UpdateTrunk(rec.main_ids[i], 1);
         YgSys_SetMarkNormal(rec.main_ids[i]);
     }
-    YgSys_SetDeckCount(2, rec.n_extra);
-    for (i = 0; i < rec.n_extra; i++) {
-        YgSys_SetCardInDeck(2, i, rec.extra_ids[i]);
-        YgSys_UpdateTrunk(rec.extra_ids[i], 1);
+    YgSys_SetDeckCount(2, rec.n_side);
+    for (i = 0; i < rec.n_side; i++) {
+        YgSys_SetCardInDeck(2, i, rec.side_ids[i]);
+        YgSys_UpdateTrunk(rec.side_ids[i], 1);
         YgSys_SetMarkNormal(rec.main_ids[i]); /* sic: original indexes the main list */
     }
-    YgSys_SetDeckCount(3, rec.n_side);
-    for (i = 0; i < rec.n_side; i++) {
-        YgSys_SetCardInDeck(3, i, rec.side_ids[i]);
-        YgSys_UpdateTrunk(rec.side_ids[i], 1);
+    YgSys_SetDeckCount(3, rec.n_fusion);
+    for (i = 0; i < rec.n_fusion; i++) {
+        YgSys_SetCardInDeck(3, i, rec.fusion_ids[i]);
+        YgSys_UpdateTrunk(rec.fusion_ids[i], 1);
         YgSys_SetMarkNormal(rec.main_ids[i]); /* sic */
     }
     YgSys_wcscpy(s->deck_name, YgSys_Recipe_GetNameFromID(0));
@@ -894,9 +894,9 @@ int YgSys_GetDeckCount(int which)
     case 1:
         return d->n_main;
     case 2:
-        return d->n_extra;
-    case 3:
         return d->n_side;
+    case 3:
+        return d->n_fusion;
     }
     return 0;
 }
@@ -910,10 +910,10 @@ void YgSys_SetDeckCount(int which, unsigned int n)
         d->n_main = n;
         break;
     case 2:
-        d->n_extra = n;
+        d->n_side = n;
         break;
     case 3:
-        d->n_side = n;
+        d->n_fusion = n;
         break;
     }
 }
@@ -931,11 +931,11 @@ unsigned short YgSys_GetCardInDeck(int which, int i)
         break;
     case 2:
         if (i < 15)
-            return d->extra_ids[i];
+            return d->side_ids[i];
         break;
     case 3:
         if (i < 30)
-            return d->side_ids[i];
+            return d->fusion_ids[i];
         break;
     }
     return 0;
@@ -958,11 +958,11 @@ void YgSys_SetCardInDeck(which, i, id)
         break;
     case 2:
         if (i < 15)
-            d->extra_ids[i] = id;
+            d->side_ids[i] = id;
         break;
     case 3:
         if (i < 30)
-            d->side_ids[i] = id;
+            d->fusion_ids[i] = id;
         break;
     }
 }
@@ -981,17 +981,17 @@ void YgSys_AddCardInDeck(int which, unsigned short id)
         }
         break;
     case 2:
-        n = d->n_extra;
+        n = d->n_side;
         if (n < 0xE) {
-            d->n_extra = n + 1;
-            d->extra_ids[n] = id;
+            d->n_side = n + 1;
+            d->side_ids[n] = id;
         }
         break;
     case 3:
-        n = d->n_side;
+        n = d->n_fusion;
         if (n < 0x1D) {
-            d->n_side = n + 1;
-            d->side_ids[n] = id;
+            d->n_fusion = n + 1;
+            d->fusion_ids[n] = id;
         }
         break;
     }
@@ -1652,7 +1652,7 @@ static void lYgSys_wbSort(unsigned short *a, int n)
     }
 }
 
-/* Nonzero when the current deck has the same main and side cards as recipe `n`. */
+/* Nonzero when the current deck has the same main and fusion cards as recipe `n`. */
 int YgSys_IsFollowsRecipe(int n)
 {
     int equal = 0;
@@ -1667,21 +1667,21 @@ int YgSys_IsFollowsRecipe(int n)
         if (b != 0) {
             memset(b, 0, sizeof(RecipeData));
             YgSys_Recipe_Id2Deck(n, a);
-            if (a->n_main == YgSys_GetDeckCount(1) && a->n_side == YgSys_GetDeckCount(3)) {
+            if (a->n_main == YgSys_GetDeckCount(1) && a->n_fusion == YgSys_GetDeckCount(3)) {
                 for (i = 0; i < a->n_main; i++)
                     b->main_ids[i] = YgSys_GetCardInDeck(1, i);
-                for (i = 0; i < a->n_side; i++)
-                    b->side_ids[i] = YgSys_GetCardInDeck(3, i);
+                for (i = 0; i < a->n_fusion; i++)
+                    b->fusion_ids[i] = YgSys_GetCardInDeck(3, i);
                 lYgSys_wbSort(a->main_ids, a->n_main);
                 lYgSys_wbSort(b->main_ids, a->n_main);
                 for (i = 0; i < a->n_main; i++) {
                     if (a->main_ids[i] != b->main_ids[i])
                         goto done;
                 }
-                lYgSys_wbSort(a->side_ids, a->n_side);
-                lYgSys_wbSort(b->side_ids, a->n_side);
-                for (i = 0; i < a->n_side; i++) {
-                    if (a->side_ids[i] != b->side_ids[i])
+                lYgSys_wbSort(a->fusion_ids, a->n_fusion);
+                lYgSys_wbSort(b->fusion_ids, a->n_fusion);
+                for (i = 0; i < a->n_fusion; i++) {
+                    if (a->fusion_ids[i] != b->fusion_ids[i])
                         goto done;
                 }
                 equal = 1;

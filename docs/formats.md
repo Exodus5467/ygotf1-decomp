@@ -64,10 +64,36 @@ Opened by `YgSysCIP_CreateHandle` / `YgSysCIP_CreateMiddleHandle` (`0x08853d1c` 
 
 `tools/cip.py FILE.cip INDEX OUT.png` extracts and reassembles. The role of the chunk table is still open [?] (the values do not match `index × chunks`).
 
+## YDC — deck recipes (`*.ydc`) [obs][val]
+
+Read by `YgSys_Recipe_Id2Deck` (`src/BOOT/src/main/ygsys_recipe.c`); `tools/ydc.py` checks, lists and converts them to `.ydk`.
+
+```
++0  u8 1, 3 bytes of padding (uninitialized: mostly CC CC CC)
++4  u32 unix time, presumably when the deck was saved [inf]
++8  u16 n, n x u16 card id   main deck, n <= 80
+    u16 n, n x u16 card id   fusion deck, n <= 30
+    u16 n, n x u16 card id   side deck, n <= 15
+end of file
+```
+
+The game skips the first 8 bytes. Card ids are those of `CARD_IntID.bin` (4000 and up).
+
+Where they are, identical counts in JP, US and EU:
+
+- `RCP000.ydc`..`RCP350.ydc` (351 decks) in an EHP linked into `BOOT.BIN` (`_binary_interface_bin_end`), together with `recipe_name_<l>.bin`.
+- `duelsys/recipe_npc.ehp`: 25 decks with descriptive names (`CYBER.ydc`, ...).
+
+Validated: all of them parse to their exact size, and every card of the second list has card kind 2 or 3 (fusion).
+
+In the code this is `RecipeData` (`include/game.h`): `main_ids`, `fusion_ids`, `side_ids`. In memory the side deck array comes before the fusion deck array, unlike in the file.
+
+Reference: [SyrusKyury/Yu-Gi-Oh-Tag-Force-Deck-Converter](https://github.com/SyrusKyury/Yu-Gi-Oh-Tag-Force-Deck-Converter) reads the same layout.
+
 ## Tutorial/puzzle scripts [obs][val]
 
 See `docs/architecture.md` §11 (`NN_field_set.txt` in `tutorial/tutorial_<l>.ehp`).
 
 ## Pending
 
-- `.ehf` (`loading.ehf`), `psp_snddat.bin` (SAS/Atrac3+ audio), `script/*.ehp` (story), `.efs`, `.ydc` (deck recipes `RCP%03d.ydc`), `.cip` pixels.
+- `.ehf` (`loading.ehf`), `psp_snddat.bin` (SAS/Atrac3+ audio), `script/*.ehp` (story), `.efs`, `.cip` pixels.

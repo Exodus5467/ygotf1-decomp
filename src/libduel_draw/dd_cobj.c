@@ -1,7 +1,7 @@
 // @range 0x08809B1C-0x0880A8E0
 // @data 0x08874BA0-0x08874BA8
 /* The 3D card objects of the field: a pool of 460 nodes and one list per player and zone (deck,
-   extra, graveyard...), filled from the decks at the start; the moves of a card between two
+   side, graveyard...), filled from the decks at the start; the moves of a card between two
    places as the duel engine reports them. */
 #include "dd_d1.h"
 
@@ -39,7 +39,7 @@ void dd_cobjs_setup(void)
     dd_cobjs_init();
 }
 
-/* card objects of the main deck (zone 13) and side deck (zone 12) of player p */
+/* card objects of the main deck (zone 13) and fusion deck (zone 12) of player p */
 void dd_cobjs_add_deck(int p, RecipeData *deck)
 {
     DdCobjs *b = &dd_cobjs;
@@ -60,9 +60,9 @@ void dd_cobjs_add_deck(int p, RecipeData *deck)
         at = o;
     }
     at = &b->zone[p][12];
-    for (k = 0; k < deck->n_side; k++) {
+    for (k = 0; k < deck->n_fusion; k++) {
         o = dd_cobj_alloc();
-        o->card = deck->side_ids[k];
+        o->card = deck->fusion_ids[k];
         o->home.player = 0;
         o->home.zone = 12;
         o->home.idx = 0;

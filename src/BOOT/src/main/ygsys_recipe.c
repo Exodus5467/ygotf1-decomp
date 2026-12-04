@@ -73,7 +73,7 @@ unsigned short *YgSys_Recipe_GetNameFromID(int n)
     return YgSys_GetStrFromResource(EhFolder_SearchFile(_binary_interface_bin_end, name, 0), n);
 }
 
-/* Reads RCP<n>.ydc (u16 count + ids for main, side, extra) into *out; zeroes it when invalid. */
+/* Reads RCP<n>.ydc (u16 count + ids for main, fusion, side) into *out; zeroes it when invalid. */
 void YgSys_Recipe_Id2Deck(int n, RecipeData *out)
 {
     char name[16];
@@ -92,14 +92,14 @@ void YgSys_Recipe_Id2Deck(int n, RecipeData *out)
     if (out->n_main < 0x51) {
         for (i = 0; i < out->n_main; i++)
             out->main_ids[i] = *ids++;
-        out->n_side = *ids++;
-        if (out->n_side < 0x1F) {
-            for (i = 0; i < out->n_side; i++)
-                out->side_ids[i] = *ids++;
-            out->n_extra = *ids++;
-            if (out->n_extra < 0x10) {
-                for (i = 0; i < out->n_extra; i++)
-                    out->extra_ids[i] = *ids++;
+        out->n_fusion = *ids++;
+        if (out->n_fusion < 0x1F) {
+            for (i = 0; i < out->n_fusion; i++)
+                out->fusion_ids[i] = *ids++;
+            out->n_side = *ids++;
+            if (out->n_side < 0x10) {
+                for (i = 0; i < out->n_side; i++)
+                    out->side_ids[i] = *ids++;
                 return;
             }
         }
@@ -114,7 +114,7 @@ int YgSys_Recipe_CompareOfQsort(const void *a, const void *b)
 
 /* Checks deck sizes and that the player owns enough copies of every card (partners' cards
    count once the flag is set). Returns 0 invalid, 1 valid, 2 valid using partner cards. */
-/* Checks a deck against the inventory: 40..80 main cards, <=30 side, <=15 extra (when with_side),
+/* Checks a deck against the inventory: 40..80 main cards, <=30 fusion, <=15 side (when with_side),
    every card in game, copies owned (partner cards count once each) and per-card limit. 0 invalid,
    1 ok, 2 ok using partner cards. */
 int YgSys_Recipe_DoUseDuel(RecipeData *deck, int with_side)
@@ -133,22 +133,22 @@ int YgSys_Recipe_DoUseDuel(RecipeData *deck, int with_side)
 
     if (deck->n_main < 0x28 || deck->n_main > 0x50)
         return 0;
-    if (deck->n_side > 0x1E)
+    if (deck->n_fusion > 0x1E)
         return 0;
-    if (with_side != 0 && deck->n_extra > 0xF)
+    if (with_side != 0 && deck->n_side > 0xF)
         return 0;
     for (k = 0; k < deck->n_main; k++) {
         if (CARD_GetCardExistFlag(deck->main_ids[k]) != 0)
             ids[n++] = deck->main_ids[k];
     }
-    for (k = 0; k < deck->n_side; k++) {
-        if (CARD_GetCardExistFlag(deck->side_ids[k]) != 0)
-            ids[n++] = deck->side_ids[k];
+    for (k = 0; k < deck->n_fusion; k++) {
+        if (CARD_GetCardExistFlag(deck->fusion_ids[k]) != 0)
+            ids[n++] = deck->fusion_ids[k];
     }
     if (with_side != 0) {
-        for (k = 0; k < deck->n_extra; k++) {
-            if (CARD_GetCardExistFlag(deck->extra_ids[k]) != 0)
-                ids[n++] = deck->extra_ids[k];
+        for (k = 0; k < deck->n_side; k++) {
+            if (CARD_GetCardExistFlag(deck->side_ids[k]) != 0)
+                ids[n++] = deck->side_ids[k];
         }
     }
     qsort(ids, n, 2, YgSys_Recipe_CompareOfQsort);
@@ -209,8 +209,8 @@ int YgSys_Recipe_DoUseDuel(RecipeData *deck, int with_side)
     return used_partner ? 2 : 1;
 }
 
-/* For each partner card: 4 unused, 1 in main, 3 in side, 2 in extra (GameState +0x108). */
-/* Marks each partner card: 1 missing from main, 3 missing from side, 2 missing from extra, 4 unused.
+/* For each partner card: 4 unused, 1 in main, 3 in fusion, 2 in side (GameState +0x108). */
+/* Marks each partner card: 1 missing from main, 3 missing from fusion, 2 missing from side, 4 unused.
    The three deck loops reuse the partner loop's counter k. */
 void YgSys_Recipe_SetRentalCardInDuel(RecipeData *deck, int with_side)
 {
@@ -236,15 +236,15 @@ void YgSys_Recipe_SetRentalCardInDuel(RecipeData *deck, int with_side)
             where[i] = 1;
             continue;
         }
-        for (k = 0; k < deck->n_side; k++) {
-            if (deck->side_ids[k] == id)
+        for (k = 0; k < deck->n_fusion; k++) {
+            if (deck->fusion_ids[k] == id)
                 used++;
         }
         if (owned < used) {
             where[i] = 3;
         } else if (with_side != 0) {
-            for (k = 0; k < deck->n_extra; k++) {
-                if (deck->extra_ids[k] == id)
+            for (k = 0; k < deck->n_side; k++) {
+                if (deck->side_ids[k] == id)
                     used++;
             }
             if (owned < used)

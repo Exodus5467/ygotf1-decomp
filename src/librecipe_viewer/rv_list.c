@@ -473,10 +473,10 @@ void rv_select(void)
             if (t >= 0)
                 rv.n_type[t]++;
         }
-        rv.n_type[3] = c->n_side;
+        rv.n_type[3] = c->n_fusion;
     }
     g->main_cols = rv_grid_cols(4, g->c.n_main, 7);
-    g->side_cols = rv_grid_cols(2, g->c.n_side, 7);
+    g->fusion_cols = rv_grid_cols(2, g->c.n_fusion, 7);
 }
 
 /* by attribute icon, then by the database sort key */
@@ -504,10 +504,10 @@ void rv_build_list(RecipeData *d, RvRecipe *r)
 
     for (i = 0; i < d->n_main; i++)
         ids[n++] = d->main_ids[i];
-    for (i = 0; i < d->n_extra; i++)
-        ids[n++] = d->extra_ids[i];
     for (i = 0; i < d->n_side; i++)
         ids[n++] = d->side_ids[i];
+    for (i = 0; i < d->n_fusion; i++)
+        ids[n++] = d->fusion_ids[i];
     qsort(ids, n, 2, rv_card_cmp);
     prev = 0;
     copies = 0;
@@ -528,7 +528,7 @@ void rv_build_list(RecipeData *d, RvRecipe *r)
             copies = 0;
         }
     }
-    r->need = d->n_main + d->n_extra + d->n_side;
+    r->need = d->n_main + d->n_side + d->n_fusion;
     r->have = have;
 }
 
@@ -542,8 +542,8 @@ void rv_fill_grid(RvCards *c, RecipeData *src)
 
     memcpy(&d, src, sizeof(d));
     qsort(d.main_ids, d.n_main, 2, rv_card_cmp);
-    qsort(d.extra_ids, d.n_extra, 2, rv_card_cmp);
     qsort(d.side_ids, d.n_side, 2, rv_card_cmp);
+    qsort(d.fusion_ids, d.n_fusion, 2, rv_card_cmp);
     memset(c, 0, sizeof(*c));
     memset(used, 0, sizeof(used));
     c->n_main = d.n_main;
@@ -567,10 +567,10 @@ void rv_fill_grid(RvCards *c, RecipeData *src)
             e->owned = 0;
         }
     }
-    c->n_extra = d.n_extra;
-    for (i = 0; i < d.n_extra; i++) {
-        RvEntry *e = &c->extra[i];
-        unsigned short id = d.extra_ids[i];
+    c->n_side = d.n_side;
+    for (i = 0; i < d.n_side; i++) {
+        RvEntry *e = &c->side[i];
+        unsigned short id = d.side_ids[i];
         int have = YgSys_GetTrunk(id);
         unsigned char u;
 
@@ -588,10 +588,10 @@ void rv_fill_grid(RvCards *c, RecipeData *src)
             e->owned = 0;
         }
     }
-    c->n_side = d.n_side;
-    for (i = 0; i < d.n_side; i++) {
-        RvEntry *e = &c->side[i];
-        unsigned short id = d.side_ids[i];
+    c->n_fusion = d.n_fusion;
+    for (i = 0; i < d.n_fusion; i++) {
+        RvEntry *e = &c->fusion[i];
+        unsigned short id = d.fusion_ids[i];
         int have = YgSys_GetTrunk(id);
         unsigned char u;
 

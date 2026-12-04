@@ -1,6 +1,6 @@
 // @range 0x08804E2C-0x08805E58
 // @data 0x0881A000-0x0881A014
-/* The three card lists of the swap screen (main deck, side deck, extra deck), built from the deck
+/* The three card lists of the swap screen (main deck, fusion deck, side deck), built from the deck
    the duel manager passed, the partners' cards flagged fixed; entries added and removed one copy at
    a time, totals, cards per attribute, reset/clear, and the deck written back (ids, the partners'
    cards, "new" marks seen). */
@@ -16,8 +16,8 @@ void ds_layout_scroll(short keep, unsigned short count, unsigned short view, uns
 void ds_list_total(DsList *l);
 void ds_attr_count_update(void);
 unsigned short ds_list_build_main(DsList *l, RecipeData *d);
+unsigned short ds_list_build_fusion(DsList *l, RecipeData *d);
 unsigned short ds_list_build_side(DsList *l, RecipeData *d);
-unsigned short ds_list_build_extra(DsList *l, RecipeData *d);
 
 void ds_list_alloc(DsList *l, unsigned short n)
 {
@@ -26,7 +26,7 @@ void ds_list_alloc(DsList *l, unsigned short n)
 }
 
 unsigned short (*ds_list_builders[3])(DsList *l, RecipeData *d) = {
-    ds_list_build_main, ds_list_build_side, ds_list_build_extra,
+    ds_list_build_main, ds_list_build_fusion, ds_list_build_side,
 };
 unsigned short ds_list_caps[4] = { 125, 30, 125, 0 };
 
@@ -89,8 +89,8 @@ unsigned short name(DsList *l, RecipeData *d)                                   
 }
 
 DS_LIST_BUILD(ds_list_build_main, n_main, main_ids, 1)
-DS_LIST_BUILD(ds_list_build_side, n_side, side_ids, 3)
-DS_LIST_BUILD(ds_list_build_extra, n_extra, extra_ids, 2)
+DS_LIST_BUILD(ds_list_build_fusion, n_fusion, fusion_ids, 3)
+DS_LIST_BUILD(ds_list_build_side, n_side, side_ids, 2)
 
 void ds_lists_free(void)
 {
@@ -179,7 +179,7 @@ void ds_list_add(DsList *l, DsEnt *src)
     ds_list_total(l);
 }
 
-/* cards of the main deck per attribute icon; the side deck counted in slot 3 */
+/* cards of the main deck per attribute icon; the fusion deck counted in slot 3 */
 void ds_attr_count_update(void)
 {
     int i;
@@ -226,7 +226,7 @@ void ds_lists_reset(void)
     dsv.pane[1].cy = 0;
 }
 
-/* moves the main deck into the extra list */
+/* moves the main deck into the side list */
 void ds_lists_clear(void)
 {
     DsList *src = &ds.list[0];
@@ -277,7 +277,7 @@ void ds_list_total(DsList *l)
         l->total += l->ents[i].count;
 }
 
-/* the words and the layout are saved; with save, the main and extra decks are written back into
+/* the words and the layout are saved; with save, the main and side decks are written back into
    the deck (the partners' cards found again by id, the "new" cards seen) */
 void ds_lists_commit(int save)
 {
@@ -314,7 +314,7 @@ void ds_lists_commit(int save)
     l = &ds.list[2];
     for (i = 0; i < l->n; i++) {
         e = &l->ents[i];
-        d->extra_ids[i] = e->id;
+        d->side_ids[i] = e->id;
         if (e->fixed) {
             for (j = 0; j < ds.n_partners; j++) {
                 if (ds.partners[j] == 0 && e->id == YgSys_GetRentalCard(j)) {
@@ -326,5 +326,5 @@ void ds_lists_commit(int save)
             YgSys_SetMarkNormal(e->id);
         }
     }
-    d->n_extra = l->n;
+    d->n_side = l->n;
 }

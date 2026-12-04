@@ -29,7 +29,7 @@ void dd_cards_reset(void)
     }
 }
 
-/* adds the main and side deck cards of `deck` to the image cache (sorted, without repeats) */
+/* adds the main and fusion deck cards of `deck` to the image cache (sorted, without repeats) */
 void dd_cards_add_deck(RecipeData *deck)
 {
     unsigned short ids[110];
@@ -44,8 +44,8 @@ void dd_cards_add_deck(RecipeData *deck)
     n = 0;
     memcpy(ids, deck->main_ids, deck->n_main * 2);
     n += deck->n_main;
-    memcpy(&ids[n], deck->side_ids, deck->n_side * 2);
-    total = n + deck->n_side;
+    memcpy(&ids[n], deck->fusion_ids, deck->n_fusion * 2);
+    total = n + deck->n_fusion;
     qsort(ids, total, 2, dd_u16_cmp);
     count = dd_cards.n;
     prev = 0;

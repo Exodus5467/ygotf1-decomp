@@ -39,7 +39,7 @@ Functions "in asm" stay in the `.c` as `// @asm A-B`, with the equivalent C unde
 
 None (2026-10-30): all the `.text` of every module is in `.c`. What is missing are the functions in `@asm` (C under `NON_MATCHING`), listed per file in the sections below. Since 2026-11-15 (round 33) the debug menu (`src/libduel_draw/dd_debug_menu.c`) also has C and matches: there is no function without C.
 
-## BOOT (208 files, 2167 functions matching, 15 in asm)
+## BOOT (225 files, 2170 functions matching, 14 in asm)
 
 | File | Range | Matching | Asm | Content |
 |---|---|---|---|---|
@@ -131,6 +131,7 @@ None (2026-10-30): all the `.text` of every module is in `.c`. What is missing a
 | [`nl_strncpy.c`](../src/BOOT/nl_strncpy.c) | 0x08811458-0x08811458+ | 1 | 0 | GCC track: original source (newlib/libgcc) compiled with Sony's psp-gcc |
 | [`libc_strrchr.c`](../src/BOOT/libc_strrchr.c) | 0x088115E0-0x088115E0+ | 1 | 0 | GCC track: original source (newlib/libgcc) compiled with Sony's psp-gcc |
 | [`libc_strstr.c`](../src/BOOT/libc_strstr.c) | 0x08811648-0x08811648+ | 1 | 0 | GCC track: original source (newlib/libgcc) compiled with Sony's psp-gcc |
+| [`nl_strtod.c`](../src/BOOT/nl_strtod.c) | 0x088116A4-0x088116A4+ | 1 | 0 | GCC track: newlib 1.12.0 `strtod.c` unchanged (`_strtod_r`) |
 | [`strtol.c`](../src/BOOT/strtol.c) | 0x088126F8-0x08813108 | 8 | 0 | newlib strtod/strtof/strtol/strtoul and the `_r` versions for long, long long and unsigned |
 | [`nl_ungetc.c`](../src/BOOT/nl_ungetc.c) | 0x08813108-0x088131F8+ | 2 | 0 | GCC track: original source (newlib/libgcc) compiled with Sony's psp-gcc |
 | [`ungetc.c`](../src/BOOT/ungetc.c) | 0x08813108-0x08813390 | 0 | 0 | newlib ungetc, `__submore` |
@@ -269,7 +270,7 @@ None (2026-10-30): all the `.text` of every module is in `.c`. What is missing a
 | [`src/net_src/adhoc/ygadh_game_net.c`](../src/BOOT/src/net_src/adhoc/ygadh_game_net.c) | 0x0886E0A4-0x0886ED2C | 29 | 0 | exchange of 0x100-byte records per player via ad hoc PDP, packet queue, block transfer in 0x80 chunks, local-player side |
 
 
-## libduel_eng (196 files, 3423 functions matching, 6 in asm)
+## libduel_eng (196 files, 3424 functions matching, 5 in asm)
 
 | File | Range | Matching | Asm | Content |
 |---|---|---|---|---|
@@ -823,7 +824,7 @@ None (2026-10-30): all the `.text` of every module is in `.c`. What is missing a
 | [`s_bu.c`](../src/libstory/s_bu.c) | 0x088177C4-0x08817930 | 4 | 0 | portraits (bust-up) requested from the field (loading by command 12, unloading by 13) |
 | [`s_snd.c`](../src/libstory/s_snd.c) | 0x08817930-0x08817E64 | 16 | 0 | music and sounds (room BGM by day/night/duel, play/stop/wait, point-change variation effect) |
 
-## libduel_draw (125 files, 1605 functions matching, 4 in asm)
+## libduel_draw (125 files, 1606 functions matching, 3 in asm)
 
 | File | Range | Matching | Asm | Content |
 |---|---|---|---|---|

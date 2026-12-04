@@ -37,7 +37,7 @@ Funções "em asm" ficam no `.c` como `// @asm A-B` com o C equivalente sob `#if
 
 Nenhum (2026-10-30): todo o `.text` de todos os módulos está em `.c`. O que falta são as funções em `@asm` (C sob `NON_MATCHING`), listadas por arquivo nas seções abaixo. Desde 2026-11-15 (rodada 33) o menu de depuração (`src/libduel_draw/dd_debug_menu.c`) também tem C e bate: não há função sem C.
 
-## BOOT (208 arquivos, 2167 funções batendo, 15 em asm)
+## BOOT (225 arquivos, 2170 funções batendo, 14 em asm)
 
 | Arquivo | Faixa | Batendo | Asm | Conteúdo |
 |---|---|---|---|---|
@@ -129,6 +129,7 @@ Nenhum (2026-10-30): todo o `.text` de todos os módulos está em `.c`. O que fa
 | [`nl_strncpy.c`](../../src/BOOT/nl_strncpy.c) | 0x08811458-0x08811458+ | 1 | 0 | trilha GCC: fonte original (newlib/libgcc) compilado pelo psp-gcc da Sony |
 | [`libc_strrchr.c`](../../src/BOOT/libc_strrchr.c) | 0x088115E0-0x088115E0+ | 1 | 0 | trilha GCC: fonte original (newlib/libgcc) compilado pelo psp-gcc da Sony |
 | [`libc_strstr.c`](../../src/BOOT/libc_strstr.c) | 0x08811648-0x08811648+ | 1 | 0 | trilha GCC: fonte original (newlib/libgcc) compilado pelo psp-gcc da Sony |
+| [`nl_strtod.c`](../../src/BOOT/nl_strtod.c) | 0x088116A4-0x088116A4+ | 1 | 0 | trilha GCC: `strtod.c` do newlib 1.12.0 sem alteração (`_strtod_r`) |
 | [`strtol.c`](../../src/BOOT/strtol.c) | 0x088126F8-0x08813108 | 8 | 0 | newlib strtod/strtof/strtol/strtoul e os `_r` para long, long long e unsigned |
 | [`nl_ungetc.c`](../../src/BOOT/nl_ungetc.c) | 0x08813108-0x088131F8+ | 2 | 0 | trilha GCC: fonte original (newlib/libgcc) compilado pelo psp-gcc da Sony |
 | [`ungetc.c`](../../src/BOOT/ungetc.c) | 0x08813108-0x08813390 | 0 | 0 | newlib ungetc, `__submore` |
@@ -266,7 +267,7 @@ Nenhum (2026-10-30): todo o `.text` de todos os módulos está em `.c`. O que fa
 | [`src/main/ygsys_dlfile.c`](../../src/BOOT/src/main/ygsys_dlfile.c) | 0x0886CF50-0x0886E0A4 | 11 | 0 | arquivos YGTF .YGC/.YGR/.YGL da pasta do save: listagem, leitura, verificação e desembaralhamento |
 | [`src/net_src/adhoc/ygadh_game_net.c`](../../src/BOOT/src/net_src/adhoc/ygadh_game_net.c) | 0x0886E0A4-0x0886ED2C | 29 | 0 | troca de registros de 0x100 bytes por jogador via PDP ad hoc, fila de pacotes, transferência em blocos de 0x80, lado do jogador local |
 
-## libduel_eng (196 arquivos, 3423 funções batendo, 6 em asm)
+## libduel_eng (196 arquivos, 3424 funções batendo, 5 em asm)
 
 | Arquivo | Faixa | Batendo | Asm | Conteúdo |
 |---|---|---|---|---|
@@ -820,7 +821,7 @@ Nenhum (2026-10-30): todo o `.text` de todos os módulos está em `.c`. O que fa
 | [`s_bu.c`](../../src/libstory/s_bu.c) | 0x088177C4-0x08817930 | 4 | 0 | retratos (bust-up) pedidos ao campo (carga pelo comando 12, descarga pelo 13) |
 | [`s_snd.c`](../../src/libstory/s_snd.c) | 0x08817930-0x08817E64 | 16 | 0 | música e sons (bgm da sala por dia/noite/duelo, tocar/parar/esperar, efeito de variação de pontos) |
 
-## libduel_draw (125 arquivos, 1605 funções batendo, 4 em asm)
+## libduel_draw (125 arquivos, 1606 funções batendo, 3 em asm)
 
 | Arquivo | Faixa | Batendo | Asm | Conteúdo |
 |---|---|---|---|---|
