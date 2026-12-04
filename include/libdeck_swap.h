@@ -264,7 +264,11 @@ void *ds_draw_card_marks(void *list, int x, int y, DsEnt *e, int show_count, int
 void *ds_draw_row_frame(void *list, DsPt pos, unsigned short w, unsigned short kind, void *gim);
 void *ds_draw_flag_icon(void *list, DsPt pos, unsigned short kind, void *gim);
 void *ds_draw_counters(void *list, DsPt pos, DsCounter *c, void *gim_strip, void *gim);
+#if VERSION >= VERSION_EU
+void *ds_draw_icon_text(void *list, DsIconText *t, int x, int y, int w);
+#else
 void *ds_draw_icon_text(void *list, DsIconText *t, int x, int y);
+#endif
 void *ds_draw_arrow(void *list, int x, int y, unsigned char dir, unsigned int period, int blink, int base, unsigned int t, void *gim);
 void *ds_draw_scrollbar(void *list, int x, int y, int h, int pos, int first, int total, int frame, void *gim);
 void ds_scroll_analog(DsScroll *s);

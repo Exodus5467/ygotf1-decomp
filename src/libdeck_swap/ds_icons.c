@@ -53,6 +53,8 @@ void *ds_draw_pack_icon(void *list, unsigned short x, unsigned short y, unsigned
 /* a button icon and its label */
 #if VERSION == VERSION_JP /* JP buttons have no colour (t.color stays 0) */
 void *ds_draw_button(void *list, DsButton *b, int x, int y)
+#elif VERSION >= VERSION_EU /* EU: the label is fitted to the button width */
+void *ds_draw_button(void *list, DsButton *b, int x, int y, int w, unsigned int color)
 #else
 void *ds_draw_button(void *list, DsButton *b, int x, int y, unsigned int color)
 #endif
@@ -69,7 +71,11 @@ void *ds_draw_button(void *list, DsButton *b, int x, int y, unsigned int color)
 #if VERSION >= VERSION_US
     t.color = color;
 #endif
+#if VERSION >= VERSION_EU
+    return ds_draw_icon_text(list, &t, x, y, w);
+#else
     return ds_draw_icon_text(list, &t, x, y);
+#endif
 }
 
 /* darkens pane side and tab button tab */
