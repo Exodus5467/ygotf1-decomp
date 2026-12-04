@@ -18,10 +18,10 @@ typedef struct DuelDecks {             /* recipes and saved piles of both player
 } DuelDecks;
 
 typedef struct DuelRecipe {            /* RecipeData */
-    unsigned int n_main, n_extra, n_side;
+    unsigned int n_main, n_side, n_fusion;
     unsigned short main_ids[80];
-    unsigned short extra_ids[15];
-    unsigned short side_ids[31];
+    unsigned short side_ids[15];
+    unsigned short fusion_ids[31];
 } DuelRecipe;
 
 void duel_card_swap(DuelCard *a, DuelCard *b);
@@ -57,7 +57,7 @@ void duel_d_reverse(unsigned int p)
     }
 }
 
-/* Fill the deck (main) and zone C (side) of player p from recipe r, giving each card a uid. */
+/* Fill the deck (main) and zone C (fusion) of player p from recipe r, giving each card a uid. */
 void duel_deck_load(unsigned int p, DuelRecipe *r)
 {
     unsigned int q = p & 1;
@@ -76,13 +76,13 @@ void duel_deck_load(unsigned int p, DuelRecipe *r)
         k++;
     }
     duel.players[q].n_18 = 0;
-    for (i = 0; i < r->n_side; i++) {
+    for (i = 0; i < r->n_fusion; i++) {
         DuelCard *c = &duel.players[q].zone_c[i];
 
-        c->id = r->side_ids[i];
+        c->id = r->fusion_ids[i];
         c->owner = p;
         c->uid_hi = k;
-        duel.list[CARD_UID(*c)].id = r->side_ids[i];
+        duel.list[CARD_UID(*c)].id = r->fusion_ids[i];
         duel.players[q].n_18++;
         k++;
     }
@@ -90,7 +90,7 @@ void duel_deck_load(unsigned int p, DuelRecipe *r)
     duel.players[q].unk4 = k;
 }
 
-/* Uids of the recipe of player p in the save block: shuffled main deck (5 to the hand), side. */
+/* Uids of the recipe of player p in the save block: shuffled main deck (5 to the hand), fusion. */
 void duel_deck_build_uids(unsigned int p, DuelDecks *d)
 {
     unsigned int k = duel.players[p & 1].unk8 + 1;
@@ -104,7 +104,7 @@ void duel_deck_build_uids(unsigned int p, DuelDecks *d)
     u = s->uid;
     s->n_hand = 5;
     s->n_d = r->n_main - 5;
-    s->n_c = r->n_side;
+    s->n_c = r->n_fusion;
     for (i = 0; i < r->n_main; i++) {
         int uid = p + k * 2;
 
@@ -125,10 +125,10 @@ void duel_deck_build_uids(unsigned int p, DuelDecks *d)
         } while (--j >= 0);
     }
     u += r->n_main;
-    for (i = 0; i < r->n_side; i++) {
+    for (i = 0; i < r->n_fusion; i++) {
         int uid = p + k * 2;
 
-        duel.list[uid].id = r->side_ids[i];
+        duel.list[uid].id = r->fusion_ids[i];
         *u++ = uid;
         k++;
     }

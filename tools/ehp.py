@@ -18,6 +18,11 @@ def read(path):
     d = open(path, "rb").read()
     if d[:3] != b"EHP":
         raise SystemExit(f"{path}: not an EHP")
+    return d, parse(d)
+
+
+def parse(d):
+    """[(name, offset, size)] of the archive in d."""
     ver, total = d[3], struct.unpack_from("<I", d, 4)[0]
     count = struct.unpack_from("<I", d, 12)[0]
     ents = [struct.unpack_from("<II", d, 16 + 8 * i) for i in range(count)]
@@ -29,7 +34,7 @@ def read(path):
         else:
             size = (ents[i + 1][1] if i + 1 < count else total) - doff
         out.append((name, doff, size))
-    return d, out
+    return out
 
 
 def main():

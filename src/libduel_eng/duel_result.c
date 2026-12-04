@@ -123,12 +123,12 @@ void duel_deck_stats(RecipeData *d, DeckStats *s)
     if (d == 0) {
         return;
     }
-    for (i = 0; i < d->n_side; i++) {
-        int id = d->side_ids[i];
+    for (i = 0; i < d->n_fusion; i++) {
+        int id = d->fusion_ids[i];
 
         duel_deck_stats_add(id, s);
-        for (j = i + 1; j < d->n_side; j++) {
-            if (id == d->side_ids[j]) {
+        for (j = i + 1; j < d->n_fusion; j++) {
+            if (id == d->fusion_ids[j]) {
                 s->flags |= 0x20;
             }
         }

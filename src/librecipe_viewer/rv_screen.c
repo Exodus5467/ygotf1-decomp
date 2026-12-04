@@ -1,7 +1,7 @@
 // @range 0x08805874-0x08807A44
 // @data 0x0880E88C-0x0880E8BC
 /* The screen: background and title animations, the per-type counters, the recipe grid (main deck,
-   extra deck, side deck) with the cursor, the lists of saved decks / recipes / extra data lists
+   side deck, fusion deck) with the cursor, the lists of saved decks / recipes / extra data lists
    with their scrollbar, the cursor frame, the name entry and the fade. */
 #include "librecipe_viewer.h"
 #include "allegrex.h"
@@ -198,8 +198,8 @@ void *rv_draw_tabs(void *dl)
     return dl;
 }
 
-/* the shown recipe: main deck (4 rows), side deck (2 rows), extra deck (1 row), revealed up to
-   rv.shown cards, with the cursor in the recipe state. The side deck has its own done/limit (stack slots) but
+/* the shown recipe: main deck (4 rows), fusion deck (2 rows), side deck (1 row), revealed up to
+   rv.shown cards, with the cursor in the recipe state. The fusion deck has its own done/limit (stack slots) but
    reuses the counter k; k++ in both branches of the cursor test */
 void *rv_draw_recipe(void *dl)
 {
@@ -257,25 +257,25 @@ void *rv_draw_recipe(void *dl)
     k = 0;
     done2 = 0;
     y += 11;
-    dl = rv_draw_digits(dl, 461 | (unsigned short)(y + 21) << 16, 0, c->n_side, 2, 0xFFFFFFFF, rvres_get(0x8009));
+    dl = rv_draw_digits(dl, 461 | (unsigned short)(y + 21) << 16, 0, c->n_fusion, 2, 0xFFFFFFFF, rvres_get(0x8009));
     limit2 = rv.shown - c->n_main;
-    if (c->n_side < limit2)
-        limit2 = c->n_side;
+    if (c->n_fusion < limit2)
+        limit2 = c->n_fusion;
     for (; row < 6; row++) {
         y += 33;
         if (g->row == row)
             sel_y = y;
-        for (i = 0; i < g->side_cols; i++) {
+        for (i = 0; i < g->fusion_cols; i++) {
             int x;
             RvEntry *e;
 
             if (done2 + i >= limit2)
                 break;
-            if (g->side_cols < 8)
+            if (g->fusion_cols < 8)
                 x = i * 175 / 7 + 300;
             else
-                x = i * 152 / (g->side_cols - 1) + 300;
-            e = &c->side[done2 + i];
+                x = i * 152 / (g->fusion_cols - 1) + 300;
+            e = &c->fusion[done2 + i];
             if (rv.state == 4 && g->col == i && g->row == row) {
                 sel_x = x;
                 sel = e;
@@ -287,21 +287,21 @@ void *rv_draw_recipe(void *dl)
         }
         done2 = k;
     }
-    dl = rv_draw_digits(dl, 461 | (unsigned short)(y + 32) << 16, 0, c->n_extra, 2, 0xFFFFFFFF, rvres_get(0x8009));
-    n = rv.shown - c->n_main - c->n_side;
-    if (c->n_extra < n)
-        n = c->n_extra;
+    dl = rv_draw_digits(dl, 461 | (unsigned short)(y + 32) << 16, 0, c->n_side, 2, 0xFFFFFFFF, rvres_get(0x8009));
+    n = rv.shown - c->n_main - c->n_fusion;
+    if (c->n_side < n)
+        n = c->n_side;
     if (g->row == row)
         sel_y = y + 44;
     for (i = 0; i < n; i++) {
         int x;
         RvEntry *e;
 
-        if (c->n_extra < 8)
+        if (c->n_side < 8)
             x = i * 175 / 7 + 300;
         else
-            x = i * 152 / (c->n_extra - 1) + 300;
-        e = &c->extra[i];
+            x = i * 152 / (c->n_side - 1) + 300;
+        e = &c->side[i];
         if (rv.state == 4 && g->col == i && g->row == 6) {
             sel_x = x;
             sel = e;

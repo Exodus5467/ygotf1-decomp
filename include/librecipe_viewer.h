@@ -26,18 +26,18 @@ typedef struct RvEntry {       /* one card of the recipe, 6 bytes */
 
 typedef struct RvCards {       /* the cards of the shown recipe, 0x2F0 bytes */
     unsigned short n_main : 7; /* +0x00 */
-    unsigned short n_extra : 4;
-    unsigned short n_side : 5;
+    unsigned short n_side : 4;
+    unsigned short n_fusion : 5;
     RvEntry main[80];          /* +0x02 */
-    RvEntry extra[15];         /* +0x1E2 */
-    RvEntry side[30];          /* +0x23C */
+    RvEntry side[15];           /* +0x1E2 */
+    RvEntry fusion[30];        /* +0x23C */
 } RvCards;
 
 typedef struct RvGrid {        /* the shown recipe (+0x18 of RecipeViewer) */
     unsigned char col;         /* +0x00 cursor in the recipe grid */
-    unsigned char row;         /* +0x01 0..3 main, 4..5 side, 6 extra */
+    unsigned char row;         /* +0x01 0..3 main, 4..5 fusion, 6 side */
     unsigned short main_cols;  /* +0x02 cards per row of the main deck */
-    unsigned short side_cols;  /* +0x04 cards per row of the side deck */
+    unsigned short fusion_cols;  /* +0x04 cards per row of the fusion deck */
     RvCards c;                 /* +0x06 */
 } RvGrid;
 

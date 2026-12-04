@@ -1,6 +1,6 @@
 // @range 0x08804000-0x088060B0
 // @data 0x08822A00-0x08822A24
-/* The card lists of the editor: the deck being built (main, side, extra), the owned cards (trunk) and
+/* The card lists of the editor: the deck being built (main, fusion, side), the owned cards (trunk) and
    the cards rented to the partner, allocated from dk_heap with the capacity of each tab; entries added
    and removed one copy at a time, visible order, totals, the per-attribute counters, and the deck
    saved to / loaded from a sysstate record. */
@@ -294,7 +294,7 @@ unsigned short dk_deck_count_forbidden(void)
     return n;
 }
 
-/* the list shown alongside l: the extra deck and its copy in tab 4 */
+/* the list shown alongside l: the side deck and its copy in tab 4 */
 #define DK_LIST_TWIN(l) ((l)->tab == 4 ? &dk_lists[2] : (l)->tab == 2 ? &dk_lists[4] : 0)
 
 /* takes one copy of entry i out of l (the whole entry when it was the last one) */
@@ -447,7 +447,7 @@ void dk_list_order_insert(DkList *l, int i, int pos)
     EhHeap_Free(dk_heap, tmp);
 }
 
-/* cards of the deck per attribute icon; the side deck counted in slot 3 */
+/* cards of the deck per attribute icon; the fusion deck counted in slot 3 */
 void dk_attr_count_update(void)
 {
     int i;
@@ -505,7 +505,7 @@ void dk_lists_reset(void)
     dkv.pane[1].cy = 0;
 }
 
-/* moves the deck (main, side, extra) back into the trunk; rented copies go to the rented list */
+/* moves the deck (main, fusion, side) back into the trunk; rented copies go to the rented list */
 void dk_deck_clear(void)
 {
     int k;
@@ -605,12 +605,12 @@ void dk_deck_save(int slot)
     d->n_main = l->n;
     l = &dk_lists[2];
     for (i = 0; i < l->n; i++)
-        d->extra_ids[i] = l->ents[i].id;
-    d->n_extra = l->n;
-    l = &dk_lists[1];
-    for (i = 0; i < l->n; i++)
         d->side_ids[i] = l->ents[i].id;
     d->n_side = l->n;
+    l = &dk_lists[1];
+    for (i = 0; i < l->n; i++)
+        d->fusion_ids[i] = l->ents[i].id;
+    d->n_fusion = l->n;
     YgSys_wcscpy(r->name, (unsigned short *)dk_deck_name);
     sceRtcGetCurrentClockLocalTime(r->unk44);
     r->used = 1;
@@ -674,8 +674,8 @@ void dk_deck_load(RecipeData *d, unsigned short *name)
         unsigned short id;
 
         dst = &dk_lists[2];
-        for (i = 0; i < d->n_extra; i++) {
-            id = d->extra_ids[i];
+        for (i = 0; i < d->n_side; i++) {
+            id = d->side_ids[i];
             dk_deck_take(dst, id);
         }
         dk_list_filter_reset(dst);
@@ -691,8 +691,8 @@ void dk_deck_load(RecipeData *d, unsigned short *name)
         unsigned short id;
 
         dst = &dk_lists[1];
-        for (i = 0; i < d->n_side; i++) {
-            id = d->side_ids[i];
+        for (i = 0; i < d->n_fusion; i++) {
+            id = d->fusion_ids[i];
             dk_deck_take(dst, id);
         }
         dk_list_filter_reset(dst);
@@ -720,7 +720,7 @@ void dk_deck_load(RecipeData *d, unsigned short *name)
     }                                                                                \
     YgSys_SetDeckCount(which, n)
 
-/* writes the lists back to sysstate on exit: the three decks (main, extra, side in its shown
+/* writes the lists back to sysstate on exit: the three decks (main, side, fusion in its shown
    order), the partner's rental cards, the "new" marks, the deck name and the pane layout */
 void dk_deck_store(void)
 {

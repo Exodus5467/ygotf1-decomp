@@ -40,10 +40,10 @@ typedef struct InvRec {                /* per-card inventory record, 4 bytes, Sy
 } InvRec;
 
 typedef struct RecipeData {            /* YgSys_Recipe_Id2Deck output / current deck, 0x108 */
-    unsigned int n_main, n_extra, n_side;
+    unsigned int n_main, n_side, n_fusion;
     unsigned short main_ids[80];
-    unsigned short extra_ids[15];
-    unsigned short side_ids[31];
+    unsigned short side_ids[15];
+    unsigned short fusion_ids[31];
 } RecipeData;
 
 typedef struct SysConfig {             /* SysSave +0x5C, options */

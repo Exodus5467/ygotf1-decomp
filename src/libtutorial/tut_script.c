@@ -41,9 +41,9 @@ typedef struct TutZoneRef {      /* card position packed in 16 bits (libduel_dra
 typedef struct TutDeckSetup {    /* card lists of the field set-up, 0x108 bytes */
     int n;
     int pad04;
-    int n_extra;                 /* +0x08 */
+    int n_fusion;                 /* +0x08 */
     unsigned short ids[95];      /* +0x0C */
-    unsigned short extra[31];    /* +0xCA */
+    unsigned short fusion[31];    /* +0xCA */
 } TutDeckSetup;
 
 typedef struct TutDuelSetup {    /* argument of dd_api_set_param, 0x40 bytes */
@@ -674,12 +674,12 @@ void tut_setup_add(TutDuelSetup *s, int player, int id)
     d->n++;
 }
 
-void tut_setup_add_extra(TutDuelSetup *s, int player, int id)
+void tut_setup_add_fusion(TutDuelSetup *s, int player, int id)
 {
     TutDeckSetup *d = s->deck[player];
 
-    d->extra[d->n_extra] = id;
-    d->n_extra++;
+    d->fusion[d->n_fusion] = id;
+    d->n_fusion++;
 }
 
 /* one line of %02d_field_set.txt: CardInGr<p>..=<id>, CardInGrave, CardInE<p>..., CardInF<p>...,
@@ -721,7 +721,7 @@ int tut_setup_line(char *s, TutDuelSetup *setup)
                 p = s[12] - '0';
                 if (s[13] != '=') {
                     sscanf(s + 0x12, "%d", &f);
-                    tut_setup_add_extra(setup, p, f);
+                    tut_setup_add_fusion(setup, p, f);
                 }
                 break;
             case 'E':

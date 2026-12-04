@@ -114,7 +114,7 @@ void rv_rename_deck(void)
     }
 }
 
-/* cards in grid row `row` (0..3 main deck, 4..5 side deck, 6 extra deck), at least 7 */
+/* cards in grid row `row` (0..3 main deck, 4..5 fusion deck, 6 side deck), at least 7 */
 int rv_grid_row_cols(int row)
 {
     RvGrid *g = &rv.grid;
@@ -128,13 +128,13 @@ int rv_grid_row_cols(int row)
         n = g->c.n_main - g->main_cols * 3;
         break;
     case 4:
-        n = g->side_cols;
+        n = g->fusion_cols;
         break;
     case 5:
-        n = g->c.n_side - g->side_cols;
+        n = g->c.n_fusion - g->fusion_cols;
         break;
     case 6:
-        n = g->c.n_extra;
+        n = g->c.n_side;
         break;
     }
     if (n < 7)
@@ -155,11 +155,11 @@ RvEntry *rv_grid_entry(void)
         if (i < g->c.n_main)
             e = &g->c.main[i];
     } else if ((row -= 4) < 2) {
-        i = g->col + row * g->side_cols;
-        if (i < g->c.n_side)
-            e = &g->c.side[i];
-    } else if (g->col < g->c.n_extra) {
-        e = &g->c.extra[g->col];
+        i = g->col + row * g->fusion_cols;
+        if (i < g->c.n_fusion)
+            e = &g->c.fusion[i];
+    } else if (g->col < g->c.n_side) {
+        e = &g->c.side[g->col];
     }
     return e;
 }
@@ -179,7 +179,7 @@ void rv_grid_select(void)
 void rv_counter_step(void)
 {
     RvCards *c = &rv.grid.c;
-    int n = c->n_extra + (c->n_main + c->n_side);
+    int n = c->n_side + (c->n_main + c->n_fusion);
 
     if (rv.shown < n) {
         int d = n / 15;
