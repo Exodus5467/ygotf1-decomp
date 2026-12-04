@@ -67,3 +67,8 @@ libdeck_swap ds_list_build_main 0x08804F70
 libdeck_swap ds_draw_attr_bars() 0x08808454
 libdeck_swap ds_res@0x8819d00^ 0x08819910
 libdeck_swap ds_packs 0x08819934
+# libduel_draw: the card-or-back window EU added
+libduel_draw dd_cardback_win 0x08C56DD4
+# libduel_draw: dd_cutin_setup is longer in EU, the map put the next two functions one early
+libduel_draw dd_cutin_free 0x08804E8C
+libduel_draw dd_cutin_load 0x08804F2C

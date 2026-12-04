@@ -298,6 +298,17 @@ void dd_mark_all_off(void)
     DdTasks *g = &dd_tasks;
     DdCard *c;
 
+#if VERSION >= VERSION_EU
+    for (i = 0; i < 512; i++) {
+        c = g->glow[i];
+        if (c != 0 && c->mark != -1) {
+            dd_task_pause(c->mark);
+            c->mark = -1;
+            g->glow[i] = 0;
+            dd_cobj_link_del(c, func_08820D40);
+        }
+    }
+#else
     for (i = 0; i < 512; i++, g = (DdTasks *)((DdCard **)g + 1)) {
         c = g->glow[0];
         if (c != 0 && c->mark != -1) {
@@ -307,6 +318,7 @@ void dd_mark_all_off(void)
             dd_cobj_link_del(c, func_08820D40);
         }
     }
+#endif
 }
 
 void dd_destroy_wait(float dt, DdTask *t, void *arg)

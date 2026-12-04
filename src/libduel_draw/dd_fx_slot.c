@@ -34,12 +34,11 @@ void dd_ryusen_set_alpha(int level, int flag);                    /* dims the fi
 void dd_fx_init(void)
 {
     DdFxTable *const t = &dd_fx_table;
+    int i;
 
     memset(t, 0, sizeof(*t));
-    t->slot[0].task = -1;
-    t->slot[1].task = -1;
-    t->slot[2].task = -1;
-    t->slot[3].task = -1;
+    for (i = 0; i < 4; i++)
+        t->slot[i].task = -1;
 }
 
 /* takes a free slot and records who asked for it */

@@ -375,9 +375,15 @@ void func_08820A8C(float *out, float *q, int back)
         a = sceVfpuScalarAsin(s);
     }
     out[1] = a;
+#if VERSION >= VERSION_EU
+    xx = q[0] * x2;
+    xy = q[0] * y2;
+    zz = q[2] * z2;
+#else
     zz = q[2] * z2;
     xx = q[0] * x2;
     xy = q[0] * y2;
+#endif
     wz = q[3] * z2;
     if (a < 1.5707964f) {
         if (a > -1.5707964f) {
@@ -485,12 +491,12 @@ void func_08820EA8(int card, int flag)
 
 void func_08820F28(void)
 {
-    memset(&dd_act_menu, 0, 0x9C);
+    memset(&dd_act_menu, 0, EUV(0x9C, 0xA0));
     dd_act_hook = 0;
 }
 
 void func_08820F58(void)
 {
-    memset(&dd_act_menu, 0, 0x9C);
+    memset(&dd_act_menu, 0, EUV(0x9C, 0xA0));
     dd_act_hook = 0;
 }

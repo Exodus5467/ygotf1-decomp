@@ -774,7 +774,1213 @@
    "why": ""
   }
  },
- "libduel_draw": {},
+ "libduel_draw": {
+  "dd_action_menu": {
+   "map": {
+    "0x8820f88": 142740204,
+    "0x8822b0c": 142747364,
+    "0x8876110": 143084336,
+    "0x8876208": 143084584
+   },
+   "qualified": false,
+   "why": "func_08820F88 is small"
+  },
+  "dd_api": {
+   "map": {
+    "0x8805bf4": 142629992,
+    "0x8806434": 142632092,
+    "0x8874a2c": 143078484,
+    "0x8874a58": 143078528
+   },
+   "qualified": true,
+   "why": ""
+  },
+  "dd_arrow": {
+   "map": {
+    "0x884e0f4": 142921252,
+    "0x884f3d0": 142926080,
+    "0x8876d30": 143087440,
+    "0x8876da0": 143087552
+   },
+   "qualified": false,
+   "why": "uses dd_axis_y, which has no EU address"
+  },
+  "dd_board": {
+   "map": {
+    "0x880e45c": 142664112,
+    "0x880fcfc": 142670380,
+    "0x8874ea0": 143079616,
+    "0x8874f70": 143079824
+   },
+   "qualified": false,
+   "why": "rodata 0x886fe64-0x886fe80 size changed (0x1c -> 0x3c); dd_board_begin is medium"
+  },
+  "dd_cache": {
+   "map": {
+    "0x8804788": 142624732,
+    "0x8805bf4": 142629992,
+    "0x8874410": 143076920,
+    "0x8874a2c": 143078484
+   },
+   "qualified": false,
+   "why": "rodata 0x886fd90-0x886fe34 size changed (0xa4 -> 0xbc); dd_cards_add_deck is medium"
+  },
+  "dd_cam": {
+   "map": {
+    "0x8826e30": 142764604,
+    "0x88279a4": 142767528,
+    "0x88764f0": 143085328,
+    "0x8876508": 143085352
+   },
+   "qualified": false,
+   "why": "dd_cam_default is medium"
+  },
+  "dd_caption_box": {
+   "map": {
+    "0x88587ec": 142963116,
+    "0x88589fc": 142963644,
+    "0x8877878": 143090328,
+    "0x8877880": 143090336
+   },
+   "qualified": true,
+   "why": ""
+  },
+  "dd_card_declare": {
+   "map": {
+    "0x8866074": 143018492,
+    "0x88666d8": 143020136
+   },
+   "qualified": true,
+   "why": ""
+  },
+  "dd_card_fx": {
+   "map": {
+    "0x881eba0": 142731064,
+    "0x881f0a8": 142732364,
+    "0x88701b4": 143059296,
+    "0x88701b8": 143059300
+   },
+   "qualified": false,
+   "why": "dd_glow_on is medium"
+  },
+  "dd_card_fx2": {
+   "map": {
+    "0x881f0a8": 142732364,
+    "0x8820138": 142736616,
+    "0x88760b0": 143084240,
+    "0x88760d0": 143084272
+   },
+   "qualified": false,
+   "why": "dd_mark_on is medium"
+  },
+  "dd_card_popup": {
+   "map": {
+    "0x8866ec8": 143021976,
+    "0x88676d8": 143024032,
+    "0x887c994": 143111092,
+    "0x887c9d4": 143111156
+   },
+   "qualified": true,
+   "why": ""
+  },
+  "dd_card_quad": {
+   "map": {
+    "0x882bf84": 142784828,
+    "0x882c214": 142785484,
+    "0x8876a68": 143086728,
+    "0x8876a74": 143086740
+   },
+   "qualified": true,
+   "why": ""
+  },
+  "dd_card_select": {
+   "map": {
+    "0x8819c04": 142710968,
+    "0x881ca2c": 142722452,
+    "0x887015c": 143059200,
+    "0x8870180": 143059236,
+    "0x8875e60": 143083648,
+    "0x8875f84": 143083940
+   },
+   "qualified": false,
+   "why": "dd_sel_open_engine is medium"
+  },
+  "dd_chain_menu": {
+   "map": {
+    "0x882308c": 142748780,
+    "0x8823674": 142750292
+   },
+   "qualified": true,
+   "why": ""
+  },
+  "dd_chara": {
+   "map": {
+    "0x884d65c": 142918552,
+    "0x884df2c": 142920816,
+    "0x8876d00": 143087392,
+    "0x8876d14": 143087412
+   },
+   "qualified": false,
+   "why": "rodata 0x8870b90-0x8870c34 size changed (0xa4 -> 0x130); dd_chara_setup_fn reaches 0x8870b90 (offset 0x370 into a symbol) at another offset in JP; dd_chara_term is large"
+  },
+  "dd_chara06": {
+   "map": {
+    "0x885538c": 142950116,
+    "0x8855b10": 142952040,
+    "0x8870c34": 143062592,
+    "0x8870d3c": 143062856,
+    "0x8876e30": 143087696,
+    "0x8877730": 143090000,
+    "0x8c5b248": 147168376,
+    "0x8c5b294": 147168452
+   },
+   "qualified": true,
+   "why": ""
+  },
+  "dd_chr": {
+   "map": {
+    "0x881351c": 142684656,
+    "0x8813d8c": 142686808,
+    "0x8813f1c": 142687200,
+    "0x88143a4": 142688360,
+    "0x887541c": 143081020,
+    "0x88755b8": 143081432
+   },
+   "qualified": false,
+   "why": "uses dd_hook_8147d0, which has no EU address"
+  },
+  "dd_chr_icon": {
+   "map": {
+    "0x8867ee0": 143026088,
+    "0x88682ac": 143026936
+   },
+   "qualified": true,
+   "why": ""
+  },
+  "dd_chr_models": {
+   "map": {
+    "0x8859f18": 142969044,
+    "0x885f76c": 142991656,
+    "0x8870ec8": 143063280,
+    "0x8871ed0": 143067384,
+    "0x8877980": 143090592,
+    "0x8878cc0": 143095520,
+    "0x8c5b3c0": 147168752,
+    "0x8c5b438": 147168872
+   },
+   "qualified": true,
+   "why": ""
+  },
+  "dd_chr_models2": {
+   "map": {
+    "0x885f980": 142992188,
+    "0x8861238": 142998516,
+    "0x8871ed0": 143067384,
+    "0x8872794": 143069628,
+    "0x8878cc0": 143095520,
+    "0x8878ea0": 143096000,
+    "0x8c5b440": 147168880,
+    "0x8c5b44c": 147168892
+   },
+   "qualified": true,
+   "why": ""
+  },
+  "dd_chr_models3": {
+   "map": {
+    "0x88676d8": 143024032,
+    "0x8867ee0": 143026088,
+    "0x8872a04": 143070252,
+    "0x8872b98": 143070656,
+    "0x887c9d4": 143111156,
+    "0x887cbd0": 143111664,
+    "0x8c5b9ac": 147170268,
+    "0x8c5b9b8": 147170280
+   },
+   "qualified": true,
+   "why": ""
+  },
+  "dd_chr_voice": {
+   "map": {
+    "0x8865060": 143014400,
+    "0x8866074": 143018492,
+    "0x88728a4": 143069900,
+    "0x8872a04": 143070252
+   },
+   "qualified": false,
+   "why": "voice_event is medium"
+  },
+  "dd_cmove": {
+   "map": {
+    "0x880fcfc": 142670380,
+    "0x8810758": 142673040,
+    "0x8874f70": 143079824,
+    "0x8874f80": 143079840
+   },
+   "qualified": true,
+   "why": ""
+  },
+  "dd_cobj": {
+   "map": {
+    "0x8809b1c": 142646184,
+    "0x880a8e0": 142649652,
+    "0x8874ba0": 143078848,
+    "0x8874ba8": 143078856
+   },
+   "qualified": false,
+   "why": "dd_cobj_to_top reaches 0x8874ba0 (offset 0x120 into a symbol) at another offset in JP; dd_cobjs_add_deck is medium"
+  },
+  "dd_cobj2": {
+   "map": {
+    "0x880c48c": 142656652,
+    "0x880d31c": 142660300
+   },
+   "qualified": false,
+   "why": "dd_cobj_sync_extra is medium"
+  },
+  "dd_counter": {
+   "map": {
+    "0x8810758": 142673040,
+    "0x8811718": 142677028
+   },
+   "qualified": false,
+   "why": "dd_counter_draw is medium"
+  },
+  "dd_cursor_model": {
+   "map": {
+    "0x8815678": 142693208,
+    "0x8816fd0": 142699672,
+    "0x88757d4": 143081972,
+    "0x8875ac4": 143082724
+   },
+   "qualified": false,
+   "why": "rodata 0x8870014-0x8870074 size changed (0x60 -> 0x64); dd_cursor_update is medium"
+  },
+  "dd_cutin": {
+   "map": {
+    "0x8816fd0": 142699672,
+    "0x88175e4": 142701212,
+    "0x8875ac4": 143082724,
+    "0x8875ad4": 143082740
+   },
+   "qualified": true,
+   "why": ""
+  },
+  "dd_debug_menu": {
+   "map": {
+    "0x88589fc": 142963644,
+    "0x8859cc0": 142968440,
+    "0x8870e90": 143063224,
+    "0x8870ec8": 143063280,
+    "0x8877880": 143090336,
+    "0x8877978": 143090584
+   },
+   "qualified": false,
+   "why": "debug_menu_draw is small"
+  },
+  "dd_dice": {
+   "map": {
+    "0x882a94c": 142779392,
+    "0x882bf00": 142784696,
+    "0x88701d8": 143059628,
+    "0x88701f4": 143059656,
+    "0x88769f0": 143086608,
+    "0x8876a68": 143086728
+   },
+   "qualified": false,
+   "why": "rodata 0x88701d8-0x88701f4 bytes differ; dd_coin_tex is small"
+  },
+  "dd_disc_hook": {
+   "map": {
+    "0x88143a4": 142688360,
+    "0x8814dfc": 142691016,
+    "0x886ff0c": 143058604,
+    "0x8870014": 143058868,
+    "0x88755b8": 143081432,
+    "0x8875770": 143081872,
+    "0x8c54634": 147140692,
+    "0x8c5463c": 147140700
+   },
+   "qualified": false,
+   "why": "uses dd_hook_8147d0, which has no EU address; dd_hook_8147d0 is moved"
+  },
+  "dd_duel_options": {
+   "map": {
+    "0x88682ac": 143026936,
+    "0x886a3f4": 143035356,
+    "0x8872b98": 143070656,
+    "0x8872be0": 143070728,
+    "0x887cbd0": 143111664,
+    "0x887cf74": 143112596
+   },
+   "qualified": false,
+   "why": "opt_draw is large"
+  },
+  "dd_duel_view": {
+   "map": {
+    "0x88666d8": 143020136,
+    "0x8866ec8": 143021976
+   },
+   "qualified": true,
+   "why": ""
+  },
+  "dd_ease": {
+   "map": {
+    "0x88279a4": 142767528,
+    "0x8827f68": 142768988
+   },
+   "qualified": false,
+   "why": "dd_ease_sin is medium"
+  },
+  "dd_event": {
+   "map": {
+    "0x88175e4": 142701212,
+    "0x881794c": 142702084,
+    "0x8870074": 143058968,
+    "0x88700a8": 143059020,
+    "0x8875ad4": 143082740,
+    "0x8875e34": 143083604,
+    "0x8c54798": 147141048,
+    "0x8c5479c": 147141052
+   },
+   "qualified": true,
+   "why": ""
+  },
+  "dd_event_cmd": {
+   "map": {
+    "0x881794c": 142702084,
+    "0x8819a70": 142710564,
+    "0x88700a8": 143059020,
+    "0x88700f8": 143059100
+   },
+   "qualified": true,
+   "why": ""
+  },
+  "dd_face": {
+   "map": {
+    "0x881299c": 142681804,
+    "0x881351c": 142684656,
+    "0x8875104": 143080228,
+    "0x887541c": 143081020
+   },
+   "qualified": false,
+   "why": "data 0x8875104-0x887541c bytes differ; dd_face_panel is medium"
+  },
+  "dd_field": {
+   "map": {
+    "0x880720c": 142635608,
+    "0x8807cd4": 142638424
+   },
+   "qualified": false,
+   "why": "data 0x8874a90-0x8874aa8 not mappable; dd_field_init is medium"
+  },
+  "dd_field_browse": {
+   "map": {
+    "0x885f76c": 142991656,
+    "0x885f980": 142992188
+   },
+   "qualified": true,
+   "why": ""
+  },
+  "dd_field_cursor": {
+   "map": {
+    "0x8814dfc": 142691016,
+    "0x8815678": 142693208,
+    "0x8875770": 143081872,
+    "0x88757d4": 143081972
+   },
+   "qualified": true,
+   "why": ""
+  },
+  "dd_field_events": {
+   "map": {
+    "0x8820138": 142736616,
+    "0x8820f88": 142740204,
+    "0x88760d0": 143084272,
+    "0x8876110": 143084336
+   },
+   "qualified": false,
+   "why": "func_08820138 is medium"
+  },
+  "dd_field_marks": {
+   "map": {
+    "0x8822b0c": 142747364,
+    "0x882308c": 142748780
+   },
+   "qualified": false,
+   "why": "rodata 0x88701b8-0x88701d8 not mappable; func_08822B0C is medium"
+  },
+  "dd_fieldcam": {
+   "map": {
+    "0x8807cd4": 142638424,
+    "0x8808d10": 142642572,
+    "0x8874ab0": 143078608,
+    "0x8874ba0": 143078848
+   },
+   "qualified": false,
+   "why": "uses dd_axis_nz, which has no EU address; dd_fcam_from_tms is large"
+  },
+  "dd_fx32": {
+   "map": {
+    "0x883b62c": 142846620,
+    "0x8842824": 142875636,
+    "0x88707fc": 143061200,
+    "0x8870820": 143061236
+   },
+   "qualified": false,
+   "why": "dd_fx32_s0_update is medium"
+  },
+  "dd_fx_aura": {
+   "map": {
+    "0x884ae24": 142908332,
+    "0x884ba1c": 142911320,
+    "0x8876cf0": 143087376,
+    "0x8876d00": 143087392
+   },
+   "qualified": false,
+   "why": "dd_fx_aura_halo is medium"
+  },
+  "dd_fx_beam": {
+   "map": {
+    "0x8853674": 142942788,
+    "0x88546c4": 142946836
+   },
+   "qualified": false,
+   "why": "dd_fx_beam_update is medium"
+  },
+  "dd_fx_bolt": {
+   "map": {
+    "0x88522f0": 142938084,
+    "0x8853674": 142942788
+   },
+   "qualified": false,
+   "why": "dd_fx_bolt_update is medium"
+  },
+  "dd_fx_bubble": {
+   "map": {
+    "0x88546c4": 142946836,
+    "0x8854c44": 142948248
+   },
+   "qualified": false,
+   "why": "dd_fx_sparkle_update is large"
+  },
+  "dd_fx_burst": {
+   "map": {
+    "0x8844024": 142881728,
+    "0x8846348": 142890244
+   },
+   "qualified": false,
+   "why": "dd_burst_update is medium"
+  },
+  "dd_fx_card2d": {
+   "map": {
+    "0x8830468": 142802568,
+    "0x8830aac": 142804172
+   },
+   "qualified": true,
+   "why": ""
+  },
+  "dd_fx_cardse": {
+   "map": {
+    "0x884bdb0": 142912236,
+    "0x884d488": 142918084
+   },
+   "qualified": true,
+   "why": ""
+  },
+  "dd_fx_coinfly": {
+   "map": {
+    "0x8835364": 142822276,
+    "0x88357b0": 142823372,
+    "0x8876b10": 143086896,
+    "0x8876b30": 143086928
+   },
+   "qualified": false,
+   "why": "dd_fx_coinfly_update is small"
+  },
+  "dd_fx_counter": {
+   "map": {
+    "0x8832b54": 142812440,
+    "0x8833340": 142814468,
+    "0x8876ad0": 143086832,
+    "0x8876ae0": 143086848
+   },
+   "qualified": false,
+   "why": "dd_fx_counter_update is medium"
+  },
+  "dd_fx_eyes": {
+   "map": {
+    "0x884a86c": 142906868,
+    "0x884ae24": 142908332,
+    "0x8876ce4": 143087364,
+    "0x8876cec": 143087372
+   },
+   "qualified": false,
+   "why": "dd_fx_eyes_update is medium"
+  },
+  "dd_fx_fade": {
+   "map": {
+    "0x884d488": 142918084,
+    "0x884d65c": 142918552
+   },
+   "qualified": true,
+   "why": ""
+  },
+  "dd_fx_flare": {
+   "map": {
+    "0x8848b40": 142900440,
+    "0x8849060": 142901756
+   },
+   "qualified": true,
+   "why": ""
+  },
+  "dd_fx_flipup": {
+   "map": {
+    "0x8831290": 142806220,
+    "0x8831788": 142807480,
+    "0x8876a9c": 143086780,
+    "0x8876ad0": 143086832
+   },
+   "qualified": false,
+   "why": "dd_fx_flipup_update is small"
+  },
+  "dd_fx_fusion": {
+   "map": {
+    "0x88357b0": 142823372,
+    "0x8837098": 142829284,
+    "0x8876b30": 143086928,
+    "0x8876b54": 143086964
+   },
+   "qualified": false,
+   "why": "dd_fx_fusion_start is large"
+  },
+  "dd_fx_glow": {
+   "map": {
+    "0x8849060": 142901756,
+    "0x884a86c": 142906868,
+    "0x8876c80": 143087264,
+    "0x8876ce4": 143087364
+   },
+   "qualified": false,
+   "why": "dd_fx_glow_sprite is medium"
+  },
+  "dd_fx_halo": {
+   "map": {
+    "0x8843248": 142878204,
+    "0x8844024": 142881728,
+    "0x8876bf0": 143087120,
+    "0x8876c40": 143087200
+   },
+   "qualified": false,
+   "why": "dd_halo_update is medium"
+  },
+  "dd_fx_lines": {
+   "map": {
+    "0x8847d0c": 142896908,
+    "0x8848b40": 142900440
+   },
+   "qualified": false,
+   "why": "dd_fx_lines_update is medium"
+  },
+  "dd_fx_lpicon": {
+   "map": {
+    "0x88338c8": 142815884,
+    "0x8834418": 142818772,
+    "0x8876af0": 143086864,
+    "0x8876b10": 143086896
+   },
+   "qualified": false,
+   "why": "dd_fx_throb_update is small"
+  },
+  "dd_fx_lpjump": {
+   "map": {
+    "0x8834418": 142818772,
+    "0x8834aa0": 142820388
+   },
+   "qualified": false,
+   "why": "dd_fx_lpjump_digit is medium"
+  },
+  "dd_fx_mark": {
+   "map": {
+    "0x8831c58": 142808712,
+    "0x8832138": 142809948
+   },
+   "qualified": false,
+   "why": "dd_fx_mark_update is small"
+  },
+  "dd_fx_note": {
+   "map": {
+    "0x884fd60": 142928500,
+    "0x885036c": 142930044
+   },
+   "qualified": false,
+   "why": "dd_fx_note_update is medium"
+  },
+  "dd_fx_nsea": {
+   "map": {
+    "0x884774c": 142895448,
+    "0x8847d0c": 142896908
+   },
+   "qualified": false,
+   "why": "dd_fx_nsea_update is medium"
+  },
+  "dd_fx_orb": {
+   "map": {
+    "0x8830aac": 142804172,
+    "0x8831290": 142806220
+   },
+   "qualified": false,
+   "why": "dd_fx_orb_update is medium"
+  },
+  "dd_fx_orbs": {
+   "map": {
+    "0x8837098": 142829284,
+    "0x8838068": 142833388,
+    "0x8876b54": 143086964,
+    "0x8876b9c": 143087036
+   },
+   "qualified": false,
+   "why": "dd_orb_draw is medium"
+  },
+  "dd_fx_petal": {
+   "map": {
+    "0x8854c44": 142948248,
+    "0x885538c": 142950116,
+    "0x8876e20": 143087680,
+    "0x8876e2c": 143087692
+   },
+   "qualified": false,
+   "why": "dd_fx_petal_update is medium"
+  },
+  "dd_fx_pyre": {
+   "map": {
+    "0x8846348": 142890244,
+    "0x884774c": 142895448,
+    "0x8876c40": 143087200,
+    "0x8876c80": 143087264
+   },
+   "qualified": false,
+   "why": "dd_pyre_update is medium"
+  },
+  "dd_fx_rays": {
+   "map": {
+    "0x882c214": 142785484,
+    "0x882c7a0": 142786872
+   },
+   "qualified": false,
+   "why": "dd_fx_rays_update is medium"
+  },
+  "dd_fx_ring": {
+   "map": {
+    "0x8838068": 142833388,
+    "0x8838cdc": 142836580,
+    "0x8876b9c": 143087036,
+    "0x8876bb4": 143087060
+   },
+   "qualified": false,
+   "why": "dd_ring_update is medium"
+  },
+  "dd_fx_ringglow": {
+   "map": {
+    "0x8831788": 142807480,
+    "0x8831c58": 142808712
+   },
+   "qualified": true,
+   "why": ""
+  },
+  "dd_fx_ripple": {
+   "map": {
+    "0x8842824": 142875636,
+    "0x8843248": 142878204,
+    "0x8870820": 143061236,
+    "0x8870850": 143061284,
+    "0x8876bd0": 143087088,
+    "0x8876bf0": 143087120
+   },
+   "qualified": false,
+   "why": "dd_ripple_update is medium"
+  },
+  "dd_fx_rock": {
+   "map": {
+    "0x88513a4": 142934212,
+    "0x88522f0": 142938084,
+    "0x8876db8": 143087576,
+    "0x8876e20": 143087680
+   },
+   "qualified": false,
+   "why": "dd_fx_rock_spray is medium"
+  },
+  "dd_fx_shatter": {
+   "map": {
+    "0x882d994": 142791472,
+    "0x882da98": 142791732,
+    "0x882ed38": 142796672,
+    "0x8876a8c": 143086764,
+    "0x8876a9c": 143086780
+   },
+   "qualified": true,
+   "why": ""
+  },
+  "dd_fx_slot": {
+   "map": {
+    "0x8838cdc": 142836580,
+    "0x88395d4": 142838916,
+    "0x88701f4": 143059656,
+    "0x88707a4": 143061112
+   },
+   "qualified": true,
+   "why": ""
+  },
+  "dd_fx_spin": {
+   "map": {
+    "0x8832138": 142809948,
+    "0x883264c": 142811232
+   },
+   "qualified": false,
+   "why": "dd_fx_spin_update is small"
+  },
+  "dd_fx_spiral": {
+   "map": {
+    "0x882ed38": 142796672,
+    "0x882f728": 142799196
+   },
+   "qualified": false,
+   "why": "dd_fx_spiral_update is medium"
+  },
+  "dd_fx_splash": {
+   "map": {
+    "0x885036c": 142930044,
+    "0x88513a4": 142934212,
+    "0x8876da0": 143087552,
+    "0x8876db8": 143087576
+   },
+   "qualified": false,
+   "why": "dd_fx_splash_update is medium"
+  },
+  "dd_fx_summon": {
+   "map": {
+    "0x882c7a0": 142786872,
+    "0x882d994": 142791472,
+    "0x8876a74": 143086740,
+    "0x8876a8c": 143086764
+   },
+   "qualified": false,
+   "why": "dd_fx_summon_update is medium"
+  },
+  "dd_fx_swirl": {
+   "map": {
+    "0x884f3d0": 142926080,
+    "0x884fd60": 142928500
+   },
+   "qualified": false,
+   "why": "dd_fx_swirl_update is medium"
+  },
+  "dd_fx_tally": {
+   "map": {
+    "0x8833340": 142814468,
+    "0x88338c8": 142815884,
+    "0x8876ae0": 143086848,
+    "0x8876af0": 143086864
+   },
+   "qualified": true,
+   "why": ""
+  },
+  "dd_fx_times": {
+   "map": {
+    "0x884ba1c": 142911320,
+    "0x884bdb0": 142912236
+   },
+   "qualified": false,
+   "why": "rodata 0x8870850-0x8870b90 size changed (0x340 -> 0x3ec)"
+  },
+  "dd_fx_toss": {
+   "map": {
+    "0x8834aa0": 142820388,
+    "0x8835364": 142822276
+   },
+   "qualified": false,
+   "why": "dd_fx_coin_bone is medium"
+  },
+  "dd_fx_trail": {
+   "map": {
+    "0x88395d4": 142838916,
+    "0x883ab6c": 142844136,
+    "0x88707a4": 143061112,
+    "0x88707fc": 143061200,
+    "0x8876bb4": 143087060,
+    "0x8876bd0": 143087088
+   },
+   "qualified": false,
+   "why": "dd_trail_update is medium"
+  },
+  "dd_fx_tunnel": {
+   "map": {
+    "0x883ab6c": 142844136,
+    "0x883b62c": 142846620
+   },
+   "qualified": false,
+   "why": "dd_tunnel_update is medium"
+  },
+  "dd_fx_twist": {
+   "map": {
+    "0x882f728": 142799196,
+    "0x8830468": 142802568
+   },
+   "qualified": false,
+   "why": "dd_fx_twist_update is medium"
+  },
+  "dd_hand": {
+   "map": {
+    "0x880d31c": 142660300,
+    "0x880e45c": 142664112,
+    "0x8874e24": 143079492,
+    "0x8874ea0": 143079616
+   },
+   "qualified": false,
+   "why": "dd_cobjs_init is large"
+  },
+  "dd_help_index": {
+   "map": {
+    "0x88621a0": 143002440,
+    "0x8862a60": 143004696
+   },
+   "qualified": true,
+   "why": ""
+  },
+  "dd_help_launch": {
+   "map": {
+    "0x8864b80": 143013172,
+    "0x8865060": 143014400,
+    "0x887288c": 143069876,
+    "0x88728a4": 143069900
+   },
+   "qualified": true,
+   "why": ""
+  },
+  "dd_help_scene": {
+   "map": {
+    "0x8863998": 143008588,
+    "0x88649d4": 143012744,
+    "0x88727b4": 143069660,
+    "0x887288c": 143069876,
+    "0x8878ea0": 143096000,
+    "0x887965c": 143097980
+   },
+   "qualified": true,
+   "why": ""
+  },
+  "dd_help_text": {
+   "map": {
+    "0x8862dcc": 143005572,
+    "0x88632f4": 143006892
+   },
+   "qualified": true,
+   "why": ""
+  },
+  "dd_help_window": {
+   "map": {
+    "0x8861238": 142998516,
+    "0x88621a0": 143002440,
+    "0x8872794": 143069628,
+    "0x88727b4": 143069660
+   },
+   "qualified": false,
+   "why": "help_draw is close"
+  },
+  "dd_info": {
+   "map": {
+    "0x8808d10": 142642572,
+    "0x8809548": 142644692,
+    "0x880989c": 142645544,
+    "0x8809b1c": 142646184,
+    "0x886fe34": 143058348,
+    "0x886fe64": 143058396
+   },
+   "qualified": true,
+   "why": ""
+  },
+  "dd_list_input": {
+   "map": {
+    "0x88649d4": 143012744,
+    "0x8864b80": 143013172
+   },
+   "qualified": true,
+   "why": ""
+  },
+  "dd_lp": {
+   "map": {
+    "0x8811718": 142677028,
+    "0x881299c": 142681804,
+    "0x8874fa0": 143079872,
+    "0x8875104": 143080228
+   },
+   "qualified": false,
+   "why": "rodata 0x886fe80-0x886ff0c size changed (0x8c -> 0x94); dd_lpp_draw is medium"
+  },
+  "dd_lp_digits": {
+   "map": {
+    "0x8857100": 142957564,
+    "0x8858224": 142961640,
+    "0x8870d3c": 143062856,
+    "0x8870df0": 143063036,
+    "0x8877850": 143090288,
+    "0x8877878": 143090328
+   },
+   "qualified": false,
+   "why": "lpc_draw is small"
+  },
+  "dd_lp_panel": {
+   "map": {
+    "0x8855b10": 142952040,
+    "0x8857100": 142957564,
+    "0x8877730": 143090000,
+    "0x8877850": 143090288
+   },
+   "qualified": false,
+   "why": "dd_lp_count is large"
+  },
+  "dd_lp_show": {
+   "map": {
+    "0x8858224": 142961640,
+    "0x88587ec": 142963116,
+    "0x8870df0": 143063036,
+    "0x8870e90": 143063196
+   },
+   "qualified": true,
+   "why": ""
+  },
+  "dd_menu_hooks": {
+   "map": {
+    "0x882bf00": 142784696,
+    "0x882bf84": 142784828
+   },
+   "qualified": true,
+   "why": ""
+  },
+  "dd_mon_anim": {
+   "map": {
+    "0x88282e4": 142769828,
+    "0x8828dd0": 142772628,
+    "0x887653c": 143085404,
+    "0x8876710": 143085872,
+    "0x8c5a880": 147165872,
+    "0x8c5a884": 147165876
+   },
+   "qualified": true,
+   "why": ""
+  },
+  "dd_msg_win": {
+   "map": {
+    "0x8825088": 142757000,
+    "0x8825ddc": 142760412
+   },
+   "qualified": true,
+   "why": ""
+  },
+  "dd_pad_guide": {
+   "map": {
+    "0x886a3f4": 143035356,
+    "0x886ae68": 143038044,
+    "0x887cf74": 143112596,
+    "0x887cff8": 143112728
+   },
+   "qualified": false,
+   "why": "guide_draw is medium"
+  },
+  "dd_pick": {
+   "map": {
+    "0x88299c8": 142775672,
+    "0x882a94c": 142779392,
+    "0x88769e0": 143086592,
+    "0x88769f0": 143086608
+   },
+   "qualified": false,
+   "why": "uses dd_pick_mask, which has no EU address; dd_pick_init is large"
+  },
+  "dd_prompt_win": {
+   "map": {
+    "0x8823674": 142750292,
+    "0x8825088": 142757000,
+    "0x8876208": 143084584,
+    "0x8876228": 143084616
+   },
+   "qualified": false,
+   "why": "func_08823FF4 calls another function in JP; uses dd_pick_mask, which has no EU address; func_08823724 is medium"
+  },
+  "dd_res": {
+   "map": {
+    "0x8804000": 142622720,
+    "0x8804788": 142624732,
+    "0x8872be0": 143070728,
+    "0x8874410": 143076920
+   },
+   "qualified": true,
+   "why": ""
+  },
+  "dd_roll": {
+   "map": {
+    "0x883264c": 142811232,
+    "0x8832b54": 142812440
+   },
+   "qualified": false,
+   "why": "dd_roll_number is medium"
+  },
+  "dd_rstate": {
+   "map": {
+    "0x88264dc": 142762216,
+    "0x8826a64": 142763632
+   },
+   "qualified": true,
+   "why": ""
+  },
+  "dd_ryusen": {
+   "map": {
+    "0x884df2c": 142920816,
+    "0x884e0f4": 142921252,
+    "0x8876d14": 143087412,
+    "0x8876d28": 143087432
+   },
+   "qualified": true,
+   "why": ""
+  },
+  "dd_scene": {
+   "map": {
+    "0x8806434": 142632092,
+    "0x8807064": 142635184,
+    "0x8874a58": 143078528,
+    "0x8874a90": 143078584
+   },
+   "qualified": false,
+   "why": "dd_test_main is small"
+  },
+  "dd_scene_mode": {
+   "map": {
+    "0x881ca2c": 142722452,
+    "0x881df94": 142728036,
+    "0x8875f84": 143083940,
+    "0x88760b0": 143084240,
+    "0x8c5745c": 147152508,
+    "0x8c574e4": 147152644
+   },
+   "qualified": false,
+   "why": "rodata 0x8870180-0x88701b4 size changed (0x34 -> 0x3c); dd_m5_update is small"
+  },
+  "dd_select_anim": {
+   "map": {
+    "0x886ae68": 143038044,
+    "0x886b25c": 143039056
+   },
+   "qualified": true,
+   "why": ""
+  },
+  "dd_sfx": {
+   "map": {
+    "0x8827f68": 142768988,
+    "0x88282e4": 142769828,
+    "0x8876508": 143085352,
+    "0x887653c": 143085404
+   },
+   "qualified": true,
+   "why": ""
+  },
+  "dd_slot": {
+   "map": {
+    "0x880a8e0": 142649652,
+    "0x880c48c": 142656652,
+    "0x8874bb0": 143078864,
+    "0x8874e10": 143079472
+   },
+   "qualified": false,
+   "why": "dd_zone_count is medium"
+  },
+  "dd_task": {
+   "map": {
+    "0x88260a4": 142761104,
+    "0x88264dc": 142762216
+   },
+   "qualified": true,
+   "why": ""
+  },
+  "dd_task_list": {
+   "map": {
+    "0x881df94": 142728036,
+    "0x881eba0": 142731064
+   },
+   "qualified": true,
+   "why": ""
+  },
+  "dd_tex": {
+   "map": {
+    "0x8826a64": 142763632,
+    "0x8826e30": 142764604,
+    "0x8876278": 143084696,
+    "0x88764f0": 143085328
+   },
+   "qualified": true,
+   "why": ""
+  },
+  "dd_ui_panels": {
+   "map": {
+    "0x88632f4": 143006892,
+    "0x8863998": 143008588
+   },
+   "qualified": true,
+   "why": ""
+  },
+  "dd_ui_sprites": {
+   "map": {
+    "0x8862a60": 143004696,
+    "0x8862dcc": 143005572
+   },
+   "qualified": true,
+   "why": ""
+  },
+  "dd_view": {
+   "map": {
+    "0x8807064": 142635184,
+    "0x880720c": 142635608
+   },
+   "qualified": true,
+   "why": ""
+  },
+  "dd_voice": {
+   "map": {
+    "0x8819a70": 142710564,
+    "0x8819c04": 142710968,
+    "0x88700f8": 143059100,
+    "0x887015c": 143059200,
+    "0x8875e34": 143083604,
+    "0x8875e60": 143083648
+   },
+   "qualified": true,
+   "why": ""
+  },
+  "dd_wait_dots": {
+   "map": {
+    "0x8825ddc": 142760412,
+    "0x88260a4": 142761104
+   },
+   "qualified": true,
+   "why": ""
+  },
+  "dd_wline": {
+   "map": {
+    "0x8828dd0": 142772628,
+    "0x88299c8": 142775672,
+    "0x8876710": 143085872,
+    "0x88769e0": 143086592
+   },
+   "qualified": false,
+   "why": "dd_wline_draw is large"
+  },
+  "dd_zone_cmd": {
+   "map": {
+    "0x8859cc0": 142968440,
+    "0x8859f18": 142969044
+   },
+   "qualified": true,
+   "why": ""
+  }
+ },
  "libduel_eng": {},
  "libduel_mgr": {
   "dmgr_event": {

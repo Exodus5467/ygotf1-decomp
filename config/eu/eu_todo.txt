@@ -1,1 +1,31 @@
 # files tried for EU whose functions or data do not all match yet (module/file  reason); see VERSION=eu tools/jp_diff.py
+libduel_draw/dd_ease  code matches (-O4,s), but its float literals need an EU-only .rodata block (no US @rodata to map)
+libduel_draw/dd_fx_lpjump  code matches (-O4,s), but its float literals need an EU-only .rodata block (no US @rodata to map)
+libduel_draw/dd_fx_mark  code matches (-O4,s), but its float literals need an EU-only .rodata block (no US @rodata to map)
+libduel_draw/dd_fx_note  code matches (-O4,s), but its float literals need an EU-only .rodata block (no US @rodata to map)
+libduel_draw/dd_fx_nsea  code matches (-O4,s), but its float literals need an EU-only .rodata block (no US @rodata to map)
+libduel_draw/dd_fx_rays  code matches (-O4,s), but its float literals need an EU-only .rodata block (no US @rodata to map)
+libduel_draw/dd_fx_spin  code matches (-O4,s), but its float literals need an EU-only .rodata block (no US @rodata to map)
+libduel_draw/dd_fx_spiral  code matches (-O4,s), but its float literals need an EU-only .rodata block (no US @rodata to map)
+libduel_draw/dd_fx_toss  code matches (-O4,s), but its float literals need an EU-only .rodata block (no US @rodata to map)
+libduel_draw/dd_fx_twist  code matches (-O4,s), but its float literals need an EU-only .rodata block (no US @rodata to map)
+libduel_draw/dd_fx_times  code matches (-O4,s); EU .rodata is 0x3EC (US 0x340): float literals of ,s
+libduel_draw/dd_scene  code matches (-O4,s); one float literal of ,s in .rodata the EU data block does not place
+libduel_draw/dd_cobj  code matches (-O4,s); one float literal of ,s in .rodata the EU data block does not place
+libduel_draw/dd_cam  code matches (-O4,s); float literals of ,s in .rodata with no US block to map
+libduel_draw/dd_face  code matches (-O4,s); float literals of ,s in .rodata with no US block to map
+libduel_draw/dd_field_events  code matches (-O4,s); float literals of ,s in .rodata with no US block to map
+libduel_draw/dd_fx_aura  code matches (-O4,s); float literals of ,s in .rodata with no US block to map
+libduel_draw/dd_fx_coinfly  code matches (-O4,s); float literals of ,s in .rodata with no US block to map
+libduel_draw/dd_fx_counter  code matches (-O4,s); float literals of ,s in .rodata with no US block to map
+libduel_draw/dd_fx_eyes  code matches (-O4,s); float literals of ,s in .rodata with no US block to map
+libduel_draw/dd_fx_flipup  code matches (-O4,s); float literals of ,s in .rodata with no US block to map
+libduel_draw/dd_fx_lpicon  code matches (-O4,s); float literals of ,s in .rodata with no US block to map
+libduel_draw/dd_fx_petal  code matches (-O4,s); float literals of ,s in .rodata with no US block to map
+libduel_draw/dd_fx_summon  code matches (-O4,s); float literals of ,s in .rodata with no US block to map
+libduel_draw/dd_hand  code matches (-O4,s); float literals of ,s in .rodata with no US block to map
+libduel_draw/dd_lp_panel  code matches (-O4,s); float literals of ,s in .rodata with no US block to map
+libduel_draw/dd_card_fx  code matches (-O4,s, EU edits in); float literals of ,s in .rodata with no US block to map
+libduel_draw/dd_card_fx2  code matches (-O4,s, EU edits in); float literals of ,s in .rodata with no US block to map
+libduel_draw/dd_cobj2  code matches (-O4,s, EU edits in); float literals of ,s in .rodata with no US block to map
+libduel_draw/dd_chara  code matches (-O4,s, EU edit in); EU .rodata block 0x130, ours 0xA4

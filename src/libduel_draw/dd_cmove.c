@@ -196,10 +196,19 @@ void dd_cobj_done(DdCobj *o)
     int i;
     DdCobj *c;
 
+#if VERSION >= VERSION_EU
+    for (i = 0; i < 4; i++) {
+        void **p = (void **)&((DdCobj *)((int *)o + i))->link[0];
+
+        if (*p && ((int (*)(DdCobj *))*p)(o))
+            *p = 0;
+    }
+#else
     for (i = 0, c = o; i < 4; i++, c = (DdCobj *)((int *)c + 1)) {
         if (c->link[0] && ((int (*)(DdCobj *))c->link[0])(o))
             c->link[0] = 0;
     }
+#endif
 }
 
 /* head of the list of a zone; the decks of the tag partners for zones 11..13 */

@@ -166,7 +166,12 @@ void dd_info_scroll(int d)
     int k;
     DdInfoView *v;
 
+#if VERSION >= VERSION_EU
+    for (k = 0; k < n; k++) {
+        v = &in->view[k];
+#else
     for (k = 0, v = in->view; k < n; k++, v++) {
+#endif
         if ((d < 0 && v->desc_scroll < (unsigned int)-d) || v->desc_max == 0) {
             v->desc_scroll = 0;
         } else {

@@ -200,11 +200,35 @@ void dd_res_term(void)
 /* frees the models and the backgrounds (a background still loading is freed by its callback) */
 void dd_res_release(void)
 {
+#if VERSION >= VERSION_EU
+    int i;
+    DdBgSlot *s;
+#else
     unsigned int i;
+#endif
     DdModelRes *m;
     DdBgSlot *b;
     int j;
 
+#if VERSION >= VERSION_EU
+    for (i = 0; (unsigned int)i < 0x26; i++) {
+        m = &dd_models[i];
+        if (m->model) {
+            tgModel_Free(m->model);
+            m->model = 0;
+        }
+    }
+    s = dd_bg.slot;
+    for (j = 0; j < 2; j++) {
+        b = &s[j];
+        if (b->used) {
+            if (b->busy)
+                b->release = 1;
+            else
+                memset(b, 0, sizeof(DdBgSlot));
+        }
+    }
+#else
     for (i = 0, m = dd_models; i < 0x26; i++, m++) {
         if (m->model) {
             tgModel_Free(m->model);
@@ -219,17 +243,46 @@ void dd_res_release(void)
                 memset(b, 0, sizeof(DdBgSlot));
         }
     }
+#endif
 }
 
 /* frees the models, the packs and the textures loaded outside a pack */
 void dd_res_free_all(void)
 {
+#if VERSION >= VERSION_EU
+    int i;
+#else
     unsigned int i;
+#endif
     DdModelRes *m;
     DdPack *p;
     DdGimRes *g;
     DdEhfRes *e;
 
+#if VERSION >= VERSION_EU
+    for (i = 0; (unsigned int)i < 0x26; i++) {
+        m = &dd_models[i];
+        if (m->model) {
+            tgModel_Free(m->model);
+            m->model = 0;
+        }
+    }
+    for (i = 0; (unsigned int)i < 4; i++) {
+        p = &dd_packs[i];
+        if (p->buf) {
+            dd_free(p->buf);
+            p->buf = 0;
+        }
+    }
+    for (i = 0; (unsigned int)i < 0x23; i++) {
+        g = &dd_gims[i];
+        if (g->pack == -1)
+            dd_free(g->data);
+        g->data = 0;
+    }
+    for (i = 0; (unsigned int)i < 0xD; i++)
+        dd_ehfs[i].data = 0;
+#else
     for (i = 0, m = dd_models; i < 0x26; i++, m++) {
         if (m->model) {
             tgModel_Free(m->model);
@@ -253,6 +306,7 @@ void dd_res_free_all(void)
         e->data = 0;
         e++;
     } while (++i < 0xD);
+#endif
 }
 
 /* model `id`, loaded from its pack on first use (0 while the pack loads) */

@@ -9,7 +9,10 @@
    sceWaveAudioWriteBlocking...). Channel changes while playing (restart, stop, fade) go through a shadow copy
    applied after a 112-sample fade. Compiled with the SDK's GCC (-O3): the `@gcc` ranges come from
    libwave_gcc.c (this C); the rest stays in asm with its C under NON_MATCHING. Error codes 0x8044xxxx. Outside the
-   PSP build the C is used with its own state; sceAudio/sceKernel come from the platform layer. */
+   PSP build the C is used with its own state; sceAudio/sceKernel come from the platform layer.
+   libwave is understood to have reached developers only as a compiled library, so the game's
+   original source most likely held it as a prebuilt object: the functions still in asm stay asm (skipped); the C
+   that matches is kept for the port (docs/build.md, "SDK libraries: source vs binary-only"). */
 
 int sceWaveStop(unsigned int ch);
 

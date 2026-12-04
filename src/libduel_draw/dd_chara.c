@@ -115,8 +115,13 @@ void dd_chara_term(void)
 
     voice_tables_term();
     caption_term();
+#if VERSION >= VERSION_EU
+    for (i = 0; i < 4; i++)
+        dd_chr_free(((DdCharMgr *)((char *)m + i * sizeof(DdCharSlot)))->slot, 1);
+#else
     for (i = 0, p = m; i < 4; i++, p = (DdCharMgr *)((char *)p + sizeof(DdCharSlot)))
         dd_chr_free(p->slot, 1);
+#endif
     memset(m, 0, sizeof(*m));
     m->cur_idx = -1;
 }

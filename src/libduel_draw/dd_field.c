@@ -49,13 +49,14 @@ int dd_field_set(int id);
 void dd_field_init(void)
 {
     DdField *const f = &dd_field;
+    int i;
 
     memset(f, 0, sizeof(DdField));
     dd_field.next = -1;
     dd_field.slot[0].id = 0;
-    f->slot[0].fx = -1;
-    f->slot[1].fx = -1;
     dd_field.slot[0].state = 1;
+    for (i = 0; i < 2; i++)
+        f->slot[i].fx = -1;
 }
 
 void dd_field_free(void)

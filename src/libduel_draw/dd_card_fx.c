@@ -179,6 +179,17 @@ void dd_glow_all_off(void)
     DdTasks *g = &dd_tasks;
     DdCard *c;
 
+#if VERSION >= VERSION_EU
+    for (i = 0; i < 512; i++) {
+        c = g->glow[i];
+        if (c != 0 && c->glow != -1) {
+            dd_task_pause(c->glow);
+            c->glow = -1;
+            g->glow[i] = 0;
+            dd_cobj_link_del(c, func_08820D40);
+        }
+    }
+#else
     for (i = 0; i < 512; i++, g = (DdTasks *)((DdCard **)g + 1)) {
         c = g->glow[0];
         if (c != 0 && c->glow != -1) {
@@ -188,6 +199,7 @@ void dd_glow_all_off(void)
             dd_cobj_link_del(c, func_08820D40);
         }
     }
+#endif
 }
 
 void dd_effect_leave(DdTask *t, int *arg)
