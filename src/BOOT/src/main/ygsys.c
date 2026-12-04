@@ -1,7 +1,6 @@
 // @range 0x0883DF04-0x088433E8
 // @data 0x088EE2E8-0x088EE8BC
 // @rodata 0x08875598-0x08875600
-// @asm 0x08840A78-0x08840D08
 /* original file: src\main\ygsys.c (JP BOOT debug info, symbols/jp/BOOT.files.tsv); was main.c (after main), save.c, inv.c, cfg.c, deck.c, wstr.c and wfmt.c (up to YgSys_GetStrFromResource):
    the game system: globals and accessors, personal info and save layout, card trunk/box, config, chapters, decks,
    character text, strings and formatting */
@@ -1326,9 +1325,8 @@ GameState *YgSys_GetDuelSettingPtr(void)
     return &gYgSys.game_state;
 }
 
-#ifdef NON_MATCHING
 /* Loads a 0x740 game-state image and resolves each player slot's name and deck. Equivalent to
-   0x08840A78 except one temporary register (type in $a1); kept in asm via @asm. */
+   0x08840A78. */
 void YgSys_DuelOrder(const void *src)
 {
     SysSave *s = YgSys_GetPersonalInfoPtr();
@@ -1405,7 +1403,6 @@ void YgSys_DuelOrder(const void *src)
         }
     }
 }
-#endif
 
 DeckCur *YgSys_GetChapterPtr(void)
 {

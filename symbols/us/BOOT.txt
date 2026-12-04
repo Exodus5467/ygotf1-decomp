@@ -1087,7 +1087,7 @@ YgSys_IsDuelOption = 0x08840980; // type:func matched src/BOOT/src/main/ygsys.c 
 YgSys_SetDuelActionSpeed = 0x08840A00; // type:func matched src/BOOT/src/main/ygsys.c export inferred nid:BBAEFACC us:cfg_set_bits_1_3_4
 YgSys_GetDuelActionSpeed = 0x08840A44; // type:func matched src/BOOT/src/main/ygsys.c export inferred nid:085FA98E us:cfg_get_bits_1_3_4
 YgSys_GetDuelSettingPtr = 0x08840A6C; // type:func matched src/BOOT/src/main/ygsys.c export inferred returns &DAT_08a76840 nid:88B6C7F0 us:game_state_get
-YgSys_DuelOrder = 0x08840A78; // type:func asm (@asm in src/BOOT/cfg.c, C under NON_MATCHING) export inferred (src[0x740]) copies into game_state, fixes up nid:F11F0D9A us:gamestate_load
+YgSys_DuelOrder = 0x08840A78; // type:func matched src/BOOT/src/main/ygsys.c export inferred (src[0x740]) copies into game_state, fixes up nid:F11F0D9A us:gamestate_load
 YgSys_GetDuelResultLatestPtr = 0x08840D6C; // type:func matched src/BOOT/src/main/ygsys.c export inferred returns &DAT_08a76f80 nid:885E0882 us:game_state2_get
 YgSys_GetStoryMemoryPtr = 0x08840D78; // type:func matched src/BOOT/src/main/ygsys.c export inferred nid:4605E594 us:sysstate_get_ptr_97f0
 YgSys_GetChapterNum = 0x08840D9C; // type:func matched src/BOOT/src/main/ygsys.c export inferred nid:D09C2502 us:sysstate_get_u32_97e8
@@ -1144,7 +1144,7 @@ YgSys_GetStrFromResource = 0x088433A4; // type:func export matched src/BOOT/src/
 ygBasicWindow_Init = 0x088433F0; // type:func export matched src/BOOT/src/main/ygbasicwindow.c loads window01.gim from syspack nid:30FECAEF us:menu_init
 ygBasicWindow_Create = 0x0884344C; // type:func export matched src/BOOT/src/main/ygbasicwindow.c alloc 0xc0, max 16 nid:50B8DF28 us:menu_add_item
 ygBasicWindow_Term = 0x0884359C; // type:func export matched src/BOOT/src/main/ygbasicwindow.c nid:5DF04F49 us:menu_free_items
-ygBasicWindow_Draw = 0x08843600; // type:func export asm (@asm in src/BOOT/menu.c, C under NON_MATCHING) sorts items by def->z and builds them 792B nid:14BFFB01 us:menu_layout
+ygBasicWindow_Draw = 0x08843600; // type:func export asm (@asm in src/BOOT/src/main/ygbasicwindow.c, C under NON_MATCHING) sorts items by def->z and builds them 792B nid:14BFFB01 us:menu_layout
 ygBasicWindow_DeleteWindow = 0x08843918; // type:func export matched src/BOOT/src/main/ygbasicwindow.c nid:834A6E13 us:menu_remove_item
 ygBasicWindow_ReqestOpenAnim = 0x08843968; // type:func export matched src/BOOT/src/main/ygbasicwindow.c state=1 nid:D7155BDE us:menu_item_open
 ygBasicWindow_ReqestCloseAnim = 0x088439B0; // type:func export matched src/BOOT/src/main/ygbasicwindow.c nid:FA53F08C us:menu_item_close
