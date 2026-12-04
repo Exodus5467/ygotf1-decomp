@@ -176,3 +176,21 @@ needs the `name()` form there, or `region_gen.py` writes it as data.
 - EU changes: the layout picker cells are 40x24 with 6 pixels of padding, the action items are drawn to the cursor width, the
   card info screen passes the OCG pack lists of every zone in sale zone 6, the filter OK label is fitted, and the on-screen
   keyboard takes 24 characters (`intext[25]`, so `DsOsk` grows by 4 bytes).
+
+## `libduel_draw` first pass (2026-12-04)
+
+With `-O4,s` and no edits, 1515 of 1604 functions already match EU per file (`build/_eu_f.py`); 70 of 125 files match
+whole. 43 files are now in the EU link as C (`make VERSION=eu check-all` 23/23 for us, jp and eu).
+
+- **Float literals.** `,s` loads float constants from `.rodata` where `,p` builds them with `lui/ori`, and 26 files whose code
+  matches have such literals but no US `@rodata` block that `region_gen.py` could map to the EU one (`dd_fx_rays`,
+  `dd_fx_spiral`, `dd_hand`, `dd_scene`, ...; `dd_fx_times`'s block grows from 0x340 to 0x3EC). They stay asm for EU and are
+  listed in `config/eu/eu_todo.txt`. Placing them needs an EU-only data block marker. A quick check: an EU object with
+  `.rodata` where the US object has none.
+- `dd_cutin_setup` is longer in EU; the map put `dd_cutin_free` and `dd_cutin_load` one function early (fixed in
+  `config/eu/eu_syms.txt`).
+- **What EU changed in the action menu (`dd_action_menu`, `dd_field_events`):** the action names are fitted into 300 pixels
+  by shrinking the font width from 12 down (`DdActMenu.font` at +0x9C, so the struct is 0xA0). The card-or-back window keeps
+  its widget in a new global (`dd_cardback_win`, 0x08C56DD4) and lays its items out from the widget's width. One function
+  (`func_0882228C`) is left: same shape, different saved registers.
+- `func_08820A8C` (quaternion to angles) needs the products in another order under `,s` (`#if`).

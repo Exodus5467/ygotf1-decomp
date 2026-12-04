@@ -19,6 +19,9 @@ typedef struct DdActMenu {             /* 0x08C582B8, 0x9C */
     int sel;                           /* +0x90 YgSelWnd_Cont's answer */
     unsigned int bits;                 /* +0x94 actions allowed (bit = DdActIcon.act), 0x2000 card shown */
     int card;                          /* +0x98 */
+#if VERSION >= VERSION_EU
+    int font;                          /* +0x9C font width that fits the names in 300 pixels */
+#endif
 } DdActMenu;
 
 typedef struct DdActIcon {             /* 0x08876110: icon (u, v in the sheet), name and action */
@@ -47,6 +50,9 @@ extern DdChainSel dd_chain_sel;
 extern int dd_yesno_default;           /* 0x08C583AC open on "no" */
 extern int dd_sel_flag;                /* 0x08C583B0 */
 extern int dd_sel_card;                /* 0x08C583B4 */
+#if VERSION >= VERSION_EU
+extern MenuWidget *dd_cardback_win;    /* 0x08C56DD4 the card-or-back window */
+#endif
 
 DdActIcon dd_act_tab[15] = {
     { 91, 66, 7, 0 },   { 65, 79, 2, 1 },   { 26, 79, 8, 2 },  { 78, 66, 9, 3 },
@@ -255,10 +261,37 @@ void func_08821460(void)
     int n;
     int maxw;
     int w;
+#if VERSION >= VERSION_EU
+    int size;
+    int j;
+#endif
 
     dd_act_menu.src.get(&loc);
     bits = func_08821A3C(loc);
     dd_act_menu.bits = bits;
+#if VERSION >= VERSION_EU
+    size = 13;
+    do {
+        size--;
+        n = 0;
+        maxw = 0;
+        YgFont_SetSize(size, 12);
+        for (i = 0; i < 15 && n <= 32; i++) {
+            if (bits & (1 << dd_act_tab[i].act)) {
+                m->act[n] = i;
+                n++;
+            }
+        }
+        for (j = 0; j < n; j++) {
+            w = YgFont_GetStrWidth(func_08821C90(dd_act_tab[m->act[j]].text)) >> 6;
+            if (maxw < w)
+                maxw = w;
+        }
+    } while (maxw > 300);
+    m->text_w = maxw;
+    m->font = size;
+    m->n = n;
+#else
     n = 0;
     maxw = 0;
     YgFont_SetSize(12, 12);
@@ -277,6 +310,7 @@ void func_08821460(void)
     }
     m->text_w = maxw;
     m->n = n;
+#endif
     if (n > 32)
         m->n = 32;
 }
@@ -375,7 +409,11 @@ unsigned int *func_08821954(unsigned int *dl, unsigned short i, int x, int y)
     dl = EhPckt_GuAmbientColor(dl, 0xFFFFFFFF);
     dl = EhPckt_GuTexFilter(dl, 0, 1);
     dl = func_088212C4(dl, x, y + 1, *a);
+#if VERSION >= VERSION_EU
+    YgFont_SetSize(dd_act_menu.font, 12);
+#else
     YgFont_SetSize(12, 12);
+#endif
     text = func_08821C90(row->text);
     YgFont_SetEhPckt(dl);
     YgFont_SetDefaultColor(0xFF000000);
@@ -773,6 +811,19 @@ void func_08822838(unsigned short *text, unsigned short card, int flag)
 
 void func_088228B8(MenuWidget *w, int open)
 {
+#if VERSION >= VERSION_EU
+    dd_cardback_win = w;
+    if (open) {
+        w->count = 2;
+        w->rows = 2;
+        w->item_w = 0x50;
+        w->item_h = 0x5A;
+        w->draw_item = (MenuDrawItemFn)func_08822914;
+    } else {
+        w->item_w = (w->def.w - w->def.pad_l - w->def.pad_r - 7) / 2;
+        w->cursor_w = w->item_w;
+    }
+#else
     if (open == 0)
         return;
     w->count = 2;
@@ -780,6 +831,7 @@ void func_088228B8(MenuWidget *w, int open)
     w->item_w = 0x50;
     w->item_h = 0x5A;
     w->draw_item = (MenuDrawItemFn)func_08822914;
+#endif
 }
 
 void func_088228F0(void)
@@ -790,6 +842,9 @@ void func_088228F0(void)
 /* choice i: the card upright (0) or sideways (1) with its caption; dx/dy are reused for the caption offset */
 unsigned int *func_08822914(unsigned int *dl, unsigned short i, int x, int y)
 {
+#if VERSION >= VERSION_EU
+    MenuWidget *w = dd_cardback_win;
+#endif
     int flip, dx, dy, tw, th, msg;
     int flags;
     unsigned short *text;
@@ -797,14 +852,22 @@ unsigned int *func_08822914(unsigned int *dl, unsigned short i, int x, int y)
 
     if (i == 0) {
         flip = 0;
+#if VERSION >= VERSION_EU
+        dx = w->item_w / 2 - 15;
+#else
         dx = 25;
+#endif
         dy = 0;
         tw = 31;
         th = 44;
         msg = 23;
     } else {
         flip = 1;
+#if VERSION >= VERSION_EU
+        dx = w->item_w / 2 - 22;
+#else
         dx = 18;
+#endif
         dy = 7;
         tw = 44;
         th = 31;
@@ -821,11 +884,20 @@ unsigned int *func_08822914(unsigned int *dl, unsigned short i, int x, int y)
     if (YgSys_GetLang())
         YgFont_SetWordSeparateFlg(1);
     text = dd_text(msg);
+#if VERSION >= VERSION_EU
+    m = YgFont_GetStrBoxSize(w->item_w << 6, 0x600, text);
+    dx = w->item_w / 2 - (int)(m >> 22) / 2;
+#else
     m = YgFont_GetStrBoxSize(0x1400, 0x600, text);
     dx = 40 - (int)(m >> 22) / 2;
+#endif
     dy = -(int)((m & 0xFFFF) >> 6) / 2;
     YgFont_SetDefaultColor(0xFF000000);
+#if VERSION >= VERSION_EU
+    YgFont_PrintBox64((x + dx) << 6, (y + 74 + dy) << 6, w->item_w << 6, 0x600, text, -1);
+#else
     YgFont_PrintBox64((x + dx) << 6, (y + 74 + dy) << 6, 0x1400, 0x600, text, -1);
+#endif
     dl = YgFont_GetEhPckt();
     YgFont_SetDrawOption(flags);
     return dl;
