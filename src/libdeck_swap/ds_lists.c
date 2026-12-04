@@ -137,7 +137,6 @@ int ds_list_remove(DsList *l, int i)
     int k;
     int count;
     int found;
-    unsigned short *o;
 
     if (i < 0 || i >= l->n)
         return 0;
@@ -148,13 +147,12 @@ int ds_list_remove(DsList *l, int i)
         count = l->count;
         found = 0;
         for (k = 0; k < count; k++) {
-            o = &l->order[k];
-            if (i == *o) {
+            if (i == l->order[k]) {
                 found = 1;
                 count--;
             }
             if (found)
-                *o = o[1];
+                l->order[k] = l->order[k + 1];
             if (i < l->order[k])
                 l->order[k]--;
         }

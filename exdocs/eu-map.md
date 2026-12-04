@@ -156,3 +156,21 @@ main 13/17 of 23, partner 30/33 of 38, result 22/32 of 40.
 - The result pages count text lines, not entries, for the scroll limit and the scroll bar, since an entry can take several lines.
   The "waiting for the other player" window ignores input.
 - `GameState` is 0x750 bytes (four `PlayerSlot`s of 0x18C).
+
+## `libdeck_swap` leftovers (2026-12-03)
+
+All 204 functions of the 20 files match EU per file (`check_file.py`, `-O4,s`) and all 1373 `jal` targets of the EU objects are
+the original ones. The module is not yet in `config/eu/ranges.json`, so its data, rodata and `.bss` are unverified in a link.
+
+- **Check the symbol table first.** `ds_lists_init` had the name `ds_list_build_main` and `ds_draw_attr_bars` had no EU symbol
+  (both now in `config/eu/eu_syms.txt`); `check_file.py` skips a function with no symbol without saying so.
+- `int i; (unsigned int)i < 2` keeps the `b` to the loop test under `,s`; an `unsigned int i` is entered at the body
+  (`ds_packs_free`).
+- `while (--i >= 0)` / `while (++i < n)` keep a preceding `i--` apart; the `for` spelling merges the two (`ds_find_group`).
+- `unsigned int n = YgSys_wcslen(..); len = n;` with the index reused by the following loop gives the original's saved
+  registers (`ds_search_finish`).
+- Saved-register swaps went away by moving one local declaration (`ds_draw_grid`, `ds_draw_digits`, `ds_draw_counters`,
+  `ds_draw_attr_bars`, `ds_find_text`, `ds_osk_open`).
+- EU changes: the layout picker cells are 40x24 with 6 pixels of padding, the action items are drawn to the cursor width, the
+  card info screen passes the OCG pack lists of every zone in sale zone 6, the filter OK label is fitted, and the on-screen
+  keyboard takes 24 characters (`intext[25]`, so `DsOsk` grows by 4 bytes).

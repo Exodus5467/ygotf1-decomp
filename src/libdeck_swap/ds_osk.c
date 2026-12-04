@@ -42,7 +42,11 @@ typedef struct DsOsk {                 /* ds_osk 0x0881A428 (.bss), 0x1B0 bytes 
     unsigned char pad1[3];
     DsOskParams params;                /* +0x04 */
     DsOskData data;                    /* +0x44 */
+#if VERSION >= VERSION_EU /* one character longer in EU: the later fields move by 4 */
+    unsigned short intext[25];         /* +0x78 */
+#else
     unsigned short intext[24];         /* +0x78 */
+#endif
     unsigned short outtext[128];       /* +0xA8 */
     unsigned short *target;            /* +0x1A8 */
     void (*done)(unsigned short *text, int r); /* +0x1AC */
@@ -60,6 +64,12 @@ void sceGuSync(int mode, int what);
 
 unsigned short ds_osk_lang[6] = { 0, 1, 4, 2, 5, 3 };   /* SceUtility language by YgSys_GetLang() */
 
+#if VERSION >= VERSION_EU
+#define DS_OSK_MAX 24
+#else
+#define DS_OSK_MAX 23
+#endif
+
 /* starts the keyboard on `text` (at most 23 characters); `done` gets the typed text and the result */
 int ds_osk_open(unsigned short *text, unsigned short *desc, int maxlen, void (*done)(unsigned short *, int))
 {
@@ -67,8 +77,12 @@ int ds_osk_open(unsigned short *text, unsigned short *desc, int maxlen, void (*d
     int lang = YgSys_GetLang();
     int dollar = 0;
     unsigned int i;
+#if VERSION >= VERSION_EU
+    int k = 0;
+#else
     unsigned short *s;
     unsigned short *o;
+#endif
     DsOskParams *p;
     DsOskData *d;
     int r;
@@ -79,6 +93,21 @@ int ds_osk_open(unsigned short *text, unsigned short *desc, int maxlen, void (*d
     YgSys_SoftResetDisable(1);
     ds_osk.target = text;
     ds_osk.done = done;
+#if VERSION >= VERSION_EU
+    for (i = 0; i < YgSys_wcslen(text) && (int)i < DS_OSK_MAX; i++) {
+        unsigned short c = text[i];
+        if (c == '$') {
+            if (dollar) {
+                dollar = 0;
+                continue;
+            }
+            dollar = 1;
+        }
+        in[k++] = c;
+        if (c == 0)
+            break;
+    }
+#else
     for (i = 0, s = text, o = in; i < YgSys_wcslen(text) && (int)i < 23; s++, i++) {
         unsigned short c = *s;
         if (c == '$') {
@@ -93,6 +122,7 @@ int ds_osk_open(unsigned short *text, unsigned short *desc, int maxlen, void (*d
         if (c == 0)
             break;
     }
+#endif
     p = (DsOskParams *)(char *)&ds_osk.params;
     p->size = 0x40;
     p->language = ds_osk_lang[lang];
@@ -170,6 +200,17 @@ int ds_osk_update(int layer)
             if (ds_osk.params.result == 0) {
                 unsigned int i;
                 int k;
+#if VERSION >= VERSION_EU
+                k = 0;
+                for (i = 0; i < YgSys_wcslen(ds_osk.outtext); i++) {
+                    unsigned short c = ds_osk.outtext[i];
+                    if (c == 0)
+                        break;
+                    if (c == '$')
+                        ds_osk.target[k++] = c;
+                    ds_osk.target[k++] = c;
+                }
+#else
                 k = 0;
                 i = 0;
                 if (YgSys_wcslen(ds_osk.outtext)) {
@@ -185,6 +226,7 @@ int ds_osk_update(int layer)
                             break;
                     }
                 }
+#endif
                 ds_osk.target[k] = 0;
             }
             if (ds_osk.done)

@@ -58,7 +58,11 @@ void ds_action_layout_open(void);
 void ds_action_mark_open(void);
 void ds_action_confirm_open(void);
 void *ds_draw_rule(void *list, DsLineVtx *v, int x, int y, int w);
+#if VERSION >= VERSION_EU /* EU: the item is drawn to the cursor's width */
+void *ds_draw_action_item(void *list, unsigned short i, int x, int y, int w);
+#else
 void *ds_draw_action_item(void *list, unsigned short i, int x, int y);
+#endif
 void *ds_draw_layouts(void *list, int x, int y);
 void *ds_draw_sub_item(void *list, unsigned short i, int x, int y);
 void *ds_draw_clear_item(void *list, unsigned short i, int x, int y);
@@ -427,10 +431,21 @@ void ds_action_layout_open(void)
         return;
     m = ds_action->sub;
     m->def.auto_size = 0;
+#if VERSION >= VERSION_EU /* EU: larger picker, 6 pixels of padding */
+    m->def.w = 0xB3;
+    m->def.h = 0x43;
+#else
     m->def.w = 0x98;
     m->def.h = 0x30;
+#endif
     m->def.x = ds_action->menu->def.x + 0x28;
     m->def.y = 0x7C;
+#if VERSION >= VERSION_EU
+    m->def.pad_l = 6;
+    m->def.pad_t = 6;
+    m->def.pad_r = 6;
+    m->def.pad_b = 6;
+#endif
     ds_action->mode = ds_mode_for(dsv.mode > 1 ? 2 : 1, dsv.mode < 4, dsv.pane[0].list_mode, dsv.pane[1].list_mode);
     m->cursor = ds_action->mode;
     if (dsv.side == 0) {
@@ -505,7 +520,12 @@ void *ds_draw_rule(void *list, DsLineVtx *v, int x, int y, int w)
     int i;
     DsLineVtx *p;
 
+    #if VERSION >= VERSION_EU
+    for (i = 0; i < 4; i++) {
+        p = &v[i];
+#else
     for (i = 0, p = v; i < 4; i++, p++) {
+#endif
         p->x = x + w * (i % 2);
         p->z = 0;
         if (i < 2) {
@@ -549,7 +569,11 @@ void *ds_action_draw_items(void *list, int x, int y, int w, int h)
         }
         if (m->cursor == i)
             list = YgSelWnd_DrawSelectCsr(list, m, m->item_x + (x + dx), y + m->item_y, m->cursor_w - dx, m->cursor_h);
+#if VERSION >= VERSION_EU
+        list = ds_draw_action_item(list, k, x + dx, y, m->cursor_w - dx);
+#else
         list = ds_draw_action_item(list, k, x + dx, y);
+#endif
         y += m->item_h;
         switch (k) {
         case 1:
@@ -578,7 +602,11 @@ void *ds_draw_action_item(void *list, unsigned short i, int x, int y)
     return DS_BUTTON(list, &ds_action_items[i], x, y + 1, DS_ACT_ITEM_W, 0);
 }
 #else
+#if VERSION >= VERSION_EU
+void *ds_draw_action_item(void *list, unsigned short i, int x, int y, int w)
+#else
 void *ds_draw_action_item(void *list, unsigned short i, int x, int y)
+#endif
 {
     DsButton *b = &ds_action_items[i];
     unsigned int color = 0;
@@ -590,8 +618,18 @@ void *ds_draw_action_item(void *list, unsigned short i, int x, int y)
             color = 0xFF808080;
         break;
     }
-    return DS_BUTTON(list, b, x, y + 1, DS_ACT_ITEM_W, color);
+    return DS_BUTTON(list, b, x, y + 1, w, color);
 }
+#endif
+
+#if VERSION >= VERSION_EU /* EU: larger cells, the icon inset */
+#define DS_LAYOUT_W 40
+#define DS_LAYOUT_H 24
+#define DS_LAYOUT_PAD 2
+#else
+#define DS_LAYOUT_W 36
+#define DS_LAYOUT_H 20
+#define DS_LAYOUT_PAD 0
 #endif
 
 /* the layout picker contents: cursor and the 8 layout icons */
@@ -605,21 +643,21 @@ void *ds_draw_layouts(void *list, int x, int y)
     int u;
     int v;
 
-    list = YgSelWnd_DrawSelectCsr(list, m, x + c % 4 * 36 - 2, y + c / 4 * 20 - 2, 36, 20);
+    list = YgSelWnd_DrawSelectCsr(list, m, x + c % 4 * DS_LAYOUT_W - 2, y + c / 4 * DS_LAYOUT_H - 2, DS_LAYOUT_W, DS_LAYOUT_H);
     if (gim == 0)
         return list;
     list = EhPckt_GuAmbientColor(list, 0xFFFFFFFF);
     list = EhPckt_GuTexFilter(list, 0, 0);
     list = EhGimPckt_SetTextureSimple(list, gim);
     list = EhPckt_GuSpriteMode(list, 32, 16, 32, 16);
-    for (i = 0; i < 8; i++, px += 36) {
+    for (i = 0; i < 8; i++, px += DS_LAYOUT_W) {
         u = i / 4 * 32 + 64;
         v = i % 4 * 16 + 64;
         if (i == 4) {
             px = x;
-            y += 20;
+            y += DS_LAYOUT_H;
         }
-        list = EhPckt_GuDrawSprite(list, px, y, 0, u, v, 0, 0);
+        list = EhPckt_GuDrawSprite(list, px + DS_LAYOUT_PAD, y + DS_LAYOUT_PAD, 0, u, v, 0, 0);
     }
     return list;
 }

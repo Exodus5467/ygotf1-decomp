@@ -61,3 +61,7 @@ libduel_mgr dmgr_main@0x8819d20^ 0x08819EA0
 libduel_mgr dmgr_main@0x881a14c^ 0x0881A2D4
 libduel_mgr dmgr_main@0x881a1d4 0x0881A380
 libduel_mgr dmgr_result@0x8815888 0x088159FC
+# libdeck_swap: ds_lists_init was mapped as ds_list_build_main, ds_draw_attr_bars not mapped
+libdeck_swap ds_lists_init 0x08804EA0
+libdeck_swap ds_list_build_main 0x08804F70
+libdeck_swap ds_draw_attr_bars 0x08808454

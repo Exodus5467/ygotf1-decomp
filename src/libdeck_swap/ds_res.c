@@ -150,11 +150,15 @@ void ds_res_free(void)
 
 void ds_packs_free(void)
 {
+#if VERSION >= VERSION_EU
+    int i;
+#else
     unsigned int i;
+#endif
     DsPack *p;
 
-#if VERSION >= VERSION_EU
-    for (i = 0; i < 2; i++) {
+#if VERSION >= VERSION_EU /* a signed index with an unsigned bound: the loop is entered at its test */
+    for (i = 0; (unsigned int)i < 2; i++) {
         p = &ds_packs[i];
         if (p->data != 0) {
             EhHeap_Free(ds.heap, p->data);

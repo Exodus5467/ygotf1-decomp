@@ -68,11 +68,11 @@ void *ds_draw_rows(void *list, DsPane *p)
 /* grid mode: card pictures with their marks */
 void *ds_draw_grid(void *list, DsPane *p)
 {
+    unsigned short x;
     DsList *l = p->list;
     DsLayout *lay = &p->lay;
     unsigned short y;
     int row;
-    unsigned short x;
     DsEnt *e;
     unsigned short idx;
     int col;

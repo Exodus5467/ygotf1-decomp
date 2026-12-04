@@ -490,10 +490,22 @@ void *ds_draw_fmenu_values(void *list, int x, int y, int w, int h)
     tx = x + (w - 0x3C) / 2;
     ty = y + h - 0x18;
     list = YgSelWnd_DrawButton(list, m, tx, ty, 0, ds_fmenu->page == 0xF);
+#if VERSION >= VERSION_EU /* EU fits the OK label to the button (as in ds_word) */
+    YgFont_SetSize(10, 12);
+    YgFont_SetDefaultColor(0xFF000000);
+    YgFont_SetSize((unsigned char)YgFont_GetFontSizeFit64(0xF00, label), 12);
+    {
+        int tw = YgFont_GetStrWidth(label) >> 6;
+
+        YgFont_SetEhPckt(list);
+        tx += (0x3C - tw) / 2;
+    }
+#else
     YgFont_SetSize(12, 12);
     YgFont_SetEhPckt(list);
     YgFont_SetDefaultColor(0xFF000000);
     tx += (0x3C - (YgFont_GetStrWidth(label) >> 6)) / 2;
+#endif
     YgFont_PrintLine64(tx << 6, (ty + (0x18 - (YgFont_GetStrHeight() >> 6)) / 2) << 6, (480 - tx) << 6, label);
     return YgFont_GetEhPckt();
 }
