@@ -1,4 +1,5 @@
 // @range 0x0884AE24-0x0884BA1C
+// @pool-eu 0x0886F4E0 0x0886F508 0x0886F504 0x0886F464 0x0886F468 0x0886F46C 0x0886F470 0x0886F474 0x0886F478 0x0886F47C 0x0886F480 0x0886F484 0x0886F490 0x0886F4F8 0x0886F500 0x0886F4D0
 // @data 0x08876CF0-0x08876D00
 /* Parts of the card effect "aura" (dd_fx_aura task): a pulsing yellow and blue halo around the
    character's bone 38 while it is the attacking monster, and a spell circle of 24 blades

@@ -1,4 +1,5 @@
 // @range 0x08832138-0x0883264C
+// @pool-eu 0x0886EAC0 0x0886EA2C 0x0886EA54 0x0886EA28
 /* Effect: a pulsing disc (k02_256b.gim or, mirrored, k02_256y.gim) lying on the field and
    turning slowly, for a number of frames or until the task gets flag 1 (dur -1). */
 #define DD_FX

@@ -1,4 +1,5 @@
 // @range 0x0882C7A0-0x0882D994
+// @pool-eu 0x0886EA7C 0x0886EA80 0x0886EA84 0x0886EA88 0x0886EA8C 0x0886EAC0 0x0886EA90 0x0886EA94 0x0886EA98 0x0886EA9C 0x0886EAA0 0x0886EAA4
 // @data 0x08876A74-0x08876A8C
 /* Effect: a card laid on the field (summon) with 16 light pillars turning around it, sparks
    flying out, a coloured ring on the floor and, for the dark kind, music notes rising around it;

@@ -1,4 +1,5 @@
 // @range 0x08854C44-0x0885538C
+// @pool-eu 0x0886F63C 0x0886F62C
 // @data 0x08876E20-0x08876E2C
 /* Character effect "petals": 128 petals (PT88_R_a.gim) drifting from above a fixed point in front
    of the camera, spinning slowly and fading over 512 frames. */

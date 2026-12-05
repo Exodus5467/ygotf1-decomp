@@ -1,4 +1,5 @@
 // @range 0x08806434-0x08807064
+// @pool-eu 0x0886E594
 // @data 0x08874A58-0x08874A90
 /* The duel scene itself: the scene flags, the standalone test main (loads two recipe decks and
    libduel_eng.prx and runs a duel without libduel_mgr), the per-frame draw of the layers, the

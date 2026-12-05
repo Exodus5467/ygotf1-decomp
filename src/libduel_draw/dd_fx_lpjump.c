@@ -1,4 +1,5 @@
 // @range 0x08834418-0x08834AA0
+// @pool-eu 0x0886EA3C 0x0886EA20
 /* Damage/gain number popping on screen: the digits of a value (and a sign) jump one after the
    other, optionally sliding to another position, in a given colour; then fade out. */
 #define DD_FX

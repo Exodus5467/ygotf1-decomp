@@ -1,4 +1,5 @@
 // @range 0x088279A4-0x08827F68
+// @pool-eu 0x0886E9A8
 /* Small helpers of the effect scripts: easing curves of a frame counter (linear, sine, cosine,
    their complements and their "last n frames" variants), a random direction, a clamped step,
    a random percentage, model animation helpers and positions read from the duel scene. */

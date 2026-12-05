@@ -16,6 +16,7 @@ A single `src/` builds the three versions; `VERSION=jp|us|eu` selects one (defau
 - `symbols/us/` remains the hand-maintained table (names, `matched src/...`); `symbols/jp/` and `config/jp/ranges.json` are generated from it (`tools/region_gen.py`), and the JP build compiles only the qualified files (`tools/region_srcs.py`). The matching and port tooling (`asm_try.sh`, `permute.py`, `host_*.py`, `objdiff_gen.py` ...) follows the US table and uses `VERSION=us` by default.
 - Gate: `make VERSION=us check-all` and `make VERSION=jp check-all`, 23/23 each.
 - EU (ULES-00600): BOOT, `libduel_eng`, `libduel_draw`, `libduel_mgr` and `libdeck_swap` use `-O4,s` (`config/eu/flags.json`); see `exdocs/eu-map.md`. Data symbols the EU map cannot place are listed by hand in `config/eu/eu_syms.txt` (read by `tools/region_gen.py`).
+- EU float literals: `-O4,s` loads float constants from `.rodata` and the original EU link merged equal ones across objects. A source line `// @pool-eu 0xADDR ...` gives the address of each literal of the object, in section order; `tools/pool_lits.py` (run by the Makefile on every C object) makes the symbol absolute there, empties its section and fails if the value differs from the original word.
 
 ## Original BOOT files
 

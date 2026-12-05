@@ -1,4 +1,5 @@
 // @range 0x0882F728-0x08830468
+// @pool-eu 0x0886EAC0 0x0886EAC4 0x0886EA40
 /* Effect: a card mesh (17x25 grid) twisted into a vortex that turns faster towards the middle,
    with a flash under it and sparks drawn in towards the centre; 32 frames. */
 #define DD_FX

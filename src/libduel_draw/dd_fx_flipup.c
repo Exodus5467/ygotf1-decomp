@@ -1,4 +1,5 @@
 // @range 0x08831290-0x08831788
+// @pool-eu 0x0886EA30 0x0886EA34 0x0886EA38
 // @data 0x08876A9C-0x08876AD0
 /* Effect on a card shown on screen: the card rises from lying flat to facing the camera (16
    frames) and stays until the task gets flag 1, then fades out in 8 frames. */

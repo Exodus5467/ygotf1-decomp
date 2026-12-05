@@ -1,4 +1,5 @@
 // @range 0x08831C58-0x08832138
+// @pool-eu 0x0886EAC0 0x0886EA2C 0x0886EA54
 /* Effect: a pulsing icon (one of 8 in spel_mark01.gim, kind 6 in red) lying at a point of the
    field, for a number of frames or until the task gets flag 1 (dur -1). */
 #define DD_FX

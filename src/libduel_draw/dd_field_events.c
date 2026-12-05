@@ -1,4 +1,5 @@
 // @range 0x08820138-0x08820F88
+// @pool-eu 0x0886E964 0x0886E968 0x0886E96C 0x0886E970 0x0886E974 0x0886E978 0x0886E97C
 // @data 0x088760D0-0x08876110
 /* Field effects driven by duel events: the LP change number, the deck shuffle (coins flying to the
    deck), coin toss and die roll, fusion, the orbs, the ring and ring glow, the wait-for-condition

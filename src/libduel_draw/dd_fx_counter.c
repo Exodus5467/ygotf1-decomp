@@ -1,4 +1,5 @@
 // @range 0x08832B54-0x08833340
+// @pool-eu 0x0886EAC0
 // @data 0x08876AD0-0x08876AE0
 /* Counter balloon over a card on the field: a window sprite projected from the 3D position with
    a number that rolls digit by digit from one value to another, a little hand turning before

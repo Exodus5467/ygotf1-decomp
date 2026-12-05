@@ -1,4 +1,5 @@
 // @range 0x0882C214-0x0882C7A0
+// @pool-eu 0x0886EAA8 0x0886EAAC 0x0886EAB0 0x0886EAB4 0x0886EAB8 0x0886EABC 0x0886EAC0 0x0886EAC4
 /* Effect: a card laid on the field fading in under 24 light rays turning around it (sprite fans
    of PT88_R.gim in four rings), 16 frames. */
 #include "dd_d3.h"

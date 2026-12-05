@@ -1,4 +1,5 @@
 // @range 0x08826E30-0x088279A4
+// @pool-eu 0x0886E9AC 0x0886E9B0
 // @data 0x088764F0-0x08876508
 /* Camera and matrix helpers of the duel effects: perspective camera on a layer, viewport and
    offset, VRAM addresses of the frame buffers, billboard and model-view-projection matrices from

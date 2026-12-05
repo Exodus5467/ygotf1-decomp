@@ -1,4 +1,5 @@
 // @range 0x0881F0A8-0x08820138
+// @pool-eu 0x0886E980
 // @data 0x088760B0-0x088760D0
 /* Effects played on field cards: summon/set beams, the target marks of graves and decks (shared by
    all their cards), damage/recovery and ATK/DEF change counters, destruction and the short lock of

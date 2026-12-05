@@ -1,4 +1,5 @@
 // @range 0x0884A86C-0x0884AE24
+// @pool-eu 0x0886F488
 // @data 0x08876CE4-0x08876CEC
 /* Card effect "eye flash": the screen flashes white and two magenta lens flares (lens_aP8A.gim)
    light up on the character's eyes (bones 31 and 32) for 60 frames. */

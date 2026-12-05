@@ -1,4 +1,5 @@
 // @range 0x088338C8-0x08834418
+// @pool-eu 0x0886EA24 0x0886EA3C
 // @data 0x08876AF0-0x08876B10
 /* Two more counter icons over a card on the field with a rolling number: one that throbs (or
    flips through three frames when the value drops) and one that blinks a glow every other

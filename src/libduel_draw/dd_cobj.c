@@ -1,4 +1,5 @@
 // @range 0x08809B1C-0x0880A8E0
+// @pool-eu 0x0886E614
 // @data 0x08874BA0-0x08874BA8
 /* The 3D card objects of the field: a pool of 460 nodes and one list per player and zone (deck,
    side, graveyard...), filled from the decks at the start; the moves of a card between two

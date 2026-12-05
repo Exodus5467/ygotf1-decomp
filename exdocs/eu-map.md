@@ -205,3 +205,15 @@ whole. 43 files are now in the EU link as C (`make VERSION=eu check-all` 23/23 f
 `dd_cobjs_busy` (declaration order, all versions). A real change: `hidx_item_h` skips a heading mark (`c ? p + 1 : p`) and no
 longer rounds the height up. `dd_card_fx`, `dd_card_fx2`, `dd_cobj2` and `dd_chara` now match in code but carry `,s` literals
 or a longer EU `.rodata` block, so they wait with the other float-literal files. 49/125 files in C.
+
+## `libduel_draw` float literals (2026-12-04)
+
+- **Observed:** the EU link keeps one copy of equal float literals across objects (0x0886EAC0 is read by seven effect
+  files), and a file's literals are neither contiguous nor in object order. A per-file `.rodata` block cannot place them.
+- `// @pool-eu 0xADDR ...` + `tools/pool_lits.py` point each literal (local `@NN` symbol, own 4-byte `.rodata`) at the
+  original address and check the value. Addresses come from the `lui`/`lwc1` pairs of the matching functions
+  (`build/_ro_eu.py`, `build/_pool_add.py`, local scripts).
+- `dd_fx_times` and `dd_chara` needed no pool: their blocks keep the US size and only the end was unmapped (`eu_syms.txt`).
+- All 30 files of this group are in the EU link (80/125). One data change: the sprite `{0x46, 0x26, 0x1C, h}` of
+  `dd_uv` (`dd_face`) is 7 high in EU, 8 in US/JP.
+- `dd_lp_show` was qualified by hand in `ranges.json` only; it now has an `eu_edit.txt` row, so `region_gen.py` keeps it.

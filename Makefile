@@ -79,6 +79,7 @@ $(B)/%.c.o: %.c
 	$(MWCC) $(MWCC_FLAGS) -c $< -o $@
 	@python3 tools/rename_sections.py $@
 	@python3 tools/min_align.py $@
+	@python3 tools/pool_lits.py $(MODULE) $< $@
 $(C_OBJS): $(wildcard $(CFGDIR)/flags.json)
 
 # GCC-track objects (// @cc gcc) also depend on the GCC wrapper/peephole, and a <lib>_gcc.c on the <lib>.c it includes
