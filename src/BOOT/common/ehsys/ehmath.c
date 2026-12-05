@@ -1,5 +1,6 @@
 // @range 0x088390C4-0x08839A8C
 // @data 0x088EE010-0x088EE050
+// @pool-eu 0x08872FB8
 /* original file: common\ehsys\ehmath.c (JP BOOT debug info, symbols/jp/BOOT.files.tsv); was transform.c */
 /* Cubic splines through key positions: the second-derivative terms of a natural spline (a
    tridiagonal system solved forward into a work buffer and back into `d`), open or cyclic over a

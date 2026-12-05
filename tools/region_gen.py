@@ -558,7 +558,7 @@ def jp_text(src, version="jp"):
     return "\n".join(out)
 
 
-def gen_ranges(mod, rows, anchors, U, J, stubs=None, bad_names=(), extra=None, dmap=(), ver="jp", ends=None):
+def gen_ranges(mod, rows, anchors, U, J, stubs=None, bad_names=(), extra=None, dmap=(), ver="jp", ends=None, funcs_at=None):
     start, end = text_map(rows)
     stubs = stubs or {}
     extra = {} if extra is None else extra
@@ -609,6 +609,8 @@ def gen_ranges(mod, rows, anchors, U, J, stubs=None, bad_names=(), extra=None, d
                 elif ja is None and k in ("data", "rodata"):  # no anchor at either end: the block's own bytes
                     ja = content_find(U, J, a, b)
                     jb = None if ja is None else ja + b - a
+            if k in ("range", "asm", "gcc"):  # a boundary that is a hand-placed function (<v>_syms.txt)
+                ja, jb = (funcs_at or {}).get(a, ja), (funcs_at or {}).get(b, jb)
             if k in ("range", "data", "rodata", "bss"):
                 jb = (ends or {}).get((cname, b), jb)
             if k in ("asm", "gcc") and (ja is None) != (jb is None):  # a hole that starts or ends off the map
@@ -684,6 +686,13 @@ def hand_ends(path, mod):
         return {}
     return {(n.split("@")[0] + ("^" if "^" in n else ""), int(n.split("@")[1].rstrip("^"), 16)): int(a, 16)
             for m, n, a in rows if m == mod and "@" in n}
+
+
+def hand_funcs(path, mod, ussym):
+    """{US address: target address} of the functions of `mod` that <v>_syms.txt places by hand."""
+    us = {m.group(1): int(m.group(2), 16) for m in re.finditer(r"^(\w+) = 0x([0-9A-Fa-f]+); // type:func",
+                                                              open(ussym, encoding="utf8").read(), re.M)}
+    return {us[n.rstrip("()")]: a for n, a in hand_syms(path, mod) if n.rstrip("()") in us}
 
 
 def add_hand_syms(path, mod, symfile, unmapped):
@@ -820,7 +829,8 @@ def main():
         bad = {nm for m_, nm, _, _, _ in unmapped if m_ == mod}
         extra = {}
         rg = gen_ranges(mod, rows, an, U, J, stubs, bad, extra, sorted(st.get('dmap', [])), ver=ver,
-                        ends=hand_ends(os.path.join(cfg_dir, f"{ver}_syms.txt"), mod))
+                        ends=hand_ends(os.path.join(cfg_dir, f"{ver}_syms.txt"), mod),
+                        funcs_at=hand_funcs(os.path.join(cfg_dir, f"{ver}_syms.txt"), mod, os.path.join(a.sym, mod + ".txt")))
         add_aliases(os.path.join(a.out, mod + ".txt"), mod, a.sym, extra)
         updates[mod] = rg
         q = sum(e["qualified"] for e in rg.values())

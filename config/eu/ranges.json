@@ -1,5 +1,1859 @@
 {
- "BOOT": {},
+ "BOOT": {
+  "ccc": {
+   "map": {
+    "0x8818e74": 142708340,
+    "0x8818f54": 142708564,
+    "0x8818fd0": 142708688,
+    "0x8819208": 142709256,
+    "0x8819394": 142709652,
+    "0x8819a44": 142711364,
+    "0x8819ae0": 142711520,
+    "0x8819bec": 142711788
+   },
+   "qualified": false,
+   "why": "companion ccc_gcc: forced asm: 3 differ (-O4,s): sceCccDecodeUTF8 29w sceCccEncodeSJIS 60w sceCccIsValidSJIS 42w"
+  },
+  "ccc_gcc": {
+   "map": {},
+   "qualified": false,
+   "why": "forced asm: 3 differ (-O4,s): sceCccDecodeUTF8 29w sceCccEncodeSJIS 60w sceCccIsValidSJIS 42w"
+  },
+  "common/effect/eff_outline": {
+   "map": {
+    "0x881ffb0": 142737328,
+    "0x8820ebc": 142741012
+   },
+   "qualified": false,
+   "why": "uses postfx_clut_a, which has no EU address"
+  },
+  "common/efscrsys/efs_camera": {
+   "map": {
+    "0x883d708": 142853228,
+    "0x883da4c": 142854060,
+    "0x88ee0c8": 143575384,
+    "0x88ee0d8": 143575400
+   },
+   "qualified": true,
+   "why": ""
+  },
+  "common/efscrsys/efs_dbg": {
+   "map": {
+    "0x88433e8": 142874280,
+    "0x88433f0": 142874288
+   },
+   "qualified": true,
+   "why": ""
+  },
+  "common/efscrsys/efs_efscr": {
+   "map": {
+    "0x8822f84": 142749552,
+    "0x8822fe4": 142749648
+   },
+   "qualified": true,
+   "why": ""
+  },
+  "common/efscrsys/efs_frame": {
+   "map": {
+    "0x8822fe4": 142749648,
+    "0x882315c": 142750024
+   },
+   "qualified": true,
+   "why": ""
+  },
+  "common/efscrsys/efs_ge": {
+   "map": {
+    "0x882315c": 142750024,
+    "0x88231d0": 142750140
+   },
+   "qualified": true,
+   "why": ""
+  },
+  "common/efscrsys/efs_geom": {
+   "map": {
+    "0x88231d0": 142750140,
+    "0x88245cc": 142755260,
+    "0x88ed200": 143571600,
+    "0x88ed2e0": 143571824
+   },
+   "qualified": true,
+   "why": ""
+  },
+  "common/efscrsys/efs_misc": {
+   "map": {
+    "0x88245cc": 142755260,
+    "0x88253fc": 142758848,
+    "0x88ed2e0": 143571824,
+    "0x88ed380": 143571984
+   },
+   "qualified": false,
+   "why": "Efs_Misc_HistoryBuffer is medium; forced asm: 1 differ (-O4,s): Efs_Misc_VectorLinear 11w"
+  },
+  "common/efscrsys/efs_model": {
+   "map": {
+    "0x884d0fc": 142912932,
+    "0x884d2f8": 142913440
+   },
+   "qualified": true,
+   "why": ""
+  },
+  "common/efscrsys/efs_prim": {
+   "map": {
+    "0x88253fc": 142758848,
+    "0x882644c": 142762968,
+    "0x88ed380": 143571984,
+    "0x88ed3d0": 143572064
+   },
+   "qualified": true,
+   "why": ""
+  },
+  "common/efscrsys/efs_ptcl": {
+   "map": {
+    "0x882644c": 142762968,
+    "0x88265cc": 142763344
+   },
+   "qualified": true,
+   "why": ""
+  },
+  "common/efscrsys/efs_ptcl_emi": {
+   "map": {
+    "0x88265cc": 142763344,
+    "0x8828334": 142770872,
+    "0x88ed3d0": 143572064,
+    "0x88ed474": 143572228
+   },
+   "qualified": false,
+   "why": "Efs_Ptcl_Emit_Basic is medium; forced asm: 1 differ (-O4,s): Efs_Ptcl_Emit_Basic 106w"
+  },
+  "common/efscrsys/efs_ptcl_loc": {
+   "map": {
+    "0x8828334": 142770872,
+    "0x8828590": 142771448
+   },
+   "qualified": true,
+   "why": ""
+  },
+  "common/efscrsys/efs_ptcl_sha": {
+   "map": {
+    "0x8828590": 142771448,
+    "0x8829184": 142774256,
+    "0x88ed474": 143572228,
+    "0x88ed4d0": 143572320
+   },
+   "qualified": false,
+   "why": "Efs_Ptcl_Shad_Basic is medium; forced asm: 1 differ (-O4,s): Efs_Ptcl_Shad_Basic 14w"
+  },
+  "common/efscrsys/efs_tex": {
+   "map": {
+    "0x8829184": 142774256,
+    "0x882923c": 142774440
+   },
+   "qualified": true,
+   "why": ""
+  },
+  "common/efscrsys/efscrsys": {
+   "map": {
+    "0x882923c": 142774440,
+    "0x882ad90": 142781080,
+    "0x88ed758": 143572968,
+    "0x88ed770": 143572992
+   },
+   "qualified": false,
+   "why": "EfScrSys_Term is medium; forced asm: 3 differ (-O4,s): EfScrSys_EnumEffects 32w lEfScrSys_LoadEfsFile 39w lEfScrSys_SearchFunction 2w"
+  },
+  "common/efscrsys/efscrsys_node": {
+   "map": {
+    "0x8820ebc": 142741012,
+    "0x8822f84": 142749552
+   },
+   "qualified": true,
+   "why": ""
+  },
+  "common/ehsys/ehfile": {
+   "map": {
+    "0x882ecac": 142796940,
+    "0x882fc3c": 142800916,
+    "0x88ed900": 143573392,
+    "0x88ed954": 143573476
+   },
+   "qualified": false,
+   "why": "forced asm: 1 differ (-O4,s): lEhFileUMD_Recursive_AnalyzeDirectoryRecord 103w"
+  },
+  "common/ehsys/ehflash": {
+   "map": {
+    "0x882fc3c": 142800916,
+    "0x88336b0": 142815264,
+    "0x88ed960": 143573488,
+    "0x88ed9a8": 143573560
+   },
+   "qualified": false,
+   "why": "EhfDraw_EnumTextures is medium; forced asm: 1 differ (-O4,s): lEhfDraw_DrawPrim 32w"
+  },
+  "common/ehsys/ehfolder": {
+   "map": {
+    "0x88336b0": 142815264,
+    "0x883451c": 142818952,
+    "0x88ed9a8": 143573560,
+    "0x88ed9cc": 143573596
+   },
+   "qualified": false,
+   "why": "EhFolder_RegistTriggerFunction is medium; forced asm: 3 differ (-O4,s): EhFolder_Destroy 84w lEhFolder_SearchFileSub 25w EhFolder2_ReadFile 2w"
+  },
+  "common/ehsys/ehge": {
+   "map": {
+    "0x883451c": 142818952,
+    "0x8835650": 142822528,
+    "0x88ed9cc": 143573596,
+    "0x88edfc4": 143575124
+   },
+   "qualified": false,
+   "why": "uses lEhGe_InitParam, which has no EU address; EhGe_WriteScreenshotBmp is medium; forced asm: 1 differ (-O4,s): lEhGe_AllRecoverAndClear 25w"
+  },
+  "common/ehsys/ehgim": {
+   "map": {
+    "0x8835650": 142822528,
+    "0x88362e8": 142825752,
+    "0x887536c": 143077268,
+    "0x8875390": 143077304
+   },
+   "qualified": true,
+   "why": ""
+  },
+  "common/ehsys/ehgum": {
+   "map": {
+    "0x88362e8": 142825752,
+    "0x8837b28": 142831784,
+    "0x88edfc4": 143575124,
+    "0x88edfd4": 143575140
+   },
+   "qualified": false,
+   "why": "_EhGum_CheckUpdate is medium; forced asm: 3 differ (-O4,s): _EhGum_CheckUpdate 20w EhGum_StoreContext 53w EhGum_LoadContext 59w"
+  },
+  "common/ehsys/ehheap": {
+   "map": {
+    "0x8837b28": 142831784,
+    "0x88390c4": 142835640
+   },
+   "qualified": false,
+   "why": "EhHeap_GetMemoryInfo is small; forced asm: 4 differ (-O4,s): lEhHeap_IncreaseCtrlArea 139w lEhHeap_SearchCtrl 8w lEhHeap_SplitArea 4w"
+  },
+  "common/ehsys/ehmath": {
+   "map": {
+    "0x88390c4": 142835640,
+    "0x8839a8c": 142838048,
+    "0x88ee010": 143575200,
+    "0x88ee050": 143575264
+   },
+   "qualified": true,
+   "why": ""
+  },
+  "common/ehsys/ehmodule": {
+   "map": {
+    "0x88592e4": 142962080,
+    "0x8859824": 142963436,
+    "0x88efff8": 143583368,
+    "0x88f00e4": 143583604
+   },
+   "qualified": false,
+   "why": "EhModule_Init is medium; forced asm: 1 differ (-O4,s): EhModule_Init 24w"
+  },
+  "common/ehsys/ehpad": {
+   "map": {
+    "0x8839a8c": 142838048,
+    "0x8839f5c": 142839208,
+    "0x8875390": 143077312,
+    "0x887539c": 143077324
+   },
+   "qualified": false,
+   "why": "rodata 0x8875390-0x887539c bytes differ; EhPad_VSync is medium; forced asm: 1 differ (-O4,s): lEhPad_CheckRepeat 28w"
+  },
+  "common/ehsys/ehpckt": {
+   "map": {
+    "0x8839f5c": 142839208,
+    "0x883a43c": 142840364
+   },
+   "qualified": false,
+   "why": "lEhPckt_InitPacket is large; forced asm: 1 differ (-O4,s): lEhPckt_InitPacket 36w"
+  },
+  "common/ehsys/ehpcktgu": {
+   "map": {
+    "0x883a43c": 142840364,
+    "0x883ceb0": 142851092,
+    "0x887539c": 143077324,
+    "0x887544c": 143077500,
+    "0x88ee050": 143575264,
+    "0x88ee0a4": 143575348
+   },
+   "qualified": false,
+   "why": "EhPckt_GuEnable reaches 0x887539c (offset 0xdec into a symbol) at another offset in JP; EhPckt_GuDrawArrayN is medium; forced asm: 1 differ (-O4,s): EhPckt_GuClear 70w"
+  },
+  "common/ehsys/ehscegu": {
+   "map": {
+    "0x883ceb0": 142851092,
+    "0x883cfa8": 142851340
+   },
+   "qualified": true,
+   "why": ""
+  },
+  "common/ehsys/ehscript": {
+   "map": {
+    "0x883cfa8": 142851340,
+    "0x883d33c": 142852256,
+    "0x88ee0a4": 143575348,
+    "0x88ee0c8": 143575384
+   },
+   "qualified": true,
+   "why": ""
+  },
+  "common/ehsys/ehsys": {
+   "map": {
+    "0x883d33c": 142852256,
+    "0x883d708": 142853228
+   },
+   "qualified": true,
+   "why": ""
+  },
+  "common/movie/avsync": {
+   "map": {
+    "0x8852bcc": 142936160,
+    "0x8852e04": 142936732
+   },
+   "qualified": true,
+   "why": ""
+  },
+  "common/movie/control": {
+   "map": {
+    "0x8852e04": 142936732,
+    "0x8853008": 142937248,
+    "0x88ef1a0": 143579696,
+    "0x88ef1b8": 143579720
+   },
+   "qualified": true,
+   "why": ""
+  },
+  "common/movie/decode": {
+   "map": {
+    "0x8853008": 142937248,
+    "0x88532d4": 142937964,
+    "0x88ef1b8": 143579720,
+    "0x88ef23c": 143579852
+   },
+   "qualified": true,
+   "why": ""
+  },
+  "common/movie/display": {
+   "map": {
+    "0x88532d4": 142937964,
+    "0x8853a2c": 142939816,
+    "0x88ef23c": 143579852,
+    "0x88ef28c": 143579932
+   },
+   "qualified": true,
+   "why": ""
+  },
+  "common/movie/fileread": {
+   "map": {
+    "0x8850a70": 142927652,
+    "0x8850cf0": 142928292,
+    "0x88eef50": 143579104,
+    "0x88eef84": 143579156
+   },
+   "qualified": true,
+   "why": ""
+  },
+  "common/movie/io": {
+   "map": {
+    "0x8850cf0": 142928292,
+    "0x8851240": 142929652,
+    "0x88aebb4": 143315172,
+    "0x88aebec": 143315228,
+    "0x88eef84": 143579156,
+    "0x88ef098": 143579432
+   },
+   "qualified": true,
+   "why": ""
+  },
+  "common/movie/movie": {
+   "map": {
+    "0x8851240": 142929652,
+    "0x8852144": 142933468,
+    "0x88ef098": 143579432,
+    "0x88ef0c0": 143579472,
+    "0x8be8ed4": 146732900,
+    "0x8be8ef8": 146732936
+   },
+   "qualified": true,
+   "why": ""
+  },
+  "common/movie/sound": {
+   "map": {
+    "0x8852144": 142933468,
+    "0x88527e8": 142935164,
+    "0x88ef0c0": 143579472,
+    "0x88ef11c": 143579564,
+    "0x8be8ef8": 146732936,
+    "0x8be8efc": 146732940
+   },
+   "qualified": false,
+   "why": "soundbuf_create is medium; forced asm: 1 differ (-O4,s): soundbuf_create 68w"
+  },
+  "common/movie/strfile": {
+   "map": {
+    "0x88527e8": 142935164,
+    "0x8852bcc": 142936160,
+    "0x88ef11c": 143579564,
+    "0x88ef1a0": 143579696
+   },
+   "qualified": true,
+   "why": ""
+  },
+  "common/snd/snd_data": {
+   "map": {
+    "0x885dee8": 142982204,
+    "0x885e2c0": 142983176
+   },
+   "qualified": true,
+   "why": ""
+  },
+  "common/snd/snd_file": {
+   "map": {
+    "0x885e2c0": 142983176,
+    "0x885e3c8": 142983444
+   },
+   "qualified": false,
+   "why": "Snd_FileReadWatchEntry is small; forced asm: 1 differ (-O4,s): Snd_FileReadWatchEntry 18w"
+  },
+  "common/snd/snd_list": {
+   "map": {
+    "0x885e3c8": 142983444,
+    "0x885e50c": 142983768
+   },
+   "qualified": true,
+   "why": ""
+  },
+  "common/snd/snd_main": {
+   "map": {
+    "0x885e50c": 142983768,
+    "0x88624ac": 142999768,
+    "0x88f0114": 143583652,
+    "0x88f0428": 143584440
+   },
+   "qualified": false,
+   "why": "Sndi_AssignHeadData is medium; forced asm: 9 differ (-O4,s): Snd_Main 65w Sndi_SetGetFreeUsrIDBuf 48w Sndi_GetPlayerIndex 53w"
+  },
+  "common/snd/snd_param": {
+   "map": {
+    "0x88624ac": 142999768,
+    "0x8862d28": 143001920,
+    "0x88f0428": 143584440,
+    "0x88f04ac": 143584572
+   },
+   "qualified": true,
+   "why": ""
+  },
+  "common/snd/snd_seq": {
+   "map": {
+    "0x8868dc8": 143026528,
+    "0x8868e40": 143026648
+   },
+   "qualified": true,
+   "why": ""
+  },
+  "common/snd/snd_thread": {
+   "map": {
+    "0x885c688": 142976336,
+    "0x885dee8": 142982204
+   },
+   "qualified": false,
+   "why": "Sndi_ThreadReverbSetSamples is medium; forced asm: 4 differ (-O4,s): Sndi_ThreadReverbSetSamples 52w Sndi_ThreadAtracSurroundFilter 102w Sndi_MainThreadProgAtracSetOrder 86w"
+  },
+  "common/tgdraw/tgCamera": {
+   "map": {
+    "0x882ad90": 142781080,
+    "0x882af90": 142781592,
+    "0x88ed770": 143572992,
+    "0x88ed7a0": 143573040
+   },
+   "qualified": true,
+   "why": ""
+  },
+  "common/tgdraw/tgDraw": {
+   "map": {
+    "0x882af90": 142781592,
+    "0x882aff0": 142781688
+   },
+   "qualified": true,
+   "why": ""
+  },
+  "common/tgdraw/tgLight": {
+   "map": {
+    "0x882aff0": 142781688,
+    "0x882b650": 142783256,
+    "0x88ed7a0": 143573040,
+    "0x88ed7ac": 143573052
+   },
+   "qualified": true,
+   "why": ""
+  },
+  "common/tgdraw/tgMaterialAnimFn": {
+   "map": {
+    "0x883da4c": 142854060,
+    "0x883dd58": 142854864
+   },
+   "qualified": false,
+   "why": "tgMtrlAnim_Setup is medium; forced asm: 1 differ (-O4,s): tgMtrlAnim_Evaluate 137w"
+  },
+  "common/tgdraw/tgMeshFn": {
+   "map": {
+    "0x882b650": 142783256,
+    "0x882c414": 142786748,
+    "0x88ed7b0": 143573056,
+    "0x88ed7d0": 143573088
+   },
+   "qualified": true,
+   "why": ""
+  },
+  "common/tgdraw/tgModel": {
+   "map": {
+    "0x882c414": 142786748,
+    "0x882d91c": 142791988,
+    "0x88ed7d0": 143573088,
+    "0x88ed858": 143573224
+   },
+   "qualified": false,
+   "why": "tgModel_SetAllocFunc reaches 0x88ec414 (offset 0x2b4 into a symbol) at another offset in JP; uses model_blend_rate, which has no EU address; tgModel_Create is medium"
+  },
+  "common/tgdraw/tgMotionFn": {
+   "map": {
+    "0x882d91c": 142791988,
+    "0x882ecac": 142796940,
+    "0x88ed860": 143573232,
+    "0x88ed900": 143573392
+   },
+   "qualified": true,
+   "why": ""
+  },
+  "crt0": {
+   "map": {
+    "0x8804000": 142622720,
+    "0x8804624": 142624292,
+    "0x8804714": 142624532,
+    "0x8804a0c": 142625292
+   },
+   "qualified": false,
+   "why": "companion crt0_gcc: forced asm: 1 differ (-O4,s): _sbrk 25w"
+  },
+  "crt0_gcc": {
+   "map": {},
+   "qualified": false,
+   "why": "forced asm: 1 differ (-O4,s): _sbrk 25w"
+  },
+  "cwfiles/mw_psp_support": {
+   "map": {
+    "0x8818e64": 142708324,
+    "0x8818e74": 142708340
+   },
+   "qualified": true,
+   "why": ""
+  },
+  "fpbit": {
+   "map": {
+    "0x8817784": 142702468,
+    "0x8817978": 142702968,
+    "0x88179f4": 142703092,
+    "0x8817d70": 142703984
+   },
+   "qualified": true,
+   "why": ""
+  },
+  "fpbit_df": {
+   "map": {
+    "0x8817d70": 142703984,
+    "0x8818e64": 142708324,
+    "0x88eb210": 143563424,
+    "0x88eb218": 143563432
+   },
+   "qualified": true,
+   "why": ""
+  },
+  "fpbit_pkd": {
+   "map": {},
+   "qualified": true,
+   "why": ""
+  },
+  "fpbit_pkf": {
+   "map": {},
+   "qualified": true,
+   "why": ""
+  },
+  "fpbit_sf": {
+   "map": {},
+   "qualified": true,
+   "why": ""
+  },
+  "fpu": {
+   "map": {
+    "0x8819bec": 142711788,
+    "0x8819f0c": 142712588
+   },
+   "qualified": true,
+   "why": ""
+  },
+  "fpu_gcc": {
+   "map": {
+    "0x88eb11c": 143563180,
+    "0x88eb120": 143563184
+   },
+   "qualified": true,
+   "why": ""
+  },
+  "gzip": {
+   "map": {
+    "0x881f6e4": 142735076,
+    "0x881f9f0": 142735856,
+    "0x881ffb0": 142737328
+   },
+   "qualified": false,
+   "why": "companion gzip_gcc: forced asm: 1 differ (-O4,s): sceDeflateDecompress 182w"
+  },
+  "gzip_gcc": {
+   "map": {},
+   "qualified": false,
+   "why": "forced asm: 1 differ (-O4,s): sceDeflateDecompress 182w"
+  },
+  "libc_malloc": {
+   "map": {
+    "0x880cdd4": 142659028,
+    "0x880cdfc": 142659068,
+    "0x880ce24": 142659108,
+    "0x880ceb8": 142659256,
+    "0x880cf9c": 142659484,
+    "0x880d104": 142659844,
+    "0x880d144": 142659908,
+    "0x880d2cc": 142660300,
+    "0x880d2fc": 142660348,
+    "0x880d32c": 142660396,
+    "0x880d554": 142660948,
+    "0x880da9c": 142662300,
+    "0x880db10": 142662416,
+    "0x880db70": 142662512,
+    "0x880dbb0": 142662576,
+    "0x880dc98": 142662808
+   },
+   "qualified": true,
+   "why": ""
+  },
+  "libc_malloc_gcc": {
+   "map": {},
+   "qualified": true,
+   "why": ""
+  },
+  "libc_mem": {
+   "map": {
+    "0x880dc98": 142662808,
+    "0x880dd1c": 142662940,
+    "0x880de28": 142663208,
+    "0x880de40": 142663232,
+    "0x880e140": 142664000,
+    "0x880e1f8": 142664184,
+    "0x880e270": 142664304,
+    "0x880e280": 142664320,
+    "0x880e700": 142665472
+   },
+   "qualified": true,
+   "why": ""
+  },
+  "libc_mem_gcc": {
+   "map": {},
+   "qualified": true,
+   "why": ""
+  },
+  "libc_memchr": {
+   "map": {},
+   "qualified": true,
+   "why": ""
+  },
+  "libc_memcmp": {
+   "map": {},
+   "qualified": true,
+   "why": ""
+  },
+  "libc_memset_gcc": {
+   "map": {},
+   "qualified": true,
+   "why": ""
+  },
+  "libc_misc": {
+   "map": {
+    "0x880f60c": 142669324,
+    "0x880f64c": 142669388,
+    "0x880f69c": 142669468,
+    "0x880ff70": 142671728,
+    "0x880ffa8": 142671784,
+    "0x8810038": 142671928,
+    "0x88100a0": 142672032,
+    "0x88105f8": 142673400,
+    "0x881064c": 142673484,
+    "0x88106e0": 142673632,
+    "0x8810854": 142674004,
+    "0x8810904": 142674180,
+    "0x8810940": 142674240,
+    "0x8810adc": 142674652,
+    "0x8810b38": 142674744,
+    "0x8810ba8": 142674856
+   },
+   "qualified": true,
+   "why": ""
+  },
+  "libc_misc_gcc": {
+   "map": {},
+   "qualified": true,
+   "why": ""
+  },
+  "libc_mprec": {
+   "map": {
+    "0x880e700": 142665472,
+    "0x880f60c": 142669324
+   },
+   "qualified": true,
+   "why": ""
+  },
+  "libc_mprec_gcc": {
+   "map": {
+    "0x8873c18": 143071288,
+    "0x8873d50": 143071600
+   },
+   "qualified": true,
+   "why": ""
+  },
+  "libc_reent": {
+   "map": {
+    "0x8873bc0": 143071200,
+    "0x8873c18": 143071288
+   },
+   "qualified": true,
+   "why": ""
+  },
+  "libc_stdio": {
+   "map": {
+    "0x880c040": 142655552,
+    "0x880c13c": 142655804,
+    "0x880c194": 142655892,
+    "0x880c208": 142656008,
+    "0x880c2ec": 142656236,
+    "0x880c30c": 142656268,
+    "0x880c330": 142656304,
+    "0x880c3b4": 142656436,
+    "0x880c4d0": 142656720,
+    "0x880c888": 142657672,
+    "0x880c8ec": 142657772,
+    "0x880cccc": 142658764,
+    "0x880cdd4": 142659028
+   },
+   "qualified": true,
+   "why": ""
+  },
+  "libc_stdio_gcc": {
+   "map": {},
+   "qualified": true,
+   "why": ""
+  },
+  "libc_stdlib": {
+   "map": {
+    "0x880a5c0": 142648768,
+    "0x880a694": 142648980,
+    "0x880a764": 142649188,
+    "0x880a820": 142649376,
+    "0x880a87c": 142649468,
+    "0x880aac4": 142650052,
+    "0x880bf10": 142655248,
+    "0x880bf2c": 142655276,
+    "0x880bf40": 142655296,
+    "0x880c040": 142655552
+   },
+   "qualified": false,
+   "why": "companion nl_dtoa: forced asm: 1 differ (-O4,s): libc_quorem 102w"
+  },
+  "libc_stdlib_gcc": {
+   "map": {},
+   "qualified": true,
+   "why": ""
+  },
+  "libc_strcasecmp": {
+   "map": {},
+   "qualified": true,
+   "why": ""
+  },
+  "libc_strcat": {
+   "map": {},
+   "qualified": true,
+   "why": ""
+  },
+  "libc_strchr": {
+   "map": {},
+   "qualified": true,
+   "why": ""
+  },
+  "libc_strcmp_gcc": {
+   "map": {},
+   "qualified": true,
+   "why": ""
+  },
+  "libc_strcpy": {
+   "map": {},
+   "qualified": true,
+   "why": ""
+  },
+  "libc_string": {
+   "map": {
+    "0x8810ba8": 142674856,
+    "0x8810c2c": 142674988,
+    "0x8810c94": 142675092,
+    "0x8810d14": 142675220,
+    "0x8810d1c": 142675228,
+    "0x8810d9c": 142675356,
+    "0x8810e24": 142675492,
+    "0x8810e9c": 142675612,
+    "0x8810f28": 142675752,
+    "0x8810fa0": 142675872,
+    "0x8810fd0": 142675920,
+    "0x881106c": 142676076,
+    "0x8811118": 142676248,
+    "0x8811218": 142676504,
+    "0x881128c": 142676620,
+    "0x8811324": 142676772,
+    "0x881133c": 142676796,
+    "0x8811458": 142677080,
+    "0x88115e0": 142677472,
+    "0x8811648": 142677576,
+    "0x88116a4": 142677668,
+    "0x88126f8": 142681848
+   },
+   "qualified": true,
+   "why": ""
+  },
+  "libc_strlen_gcc": {
+   "map": {},
+   "qualified": true,
+   "why": ""
+  },
+  "libc_strrchr": {
+   "map": {},
+   "qualified": true,
+   "why": ""
+  },
+  "libc_strstr": {
+   "map": {},
+   "qualified": true,
+   "why": ""
+  },
+  "libgcc": {
+   "map": {
+    "0x8816c3c": 142699580,
+    "0x8817784": 142702468
+   },
+   "qualified": true,
+   "why": ""
+  },
+  "libgu": {
+   "map": {
+    "0x8804a0c": 142625292,
+    "0x8805ec4": 142630596
+   },
+   "qualified": false,
+   "why": "uses lEhGe_InitParam, which has no EU address"
+  },
+  "libgu_ctx": {
+   "map": {
+    "0x8807070": 142635120,
+    "0x880763c": 142636604,
+    "0x8807c6c": 142638188,
+    "0x8807fd8": 142639064,
+    "0x8808058": 142639192,
+    "0x88087f8": 142641144
+   },
+   "qualified": true,
+   "why": ""
+  },
+  "libgu_ctx_gcc": {
+   "map": {
+    "0x8872f78": 143068056,
+    "0x8872fec": 143068172
+   },
+   "qualified": true,
+   "why": ""
+  },
+  "libgu_gcc": {
+   "map": {
+    "0x8872ef0": 143067920,
+    "0x8872f78": 143068056,
+    "0x88eb110": 143563168,
+    "0x88eb114": 143563172
+   },
+   "qualified": false,
+   "why": "parent libgu is asm"
+  },
+  "libgu_state": {
+   "map": {
+    "0x8805ec4": 142630596,
+    "0x8806f6c": 142634860,
+    "0x8807034": 142635060,
+    "0x8807070": 142635120
+   },
+   "qualified": false,
+   "why": "companion libgu_state_gcc: forced asm: 1 differ (-O4,s): sceGuBoneMatrix 4w"
+  },
+  "libgu_state_gcc": {
+   "map": {},
+   "qualified": false,
+   "why": "forced asm: 1 differ (-O4,s): sceGuBoneMatrix 4w"
+  },
+  "libm": {
+   "map": {
+    "0x88087f8": 142641144,
+    "0x8808ae0": 142641888,
+    "0x8808d2c": 142642476,
+    "0x880907c": 142643324,
+    "0x88091a0": 142643616,
+    "0x88092c0": 142643904,
+    "0x8809a80": 142645888,
+    "0x8809b54": 142646100,
+    "0x8809b88": 142646152,
+    "0x8809bac": 142646188,
+    "0x8809bb4": 142646196,
+    "0x8809e50": 142646864,
+    "0x8809e70": 142646896,
+    "0x8809f38": 142647096,
+    "0x8809f4c": 142647116,
+    "0x880a028": 142647336,
+    "0x880a03c": 142647356,
+    "0x880a154": 142647636,
+    "0x880a220": 142647840,
+    "0x880a340": 142648128,
+    "0x880a484": 142648452,
+    "0x880a5b4": 142648756,
+    "0x880a5c0": 142648768
+   },
+   "qualified": true,
+   "why": ""
+  },
+  "libm_kf_cos": {
+   "map": {
+    "0x88737a0": 143070144,
+    "0x88737e0": 143070208
+   },
+   "qualified": true,
+   "why": ""
+  },
+  "libm_kf_rem_pio2": {
+   "map": {
+    "0x88737e0": 143070208,
+    "0x8873840": 143070304
+   },
+   "qualified": true,
+   "why": ""
+  },
+  "libm_kf_sin": {
+   "map": {
+    "0x8873840": 143070304,
+    "0x8873878": 143070360
+   },
+   "qualified": true,
+   "why": ""
+  },
+  "libm_sf_fabs": {
+   "map": {},
+   "qualified": true,
+   "why": ""
+  },
+  "libm_sf_sin": {
+   "map": {},
+   "qualified": true,
+   "why": ""
+  },
+  "libm_wf_atan2": {
+   "map": {
+    "0x8873954": 143070580,
+    "0x887395c": 143070588
+   },
+   "qualified": true,
+   "why": ""
+  },
+  "libm_wf_sqrt": {
+   "map": {
+    "0x8873960": 143070592,
+    "0x8873970": 143070608
+   },
+   "qualified": true,
+   "why": ""
+  },
+  "libsas": {
+   "map": {
+    "0x8862d28": 143001920,
+    "0x88634ec": 143003908
+   },
+   "qualified": true,
+   "why": ""
+  },
+  "libsas_gcc": {
+   "map": {},
+   "qualified": true,
+   "why": ""
+  },
+  "libwave": {
+   "map": {
+    "0x88634ec": 143003908,
+    "0x88642f8": 143007504,
+    "0x8864410": 143007784,
+    "0x88645f8": 143008272,
+    "0x8865260": 143011448
+   },
+   "qualified": false,
+   "why": "companion libwave_gcc: forced asm: 5 differ (-O4,s): wave_thread 46w vag_decode_block 24w wave_ch_decode_vag 159w"
+  },
+  "libwave_gcc": {
+   "map": {
+    "0x88eafc4": 143562836,
+    "0x88eafd0": 143562848
+   },
+   "qualified": false,
+   "why": "forced asm: 5 differ (-O4,s): wave_thread 46w vag_decode_block 24w wave_ch_decode_vag 159w"
+  },
+  "nl_abs": {
+   "map": {},
+   "qualified": true,
+   "why": ""
+  },
+  "nl_bsearch": {
+   "map": {},
+   "qualified": true,
+   "why": ""
+  },
+  "nl_callocr": {
+   "map": {},
+   "qualified": true,
+   "why": ""
+  },
+  "nl_dtoa": {
+   "map": {
+    "0x8873af0": 143070992,
+    "0x8873b70": 143071120
+   },
+   "qualified": false,
+   "why": "forced asm: 1 differ (-O4,s): libc_quorem 102w"
+  },
+  "nl_ef_asin": {
+   "map": {
+    "0x88732f0": 143068944,
+    "0x887336c": 143069068
+   },
+   "qualified": true,
+   "why": ""
+  },
+  "nl_ef_atan2": {
+   "map": {
+    "0x887336c": 143069068,
+    "0x88733b0": 143069136
+   },
+   "qualified": true,
+   "why": ""
+  },
+  "nl_ef_rem_pio2": {
+   "map": {
+    "0x88733b0": 143069136,
+    "0x8873794": 143070132
+   },
+   "qualified": true,
+   "why": ""
+  },
+  "nl_ef_sqrt": {
+   "map": {
+    "0x8873794": 143070132,
+    "0x88737a0": 143070144
+   },
+   "qualified": true,
+   "why": ""
+  },
+  "nl_errno": {
+   "map": {},
+   "qualified": true,
+   "why": ""
+  },
+  "nl_exit": {
+   "map": {},
+   "qualified": true,
+   "why": ""
+  },
+  "nl_fflush": {
+   "map": {},
+   "qualified": true,
+   "why": ""
+  },
+  "nl_findfp": {
+   "map": {
+    "0x88f96b0": 143621952,
+    "0x88f96b4": 143621956
+   },
+   "qualified": true,
+   "why": ""
+  },
+  "nl_fread": {
+   "map": {},
+   "qualified": true,
+   "why": ""
+  },
+  "nl_freer": {
+   "map": {},
+   "qualified": true,
+   "why": ""
+  },
+  "nl_fvwrite": {
+   "map": {},
+   "qualified": true,
+   "why": ""
+  },
+  "nl_fwalk": {
+   "map": {},
+   "qualified": true,
+   "why": ""
+  },
+  "nl_iswspace": {
+   "map": {},
+   "qualified": true,
+   "why": ""
+  },
+  "nl_makebuf": {
+   "map": {},
+   "qualified": true,
+   "why": ""
+  },
+  "nl_malign": {
+   "map": {},
+   "qualified": true,
+   "why": ""
+  },
+  "nl_malloc": {
+   "map": {},
+   "qualified": true,
+   "why": ""
+  },
+  "nl_mallocr": {
+   "map": {},
+   "qualified": true,
+   "why": ""
+  },
+  "nl_mbrtowc": {
+   "map": {
+    "0x8873bbc": 143071196,
+    "0x8873bc0": 143071200
+   },
+   "qualified": true,
+   "why": ""
+  },
+  "nl_mbtowc_r": {
+   "map": {},
+   "qualified": true,
+   "why": ""
+  },
+  "nl_memalignr": {
+   "map": {},
+   "qualified": true,
+   "why": ""
+  },
+  "nl_memcpy": {
+   "map": {},
+   "qualified": true,
+   "why": ""
+  },
+  "nl_printf": {
+   "map": {},
+   "qualified": true,
+   "why": ""
+  },
+  "nl_qsort": {
+   "map": {},
+   "qualified": true,
+   "why": ""
+  },
+  "nl_rand": {
+   "map": {},
+   "qualified": true,
+   "why": ""
+  },
+  "nl_reallocr": {
+   "map": {},
+   "qualified": true,
+   "why": ""
+  },
+  "nl_reent": {
+   "map": {},
+   "qualified": true,
+   "why": ""
+  },
+  "nl_refill": {
+   "map": {},
+   "qualified": true,
+   "why": ""
+  },
+  "nl_s_isinf": {
+   "map": {},
+   "qualified": true,
+   "why": ""
+  },
+  "nl_s_isnan": {
+   "map": {},
+   "qualified": true,
+   "why": ""
+  },
+  "nl_s_matherr": {
+   "map": {},
+   "qualified": true,
+   "why": ""
+  },
+  "nl_sf_atan": {
+   "map": {
+    "0x8873884": 143070372,
+    "0x8873920": 143070528
+   },
+   "qualified": true,
+   "why": ""
+  },
+  "nl_sf_copysign": {
+   "map": {},
+   "qualified": true,
+   "why": ""
+  },
+  "nl_sf_cos": {
+   "map": {},
+   "qualified": true,
+   "why": ""
+  },
+  "nl_sf_floor": {
+   "map": {
+    "0x8873920": 143070528,
+    "0x8873928": 143070536
+   },
+   "qualified": true,
+   "why": ""
+  },
+  "nl_sf_isnan": {
+   "map": {},
+   "qualified": true,
+   "why": ""
+  },
+  "nl_sf_scalbn": {
+   "map": {
+    "0x8873928": 143070536,
+    "0x8873948": 143070568
+   },
+   "qualified": true,
+   "why": ""
+  },
+  "nl_snprintf": {
+   "map": {},
+   "qualified": true,
+   "why": ""
+  },
+  "nl_sprintf": {
+   "map": {},
+   "qualified": true,
+   "why": ""
+  },
+  "nl_sscanf": {
+   "map": {},
+   "qualified": true,
+   "why": ""
+  },
+  "nl_stdio": {
+   "map": {},
+   "qualified": true,
+   "why": ""
+  },
+  "nl_strncmp": {
+   "map": {},
+   "qualified": true,
+   "why": ""
+  },
+  "nl_strncpy": {
+   "map": {},
+   "qualified": true,
+   "why": ""
+  },
+  "nl_strtod": {
+   "map": {
+    "0x8873d50": 143071600,
+    "0x8873e48": 143071848
+   },
+   "qualified": true,
+   "why": ""
+  },
+  "nl_ungetc": {
+   "map": {},
+   "qualified": true,
+   "why": ""
+  },
+  "nl_vfprintf": {
+   "map": {
+    "0x8873e48": 143071848,
+    "0x8874028": 143072328
+   },
+   "qualified": true,
+   "why": ""
+  },
+  "nl_vfscanf": {
+   "map": {
+    "0x8874028": 143072328,
+    "0x8874470": 143073424
+   },
+   "qualified": true,
+   "why": ""
+  },
+  "nl_vsprintf": {
+   "map": {},
+   "qualified": true,
+   "why": ""
+  },
+  "nl_wcrtomb": {
+   "map": {},
+   "qualified": true,
+   "why": ""
+  },
+  "nl_wcsrtombs": {
+   "map": {},
+   "qualified": true,
+   "why": ""
+  },
+  "nl_wctomb_r": {
+   "map": {
+    "0x8874470": 143073424,
+    "0x8874490": 143073456
+   },
+   "qualified": true,
+   "why": ""
+  },
+  "nl_wf_asin": {
+   "map": {
+    "0x8873948": 143070568,
+    "0x8873954": 143070580
+   },
+   "qualified": true,
+   "why": ""
+  },
+  "nl_wsetup": {
+   "map": {},
+   "qualified": true,
+   "why": ""
+  },
+  "src/duel_card/card_psp/Card_Info": {
+   "map": {
+    "0x884d794": 142914620,
+    "0x884df78": 142916652,
+    "0x88eef4c": 143579100,
+    "0x88eef50": 143579104
+   },
+   "qualified": false,
+   "why": "CARD_GetCardIDByPassword is close; forced asm: 2 differ (-O4,s): CARD_GetCardIDByPassword 1w CARD_GetCardGenreFlg 12w"
+  },
+  "src/duel_card/card_psp/d_card_info": {
+   "map": {
+    "0x884df78": 142916652,
+    "0x8850a70": 142927652,
+    "0x88aeb10": 143315008,
+    "0x88aebb4": 143315172
+   },
+   "qualified": true,
+   "why": ""
+  },
+  "src/duel_card/duel_card": {
+   "map": {
+    "0x884d404": 142913708,
+    "0x884d794": 142914620,
+    "0x88aeae0": 143314960,
+    "0x88aeb10": 143315008,
+    "0x88eee88": 143578904,
+    "0x88eef4c": 143579100
+   },
+   "qualified": true,
+   "why": ""
+  },
+  "src/main/ygbasicwindow": {
+   "map": {
+    "0x88433f0": 142874288,
+    "0x8843600": 142874808,
+    "0x8843918": 142875196,
+    "0x8845ac0": 142883584,
+    "0x8875600": 143077952,
+    "0x8875734": 143078260
+   },
+   "qualified": false,
+   "why": "ygBasicWindow_Term is large; forced asm: 2 differ (-O4,s): ygBasicWindow_UpdateVtxBuffer 518w ygBasicWindow_GetVtxCount 18w"
+  },
+  "src/main/ygfade": {
+   "map": {
+    "0x8859824": 142963436,
+    "0x8859df0": 142964908
+   },
+   "qualified": false,
+   "why": "YgFade_Draw is medium; forced asm: 1 differ (-O4,s): YgFade_Draw 150w"
+  },
+  "src/main/ygfont": {
+   "map": {
+    "0x8845ac0": 142883584,
+    "0x88469e8": 142887152,
+    "0x8846ea0": 142888412,
+    "0x884a9b4": 142903072,
+    "0x88ee8c4": 143577428,
+    "0x88eea58": 143577832
+   },
+   "qualified": false,
+   "why": "YgFont_Init is medium; forced asm: 9 differ (-O4,s): YgFont_RectPrintRaw64 8w lYgFont_ThisCodeSeparate 42w YgFont_PrintLine64 105w"
+  },
+  "src/main/ygmain": {
+   "map": {
+    "0x883dd58": 142854864,
+    "0x883df04": 142855292,
+    "0x88ee0d8": 143575400,
+    "0x88ee2e8": 143575928
+   },
+   "qualified": true,
+   "why": ""
+  },
+  "src/main/ygselwindow": {
+   "map": {
+    "0x884a9b4": 142903072,
+    "0x884c8d0": 142910884,
+    "0x88eea58": 143577832,
+    "0x88eeba0": 143578160
+   },
+   "qualified": false,
+   "why": "YgSelWnd_Init is small; forced asm: 3 differ (-O4,s): YgSelWnd_Init 62w menu_draw 85w YgSelWnd_Cont 95w"
+  },
+  "src/main/ygsys": {
+   "map": {
+    "0x883df04": 142855292,
+    "0x88433e8": 142874280,
+    "0x88ee2e8": 143575928,
+    "0x88ee8bc": 143577420
+   },
+   "qualified": false,
+   "why": "rodata 0x8875598-0x8875600 size changed (0x68 -> 0x74); YgSys_GetChrNameFromID reaches 0x8875598 (offset 0xfe8 into a symbol) at another offset in JP; uses game_state2, which has no EU address"
+  },
+  "src/main/ygsys_CardDetail": {
+   "map": {
+    "0x8854920": 142943608,
+    "0x8859044": 142961416,
+    "0x88b499c": 143339212,
+    "0x88b4b04": 143339572,
+    "0x88ef468": 143580408,
+    "0x88efff8": 143583368
+   },
+   "qualified": false,
+   "why": "YgSys_CardDetail_Init is medium; forced asm: 2 differ (-O4,s): YgSys_CardDetail_Draw2_WithPosition 219w YgSys_CardDetail_Raw_DrawCardText 151w"
+  },
+  "src/main/ygsys_CardImgPack": {
+   "map": {
+    "0x8853d1c": 142940568,
+    "0x8854920": 142943608,
+    "0x88ef348": 143580120,
+    "0x88ef468": 143580408
+   },
+   "qualified": false,
+   "why": "lCIP_BackReadNextCard is medium; forced asm: 1 differ (-O4,s): lCIP_AllReadReadEnd 30w"
+  },
+  "src/main/ygsys_Movie": {
+   "map": {
+    "0x8865cb0": 143014072,
+    "0x8865d40": 143014200
+   },
+   "qualified": false,
+   "why": "uses _binary_sysmsg_bin_end, which has no EU address"
+  },
+  "src/main/ygsys_PerfectDetail": {
+   "map": {
+    "0x8859df0": 142964908,
+    "0x885c688": 142976336,
+    "0x88f00e4": 143583604,
+    "0x88f0114": 143583652
+   },
+   "qualified": false,
+   "why": "uses cardinfo_scroll, which has no EU address; YgSys_PerfectDetail_Init is close; forced asm: 8 differ (-O4,s): YgSys_PerfectDetail_Init 1w YgSys_PerfectDetail_Main 147w YgSys_PerfectDetail_Draw 8w"
+  },
+  "src/main/ygsys_Snd": {
+   "map": {
+    "0x8865260": 143011448,
+    "0x8865cb0": 143014072,
+    "0x88f04ac": 143584572,
+    "0x88f073c": 143585228
+   },
+   "qualified": false,
+   "why": "uses _binary_sysmsg_bin_end, which has no EU address"
+  },
+  "src/main/ygsys_dlfile": {
+   "map": {
+    "0x886cf50": 143043496,
+    "0x886e0a4": 143047880,
+    "0x88f0c94": 143586596,
+    "0x88f0cb0": 143586624
+   },
+   "qualified": false,
+   "why": "YgSysDLFile_GetFileList is small; forced asm: 2 differ (-O4,s): YgSysDLFile_GetFileList 118w lYgSysDLFile_GetCard 74w"
+  },
+  "src/main/ygsys_modeshift": {
+   "map": {
+    "0x8853a2c": 142939816,
+    "0x8853d1c": 142940568,
+    "0x88b4960": 143339152,
+    "0x88b499c": 143339212,
+    "0x88ef28c": 143579932,
+    "0x88ef348": 143580120
+   },
+   "qualified": true,
+   "why": ""
+  },
+  "src/main/ygsys_ms": {
+   "map": {
+    "0x8865d40": 143014200,
+    "0x8868dc8": 143026528,
+    "0x88eafe0": 143562864,
+    "0x88eb050": 143562976,
+    "0x88f073c": 143585228,
+    "0x88f07ac": 143585340
+   },
+   "qualified": false,
+   "why": "data 0x88f073c-0x88f07ac bytes differ; lMs_UtilityInit_GetSize reaches 0x88efd74 (offset 0xdc into a symbol) at another offset in JP; uses _binary_sysmsg_bin_end, which has no EU address"
+  },
+  "src/main/ygsys_recipe": {
+   "map": {
+    "0x884c8d0": 142910884,
+    "0x884d0fc": 142912932,
+    "0x88eeba0": 143578160,
+    "0x88eee88": 143578904
+   },
+   "qualified": false,
+   "why": "YgSys_Recipe_Id2Deck is large; forced asm: 1 differ (-O4,s): YgSys_Recipe_DoUseDuel 30w"
+  },
+  "src/main/ygsys_sysmsg": {
+   "map": {
+    "0x886c904": 143041884,
+    "0x886c9fc": 143042132,
+    "0x886cf50": 143043496
+   },
+   "qualified": true,
+   "why": ""
+  },
+  "src/net_src/adhoc/matching/load_modules": {
+   "map": {
+    "0x886a608": 143032868,
+    "0x886a6ec": 143033096,
+    "0x88f07d4": 143585380,
+    "0x88f0908": 143585688
+   },
+   "qualified": true,
+   "why": ""
+  },
+  "src/net_src/adhoc/matching/matching": {
+   "map": {
+    "0x886a6ec": 143033096,
+    "0x886ac20": 143034428,
+    "0x88f0908": 143585688,
+    "0x88f0ad4": 143586148
+   },
+   "qualified": true,
+   "why": ""
+  },
+  "src/net_src/adhoc/matching/matching_handler": {
+   "map": {
+    "0x886ac20": 143034428,
+    "0x886b51c": 143036752,
+    "0x88eb068": 143563000,
+    "0x88eb0dc": 143563116,
+    "0x88f0ad4": 143586148,
+    "0x88f0b74": 143586308
+   },
+   "qualified": false,
+   "why": "clear_minfo is medium; forced asm: 1 differ (-O4,s): get_minfo_id 39w"
+  },
+  "src/net_src/adhoc/matching/net": {
+   "map": {
+    "0x886b51c": 143036752,
+    "0x886bee0": 143039248,
+    "0x88eb0dc": 143563116,
+    "0x88eb0e8": 143563128,
+    "0x88f0b74": 143586308,
+    "0x88f0b78": 143586312
+   },
+   "qualified": true,
+   "why": ""
+  },
+  "src/net_src/adhoc/matching/net_multi_player": {
+   "map": {
+    "0x886bee0": 143039248,
+    "0x886c904": 143041884,
+    "0x88eb0e8": 143563128,
+    "0x88eb110": 143563168,
+    "0x88f0b78": 143586312,
+    "0x88f0c94": 143586596
+   },
+   "qualified": true,
+   "why": ""
+  },
+  "src/net_src/adhoc/matching/utility": {
+   "map": {
+    "0x886a12c": 143031624,
+    "0x886a608": 143032868,
+    "0x88eb050": 143562976,
+    "0x88eb068": 143563000,
+    "0x88f07c8": 143585368,
+    "0x88f07d4": 143585380
+   },
+   "qualified": true,
+   "why": ""
+  },
+  "src/net_src/adhoc/ygadh": {
+   "map": {
+    "0x8868e40": 143026648,
+    "0x886a12c": 143031624,
+    "0x88f07ac": 143585340,
+    "0x88f07c8": 143585368
+   },
+   "qualified": false,
+   "why": "YgAdh_Update calls another function in JP; change_state is large; forced asm: 16 differ (-O4,s): lAdh_IsAliveAddr 31w lAdh_DeleteLockAddr 2w lAdh_GetLockAddrIndex 31w"
+  },
+  "src/net_src/adhoc/ygadh_game_net": {
+   "map": {},
+   "qualified": false,
+   "why": "range 0x886e0a4-0x886ed2c not mappable"
+  },
+  "src/scrfunc/ygscrfunc": {
+   "map": {
+    "0x8859044": 142961416,
+    "0x88592e4": 142962080
+   },
+   "qualified": true,
+   "why": ""
+  },
+  "src/ygefscrsys/ygefs_flow": {
+   "map": {
+    "0x884d2f8": 142913440,
+    "0x884d404": 142913708
+   },
+   "qualified": true,
+   "why": ""
+  },
+  "strtol": {
+   "map": {
+    "0x88126f8": 142681848,
+    "0x8813108": 142684424
+   },
+   "qualified": true,
+   "why": ""
+  },
+  "ungetc": {
+   "map": {
+    "0x8813108": 142684424,
+    "0x8813390": 142685072
+   },
+   "qualified": true,
+   "why": ""
+  },
+  "vfprintf": {
+   "map": {
+    "0x8813390": 142685072,
+    "0x88133dc": 142685148,
+    "0x8813484": 142685316,
+    "0x8813500": 142685440,
+    "0x8814f18": 142692120,
+    "0x88150e0": 142692576,
+    "0x88151b8": 142692792
+   },
+   "qualified": true,
+   "why": ""
+  },
+  "vfpu_color": {
+   "map": {
+    "0x881d214": 142725652,
+    "0x881d8a8": 142727336
+   },
+   "qualified": true,
+   "why": ""
+  },
+  "vfpu_color_gcc": {
+   "map": {
+    "0x88eb1b0": 143563328,
+    "0x88eb1c8": 143563352
+   },
+   "qualified": true,
+   "why": ""
+  },
+  "vfpu_mat": {
+   "map": {
+    "0x881b974": 142719348,
+    "0x881c4e4": 142722276
+   },
+   "qualified": true,
+   "why": ""
+  },
+  "vfpu_mat4": {
+   "map": {
+    "0x881c4e4": 142722276,
+    "0x881cd50": 142724432
+   },
+   "qualified": true,
+   "why": ""
+  },
+  "vfpu_mat4_gcc": {
+   "map": {},
+   "qualified": true,
+   "why": ""
+  },
+  "vfpu_mat_gcc": {
+   "map": {},
+   "qualified": true,
+   "why": ""
+  },
+  "vfpu_math": {
+   "map": {
+    "0x8819f0c": 142712588,
+    "0x8819f30": 142712624,
+    "0x8819f54": 142712660,
+    "0x881a088": 142712968,
+    "0x881a1bc": 142713276,
+    "0x881ab1c": 142715676
+   },
+   "qualified": false,
+   "why": "companion vfpu_math_gcc: forced asm: 2 differ (-O4,s): sceFpuNormalizePhase 5w cosf 5w"
+  },
+  "vfpu_math_gcc": {
+   "map": {
+    "0x88eb120": 143563184,
+    "0x88eb1b0": 143563328
+   },
+   "qualified": false,
+   "why": "forced asm: 2 differ (-O4,s): sceFpuNormalizePhase 5w cosf 5w"
+  },
+  "vfpu_mem": {
+   "map": {
+    "0x881eb0c": 142732044,
+    "0x881ee24": 142732836,
+    "0x881f14c": 142733644,
+    "0x881f6e4": 142735076
+   },
+   "qualified": false,
+   "why": "companion vfpu_mem_gcc: forced asm: 1 differ (-O4,s): vfpu_memmove 6w"
+  },
+  "vfpu_mem_gcc": {
+   "map": {},
+   "qualified": false,
+   "why": "forced asm: 1 differ (-O4,s): vfpu_memmove 6w"
+  },
+  "vfpu_proj": {
+   "map": {
+    "0x881d8a8": 142727336,
+    "0x881de88": 142728840
+   },
+   "qualified": true,
+   "why": ""
+  },
+  "vfpu_proj_gcc": {
+   "map": {
+    "0x88eb1c8": 143563352,
+    "0x88eb1d4": 143563364
+   },
+   "qualified": true,
+   "why": ""
+  },
+  "vfpu_quat": {
+   "map": {
+    "0x881de88": 142728840,
+    "0x881eb0c": 142732044
+   },
+   "qualified": true,
+   "why": ""
+  },
+  "vfpu_quat_gcc": {
+   "map": {
+    "0x88eb1d4": 143563364,
+    "0x88eb20c": 143563420
+   },
+   "qualified": true,
+   "why": ""
+  },
+  "vfpu_scalar": {
+   "map": {
+    "0x881cd50": 142724432,
+    "0x881d214": 142725652
+   },
+   "qualified": true,
+   "why": ""
+  },
+  "vfpu_scalar_gcc": {
+   "map": {},
+   "qualified": true,
+   "why": ""
+  },
+  "vfpu_vec3": {
+   "map": {
+    "0x881ab1c": 142715676,
+    "0x881b244": 142717508
+   },
+   "qualified": true,
+   "why": ""
+  },
+  "vfpu_vec3_gcc": {
+   "map": {},
+   "qualified": true,
+   "why": ""
+  },
+  "vfpu_vec4": {
+   "map": {
+    "0x881b244": 142717508,
+    "0x881b974": 142719348
+   },
+   "qualified": true,
+   "why": ""
+  },
+  "vfpu_vec4_gcc": {
+   "map": {},
+   "qualified": true,
+   "why": ""
+  },
+  "vfscanf": {
+   "map": {
+    "0x88151b8": 142692792,
+    "0x881635c": 142697308
+   },
+   "qualified": true,
+   "why": ""
+  },
+  "wcrtomb": {
+   "map": {
+    "0x881635c": 142697308,
+    "0x88163d0": 142697424,
+    "0x8816420": 142697504,
+    "0x881648c": 142697612,
+    "0x88164dc": 142697692,
+    "0x8816634": 142698036,
+    "0x8816694": 142698132,
+    "0x8816ab4": 142699188,
+    "0x8816b1c": 142699292
+   },
+   "qualified": true,
+   "why": ""
+  },
+  "wcrtomb_gcc": {
+   "map": {},
+   "qualified": true,
+   "why": ""
+  },
+  "wsetup": {
+   "map": {
+    "0x8816b1c": 142699292,
+    "0x8816c3c": 142699580
+   },
+   "qualified": true,
+   "why": ""
+  }
+ },
  "libcardalbum": {
   "ca_draw": {
    "map": {
@@ -1997,7 +3851,1679 @@
    "why": ""
   }
  },
- "libduel_eng": {},
+ "libduel_eng": {
+  "act_apply": {
+   "map": {
+    "0x88d13cc": 143450304,
+    "0x88d1df4": 143452880
+   },
+   "qualified": true,
+   "why": ""
+  },
+  "act_cond": {
+   "map": {
+    "0x886cb44": 143046092,
+    "0x886f23c": 143056024
+   },
+   "qualified": false,
+   "why": "duel_hand_can_discard is medium"
+  },
+  "act_cond2": {
+   "map": {
+    "0x886f23c": 143056024,
+    "0x887db24": 143114456
+   },
+   "qualified": false,
+   "why": "duel_08874274 calls another function in JP; duel_0886F2C0 is large"
+  },
+  "act_target": {
+   "map": {
+    "0x88ef5ec": 143573164,
+    "0x88efee4": 143575492
+   },
+   "qualified": false,
+   "why": "duel_sum_e68a0 is medium"
+  },
+  "ai_08804000": {
+   "map": {
+    "0x8804000": 142622720,
+    "0x88070a8": 142635188
+   },
+   "qualified": false,
+   "why": "duel_08804828 calls another function in JP; duel_088042D4 is medium"
+  },
+  "ai_088070A8": {
+   "map": {
+    "0x88070a8": 142635188,
+    "0x8809b50": 142645784
+   },
+   "qualified": false,
+   "why": "duel_08807AB4 calls another function in JP; duel_08807388 is small"
+  },
+  "ai_0880B448": {
+   "map": {
+    "0x880b448": 142652316,
+    "0x880fdf4": 142670808
+   },
+   "qualified": false,
+   "why": "duel_0880F278 calls another function in JP; duel_0880B448 is small"
+  },
+  "ai_08811BDC": {
+   "map": {
+    "0x8811bdc": 142678396,
+    "0x88137bc": 142685592
+   },
+   "qualified": false,
+   "why": "duel_08811BDC is medium"
+  },
+  "ai_08815E90": {
+   "map": {
+    "0x8815e90": 142695352,
+    "0x8819f94": 142711612
+   },
+   "qualified": false,
+   "why": "duel_08817220 calls another function in JP; duel_08815E90 is large"
+  },
+  "ai_08820618": {
+   "map": {
+    "0x8820618": 142737248,
+    "0x8827618": 142765628,
+    "0x8907898": 143671080,
+    "0x8907908": 143671192
+   },
+   "qualified": false,
+   "why": "uses duel_08821094, which has no EU address; duel_08820618 is medium"
+  },
+  "ai_08827618": {
+   "map": {
+    "0x8827618": 142765628,
+    "0x8827da4": 142767604
+   },
+   "qualified": false,
+   "why": "duel_08827618 is medium"
+  },
+  "ai_08827DA4": {
+   "map": {
+    "0x8827da4": 142767604,
+    "0x882926c": 142772924,
+    "0x8907908": 143671192,
+    "0x8907940": 143671248
+   },
+   "qualified": true,
+   "why": ""
+  },
+  "ai_0882926C": {
+   "map": {
+    "0x882926c": 142772924,
+    "0x882a23c": 142776964
+   },
+   "qualified": false,
+   "why": "duel_0882926C is medium"
+  },
+  "ai_0882A23C": {
+   "map": {
+    "0x882a23c": 142776964,
+    "0x882afa4": 142780392,
+    "0x8907940": 143671248,
+    "0x890794c": 143671260
+   },
+   "qualified": true,
+   "why": ""
+  },
+  "ai_0882AFA4": {
+   "map": {
+    "0x882afa4": 142780392,
+    "0x882cac0": 142787324,
+    "0x890794c": 143671260,
+    "0x8907968": 143671288
+   },
+   "qualified": true,
+   "why": ""
+  },
+  "ai_0882CAC0": {
+   "map": {
+    "0x882cac0": 142787324,
+    "0x882d398": 142789576,
+    "0x8907968": 143671288,
+    "0x8907974": 143671300
+   },
+   "qualified": true,
+   "why": ""
+  },
+  "ai_0882D398": {
+   "map": {
+    "0x882d398": 142789576,
+    "0x882ee74": 142796436,
+    "0x8907974": 143671300,
+    "0x89079c4": 143671380
+   },
+   "qualified": true,
+   "why": ""
+  },
+  "ai_0882EE74": {
+   "map": {
+    "0x882ee74": 142796436,
+    "0x882ff4c": 142800404
+   },
+   "qualified": true,
+   "why": ""
+  },
+  "ai_0882FF4C": {
+   "map": {
+    "0x882ff4c": 142800404,
+    "0x8830e94": 142804308
+   },
+   "qualified": true,
+   "why": ""
+  },
+  "ai_08830E94": {
+   "map": {
+    "0x8830e94": 142804308,
+    "0x88324f0": 142809924,
+    "0x89079c4": 143671380,
+    "0x8907a18": 143671464
+   },
+   "qualified": false,
+   "why": "duel_08830E94 is small"
+  },
+  "ai_08832B54": {
+   "map": {
+    "0x8832b54": 142811392,
+    "0x883449c": 142817824,
+    "0x8834614": 142818200,
+    "0x8834734": 142818488,
+    "0x8907a18": 143671464,
+    "0x8907a30": 143671488
+   },
+   "qualified": false,
+   "why": "duel_08834614 calls another function in JP; duel_08832D14 is medium"
+  },
+  "ai_08834734": {
+   "map": {
+    "0x8834734": 142818488,
+    "0x8835aec": 142823536
+   },
+   "qualified": true,
+   "why": ""
+  },
+  "ai_08835AEC": {
+   "map": {
+    "0x8835aec": 142823536,
+    "0x8836868": 142826972,
+    "0x8907a30": 143671488,
+    "0x8907a9c": 143671596
+   },
+   "qualified": false,
+   "why": "duel_0883609C calls another function in JP; duel_08836370 is medium"
+  },
+  "ai_08836868": {
+   "map": {
+    "0x8836868": 142826972,
+    "0x8837500": 142830204
+   },
+   "qualified": false,
+   "why": "duel_08836868 calls another function in JP; duel_088369D8 is medium"
+  },
+  "ai_08837500": {
+   "map": {
+    "0x8837500": 142830204,
+    "0x8838548": 142834360,
+    "0x8907c0c": 143671964,
+    "0x8907c3c": 143672012
+   },
+   "qualified": true,
+   "why": ""
+  },
+  "ai_08838548": {
+   "map": {
+    "0x8838548": 142834360,
+    "0x8839360": 142838012
+   },
+   "qualified": false,
+   "why": "duel_08838980 is small"
+  },
+  "ai_08839360": {
+   "map": {
+    "0x8839360": 142838012,
+    "0x883f0dc": 142862012,
+    "0x8907c3c": 143672012,
+    "0x8907c90": 143672096
+   },
+   "qualified": false,
+   "why": "duel_08839360 is small"
+  },
+  "ai_0883F0DC": {
+   "map": {
+    "0x883f0dc": 142862012,
+    "0x88400b0": 142866020,
+    "0x8907c90": 143672096,
+    "0x8907cb4": 143672132
+   },
+   "qualified": true,
+   "why": ""
+  },
+  "ai_088400B0": {
+   "map": {
+    "0x88400b0": 142866020,
+    "0x8840b5c": 142868676
+   },
+   "qualified": false,
+   "why": "duel_088400B0 is medium"
+  },
+  "ai_08840B5C": {
+   "map": {
+    "0x8840b5c": 142868676,
+    "0x88415c4": 142871252
+   },
+   "qualified": false,
+   "why": "duel_08840B5C calls another function in JP; duel_08840B6C is medium"
+  },
+  "ai_088415C4": {
+   "map": {
+    "0x88415c4": 142871252,
+    "0x88420f4": 142874004
+   },
+   "qualified": true,
+   "why": ""
+  },
+  "ai_088420F4": {
+   "map": {
+    "0x88420f4": 142874004,
+    "0x8842c24": 142876820
+   },
+   "qualified": false,
+   "why": "duel_088420F4 is medium"
+  },
+  "ai_08842C24": {
+   "map": {
+    "0x8842c24": 142876820,
+    "0x8843858": 142880008,
+    "0x8907e18": 143672488,
+    "0x8907e38": 143672520
+   },
+   "qualified": true,
+   "why": ""
+  },
+  "ai_08843858": {
+   "map": {
+    "0x8843858": 142880008,
+    "0x8844024": 142881960
+   },
+   "qualified": true,
+   "why": ""
+  },
+  "ai_08844024": {
+   "map": {
+    "0x8844024": 142881960,
+    "0x884451c": 142883156
+   },
+   "qualified": false,
+   "why": "duel_0884407C is medium"
+  },
+  "ai_0884451C": {
+   "map": {
+    "0x884451c": 142883156,
+    "0x8844c2c": 142884912
+   },
+   "qualified": true,
+   "why": ""
+  },
+  "ai_08844C2C": {
+   "map": {
+    "0x8844c2c": 142884912,
+    "0x88451e8": 142886340
+   },
+   "qualified": false,
+   "why": "duel_08844C2C is small"
+  },
+  "ai_088451E8": {
+   "map": {
+    "0x88451e8": 142886340,
+    "0x8846498": 142891040,
+    "0x8907f54": 143672804,
+    "0x8907f70": 143672832
+   },
+   "qualified": false,
+   "why": "duel_088451E8 is medium"
+  },
+  "ai_08846498": {
+   "map": {
+    "0x8846498": 142891040,
+    "0x8846584": 142891280
+   },
+   "qualified": false,
+   "why": "duel_08846498 is medium"
+  },
+  "ai_08846584": {
+   "map": {
+    "0x8846584": 142891280,
+    "0x88480d0": 142896076
+   },
+   "qualified": true,
+   "why": ""
+  },
+  "ai_088480D0": {
+   "map": {
+    "0x88480d0": 142896076,
+    "0x88482f8": 142896636
+   },
+   "qualified": true,
+   "why": ""
+  },
+  "ai_0884F038": {
+   "map": {
+    "0x884f038": 142924652,
+    "0x8850164": 142928992,
+    "0x89116a4": 143711540,
+    "0x89116c0": 143711568
+   },
+   "qualified": false,
+   "why": "duel_0884F398 is large"
+  },
+  "ai_08850164": {
+   "map": {
+    "0x8850164": 142928992,
+    "0x8850f44": 142932552,
+    "0x89116c0": 143711568,
+    "0x89116fc": 143711628
+   },
+   "qualified": false,
+   "why": "duel_08850164 is medium"
+  },
+  "ai_08853340": {
+   "map": {
+    "0x8853340": 142941780,
+    "0x8853ce8": 142944200
+   },
+   "qualified": true,
+   "why": ""
+  },
+  "ai_08853CE8": {
+   "map": {
+    "0x8853ce8": 142944200,
+    "0x8854d4c": 142948396
+   },
+   "qualified": true,
+   "why": ""
+  },
+  "ai_08854D4C": {
+   "map": {
+    "0x8854d4c": 142948396,
+    "0x8855214": 142949620
+   },
+   "qualified": true,
+   "why": ""
+  },
+  "ai_08855214": {
+   "map": {
+    "0x8855214": 142949620,
+    "0x8855908": 142951400
+   },
+   "qualified": true,
+   "why": ""
+  },
+  "ai_08855908": {
+   "map": {
+    "0x8855908": 142951400,
+    "0x8856860": 142955328
+   },
+   "qualified": true,
+   "why": ""
+  },
+  "ai_08856860": {
+   "map": {
+    "0x8856860": 142955328,
+    "0x8856ee0": 142956992
+   },
+   "qualified": true,
+   "why": ""
+  },
+  "ai_08856EE0": {
+   "map": {
+    "0x8856ee0": 142956992,
+    "0x8857b34": 142960164
+   },
+   "qualified": true,
+   "why": ""
+  },
+  "ai_08857B34": {
+   "map": {
+    "0x8857b34": 142960164,
+    "0x8858a30": 142964000
+   },
+   "qualified": true,
+   "why": ""
+  },
+  "ai_08858A30": {
+   "map": {
+    "0x8858a30": 142964000,
+    "0x88594d0": 142966720
+   },
+   "qualified": true,
+   "why": ""
+  },
+  "ai_088594D0": {
+   "map": {
+    "0x88594d0": 142966720,
+    "0x8859ac8": 142968248
+   },
+   "qualified": true,
+   "why": ""
+  },
+  "ai_08859AC8": {
+   "map": {
+    "0x8859ac8": 142968248,
+    "0x885b4b8": 142974908
+   },
+   "qualified": true,
+   "why": ""
+  },
+  "ai_0885B4B8": {
+   "map": {
+    "0x885b4b8": 142974908,
+    "0x885c594": 142979220
+   },
+   "qualified": true,
+   "why": ""
+  },
+  "ai_0885C594": {
+   "map": {
+    "0x885c594": 142979220,
+    "0x885d4e4": 142983140
+   },
+   "qualified": true,
+   "why": ""
+  },
+  "ai_0885D4E4": {
+   "map": {
+    "0x885d4e4": 142983140,
+    "0x885e1dc": 142986476
+   },
+   "qualified": false,
+   "why": "duel_0885DA60 is medium"
+  },
+  "ai_0885E1DC": {
+   "map": {
+    "0x885e1dc": 142986476,
+    "0x885f2e4": 142990836
+   },
+   "qualified": true,
+   "why": ""
+  },
+  "ai_0885F2E4": {
+   "map": {
+    "0x885f2e4": 142990836,
+    "0x88601ac": 142994568
+   },
+   "qualified": false,
+   "why": "duel_0885FDFC is medium"
+  },
+  "ai_088601AC": {
+   "map": {
+    "0x88601ac": 142994568,
+    "0x8860a88": 142996836
+   },
+   "qualified": true,
+   "why": ""
+  },
+  "ai_08860A88": {
+   "map": {
+    "0x8860a88": 142996836,
+    "0x886191c": 143000568
+   },
+   "qualified": true,
+   "why": ""
+  },
+  "ai_0886191C": {
+   "map": {
+    "0x886191c": 143000568,
+    "0x8861e7c": 143001944
+   },
+   "qualified": true,
+   "why": ""
+  },
+  "ai_08861E7C": {
+   "map": {
+    "0x8861e7c": 143001944,
+    "0x8862e24": 143005952
+   },
+   "qualified": true,
+   "why": ""
+  },
+  "ai_08862E24": {
+   "map": {
+    "0x8862e24": 143005952,
+    "0x8863284": 143007072
+   },
+   "qualified": true,
+   "why": ""
+  },
+  "ai_08863284": {
+   "map": {
+    "0x8863284": 143007072,
+    "0x8864044": 143010588
+   },
+   "qualified": false,
+   "why": "duel_08863780 is medium"
+  },
+  "ai_08864044": {
+   "map": {
+    "0x8864044": 143010588,
+    "0x8864df0": 143014076
+   },
+   "qualified": true,
+   "why": ""
+  },
+  "ai_cond": {
+   "map": {
+    "0x881e0a0": 142727704,
+    "0x8820618": 142737248
+   },
+   "qualified": false,
+   "why": "duel_ai_0881E818 calls another function in JP; duel_ai_0881E0A0 is medium"
+  },
+  "ai_cond0": {
+   "map": {
+    "0x881d0d8": 142723952,
+    "0x881e0a0": 142727704
+   },
+   "qualified": false,
+   "why": "duel_ai_0881DDF4 calls another function in JP; uses duel_ai_0881DAF0, which has no EU address; duel_ai_0881D17C is large"
+  },
+  "ai_cond1": {
+   "map": {
+    "0x881c118": 142719908,
+    "0x881d0d8": 142723952
+   },
+   "qualified": false,
+   "why": "duel_ai_0881C1AC is small"
+  },
+  "ai_cond2": {
+   "map": {
+    "0x8819f94": 142711612,
+    "0x881c118": 142719908
+   },
+   "qualified": false,
+   "why": "duel_ai_0881A118 calls another function in JP; duel_ai_0881A554 is large"
+  },
+  "ai_cond3": {
+   "map": {
+    "0x880fdf4": 142670808,
+    "0x8810370": 142672212
+   },
+   "qualified": false,
+   "why": "duel_0880FFAC is large"
+  },
+  "ai_cond4": {
+   "map": {
+    "0x8810370": 142672212,
+    "0x8811bdc": 142678396
+   },
+   "qualified": false,
+   "why": "duel_088115E8 calls another function in JP; duel_088106D8 is medium"
+  },
+  "ai_cond5": {
+   "map": {
+    "0x88137bc": 142685592,
+    "0x8814ec8": 142691360
+   },
+   "qualified": false,
+   "why": "duel_08814E70 calls another function in JP; uses duel_08813F4C, which has no EU address; duel_088137BC is medium"
+  },
+  "ai_cond6": {
+   "map": {
+    "0x8814ec8": 142691360,
+    "0x8815e90": 142695352
+   },
+   "qualified": false,
+   "why": "uses duel_08821094, which has no EU address; duel_08814EC8 is medium"
+  },
+  "ai_util": {
+   "map": {
+    "0x8809b50": 142645784,
+    "0x880b448": 142652316
+   },
+   "qualified": false,
+   "why": "duel_0880AEF4 calls another function in JP; duel_08809BE8 is close"
+  },
+  "attack": {
+   "map": {
+    "0x88ebf44": 143559060,
+    "0x88ec5d8": 143560736
+   },
+   "qualified": true,
+   "why": ""
+  },
+  "attack_check": {
+   "map": {
+    "0x88ec5d8": 143560736,
+    "0x88ed2e0": 143564092
+   },
+   "qualified": false,
+   "why": "duel_attack_check is medium"
+  },
+  "attack_target": {
+   "map": {
+    "0x88ed2e0": 143564092,
+    "0x88ede6c": 143567076
+   },
+   "qualified": true,
+   "why": ""
+  },
+  "battle_088D1DF4": {
+   "map": {
+    "0x88d1df4": 143452880,
+    "0x88d28f8": 143455700
+   },
+   "qualified": true,
+   "why": ""
+  },
+  "battle_calc": {
+   "map": {
+    "0x88482f8": 142896636,
+    "0x884acd0": 142907540
+   },
+   "qualified": false,
+   "why": "duel_088482F8 is medium"
+  },
+  "card_desc": {
+   "map": {
+    "0x884e228": 142921060,
+    "0x884f038": 142924652
+   },
+   "qualified": false,
+   "why": "duel_card_desc is small"
+  },
+  "card_find": {
+   "map": {
+    "0x88e5f84": 143534612,
+    "0x88e6998": 143537136
+   },
+   "qualified": false,
+   "why": "duel_card_locate is large"
+  },
+  "card_place": {
+   "map": {
+    "0x88e5800": 143532692,
+    "0x88e5f84": 143534612
+   },
+   "qualified": true,
+   "why": ""
+  },
+  "chain_prompt": {
+   "map": {
+    "0x88b08b8": 143321524,
+    "0x88b153c": 143324728,
+    "0x8911af0": 143712640,
+    "0x8911b78": 143712776
+   },
+   "qualified": true,
+   "why": ""
+  },
+  "chain_resolve": {
+   "map": {
+    "0x8850f44": 142932552,
+    "0x8853340": 142941780
+   },
+   "qualified": false,
+   "why": "duel_08850F44 is medium"
+  },
+  "control": {
+   "map": {
+    "0x88ee93c": 143569920,
+    "0x88eea30": 143570164,
+    "0x88eef84": 143571524,
+    "0x88ef170": 143572016
+   },
+   "qualified": true,
+   "why": ""
+  },
+  "deck_setup": {
+   "map": {
+    "0x88e7518": 143539768,
+    "0x88e80cc": 143542664,
+    "0x8911d88": 143713304,
+    "0x8911da0": 143713328
+   },
+   "qualified": false,
+   "why": "duel_card_take calls another function in JP; duel_d_reverse is large"
+  },
+  "direct_attack": {
+   "map": {
+    "0x88ede6c": 143567076,
+    "0x88ee93c": 143569920
+   },
+   "qualified": true,
+   "why": ""
+  },
+  "duel_api": {
+   "map": {
+    "0x88fe638": 143633332,
+    "0x88ff0dc": 143636036,
+    "0x8913530": 143719360,
+    "0x8913540": 143719376
+   },
+   "qualified": true,
+   "why": ""
+  },
+  "duel_checks": {
+   "map": {
+    "0x88c2f80": 143391888,
+    "0x88c4448": 143397324,
+    "0x8913518": 143719336,
+    "0x8913528": 143719352
+   },
+   "qualified": false,
+   "why": "duel_088C2F80 is medium"
+  },
+  "duel_cmds": {
+   "map": {
+    "0x88c77d4": 143410412,
+    "0x88c7f18": 143412280
+   },
+   "qualified": false,
+   "why": "duel_088C7954 is medium"
+  },
+  "duel_counters": {
+   "map": {
+    "0x88cc178": 143429220,
+    "0x88cc8ec": 143431132
+   },
+   "qualified": false,
+   "why": "duel_088CC594 is small"
+  },
+  "duel_dialog": {
+   "map": {
+    "0x884acd0": 142907540,
+    "0x884b094": 142908420
+   },
+   "qualified": false,
+   "why": "duel_0884ADAC is large"
+  },
+  "duel_draws": {
+   "map": {
+    "0x88c4864": 143398376,
+    "0x88c6bc8": 143407328,
+    "0x88c7478": 143409552,
+    "0x88c77d4": 143410412
+   },
+   "qualified": false,
+   "why": "duel_088C4864 is medium"
+  },
+  "duel_end": {
+   "map": {
+    "0x884d050": 142916528,
+    "0x884e228": 142921060,
+    "0x8907f88": 143672856,
+    "0x8907fb4": 143672900
+   },
+   "qualified": false,
+   "why": "duel_0884D618 is medium"
+  },
+  "duel_event": {
+   "map": {
+    "0x88324f0": 142809924,
+    "0x8832b54": 142811392
+   },
+   "qualified": true,
+   "why": ""
+  },
+  "duel_finish": {
+   "map": {
+    "0x8900c94": 143643360,
+    "0x8901ba0": 143647256,
+    "0x8912260": 143714544,
+    "0x8912438": 143715016
+   },
+   "qualified": false,
+   "why": "uses duel_deck_stats_cur, which has no EU address; duel_titles_check is medium"
+  },
+  "duel_hand": {
+   "map": {
+    "0x88ca4e8": 143421900,
+    "0x88caf24": 143424520
+   },
+   "qualified": true,
+   "why": ""
+  },
+  "duel_lp": {
+   "map": {
+    "0x88c4448": 143397324,
+    "0x88c4864": 143398376
+   },
+   "qualified": true,
+   "why": ""
+  },
+  "duel_moves": {
+   "map": {
+    "0x88cb400": 143425780,
+    "0x88cc178": 143429220
+   },
+   "qualified": true,
+   "why": ""
+  },
+  "duel_net": {
+   "map": {
+    "0x88fe160": 143632072,
+    "0x88fe638": 143633332
+   },
+   "qualified": false,
+   "why": "duel_net_poll is large"
+  },
+  "duel_pick": {
+   "map": {
+    "0x884c718": 142914176,
+    "0x884d050": 142916528,
+    "0x8907f70": 143672832,
+    "0x8907f88": 143672856
+   },
+   "qualified": true,
+   "why": ""
+  },
+  "duel_reqs": {
+   "map": {
+    "0x88c87a8": 143414452,
+    "0x88c936c": 143417440
+   },
+   "qualified": false,
+   "why": "duel_088C8F04 is medium"
+  },
+  "duel_reqs2": {
+   "map": {
+    "0x88c936c": 143417440,
+    "0x88ca4e8": 143421900
+   },
+   "qualified": true,
+   "why": ""
+  },
+  "duel_result": {
+   "map": {
+    "0x88ff3fc": 143637004,
+    "0x8900c94": 143643360,
+    "0x8912078": 143714056,
+    "0x8912260": 143714544
+   },
+   "qualified": false,
+   "why": "uses duel_w_0891A194, which has no EU address; duel_series_result is medium"
+  },
+  "duel_start": {
+   "map": {
+    "0x884b094": 142908420,
+    "0x884c718": 142914176,
+    "0x89124e8": 143715192,
+    "0x89125f0": 143715456
+   },
+   "qualified": false,
+   "why": "duel_read_line is large"
+  },
+  "duel_text": {
+   "map": {
+    "0x88ff0dc": 143636036,
+    "0x88ff3fc": 143637004
+   },
+   "qualified": false,
+   "why": "duel_wcscat_int is large"
+  },
+  "effect_list": {
+   "map": {
+    "0x88e1fe0": 143518408,
+    "0x88e2964": 143520768
+   },
+   "qualified": true,
+   "why": ""
+  },
+  "effect_live": {
+   "map": {
+    "0x88e2964": 143520768,
+    "0x88e5800": 143532692,
+    "0x8911d40": 143713232,
+    "0x8911d88": 143713304
+   },
+   "qualified": false,
+   "why": "duel_act_e30c0 is medium"
+  },
+  "effect_mod": {
+   "map": {
+    "0x88dffc0": 143510192,
+    "0x88e0890": 143512464
+   },
+   "qualified": false,
+   "why": "uses duel_effects, which has no EU address; duel_effect_alloc is large"
+  },
+  "effect_scan": {
+   "map": {
+    "0x88e0890": 143512464,
+    "0x88e1fe0": 143518408
+   },
+   "qualified": false,
+   "why": "duel_088E0890 is medium"
+  },
+  "effects_08865F2C": {
+   "map": {
+    "0x8865f2c": 143018464,
+    "0x8867f54": 143026660,
+    "0x89116fc": 143711628,
+    "0x8911760": 143711728
+   },
+   "qualified": false,
+   "why": "duel_08866450 is large"
+  },
+  "effects_08867F54": {
+   "map": {
+    "0x8867f54": 143026660,
+    "0x8869190": 143031220,
+    "0x8911760": 143711728,
+    "0x8911770": 143711744
+   },
+   "qualified": false,
+   "why": "duel_0886877C reaches 0x891660c (offset 0x7b0 into a symbol) at another offset in JP; duel_08868038 is medium"
+  },
+  "effects_08869190": {
+   "map": {
+    "0x8869190": 143031220,
+    "0x886aab4": 143037616
+   },
+   "qualified": true,
+   "why": ""
+  },
+  "effects_0886AAB4": {
+   "map": {
+    "0x886aab4": 143037616,
+    "0x886cb44": 143046092
+   },
+   "qualified": false,
+   "why": "duel_0886B4E8 is large"
+  },
+  "effects_088966D8": {
+   "map": {
+    "0x88966d8": 143215456,
+    "0x8898b10": 143224672
+   },
+   "qualified": false,
+   "why": "duel_088966D8 is small"
+  },
+  "effects_08898B10": {
+   "map": {
+    "0x8898b10": 143224672,
+    "0x889a75c": 143231872,
+    "0x891190c": 143712156,
+    "0x891193c": 143712204
+   },
+   "qualified": false,
+   "why": "duel_08898E70 calls another function in JP; duel_08899314 is medium"
+  },
+  "effects_0889A75C": {
+   "map": {
+    "0x889a75c": 143231872,
+    "0x889c150": 143238392,
+    "0x891193c": 143712204,
+    "0x8911974": 143712260
+   },
+   "qualified": false,
+   "why": "duel_0889A794 calls another function in JP; duel_0889A9C8 is large"
+  },
+  "effects_0889C150": {
+   "map": {
+    "0x889c150": 143238392,
+    "0x889cd38": 143241336
+   },
+   "qualified": false,
+   "why": "duel_0889C150 is medium"
+  },
+  "effects_0889CD38": {
+   "map": {
+    "0x889cd38": 143241336,
+    "0x88a1904": 143260536,
+    "0x8911974": 143712260,
+    "0x89119a8": 143712312
+   },
+   "qualified": false,
+   "why": "duel_0889E550 is medium"
+  },
+  "effects_088A1904": {
+   "map": {
+    "0x88a1904": 143260536,
+    "0x88a3430": 143267464
+   },
+   "qualified": false,
+   "why": "duel_088A2950 calls another function in JP; duel_088A1F20 is medium"
+  },
+  "effects_088A3430": {
+   "map": {
+    "0x88a3430": 143267464,
+    "0x88a49f8": 143273024
+   },
+   "qualified": true,
+   "why": ""
+  },
+  "effects_088A49F8": {
+   "map": {
+    "0x88a49f8": 143273024,
+    "0x88a6464": 143279760
+   },
+   "qualified": true,
+   "why": ""
+  },
+  "effects_088A6464": {
+   "map": {
+    "0x88a6464": 143279760,
+    "0x88a67d8": 143280628
+   },
+   "qualified": false,
+   "why": "duel_088A6464 is medium"
+  },
+  "effects_088A67D8": {
+   "map": {
+    "0x88a67d8": 143280628,
+    "0x88a8b94": 143289600
+   },
+   "qualified": false,
+   "why": "duel_088A67D8 is small"
+  },
+  "effects_088A8B94": {
+   "map": {
+    "0x88a8b94": 143289600,
+    "0x88af390": 143316168,
+    "0x89119a8": 143712312,
+    "0x8911a38": 143712456
+   },
+   "qualified": false,
+   "why": "duel_088AB224 reaches 0x8914d4c (offset 0x31c into a symbol) at another offset in JP; duel_088A9174 is medium"
+  },
+  "effects_088AF390": {
+   "map": {
+    "0x88af390": 143316168,
+    "0x88afd5c": 143318676,
+    "0x8911a38": 143712456,
+    "0x8911a68": 143712504
+   },
+   "qualified": true,
+   "why": ""
+  },
+  "effects_088AFD5C": {
+   "map": {
+    "0x88afd5c": 143318676,
+    "0x88b08b8": 143321524,
+    "0x8911a68": 143712504,
+    "0x8911af0": 143712640
+   },
+   "qualified": true,
+   "why": ""
+  },
+  "effects_088B153C": {
+   "map": {
+    "0x88b153c": 143324728,
+    "0x88b1eac": 143327068
+   },
+   "qualified": true,
+   "why": ""
+  },
+  "effects_088B1EAC": {
+   "map": {
+    "0x88b1eac": 143327068,
+    "0x88b2d0c": 143330548
+   },
+   "qualified": false,
+   "why": "duel_088B1EAC is large"
+  },
+  "effects_088B2D0C": {
+   "map": {
+    "0x88b2d0c": 143330548,
+    "0x88b3360": 143332076
+   },
+   "qualified": true,
+   "why": ""
+  },
+  "effects_088B3360": {
+   "map": {
+    "0x88b3360": 143332076,
+    "0x88b4560": 143336340
+   },
+   "qualified": true,
+   "why": ""
+  },
+  "effects_088B4560": {
+   "map": {
+    "0x88b4560": 143336340,
+    "0x88b7d94": 143349456
+   },
+   "qualified": false,
+   "why": "duel_088B4560 is large"
+  },
+  "effects_088B7D94": {
+   "map": {
+    "0x88b7d94": 143349456,
+    "0x88b9cc8": 143356692
+   },
+   "qualified": true,
+   "why": ""
+  },
+  "effects_088B9CC8": {
+   "map": {
+    "0x88b9cc8": 143356692,
+    "0x88bb8c0": 143363232
+   },
+   "qualified": false,
+   "why": "duel_088BA1D0 calls another function in JP; duel_088B9CC8 is large"
+  },
+  "effects_088BB8C0": {
+   "map": {
+    "0x88bb8c0": 143363232,
+    "0x88bc9e0": 143367268
+   },
+   "qualified": true,
+   "why": ""
+  },
+  "effects_088BC9E0": {
+   "map": {
+    "0x88bc9e0": 143367268,
+    "0x88c004c": 143379612
+   },
+   "qualified": false,
+   "why": "duel_088BC9E0 is large"
+  },
+  "effects_088C004C": {
+   "map": {
+    "0x88c004c": 143379612,
+    "0x88c134c": 143384472,
+    "0x89134f0": 143719296,
+    "0x8913518": 143719336
+   },
+   "qualified": false,
+   "why": "duel_088C004C is medium"
+  },
+  "effects_088C134C": {
+   "map": {
+    "0x88c134c": 143384472,
+    "0x88c2f80": 143391888
+   },
+   "qualified": false,
+   "why": "duel_088C134C is medium"
+  },
+  "effects_a": {
+   "map": {
+    "0x88f7eb4": 143606888,
+    "0x88f85d4": 143608712,
+    "0x8911fc0": 143713872,
+    "0x891205c": 143714028
+   },
+   "qualified": false,
+   "why": "duel_eff_f82b8 is small"
+  },
+  "effects_b": {
+   "map": {
+    "0x88f85d4": 143608712,
+    "0x88f9024": 143611344
+   },
+   "qualified": true,
+   "why": ""
+  },
+  "effects_c": {
+   "map": {
+    "0x88f9024": 143611344,
+    "0x88f9668": 143612940,
+    "0x891205c": 143714028,
+    "0x8912078": 143714056
+   },
+   "qualified": true,
+   "why": ""
+  },
+  "effects_d": {
+   "map": {
+    "0x88f9668": 143612940,
+    "0x88f9c00": 143614356
+   },
+   "qualified": true,
+   "why": ""
+  },
+  "effects_e": {
+   "map": {
+    "0x88f9c00": 143614356,
+    "0x88fa288": 143616028
+   },
+   "qualified": true,
+   "why": ""
+  },
+  "effects_f": {
+   "map": {
+    "0x88fa288": 143616028,
+    "0x88fa920": 143617716
+   },
+   "qualified": true,
+   "why": ""
+  },
+  "effects_g": {
+   "map": {
+    "0x88fa920": 143617716,
+    "0x88faefc": 143619216
+   },
+   "qualified": true,
+   "why": ""
+  },
+  "effects_h": {
+   "map": {
+    "0x88faefc": 143619216,
+    "0x88fb5e4": 143620984
+   },
+   "qualified": true,
+   "why": ""
+  },
+  "effects_i": {
+   "map": {
+    "0x88fb5e4": 143620984,
+    "0x88fbac8": 143622232
+   },
+   "qualified": true,
+   "why": ""
+  },
+  "effects_j": {
+   "map": {
+    "0x88fbac8": 143622232,
+    "0x88fc114": 143623836
+   },
+   "qualified": true,
+   "why": ""
+  },
+  "effects_k": {
+   "map": {
+    "0x88fc114": 143623836,
+    "0x88fca90": 143626264
+   },
+   "qualified": true,
+   "why": ""
+  },
+  "effects_l": {
+   "map": {
+    "0x88fca90": 143626264,
+    "0x88fd2dc": 143628356
+   },
+   "qualified": true,
+   "why": ""
+  },
+  "effects_m": {
+   "map": {
+    "0x88fd2dc": 143628356,
+    "0x88fd690": 143629304
+   },
+   "qualified": true,
+   "why": ""
+  },
+  "effects_n": {
+   "map": {
+    "0x88fd690": 143629304,
+    "0x88fde68": 143631312
+   },
+   "qualified": true,
+   "why": ""
+  },
+  "effects_o": {
+   "map": {
+    "0x88fde68": 143631312,
+    "0x88fe160": 143632072
+   },
+   "qualified": true,
+   "why": ""
+  },
+  "effects_p": {
+   "map": {
+    "0x887db24": 143114456,
+    "0x888146c": 143129172,
+    "0x8911770": 143711744,
+    "0x89117a0": 143711792
+   },
+   "qualified": true,
+   "why": ""
+  },
+  "effects_q": {
+   "map": {
+    "0x8864df0": 143014076,
+    "0x8865f2c": 143018464
+   },
+   "qualified": true,
+   "why": ""
+  },
+  "effects_r": {
+   "map": {
+    "0x888146c": 143129172,
+    "0x8883114": 143136544
+   },
+   "qualified": true,
+   "why": ""
+  },
+  "effects_s": {
+   "map": {
+    "0x8883114": 143136544,
+    "0x8884118": 143140652
+   },
+   "qualified": true,
+   "why": ""
+  },
+  "effects_t": {
+   "map": {
+    "0x8884118": 143140652,
+    "0x8884f18": 143144228
+   },
+   "qualified": false,
+   "why": "duel_08884D60 is medium"
+  },
+  "effects_u": {
+   "map": {
+    "0x8884f18": 143144228,
+    "0x8885b70": 143147336
+   },
+   "qualified": true,
+   "why": ""
+  },
+  "effects_v": {
+   "map": {
+    "0x8885b70": 143147336,
+    "0x8886984": 143150868
+   },
+   "qualified": false,
+   "why": "duel_08885E40 is small"
+  },
+  "effects_w": {
+   "map": {
+    "0x8886984": 143150868,
+    "0x8887618": 143154104
+   },
+   "qualified": true,
+   "why": ""
+  },
+  "effects_x": {
+   "map": {
+    "0x8887618": 143154104,
+    "0x8889be4": 143163724,
+    "0x89117b8": 143711816,
+    "0x8911828": 143711928,
+    "0x8911844": 143711956
+   },
+   "qualified": false,
+   "why": "duel_08888224 calls another function in JP; duel_08887944 is medium"
+  },
+  "effects_y": {
+   "map": {
+    "0x8889be4": 143163724,
+    "0x888b904": 143171124,
+    "0x8911844": 143711956,
+    "0x8911868": 143711992
+   },
+   "qualified": false,
+   "why": "duel_08889BE4 is small"
+  },
+  "effects_z": {
+   "map": {
+    "0x888b904": 143171124,
+    "0x888c1a8": 143173336
+   },
+   "qualified": true,
+   "why": ""
+  },
+  "effects_za": {
+   "map": {
+    "0x888c1a8": 143173336,
+    "0x888e5d4": 143182572,
+    "0x8911868": 143711992,
+    "0x89118ac": 143712060
+   },
+   "qualified": false,
+   "why": "duel_0888C2E0 is medium"
+  },
+  "effects_zb": {
+   "map": {
+    "0x888e5d4": 143182572,
+    "0x888f420": 143186216
+   },
+   "qualified": true,
+   "why": ""
+  },
+  "effects_zc": {
+   "map": {
+    "0x888f420": 143186216,
+    "0x8890094": 143189404
+   },
+   "qualified": true,
+   "why": ""
+  },
+  "effects_zd": {
+   "map": {
+    "0x8890094": 143189404,
+    "0x8890820": 143191352
+   },
+   "qualified": false,
+   "why": "duel_0889021C reaches 0x89187ec (offset 0xa24 into a symbol) at another offset in JP; duel_088905D0 is medium"
+  },
+  "effects_ze": {
+   "map": {
+    "0x8890820": 143191352,
+    "0x88917d4": 143195376
+   },
+   "qualified": false,
+   "why": "duel_08890C90 is medium"
+  },
+  "effects_zf": {
+   "map": {
+    "0x88917d4": 143195376,
+    "0x8892554": 143198784
+   },
+   "qualified": false,
+   "why": "duel_08891C6C calls another function in JP; duel_088917D4 is medium"
+  },
+  "effects_zg": {
+   "map": {
+    "0x8892554": 143198784,
+    "0x8894158": 143205896,
+    "0x89118ac": 143712060,
+    "0x89118dc": 143712108
+   },
+   "qualified": true,
+   "why": ""
+  },
+  "effects_zh": {
+   "map": {
+    "0x8894158": 143205896,
+    "0x8895c8c": 143212820,
+    "0x89118dc": 143712108,
+    "0x891190c": 143712156
+   },
+   "qualified": false,
+   "why": "duel_08895860 calls another function in JP; duel_088946B4 is medium"
+  },
+  "effects_zi": {
+   "map": {
+    "0x8895c8c": 143212820,
+    "0x88966d8": 143215456
+   },
+   "qualified": true,
+   "why": ""
+  },
+  "field_active": {
+   "map": {
+    "0x88e80cc": 143542664,
+    "0x88e8cf4": 143545876
+   },
+   "qualified": false,
+   "why": "duel_find_st is medium"
+  },
+  "field_bonus": {
+   "map": {
+    "0x88f1e5c": 143582856,
+    "0x88f2d70": 143586728
+   },
+   "qualified": false,
+   "why": "duel_card_bonus is medium"
+  },
+  "field_count": {
+   "map": {
+    "0x88e94e4": 143548032,
+    "0x88ea23c": 143551592
+   },
+   "qualified": false,
+   "why": "duel_count_type_skip is small"
+  },
+  "field_find": {
+   "map": {
+    "0x88e8cf4": 143545876,
+    "0x88e94e4": 143548032
+   },
+   "qualified": false,
+   "why": "duel_count_id_flag18 is medium"
+  },
+  "field_props": {
+   "map": {
+    "0x88f6380": 143600260,
+    "0x88f71d8": 143603932
+   },
+   "qualified": false,
+   "why": "duel_field_level is medium"
+  },
+  "field_st": {
+   "map": {
+    "0x88eac0c": 143554156,
+    "0x88eb710": 143556956
+   },
+   "qualified": false,
+   "why": "duel_count_field_cards is large"
+  },
+  "field_stats": {
+   "map": {
+    "0x88f2d70": 143586728,
+    "0x88f5d54": 143598644,
+    "0x8911ee8": 143713656,
+    "0x8911f20": 143713712
+   },
+   "qualified": false,
+   "why": "duel_field_stats is medium"
+  },
+  "field_watch": {
+   "map": {
+    "0x88c7f18": 143412280,
+    "0x88c87a8": 143414452
+   },
+   "qualified": true,
+   "why": ""
+  },
+  "grave": {
+   "map": {
+    "0x88efee4": 143575492,
+    "0x88f1190": 143579784
+   },
+   "qualified": true,
+   "why": ""
+  },
+  "hand": {
+   "map": {
+    "0x88f1190": 143579784,
+    "0x88f1e5c": 143582856
+   },
+   "qualified": false,
+   "why": "duel_hand_remove_card is large"
+  },
+  "hand_add": {
+   "map": {
+    "0x88caf24": 143424520,
+    "0x88cb400": 143425780
+   },
+   "qualified": true,
+   "why": ""
+  },
+  "immunity": {
+   "map": {
+    "0x88ef170": 143572016,
+    "0x88ef5ec": 143573164
+   },
+   "qualified": true,
+   "why": ""
+  },
+  "leave_field": {
+   "map": {
+    "0x88cc8ec": 143431132,
+    "0x88d13cc": 143450304
+   },
+   "qualified": false,
+   "why": "duel_088CC8EC is large"
+  },
+  "msg": {
+   "map": {
+    "0x88f71d8": 143603932,
+    "0x88f7eb4": 143606888,
+    "0x8911f40": 143713744,
+    "0x8911fc0": 143713872
+   },
+   "qualified": false,
+   "why": "duel_msg_poll is medium"
+  },
+  "piles": {
+   "map": {
+    "0x88e6998": 143537136,
+    "0x88e7518": 143539768
+   },
+   "qualified": false,
+   "why": "duel_d_push_top is large"
+  },
+  "protect": {
+   "map": {
+    "0x88eb710": 143556956,
+    "0x88ebf44": 143559060
+   },
+   "qualified": true,
+   "why": ""
+  },
+  "req_088D28F8": {
+   "map": {
+    "0x88d28f8": 143455700,
+    "0x88d6de8": 143472924,
+    "0x8911b8c": 143712796,
+    "0x8911d2c": 143713212
+   },
+   "qualified": false,
+   "why": "duel_req_088D2FD8 is close"
+  },
+  "req_effect": {
+   "map": {
+    "0x88d6de8": 143472924,
+    "0x88da5ec": 143487268
+   },
+   "qualified": false,
+   "why": "duel_req_move_card calls another function in JP; duel_req_change_pos is medium"
+  },
+  "req_step": {
+   "map": {
+    "0x88da5ec": 143487268,
+    "0x88dc4e0": 143495164,
+    "0x88dca4c": 143496552,
+    "0x88deb2c": 143504924
+   },
+   "qualified": false,
+   "why": "duel_req_activate calls another function in JP; duel_req_banish is medium"
+  },
+  "rules_check": {
+   "map": {
+    "0x88deb2c": 143504924,
+    "0x88dffc0": 143510192
+   },
+   "qualified": true,
+   "why": ""
+  },
+  "stat_reason": {
+   "map": {
+    "0x88f5d54": 143598644,
+    "0x88f6380": 143600260,
+    "0x8911f20": 143713712,
+    "0x8911f40": 143713744
+   },
+   "qualified": false,
+   "why": "duel_effect_reason is small"
+  },
+  "tribute": {
+   "map": {
+    "0x88ea23c": 143551592,
+    "0x88eac0c": 143554156
+   },
+   "qualified": true,
+   "why": ""
+  }
+ },
  "libduel_mgr": {
   "dmgr_event": {
    "map": {
