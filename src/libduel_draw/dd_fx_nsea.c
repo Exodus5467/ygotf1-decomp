@@ -1,4 +1,5 @@
 // @range 0x0884774C-0x08847D0C
+// @pool-eu 0x0886F49C 0x0886F4A0 0x0886F4F8 0x0886F4A4
 /* Card effect "nsea" (effects 24-26, 100, 101, 113, 114): a glowing frame on the character's
    bone 39 (nsea.gim with a random texture offset, inside a fading outline of quads). */
 #include "libduel_draw.h"

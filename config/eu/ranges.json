@@ -832,8 +832,8 @@
     "0x88764f0": 143085328,
     "0x8876508": 143085352
    },
-   "qualified": false,
-   "why": "dd_cam_default is medium"
+   "qualified": true,
+   "why": ""
   },
   "dd_caption_box": {
    "map": {
@@ -860,8 +860,8 @@
     "0x88701b4": 143059296,
     "0x88701b8": 143059300
    },
-   "qualified": false,
-   "why": "dd_glow_on is medium"
+   "qualified": true,
+   "why": ""
   },
   "dd_card_fx2": {
    "map": {
@@ -870,8 +870,8 @@
     "0x88760b0": 143084240,
     "0x88760d0": 143084272
    },
-   "qualified": false,
-   "why": "dd_mark_on is medium"
+   "qualified": true,
+   "why": ""
   },
   "dd_card_popup": {
    "map": {
@@ -917,11 +917,13 @@
    "map": {
     "0x884d65c": 142918552,
     "0x884df2c": 142920816,
+    "0x8870b90": 143062288,
+    "0x8870c34": 143062452,
     "0x8876d00": 143087392,
     "0x8876d14": 143087412
    },
-   "qualified": false,
-   "why": "rodata 0x8870b90-0x8870c34 size changed (0xa4 -> 0x130); dd_chara_setup_fn reaches 0x8870b90 (offset 0x370 into a symbol) at another offset in JP; dd_chara_term is large"
+   "qualified": true,
+   "why": ""
   },
   "dd_chara06": {
    "map": {
@@ -1026,16 +1028,16 @@
     "0x8874ba0": 143078848,
     "0x8874ba8": 143078856
    },
-   "qualified": false,
-   "why": "dd_cobj_to_top reaches 0x8874ba0 (offset 0x120 into a symbol) at another offset in JP; dd_cobjs_add_deck is medium"
+   "qualified": true,
+   "why": ""
   },
   "dd_cobj2": {
    "map": {
     "0x880c48c": 142656652,
     "0x880d31c": 142660300
    },
-   "qualified": false,
-   "why": "dd_cobj_sync_extra is medium"
+   "qualified": true,
+   "why": ""
   },
   "dd_counter": {
    "map": {
@@ -1128,8 +1130,8 @@
     "0x88279a4": 142767528,
     "0x8827f68": 142768988
    },
-   "qualified": false,
-   "why": "dd_ease_sin is medium"
+   "qualified": true,
+   "why": ""
   },
   "dd_event": {
    "map": {
@@ -1162,8 +1164,8 @@
     "0x8875104": 143080228,
     "0x887541c": 143081020
    },
-   "qualified": false,
-   "why": "data 0x8875104-0x887541c bytes differ; dd_face_panel is medium"
+   "qualified": true,
+   "why": ""
   },
   "dd_field": {
    "map": {
@@ -1198,8 +1200,8 @@
     "0x88760d0": 143084272,
     "0x8876110": 143084336
    },
-   "qualified": false,
-   "why": "func_08820138 is medium"
+   "qualified": true,
+   "why": ""
   },
   "dd_field_marks": {
    "map": {
@@ -1236,8 +1238,8 @@
     "0x8876cf0": 143087376,
     "0x8876d00": 143087392
    },
-   "qualified": false,
-   "why": "dd_fx_aura_halo is medium"
+   "qualified": true,
+   "why": ""
   },
   "dd_fx_beam": {
    "map": {
@@ -1294,8 +1296,8 @@
     "0x8876b10": 143086896,
     "0x8876b30": 143086928
    },
-   "qualified": false,
-   "why": "dd_fx_coinfly_update is small"
+   "qualified": true,
+   "why": ""
   },
   "dd_fx_counter": {
    "map": {
@@ -1304,8 +1306,8 @@
     "0x8876ad0": 143086832,
     "0x8876ae0": 143086848
    },
-   "qualified": false,
-   "why": "dd_fx_counter_update is medium"
+   "qualified": true,
+   "why": ""
   },
   "dd_fx_eyes": {
    "map": {
@@ -1314,8 +1316,8 @@
     "0x8876ce4": 143087364,
     "0x8876cec": 143087372
    },
-   "qualified": false,
-   "why": "dd_fx_eyes_update is medium"
+   "qualified": true,
+   "why": ""
   },
   "dd_fx_fade": {
    "map": {
@@ -1340,8 +1342,8 @@
     "0x8876a9c": 143086780,
     "0x8876ad0": 143086832
    },
-   "qualified": false,
-   "why": "dd_fx_flipup_update is small"
+   "qualified": true,
+   "why": ""
   },
   "dd_fx_fusion": {
    "map": {
@@ -1388,40 +1390,40 @@
     "0x8876af0": 143086864,
     "0x8876b10": 143086896
    },
-   "qualified": false,
-   "why": "dd_fx_throb_update is small"
+   "qualified": true,
+   "why": ""
   },
   "dd_fx_lpjump": {
    "map": {
     "0x8834418": 142818772,
     "0x8834aa0": 142820388
    },
-   "qualified": false,
-   "why": "dd_fx_lpjump_digit is medium"
+   "qualified": true,
+   "why": ""
   },
   "dd_fx_mark": {
    "map": {
     "0x8831c58": 142808712,
     "0x8832138": 142809948
    },
-   "qualified": false,
-   "why": "dd_fx_mark_update is small"
+   "qualified": true,
+   "why": ""
   },
   "dd_fx_note": {
    "map": {
     "0x884fd60": 142928500,
     "0x885036c": 142930044
    },
-   "qualified": false,
-   "why": "dd_fx_note_update is medium"
+   "qualified": true,
+   "why": ""
   },
   "dd_fx_nsea": {
    "map": {
     "0x884774c": 142895448,
     "0x8847d0c": 142896908
    },
-   "qualified": false,
-   "why": "dd_fx_nsea_update is medium"
+   "qualified": true,
+   "why": ""
   },
   "dd_fx_orb": {
    "map": {
@@ -1448,8 +1450,8 @@
     "0x8876e20": 143087680,
     "0x8876e2c": 143087692
    },
-   "qualified": false,
-   "why": "dd_fx_petal_update is medium"
+   "qualified": true,
+   "why": ""
   },
   "dd_fx_pyre": {
    "map": {
@@ -1466,8 +1468,8 @@
     "0x882c214": 142785484,
     "0x882c7a0": 142786872
    },
-   "qualified": false,
-   "why": "dd_fx_rays_update is medium"
+   "qualified": true,
+   "why": ""
   },
   "dd_fx_ring": {
    "map": {
@@ -1535,16 +1537,16 @@
     "0x8832138": 142809948,
     "0x883264c": 142811232
    },
-   "qualified": false,
-   "why": "dd_fx_spin_update is small"
+   "qualified": true,
+   "why": ""
   },
   "dd_fx_spiral": {
    "map": {
     "0x882ed38": 142796672,
     "0x882f728": 142799196
    },
-   "qualified": false,
-   "why": "dd_fx_spiral_update is medium"
+   "qualified": true,
+   "why": ""
   },
   "dd_fx_splash": {
    "map": {
@@ -1563,8 +1565,8 @@
     "0x8876a74": 143086740,
     "0x8876a8c": 143086764
    },
-   "qualified": false,
-   "why": "dd_fx_summon_update is medium"
+   "qualified": true,
+   "why": ""
   },
   "dd_fx_swirl": {
    "map": {
@@ -1587,18 +1589,20 @@
   "dd_fx_times": {
    "map": {
     "0x884ba1c": 142911320,
-    "0x884bdb0": 142912236
+    "0x884bdb0": 142912236,
+    "0x8870850": 143061284,
+    "0x8870b90": 143062116
    },
-   "qualified": false,
-   "why": "rodata 0x8870850-0x8870b90 size changed (0x340 -> 0x3ec)"
+   "qualified": true,
+   "why": ""
   },
   "dd_fx_toss": {
    "map": {
     "0x8834aa0": 142820388,
     "0x8835364": 142822276
    },
-   "qualified": false,
-   "why": "dd_fx_coin_bone is medium"
+   "qualified": true,
+   "why": ""
   },
   "dd_fx_trail": {
    "map": {
@@ -1625,8 +1629,8 @@
     "0x882f728": 142799196,
     "0x8830468": 142802568
    },
-   "qualified": false,
-   "why": "dd_fx_twist_update is medium"
+   "qualified": true,
+   "why": ""
   },
   "dd_hand": {
    "map": {
@@ -1635,8 +1639,8 @@
     "0x8874e24": 143079492,
     "0x8874ea0": 143079616
    },
-   "qualified": false,
-   "why": "dd_cobjs_init is large"
+   "qualified": true,
+   "why": ""
   },
   "dd_help_index": {
    "map": {
@@ -1735,8 +1739,8 @@
     "0x8877730": 143090000,
     "0x8877850": 143090288
    },
-   "qualified": false,
-   "why": "dd_lp_count is large"
+   "qualified": true,
+   "why": ""
   },
   "dd_lp_show": {
    "map": {
@@ -1849,8 +1853,8 @@
     "0x8874a58": 143078528,
     "0x8874a90": 143078584
    },
-   "qualified": false,
-   "why": "dd_test_main is small"
+   "qualified": true,
+   "why": ""
   },
   "dd_scene_mode": {
    "map": {

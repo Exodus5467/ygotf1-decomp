@@ -1,4 +1,5 @@
 // @range 0x08834AA0-0x08835364
+// @pool-eu 0x0886EA30 0x0886EA1C 0x0886EA3C
 /* Coin toss and die roll animations on layer 6: the coin or die model plays its throw animation
    once per result (up to two), the model turned so the result faces up near the end, with the
    throw and landing sounds. */

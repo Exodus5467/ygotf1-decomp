@@ -1,4 +1,5 @@
 // @range 0x0880D31C-0x0880E45C
+// @pool-eu 0x0886E600 0x0886E604
 // @data 0x08874E24-0x08874EA0
 /* Card objects: the setup of the pool and of the zone lists, and the layout of the two hands
    (cards fanned towards the camera, the one under the cursor raised, turned over when hidden). */

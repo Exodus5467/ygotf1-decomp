@@ -1,4 +1,5 @@
 // @range 0x0881EBA0-0x0881F0A8
+// @pool-eu 0x0886E980
 // @rodata 0x088701B4-0x088701B8
 /* Card picture/text popups queued as tasks (wait until the commentary and the camera are free)
    and the glow effect attached to the field cards (up to 512 at a time). */

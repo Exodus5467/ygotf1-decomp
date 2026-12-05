@@ -1,4 +1,5 @@
 // @range 0x08855B10-0x08857100
+// @pool-eu 0x0886F8A8 0x0886F8AC 0x0886F8B0 0x0886F8B4
 // @data 0x08877730-0x08877850
 /* The LP panel of the duel (dd_lp): its textures (lp_pnl01_j/02_j and digits in Japan,
    pnl_a00.ehf elsewhere), the object that counts the LP from one value to another, the panel

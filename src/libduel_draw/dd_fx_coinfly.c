@@ -1,4 +1,5 @@
 // @range 0x08835364-0x088357B0
+// @pool-eu 0x0886EA18 0x0886EA3C
 // @data 0x08876B10-0x08876B30
 /* The coin of the toss model flying in from one side of the field, spinning while it grows, then
    playing its spin animation with random clinks before shrinking away. */

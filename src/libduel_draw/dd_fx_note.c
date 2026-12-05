@@ -1,4 +1,5 @@
 // @range 0x0884FD60-0x0885036C
+// @pool-eu 0x0886F620 0x0886F62C 0x0886F624 0x0886F628
 /* Character effect "music notes" (m169_onp01.gim): one note at a time pops near bone 4 of the
    duel character's model, bobbing and tilted at random, faded in and out. */
 #include "libduel_draw.h"

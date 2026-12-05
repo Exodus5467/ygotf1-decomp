@@ -72,3 +72,9 @@ libduel_draw dd_cardback_win 0x08C56DD4
 # libduel_draw: dd_cutin_setup is longer in EU, the map put the next two functions one early
 libduel_draw dd_cutin_free 0x08804E8C
 libduel_draw dd_cutin_load 0x08804F2C
+# libduel_draw: the literal pool follows these two .rodata blocks, so the map does not give their ends
+libduel_draw dd_fx_times@0x8870850^ 0x0886F124
+libduel_draw dd_fx_times@0x8870b90 0x0886F464
+libduel_draw dd_chara@0x8870b90^ 0x0886F510
+libduel_draw dd_chara@0x8870c34 0x0886F5B4
+libduel_draw dd_lp_show@0x8870e90 0x0886F89C

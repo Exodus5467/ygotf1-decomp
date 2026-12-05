@@ -1,4 +1,5 @@
 // @range 0x0880C48C-0x0880D31C
+// @pool-eu 0x0886E608 0x0886E60C 0x0886E610
 /* Card objects, continued: fusion gathering (the cards fly to the middle), state bits and the
    per-object effect links, the queries "is anything still moving", the stack height of a pile,
    the counters of the monster zones and the stack of highlighted locations. */

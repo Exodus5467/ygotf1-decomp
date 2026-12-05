@@ -1,4 +1,5 @@
 // @range 0x0882ED38-0x0882F728
+// @pool-eu 0x0886EA44 0x0886EA48 0x0886EA4C 0x0886EAB0 0x0886EA98 0x0886EA9C 0x0886EA50 0x0886EAC0
 /* Effect: a card fading out while sparks spiral up from it and a glowing cylinder of light turns
    around it; 32 frames. */
 #define DD_FX
