@@ -203,10 +203,12 @@ void *dd_fx_glow_sprite(void *list, FxVec3 *pos, int alpha, FxVec4 *rect, FxMat4
 
 int dd_fx_glow_update(int phase, DdFxGlow *w)
 {
+    void *list;
+#if VERSION >= VERSION_EU
     DdFxArg *arg = w->arg;
     int run = arg->run;
+    int zz0;
     FxVec3 *pos;
-    void *list;
     float in;
     float out;
     float rot;
@@ -219,13 +221,118 @@ int dd_fx_glow_update(int phase, DdFxGlow *w)
     FxMat4 view;
     int i;
     int j;
-    int k;
     int n0;
+    int k;
     int n1;
     int n2;
     int n3;
     int n4;
     int n5;
+    int n6;
+    int n7;
+
+    dd_mtx_push_saved();
+    if (phase == 1)
+        dd_fx_glow_times(((int *)arg)[2], ((int *)arg)[3], arg->id, &w->delay, &w->len, &w->fade_in);
+    if (w->fade_in == 1)
+        in = dd_ease_lin(w->t, 8);
+    else
+        in = 1.0f;
+    if (w->len >= 0)
+        out = 1.0f - dd_ease_lin(w->t - (w->len - 16), 16);
+    else
+        out = 1.0f;
+    dd_mtx_billboard_cam(&cam);
+    sceVfpuMatrix4Copy(&proj, dd_chara_proj());
+    sceVfpuMatrix4Copy(&view, dd_chara_view());
+    sceVfpuMatrix4Mul(&vp, &view, &proj);
+    if (phase == 1) {
+        {
+            float r;
+
+            r = 5.0f;
+            sceVfpuVector4Set(&w->rect[0][0], -r, r, 0.0f, 1.0f);
+            sceVfpuVector4Set(&w->rect[0][1], r, -r, 0.0f, 1.0f);
+            r = 10.0f;
+            sceVfpuVector4Set(&w->rect[1][0], -r, r, 0.0f, 1.0f);
+            sceVfpuVector4Set(&w->rect[1][1], r, -r, 0.0f, 1.0f);
+            r = 15.0f;
+            sceVfpuVector4Set(&w->rect[2][0], -r, r, 0.0f, 1.0f);
+            sceVfpuVector4Set(&w->rect[2][1], r, -r, 0.0f, 1.0f);
+            r = 20.0f;
+            sceVfpuVector4Set(&w->rect[3][0], -r, r, 0.0f, 1.0f);
+            sceVfpuVector4Set(&w->rect[3][1], r, -r, 0.0f, 1.0f);
+            r = 25.0f;
+            sceVfpuVector4Set(&w->rect[4][0], -r, r, 0.0f, 1.0f);
+            sceVfpuVector4Set(&w->rect[4][1], r, -r, 0.0f, 1.0f);
+        }
+        for (zz0 = 0; zz0 < 4; zz0++)
+            for (n0 = 0; n0 < 2; n0++)
+                for (k = 0; k < 8; k++)
+                    w->ph_limb[zz0][n0][k] = RAND_ANGLE();
+        for (i = 0; i < 8; i++)
+            w->ph_spine[i] = RAND_ANGLE();
+        for (j = 0; j < 2; j++)
+            w->ph_head[j] = RAND_ANGLE();
+        for (i = 0; i < 2; i++)
+            for (j = 0; j < 2; j++)
+                w->ph_arm[i][j] = RAND_ANGLE();
+        w->ph_core = RAND_ANGLE();
+    }
+    if (w->wait == w->delay) {
+        list = EhPckt_Open(7, 0);
+        a150 = in * 150.0f * out;
+        a255 = in * 255.0f * out;
+        rot = (float)w->frame * 0.08726647f;
+        list = dd_tex_enable(list, 1, 1, 1, 0, 0, 1, 1);
+        list = dd_depth_enable(list, 1, 1);
+        list = dd_blend_enable(list, 1, 0, 2, 10, 0, 0xFFFFFFFF);
+        list = dd_tex_pack(list, 15);
+        list = EhPckt_GuAmbient(list, 0xFFFFFFFF);
+        EhGum_MatrixMode(2);
+        EhGum_PushMatrix();
+        EhGum_LoadIdentity();
+        {
+            int limb_bones[4][3] = { { 14, 15, 16 }, { 17, 18, 19 }, { 20, 21, 22 }, { 23, 24, 25 } };
+            FxVec3 limb[4][3];
+            FxVec3 q;
+
+            for (n1 = 0; n1 < 4; n1++)
+                for (j = 0; j < 3; j++)
+                    dd_slot_pos(limb_bones[n1][j], &limb[n1][j]);
+            for (i = 0; i < 4; i++) {
+                for (n1 = 0; n1 < 2; n1++) {
+                    if (i < 2)
+                        rect = n1 < 1 ? w->rect[2] : w->rect[3];
+                    else
+                        rect = w->rect[1];
+                    for (k = 0; k < 8; k++) {
+                        unsigned int a = (float)a150 * (0.8f + 0.2f * sinf(w->ph_limb[i][n1][k] + rot));
+
+                        vec3_lerp(&q, &limb[i][n1], &limb[i][n1 + 1], (float)k / 8.0f);
+#else
+    FxVec3 *pos;
+    DdFxArg *arg = w->arg;
+    int run = arg->run;
+    float in;
+    float out;
+    float rot;
+    unsigned int a150;
+    unsigned int a255;
+    FxVec4 *rect;
+    FxMat4 cam;
+    FxMat4 vp;
+    FxMat4 proj;
+    FxMat4 view;
+    int i;
+    int j;
+    int n0;
+    int k;
+    int n1;
+    int n2;
+    int n3;
+    int n5;
+    int n4;
     int n6;
     int n7;
 
@@ -308,6 +415,7 @@ int dd_fx_glow_update(int phase, DdFxGlow *w)
                         unsigned int a = (float)a150 * (0.8f + 0.2f * sinf(w->ph_limb[i][j][k] + rot));
 
                         vec3_lerp(&q, &limb[i][j], &limb[i][j + 1], (float)k / 8.0f);
+#endif
                         list = dd_fx_glow_sprite(list, &q, a, rect, &cam, &vp);
                     }
                 }
@@ -376,11 +484,18 @@ int dd_fx_glow_update(int phase, DdFxGlow *w)
             vec3_lerp(&core[1], &core[1], &core[2], 0.5f);
             vec3_lerp(pc, &core[1], &core[0], 1.1f);
             list = dd_blend_enable(list, 1, 0, 6, 10, 0, 0xFFFFFFFF);
+#if VERSION >= VERSION_EU
+            for (n7 = 0; n7 < 1; n7++) {
+                in = 0.8f * (float)a255;
+                list = dd_fx_glow_sprite(list, &c, (unsigned int)(in * (0.8f + 0.2f * sinf(w->ph_core + rot))), w->rect[3], &cam, &vp);
+            }
+#else
             pos = &c;
             for (n7 = 0; n7 < 1; n7++) {
                 in = 0.8f * (float)a255;
                 list = dd_fx_glow_sprite(list, pos++, (unsigned int)(in * (0.8f + 0.2f * sinf(w->ph_core + rot))), w->rect[3], &cam, &vp);
             }
+#endif
         }
         EhGum_PopMatrix();
         EhPckt_Close(list);

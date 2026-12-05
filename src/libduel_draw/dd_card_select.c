@@ -539,6 +539,14 @@ void *dd_sel_draw_item(void *dl, int i, int x, int y)
 }
 
 /* sort and filter bar, scroll bar and the OK button */
+#if VERSION >= VERSION_EU
+int YgSys_GetLang(void);
+/* EU: a narrower button font in language 2 */
+#define SEL_BUTTON_FONT()                  do {                                       if (YgSys_GetLang() == 2)                  YgFont_SetSize(10, 12);            else                                       YgFont_SetSize(12, 12);        } while (0)
+#else
+#define SEL_BUTTON_FONT() YgFont_SetSize(0xC, 0xC)
+#endif
+
 void *dd_sel_draw_after(void *dl, int x0, int y0, int w0, int h0)
 {
     DdSel *s = &dd_sel;
@@ -549,7 +557,8 @@ void *dd_sel_draw_after(void *dl, int x0, int y0, int w0, int h0)
     int cx = d->w - 9;
     unsigned short *t = dd_text(0x2D);
     void *gim;
-    int px, bw, pos, size, tw, n, bx, by;
+    int by;
+    int px, bw, pos, size, tw, n, bx;
 
     YgFont_SetEhPckt(dl);
     YgFont_SetSize(0xC, 0xC);
@@ -599,14 +608,14 @@ void *dd_sel_draw_after(void *dl, int x0, int y0, int w0, int h0)
     cx = x + cx / 2;
     {
         int ty = y + 0xAE;
-        YgFont_SetSize(0xC, 0xC);
+        SEL_BUTTON_FONT();
         if (s->min == 0 && s->max == 0)
             t = dd_text(0x31);
         else
             t = dd_text(0x16);
         tw = (YgFont_GetStrWidth(t) >> 6) + 2;
         list = YgSelWnd_DrawButton(list, &s->list, cx - 0x1E, ty - 6, 0, s->done != 0);
-        YgFont_SetSize(0xC, 0xC);
+        SEL_BUTTON_FONT();
         if (dd_sel_can_accept() != 0)
             YgFont_SetDefaultColor(0xFF000000);
         else
@@ -724,8 +733,13 @@ int dd_sel_icons_of(int *out, int attr)
     n = 0;
     for (i = 0; i < 11; i++) {
         if (attr & tab.v[i][0]) {
+#if VERSION >= VERSION_EU
+            out[n] = tab.v[i][1];
+            n++;
+#else
             n++;
             *out++ = tab.v[i][1];
+#endif
             if (n > 1)
                 break;
         }
@@ -848,10 +862,17 @@ void *dd_sel_sort_draw_item(void *dl, int i, int x, int y)
         if (gim != 0)
             list = EhGimPckt_SetTextureSimple(list, gim);
         list = dd_sel_draw_dir(list, (int)r[0], (int)r[1], !s->dir);
+#if VERSION >= VERSION_EU
+        for (k = 0; k < 4; k++) {
+            r[k * 3] -= 4.0f;
+            r[k * 3 + 1] -= 4.0f;
+        }
+#else
         for (k = 0; k < 12; k += 3) {
             r[k] -= 4.0f;
             r[k + 1] -= 4.0f;
         }
+#endif
         list = EhPckt_GuAmbientColor(list, 0x80FFFFFF);
         list = dd_wline_sprite(list, 0, &r[0], &r[6]);
         list = EhPckt_GuAmbientColor(list, 0xFFFFFFFF);

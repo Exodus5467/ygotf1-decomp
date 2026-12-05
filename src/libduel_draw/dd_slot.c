@@ -142,10 +142,23 @@ DdCobj *dd_cobj_find(int player, int zone, int uid)
 
     if (o == head)
         return 0;
+#if VERSION >= VERSION_EU
+    /* EU: uid 0 takes the first object */
+    do {
+        if (uid == 0)
+            break;
+        if (o->uid == uid)
+            break;
+    } while ((o = o->next) != head);
+    if (o == head)
+        return 0;
+    return o;
+#else
     o = dd_cobj_scan(head, o, uid);
     if (o == head)
         return 0;
     return o;
+#endif
 }
 
 void dd_zone_rebuild(int player, int keep);
@@ -154,12 +167,12 @@ void dd_zone_rebuild(int player, int keep);
 void dd_zone_sync(int player, int zone)
 {
     DdCobjs *b = &dd_cobjs;
-    DdUidFn uid_of;
     int n;
     DdCobj *head;
     DdCobj *o;
     DdCobj *p = 0;
     int i;
+    DdUidFn uid_of;
     int uid;
     int id;
 
@@ -225,17 +238,22 @@ void dd_zone_sync(int player, int zone)
 }
 
 extern const int dd_pile_zones[5];     /* const: its loads are scheduled across the list stores; 0x08874E10 13, 12, 11, 14, 15 */
+#if VERSION >= VERSION_EU
+#define PILE_ZONE(k) (((int *)dd_pile_zones)[k])   /* EU reloads it after the calls */
+#else
+#define PILE_ZONE(k) dd_pile_zones[k]
+#endif
 
 /* rebuilds the piles of a player from the engine's lists, reusing the objects by uid; the unlink and
    add_tail are inline here. Reads tmp.uid when every pile was empty (as the original). */
 void dd_zone_rebuild(int player, int redraw)
 {
     DdCobj tmp;
-    int k;
+    int i;
     DdCobj *last;
+    int k;
     DdUidFn uid_of;
     int n;
-    int i;
     DdCobj *o;
     unsigned short uid;
     int id;
@@ -255,7 +273,7 @@ void dd_zone_rebuild(int player, int redraw)
         }
     }
     for (k = 0; k < 5; k++) {
-        switch (dd_pile_zones[k]) {
+        switch (PILE_ZONE(k)) {
         case 13: uid_of = dv_zone_d_uid; n = dv_n_d(player); break;
         case 12: uid_of = dv_zone_c_uid; n = dv_n_18(player); break;
         case 11: uid_of = dv_hand_uid; n = dv_n_hand(player); break;
@@ -264,7 +282,7 @@ void dd_zone_rebuild(int player, int redraw)
         default: continue;
         }
         {
-        DdCobj *head = dd_zone_list(player, dd_pile_zones[k]);
+        DdCobj *head = dd_zone_list(player, PILE_ZONE(k));
         for (i = 0; i < n; i++) {
             uid = uid_of(player, i);
             id = dv_list_id(uid);
@@ -282,7 +300,7 @@ void dd_zone_rebuild(int player, int redraw)
             o->prev->next = o->next;
             o->next->prev = o->prev;
             o->prev = o->next = 0;
-            zone = dd_pile_zones[k];
+            zone = PILE_ZONE(k);
             o->prev = head->prev;
             o->next = head;
             o->prev->next = o;

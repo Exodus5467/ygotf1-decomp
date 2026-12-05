@@ -157,7 +157,15 @@ int dd_hook_true(void *c)
 
 int dd_hook_8147d0(void *c)
 {
+#if VERSION >= VERSION_EU
+    switch (voice_is_playing(c)) {
+    case 0:
+        return 0;
+    }
+    return 1;
+#else
     return voice_is_playing(c) != 0;
+#endif
 }
 
 /* material of "duel_disc_02.iff": the deck texture, or texturing off */

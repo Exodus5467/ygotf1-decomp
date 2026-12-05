@@ -1,4 +1,5 @@
 // @range 0x088546C4-0x08854C44
+// @pool-eu 0x0886F5B4 0x0886F5E0 0x0886F5DC 0x0886F5B8 0x0886F5BC 0x0886F5D4 0x0886F5C0 0x0886F62C 0x0886F628
 /* Character effect "sparkles": pairs of small sparks (PT88_R_a.gim) rising from around the
    character's feet, 32 alive at once. */
 #include "libduel_draw.h"
@@ -115,10 +116,17 @@ int dd_fx_sparkle_update(int phase, DdFxSparkle *w)
         }
     }
     n = phase == 1 ? 32 : 1;
+#if VERSION >= VERSION_EU
+    for (k = 0; k < n; k++) {
+        p = &w->pair[w->cur];
+        p->flags |= 1;
+        p->t = n - 1 - k;
+#else
     for (i = 0; i < n; i++) {
         p = &w->pair[w->cur];
         p->flags |= 1;
         p->t = n - 1 - i;
+#endif
         for (j = 0; j < 2; j++) {
             s = &p->s[j];
             ang = RANDF() * 6.2831855f;

@@ -1,5 +1,6 @@
 // @range 0x08842824-0x08843248
 // @rodata 0x08870820-0x08870850
+// @pool-eu 0x0886F4C8 0x0886F4CC 0x0886F4F4 0x0886F500 0x0886F4D0 0x0886F4D4 0x0886F4D8
 // @data 0x08876BD0-0x08876BF0
 /* Effects 51 and 55-62: at a node of the card model, a ring that refracts the screen behind it (16
    growing copies) and a glowing flat diamond (task of 0xAB4 bytes). */
@@ -216,6 +217,12 @@ int dd_ripple_update(int phase, DdRippleFx *d)
             d->dia[3][l].z = -z;
             d->dia[4][l] = d->dia[0][l];
         }
+#if VERSION >= VERSION_EU
+        for (l = 0; l < 5; l++) {
+            d->dia_idx[l * 2] = l * 3;
+            d->dia_idx[l * 2 + 1] = l * 3 + 1;
+        }
+#else
         d->dia_idx[0] = 0;
         d->dia_idx[1] = 1;
         d->dia_idx[2] = 3;
@@ -226,6 +233,7 @@ int dd_ripple_update(int phase, DdRippleFx *d)
         d->dia_idx[7] = 10;
         d->dia_idx[8] = 12;
         d->dia_idx[9] = 13;
+#endif
     }
     if (d->grow == d->grow_end) {
         list = EhPckt_Open(7, 0);

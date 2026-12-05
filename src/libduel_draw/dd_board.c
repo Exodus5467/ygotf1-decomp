@@ -1,5 +1,6 @@
 // @range 0x0880E45C-0x0880FCFC
 // @rodata 0x0886FE64-0x0886FE80
+// @pool-eu 0x0886E600 0x0886E5F8 0x0886E5FC
 // @data 0x08874EA0-0x08874F70
 /* Drawing of the field and of the card objects: the layer setup, the field sheet model, the
    deck/extra/graveyard piles (a pile model with the top card on it and the count), every card
@@ -168,7 +169,7 @@ void dd_board_piles(void)
     DdCobjs *b = &dd_cobjs;
     DdZones4 zones = *(DdZones4 *)dd_board_piles_z;
     int p;
-    unsigned int k;
+    int k;
     int zone;
     int n;
     int card;
@@ -183,7 +184,7 @@ void dd_board_piles(void)
     EhGum_MatrixMode(2);
     EhGum_PushMatrix();
     for (p = 0; p < 2; p++) {
-        for (k = 0; k < 4; k++) {
+        for (k = 0; (unsigned int)k < 4; k++) {
             zone = zones.z[k];
             scale = 1.0f;
             card = 0;
@@ -262,7 +263,7 @@ void dd_board_cards(void)
     DdLoc cur;
     DdLoc cur2;
     int p;
-    unsigned int k;
+    int k;
     DdCobj *head;
     DdCobj *o;
     DdCobj *cur_o;
@@ -285,7 +286,7 @@ void dd_board_cards(void)
     EhGum_PushMatrix();
     for (p = 0; p < 2; p++) {
         at.player = p;
-        for (k = 0; k < 16; k++) {
+        for (k = 0; (unsigned int)k < 16; k++) {
             at.zone = zones.v[k];
             cur_o = 0;
             head = dd_zone_list(at.player, at.zone);
@@ -558,7 +559,7 @@ void dd_board_pile_count(int n)
     list = EhPckt_GuEnable(list, 4);
     list = EhPckt_GuBlendFunc(list, 0, 2, 3, 0, 0);
     list = EhPckt_GuTexFunc(list, 0, 1);
-    for (; *c; c++, x += 7) {
+    for (; *c; x += 7, c++) {
         list = EhPckt_GuSpriteMode(list, 7, 9, 7, 9);
         list = EhPckt_GuDrawSprite(list, x, y, 0, (*c - '0') * 7, 0, 0, 0);
     }

@@ -1,4 +1,5 @@
 // @range 0x08810758-0x08811718
+// @pool-eu 0x0886E600
 /* ATK/DEF of the monsters drawn over the field (animated when they change, blue when they rise,
    red when they fall), the selection count marker over a card, and small helpers. */
 #include "dd_d1.h"
@@ -68,15 +69,15 @@ static inline DdI2 dd_rgba_words(DdRgba *a, DdRgba *b)
 /* ATK and DEF of the monster at `at`, projected above its card at pos */
 void *dd_counter_draw(void *list, DdPos at, DdXyzw *pos)
 {
+    DdZoneAnim *za;
     DdXyzw p;
     DdMtx vp;
     DdXyzw s;
     DdMtx view;
     DdMtx proj;
+    DdCobjs *b = &dd_cobjs;
     DdXyzw off;
     DdMtx m;
-    DdCobjs *b = &dd_cobjs;
-    DdZoneAnim *za;
     unsigned short txt[16];
     DdI2 val;
     DdI2 col;
@@ -84,8 +85,8 @@ void *dd_counter_draw(void *list, DdPos at, DdXyzw *pos)
     DdRgba cb;
     int changed;
     unsigned short *c;
-    int k;
     int x;
+    int k;
     int y;
     int ty;
 
@@ -155,7 +156,11 @@ void *dd_counter_draw(void *list, DdPos at, DdXyzw *pos)
             x = (int)(s.x - (float)(w * YgSys_wcslen(c) / 2));
             ty = y + k * h;
             list = EhPckt_GuAmbientColor(list, col.v[k]);
+#if VERSION >= VERSION_EU
+            for (; *c; x += w, c++) {
+#else
             for (; *c; c++, x += w) {
+#endif
                 list = EhPckt_GuSpriteMode(list, 7, 9, w, h);
                 list = EhPckt_GuDrawSprite(list, x, ty, 0, (*c - '0') * 7, 0, 0, 0);
             }

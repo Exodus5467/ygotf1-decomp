@@ -39,16 +39,29 @@ int func_08822E30(int player, int zone, int kind, int layer);
 void func_08823068(int h);
 
 /* clears the marks */
+/* EU indexes the rows, JP/US walk a pointer */
+#if VERSION >= VERSION_EU
+#define MARK_ROW m->task[p]
+#else
+#define MARK_ROW t
+#endif
+
 void func_08822B0C(void)
 {
+#if VERSION >= VERSION_EU
+    DdMarks *m = &dd_marks;
+#else
     int *t = dd_marks.task[0];
+#endif
     int p, i;
 
     memset(&dd_marks, 0, sizeof(DdMarks));
     for (p = 0; p < 2; p++) {
         for (i = 0; i < 16; i++)
-            t[i] = -1;
+            MARK_ROW[i] = -1;
+#if VERSION < VERSION_EU
         t += 16;
+#endif
     }
 }
 
@@ -57,27 +70,39 @@ void func_08822B90(void)
 {
     int p;
     DdZone i;
+#if VERSION >= VERSION_EU
+    DdMarks *m = &dd_marks;
+#else
     int *t = dd_marks.task[0];
+#endif
 
     for (p = 0; p < 2; p++) {
         for (i = 0; i < 16; i++) {
-            if (t[i] != -1) {
-                dd_task_pause(t[i]);
-                t[i] = -1;
-                t[i + 32] = 0;
+            if (MARK_ROW[i] != -1) {
+                dd_task_pause(MARK_ROW[i]);
+                MARK_ROW[i] = -1;
+                MARK_ROW[i + 32] = 0;
             }
         }
+#if VERSION < VERSION_EU
         t += 16;
+#endif
     }
 }
 
 /* per frame: one mark per zone that the duel marks (or that can't be used), except under the cursor */
 void func_08822C2C(void)
 {
+#if VERSION >= VERSION_EU
+    DdMarks *m = &dd_marks;
+#else
     int *t = dd_marks.task[0];
+#endif
     DdLoc cur;
     unsigned short mk[2][11];
+#if VERSION < VERSION_EU
     unsigned short *row;
+#endif
     int p;
     DdZone z;
     int kind;
@@ -86,7 +111,12 @@ void func_08822C2C(void)
 
     dd_cursor_get(&cur);
     dv_slot_markers(cur.player, cur.zone, mk);
+#if VERSION >= VERSION_EU
+#define row mk[p]
+    for (p = 0; p < 2; p++) {
+#else
     for (p = 0, row = mk[0]; p < 2; p++) {
+#endif
         for (z = 0; z <= 10; z++) {
             kind = (unsigned char)row[z];
             layer = 0;
@@ -97,28 +127,36 @@ void func_08822C2C(void)
                 layer = 3;
             }
             if (kind != 0 && (z != cur.zone || p != cur.player || (unsigned char)kind == 7)) {
-                if ((t + 32)[z] != kind || (t + 64)[z] != layer) {
-                    func_08823068(t[z]);
-                    t[z] = -1;
-                    t[z + 32] = 0;
-                    t[z + 64] = 0;
+#if VERSION >= VERSION_EU
+                if (m->kind[p][z] != kind || m->layer[p][z] != layer) {
+#else
+                if ((MARK_ROW + 32)[z] != kind || (MARK_ROW + 64)[z] != layer) {
+#endif
+                    func_08823068(MARK_ROW[z]);
+                    MARK_ROW[z] = -1;
+                    MARK_ROW[z + 32] = 0;
+                    MARK_ROW[z + 64] = 0;
                 }
-                if (t[z] == -1) {
-                    t[z] = func_08822E30(p, z, kind, layer);
-                    t[z + 32] = kind;
-                    t[z + 64] = layer;
+                if (MARK_ROW[z] == -1) {
+                    MARK_ROW[z] = func_08822E30(p, z, kind, layer);
+                    MARK_ROW[z + 32] = kind;
+                    MARK_ROW[z + 64] = layer;
                 }
             } else {
-                if (t[z] != -1) {
-                    func_08823068(t[z]);
-                    t[z] = -1;
-                    t[z + 32] = 0;
-                    t[z + 64] = 0;
+                if (MARK_ROW[z] != -1) {
+                    func_08823068(MARK_ROW[z]);
+                    MARK_ROW[z] = -1;
+                    MARK_ROW[z + 32] = 0;
+                    MARK_ROW[z + 64] = 0;
                 }
             }
         }
+#if VERSION >= VERSION_EU
+#undef row
+#else
         row += 11;
         t += 16;
+#endif
     }
 }
 

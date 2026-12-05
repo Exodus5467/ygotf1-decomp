@@ -427,6 +427,38 @@ int dd_dice_update(void)
     return !func_08825728();
 }
 
+#if VERSION >= VERSION_EU
+unsigned int *dd_dice_draw(unsigned int *list, int x, int y)
+{
+    DdDice *d = &dd_dice;
+    MenuWidget *w = dd_dice.menu;
+    int i;
+    int inner = w->def.w - w->def.pad_l - w->def.pad_r - 9;
+    int cx = x + (inner - dd_dice.n_picked * 40) / 2;
+    unsigned short face;
+    int px;
+
+    for (i = 0; i < d->n_picked; i++)
+        list = dd_die_tex(list, cx + i * 40, y, 40, 40, d->picked[i], 0.7f);
+    if (d->state == 0) {
+        face = w->scroll + w->cursor;
+        px = x + (inner - 100) / 2;
+        list = EhPckt_GuTexFunc(list, 0, 0);
+        list = YgSelWnd_DrawSelectCsr(list, w, px + 4, y + 44, 92, 92);
+        list = EhPckt_GuAmbientColor(list, 0xFFFFFFFF);
+        list = EhPckt_GuTexFilter(list, 0, 1);
+        list = dd_die_tex(list, px, y + 40, 100, 100, face + 1, 1.5f);
+        list = EhPckt_GuDisable(list, 1);
+        list = EhGimPckt_SetTextureSimple(list, w->icon_gim);
+        list = YgSelWnd_DrawScrollTriangle(list, px, y + 88, 2);
+        list = YgSelWnd_DrawScrollTriangle(list, px + 100, y + 88, 3);
+        list = EhPckt_GuEnable(list, 1);
+    }
+    if (d->state == 1)
+        list = dd_dice_ok_draw(list, x + inner / 2, y + 60);
+    return list;
+}
+#else
 unsigned int *dd_dice_draw(unsigned int *list, int x, int y)
 {
     DdDice *d = &dd_dice;
@@ -457,6 +489,7 @@ unsigned int *dd_dice_draw(unsigned int *list, int x, int y)
         list = dd_dice_ok_draw(list, x0 + inner / 2, y + 60);
     return list;
 }
+#endif
 
 void dd_dice_ok_open(void)
 {

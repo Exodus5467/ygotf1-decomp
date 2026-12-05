@@ -116,6 +116,61 @@ int dd_fx_lines_start(DdFxArg *arg, void *a, void *b)
 
 int dd_fx_lines_update(int phase, DdFxLines *w)
 {
+#if VERSION >= VERSION_EU
+    float in;
+    void *list;
+    DdFxArg *arg = w->h.arg;
+    int run = arg->run;
+    float out;
+    float fr;
+    float rad;
+    float tv;
+    float fc;
+    float ang;
+    float sn;
+    float dist;
+    float s;
+    float r;
+    float k;
+    float cw;
+    float ch;
+    DdLinesPart *pj;
+    unsigned int alpha;
+    unsigned int c;
+    DdLinesSpark *sp;
+    DdLinesFlare *f;
+    FxVtx *v;
+    FxVec3 p;
+    int i;
+    int i3;
+    int i2;
+    int j;
+    int j2;
+    DdLinesSpark *sq;
+    int j3;
+
+    dd_cam_default(7, 0xF0, 0x88);
+    if (phase == 1)
+        dd_fx_lines_times(arg->id, &w->h.delay, &w->h.len);
+    in = dd_ease_lin(w->h.t, 16);
+    out = dd_ease_lin_inv(w->h.t - (w->h.len - 16), 16);
+    dd_cue_se_at(0x6237, w->h.wait, w->h.delay, 16, &w->se, 1);
+    dd_cue_bgm_fade(0x6237, w->h.t, w->h.len - 16, 16, &w->se, 2);
+    if (phase == 1) {
+        k = -500.0f;
+        for (i = 0; i < 33; i++) {
+            fr = (float)i / 32.0f;
+            rad = 800.0f + fr * k;
+            tv = fr * 0.2f;
+            alpha = (1.0f - sinf(fr * 1.5707964f)) * 200.0f;
+            c = alpha << 24 | 0xFFB982;
+            for (j3 = 0; j3 < 33; j3++) {
+                fc = (float)j3 / 32.0f;
+                ang = fc * 6.2831855f;
+                sn = sinf(ang);
+                ang = cosf(ang);
+                v = &w->ring[i][j3];
+#else
     DdFxArg *arg = w->h.arg;
     int run = arg->run;
     void *list;
@@ -169,6 +224,7 @@ int dd_fx_lines_update(int phase, DdFxLines *w)
                 sn = sinf(ang);
                 ang = cosf(ang);
                 v = &w->ring[i][j];
+#endif
                 v->u = fc * 6.0f;
                 v->v = tv;
                 v->color = c;

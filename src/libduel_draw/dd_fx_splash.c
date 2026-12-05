@@ -1,4 +1,5 @@
 // @range 0x0885036C-0x088513A4
+// @pool-eu 0x0886F600 0x0886F628 0x0886F604 0x0886F608 0x0886F634 0x0886F60C 0x0886F610 0x0886F614 0x0886F618 0x0886F61C 0x0886F62C
 // @data 0x08876DA0-0x08876DB8
 /* Character effect "splash" (a 420-frame loop): during two windows of the loop, water hits two
    fixed points and spawns spreading ripples (sen_07.gim), rising spray rings (nsea.gim) and
@@ -146,6 +147,21 @@ int dd_fx_splash_update(int phase, DdFxSplash *w)
         pos = *(FxVec3 *)&b;
     }
     if (phase == 1) {
+#if VERSION >= VERSION_EU
+        for (j = 0; j < 17; j++) {
+            f = (float)j / 16.0f * 6.2831855f;
+            u = (float)j / 16.0f * 3.0f;
+            sn = sinf(f);
+            cs = cosf(f);
+            w->ripple_v[j][0].u = u; w->ripple_v[j][0].v = 0.0f; w->ripple_v[j][0].color = 0xFFFFFF;
+            w->ripple_v[j][0].x = sn * 0.5f; w->ripple_v[j][0].y = 0.0f; w->ripple_v[j][0].z = cs * 0.5f;
+            w->ripple_v[j][1].u = u; w->ripple_v[j][1].v = 0.24000001f; w->ripple_v[j][1].color = 0x30FFFFFF;
+            w->ripple_v[j][1].x = sn * 1.7f; w->ripple_v[j][1].y = 0.0f; w->ripple_v[j][1].z = cs * 1.7f;
+            w->ripple_v[j][2].u = u; w->ripple_v[j][2].v = 0.3f; w->ripple_v[j][2].color = 0xFFFFFF;
+            w->ripple_v[j][2].x = sn * 2.0f; w->ripple_v[j][2].y = 0.0f; w->ripple_v[j][2].z = cs * 2.0f;
+            w->ripple_idx[j * 2] = j * 3;
+            w->ripple_idx[j * 2 + 1] = j * 3 + 1;
+#else
         for (i = 0; i < 17; i++) {
             f = (float)i / 16.0f * 6.2831855f;
             u = (float)i / 16.0f * 3.0f;
@@ -159,6 +175,7 @@ int dd_fx_splash_update(int phase, DdFxSplash *w)
             w->ripple_v[i][2].x = sn * 2.0f; w->ripple_v[i][2].y = 0.0f; w->ripple_v[i][2].z = cs * 2.0f;
             w->ripple_idx[i * 2] = i * 3;
             w->ripple_idx[i * 2 + 1] = i * 3 + 1;
+#endif
         }
     }
     if (on == 1) {

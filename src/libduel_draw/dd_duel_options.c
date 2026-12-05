@@ -322,6 +322,142 @@ int opt_update(void)
    at the bottom a nine-piece help box and the help line of the current row */
 void *opt_draw(void *list)
 {
+#if VERSION >= VERSION_EU
+    int first = 0;
+    Options *c = options;
+    char gims[2][64] = { "m_menu_panel01.gim", "menu_opt01.gim" };
+    int piece;
+    char gims_alt[2][64] = { "m_menu_panel02.gim", "menu_opt02.gim" };
+    OptRect spr[27] = {
+        { 0, 0, 6, 24 }, { 6, 0, 1, 24 }, { 17, 0, 3, 24 },
+        { 0, 0, 6, 24 }, { 6, 0, 1, 24 }, { 17, 0, 3, 24 },
+        { 0, 10, 6, 1 }, { 6, 10, 1, 1 }, { 17, 10, 3, 1 },
+        { 0, 0, 4, 14 }, { 4, 0, 1, 14 }, { 31, 0, 1, 14 },
+        { 10, 12, 1, 1 }, { 48, 0, 8, 12 }, { 56, 0, 8, 12 },
+        { 32, 16, 6, 12 }, { 38, 16, 6, 12 }, { 32, 0, 4, 4 },
+        { 38, 0, 1, 4 }, { 40, 0, 5, 4 }, { 32, 6, 4, 1 },
+        { 38, 6, 1, 1 }, { 40, 6, 5, 1 }, { 32, 8, 4, 5 },
+        { 38, 8, 1, 5 }, { 40, 8, 5, 5 }, { 48, 12, 16, 14 },
+    };
+    int style[4] = { 8, 9, 10, 11 };
+    /* piece being drawn (the switches below leave them as they were for an index none of their cases covers) */
+    short x = 131;
+    short y = 34;
+    short rw = 218;
+    short rh = 17;
+    short sel_group = 0;
+    unsigned char found = 0;
+    unsigned char tab[4] = { 0, 0, 0, 1 };
+    short n = 0;
+    short top[4];
+    short rows[4] = { 1, 1, 4, 5 };
+    unsigned char cur = c->cursor;
+    short gx[4];
+    short gy[4];
+    int g, i, k;
+    short sel_row;
+    unsigned char sel;
+    short pieces;
+    short u, v;
+    short base_x, base_y, mw, mh;
+
+#if VERSION >= VERSION_US
+    YgSys_GetLang();
+#endif
+    if (c->full == 1)
+        first = 2;
+    if (YgSys_GetLang() != 0) {
+        rows[2] = 3;
+        if (c->cursor > 2)
+            cur = c->cursor - 1;
+    }
+    if (c->full == 1) {
+        c->panel_gim = EhFolder_SearchFile(c->pack, gims_alt[0], 0);
+        c->opt_gim = EhFolder_SearchFile(c->pack, gims_alt[1], 0);
+    } else {
+        c->panel_gim = EhFolder_SearchFile(c->pack, gims[0], 0);
+        c->opt_gim = EhFolder_SearchFile(c->pack, gims[1], 0);
+    }
+    /* group and row of the cursor */
+    for (g = 0; g < 4; g++, sel_group++) {
+        if (rows[g] < 2) {
+            sel_row = 0;
+            if (cur == n)
+                break;
+            sel_row++;
+            n++;
+        } else {
+            sel_row = 1;
+            for (k = 0; k < rows[g] - 1; k++) {
+                if (cur != n) {
+                    sel_row++;
+                    n++;
+                    continue;
+                }
+                found = 1;
+                break;
+            }
+        }
+        if (found)
+            break;
+    }
+    /* group positions */
+    for (g = first; g < 4; g++) {
+        if (g == first)
+            top[g] = 0;
+        else
+            top[g] = top[g - 1] + rows[g - 1];
+        gx[g] = 131;
+        gy[g] = top[g] * 17 + 34 + g * 6;
+#if VERSION >= VERSION_US
+        if (YgSys_GetLang() != 0)
+            gy[g] = top[g] * 17 + 42 + g * 6;
+#endif
+    }
+    for (; first < 4; first++) {
+        pieces = rows[first] == 1 ? 3 : 9;
+
+        /* frame */
+        for (piece = 0; piece < pieces; piece++) {
+            u = spr[piece].u + style[first] % 6 * 20;
+            v = spr[piece].v + style[first] / 6 * 24;
+            list = opt_tex(list, c->panel_gim);
+            switch (piece % 3) {
+            case 0:
+                rw = spr[piece].w;
+                x = spr[piece].u + 131;
+                break;
+            case 1:
+                x = spr[piece].u + 131;
+                rw = 218 - (spr[0].w + spr[2].w);
+                break;
+            case 2:
+                rw = spr[piece].w;
+                x = 349 - rw;
+                break;
+            }
+            switch (piece / 3) {
+            case 0:
+                y = gy[first];
+                rh = spr[piece].h;
+                break;
+            case 2:
+                y = gy[first] + 10;
+                rh = rows[first] * 17 - 10;
+                break;
+            case 1:
+                rh = spr[piece].h;
+                y = gy[first] + (rows[first] - 1) * 17;
+                break;
+            }
+            list = EhPckt_GuSpriteMode(list, spr[piece].w, spr[piece].h, rw, rh);
+            list = EhPckt_GuDrawSprite(list, x, y, 0, u, v, 0, 0);
+        }
+        /* tab of the group title */
+        if (rows[first] > 1) {
+            y = gy[first] + 4;
+            for (i = 0; (unsigned int)i < 3; i++) {
+#else
     int piece;
     Options *c = options;
     int first = 0;
@@ -456,6 +592,7 @@ void *opt_draw(void *list)
         if (rows[first] > 1) {
             y = gy[first] + 4;
             for (i = 0; i < 3; i++) {
+#endif
                 int tu = spr[(unsigned int)(9 + i)].u;
                 int bx;
 
@@ -600,11 +737,11 @@ char opt_msg_files[6][0x40] = {
 #endif
 void *opt_row(void *list, Options *c, int group, int row, unsigned char sel, int x, int y, int w, int h)
 {
-    OptValues *v;
-    int kind;
-    unsigned int color;
     int ty;
+    OptValues *v;
     int id;
+    unsigned int color;
+    int kind;
     int tx;
     unsigned char level;
     unsigned char sel2;
@@ -620,7 +757,7 @@ void *opt_row(void *list, Options *c, int group, int row, unsigned char sel, int
         tx = x + 8;
         ty = y + 5;
     } else {
-        tx = x + 16;
+        tx = x + EUV(16, 10);
         ty = y + 5 + row * 17;
     }
     switch (group) {
@@ -633,7 +770,7 @@ void *opt_row(void *list, Options *c, int group, int row, unsigned char sel, int
     case 1:
         id = row + 2;
 #if VERSION >= VERSION_US
-        w = 120;
+        w = EUV(120, 123);
 #endif
         break;
     case 2:
@@ -648,12 +785,12 @@ void *opt_row(void *list, Options *c, int group, int row, unsigned char sel, int
         if (YgSys_GetLang() != 0 && id > 3)
             id++;
         if (id > 3)
-            w = 75;
+            w = EUV(75, 92);
 #endif
         break;
     case 3:
 #if VERSION >= VERSION_US
-        w = 112;
+        w = EUV(112, 122);
 #endif
         switch (row) {
         default:
@@ -752,7 +889,7 @@ void *opt_row(void *list, Options *c, int group, int row, unsigned char sel, int
             list = opt_arrows_draw(list, c, cx - VER(16, 12), ty, val, max);
         break;
     case 3:
-        cx = x + 94;
+        cx = x + EUV(94, 106);
         if (YgSys_GetLang() != 0) {
             switch (row) {
             case 1:

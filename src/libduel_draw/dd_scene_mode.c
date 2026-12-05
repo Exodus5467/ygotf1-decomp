@@ -6,6 +6,7 @@
    5 card info, 6.. other sub-screens), each with enter/draw/update/leave; the scene heaps, the
    message pack, the replay pad and the camera taken from an animation. */
 #include "dd_field_ui.h"
+#include "region.h"
 
 typedef struct DdModeDef {
     int id;
@@ -160,6 +161,9 @@ int YgFade_IsFadeFinish(void);
 void YgFade_FadeIn(int type, unsigned int color, int frames);
 void YgFade_FadeOut(int type, unsigned int color, int frames);
 int YgFade_Draw(unsigned int **list);
+#if VERSION >= VERSION_EU
+#include "ocg_eu.h"
+#endif
 int YgSys_PerfectDetail_Main(void);
 int YgSys_PerfectDetail_Init(unsigned short card_id, void *window_gim, void *bg_gim);
 void YgSys_PerfectDetail_SetPcktID(unsigned short layer);
@@ -701,8 +705,25 @@ void dd_m5_update(void)
             gim = dd_gim_get(0x4001B);
             YgSys_PerfectDetail_Init(s->card, gim, dd_gim_get(0x4001C));
             YgSys_PerfectDetail_SetPcktID(8);
+#if VERSION >= VERSION_EU
+            if (YgSys_GetSaleZone() != 6) {
+                pack = dd_bin_get(0x80024);
+                YgSys_PerfectDetail_SetViewOCGPackList(dd_gim_get(0x40024), pack[1], pack[0]);
+            } else {
+                OcgPackSet set;
+                int i;
+
+                pack = dd_bin_get(0x80024);
+                for (i = 0; i < 7; i++) {
+                    set.names[i] = pack[i * 2];
+                    set.lists[i] = pack[i * 2 + 1];
+                }
+                ehsys_0885A298(dd_gim_get(0x40024), &set);
+            }
+#else
             pack = dd_bin_get(0x80024);
             YgSys_PerfectDetail_SetViewOCGPackList(dd_gim_get(0x40024), pack[1], pack[0]);
+#endif
         }
         break;
     case 2:

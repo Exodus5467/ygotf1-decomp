@@ -662,16 +662,16 @@ void func_08822240(void)
    it returns the list (v0 of the last call on both exits: EhPckt_GuEnable, or YgFont_GetEhPckt at 0x088224E8) */
 unsigned int *func_0882228C(unsigned int *dl)
 {
-    DdChainSel *c = &dd_chain_sel;
     MenuWidget *w = dd_chain_sel.w;
+    DdChainSel *c = &dd_chain_sel;
     int cx = w->def.x + w->def.w / 2;
     int by = w->def.y + w->def.h - 25;
     int fit = (w->def.w - 9) / 22;
-    int more = dd_chain_sel.more;
-    int n = dd_chain_sel.n;
     int cnt;
+    int more = dd_chain_sel.more;
     int i;
     int x;
+    int n = dd_chain_sel.n;
 
     if (fit < n) {
         n = fit;

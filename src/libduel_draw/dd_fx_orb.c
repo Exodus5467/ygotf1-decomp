@@ -74,6 +74,69 @@ inline static void dd_tv(DdTexVert *v, float u, float tv, float x, float y)
 
 int dd_fx_orb_update(int state, DdFxOrb *fx)
 {
+#if VERSION >= VERSION_EU
+    int step = dd_anim_step();
+    float in = dd_ease_lin(fx->frame, 4);
+    DdRandSeed *r;
+    float out = dd_ease_lin_inv(fx->frame - 20, 4);
+    float e = dd_ease_sin(fx->frame, 24, 1);
+    float p[3], q[3];
+    float h = sinf((float)fx->frame * 3.1415927f / 24.0f);
+    float bb[18];
+    unsigned int *list;
+    int i, k;
+    int n;
+
+    vec3_lerp(p, fx->from, fx->to, e);
+    p[1] += h * 150.0f;
+    dd_mtx_billboard_view(bb);
+    if (state == 1) {
+        float r = 75.0f;
+
+        dd_fv(&fx->orb[0], 0.5f, 0.5f, 0xFFC792CC, 0.0f, 0.0f);
+        dd_fv(&fx->orb[1], 0.0f, 0.0f, 0xC792CC, -r, r);
+        dd_fv(&fx->orb[2], 1.0f, 0.0f, 0xC792CC, r, r);
+        dd_fv(&fx->orb[3], 1.0f, 1.0f, 0xC792CC, r, -r);
+        dd_fv(&fx->orb[4], 0.0f, 1.0f, 0xC792CC, -r, -r);
+        dd_fv(&fx->orb[5], 0.0f, 0.0f, 0xC792CC, -r, r);
+    }
+    list = EhPckt_Open(4, 0);
+    list = dd_tex_enable(list, 1, 1, 1, 0, 1, 1, 1);
+    list = dd_depth_enable(list, 1, 1);
+    list = dd_blend_enable(list, 1, 0, 6, 10, 0, 0xFFFFFFFF);
+    list = dd_tex_pack(list, 3);
+    EhGum_MatrixMode(2);
+    EhGum_PushMatrix();
+    EhGum_LoadIdentity();
+    EhGum_Translate(p);
+    EhGum_MultMatrix(bb);
+    list = EhPckt_GuAmbient(list, ((unsigned int)(out * (255.0f * (0.5f + 0.5f * (float)(fx->frame % 2)) * in)) << 24) | 0xFFFFFF);
+    list = EhGumPckt_DrawArray(list, 5, 0x19F, 6, 0, fx->orb);
+    EhGum_PopMatrix();
+    EhPckt_Close(list);
+    if (state == 1) {
+        float s = 30.0f;
+        float du = 0.25f, dv = 0.5f;
+
+        for (n = 0; n < 8; n++) {
+            float u = (float)(n % 4) * du;
+            float tv = (float)(n / 4) * dv;
+
+            dd_tv(&fx->spark_uv[n][0], u, tv, -s, s);
+            dd_tv(&fx->spark_uv[n][1], u + du, tv + dv, s, -s);
+        }
+    }
+    for (n = 0; n < step; n++) {
+        DdOrbTrail *t = &fx->trail[fx->next];
+        int j;
+
+        t->flags |= 1;
+        t->age = 0;
+        sceVfpuVector3Copy(t->pos, p);
+        for (n = 0; n < 4; n++) {
+            t->uv[n] = DD_RAND3(r) % 8;
+            dd_rand_dir(30.0f, t->dir[n]);
+#else
     DdRandSeed *r;
     int step = dd_anim_step();
     float in = dd_ease_lin(fx->frame, 4);
@@ -135,6 +198,7 @@ int dd_fx_orb_update(int state, DdFxOrb *fx)
         for (j = 0; j < 4; j++) {
             t->uv[j] = DD_RAND3(r) % 8;
             dd_rand_dir(30.0f, t->dir[j]);
+#endif
         }
         if (fx->next < 7)
             fx->next++;

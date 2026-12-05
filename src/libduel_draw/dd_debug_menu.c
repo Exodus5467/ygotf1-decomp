@@ -131,10 +131,17 @@ unsigned int *debug_menu_draw(unsigned int *list)
     if (m->item == 0 && m->sel >= 0)
         DBG_HILITE(color, m->sel * 12 + 276, 100, 12 << 6);
     buf[1] = 0;
+#if VERSION >= VERSION_EU
+    for (div = 1000, i = 0; i < 4; i++, div /= 10) {
+        buf[0] = m->card / div % 10 + '0';
+        YgFont_PrintLine64((unsigned int)(i * 12 + 276) << 6, 100 << 6, (480 - (i * 12 + 276)) << 6, buf);
+    }
+#else
     for (div = 1000, i = 0, x = 276; i < 4; i++, x += 12, div /= 10) {
         buf[0] = m->card / div % 10 + '0';
         YgFont_PrintLine64((unsigned int)x << 6, 100 << 6, (480 - x) << 6, buf);
     }
+#endif
     YgFont_PrintLine64(216 << 6, 114 << 6, 264 << 6, dbg_s_name);
     if (m->item == 1 && m->sel >= 0) {
         int w = YgFont_GetStrWidth(m->name);

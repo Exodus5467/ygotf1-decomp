@@ -217,3 +217,20 @@ or a longer EU `.rodata` block, so they wait with the other float-literal files.
 - All 30 files of this group are in the EU link (80/125). One data change: the sprite `{0x46, 0x26, 0x1C, h}` of
   `dd_uv` (`dd_face`) is 7 high in EU, 8 in US/JP.
 - `dd_lp_show` was qualified by hand in `ranges.json` only; it now has an `eu_edit.txt` row, so `region_gen.py` keeps it.
+
+## `libduel_draw` register and loop leftovers (2026-12-05)
+
+109/125 files in C; `make VERSION=eu check-all`, `us` and `jp` 23/23.
+
+- **Observed:** most of the large differences were one source idiom. Where US/JP walk a pointer or a second counter beside
+  the loop index (`p++`, `x += 64`, `k += 16`), the EU object computes each element from the index (`&p[k]`, `col * 64`,
+  `i * 16 + 20`), and some unrolled assignment lists in our US source are loops in EU (the strip indices of `dd_fx_ripple`,
+  the four streak angles of `dd_fx_tunnel`: 293 differing words down to 11).
+- Saved-register swaps: reusing a different loop variable, often for two loops at once (`dd_fx32`), or reordering
+  declarations. `build/_swap.py` (local) searches both.
+- Operand order of `==`: naming the element first (`p = &bg->slot[j]; p->id == id`) or assigning inside the condition
+  (`(id = ids[i]) != prev`).
+- A table that EU reloads after calls but that must stay `const` for the other loads: cast at the use (`PILE_ZONE` in `dd_slot`).
+- Left in asm for EU (16 files): `dd_action_menu`, `dd_dice`, `dd_duel_options`, `dd_field`, `dd_fx_burst`, `dd_fx_fusion`,
+  `dd_fx_glow`, `dd_fx_lines`, `dd_fx_orb`, `dd_fx_orbs`, `dd_fx_pyre`, `dd_fx_rock`, `dd_fx_swirl`, `dd_fx_trail`,
+  `dd_lp_digits`, `dd_wline`. Each has one function that differs (`opt_draw` is the only other one in `dd_duel_options`).

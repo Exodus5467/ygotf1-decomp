@@ -65,7 +65,12 @@ void dd_field_free(void)
     int i;
     DdFieldSlot *s;
 
+#if VERSION >= VERSION_EU
+    for (i = 0; i < 2; i++) {
+        s = &f->slot[i];
+#else
     for (i = 0, s = f->slot; i < 2; i++, s++) {
+#endif
         if (s->model) {
             dd_field_fx_stop(s, s->id);
             tgModel_Free(s->model);
@@ -112,7 +117,12 @@ void dd_field_update(float dt)
 
     memset(upd, 0, sizeof(upd));
     upd[0] = dt * (float)(int)EhGe_GetInfo()[1];
+#if VERSION >= VERSION_EU
+    for (i = 0; i < 2; i++) {
+        s = &f->slot[i];
+#else
     for (i = 0, s = f->slot; i < 2; i++, s++) {
+#endif
         loop = 1;
         other = &f->slot[1 - i];
         m = s->model;

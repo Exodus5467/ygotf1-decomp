@@ -138,10 +138,17 @@ void *lpc_back(void *dl, DdLpCount *c)
 /* drum of digit i: the current face, and the next one turned by t half a turn */
 void *lpc_drum(void *dl, LpDigit *d, int i)
 {
+#if VERSION >= VERSION_EU
+    void *next = 0;
+    DdMat4 m, view, rot, rot2, mv;
+    const int *uv;
+    void *cur = 0;
+#else
     void *cur = 0;
     void *next = 0;
     const int *uv;
     DdMat4 m, view, rot, rot2, mv;
+#endif
     DdVec4A pos;
 
     if (d->cur != -1) {
@@ -273,7 +280,8 @@ void lpc_update(DD_OBJ_DT void *o, DdLpCount *c)
             c->cur = (float)c->from + (float)c->t / 35.0f * ((float)c->to - (float)c->from);
             c->t++;
         } else {
-            for (i = 0, n = 0; i < 5; i++)
+            n = 0;
+            for (i = 0; i < 5; i++)
                 n |= c->digits[i].rolling;
             if (n != 0)
                 goto roll;
@@ -344,10 +352,11 @@ int lpc_digit_of(int value, int i, int blank)
 
 void lpc_digit_update(DdLpCount *c, int i)
 {
-    LpDigit *d = &c->digits[i];
+    LpDigit *d;
     unsigned int above = 0;
     int k, n, blank;
 
+    d = &c->digits[i];
     for (k = i + 1; k < 5; k++)
         above |= c->digits[k].rolling;
     if (d->rolling == 0) {
