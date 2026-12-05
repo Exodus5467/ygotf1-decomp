@@ -239,3 +239,9 @@ libduel_eng duel_088BCB60() 0x088B9DB4
 libduel_eng duel_088BCC2C() 0x088B9E68
 libduel_eng duel_088BCD08 0x088B9F2C
 libduel_eng duel_088BB8C0() 0x088B8CA0
+BOOT l_tgMesh_DrawPolyGrps() 0x0882B5E4
+BOOT YgSys_GetChapterPtr() 0x0883F7B0
+BOOT YgSys_GetUnlockNpcPtr() 0x0883F7D4
+BOOT YgSys_GetFixRecipePtr() 0x0883F7F4
+BOOT lYgFont_ThisCodeSeparate 0x08844DDC
+BOOT lAdh_check_alive_group 0x08866D70

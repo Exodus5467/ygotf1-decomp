@@ -1,5 +1,6 @@
 // @range 0x0883D708-0x0883DA4C
 // @data 0x088EE0C8-0x088EE0D8
+// @pool-eu 0x0887307C
 /* original file: common\efscrsys\efs_camera.c (JP BOOT debug info, symbols/jp/BOOT.files.tsv); was the first half of ehf_cam.c
    EHF scene commands that set the camera (0x18 perspective, 0x19 ortho, 0x1A look-at; phase 5
    on entering the node pushes the matrix, phase 6 on leaving pops it). */

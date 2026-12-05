@@ -247,3 +247,20 @@ functions match with no source edits; the 102 other files are listed in `config/
 - Open idiom: the hand loop `for (i = 0; i < duel.players[(p = a->player) & 1].n_hand; i++)` around `duel_088BFFD8`
   (about ten functions of `act_cond2`, 11 words each: argument load order and one temporary register). Other spellings of
   the index and other prototypes did not help.
+
+## BOOT first pass (2026-12-05)
+
+169/225 files in C; `make VERSION=eu MODULE=BOOT check` matches. No source edits except two `@pool-eu` markers.
+Per file (`-O4,s`) 2069 of 2198 compiled functions match.
+
+- 47 files stay asm through `config/eu/force_asm.txt` (new, read by `tools/region_gen.py`; 42 entries): a function
+  differs per file, or the file is the `@gcc` parent or companion of one. `region_gen.py` had qualified some of them from the map alone
+  (`ehfile`, 8 bytes too long in the link).
+- 9 files stay asm for symbols or blocks the map does not give: `eff_outline`, `tgModel`, `libgu`, `libgu_gcc`, `ygsys`,
+  `ygsys_Movie`, `ygsys_Snd`, `ygsys_ms`, `ygadh_game_net` (reasons in `config/eu/ranges.json`).
+- **A per-file check must take every function the object defines.** `build/_eu_f.py` only takes those annotated with the
+  source path in `symbols/us`, so it passed `ehfile` while `lEhFileUMD_Recursive_AnalyzeDirectoryRecord` differed
+  (`build/_boot_f.py`, local, takes all).
+- `efs_camera` and `ehmath` have a float literal and no `.rodata` block: unplaced, it moved `.data` by 8 bytes.
+- Function addresses the map had wrong were read from the code (`build/_boot_fix.py`, local); rows in
+  `config/eu/eu_syms.txt`. `lYgFont_ThisCodeSeparate` was set by hand (0x08844DDC).

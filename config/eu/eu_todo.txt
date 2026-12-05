@@ -117,3 +117,4 @@ libduel_eng/req_088D28F8  2 differ (-O4,s): duel_req_088D5BA0 103/103 duel_req_0
 libduel_eng/req_effect  1 differ (-O4,s): duel_req_change_pos 221/221
 libduel_eng/req_step  3 differ (-O4,s): duel_req_announce_field 145/144 duel_req_end_turn ...
 libduel_eng/stat_reason  1 differ (-O4,s): duel_slot_markers 198/198
+# BOOT: the files kept as asm are listed in force_asm.txt; the others unqualified have their reason in ranges.json
