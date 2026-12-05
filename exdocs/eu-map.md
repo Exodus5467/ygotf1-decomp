@@ -234,3 +234,16 @@ or a longer EU `.rodata` block, so they wait with the other float-literal files.
 - Left in asm for EU (16 files): `dd_action_menu`, `dd_dice`, `dd_duel_options`, `dd_field`, `dd_fx_burst`, `dd_fx_fusion`,
   `dd_fx_glow`, `dd_fx_lines`, `dd_fx_orb`, `dd_fx_orbs`, `dd_fx_pyre`, `dd_fx_rock`, `dd_fx_swirl`, `dd_fx_trail`,
   `dd_lp_digits`, `dd_wline`. Each has one function that differs (`opt_draw` is the only other one in `dd_duel_options`).
+
+## `libduel_eng` first pass (2026-12-05)
+
+94/196 files in C; `make VERSION=eu MODULE=libduel_eng check` matches. Per file (`build/_eu_f.py`, `-O4,s`) 3184 of 3420
+functions match with no source edits; the 102 other files are listed in `config/eu/eu_todo.txt` (50 of them differ in one function).
+
+- **Observed:** `region_map.py` put many `,s` functions at wrong addresses (identical or shifted neighbours). The code itself
+  gives them: the functions of one object follow each other, and a matching function's `jal`s name its callees
+  (`build/_eng_fix.py`, local). The rows are in `config/eu/eu_syms.txt`; a few were read from prologues by hand.
+- `region_gen.py` now also uses a hand-placed function address when it is the boundary of a `@range`, `@asm` or `@gcc`.
+- Open idiom: the hand loop `for (i = 0; i < duel.players[(p = a->player) & 1].n_hand; i++)` around `duel_088BFFD8`
+  (about ten functions of `act_cond2`, 11 words each: argument load order and one temporary register). Other spellings of
+  the index and other prototypes did not help.
