@@ -24,6 +24,9 @@ unsigned int YgFont_GetStrBoxSize(int w, int h, unsigned short *text);
 int int_abs(int x);
 int YgSys_GetLang(void);
 
+#if VERSION >= VERSION_EU
+void guide_text_size(int *w, int *h, GuideCaption *c);
+#endif
 void guide_size(int *w, int *h, GuideCaption *c);
 void *guide_pad(void *dl, int x, int y, int which, GuideCaption *c);
 void *guide_frame(void *dl, int x, int y, int w, int h, void *gim);
@@ -99,8 +102,23 @@ void guide_draw(void)
         YgFont_PrintLine64((x + 29) << 6, (y - 11) << 6, (480 - (x + 29)) << 6, title);
         dl = YgFont_GetEhPckt();
     }
+#if VERSION >= VERSION_EU
+    YgFont_SetSize(12, 12);
+#endif
     for (i = 0; i < 2; i++)
-#if VERSION == VERSION_JP
+#if VERSION >= VERSION_EU
+    {
+        /* EU places each pad from the width of its left caption */
+        GuideCaption *c = guide_captions[i];
+        int lw, lh;
+        int px;
+
+        guide_text_size(&lw, &lh, &c[2]);
+        px = cx - tw / 2 + (i == 0 ? 0 : w[0]);
+        px += lw - c[2].dx;
+        dl = guide_pad(dl, px, cy, i, c);
+    }
+#elif VERSION == VERSION_JP
         dl = guide_pad(dl, cx + mw * (i * 2 - 1) / 2, cy, i, guide_captions[i]);
 #else
         dl = guide_pad(dl, cx - tw / 2 + w[i] / 2 + (i == 0 ? 0 : w[0]), cy, i, guide_captions[i]);

@@ -401,10 +401,17 @@ int dd_cursor_nearest_slot(int player, DdCursor *c)
 /* the hand card closest to pos */
 int dd_cursor_nearest_hand(int player, DdCursor *c)
 {
+#if VERSION >= VERSION_EU
+    float best = 1e16f;
+    int n;
+    int i;
+    int k = -1;
+#else
     int k = -1;
     float best = 1e16f;
     int n;
     int i;
+#endif
     int *card;
     float d;
 

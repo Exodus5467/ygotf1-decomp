@@ -1,4 +1,5 @@
 // @range 0x08843248-0x08844024
+// @pool-eu 0x0886F4F8 0x0886F508 0x0886F4C0 0x0886F500 0x0886F4C4 0x0886F50C 0x0886F4EC 0x0886F4E8
 // @data 0x08876BF0-0x08876C40
 /* Effects 42-50, 63-64, 71-77 and 82: a ring of 16 glowing petals turning under a node of the card
    model, with sparks that rise and stretch along the view (task of 0x710 bytes). */
@@ -253,10 +254,17 @@ int dd_halo_update(int phase, DdHaloFx *d)
         rad = grow * 28.0f;
         ns->flags |= 1;
         ns->t = 0;
+#if VERSION >= VERSION_EU
+        for (flip = 0; flip < 3; flip++) {
+            ang = DD_RAND(r) / 32767.0f * 6.2831855f;
+            ns->frame[flip] = DD_RAND(r) % 8;
+            sceVfpuVector4Set(&ns->pos[flip], rad * sinf(ang), 0.0f, cosf(ang) * 20.0f, 1.0f);
+#else
         for (i = 0; i < 3; i++) {
             ang = DD_RAND(r) / 32767.0f * 6.2831855f;
             ns->frame[i] = DD_RAND(r) % 8;
             sceVfpuVector4Set(&ns->pos[i], rad * sinf(ang), 0.0f, cosf(ang) * 20.0f, 1.0f);
+#endif
         }
         if (d->spark_next < 11)
             d->spark_next++;

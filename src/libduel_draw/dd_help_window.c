@@ -153,6 +153,10 @@ void help_update(void)
     }
 }
 
+#if VERSION >= VERSION_EU
+int YgFont_PrintLineFit64(int x, int y, int w, unsigned short *text);
+#endif
+
 void *help_draw(void *dl)
 {
     DdList *l = &help_win.list;
@@ -168,6 +172,8 @@ void *help_draw(void *dl)
     text = YgSys_GetStrFromResource(help_win.texts, l->cursor + help_win.first);
     #if VERSION == VERSION_JP
     YgFont_PrintLine64(80 << 6, 6 << 6, 400 << 6, text);
+#elif VERSION >= VERSION_EU
+    YgFont_PrintLineFit64(80 << 6, (YgSys_GetSaleZone() == 0 ? 6 : 10) << 6, 395 << 6, text);
 #else
     YgFont_PrintLine64(80 << 6, (YgSys_GetSaleZone() == 0 ? 6 : 10) << 6, 400 << 6, text);
 #endif

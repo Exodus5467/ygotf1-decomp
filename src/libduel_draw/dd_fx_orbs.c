@@ -81,11 +81,10 @@ void dd_orb_draw(DdOrb *o, int flag, int x, int y, float alpha, int step)
 /* phase 1 = first frame; returns 2 while running, 4 when done */
 int dd_orbs_update(int phase, DdOrbFx *d)
 {
+    int step = dd_anim_step();
+    int ns;
     int io;
     DdOrb *ob;
-    int ns;
-    int js;
-    int step = dd_anim_step();
     DdRandSeed *r;
     DdOrb *o;
     DdSparkSet *set;
@@ -109,6 +108,7 @@ int dd_orbs_update(int phase, DdOrbFx *d)
     int y;
     int xo;
     int i2;
+    int js;
     int i3;
 
     if (phase == 1) {

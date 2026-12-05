@@ -1,4 +1,5 @@
 // @range 0x08807CD4-0x08808D10
+// @pool-eu 0x0886E598 0x0886E5A0 0x0886E5A8 0x0886E59C
 // @data 0x08874AB0-0x08874BA0
 /* Camera, fog and lights of the field: read from the tracks of the background's camera file
    (bone 0 the camera, bones 1..4 the lights) or the default set; the field spell effects that
@@ -46,6 +47,63 @@ DdXyzw dd_axis_z = { 0.0f, 0.0f, 1.0f, 0.0f };
 /* camera of the field at time t from the background tracks */
 void dd_fcam_from_tms(DdCam *cam, void *in, float t)
 {
+#if VERSION >= VERSION_EU
+    float n;
+    float focal;
+    float film;
+    float near;
+    float far;
+    DdLight l;
+    DdXyzw pos;
+    DdXyzw q;
+    DdMtx mat;
+    DdXyzw dir;
+    DdXyzw up;
+    DdXyzw at;
+    unsigned short *bone;
+    DdTrack *tr;
+    int fog;
+    unsigned int rgb;
+    float fog_near;
+    float fog_far;
+    int i;
+    DdTms *tms;                        /* after i: the original gives it the lower $s */
+    int k;
+
+    tms = in;
+    focal = keyframe_eval(TRACK(0), t);
+    film = keyframe_eval(TRACK(1), t);
+    n = keyframe_eval(TRACK(2), t);
+    far = keyframe_eval(TRACK(3), t);
+    near = n < 1.0f ? 1.0f : n;
+    cam->fov = 2.0f * atanf(0.5f * film / (0.03937f * focal));
+    cam->near = near;
+    cam->far = far;
+    bone = tms->chan[0];
+    tr = TRACK(bone[0]);
+    pos.x = keyframe_eval(tr, t);
+    pos.y = keyframe_eval(tr + 1, t);
+    pos.z = keyframe_eval(tr + 2, t);
+    tgChanQuat_Evaluate(&q, tms, &tms->rtracks[bone[1]], t);
+    sceVfpuQuaternionToMatrix(&mat, &q);
+    sceVfpuMatrix4TransformXYZ(&up, &mat, &dd_axis_y);
+    sceVfpuMatrix4TransformXYZ(&dir, &mat, &dd_axis_nz);
+    sceVfpuVector4AddXYZ(&at, &pos, &dir);
+    cam->eye = pos;
+    cam->up = up;
+    cam->at = at;
+    fog = keyframe_eval(TRACK(4), t);
+    fog_near = keyframe_eval(TRACK(8), t);
+    fog_far = keyframe_eval(TRACK(9), t);
+    rgb = dd_track_rgb(tms->tracks, 5, t);
+    cam->fog = fog;
+    cam->fog_near = fog_near;
+    cam->fog_far = fog_far;
+    cam->fog_color = rgb;
+    cam->ambient = dd_track_rgb(tms->tracks, 10, t) | 0xFF000000;
+    for (i = 0; i < 4; i++) {
+        k = i * 16 + 20;
+#else
     float focal;
     float film;
     float n;
@@ -100,6 +158,7 @@ void dd_fcam_from_tms(DdCam *cam, void *in, float t)
     cam->fog_color = rgb;
     cam->ambient = dd_track_rgb(tms->tracks, 10, t) | 0xFF000000;
     for (i = 0, k = 20; i < 4; k += 16, i++) {
+#endif
         if ((cam->light_on[i] = keyframe_eval(TRACK(k + 1), t)) == 0)
             continue;
         l.type = keyframe_eval(TRACK(k + 0U), t); /* + 0U: k * 8 is not strength-reduced */

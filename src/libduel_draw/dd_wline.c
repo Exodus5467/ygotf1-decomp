@@ -86,10 +86,17 @@ char dd_wline_gim_name[] = "window01.gim";
 unsigned int *dd_wline_draw(unsigned int *list, int style, int n, float *pts, int closed)
 {
     DdWVert *edges;
+#if VERSION >= VERSION_EU
+    int cnt;
+    int dir, nd;
+    DdWVert *ep, *cp;
+    DdWVert *corners;
+#else
     DdWVert *corners;
     DdWVert *ep, *cp;
     int cnt;
     int dir, nd;
+#endif
     int i, j;
     int ox;
     float oy;                          /* always 0 here */

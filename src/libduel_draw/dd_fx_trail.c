@@ -87,6 +87,150 @@ int dd_fx13_start_b(DdFxSlot *s, int a, int b)
    externo: com i o mwcc trocava as posições de derrame de list e do contador (0x60/0x64) */
 int dd_trail_update(int phase, DdTrailFx *d)
 {
+#if VERSION >= VERSION_EU
+    int n29;
+    int n33;
+    int n39;
+    char *pc;
+    int n27;
+    int n19;
+    int n9;
+    int n5;
+    DdFxSlot *s = d->slot;
+    int q;
+    int q2;
+    int run = s->param;
+    int buf = d->frame % 2;
+    ScePspFVector3 head;
+    ScePspFVector3 ring;
+    ScePspFVector3 pos;
+    ScePspFMatrix4 bill __attribute__((aligned(16)));
+    ScePspFVector4 bl[3][2] __attribute__((aligned(16)));
+    ScePspFVector4 edge[2] __attribute__((aligned(16)));
+    ScePspFMatrix4 vp __attribute__((aligned(16)));
+    ScePspFVector4 w __attribute__((aligned(16)));
+    DdRandSeed *r;
+    DdTrailSpark *sp;
+    DdTrailPart *pp;
+    DdCVtx *v0;
+    DdCVtx *v1;
+    DdCVtx *v2;
+    ScePspFVector4 *cv;
+    void *list;
+    unsigned int rgb;
+    unsigned int alpha;
+    unsigned int c;
+    float in;
+    float out;
+    float k;
+    float ang;
+    float sc;
+    float e;
+    float g;
+    float fv;
+    float du;
+    float dv;
+    float w3;
+    float tu;
+    float tv;
+    int i;
+    int j;
+    int n;
+    int m;
+    int n26;
+
+    dd_mtx_push_saved();
+    if (phase == 1) {
+        dd_fxc_kind(s->id, &d->grow_end, &d->end);
+        switch (s->id) {
+        case 13:
+        case 16:
+            d->se_a = 0x6235;
+            d->se_b = 0x6232;
+            d->se_at = 4;
+            break;
+        case 14:
+            d->se_a = 0x6235;
+            d->se_b = 0x6232;
+            d->se_at = 6;
+            break;
+        case 15:
+            d->se_a = 0x6235;
+            d->se_b = 0x6232;
+            d->se_at = 5;
+            break;
+        case 17:
+            d->se_a = 0x6235;
+            d->se_b = 0x6232;
+            d->se_at = 8;
+            break;
+        case 18:
+        case 19:
+        case 20:
+            d->se_a = 0x623D;
+            d->se_b = -1;
+            d->se_at = 3;
+            break;
+        case 21:
+        case 22:
+        case 23:
+            d->se_a = 0x6235;
+            d->se_b = -1;
+            d->se_at = 7;
+            break;
+        default:
+            d->se_a = -1;
+            d->se_b = -1;
+            break;
+        }
+    }
+    in = dd_ease_sin(d->t, 4, 1);
+    out = 1.0f - dd_ease_lin(d->t - (d->end - 8), 8);
+    dd_slot_pos2(0x25, &head);
+    dd_slot_pos(0x17, &ring);
+    dd_mtx_billboard_cam(&bill);
+    dd_cue_se(d->se_a, d->t, d->se_at, &d->se_done, 1);
+    dd_cue_se(d->se_b, d->t, d->se_at, &d->se_done, 2);
+
+    /* the ribbons */
+    if (phase == 1) {
+        if (d->variant == 0) {
+            d->r = 255;
+            d->g = 230;
+            d->b = 100;
+            d->a = 128;
+        } else {
+            d->r = 100;
+            d->g = 255;
+            d->b = 230;
+            d->a = 128;
+        }
+        for (i = 0; i < 3; i++) {
+            ang = 3.1415927f * i / 3.0f;
+            sceVfpuVector4Set(&d->blade[i][0], sinf(ang) * 10.0f, cosf(ang) * 10.0f, 0.0f, 1.0f);
+            ang += 3.1415927f;
+            sceVfpuVector4Set(&d->blade[i][1], sinf(ang) * 10.0f, cosf(ang) * 10.0f, 0.0f, 1.0f);
+        }
+        for (n33 = 0; n33 < 48; n33++) {
+            d->idx[n33 * 2] = n33 * 3;
+            d->idx[n33 * 2 + 1] = n33 * 3 + 1;
+        }
+    }
+    if (d->grow == d->grow_end) {
+        list = EhPckt_Open(7, 0);
+        list = dd_tex_enable(list, 0, 1, 1, 0, 0, 0, 0);
+        list = dd_depth_enable(list, 1, 1);
+        list = dd_blend_enable(list, 1, 0, 2, 10, 0, -1);
+        EhGum_MatrixMode(2);
+        EhGum_PushMatrix();
+        EhGum_LoadIdentity();
+        /* push the head into the history */
+        if (d->npts < 32)
+            d->npts++;
+        for (n5 = d->npts - 1; n5 > 0; n5--) {
+            d->pts[n5] = d->pts[n5 - 1];
+            for (j = 0; (unsigned int)j < 8; j++)
+#else
     char *pc;
     int n39;
     int n33;
@@ -229,6 +373,7 @@ int dd_trail_update(int phase, DdTrailFx *d)
         for (n5 = d->npts - 1; n5 > 0; n5--) {
             d->pts[n5] = d->pts[n5 - 1];
             for (j = 0; j < 8; j++)
+#endif
                 d->curve[n5][j] = d->curve[n5 - 1][j];
         }
         sceVfpuVector4Set(&d->pts[0], head.x, head.y, head.z, 1.0f);
@@ -247,12 +392,21 @@ int dd_trail_update(int phase, DdTrailFx *d)
                 k = 1.0f - d->nsteps / 47.0f;
                 alpha = (unsigned int)d->a * (k * 0.5f + 0.5f);
                 c = d->r | (d->g << 8 | (alpha << 24 | d->b << 16));
+#if VERSION >= VERSION_EU
+                for (n33 = 0; n33 < 3; n33++) {
+                    v0 = &d->strip[n33][d->nsteps][0];
+                    v1 = &d->strip[n33][d->nsteps][1];
+                    v2 = &d->strip[n33][d->nsteps][2];
+                    for (m = 0; m < 2; m++) {
+                        sceVfpuVector4Scale(&edge[m], &bl[n33][m], k);
+#else
                 for (n19 = 0; n19 < 3; n19++) {
                     v0 = &d->strip[n19][d->nsteps][0];
                     v1 = &d->strip[n19][d->nsteps][1];
                     v2 = &d->strip[n19][d->nsteps][2];
                     for (m = 0; m < 2; m++) {
                         sceVfpuVector4Scale(&edge[m], &bl[n19][m], k);
+#endif
                         sceVfpuVector4Add(&edge[m], &edge[m], cv);
                     }
                     v0->color = rgb;

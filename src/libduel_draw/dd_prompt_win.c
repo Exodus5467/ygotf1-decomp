@@ -170,6 +170,9 @@ void func_08823808(void)
 
 /* tab i of the list (lit under the cursor, "i/n" label); tab 0 also draws the box with the text of
    the entry under the cursor */
+#if VERSION >= VERSION_EU
+int YgSys_GetLang(void);
+#endif
 unsigned int *func_0882382C(unsigned int *dl, unsigned short i, int x, int y)
 {
     MenuWidget *w = dd_prompt_list;
@@ -240,7 +243,14 @@ unsigned int *func_0882382C(unsigned int *dl, unsigned short i, int x, int y)
         dl = EhPckt_GuDrawSprite(dl, x + 8, y + 3, 0, 4, 0, 0, 0);
     }
     YgSys_swprintf(label, dd_text(27), i + 1);
+#if VERSION >= VERSION_EU
+    if (YgSys_GetLang() == 5)
+        YgFont_SetSize(11, 12);
+    else
+        YgFont_SetSize(12, 12);
+#else
     YgFont_SetSize(12, 12);
+#endif
     tw = YgFont_GetStrWidth(label) >> 6;
     lh = (YgFont_GetStrHeight() >> 6) / 2;
     oy = frame + (9 - lh);
@@ -251,7 +261,13 @@ unsigned int *func_0882382C(unsigned int *dl, unsigned short i, int x, int y)
     YgFont_SetDefaultColor(0xFF00354A);
     YgFont_SetEhPckt(dl);
     YgFont_PrintLine64(tx << 6, ty << 6, (480 - tx) << 6, label);
+#if VERSION >= VERSION_EU
+    dl = EhPckt_GuDisable(YgFont_GetEhPckt(), 2);
+    YgFont_SetSize(12, 12);
+    return dl;
+#else
     return EhPckt_GuDisable(YgFont_GetEhPckt(), 2);
+#endif
 }
 
 /* no cursor drawing */

@@ -78,3 +78,22 @@ libduel_draw dd_fx_times@0x8870b90 0x0886F464
 libduel_draw dd_chara@0x8870b90^ 0x0886F510
 libduel_draw dd_chara@0x8870c34 0x0886F5B4
 libduel_draw dd_lp_show@0x8870e90 0x0886F89C
+# libduel_draw: two small functions the map did not place
+libduel_draw dd_hook_8147d0() 0x08814494
+libduel_draw dd_pick_mask() 0x08829DE4
+# libduel_draw: .rodata blocks followed by pooled literals
+libduel_draw dd_board@0x886fe64^ 0x0886E5DC
+libduel_draw dd_board@0x886fe80 0x0886E5F8
+libduel_draw dd_axis_y 0x088734D0
+libduel_draw dd_axis_nz 0x088734E0
+libduel_draw dd_lp@0x886fe80^ 0x0886E618
+libduel_draw dd_lp@0x886ff0c 0x0886E6A4
+libduel_draw dd_cache@0x886fd90^ 0x0886E4F0
+libduel_draw dd_cache@0x886fe34 0x0886E594
+libduel_draw dd_field_marks@0x88701b8^ 0x0886E984
+libduel_draw dd_field_marks@0x88701d8 0x0886E9A8
+libduel_draw dd_fx_ripple@0x8870820^ 0x0886F0F4
+libduel_draw dd_fx_ripple@0x8870850 0x0886F124
+libduel_draw dd_axis_z 0x088734F0
+libduel_draw dd_fx32@0x88707fc^ 0x0886F0D0
+libduel_draw dd_fx32@0x8870820 0x0886F0F4

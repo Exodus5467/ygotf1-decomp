@@ -75,10 +75,17 @@ void dd_roll_number(int x, int y, int from, int to, float t)
                 dd_roll_digit(4, px[0], y, d[0], down[0], frac[0]);
                 dd_roll_digit(4, px[1], y, d[1], down[1], frac[1]);
             }
+#if VERSION >= VERSION_EU
+            for (i = 0; i < 2; i++) {
+                val[i] /= 10;
+                px[i] -= 19;
+            }
+#else
             val[0] /= 10;
             px[0] -= 19;
             val[1] /= 10;
             px[1] -= 19;
+#endif
         }
     } while (val[0] != 0 || val[1] != 0);
 }

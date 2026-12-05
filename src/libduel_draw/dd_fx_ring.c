@@ -1,4 +1,5 @@
 // @range 0x08838068-0x08838CDC
+// @pool-eu 0x0886E9EC 0x0886E9F0 0x0886EA30 0x0886EAC0 0x0886EA20 0x0886EA34 0x0886E9F4
 // @data 0x08876B9C-0x08876BB4
 /* The ring of flames: up to 20 flames placed on a tilted circle in 3D, each shedding sprite sparks;
    the full ring (count 20) lights one flame every 16 frames, plays a sound and ends in a white flash
@@ -135,8 +136,8 @@ int dd_ring_update(int phase, DdRingFx *d)
         sceVfpuMatrix3Unit(&rot);
         sceVfpuMatrix3RotX(&rot, &rot, 1.0471976f);
         for (i = 0; i < 20; i++) {
-            place = 6.2831855f * i / 20.0f;
             f = &d->flame[i];
+            place = 6.2831855f * i / 20.0f;
             sceVfpuVector3Set(&f->pos, sinf(place) * 150.0f, cosf(place) * 150.0f, 0.0f);
             sceVfpuMatrix3Transform(&f->pos, &rot, &f->pos);
         }

@@ -67,15 +67,26 @@ void dd_lpp_turn_tick(float dt);
 void dd_lpp_phase_tick(float dt);
 
 /* draws the whole panel on layer 6 */
+#if VERSION >= VERSION_EU
+int YgSys_GetLang(void);
+void YgFont_SetWordSeparateFlg(int on);
+void YgFont_SetJpnTabooFlg(int on);
+#endif
+
 void dd_lpp_draw(void)
 {
     DdInt6 sx;
     int opts[26];                      /* 26 words on the stack, only 24 cleared */
+#if VERSION >= VERSION_EU
+    unsigned short wrap;
     int flags;
-    unsigned short *name;
-    int w;
+#else
+    int flags;
+#endif
     void *list;
+    unsigned short *name;
     void *gim;
+    int w;
     int p;
     int n;
     int r;
@@ -92,16 +103,30 @@ void dd_lpp_draw(void)
     list = EhfDraw_SetupViewPost(list);
     EhPckt_Close(list);
     list = EhPckt_Open(6, 0);
+#if VERSION >= VERSION_EU
+    flags = (unsigned short)YgFont_GetDrawOption();
+#else
     flags = YgFont_GetDrawOption();
+#endif
     YgFont_SetEhPckt(list);
     YgFont_SetSize(12, 12);
     YgFont_SetDefaultColor(0xFFFFFFFF);
     YgFont_SetShadowFlg(1);
+#if VERSION >= VERSION_EU
+    wrap = YgFont_GetDrawOption();
+    if (YgSys_GetLang() == 3 || YgSys_GetLang() == 5) {
+        YgFont_SetWordSeparateFlg(0);
+        YgFont_SetJpnTabooFlg(0);
+    }
+#endif
     YgFont_PrintLineFit64(0x3480, 0x40, 0x1580, dd_game_slot(dd_cobjs_map_get(0)));
     name = dd_game_slot(dd_cobjs_map_get(1));
     w = YgFont_GetStrWidth(name) >> 6;
     w = ALLEGREX_MIN(w, 0x57);
     YgFont_PrintLineFit64((0x1A2 - w) * 64, 0x40, (w + 2) * 64, name);
+#if VERSION >= VERSION_EU
+    YgFont_SetDrawOption(wrap);
+#endif
     list = YgFont_GetEhPckt();
     YgFont_SetDrawOption(flags);
     EhPckt_Close(list);
@@ -119,7 +144,12 @@ void dd_lpp_draw(void)
         list = dd_sprite_at(list, 0x1BD, 0xF, &dd_uv[0x21]);
     } else {
         sx = dd_lpp_series_x;
+#if VERSION >= VERSION_EU
+        for (p = 0; p < 2; p++) {
+#define row (sx.v + p * 3)
+#else
         for (p = 0, row = sx.v; p < 2; p++, row += 3) {
+#endif
             for (n = 0; n < 3; n++) {
                 r = dd_series_result(p, n);
                 if (r == -1)
@@ -136,6 +166,9 @@ void dd_lpp_draw(void)
                     break;
                 }
                 list = dd_sprite_at(list, row[n], 0xF, &dd_uv[s]);
+#if VERSION >= VERSION_EU
+#undef row
+#endif
             }
         }
     }
@@ -380,11 +413,19 @@ void *dd_lpp_counters(void *list)
     list = dd_sprite_at(list, 0x9F, 1, &dd_uv[0x55]);
     list = dd_sprite_at(list, 0x1A6, 1, &dd_uv[0x54]);
     list = dd_sprite_at(list, 0x1AD, 1, &dd_uv[0x55]);
+#if VERSION >= VERSION_EU
+    for (p = 0; p < 2; p++) {
+        lp = l->lp[p];
+        list = EhPckt_GuAmbientColor(list, 0xFF00FFFF);
+        list = dd_lpp_digits(list, x.v[p], 1, lp);
+    }
+#else
     for (p = 0, px = x.v; p < 2; p++, px++) {
         lp = l->lp[p];
         list = EhPckt_GuAmbientColor(list, 0xFF00FFFF);
         list = dd_lpp_digits(list, *px, 1, lp);
     }
+#endif
     return list;
 }
 

@@ -285,6 +285,10 @@ unsigned int dd_pick_mask(void)
     return m << p->cfg.first;
 }
 
+#if VERSION >= VERSION_EU
+int YgSys_GetSaleZone(void);
+#endif
+
 unsigned int *dd_pick_draw_title(unsigned int *list, int x, int y, int w, int h, int index)
 {
     DdPick *p = &dd_pick;
@@ -307,7 +311,14 @@ unsigned int *dd_pick_draw_title(unsigned int *list, int x, int y, int w, int h,
     if (index >= 0) {
         text = p->cfg.name(index);
         if (text != 0) {
+#if VERSION >= VERSION_EU
+            if (YgSys_GetSaleZone() != 6)
+                YgFont_SetSize(12, 12);
+            else
+                YgFont_SetSize(10, 12);
+#else
             YgFont_SetSize(12, 12);
+#endif
             YgFont_SetDefaultColor(0xFFFFFFFF);
             YgFont_SetEhPckt(list);
             YgFont_PrintLine64((x + 4) << 6, (y + 2) << 6, (480 - (x + 4)) << 6, text);

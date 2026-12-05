@@ -1,4 +1,5 @@
 // @range 0x088522F0-0x08853674
+// @pool-eu 0x0886F5F8 0x0886F5F4 0x0886F5CC 0x0886F5D0 0x0886F5D4 0x0886F5D8 0x0886F5DC 0x0886F62C 0x0886F608
 /* Character effect "lightning": bolts (k02_256b.gim) striking at random places every 5-34
    frames, growing down from the sky with a flash (lens_aP8A.gim) at both ends, and glowing rings
    left on the ground. */
@@ -129,10 +130,10 @@ int dd_fx_bolt_update(int phase, DdFxBolt *w)
     float d;
     float ang;
     float h = 5.0f, wd = 0.8f;
-    int n;
     int i;
     int j;
     int iv, k, id, ir, ic;
+    int n;
 
     dd_mtx_push_field();
     dd_mtx_billboard_field(&cam);

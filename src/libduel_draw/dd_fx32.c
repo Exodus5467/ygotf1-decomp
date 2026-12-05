@@ -1,5 +1,6 @@
 // @range 0x0883B62C-0x08842824
 // @rodata 0x088707FC-0x08870820
+// @pool-eu 0x0886F4F4 0x0886F4DC 0x0886F4F8 0x0886F4E0 0x0886F4E4 0x0886F4E8 0x0886F4EC 0x0886F4F0 0x0886F500
 /* Effects 32-37 and 52-53: nine styles of full-screen burst picked by dd_fx_table.arg0 (style 0-8),
    each a task with its own particles, drawn through a stencil mask of the field except for effect 33,
    and the shared helpers (timings, depth state, the mask). */
@@ -221,12 +222,21 @@ int dd_fx32_s0_update(int phase, DdFx32S0 *d)
         bl = &d->blade[d->blade_next];
         bl->t = 0;
         bl->flags |= 1;
+#if VERSION >= VERSION_EU
+        for (j_0 = 0; j_0 < 12; j_0++) {
+            ang = DD_RAND(r) / 32767.0f * 6.2831855f;
+            bl->frame[j_0] = DD_RAND(r) % 8;
+            sceVfpuVector3Set(&bl->pos[j_0], sinf(ang) * 220.0f, cosf(ang) * 220.0f + 120.0f, 160.0f);
+            bl->speed[j_0] = (DD_RAND(r) / 32767.0f * 60.0f + 240.0f) * -1.0f;
+            bl->ang[j_0] = -ang;
+#else
         for (i2 = 0; i2 < 12; i2++) {
             ang = DD_RAND(r) / 32767.0f * 6.2831855f;
             bl->frame[i2] = DD_RAND(r) % 8;
             sceVfpuVector3Set(&bl->pos[i2], sinf(ang) * 220.0f, cosf(ang) * 220.0f + 120.0f, 160.0f);
             bl->speed[i2] = (DD_RAND(r) / 32767.0f * 60.0f + 240.0f) * -1.0f;
             bl->ang[i2] = -ang;
+#endif
         }
         if (d->blade_next < 23)
             d->blade_next++;
@@ -248,6 +258,15 @@ int dd_fx32_s0_update(int phase, DdFx32S0 *d)
         if (!(bl_0->flags & 1) == 1)
             continue;
         list = EhPckt_GuAmbient(list, (unsigned int)(out * (dd_ease_cos(bl_0->t, 24, 1) * 255.0f)) << 24 | 0xFFFFFF);
+#if VERSION >= VERSION_EU
+        for (j = 0; j < 12; j++) {
+            EhGum_PushMatrix();
+            EhGum_Translate(&bl_0->pos[j]);
+            EhGum_RotateZ(bl_0->ang[j]);
+            list = EhGumPckt_DrawArray(list, 4, 0x983, 18, d->idx, d->blade_v[bl_0->frame[j]]);
+            EhGum_PopMatrix();
+            bl_0->pos[j].z += bl_0->speed[j];
+#else
         for (jb = 0; jb < 12; jb++) {
             EhGum_PushMatrix();
             EhGum_Translate(&bl_0->pos[jb]);
@@ -255,6 +274,7 @@ int dd_fx32_s0_update(int phase, DdFx32S0 *d)
             list = EhGumPckt_DrawArray(list, 4, 0x983, 18, d->idx, d->blade_v[bl_0->frame[jb]]);
             EhGum_PopMatrix();
             bl_0->pos[jb].z += bl_0->speed[jb];
+#endif
         }
         if (bl_0->t < 23)
             bl_0->t++;
@@ -340,6 +360,17 @@ int dd_fx32_s0_update(int phase, DdFx32S0 *d)
         list = dd_depth_enable(list, 0, 0);
         list = dd_blend_enable(list, 1, 0, 2, 10, 0, -1);
         list = EhPckt_GuColor(list, (unsigned int)(in * 200.0f * out) << 24 | 0xA0DCFF);
+#if VERSION >= VERSION_EU
+        for (col = 0; col < 9; col++) {
+            h = col < 8 ? 32 : 272 - col * 32;
+            for (y = 0; y < 8; y++) {
+                w = y < 7 ? 64 : 480 - y * 64;
+                list = dd_tex_fb_rect(list, y * 64, col * 32, 64, 32);
+                list = EhPckt_GuSpriteMode(list, w, h, w, h);
+                list = EhPckt_GuDrawSprite(list, y * 64, col * 32, 0, 0, 0, 0, 0);
+            }
+        }
+#else
         for (i = 0, y_0 = 0; i < 9; i++, y_0 += 32) {
             int x;
             h = i < 8 ? 32 : 272 - y_0;
@@ -350,6 +381,7 @@ int dd_fx32_s0_update(int phase, DdFx32S0 *d)
                 list = EhPckt_GuDrawSprite(list, x, y_0, 0, 0, 0, 0, 0);
             }
         }
+#endif
         EhPckt_Close(list);
     }
     dd_mtx_pop_all();
@@ -1011,9 +1043,9 @@ int dd_fx32_s3_update(int phase, DdFx32S3 *d)
     EhGum_MatrixMode(2);
     EhGum_PushMatrix();
     EhGum_LoadIdentity();
-    for (i = 0; i < 32; i++) {
+    for (i3 = 0; i3 < 32; i3++) {
         int j2;
-        c_0 = &d->comet[i];
+        c_0 = &d->comet[i3];
         if (!(c_0->flags & 1) == 1)
             continue;
         list = EhPckt_GuAmbient(list, (unsigned int)(out * (dd_ease_cos(c_0->t, 32, 1) * 255.0f)) << 24 | 0xFFFFFF);
@@ -1084,8 +1116,8 @@ void *dd_fx32_s4_spin_draw(void *list, int from, int to, DdFx32Spin *sp, DdFx32S
 int dd_fx32_s4_update(int phase, DdFx32S4 *d)
 {
     int k5;
-    int k4;
     int k3;
+    int k4;
     int k2;
     int k1;
     int k0;
@@ -1342,8 +1374,8 @@ int dd_fx32_s5_update(int phase, DdFx32S5 *d)
     int k5;
     int gx;
     int gy;
-    int k4;
     int k3;
+    int k4;
     int k2;
     int k1;
     int k0;
@@ -1660,11 +1692,19 @@ int dd_fx32_s6_update(int phase, DdFx32S6 *d)
         b = &d->beam[d->beam_next];
         b->t = 0;
         b->flags |= 1;
+#if VERSION >= VERSION_EU
+        for (k0 = 0; k0 < 8; k0++) {
+            ang = DD_RAND(r) / 32767.0f * 6.2831855f;
+            sceVfpuVector3Set(&b->pos[k0], sinf(ang) * 220.0f, cosf(ang) * 220.0f + 120.0f, 160.0f);
+            b->ang[k0] = -ang;
+            b->width[k0] = DD_RAND(r) / 32767.0f * 0.5f + 0.5f;
+#else
         for (i = 0; i < 8; i++) {
             ang = DD_RAND(r) / 32767.0f * 6.2831855f;
             sceVfpuVector3Set(&b->pos[i], sinf(ang) * 220.0f, cosf(ang) * 220.0f + 120.0f, 160.0f);
             b->ang[i] = -ang;
             b->width[i] = DD_RAND(r) / 32767.0f * 0.5f + 0.5f;
+#endif
         }
         if (d->beam_next < 7)
             d->beam_next++;
@@ -1732,6 +1772,94 @@ int dd_fx32_s7_start(DdFxSlot *s, int a, int b)
 
 int dd_fx32_s7_update(int phase, DdFx32S7 *d)
 {
+#if VERSION >= VERSION_EU
+    DdFxSlot *s = d->slot;
+    DdRandSeed *r;
+    int run = s->param;
+    int k0;
+    DdFx32Blades *bl;
+    DdRingVtx *v;
+    void *list;
+    float out;
+    float ang;
+    float z;
+    float tv;
+    float hl;
+    float hw;
+    float cw;
+    float ch;
+    float cu;
+    float cv;
+    float f;
+    int i;
+    int j;
+    DdFx32Blades *bl_0;
+
+    dd_mtx_push_saved();
+    dd_fx32_mask_begin(s->id);
+    if (phase == 1)
+        dd_fx32_kind(s->id, &d->grow_end, &d->end);
+    dd_ease_sin(d->t, 8, 1);
+    out = 1.0f - dd_ease_lin(d->t - (d->end - 8), 8);
+    dd_cue_se(0x6236, d->grow, d->grow_end, &d->se_done, 1);
+    if (phase == 1) {
+        hl = 500.0f;
+        hw = 50.0f;
+        cw = 0.25f;
+        ch = 0.5f;
+        for (i = 0; i < 8; i++) {
+            cu = i % 4 * cw;
+            cv = i / 4 * ch;
+            for (j = 0; j < 7; j++) {
+                f = j / 6.0f;
+                z = -hl + f * 1000.0f;
+                tv = cv + ch * f;
+                d->blade_v[i][j][0].u = cu;
+                d->blade_v[i][j][0].v = tv;
+                d->blade_v[i][j][0].x = -hw;
+                d->blade_v[i][j][0].y = 0.0f;
+                d->blade_v[i][j][0].z = z;
+                d->blade_v[i][j][1].u = cu + cw;
+                d->blade_v[i][j][1].v = tv;
+                d->blade_v[i][j][1].x = hw;
+                d->blade_v[i][j][1].y = 0.0f;
+                d->blade_v[i][j][1].z = z;
+            }
+        }
+        for (i = 0; i < 7; i++) {
+            d->idx[i * 2] = i * 2;
+            d->idx[i * 2 + 1] = i * 2 + 1;
+        }
+    }
+    if (d->grow == d->grow_end) {
+        bl = &d->blade[d->blade_next];
+        bl->t = 0;
+        bl->flags |= 1;
+        for (i = 0; i < 12; i++) {
+            ang = DD_RAND(r) / 32767.0f * 6.2831855f;
+            bl->frame[i] = DD_RAND(r) % 8;
+            sceVfpuVector3Set(&bl->pos[i], sinf(ang) * 220.0f, cosf(ang) * 220.0f + 120.0f, 160.0f);
+            bl->speed[i] = (DD_RAND(r) / 32767.0f * 60.0f + 180.0f) * -1.0f;
+            bl->ang[i] = -ang;
+        }
+        if (d->blade_next < 31)
+            d->blade_next++;
+        else
+            d->blade_next = 0;
+    }
+    list = EhPckt_Open(7, 0);
+    list = dd_tex_enable(list, 1, 1, 1, 0, 0, 1, 1);
+    list = dd_fx32_depth(list, s->id);
+    list = dd_blend_enable(list, 1, 0, 6, 10, 0, -1);
+    list = dd_tex_pack(list, 14);
+    list = EhPckt_GuColor(list, 0xFFC864FF);
+    EhGum_MatrixMode(2);
+    EhGum_PushMatrix();
+    EhGum_LoadIdentity();
+    for (k0 = 0; k0 < 32; k0++) {
+        int j;
+        bl_0 = &d->blade[k0];
+#else
     int k0;
     DdFxSlot *s = d->slot;
     int run = s->param;
@@ -1818,6 +1946,7 @@ int dd_fx32_s7_update(int phase, DdFx32S7 *d)
     for (i = 0; i < 32; i++) {
         int j;
         bl_0 = &d->blade[i];
+#endif
         if (!(bl_0->flags & 1) == 1)
             continue;
         list = EhPckt_GuAmbient(list, (unsigned int)(out * (dd_ease_cos(bl_0->t, 32, 1) * 255.0f)) << 24

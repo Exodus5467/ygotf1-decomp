@@ -1,4 +1,5 @@
 // @range 0x0883AB6C-0x0883B62C
+// @pool-eu 0x0886F4F4 0x0886F4F8 0x0886F4FC 0x0886F500
 /* The tunnel of effects 27-31, 38-41 and 54: a disc of 33 textured rings that scrolls toward the
    center, with light streaks bursting at random angles (task of 0x67CC bytes). */
 #include "dd_fx.h"
@@ -134,10 +135,15 @@ int dd_tunnel_update(int phase, DdTunnelFx *d)
         st = &d->streak[d->streak_next];
         st->t = 0;
         st->flags |= 1;
+#if VERSION >= VERSION_EU
+        for (i = 0; i < 4; i++)
+            st->ang[i] = DD_RAND(r) / 32767.0f * 6.2831855f;
+#else
         st->ang[0] = DD_RAND(r) / 32767.0f * 6.2831855f;
         st->ang[1] = DD_RAND(r) / 32767.0f * 6.2831855f;
         st->ang[2] = DD_RAND(r) / 32767.0f * 6.2831855f;
         st->ang[3] = DD_RAND(r) / 32767.0f * 6.2831855f;
+#endif
         if (d->streak_next < 7)
             d->streak_next++;
         else
@@ -159,11 +165,19 @@ int dd_tunnel_update(int phase, DdTunnelFx *d)
             e = dd_ease_sin(sk->t, 8, 1) * 0.5f + 0.5f;
             list = EhPckt_GuAmbient(list, (unsigned int)(out * (dd_ease_cos(sk->t, 8, 1) * 255.0f)) << 24
                                               | 0xFFFFFF);
+#if VERSION >= VERSION_EU
+            for (k = 0; k < 4; k++) {
+#else
             for (j = 0; j < 4; j++) {
+#endif
                 u = DD_RAND(r) / 32767.0f;
                 list = dl_tex_offset(DD_RAND(r) / 32767.0f, u, list);
                 EhGum_PushMatrix();
+#if VERSION >= VERSION_EU
+                EhGum_RotateZ(sk->ang[k]);
+#else
                 EhGum_RotateZ(sk->ang[j]);
+#endif
                 dd_scale3(e, 1.0f, 0.0f);
                 list = EhGumPckt_DrawArray(list, 4, 0x19F, 6, 0, d->streak_quad);
                 EhGum_PopMatrix();

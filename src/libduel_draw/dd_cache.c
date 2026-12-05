@@ -5,6 +5,9 @@
    (duel/bg/fmagicNNNN.ehp) and the character cut-ins with their faces and voices; the binary
    search shared by the resource tables. */
 #include "dd_d1.h"
+#include "region.h"
+
+#define DD_CUTIN_SIZE EUV(0x168000, 0x16E400)   /* one cut-in buffer */
 
 void dd_cards_term(void);
 void dd_cutin_free(void);
@@ -32,10 +35,10 @@ void dd_cards_reset(void)
 /* adds the main and fusion deck cards of `deck` to the image cache (sorted, without repeats) */
 void dd_cards_add_deck(RecipeData *deck)
 {
-    unsigned short ids[110];
-    DdCards *c = &dd_cards;
     int n;
+    unsigned short ids[110];
     int total;
+    DdCards *c = &dd_cards;
     int count;
     int i;
     unsigned short prev;
@@ -50,8 +53,15 @@ void dd_cards_add_deck(RecipeData *deck)
     count = dd_cards.n;
     prev = 0;
     for (i = 0; i < total; i++) {
+#if VERSION >= VERSION_EU
+        int id;
+
+        if ((id = ids[i]) != prev) {
+            prev = id;
+#else
         if (prev != ids[i]) {
             prev = ids[i];
+#endif
             if (dd_res_find(prev, c, count, sizeof(DdCardEnt)) < 0) {
                 e = &c->e[c->n];
                 memset(e, 0, sizeof(DdCardEnt));
@@ -108,12 +118,22 @@ void *dd_bg_get(int id)
     int slot;
     void *buf;
 
+#if VERSION >= VERSION_EU
+    for (j = 0; j < 2; j++) {
+        p = &bg->slot[j];
+        if (p->used && p->id == id)
+            return p->loaded ? p->buf : 0;
+    }
+    for (i = 0; i < 2; i++) {
+        if (!bg->slot[i].used) {
+#else
     for (j = 0, p = bg->slot; j < 2; j++, p++) {
         if (p->used && p->id == id)
             return p->loaded ? p->buf : 0;
     }
     for (i = 0, b = bg->slot; i < 2; i++, b++) {
         if (!b->used) {
+#endif
             slot = i;
             break;
         }
@@ -134,16 +154,28 @@ void *dd_bg_get(int id)
 /* releases background `id` (later, if its read is still running) */
 void dd_bg_release(int id)
 {
+#if VERSION >= VERSION_EU
+    DdBg *bg;
+#endif
     DdBgSlot *b;
     int i;
     DdBgSlot *p;
 
+#if VERSION >= VERSION_EU
+    bg = &dd_bg;
+    for (i = 0; i < 2; i++) {
+        b = &bg->slot[i];
+        if (b->used && b->id == id)
+            break;
+    }
+#else
     p = dd_bg.slot;
     for (i = 0; i < 2; i++, p++) {
         b = p;
         if (p->used && p->id == id)
             break;
     }
+#endif
     if (i == 2)
         return;
     if (b->loaded == 0 && b->busy)
@@ -182,12 +214,12 @@ void dd_cutin_setup(int *ids, int *subs, int n)
     int i;
 
     if (c->heap == 0)
-        c->heap = dd_alloc(dd_is_tag_duel() ? 0x2D0000 : 0x5A0000);
+        c->heap = dd_alloc(dd_is_tag_duel() ? 2 * DD_CUTIN_SIZE : 4 * DD_CUTIN_SIZE);
     c->n = 0;
     for (i = 0; i < n; i++) {
         c->slot[c->n].id = ids[i];
         c->slot[c->n].sub = subs[i];
-        c->slot[c->n].buf = (char *)c->heap + i * 0x168000;
+        c->slot[c->n].buf = (char *)c->heap + i * DD_CUTIN_SIZE;
         c->slot[c->n].loaded = 0;
         c->slot[c->n].req = 0;
         c->n++;
@@ -240,7 +272,7 @@ void dd_cutin_load(void)
                 else
                     s->faces = 0;
                 s->req = 1;
-                EhFile_NbRead(4, name, s->buf, 0x168000, (int (*)(void *, int))dd_cutin_loaded, s);
+                EhFile_NbRead(4, name, s->buf, DD_CUTIN_SIZE, (int (*)(void *, int))dd_cutin_loaded, s);
             }
         }
     }

@@ -802,28 +802,32 @@
     "0x8876d30": 143087440,
     "0x8876da0": 143087552
    },
-   "qualified": false,
-   "why": "uses dd_axis_y, which has no EU address"
+   "qualified": true,
+   "why": ""
   },
   "dd_board": {
    "map": {
     "0x880e45c": 142664112,
     "0x880fcfc": 142670380,
+    "0x886fe64": 143058396,
+    "0x886fe80": 143058424,
     "0x8874ea0": 143079616,
     "0x8874f70": 143079824
    },
-   "qualified": false,
-   "why": "rodata 0x886fe64-0x886fe80 size changed (0x1c -> 0x3c); dd_board_begin is medium"
+   "qualified": true,
+   "why": ""
   },
   "dd_cache": {
    "map": {
     "0x8804788": 142624732,
     "0x8805bf4": 142629992,
+    "0x886fd90": 143058160,
+    "0x886fe34": 143058324,
     "0x8874410": 143076920,
     "0x8874a2c": 143078484
    },
-   "qualified": false,
-   "why": "rodata 0x886fd90-0x886fe34 size changed (0xa4 -> 0xbc); dd_cards_add_deck is medium"
+   "qualified": true,
+   "why": ""
   },
   "dd_cam": {
    "map": {
@@ -902,8 +906,8 @@
     "0x8875e60": 143083648,
     "0x8875f84": 143083940
    },
-   "qualified": false,
-   "why": "dd_sel_open_engine is medium"
+   "qualified": true,
+   "why": ""
   },
   "dd_chain_menu": {
    "map": {
@@ -948,8 +952,8 @@
     "0x887541c": 143081020,
     "0x88755b8": 143081432
    },
-   "qualified": false,
-   "why": "uses dd_hook_8147d0, which has no EU address"
+   "qualified": true,
+   "why": ""
   },
   "dd_chr_icon": {
    "map": {
@@ -1008,8 +1012,8 @@
     "0x88728a4": 143069900,
     "0x8872a04": 143070252
    },
-   "qualified": false,
-   "why": "voice_event is medium"
+   "qualified": true,
+   "why": ""
   },
   "dd_cmove": {
    "map": {
@@ -1044,18 +1048,20 @@
     "0x8810758": 142673040,
     "0x8811718": 142677028
    },
-   "qualified": false,
-   "why": "dd_counter_draw is medium"
+   "qualified": true,
+   "why": ""
   },
   "dd_cursor_model": {
    "map": {
     "0x8815678": 142693208,
     "0x8816fd0": 142699672,
+    "0x8870014": 143058868,
+    "0x8870074": 143058968,
     "0x88757d4": 143081972,
     "0x8875ac4": 143082724
    },
-   "qualified": false,
-   "why": "rodata 0x8870014-0x8870074 size changed (0x60 -> 0x64); dd_cursor_update is medium"
+   "qualified": true,
+   "why": ""
   },
   "dd_cutin": {
    "map": {
@@ -1076,8 +1082,8 @@
     "0x8877880": 143090336,
     "0x8877978": 143090584
    },
-   "qualified": false,
-   "why": "debug_menu_draw is small"
+   "qualified": true,
+   "why": ""
   },
   "dd_dice": {
    "map": {
@@ -1102,8 +1108,8 @@
     "0x8c54634": 147140692,
     "0x8c5463c": 147140700
    },
-   "qualified": false,
-   "why": "uses dd_hook_8147d0, which has no EU address; dd_hook_8147d0 is moved"
+   "qualified": true,
+   "why": ""
   },
   "dd_duel_options": {
    "map": {
@@ -1206,10 +1212,12 @@
   "dd_field_marks": {
    "map": {
     "0x8822b0c": 142747364,
-    "0x882308c": 142748780
+    "0x882308c": 142748780,
+    "0x88701b8": 143059332,
+    "0x88701d8": 143059368
    },
-   "qualified": false,
-   "why": "rodata 0x88701b8-0x88701d8 not mappable; func_08822B0C is medium"
+   "qualified": true,
+   "why": ""
   },
   "dd_fieldcam": {
    "map": {
@@ -1218,8 +1226,8 @@
     "0x8874ab0": 143078608,
     "0x8874ba0": 143078848
    },
-   "qualified": false,
-   "why": "uses dd_axis_nz, which has no EU address; dd_fcam_from_tms is large"
+   "qualified": true,
+   "why": ""
   },
   "dd_fx32": {
    "map": {
@@ -1228,8 +1236,8 @@
     "0x88707fc": 143061200,
     "0x8870820": 143061236
    },
-   "qualified": false,
-   "why": "dd_fx32_s0_update is medium"
+   "qualified": true,
+   "why": ""
   },
   "dd_fx_aura": {
    "map": {
@@ -1246,24 +1254,24 @@
     "0x8853674": 142942788,
     "0x88546c4": 142946836
    },
-   "qualified": false,
-   "why": "dd_fx_beam_update is medium"
+   "qualified": true,
+   "why": ""
   },
   "dd_fx_bolt": {
    "map": {
     "0x88522f0": 142938084,
     "0x8853674": 142942788
    },
-   "qualified": false,
-   "why": "dd_fx_bolt_update is medium"
+   "qualified": true,
+   "why": ""
   },
   "dd_fx_bubble": {
    "map": {
     "0x88546c4": 142946836,
     "0x8854c44": 142948248
    },
-   "qualified": false,
-   "why": "dd_fx_sparkle_update is large"
+   "qualified": true,
+   "why": ""
   },
   "dd_fx_burst": {
    "map": {
@@ -1372,8 +1380,8 @@
     "0x8876bf0": 143087120,
     "0x8876c40": 143087200
    },
-   "qualified": false,
-   "why": "dd_halo_update is medium"
+   "qualified": true,
+   "why": ""
   },
   "dd_fx_lines": {
    "map": {
@@ -1478,8 +1486,8 @@
     "0x8876b9c": 143087036,
     "0x8876bb4": 143087060
    },
-   "qualified": false,
-   "why": "dd_ring_update is medium"
+   "qualified": true,
+   "why": ""
   },
   "dd_fx_ringglow": {
    "map": {
@@ -1498,8 +1506,8 @@
     "0x8876bd0": 143087088,
     "0x8876bf0": 143087120
    },
-   "qualified": false,
-   "why": "dd_ripple_update is medium"
+   "qualified": true,
+   "why": ""
   },
   "dd_fx_rock": {
    "map": {
@@ -1555,8 +1563,8 @@
     "0x8876da0": 143087552,
     "0x8876db8": 143087576
    },
-   "qualified": false,
-   "why": "dd_fx_splash_update is medium"
+   "qualified": true,
+   "why": ""
   },
   "dd_fx_summon": {
    "map": {
@@ -1621,8 +1629,8 @@
     "0x883ab6c": 142844136,
     "0x883b62c": 142846620
    },
-   "qualified": false,
-   "why": "dd_tunnel_update is medium"
+   "qualified": true,
+   "why": ""
   },
   "dd_fx_twist": {
    "map": {
@@ -1687,8 +1695,8 @@
     "0x8872794": 143069628,
     "0x88727b4": 143069660
    },
-   "qualified": false,
-   "why": "help_draw is close"
+   "qualified": true,
+   "why": ""
   },
   "dd_info": {
    "map": {
@@ -1714,11 +1722,13 @@
    "map": {
     "0x8811718": 142677028,
     "0x881299c": 142681804,
+    "0x886fe80": 143058456,
+    "0x886ff0c": 143058596,
     "0x8874fa0": 143079872,
     "0x8875104": 143080228
    },
-   "qualified": false,
-   "why": "rodata 0x886fe80-0x886ff0c size changed (0x8c -> 0x94); dd_lpp_draw is medium"
+   "qualified": true,
+   "why": ""
   },
   "dd_lp_digits": {
    "map": {
@@ -1787,8 +1797,8 @@
     "0x887cf74": 143112596,
     "0x887cff8": 143112728
    },
-   "qualified": false,
-   "why": "guide_draw is medium"
+   "qualified": true,
+   "why": ""
   },
   "dd_pick": {
    "map": {
@@ -1797,8 +1807,8 @@
     "0x88769e0": 143086592,
     "0x88769f0": 143086608
    },
-   "qualified": false,
-   "why": "uses dd_pick_mask, which has no EU address; dd_pick_init is large"
+   "qualified": true,
+   "why": ""
   },
   "dd_prompt_win": {
    "map": {
@@ -1807,8 +1817,8 @@
     "0x8876208": 143084584,
     "0x8876228": 143084616
    },
-   "qualified": false,
-   "why": "func_08823FF4 calls another function in JP; uses dd_pick_mask, which has no EU address; func_08823724 is medium"
+   "qualified": true,
+   "why": ""
   },
   "dd_res": {
    "map": {
@@ -1825,8 +1835,8 @@
     "0x883264c": 142811232,
     "0x8832b54": 142812440
    },
-   "qualified": false,
-   "why": "dd_roll_number is medium"
+   "qualified": true,
+   "why": ""
   },
   "dd_rstate": {
    "map": {
@@ -1860,13 +1870,15 @@
    "map": {
     "0x881ca2c": 142722452,
     "0x881df94": 142728036,
+    "0x8870180": 143059236,
+    "0x88701b4": 143059296,
     "0x8875f84": 143083940,
     "0x88760b0": 143084240,
     "0x8c5745c": 147152508,
     "0x8c574e4": 147152644
    },
-   "qualified": false,
-   "why": "rodata 0x8870180-0x88701b4 size changed (0x34 -> 0x3c); dd_m5_update is small"
+   "qualified": true,
+   "why": ""
   },
   "dd_select_anim": {
    "map": {
@@ -1893,8 +1905,8 @@
     "0x8874bb0": 143078864,
     "0x8874e10": 143079472
    },
-   "qualified": false,
-   "why": "dd_zone_count is medium"
+   "qualified": true,
+   "why": ""
   },
   "dd_task": {
    "map": {

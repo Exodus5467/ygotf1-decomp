@@ -91,6 +91,21 @@ int dd_fx_rock_update(int phase, DdFxRock *w);
 /* Ring of spray on side `side` (0 front, 1 back): 64 particles thrown around the swirl. */
 void dd_fx_rock_spray(int phase, int side, DdFxRock *w, FxMat4 *cam)
 {
+#if VERSION >= VERSION_EU
+    DdPartP *pp;
+    int i;
+    DdPart *p;
+    int *cur;
+    int c;
+    float base;
+    float ang;
+    float s;
+    float y;
+    FxVec3 v;
+    void *list;
+    int n;
+    DdPart *e;
+#else
     DdPart *p;
     DdPartP *pp;
     int *cur;
@@ -103,6 +118,7 @@ void dd_fx_rock_spray(int phase, int side, DdFxRock *w, FxMat4 *cam)
     void *list;
     int n;
     int i;
+#endif
     int k;
 
     if (side == 1) {
@@ -138,15 +154,22 @@ void dd_fx_rock_spray(int phase, int side, DdFxRock *w, FxMat4 *cam)
     EhGum_PushMatrix();
     EhGum_LoadIdentity();
     dd_translate3(0.0f, 3.0f, 0.0f);
+#if VERSION >= VERSION_EU
+    for (k = 0; k < 64; k++) {
+        e = &p[k];
+
+#else
     for (k = 0; k < 64; k++, p++) {
-        if (!(p->flags & 1) != 1) {
+#define e p
+#endif
+        if (!(e->flags & 1) != 1) {
             void *l2;
 
-            s = dd_ease_lin(p->t, 64) * 0.9f + 0.1f;
-            y = dd_ease_cos_inv(p->t, 64, 2);
-            l2 = EhPckt_GuAmbient(list, (unsigned int)(dd_ease_lin(p->t, 8) * 255.0f *
-                                                       dd_ease_cos(p->t - 56, 8, 1)) << 24 | 0xFFFFFF);
-            pp = &p->p;
+            s = dd_ease_lin(e->t, 64) * 0.9f + 0.1f;
+            y = dd_ease_cos_inv(e->t, 64, 2);
+            l2 = EhPckt_GuAmbient(list, (unsigned int)(dd_ease_lin(e->t, 8) * 255.0f *
+                                                       dd_ease_cos(e->t - 56, 8, 1)) << 24 | 0xFFFFFF);
+            pp = &e->p;
             EhGum_PushMatrix();
             sceVfpuVector3Set(&v, pp->dir.x * s, pp->dir.y * y, pp->dir.z * s);
             sceVfpuMatrix3Transform(&v, w->tilt, &v);
@@ -154,12 +177,15 @@ void dd_fx_rock_spray(int phase, int side, DdFxRock *w, FxMat4 *cam)
             EhGum_MultMatrix(cam);
             list = EhGumPckt_DrawArray(l2, 4, 0x19F, 6, 0, w->cell[pp->cell]);
             EhGum_PopMatrix();
-            if (p->t < 63)
-                p->t++;
+            if (e->t < 63)
+                e->t++;
             else
-                p->flags &= ~1;
+                e->flags &= ~1;
         }
     }
+#if VERSION < VERSION_EU
+#undef e
+#endif
     EhGum_PopMatrix();
     EhPckt_Close(list);
     *cur = c;
@@ -176,6 +202,43 @@ int dd_fx_rock_start(int arg, void *a, void *b)
 
 int dd_fx_rock_update(int phase, DdFxRock *w)
 {
+#if VERSION >= VERSION_EU
+    float f;
+    FxMat4 cam;
+    float sn;
+    void *list;
+    float u;
+    float cs;
+    float k;
+    float ang;
+    float one;
+    DdPartP *pp;
+    float hw;
+    float cw;
+    float ch;
+    float cu;
+    float cv;
+    unsigned int c;
+    int i;
+    int j;
+    int n;
+    int i3;
+    int j2;
+    int i2;
+    float fv;
+
+    dd_mtx_push_field();
+    one = 1.0f;
+    dd_mtx_billboard_field(&cam);
+    if (phase == 1) {
+        {
+        float rows[3] = { 0.0f, 0.6f, 1.0f };
+
+        hw = 0.8f;
+        cw = 0.25f;
+        ch = 0.5f;
+        for (i = 0; (unsigned int)i < 8; i++) {
+#else
     FxMat4 cam;
     void *list;
     float f;
@@ -211,6 +274,7 @@ int dd_fx_rock_update(int phase, DdFxRock *w)
         cw = 0.25f;
         ch = 0.5f;
         for (i = 0; i < 8; i++) {
+#endif
             cu = (float)(i % 4) * cw;
             cv = (float)(i / 4) * ch;
             for (j = 0; j < 3; j++) {

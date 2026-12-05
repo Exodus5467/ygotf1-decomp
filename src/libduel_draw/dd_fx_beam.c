@@ -1,4 +1,5 @@
 // @range 0x08853674-0x088546C4
+// @pool-eu 0x0886F5F8 0x0886F5F4 0x0886F5C4 0x0886F630 0x0886F5C8 0x0886F614 0x0886F5DC 0x0886F62C
 /* Character effect "light beam": every 620-640 frames a beam of 12 scrolling layers
    (k02_256y.gim) comes down for 600 frames with sparkles (lens_aP8A.gim) at its foot, and glows
    circle around the source. */
@@ -102,10 +103,10 @@ int dd_fx_beam_start(int arg, void *a, void *b)
 
 int dd_fx_beam_update(int phase, DdFxBeam *w)
 {
-    int buf = w->parity % 2;
-    FxMat4 cam;
     void *list;
+    int buf = w->parity % 2;
     DdBeam *b;
+    FxMat4 cam;
     DdBeamGlow *g;
     DdBeamLayer *l;
     DdBeamSpr *q;
@@ -120,11 +121,11 @@ int dd_fx_beam_update(int phase, DdFxBeam *w)
     float r;
     float hh;
     float hw;
-    int n;
     int i;
     int k;
     int j;
     int k2;
+    int n;
     int i2;
 
     dd_mtx_push_field();
@@ -212,8 +213,8 @@ int dd_fx_beam_update(int phase, DdFxBeam *w)
             }
             EhGum_PushMatrix();
             dd_translate3(0.0f, 4.25f, 0.0f);
-            for (k = 0; k < 12; k++) {
-                l = &b->layer[k];
+            for (i2 = 0; i2 < 12; i2++) {
+                l = &b->layer[i2];
                 list = dl_tex_offset(l->u + RANDF(), 0.0f, list);
                 list = dl_tex_scale(l->su, l->sv, list);
                 for (k2 = 0; k2 < 2; k2++)

@@ -293,9 +293,15 @@ void voice_pick_cast(ChrModel *m, int ev, unsigned int flags)
         break;
     }
     memset(m->voices, 0xFF, sizeof(m->voices));
+#if VERSION >= VERSION_EU
+    for (i = 0; i < 4; i++)
+        for (n = 0; n < 4; n++)
+            m->voices[n][i] = clips[n][i] - 0x152;
+#else
     for (i = 0; i < 4; i++)
         for (k = 0; k < 4; k++)
             m->voices[k][i] = clips[k][i] - 0x152;
+#endif
 }
 
 
