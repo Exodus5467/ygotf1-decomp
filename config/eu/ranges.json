@@ -5479,8 +5479,8 @@
     "0x8911b8c": 143712796,
     "0x8911d2c": 143713212
    },
-   "qualified": false,
-   "why": "duel_req_088D2FD8 is close"
+   "qualified": true,
+   "why": ""
   },
   "req_effect": {
    "map": {

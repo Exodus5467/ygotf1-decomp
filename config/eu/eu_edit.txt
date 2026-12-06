@@ -398,3 +398,4 @@ libduel_eng/field_st  -O4,s: every function matches per file
 libduel_eng/req_effect  -O4,s: every function matches per file
 libduel_eng/ai_08804000  -O4,s: every function matches per file
 libduel_eng/ai_08840B5C  -O4,s: every function matches per file
+libduel_eng/req_088D28F8  -O4,s: every function matches per file

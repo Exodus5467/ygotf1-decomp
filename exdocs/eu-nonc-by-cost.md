@@ -30,7 +30,6 @@ Within a tier: fewer functions, then fewer words.
 | B | libduel_draw/dd_fx_lines | 1 | 51 | `dd_fx_lines_update` 51w 832/832 |  |
 | B | libduel_draw/dd_fx_glow | 1 | 52 | `dd_fx_glow_update` 52w 995/995 |  |
 | B | libduel_eng/duel_end | 1 | 42 | `duel_0884DD94` 42w 97/97 |  |
-| B | libduel_eng/req_088D28F8 | 1 | 40 | `duel_req_088D5DEC` 40w 127/127 |  |
 | B | libduel_eng/ai_088070A8 | 2 | 63 | `duel_08807C7C` 44w 442/442, `duel_088087C0` 19w 1268/1268 |  |
 | B | libduel_eng/effects_y | 1 | 52 | `duel_0888A938` 52w 120/120 |  |
 | B | libduel_eng/effects_088BC9E0 | 1 | 20 | `duel_088BFB48` 20w 71/69 |  |
