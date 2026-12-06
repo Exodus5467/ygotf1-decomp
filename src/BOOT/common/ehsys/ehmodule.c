@@ -35,18 +35,16 @@ void EhModule_Init(int arg_m1, int arg_m2)
     ModTableEntry *e = SYSTEM_MODULES;
 
     memset(&modmgr, 0, sizeof modmgr);
-    if (SYSTEM_MODULES[0].name) {
-        do {
-            switch (e->arg) { /* mwcc tests cases in reverse source order: -2 is tested first */
-            case -1:
-                e->arg = arg_m1;
-                break;
-            case -2:
-                e->arg = arg_m2;
-                break;
-            }
-            e++;
-        } while (e->name);
+    while (e->name) {
+        switch (e->arg) {
+        case -1:
+            e->arg = arg_m1;
+            break;
+        case -2:
+            e->arg = arg_m2;
+            break;
+        }
+        e++;
     }
     EhModule_RegistUserPrx(SYSTEM_MODULES);
 }

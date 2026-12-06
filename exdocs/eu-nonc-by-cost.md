@@ -25,14 +25,10 @@ Within a tier: fewer functions, then fewer words.
 | B | libduel_eng/ai_088070A8 | 2 | 63 | `duel_08807C7C` 44w 442/442, `duel_088087C0` 19w 1268/1268 |  |
 | B | libduel_eng/effects_y | 1 | 52 | `duel_0888A938` 52w 120/120 |  |
 | B | libduel_eng/effects_088BC9E0 | 1 | 20 | `duel_088BFB48` 20w 71/69 |  |
-| C | BOOT/common/ehsys/ehmodule | 1 | 24 | `EhModule_Init` 24w 38/34 |  |
-| C | libduel_eng/effects_zd | 1 | 40 | `duel_088905D0` 40w 91/92 |  |
-| C | libduel_eng/ai_08844C2C | 1 | 61 | `duel_08844C2C` 61w 124/126 |  |
 | C | libduel_eng/effects_0889A75C | 1 | 62 | `duel_0889B4D4` 62w 92/90 |  |
 | C | libduel_eng/effects_v | 1 | 62 | `duel_088862DC` 62w 195/195 |  |
 | C | libduel_draw/dd_fx_orbs | 1 | 66 | `dd_orbs_update` 66w 752/752 |  |
 | C | BOOT/common/movie/sound | 1 | 68 | `soundbuf_create` 68w 149/151 |  |
-| C | BOOT/common/ehsys/ehpcktgu | 1 | 70 | `EhPckt_GuClear` 70w 109/111 |  |
 | C | libduel_eng/ai_08844024 | 1 | 70 | `duel_088441D0` 70w 85/82 |  |
 | C | libduel_eng/field_stats | 1 | 73 | `duel_field_stats` 73w 2979/2979 |  |
 | C | libduel_eng/ai_cond1 | 1 | 76 | `duel_ai_0881C8F4` 76w 79/78 |  |
@@ -49,7 +45,6 @@ Within a tier: fewer functions, then fewer words.
 | C | libduel_draw/dd_duel_options | 1 | 343 | `opt_draw` 343w 766/766 |  |
 | C | libduel_eng/effect_live | 1 | 536 | `duel_act_e30c0` 536w 539/536 |  |
 | C | libduel_eng/ai_088420F4 | 1 | 548 | `duel_088420F4` 548w 706/704 |  |
-| C | BOOT/src/duel_card/card_psp/Card_Info | 2 | 13 | `CARD_GetCardIDByPassword` 1w 24/24, `CARD_GetCardGenreFlg` 12w 22/26 |  |
 | C | libduel_eng/ai_cond4 | 2 | 44 | `duel_088106D8` 11w 119/119, `duel_08810D08` 33w 106/104 |  |
 | C | libduel_eng/effects_088B9CC8 | 2 | 74 | `duel_088BAB94` 61w 153/153, `duel_088BB310` 13w 138/138 |  |
 | C | libduel_eng/card_desc | 2 | 76 | `duel_card_desc` 33w 64/65, `duel_0884E9E8` 43w 75/73 |  |

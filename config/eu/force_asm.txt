@@ -6,8 +6,6 @@ BOOT/common/ehsys/ehfile  1 differ (-O4,s): lEhFileUMD_Recursive_AnalyzeDirector
 BOOT/common/ehsys/ehfolder  3 differ (-O4,s): EhFolder_Destroy 84w lEhFolder_SearchFileSub 25w EhFolder2_ReadFile 2w
 BOOT/common/ehsys/ehgum  3 differ (-O4,s): _EhGum_CheckUpdate 20w EhGum_StoreContext 53w EhGum_LoadContext 59w
 BOOT/common/ehsys/ehheap  4 differ (-O4,s): lEhHeap_IncreaseCtrlArea 139w lEhHeap_SearchCtrl 8w lEhHeap_SplitArea 4w
-BOOT/common/ehsys/ehmodule  1 differ (-O4,s): EhModule_Init 24w
-BOOT/common/ehsys/ehpcktgu  1 differ (-O4,s): EhPckt_GuClear 70w
 BOOT/common/movie/sound  1 differ (-O4,s): soundbuf_create 68w
 BOOT/common/snd/snd_main  9 differ (-O4,s): Snd_Main 65w Sndi_SetGetFreeUsrIDBuf 48w Sndi_GetPlayerIndex 53w
 BOOT/common/snd/snd_thread  4 differ (-O4,s): Sndi_ThreadReverbSetSamples 52w Sndi_ThreadAtracSurroundFilter 102w Sndi_MainThreadProgAtracSetOrder 86w
@@ -18,7 +16,6 @@ BOOT/gzip_gcc  1 differ (-O4,s): sceDeflateDecompress 182w
 BOOT/libgu_state_gcc  1 differ (-O4,s): sceGuBoneMatrix 4w
 BOOT/libwave_gcc  5 differ (-O4,s): wave_thread 46w vag_decode_block 24w wave_ch_decode_vag 159w
 BOOT/nl_dtoa  1 differ (-O4,s): libc_quorem 102w
-BOOT/src/duel_card/card_psp/Card_Info  2 differ (-O4,s): CARD_GetCardIDByPassword 1w CARD_GetCardGenreFlg 12w
 BOOT/src/main/ygbasicwindow  2 differ (-O4,s): ygBasicWindow_UpdateVtxBuffer 518w ygBasicWindow_GetVtxCount 18w
 BOOT/src/main/ygfade  1 differ (-O4,s): YgFade_Draw 150w
 BOOT/src/main/ygfont  9 differ (-O4,s): YgFont_RectPrintRaw64 8w lYgFont_ThisCodeSeparate 42w YgFont_PrintLine64 105w

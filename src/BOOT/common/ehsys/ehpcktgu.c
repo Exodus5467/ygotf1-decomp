@@ -1168,6 +1168,17 @@ unsigned int *EhPckt_GuClear(unsigned int *list, unsigned int flags)
     cmd[0] = a >> 8 & 0xFF0000 | 0x10000000;
     cmd[1] = a & 0xFFFFFF | 0x08000000;
     if (flags & 0x10) {
+#if VERSION >= VERSION_EU
+        for (i = 0; i < 8; ) {
+            v = &cmd[i * 6];
+            v[2] = c->clear_depth << 24 | c->clear_color & 0xFFFFFF;
+            v[3] = i << 6;
+            v[4] = (unsigned short)c->clear_stencil;
+            v[5] = c->clear_depth << 24 | c->clear_color & 0xFFFFFF;
+            v[6] = ++i << 6 | 0x01100000;
+            v[7] = (unsigned short)c->clear_stencil;
+        }
+#else
         /* the invariant words written in full in the loop (with col/st locals the registers differ) */
         for (i = 0, v = cmd, x = 0; i < 8; ) {
             v[2] = c->clear_depth << 24 | c->clear_color & 0xFFFFFF;
@@ -1179,6 +1190,7 @@ unsigned int *EhPckt_GuClear(unsigned int *list, unsigned int flags)
             v += 6;
             x += 0x40;
         }
+#endif
     } else {
         cmd[2] = c->clear_depth << 24 | c->clear_color & 0xFFFFFF;
         cmd[4] = (unsigned short)c->clear_stencil;

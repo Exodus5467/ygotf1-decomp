@@ -92,11 +92,11 @@ int CARD_GetCardIDByPassword(unsigned int pass)
 
     if (pass == 0)
         return -1;
-    do {
+    while (id < 0x1B2E) {
         if (CARD_GetPassword(id) == pass)
             return id;
         id++;
-    } while (id < 0x1B2E);
+    }
     return -1;
 }
 
@@ -215,10 +215,11 @@ unsigned short *DIALOG_GetNameOfGenre(int i)
 void CARD_GetCardGenreFlg(int id, unsigned short *out)
 {
     unsigned short *g = (unsigned short *)((char *)s_pCardWork->genre + _GetInternalID(id) * 6);
+    int i;
 
-    out[0] = g[0];
-    out[1] = g[1];
-    out[2] = g[2];
+    for (i = 0; i < 3; i++) {
+        out[i] = g[i];
+    }
 }
 
 int CARD_IsCardThisGenre(int id, unsigned int bit)

@@ -176,12 +176,21 @@ int duel_088905D0(DuelAct *a)
             atk = duel_field_atk(p, z);
             p = 1 - p;
             mask = 0;
+#if VERSION >= VERSION_EU
+            for (i = 0; i < 5; i++) {
+                if (duel.players[p & 1].field[i].card.id != 0 && duel.players[p & 1].field[i].faceup != 0 &&
+                    duel_field_def(p, i) <= atk) {
+                    mask |= 1 << (i + p * 16);
+                }
+            }
+#else
             for (i = 0, z = p * 16; i < 5; i++, z++) {
                 if (duel.players[p & 1].field[i].card.id != 0 && duel.players[p & 1].field[i].faceup != 0 &&
                     duel_field_def(p, i) <= atk) {
                     mask |= 1 << z;
                 }
             }
+#endif
             duel_088D13CC(a, mask);
         }
     }

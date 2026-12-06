@@ -254,8 +254,8 @@
     "0x88efff8": 143583368,
     "0x88f00e4": 143583604
    },
-   "qualified": false,
-   "why": "EhModule_Init is medium; forced asm: 1 differ (-O4,s): EhModule_Init 24w"
+   "qualified": true,
+   "why": ""
   },
   "common/ehsys/ehpad": {
    "map": {
@@ -284,8 +284,8 @@
     "0x88ee050": 143575264,
     "0x88ee0a4": 143575348
    },
-   "qualified": false,
-   "why": "EhPckt_GuEnable reaches 0x887539c (offset 0xdec into a symbol) at another offset in JP; EhPckt_GuDrawArrayN is medium; forced asm: 1 differ (-O4,s): EhPckt_GuClear 70w"
+   "qualified": true,
+   "why": ""
   },
   "common/ehsys/ehscegu": {
    "map": {
@@ -1351,8 +1351,8 @@
     "0x88eef4c": 143579100,
     "0x88eef50": 143579104
    },
-   "qualified": false,
-   "why": "CARD_GetCardIDByPassword is close; forced asm: 2 differ (-O4,s): CARD_GetCardIDByPassword 1w CARD_GetCardGenreFlg 12w"
+   "qualified": true,
+   "why": ""
   },
   "src/duel_card/card_psp/d_card_info": {
    "map": {
@@ -4176,8 +4176,8 @@
     "0x8844c2c": 142884912,
     "0x88451e8": 142886340
    },
-   "qualified": false,
-   "why": "duel_08844C2C is small"
+   "qualified": true,
+   "why": ""
   },
   "ai_088451E8": {
    "map": {
@@ -5293,8 +5293,8 @@
     "0x8890094": 143189404,
     "0x8890820": 143191352
    },
-   "qualified": false,
-   "why": "duel_0889021C reaches 0x89187ec (offset 0xa24 into a symbol) at another offset in JP; duel_088905D0 is medium"
+   "qualified": true,
+   "why": ""
   },
   "effects_ze": {
    "map": {

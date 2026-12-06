@@ -407,3 +407,8 @@ libduel_eng/duel_end  -O4,s: every function matches per file
 libduel_eng/effects_0889C150  -O4,s: every function matches per file
 libduel_draw/dd_fx_lines  -O4,s: every function matches per file; float literals in the EU linker's shared pool (@pool-eu)
 libduel_draw/dd_fx_swirl  -O4,s: every function matches per file; float literals in the EU linker's shared pool (@pool-eu)
+BOOT/common/ehsys/ehmodule  -O4,s: every function matches per file
+BOOT/common/ehsys/ehpcktgu  -O4,s: every function matches per file
+BOOT/src/duel_card/card_psp/Card_Info  -O4,s: every function matches per file
+libduel_eng/ai_08844C2C  -O4,s: every function matches per file
+libduel_eng/effects_zd  -O4,s: every function matches per file
