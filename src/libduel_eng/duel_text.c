@@ -117,3 +117,31 @@ void duel_wfmt_d(char *dst, char *fmt, int n)
     d[1] = 0;
     d[0] = 0;
 }
+
+#if VERSION >= VERSION_EU
+/* EU only: copy UCS-2 text from src (or dialog id), stripping 6-byte "$C?" tags. */
+void duel_text_expand(char *dst, char *src)
+{
+    char c;
+
+    dst[0] = 0;
+    if (TEXT_ID(src)) {
+        src = (char *)DIALOG_GetDialogText((int)src);
+    }
+    if (src == 0) {
+        return;
+    }
+    while ((c = src[0]) != 0 || src[1] != 0) {
+        if (c == '$' && src[1] == 0 && src[2] == 'C' && src[3] == 0) {
+            src += 6;
+        } else {
+            dst[0] = c;
+            dst[1] = src[1];
+            src += 2;
+            dst += 2;
+        }
+    }
+    dst[1] = 0;
+    dst[0] = 0;
+}
+#endif

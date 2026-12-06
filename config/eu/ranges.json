@@ -4110,8 +4110,8 @@
     "0x88400b0": 142866020,
     "0x8840b5c": 142868676
    },
-   "qualified": false,
-   "why": "duel_088400B0 is medium"
+   "qualified": true,
+   "why": ""
   },
   "ai_08840B5C": {
    "map": {
@@ -4438,8 +4438,8 @@
     "0x881c118": 142719908,
     "0x881d0d8": 142723952
    },
-   "qualified": false,
-   "why": "duel_ai_0881C1AC is small"
+   "qualified": true,
+   "why": ""
   },
   "ai_cond2": {
    "map": {
@@ -4470,8 +4470,8 @@
     "0x88137bc": 142685592,
     "0x8814ec8": 142691360
    },
-   "qualified": false,
-   "why": "duel_08814E70 calls another function in JP; uses duel_08813F4C, which has no EU address; duel_088137BC is medium"
+   "qualified": true,
+   "why": ""
   },
   "ai_cond6": {
    "map": {
@@ -4764,8 +4764,8 @@
     "0x88ff0dc": 143636036,
     "0x88ff3fc": 143637004
    },
-   "qualified": false,
-   "why": "duel_wcscat_int is large"
+   "qualified": true,
+   "why": ""
   },
   "effect_list": {
    "map": {

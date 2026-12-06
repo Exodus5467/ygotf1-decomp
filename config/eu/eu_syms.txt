@@ -271,3 +271,5 @@ BOOT lEhGe_RecoverFBP 0x08872F84
 BOOT lEhGe_RecoverFBW 0x08872F8C
 BOOT common/ehsys/ehpad@0x8875390^ 0x08872FBC
 BOOT common/ehsys/ehpad@0x887539c 0x08872FC8
+libduel_eng duel_08840854 0x0883FDD8
+libduel_eng duel_08813F4C 0x08813CC8

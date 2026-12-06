@@ -167,7 +167,9 @@ int duel_088406C4(unsigned int p)
     int i;
     unsigned int q;
     int z;
+#if VERSION < VERSION_EU
     DuelPlayer *pl;
+#endif
     int id;
 
     if (duel_count_active(0x150E) != 0) {
@@ -175,9 +177,20 @@ int duel_088406C4(unsigned int p)
     }
     for (i = 0; i < 2; i++) {
         q = p ^ i;
+#if VERSION < VERSION_EU
         pl = &duel.players[q & 1];
+#endif
         for (z = 0; z <= 4; z++) {
             id = field_get_card(q, z);
+#if VERSION >= VERSION_EU
+            if (CARD_IsThisSpiritMonster(id) != 0
+                && (duel.players[q & 1].field[z].flags >> 16 & 1 || duel.players[q & 1].field[z].flags >> 17 & 1 || duel.players[q & 1].field[z].flags >> 19 & 1)
+                && SLOT_ACTIVE(&duel.players[q & 1].field[z])) {
+                duel_0884F30C((q << 31 & 0x80000000) | 0xA200000 | (z << 16 & 0x1F0000) | (id & 0xFFFF),
+                              CARD_UID(duel.players[q & 1].field[z].card), 0);
+                return 0;
+            }
+#else
             if (CARD_IsThisSpiritMonster(id) != 0
                 && (pl->field[z].flags >> 16 & 1 || pl->field[z].flags >> 17 & 1 || pl->field[z].flags >> 19 & 1)
                 && SLOT_ACTIVE(&pl->field[z])) {
@@ -185,6 +198,7 @@ int duel_088406C4(unsigned int p)
                               CARD_UID(pl->field[z].card), 0);
                 return 0;
             }
+#endif
         }
     }
     return 1;
@@ -195,14 +209,30 @@ int duel_08840854(unsigned int p)
     int i;
     unsigned int q;
     int z;
+#if VERSION < VERSION_EU
     DuelPlayer *pl;
+#endif
     int id;
 
     for (i = 0; i < 2; i++) {
         q = p ^ i;
+#if VERSION < VERSION_EU
         pl = &duel.players[q & 1];
+#endif
         for (z = 0; z <= 4; z++) {
             id = field_get_card(q, z);
+#if VERSION >= VERSION_EU
+            if (duel.players[q & 1].field[z].flags >> 3 & 1 && SLOT_ACTIVE(&duel.players[q & 1].field[z])) {
+                switch (id) {
+                case 0x1386:
+                case 0x1387:
+                case 0x1388:
+                    duel_088C4448(q, z, CARD_UID(duel.players[q & 1].field[z].card));
+                    duel_088D1BEC(q, z, 0, 0);
+                    return 0;
+                }
+            }
+#else
             if (pl->field[z].flags >> 3 & 1 && SLOT_ACTIVE(&pl->field[z])) {
                 switch (id) {
                 case 0x1386:
@@ -213,6 +243,7 @@ int duel_08840854(unsigned int p)
                     return 0;
                 }
             }
+#endif
         }
     }
     return 1;

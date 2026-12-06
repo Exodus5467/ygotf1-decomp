@@ -419,3 +419,7 @@ libduel_eng/ai_08830E94  -O4,s: every function matches per file; EU calls duel_d
 libduel_eng/effects_x  -O4,s: every function matches per file; EU calls duel_dlg_text; ids copied in a loop
 libduel_eng/effects_y  -O4,s: every function matches per file; EU calls duel_dlg_text; indexed field[z] loop, locals reordered
 libduel_eng/effects_zh  -O4,s: every function matches per file; EU calls duel_dlg_text
+libduel_eng/ai_cond1  -O4,s: duel_ai_0881C8F4 indexed for loop with i = 0 before t = *a
+libduel_eng/ai_cond5  -O4,s: duel_08813F4C at 0x08813CC8; duel_08813E74 direct if without r = !...
+libduel_eng/duel_text  -O4,s: duel_text_expand (EU only, 0x088FB94C)
+libduel_eng/ai_088400B0  -O4,s: duel_08840854 at 0x0883FDD8; drop pl temporary in 06C4/0854

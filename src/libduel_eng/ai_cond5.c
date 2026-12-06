@@ -253,13 +253,21 @@ int duel_08813E28(DuelAct *a, DuelAct *b)
 int duel_08813E74(DuelAct *a)
 {
     unsigned int i;
+#if VERSION < VERSION_EU
     int r;
+#endif
 
     for (i = 0; i < duel.players[a->player & 1].n_hand; i++) {
+#if VERSION >= VERSION_EU
+        if (duel_08807B38(duel.players[a->player & 1].hand[i].id, 0, 1) != 0) {
+            return 1;
+        }
+#else
         r = !duel_08807B38(duel.players[a->player & 1].hand[i].id, 0, 1);
         if (!r) {
             return 1;
         }
+#endif
     }
     return 0;
 }
@@ -267,7 +275,9 @@ int duel_08813E74(DuelAct *a)
 int duel_08813F4C(DuelAct *a, DuelAct *b)
 {
     int z;
+#if VERSION < VERSION_EU
     int r;
+#endif
 
     if (b == 0) {
         return 0;
@@ -276,10 +286,16 @@ int duel_08813F4C(DuelAct *a, DuelAct *b)
         return 0;
     }
     for (z = 0; z <= 10; z++) {
+#if VERSION >= VERSION_EU
+        if (duel_0886F89C(b, 1 - a->player, z) != 0) {
+            return 1;
+        }
+#else
         r = !duel_0886F89C(b, 1 - a->player, z);
         if (!r) {
             return 1;
         }
+#endif
     }
     return 0;
 }
