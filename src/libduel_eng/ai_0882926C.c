@@ -399,6 +399,7 @@ int duel_0882A018(unsigned int q, int z, int b)
     int k = z + b;
     int id;
     unsigned int p;
+    int i;
 
     if (k > 4) {
         return 0;
@@ -420,9 +421,9 @@ int duel_0882A018(unsigned int q, int z, int b)
         if (q == duel_atk_rec.player && duel_zone_usable(q, k) != 0) {
             return 0x800;
         }
-        for (q = 0; (int)q < duel_atk_rec.n; q++) {
-            if ((duel_atk_rec.locs[q] & 0xFF) == duel_atk_rec.player &&
-                duel_zone_usable(duel_atk_rec.locs[q] & 0xFF, (unsigned char)((duel_atk_rec.locs[q] & 0xFFFF) >> 8)) != 0) {
+        for (i = 0; i < duel_atk_rec.n; i++) {
+            if ((duel_atk_rec.locs[i] & 0xFF) == duel_atk_rec.player &&
+                duel_zone_usable(duel_atk_rec.locs[i] & 0xFF, (unsigned char)((duel_atk_rec.locs[i] & 0xFFFF) >> 8)) != 0) {
                 return 0x800;
             }
         }

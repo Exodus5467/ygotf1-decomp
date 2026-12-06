@@ -77,6 +77,7 @@ void duel_088C7954(void)
     unsigned int u;
     unsigned int j;
     int i;
+    int k;
 
     for (i = 0; i < 2; i++) {
         unsigned int p = (duel_turn_player ^ i) & 1;
@@ -88,8 +89,8 @@ void duel_088C7954(void)
             }
         }
     }
-    for (i = 0; i < 2; i++) {
-        int q = duel_turn_player ^ i;
+    for (k = 0; k < 2; k++) {
+        int q = duel_turn_player ^ k;
         unsigned int p = q & 1;
 
         for (j = 0; j < duel.players[p].n_d; j++) {

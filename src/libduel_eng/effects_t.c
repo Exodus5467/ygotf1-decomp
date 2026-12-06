@@ -337,8 +337,8 @@ int duel_08884D60(DuelAct *a)
         duel_088C5E70(q, n);
         return 0x7F;
     case 0x7F:
-        k = 0;
         m = duel.players[q & 1].n_hand - duel_w_089148FC;
+        k = 0;
         for (i = 0; i < duel.players[q & 1].n_hand; i++) {
             if (duel_slot_effect_with(q, 0xB, 0x12A1, CARD_UID(duel.players[q & 1].hand[i])) != 0) {
                 k++;

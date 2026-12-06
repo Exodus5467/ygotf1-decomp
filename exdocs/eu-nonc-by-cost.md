@@ -1,30 +1,16 @@
 # EU files not in C (SDK excluded), cheapest first
 
-Snapshot 2026-12-05 (updated after the spelling sweep: solved functions removed; words of partly solved ones not re-measured), per-file compile with `-O4,s`. Words = differing instruction words; size = ours/original, in words (original includes padding).
+Snapshot 2026-12-05 (updated after the spelling sweep and the tier 0/A pass: solved files removed; words of partly solved ones not re-measured), per-file compile with `-O4,s`. Words = differing instruction words; size = ours/original, in words (original includes padding).
 Tier of a file = its worst function. 0: no function differs (data/symbol/rodata blocker). A: same size, <=11 words. B: same size <=60 words, or size off <=2 and <=30 words. C: size off <=8. D: larger size gap.
 Within a tier: fewer functions, then fewer words.
 
 | Tier | File | Funcs | Words | Differing functions (words, ours/orig) | Note |
 |---|---|---|---|---|---|
-| 0 | BOOT/common/effect/eff_outline | 0 | 0 |  | uses postfx_clut_a, which has no EU address |
-| 0 | BOOT/src/main/ygsys_Movie | 0 | 0 |  | uses _binary_sysmsg_bin_end, which has no EU address |
-| 0 | BOOT/src/main/ygsys_Snd | 0 | 0 |  | uses _binary_sysmsg_bin_end, which has no EU address |
-| 0 | BOOT/src/net_src/adhoc/ygadh_game_net | 0 | 0 |  | range 0x886e0a4-0x886ed2c not mappable |
-| A | libduel_eng/msg | 1 | 2 | `duel_msg_poll` 2w 595/595 |  |
-| A | libduel_eng/effects_a | 1 | 4 | `duel_eff_f8564` 4w 28/28 |  |
-| A | libduel_eng/ai_0882926C | 1 | 6 | `duel_0882A018` 6w 135/135 |  |
-| A | libduel_eng/piles | 1 | 6 | `duel_d_shuffle` 6w 34/34 |  |
-| A | libduel_eng/duel_cmds | 1 | 7 | `duel_088C7954` 7w 145/145 |  |
 | A | libduel_eng/ai_08832B54 | 1 | 8 | `duel_08832D14` 8w 235/235 |  |
 | A | libduel_eng/field_count | 1 | 8 | `duel_zone_usable` 8w 211/211 |  |
 | A | libduel_eng/ai_08850164 | 1 | 9 | `duel_08850164` 9w 890/890 |  |
-| A | libduel_eng/ai_08836868 | 1 | 10 | `duel_088369D8` 10w 177/177 |  |
-| A | libduel_eng/effects_t | 1 | 10 | `duel_08884D60` 10w 108/108 |  |
-| A | BOOT/common/efscrsys/efs_misc | 1 | 11 | `Efs_Misc_VectorLinear` 11w 145/145 |  |
 | A | libduel_draw/dd_action_menu | 1 | 11 | `func_0882228C` 11w 162/162 |  |
-| A | libduel_draw/dd_fx_orb | 1 | 11 | `dd_fx_orb_update` 11w 477/477 |  |
-| A | libduel_eng/duel_reqs | 2 | 14 | `duel_088C8940` 7w 31/31, `duel_088C8E88` 7w 31/31 |  |
-| A | libduel_eng/effects_088A6464 | 2 | 19 | `duel_088A6464` 10w 97/97, `duel_088A65EC` 9w 120/120 |  |
+| A | libduel_draw/dd_fx_orb | 1 | 7 | `dd_fx_orb_update` 7w 477/477 |  |
 | B | libduel_draw/dd_fx_fusion | 1 | 12 | `dd_fx_fusion_update` 12w 1430/1430 |  |
 | B | BOOT/common/efscrsys/efs_ptcl_sha | 1 | 14 | `Efs_Ptcl_Shad_Basic` 14w 315/315 |  |
 | B | libduel_eng/ai_08846498 | 1 | 14 | `duel_08846498` 14w 58/60 |  |

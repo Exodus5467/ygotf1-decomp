@@ -84,6 +84,7 @@ int dd_fx_orb_update(int state, DdFxOrb *fx)
     float h = sinf((float)fx->frame * 3.1415927f / 24.0f);
     float bb[18];
     unsigned int *list;
+    int j;
     int i, k;
     int n;
 
@@ -118,12 +119,12 @@ int dd_fx_orb_update(int state, DdFxOrb *fx)
         float s = 30.0f;
         float du = 0.25f, dv = 0.5f;
 
-        for (n = 0; n < 8; n++) {
-            float u = (float)(n % 4) * du;
-            float tv = (float)(n / 4) * dv;
+        for (j = 0; j < 8; j++) {
+            float u = (float)(j % 4) * du;
+            float tv = (float)(j / 4) * dv;
 
-            dd_tv(&fx->spark_uv[n][0], u, tv, -s, s);
-            dd_tv(&fx->spark_uv[n][1], u + du, tv + dv, s, -s);
+            dd_tv(&fx->spark_uv[j][0], u, tv, -s, s);
+            dd_tv(&fx->spark_uv[j][1], u + du, tv + dv, s, -s);
         }
     }
     for (n = 0; n < step; n++) {
@@ -133,9 +134,9 @@ int dd_fx_orb_update(int state, DdFxOrb *fx)
         t->flags |= 1;
         t->age = 0;
         sceVfpuVector3Copy(t->pos, p);
-        for (n = 0; n < 4; n++) {
-            t->uv[n] = DD_RAND3(r) % 8;
-            dd_rand_dir(30.0f, t->dir[n]);
+        for (j = 0; j < 4; j++) {
+            t->uv[j] = DD_RAND3(r) % 8;
+            dd_rand_dir(30.0f, t->dir[j]);
 #else
     DdRandSeed *r;
     int step = dd_anim_step();
