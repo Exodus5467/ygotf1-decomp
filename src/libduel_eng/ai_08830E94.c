@@ -21,6 +21,9 @@ int duel_host_call(int, int, unsigned int, int);
 void duel_0881956C(unsigned int p, int id, int (*fn)());
 void duel_08835978(int (*fn)());
 int duel_0884ACD8(unsigned int p, int msg);
+#if VERSION >= VERSION_EU
+void duel_dlg_text(int p, void *msg);
+#endif
 int duel_0884DF2C(int (*fn)());
 void duel_088D1B20(unsigned int p, unsigned int mask);
 int duel_tributable(unsigned int p, unsigned int q, int z);
@@ -334,8 +337,12 @@ int duel_08831590(unsigned int p, int id, unsigned int arg)
             duel_0884AD40(0xE3, duel_list_find_id(p, id));
             break;
         case 0x10D6:
+#if VERSION >= VERSION_EU
+            duel_dlg_text(p, (void *)0x1AC);
+#else
             duel_wfmt_s(msg, 0x108, 0x1AC);
             duel_0884ACD8(p, (int)msg);
+#endif
             break;
         case 0x12F3:
         case 0x14B3:
@@ -352,8 +359,12 @@ int duel_08831590(unsigned int p, int id, unsigned int arg)
             }
             break;
         case 0x1357:
+#if VERSION >= VERSION_EU
+            duel_dlg_text(p, DIALOG_GetNameOfType(arg));
+#else
             duel_wfmt_s(msg, 0x108, DIALOG_GetNameOfType(arg));
             duel_0884ACD8(p, (int)msg);
+#endif
             break;
         case 0x139C:
             duel_0884AD18(0xE1);
@@ -395,16 +406,29 @@ int duel_08831590(unsigned int p, int id, unsigned int arg)
             break;
         case 0x171F:
         case 0x19C2:
+#if VERSION >= VERSION_EU
+            duel_dlg_text(p, DIALOG_GetNameOfAttr(arg));
+#else
             duel_wfmt_s(msg, 0x108, DIALOG_GetNameOfAttr(arg));
             duel_0884ACD8(p, (int)msg);
+#endif
             break;
         case 0x1739:
+#if VERSION >= VERSION_EU
+            r = 0;
+            for (k = 1; k <= 6; k++) {
+                if (arg & 1 << k) {
+                    vals[r++] = k;
+                }
+            }
+#else
             v = vals;
             for (k = 1; k <= 6; k++) {
                 if (arg & 1 << k) {
                     *v++ = k;
                 }
             }
+#endif
             duel_wfmt_d(tmp, 0x129, vals[0]);
             duel_wfmt_d(msg, tmp, vals[1]);
             duel_0884ACD8(p, (int)msg);
@@ -453,6 +477,14 @@ int duel_08831C2C(unsigned int p, int id, int arg)
         case 0x16D3:
         case 0x1803:
         case 0x1A7E:
+#if VERSION >= VERSION_EU
+            duel_dlg_text(p, CARD_GetCardName(arg));
+            break;
+        default:
+            duel_dlg_text(p, duel_08861480(id, arg));
+            break;
+        }
+#else
             duel_wfmt_s(msg, 0x108, CARD_GetCardName(arg));
             break;
         default:
@@ -460,6 +492,7 @@ int duel_08831C2C(unsigned int p, int id, int arg)
             break;
         }
         duel_0884ACD8(p, (int)msg);
+#endif
         duel_ev_unk++;
         return 0;
     }

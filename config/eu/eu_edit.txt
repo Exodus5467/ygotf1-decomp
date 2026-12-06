@@ -415,3 +415,7 @@ libduel_eng/effects_zd  -O4,s: every function matches per file
 libduel_eng/duel_dialog  -O4,s: duel_dlg_text (EU only, 0x088498DC) and two more words in front of DuelDlgCards
 libduel_eng/effects_za  -O4,s: every function matches per file; EU calls duel_dlg_text; subtract spelled out
 libduel_eng/effects_088966D8  -O4,s: every function matches per file; EU calls duel_dlg_text
+libduel_eng/ai_08830E94  -O4,s: every function matches per file; EU calls duel_dlg_text; 0x1739 indexes vals
+libduel_eng/effects_x  -O4,s: every function matches per file; EU calls duel_dlg_text; ids copied in a loop
+libduel_eng/effects_y  -O4,s: every function matches per file; EU calls duel_dlg_text; indexed field[z] loop, locals reordered
+libduel_eng/effects_zh  -O4,s: every function matches per file; EU calls duel_dlg_text

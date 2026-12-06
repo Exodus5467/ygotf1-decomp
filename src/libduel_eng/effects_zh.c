@@ -39,6 +39,9 @@ void duel_088CB400(unsigned int, DuelCard*, int);
 void duel_088C625C(unsigned int p, int a, int b);
 int duel_0884E5E0(DuelAct *a);
 void duel_0884ACD8(unsigned int p, void *msg);
+#if VERSION >= VERSION_EU
+void duel_dlg_text(int p, void *msg);
+#endif
 void duel_088359E8(unsigned int p, int id, int (*fn)(DuelAct *a, unsigned int p, int z));
 int duel_0884E440(DuelAct *a, unsigned int p, int z);
 int duel_08835AC0(void);
@@ -528,8 +531,12 @@ int duel_0889522C(DuelAct *a)
         duel_08832960(1 - a->player, a->id, duel_w_089148FC);
         return 0x7E;
     case 0x7E:
+#if VERSION >= VERSION_EU
+        duel_dlg_text(a->player, duel_08861480(a->id, duel_w_0891968C));
+#else
         duel_wfmt_s(buf, (char *)0x108, duel_08861480(a->id, duel_w_0891968C));
         duel_0884ACD8(a->player, buf);
+#endif
         return 0x7D;
     case 0x7D:
         duel_088C77EC(a->player, CARD_UID(duel.players[a->player & 1].hand[duel_w_089148FC]));
@@ -628,8 +635,12 @@ int duel_08895678(DuelAct *a)
         }
         return 0;
     case 0x7F:
+#if VERSION >= VERSION_EU
+        duel_dlg_text(a->player, duel_08861480(a->id, duel_w_0891968C));
+#else
         duel_wfmt_s(buf, (char *)0x108, duel_08861480(a->id, duel_w_0891968C));
         duel_0884ACD8(a->player, buf);
+#endif
         return 0x7E;
     case 0x7E:
         switch (duel_w_0891968C) {

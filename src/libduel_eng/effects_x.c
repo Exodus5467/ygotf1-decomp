@@ -37,6 +37,9 @@ unsigned int duel_0884E4E4(DuelAct *a);
 unsigned int duel_088D1920(DuelAct *a, unsigned int mask);
 int duel_0886FA90(DuelAct *a);
 void duel_0884ACD8(unsigned int p, int msg);
+#if VERSION >= VERSION_EU
+void duel_dlg_text(int p, void *msg);
+#endif
 void duel_0884C588(unsigned int, int, int, int);
 void duel_088C6B24(unsigned int p);
 void duel_088329E4(unsigned int p, int a, unsigned short *list, int n);
@@ -202,6 +205,9 @@ int duel_08887944(DuelAct *a)
 {
     unsigned short ids[5];
     unsigned short buf[256];
+#if VERSION >= VERSION_EU
+    int i;
+#endif
 
     if (a->b4_2) {
         return 0;
@@ -220,16 +226,26 @@ int duel_08887944(DuelAct *a)
         duel_088C6B24(a->player);
         return 0x7D;
     case 0x7D:
+#if VERSION >= VERSION_EU
+        for (i = 0; i < 5; i++) {
+            ids[i] = duel.players[a->player & 1].zone_d[i].id;
+        }
+#else
         ids[0] = duel.players[a->player & 1].zone_d[0].id;
         ids[1] = duel.players[a->player & 1].zone_d[1].id;
         ids[2] = duel.players[a->player & 1].zone_d[2].id;
         ids[3] = duel.players[a->player & 1].zone_d[3].id;
         ids[4] = duel.players[a->player & 1].zone_d[4].id;
+#endif
         duel_088329E4(1 - a->player, a->id, ids, 5);
         return 0x7C;
     case 0x7C:
+#if VERSION >= VERSION_EU
+        duel_dlg_text(a->player, CARD_GetCardName(duel_w_0891968C));
+#else
         duel_wfmt_s(buf, 0x108, CARD_GetCardName(duel_w_0891968C));
         duel_0884ACD8(a->player, (int)buf);
+#endif
         return 0x7B;
     case 0x7B:
         duel_088CB554(a->player, duel_card_by_uid(duel_h_0891968E));
