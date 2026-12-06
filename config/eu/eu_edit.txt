@@ -357,3 +357,17 @@ BOOT/common/movie/io  -O4,s: every function matches per file
 BOOT/libgu_gcc  -O4,s: every function matches per file
 BOOT/src/net_src/adhoc/matching/net  -O4,s: every function matches per file
 BOOT/src/net_src/adhoc/matching/net_multi_player  -O4,s: every function matches per file
+libduel_eng/act_cond2  hand loops respelled; EU forms of duel_08871674, duel_088719DC, duel_088766B0
+libduel_eng/act_target  -O4,s: every function matches per file
+libduel_eng/ai_0885F2E4  -O4,s: every function matches per file
+libduel_eng/chain_resolve  -O4,s: every function matches per file
+libduel_eng/duel_counters  -O4,s: every function matches per file
+libduel_eng/effect_scan  -O4,s: every function matches per file
+libduel_eng/effects_088A1904  -O4,s: every function matches per file
+libduel_eng/effects_ze  -O4,s: every function matches per file
+libduel_eng/effects_zf  -O4,s: every function matches per file
+libduel_eng/hand  -O4,s: every function matches per file
+libduel_eng/effects_08865F2C  -O4,s: every function matches per file
+libduel_eng/effects_08898B10  -O4,s: every function matches per file
+libduel_eng/stat_reason  -O4,s: every function matches per file
+libduel_eng/effect_mod  -O4,s: every function matches per file

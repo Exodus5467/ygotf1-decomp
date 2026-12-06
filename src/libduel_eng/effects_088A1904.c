@@ -237,13 +237,13 @@ int duel_088A1EA0(DuelAct *a)
 int duel_088A1F20(DuelAct *a)
 {
     unsigned int p = a->player ^ a->opp;
-    unsigned int i;
+    int i;
     unsigned int uid;
 
     switch (duel_step) {
     case 0x80:
         for (i = 0; i < duel.players[p & 1].n_hand; i++) {
-            if (!duel_088BFF78(p, a->id, i)) {
+            if (!duel_088BFF78(p, a->id, (unsigned int)i)) {
                 continue;
             }
             return 0x7F;

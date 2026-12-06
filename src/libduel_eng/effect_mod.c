@@ -31,7 +31,7 @@ static int duel_effect_alloc(void)
 void duel_effect_free(unsigned int i)
 {
     unsigned short next = duel_effects[i].next;
-    unsigned int p;
+    int p;
     int k;
 
     duel_bzero(&duel.effects[i], 8);
@@ -60,7 +60,7 @@ void duel_effect_free(unsigned int i)
 /* Remove the effects (kind above 5) placed by the card in zone z of player p from every zone. */
 void duel_effects_clear_src(unsigned short p, int z)
 {
-    unsigned int q;
+    int q;
     int k;
 
     for (q = 0; (int)q < 2; q++) {
@@ -198,7 +198,7 @@ void duel_slot_effects_free_keep(DuelSlot *s)
 void duel_effects_drop_card(DuelCard *c)
 {
     int uid = CARD_UID(*c);
-    unsigned int p;
+    int p;
     int z;
     unsigned int e;
 

@@ -170,7 +170,7 @@ int duel_list_card_level(unsigned int p, int i)
     int ctx[2];
     int n;
     int lvl;
-    unsigned int q;
+    int q;
 
     lvl = CARD_GetLevel(id);
     if (lvl == 0) {

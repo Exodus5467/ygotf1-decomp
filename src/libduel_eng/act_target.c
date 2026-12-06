@@ -182,7 +182,7 @@ int duel_sum_e68a0(unsigned int p)
 /* Face-up 0x1A90, 0x1A92, 0x1A94, 0x1A96 on the field. */
 int duel_count_1a90(void)
 {
-    unsigned int q;
+    int q;
     int i;
     int n = 0;
 

@@ -104,7 +104,7 @@ int duel_08850F44(void)
     DuelAct *prev;
     DuelAct *x;
     int i;
-    unsigned int q;
+    int q;
     int z;
     int id;
     unsigned int p;

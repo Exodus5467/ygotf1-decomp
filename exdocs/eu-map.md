@@ -264,3 +264,26 @@ Per file (`-O4,s`) 2069 of 2198 compiled functions match.
 - `efs_camera` and `ehmath` have a float literal and no `.rodata` block: unplaced, it moved `.data` by 8 bytes.
 - Function addresses the map had wrong were read from the code (`build/_boot_fix.py`, local); rows in
   `config/eu/eu_syms.txt`. `lYgFont_ThisCodeSeparate` was set by hand (0x08844DDC).
+
+## `act_cond2` and the hand-loop idiom (2026-12-05)
+
+`act_cond2` is in C (429/429 on EU, US and JP); `libduel_eng` 95/196. The open hand-loop idiom around `duel_088BFFD8` is solved:
+
+- `for (i = 0; i < duel.players[((p = a->player), p & 1)].n_hand; i++)` with `int i` and `(unsigned int)i` as the call
+  argument. It also matches US/JP, so it is not guarded.
+- Related spellings: `(p = a->player) & 1` with the same argument cast (`duel_088770C0`); assigning `p` inside the loop
+  condition or the first `if` operand (`duel_08871674`, `duel_088719DC`). Those that do not match US/JP are `#if` guarded.
+- Try these on the other `n_hand` loops of the EU leftovers. A brute-force variant matrix (`build/_var.py`, local) found
+  them after `tools/permute.py` (VERSION=eu) gave the first lead.
+
+## Spelling sweep over the `libduel_eng` leftovers (2026-12-05)
+
+A beam search over small respellings (`build/_sweep.py`, local) fully matched 33 functions; `libduel_eng` 107/196.
+All match US and JP without `#if`. What worked, mostly:
+
+- `int` vs `unsigned int` on loop counters and player variables, and declaration order.
+- Reading `a->player` directly vs through a local, or assigning the local inside the index expression.
+- `(unsigned int)` casts on loop indexes passed to calls, and `!(!x)` added or removed.
+
+`effect_mod` is in C too (`libduel_eng` 108/196) once `duel_effects` = 0x08914C58 (duel + 0x276C, read from
+`duel_effect_free`) was added to `config/eu/eu_syms.txt`.

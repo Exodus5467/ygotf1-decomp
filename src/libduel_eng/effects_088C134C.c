@@ -280,9 +280,9 @@ int duel_088C1E20(void)
 int duel_088C1EC8(void)
 {
     int r = 0;
-    int k;
     unsigned int q;
     int z;
+    int k;
     int id;
     unsigned int link;
     DuelSrc s;
@@ -362,9 +362,9 @@ int duel_088C21A0(void)
 
 int duel_088C2300(void)
 {
-    int k;
     unsigned int q;
     int z;
+    int k;
     int id;
     int t;
     unsigned int v;
@@ -458,9 +458,9 @@ int duel_088C266C(void)
 
 int duel_088C272C(int id)
 {
-    int k;
     unsigned int q;
     int z;
+    int k;
     int i;
 
     for (k = 0; k < 2; k++) {

@@ -111,7 +111,7 @@ void duel_088CC718(int id)
 {
     unsigned int q;
     int z;
-    unsigned int i;
+    int i;
 
     duel_cmd(0x14, id, 1, 0);
     if (duel_is_cur_card(0x10F4) != 0 && CARD_IsThisSameCard(id, 0x10F4) == 0) {

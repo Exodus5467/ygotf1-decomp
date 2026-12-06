@@ -419,10 +419,10 @@ void duel_req_announce_field(void)
     unsigned int p = (duel_req.id & 0x8000) != 0;
     unsigned int id = duel_req.arg;
     unsigned int both = *(unsigned short *)&duel_req.loc;
-    unsigned int lo;
-    unsigned int q;
+    int q;
     unsigned int z;
     int n;
+    unsigned int lo;
     unsigned int hi;
 
     switch (duel_req_step) {
@@ -1025,7 +1025,7 @@ void duel_req_wait_5(void)
    cards as old, count down the timed effects. The graveyard loop reuses z as its counter (registers). */
 void duel_req_end_turn(void)
 {
-    unsigned int p;
+    int p;
     int z;
     unsigned int i;
 

@@ -614,7 +614,7 @@ int duel_088888F8(DuelAct *a)
     case 0x7E:
         if (a->w[p] > 0 && duel_count_free_monster_zones(p) != 0 && (duel_w_08914900 >> p & 1)) {
             for (i = 0; i < duel.players[p & 1].n_hand; i++) {
-                if (!(!duel_088BFF78(p, a->id, i))) {
+                if (!(!duel_088BFF78(p, a->id, (unsigned int)i))) {
                     return 0x7D;
                 }
             }
@@ -627,7 +627,7 @@ int duel_088888F8(DuelAct *a)
         return 0x7C;
     case 0x7C:
         for (i = 0; i < duel.players[p & 1].n_hand; i++) {
-            if (!(!duel_088BFF78(p, a->id, i))) {
+            if (!(!duel_088BFF78(p, a->id, (unsigned int)i))) {
                 duel_08832894(p, a->id);
                 return 0x7B;
             }

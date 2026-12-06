@@ -260,7 +260,7 @@ int duel_0885FCC8(DuelAct *a, unsigned int p, int z)
 
 int duel_0885FDFC(DuelAct *a, unsigned int p, int z)
 {
-    unsigned int i;
+    int i;
     unsigned int q;
 
     if (z >= 5) {
@@ -284,7 +284,7 @@ int duel_0885FDFC(DuelAct *a, unsigned int p, int z)
     case 0x192B:
         a->w[2] = duel_field_level(p, z);
         for (i = 0; i < duel.players[(q = a->player) & 1].n_hand; i++) {
-            if (!duel_088BFFD8(q, a->id, i)) {
+            if (!duel_088BFFD8(a->player, a->id, (unsigned int)i)) {
                 continue;
             }
             return 1;

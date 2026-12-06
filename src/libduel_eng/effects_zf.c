@@ -236,7 +236,7 @@ int duel_08891F38(DuelAct *a, DuelAct *b)
             return 0;
         }
         for (i = 0; i < duel.players[a->player & 1].n_hand; i++) {
-            if (!duel_088BFFD8(a->player, a->id, i)) {
+            if (!duel_088BFFD8(a->player, a->id, (unsigned int)i)) {
                 continue;
             }
             duel_0884ACD8(a->player, (void *)0x11E);

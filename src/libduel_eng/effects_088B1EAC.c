@@ -98,9 +98,9 @@ int duel_088B20A0(DuelAct *a, int i)
 {
     DuelRitual *r;
     unsigned int q;
-    unsigned int m;
     int z;
     int k;
+    unsigned int m;
 
     if (duel_088B153C(a->id, i) == 0) {
         return 0;
@@ -114,8 +114,8 @@ int duel_088B20A0(DuelAct *a, int i)
     duel_w_08914900 = 0xFF;
     if (duel_pick_monster_zone(a->player) < 0) {
         for (z = 0; z < 5; z++) {
-            if (duel.players[a->player & 1].field[z].card.id != 0 && duel_088B1854(a, a->player, 0, z) != 0 &&
-                duel_zone_usable(a->player, z) != 0) {
+            if (duel.players[a->player & 1].field[z].card.id && duel_088B1854(a, a->player, 0, z) &&
+                duel_zone_usable(a->player, z)) {
                 return 1;
             }
         }
@@ -128,7 +128,7 @@ int duel_088B20A0(DuelAct *a, int i)
         m = r->monster;
         for (q = 0; (int)q < 2; q++) {
             for (k = 0; k < 5; k++) {
-                if (duel.players[q & 1].field[k].card.id != 0 && duel_088B1854(a, q, 0, k) != 0) {
+                if (duel.players[q & 1].field[k].card.id && duel_088B1854(a, q, 0, k)) {
                     return 1;
                 }
             }
@@ -139,7 +139,7 @@ int duel_088B20A0(DuelAct *a, int i)
             if (CARD_IsMonster(c)) {
                 if (c == m) {
                     m = -1;
-                } else if (duel_088B1854(a, a->player, 0xB, k) != 0) {
+                } else if (duel_088B1854(a, a->player, 0xB, k)) {
                     return 1;
                 }
             }

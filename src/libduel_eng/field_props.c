@@ -250,7 +250,7 @@ unsigned int duel_field_type_ex(unsigned int p, int z, int skip)
 int duel_field_kind_ex(unsigned int p, int z, unsigned int *stamp)
 {
     int i;
-    unsigned int q;
+    int q;
     unsigned int e;
     int best = 0;
     int kind;

@@ -1477,9 +1477,9 @@ void duel_req_088D5830(void)
 /* A direct attack begins: the monster at (p, arg) attacks the opponent. */
 void duel_req_088D5BA0(void)
 {
+    int i;
     unsigned int p;
     int z;
-    int i;
     unsigned int id;
 
     id = duel_req.req.id;
