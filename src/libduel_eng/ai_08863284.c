@@ -290,6 +290,22 @@ int duel_08863A64(DuelAct *a, int b)
         case 2:
             if (duel_player_type[a->player] == 1) {
                 n = duel_grave_count_monsters(a->player) > 12 ? 12 : duel_grave_count_monsters(a->player);
+#if VERSION >= VERSION_EU
+                for (k = n; k > 0; k--) {
+                    a->w[1] = k;
+                    if (duel_0884E948(a, 1 - a->player) != 0) {
+                        break;
+                    }
+                }
+                if (k == 0) {
+                    for (k = 1; k <= n; k++) {
+                        a->w[1] = k;
+                        if (duel_0884E948(a, a->player) != 0) {
+                            break;
+                        }
+                    }
+                }
+#else
                 k = n;
                 if (n > 0) {
                     do {
@@ -310,6 +326,7 @@ int duel_08863A64(DuelAct *a, int b)
                         } while (++k <= n);
                     }
                 }
+#endif
                 duel_08809BE8(a->player, a->id, 0, k);
                 duel_w_08914904 = 5;
                 duel_w_0891490C = 0;

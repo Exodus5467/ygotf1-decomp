@@ -430,3 +430,5 @@ libduel_eng/field_count  -O4,s: duel_zone_usable swap q and e declarations
 libduel_eng/ai_08832B54  -O4,s: duel_08832D14 b and m temporaries for MIN order
 libduel_eng/ai_cond3  -O4,s: duel_088102DC inline field[z] inside loop
 libduel_eng/attack_check  -O4,s: duel_attack_check swap imm and level declarations
+libduel_eng/ai_08838548  -O4,s: duel_08838A84 indexed pl->field[z] in case 3 z=5..9 loop
+libduel_eng/ai_08863284  -O4,s: duel_08863A64 for-loops in case 2

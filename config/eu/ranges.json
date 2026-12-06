@@ -4082,8 +4082,8 @@
     "0x8838548": 142834360,
     "0x8839360": 142838012
    },
-   "qualified": false,
-   "why": "duel_08838980 is small"
+   "qualified": true,
+   "why": ""
   },
   "ai_08839360": {
    "map": {
@@ -4406,8 +4406,8 @@
     "0x8863284": 143007072,
     "0x8864044": 143010588
    },
-   "qualified": false,
-   "why": "duel_08863780 is medium"
+   "qualified": true,
+   "why": ""
   },
   "ai_08864044": {
    "map": {
