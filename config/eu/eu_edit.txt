@@ -426,3 +426,7 @@ libduel_eng/ai_088400B0  -O4,s: duel_08840854 at 0x0883FDD8; drop pl temporary i
 libduel_eng/field_find  -O4,s: duel_count_id_flag18/duel_min_order indexed field[i] and 1 << (i + (p << 4))
 libduel_eng/ai_08844024  -O4,s: duel_088441D0 for-loop shape
 libduel_eng/effects_0889A75C  -O4,s: duel_0889B4D4 pl and c temporaries in case 0x7E
+libduel_eng/field_count  -O4,s: duel_zone_usable swap q and e declarations
+libduel_eng/ai_08832B54  -O4,s: duel_08832D14 b and m temporaries for MIN order
+libduel_eng/ai_cond3  -O4,s: duel_088102DC inline field[z] inside loop
+libduel_eng/attack_check  -O4,s: duel_attack_check swap imm and level declarations

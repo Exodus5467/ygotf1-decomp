@@ -183,7 +183,14 @@ int duel_08832D14(unsigned int p, int n, unsigned int f)
         if (duel_player_type[p] == 1) {
             duel_0881956C(p, (!f10 && !f80) + 2, duel_08832B54);
         } else {
+#if VERSION >= VERSION_EU
+            unsigned int b = duel_w_08919654 - 1;
+            unsigned int m = duel.players[p & 1].n_hand - 1;
+
+            duel_host_call(7, p, 0xB, MIN(m, b));
+#else
             duel_host_call(7, p, 0xB, MIN(duel.players[p & 1].n_hand - 1, duel_w_08919654 - 1));
+#endif
             duel_088359B0(duel_08832B54);
         }
         duel_ev_unk++;

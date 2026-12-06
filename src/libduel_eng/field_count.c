@@ -261,11 +261,21 @@ int duel_count_monsters_pos_is(unsigned int p, unsigned int pos)
 int duel_zone_usable(unsigned int p, unsigned int z)
 {
     if ((int)z < 5) {
+#if VERSION >= VERSION_EU
+        unsigned int e;
+        int q;
+
+        for (q = 0; q < 2; q++) {
+            unsigned int i;
+
+            e = duel.players[q & 1].effects;
+#else
         int q;
 
         for (q = 0; q < 2; q++) {
             unsigned int e = duel.players[q & 1].effects;
             unsigned int i;
+#endif
 
             while (e != 0) {
                 DuelEffect *f = &duel.effects[e];

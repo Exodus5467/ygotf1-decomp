@@ -38,6 +38,16 @@ int duel_attack_check(unsigned int p, int z, int arg)
     DuelStats st;
     int id = field_get_card(p, z);
     int free = !(duel.players[p & 1].field[z].flags >> 5 & 1);
+#if VERSION >= VERSION_EU
+    int level;
+    int atk;
+    unsigned int ref;
+    unsigned int q;
+    int i;
+    int bonus;
+    int attr;
+    unsigned int imm;
+#else
     unsigned int imm;
     int atk;
     unsigned int ref;
@@ -46,6 +56,7 @@ int duel_attack_check(unsigned int p, int z, int arg)
     int bonus;
     int attr;
     int level;
+#endif
 
     if (duel.players[p & 1].field[z].flags >> 24 & 1) {
         goto fail;
