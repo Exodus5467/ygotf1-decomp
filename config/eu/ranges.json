@@ -4160,8 +4160,8 @@
     "0x8844024": 142881960,
     "0x884451c": 142883156
    },
-   "qualified": false,
-   "why": "duel_0884407C is medium"
+   "qualified": true,
+   "why": ""
   },
   "ai_0884451C": {
    "map": {
@@ -4862,8 +4862,8 @@
     "0x891193c": 143712204,
     "0x8911974": 143712260
    },
-   "qualified": false,
-   "why": "duel_0889A794 calls another function in JP; duel_0889A9C8 is large"
+   "qualified": true,
+   "why": ""
   },
   "effects_0889C150": {
    "map": {
@@ -5369,8 +5369,8 @@
     "0x88e8cf4": 143545876,
     "0x88e94e4": 143548032
    },
-   "qualified": false,
-   "why": "duel_count_id_flag18 is medium"
+   "qualified": true,
+   "why": ""
   },
   "field_props": {
    "map": {

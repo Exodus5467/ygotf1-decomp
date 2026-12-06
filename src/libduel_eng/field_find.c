@@ -13,9 +13,21 @@ int duel_count_id_flag18(unsigned int p, int id)
     int i;
     int n;
     DuelPlayer *s;
+#if VERSION < VERSION_EU
     unsigned int b;
+#endif
 
     n = 0;
+#if VERSION >= VERSION_EU
+    for (i = 0, s = &duel.players[p & 1]; i < 5; i++) {
+        int c = field_get_card(p, i);
+
+        if (c == id && SLOT_ACTIVE(&s->field[i]) && (s->field[i].flags >> 18 & 1) &&
+            !(duel.zone_off & 1 << (i + (p << 4)))) {
+            n++;
+        }
+    }
+#else
     for (i = 0, b = p << 4, s = &duel.players[p & 1]; i < 5;
          s = (DuelPlayer *)((char *)s + sizeof(DuelSlot)), b++, i++) {
         int c = field_get_card(p, i);
@@ -25,6 +37,7 @@ int duel_count_id_flag18(unsigned int p, int id)
             n++;
         }
     }
+#endif
     return n;
 }
 
@@ -36,8 +49,25 @@ int duel_min_order(unsigned int p, int id)
 
     if (CARD_IsMonster(id) != 0) {
         DuelPlayer *s;
+#if VERSION < VERSION_EU
         unsigned int b;
+#endif
 
+#if VERSION >= VERSION_EU
+        for (i = 0, s = &duel.players[p & 1]; i < 5; i++) {
+            int c = field_get_card(p, i);
+
+            if (c == id && SLOT_ACTIVE(&s->field[i]) && !(duel.zone_off & 1 << (i + (p << 4)))) {
+                if (m != 0) {
+                    if (s->field[i].unk4 < m) {
+                        m = ((volatile DuelSlot *)&s->field[i])->unk4; /* the original reloads it */
+                    }
+                } else {
+                    m = s->field[i].unk4;
+                }
+            }
+        }
+#else
         for (i = 0, b = p << 4, s = &duel.players[p & 1]; i < 5;
              s = (DuelPlayer *)((char *)s + sizeof(DuelSlot)), b++, i++) {
             int c = field_get_card(p, i);
@@ -52,6 +82,7 @@ int duel_min_order(unsigned int p, int id)
                 }
             }
         }
+#endif
     } else {
         DuelPlayer *pl = &duel.players[p & 1];
 

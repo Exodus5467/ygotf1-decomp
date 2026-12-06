@@ -420,6 +420,21 @@ int duel_0889B4D4(DuelAct *a, DuelAct *b)
         duel_088C7810(1 - a->player, 1);
         return 0x7E;
     case 0x7E:
+#if VERSION >= VERSION_EU
+        {
+            DuelPlayer *pl = &duel.players[(1 - a->player) & 1];
+
+            n = pl->n_hand;
+            for (i = 0; i < n; i++) {
+                DuelCard *c = &pl->hand[i];
+
+                if (b->id == c->id) {
+                    duel_088CAE24(1 - a->player, c, 1);
+                    return 0x7E;
+                }
+            }
+        }
+#else
         q = 1 - a->player;
         n = duel.players[q & 1].n_hand;
         for (i = 0; i < n; i++) {
@@ -428,6 +443,7 @@ int duel_0889B4D4(DuelAct *a, DuelAct *b)
                 return 0x7E;
             }
         }
+#endif
         return 0x7D;
     case 0x7D:
         duel_088C6508(1 - a->player, b->id, 1, 1);
