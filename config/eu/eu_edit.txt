@@ -412,3 +412,6 @@ BOOT/common/ehsys/ehpcktgu  -O4,s: every function matches per file
 BOOT/src/duel_card/card_psp/Card_Info  -O4,s: every function matches per file
 libduel_eng/ai_08844C2C  -O4,s: every function matches per file
 libduel_eng/effects_zd  -O4,s: every function matches per file
+libduel_eng/duel_dialog  -O4,s: duel_dlg_text (EU only, 0x088498DC) and two more words in front of DuelDlgCards
+libduel_eng/effects_za  -O4,s: every function matches per file; EU calls duel_dlg_text; subtract spelled out
+libduel_eng/effects_088966D8  -O4,s: every function matches per file; EU calls duel_dlg_text

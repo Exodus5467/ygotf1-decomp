@@ -9,6 +9,9 @@ int duel_088482F8(int a, int b);
 int duel_req_flag(int a);
 unsigned short *CARD_GetCardName(int id);
 void duel_wfmt_s(char *dst, char *fmt, unsigned short *arg);
+#if VERSION >= VERSION_EU
+void duel_text_expand(char *dst, void *src);
+#endif
 
 typedef struct DuelDlgCard {
     unsigned short id : 13;
@@ -19,11 +22,17 @@ typedef struct DuelDlgCard {
 } DuelDlgCard;
 
 typedef struct DuelDlgCards {          /* 0x08915254: cards shown by a dialog */
+#if VERSION >= VERSION_EU
+    int eu0[2];                        /* EU: two more words in front, the cards stay 0x10 in */
+#endif
     int unk0;
     int n;                             /* +0x04 */
     DuelDlgCard c[4];                  /* +0x08 */
 } DuelDlgCards;
 
+#if VERSION >= VERSION_EU
+#define duel_dlg_cards duel_w_0891524C /* EU: the code addresses it from the object that starts 8 bytes earlier */
+#endif
 extern DuelDlgCards duel_dlg_cards;
 
 int duel_0884ACD0(int a)
@@ -37,6 +46,21 @@ void duel_0884ACD8(unsigned int p, int msg)
         duel_host_call(0x31, 0, msg, 0);
     }
 }
+
+#if VERSION >= VERSION_EU
+/* EU only: the format step the US callers did by hand (wfmt_s with 0x108 around the text), for the local player */
+void duel_dlg_text(int p, void *msg)
+{
+    char buf2[512];
+    char buf[512];
+
+    if (duel_player_type[p] == 0) {
+        duel_text_expand(buf, msg);
+        duel_wfmt_s(buf2, (char *)0x108, (unsigned short *)buf);
+        duel_host_call(0x31, 0, (int)buf2, 0);
+    }
+}
+#endif
 
 int duel_0884AD18(int msg)
 {

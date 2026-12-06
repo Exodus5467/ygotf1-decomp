@@ -24,6 +24,9 @@ int CARD_IsMonster(int id);
 int duel_card_dfac8(unsigned int p, int id, int field);
 int duel_08870C54(DuelAct *a, int b);
 void duel_0884ACD8(unsigned int p, void *msg);
+#if VERSION >= VERSION_EU
+void duel_dlg_text(int p, void *msg);
+#endif
 void duel_08835978(int (*fn)(unsigned int p, int z, unsigned int i));
 void duel_088359B0(int (*fn)(unsigned int p, int z, unsigned int i));
 int duel_08835AC0(void);
@@ -217,14 +220,18 @@ int duel_0888C2E0(DuelAct *a, int b)
         duel_088CB95C(a->player, 0xB, CARD_UID(duel.players[a->player & 1].hand[a->w[duel_w_089148FC]]));
         return 0x78;
     case 0x78:
+#if VERSION >= VERSION_EU
+        duel_dlg_text(a->player, CARD_GetCardName(duel.players[a->player & 1].hand[a->w[duel_w_089148FC]].id));
+#else
         duel_wfmt_s(buf, 0x108, CARD_GetCardName(duel.players[a->player & 1].hand[a->w[duel_w_089148FC]].id));
         duel_0884ACD8(a->player, buf);
+#endif
         return 0x77;
     case 0x77:
         for (i = 0; i < 3; i++) {
             if (i != duel_w_089148FC) {
                 duel_088CAE24(a->player, duel_field_card_deb2c(a->player, 0xB, a->w[i]), 0);
-                a->w[duel_w_089148FC] -= a->w[i] < a->w[duel_w_089148FC];
+                a->w[duel_w_089148FC] = a->w[duel_w_089148FC] - (a->w[i] < a->w[duel_w_089148FC]);
             }
         }
         return 0x76;

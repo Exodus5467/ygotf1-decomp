@@ -4640,8 +4640,8 @@
     "0x884acd0": 142907540,
     "0x884b094": 142908420
    },
-   "qualified": false,
-   "why": "duel_0884ADAC is large"
+   "qualified": true,
+   "why": ""
   },
   "duel_draws": {
    "map": {
@@ -4842,8 +4842,8 @@
     "0x88966d8": 143215456,
     "0x8898b10": 143224672
    },
-   "qualified": false,
-   "why": "duel_088966D8 is small"
+   "qualified": true,
+   "why": ""
   },
   "effects_08898B10": {
    "map": {
@@ -5269,8 +5269,8 @@
     "0x8911868": 143711992,
     "0x89118ac": 143712060
    },
-   "qualified": false,
-   "why": "duel_0888C2E0 is medium"
+   "qualified": true,
+   "why": ""
   },
   "effects_zb": {
    "map": {

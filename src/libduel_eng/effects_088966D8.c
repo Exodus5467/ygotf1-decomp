@@ -32,6 +32,9 @@ void duel_08832B40(unsigned int p, unsigned short id, int b);
 void duel_wfmt_d(char *dst, char *fmt, int n);
 void duel_wfmt_s(char *dst, char *fmt, char *arg);
 void duel_0884ACD8(unsigned int p, void *msg);
+#if VERSION >= VERSION_EU
+void duel_dlg_text(int p, void *msg);
+#endif
 void duel_088C7BA4(void);
 void duel_088C7CF0(void);
 void duel_088C4508(unsigned int p, int id);
@@ -109,7 +112,9 @@ void duel_cmd(unsigned short cmd, unsigned short a, unsigned short b, unsigned s
 
 int duel_088966D8(DuelAct *a)
 {
+#if VERSION < VERSION_EU
     char buf2[512];
+#endif
     char buf[512];
     DuelCard *c;
     int owner;
@@ -129,8 +134,12 @@ int duel_088966D8(DuelAct *a)
     case 0x7F:
         duel_w_089148FC = duel_w_0891968C;
         duel_wfmt_d(buf, (char *)0x130, duel_w_089148FC);
+#if VERSION >= VERSION_EU
+        duel_dlg_text(a->player, buf);
+#else
         duel_wfmt_s(buf2, (char *)0x108, buf);
         duel_0884ACD8(a->player, buf2);
+#endif
         return 0x7E;
     case 0x7E:
         duel_088C7BA4();

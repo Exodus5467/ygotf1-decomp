@@ -99,6 +99,8 @@ libduel_draw dd_fx32@0x88707fc^ 0x0886F0D0
 libduel_draw dd_fx32@0x8870820 0x0886F0F4
 # libduel_eng: addresses read from the calls of matching functions and from functions that overran their mapped slot
 libduel_eng duel_0880A2B8 0x0880A1B0
+libduel_eng duel_dlg_text() 0x088498DC
+libduel_eng duel_text_expand() 0x088FB94C
 libduel_eng duel_0880A400() 0x0880A30C
 libduel_eng duel_0880B30C() 0x0880B278
 libduel_eng duel_0880EA88 0x0880E8BC
