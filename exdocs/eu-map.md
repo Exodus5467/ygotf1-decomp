@@ -344,3 +344,14 @@ BOOT 184/225, `libduel_eng` 130/196, `libduel_draw` 113/125; 7 more files in C.
 The EU-only dialog helper `duel_dlg_text` (`0x088498dc`, formats via `duel_text_expand` at `0x088FB94C`, then `duel_host_call(0x31, 0, ...)`) replaces the
 US `duel_wfmt_s(buf, 0x108, ...)` + `duel_0884ACD8` pair at many call sites. The EU `DuelDlgCards` has two leading words and is reached through
 `duel_w_0891524C`. 17 more files in C after this (dialog callers, `ai_cond1/5`, `duel_text`, `field_find`, `field_count`, `attack_check`, ...).
+
+## 2026-12-06 (round 2): `libduel_eng` 159/196, `BOOT` 188/225, `libduel_draw` 114/125
+
+- Qualified 7 more `libduel_eng` files (152 -> 159/196): `effect_live` (11/11, single counter `i <= 4` in `duel_act_e30c0` case `0x123B`/`0x188C`, unconditional), `duel_start` (11/11, `while` loops in `duel_read_line` and `duel_setup_load_text`, signed `int p`, inline `link`), `act_cond` (51/51, `unsigned int p` and `(p = a->player) & 1` in `for` condition in `duel_0886E590`), `ai_cond4` (39/39, inline `a->player` in `duel_088106D8` and direct `CARD_IsThisReverseMonster` test in `duel_08810D08`), `effects_088B4560` (63/63, `while (k != 0)` in `duel_088B4D54` and `while (j < n) { j++; ... }` with inline `CARD_UID` in `duel_088B5E58`), `req_step` (57/57, indexed `duel_ids_08911D2C[k]` in `duel_req_host_3b_table`), `effects_088BC9E0` (53/53, `for (i = 0; i < n; i++)` with `int zz = z;` after `switch` in `duel_088BFB48`).
+- Qualified 1 `BOOT` file (187 -> 188/225): `common/movie/sound` (14/14, `for (i = 0; i < 2; i++)` loop for `snd_out[i]` in `soundbuf_create` under `-O4,s`).
+- Partial / near-match findings recorded in `config/eu/eu_todo.txt`:
+  - `battle_calc` (`duel_088482F8`): `for (i = 0; i < 2; i++)` loops + `DAMAGE[i]` indexing in `0x151E` and `SPEC_NEXT_REC` reduce the diff from 1923w to 4w (`bnez` vs `bnezl` at `ef->kind < 6`).
+  - `deck_setup`: `duel_deck_build_uids` matches with indexed `u[j]`; `duel_piles_swap` drops from 178w to 4w (`v1` vs `a1`) with `duel.players[q].n_hand` and `DuelCard *c = &...`.
+  - `duel_result`: `duel_records_update` is 491/491 words (no extra block; indexed `rec[i]`/`cur[i]` drops diff from 443w to 67w `s2`/`s3`/`s4` swap); `duel_bonus_calc` uses `b = &cur[i]` with `s0 = &cur[i + 0x28]` CSE.
+  - `duel_finish` (`duel_char_find` matches with `while (lo <= hi)`), `card_desc` (`duel_0884E9E8` matches with direct `if (d->target(a, p, z) != 0)`), `ai_08835AEC` (`duel_088367A8` matches with `duel_ai_tab[i]`), `effects_0889CD38` (`duel_088A0328` matches with `i`/`p` decl swap), `effects_088B9CC8` (`duel_088BAB94` 42w with `locs[n_locs++]`).
+- No new EU-only symbols or struct layouts were required in this round.

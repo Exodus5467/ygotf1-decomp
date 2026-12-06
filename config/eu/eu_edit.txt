@@ -439,3 +439,4 @@ libduel_eng/ai_cond4  -O4,s: duel_088106D8 inline a->player; duel_08810D08 direc
 libduel_eng/effects_088B4560  -O4,s: duel_088B4D54 while(k!=0); duel_088B5E58 while(j<n) with j++ and inline CARD_UID
 libduel_eng/req_step  -O4,s: duel_req_host_3b_table indexed duel_ids_08911D2C[k]
 libduel_eng/effects_088BC9E0  -O4,s: duel_088BFB48 for(i=0;i<n;i++) with int zz=z after switch
+BOOT/common/movie/sound  -O4,s: soundbuf_create for(i=0;i<2;i++) loop for snd_out[i]
