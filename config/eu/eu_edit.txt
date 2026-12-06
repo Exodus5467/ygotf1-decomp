@@ -436,3 +436,6 @@ libduel_eng/effect_live  -O4,s: duel_act_e30c0 single loop counter i <= 4 in cas
 libduel_eng/duel_start  -O4,s: duel_read_line while loop; duel_setup_load_text while loop, signed p, inline link
 libduel_eng/act_cond  -O4,s: duel_0886E590 unsigned int p and (p = a->player) & 1 in for condition
 libduel_eng/ai_cond4  -O4,s: duel_088106D8 inline a->player; duel_08810D08 direct CARD_IsThisReverseMonster test
+libduel_eng/effects_088B4560  -O4,s: duel_088B4D54 while(k!=0); duel_088B5E58 while(j<n) with j++ and inline CARD_UID
+libduel_eng/req_step  -O4,s: duel_req_host_3b_table indexed duel_ids_08911D2C[k]
+libduel_eng/effects_088BC9E0  -O4,s: duel_088BFB48 for(i=0;i<n;i++) with int zz=z after switch

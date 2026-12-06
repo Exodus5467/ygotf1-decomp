@@ -170,6 +170,19 @@ void duel_088B4D54(unsigned int p, int b, int uid)
     DuelEffect *e;
     int i;
 
+#if VERSION >= VERSION_EU
+    pl = &duel.players[p & 1];
+    while (k != 0) {
+        e = &duel.effects[k];
+        k = e->next;
+        if ((e->kind & 0xF) < 6 && e->src == 0x12E5) {
+            i = duel_grave_find_uid(p, e->arg);
+            if (i >= 0 && duel_grave_card_usable(p, p, i) && ((DuelCardB *)&pl->grave[i])->b15_16) {
+                duel_088BFC64(p, 0xE, i);
+            }
+        }
+    }
+#else
     if (k == 0) {
         return;
     }
@@ -184,6 +197,7 @@ void duel_088B4D54(unsigned int p, int b, int uid)
             }
         }
     } while (k != 0);
+#endif
 }
 
 void duel_088B4E64(unsigned int p, int b, int lvl)
@@ -448,6 +462,15 @@ void duel_088B5E58(unsigned int p, int b, int i)
     if (CARD_IsMonster(id) && duel_card_dfac8(p, id, 0)) {
         h = duel_chain.uids_head;
         n = duel_chain.uids[h & 0x7F];
+#if VERSION >= VERSION_EU
+        j = 0;
+        while (j < n) {
+            j++;
+            if (duel_chain.uids[(h + j) & 0x7F] == CARD_UID(duel.players[p & 1].hand[i])) {
+                return;
+            }
+        }
+#else
         j = 0;
         if (n > 0) {
             uid = CARD_UID(duel.players[p & 1].hand[i]);
@@ -458,6 +481,7 @@ void duel_088B5E58(unsigned int p, int b, int i)
                 }
             } while (j < n);
         }
+#endif
         duel_088BFC64(p, 0xB, i);
     }
 }

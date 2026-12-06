@@ -4990,8 +4990,8 @@
         "0x88b4560": 143336340,
         "0x88b7d94": 143349456
       },
-      "qualified": false,
-      "why": "duel_088B4560 is large"
+      "qualified": true,
+      "why": ""
     },
     "effects_088B7D94": {
       "map": {
@@ -5022,8 +5022,8 @@
         "0x88bc9e0": 143367268,
         "0x88c004c": 143379612
       },
-      "qualified": false,
-      "why": "duel_088BC9E0 is large"
+      "qualified": true,
+      "why": ""
     },
     "effects_088C004C": {
       "map": {
@@ -5497,8 +5497,8 @@
         "0x88dca4c": 143496552,
         "0x88deb2c": 143504924
       },
-      "qualified": false,
-      "why": "duel_req_activate calls another function in JP; duel_req_banish is medium"
+      "qualified": true,
+      "why": ""
     },
     "rules_check": {
       "map": {

@@ -795,8 +795,13 @@ void duel_088BFA9C(unsigned int p)
 
 void duel_088BFB48(unsigned int p, int b, int z)
 {
+#if VERSION >= VERSION_EU
+    int i;
+    int n;
+#else
     int n;
     int i;
+#endif
 
     switch (z) {
     case 0xE:
@@ -812,6 +817,15 @@ void duel_088BFB48(unsigned int p, int b, int z)
         n = duel.players[p & 1].n_d;
         break;
     }
+#if VERSION >= VERSION_EU
+    {
+        int zz = z;
+
+        for (i = 0; i < n; i++) {
+            duel_088BFC64(p, zz, i);
+        }
+    }
+#else
     i = 0;
     if (n > 0) {
         int zz = z;
@@ -820,6 +834,7 @@ void duel_088BFB48(unsigned int p, int b, int z)
             duel_088BFC64(p, zz, i);
         } while (++i < n);
     }
+#endif
 }
 
 void duel_088BFC64(unsigned int p, int zone, unsigned int i)
