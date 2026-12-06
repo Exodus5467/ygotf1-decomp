@@ -95,7 +95,7 @@ void duel_effects_tick(void)
 void duel_effects_end_turn(void)
 {
     unsigned int next;
-    unsigned int p;
+    int p;
     int z;
 
     for (p = 0; (int)p < 2; p++) {
@@ -130,7 +130,7 @@ void duel_slot_effects_reset(unsigned int p, unsigned int z)
     DuelSlot *s = &duel.players[p & 1].field[z];
     unsigned int src;
     int k;
-    unsigned int next;
+    int next;
 
     if (s->card.id != 0) {
         unsigned int e = duel.players[p & 1].field[z].effects;
@@ -184,7 +184,7 @@ void duel_effects_move_src(unsigned short from, unsigned short to)
 {
     unsigned int e;
     unsigned int fp = from & 0xFF;
-    unsigned int p;
+    int p;
     int z;
     unsigned int fz = from >> 8 & 0xFF;
 
@@ -459,7 +459,7 @@ unsigned short duel_slot_e1854(unsigned int p, int z)
     }
     for (q = 0; (int)q < 2; q++) {
         for (k = 0; (int)k <= 10; k++) {
-            if (!(!duel_st_affects(q, k, p, z) != 0)) {
+            if (duel_st_affects(q, (unsigned int)k, p, z)) {
                 return (q & 0xFF) | (k & 0xFF) << 8;
             }
         }

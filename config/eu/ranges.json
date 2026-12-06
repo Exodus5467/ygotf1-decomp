@@ -3873,16 +3873,16 @@
     "0x886f23c": 143056024,
     "0x887db24": 143114456
    },
-   "qualified": false,
-   "why": "duel_08874274 calls another function in JP; duel_0886F2C0 is large"
+   "qualified": true,
+   "why": ""
   },
   "act_target": {
    "map": {
     "0x88ef5ec": 143573164,
     "0x88efee4": 143575492
    },
-   "qualified": false,
-   "why": "duel_sum_e68a0 is medium"
+   "qualified": true,
+   "why": ""
   },
   "ai_08804000": {
    "map": {
@@ -4355,8 +4355,8 @@
     "0x885f2e4": 142990836,
     "0x88601ac": 142994568
    },
-   "qualified": false,
-   "why": "duel_0885FDFC is medium"
+   "qualified": true,
+   "why": ""
   },
   "ai_088601AC": {
    "map": {
@@ -4565,8 +4565,8 @@
     "0x8850f44": 142932552,
     "0x8853340": 142941780
    },
-   "qualified": false,
-   "why": "duel_08850F44 is medium"
+   "qualified": true,
+   "why": ""
   },
   "control": {
    "map": {
@@ -4629,8 +4629,8 @@
     "0x88cc178": 143429220,
     "0x88cc8ec": 143431132
    },
-   "qualified": false,
-   "why": "duel_088CC594 is small"
+   "qualified": true,
+   "why": ""
   },
   "duel_dialog": {
    "map": {
@@ -4787,16 +4787,16 @@
     "0x88dffc0": 143510192,
     "0x88e0890": 143512464
    },
-   "qualified": false,
-   "why": "uses duel_effects, which has no EU address; duel_effect_alloc is large"
+   "qualified": true,
+   "why": ""
   },
   "effect_scan": {
    "map": {
     "0x88e0890": 143512464,
     "0x88e1fe0": 143518408
    },
-   "qualified": false,
-   "why": "duel_088E0890 is medium"
+   "qualified": true,
+   "why": ""
   },
   "effects_08865F2C": {
    "map": {
@@ -4805,8 +4805,8 @@
     "0x89116fc": 143711628,
     "0x8911760": 143711728
    },
-   "qualified": false,
-   "why": "duel_08866450 is large"
+   "qualified": true,
+   "why": ""
   },
   "effects_08867F54": {
    "map": {
@@ -4849,8 +4849,8 @@
     "0x891190c": 143712156,
     "0x891193c": 143712204
    },
-   "qualified": false,
-   "why": "duel_08898E70 calls another function in JP; duel_08899314 is medium"
+   "qualified": true,
+   "why": ""
   },
   "effects_0889A75C": {
    "map": {
@@ -4885,8 +4885,8 @@
     "0x88a1904": 143260536,
     "0x88a3430": 143267464
    },
-   "qualified": false,
-   "why": "duel_088A2950 calls another function in JP; duel_088A1F20 is medium"
+   "qualified": true,
+   "why": ""
   },
   "effects_088A3430": {
    "map": {
@@ -5298,16 +5298,16 @@
     "0x8890820": 143191352,
     "0x88917d4": 143195376
    },
-   "qualified": false,
-   "why": "duel_08890C90 is medium"
+   "qualified": true,
+   "why": ""
   },
   "effects_zf": {
    "map": {
     "0x88917d4": 143195376,
     "0x8892554": 143198784
    },
-   "qualified": false,
-   "why": "duel_08891C6C calls another function in JP; duel_088917D4 is medium"
+   "qualified": true,
+   "why": ""
   },
   "effects_zg": {
    "map": {
@@ -5416,8 +5416,8 @@
     "0x88f1190": 143579784,
     "0x88f1e5c": 143582856
    },
-   "qualified": false,
-   "why": "duel_hand_remove_card is large"
+   "qualified": true,
+   "why": ""
   },
   "hand_add": {
    "map": {
@@ -5512,8 +5512,8 @@
     "0x8911f20": 143713712,
     "0x8911f40": 143713744
    },
-   "qualified": false,
-   "why": "duel_effect_reason is small"
+   "qualified": true,
+   "why": ""
   },
   "tribute": {
    "map": {

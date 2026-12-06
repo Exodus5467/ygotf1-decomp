@@ -119,9 +119,9 @@ void duel_088C02A4(int id, unsigned int v)
 
 int duel_088C0364(int id)
 {
-    int k;
     unsigned int q;
     int z;
+    int k;
     int lo;
     int hi;
 
@@ -190,9 +190,9 @@ void duel_088C05B0(int id)
 
 int duel_088C0668(int id)
 {
-    int k;
     unsigned int q;
     int z;
+    int k;
     int lo;
     int hi;
 
@@ -273,9 +273,9 @@ void duel_088C09C8(unsigned int p, int c)
 
 void duel_088C0BB0(unsigned int p, int z)
 {
-    int k;
     unsigned int q;
     int i;
+    int k;
 
     for (k = 0; k < 2; k++) {
         q = duel_turn_player ^ k;

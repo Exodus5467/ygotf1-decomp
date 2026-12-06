@@ -245,3 +245,5 @@ BOOT YgSys_GetUnlockNpcPtr() 0x0883F7D4
 BOOT YgSys_GetFixRecipePtr() 0x0883F7F4
 BOOT lYgFont_ThisCodeSeparate 0x08844DDC
 BOOT lAdh_check_alive_group 0x08866D70
+# libduel_eng: duel.effects as its own symbol (duel + 0x276C), from duel_effect_free
+libduel_eng duel_effects 0x08914C58

@@ -216,9 +216,9 @@ int duel_08890E3C(DuelAct *a, DuelAct *b)
     unsigned int t;
     unsigned int p;
     unsigned int z;
-    int i;
     unsigned int q;
     int sz;
+    int i;
 
     if (a->b4_2) {
         return 0;

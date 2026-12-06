@@ -271,7 +271,7 @@ int duel_0888A324(DuelAct *a)
         }
         found = 0;
         for (i = 0; i < duel.players[a->player & 1].n_hand; i++) {
-            if (!(!duel_088BFFD8(a->player, a->id, i))) {
+            if (!(!duel_088BFFD8(a->player, a->id, (unsigned int)i))) {
                 found = 1;
                 break;
             }

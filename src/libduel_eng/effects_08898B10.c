@@ -667,7 +667,7 @@ int duel_0889A380(DuelAct *a)
 
 int duel_0889A430(DuelAct *a)
 {
-    unsigned int i;
+    int i;
 
     switch (duel_step) {
     case 0x80:
@@ -678,7 +678,7 @@ int duel_0889A430(DuelAct *a)
             return 0;
         }
         for (i = 0; i < duel.players[a->player & 1].n_hand; i++) {
-            if (!duel_088BFF78((int)a->player, a->id, i)) {
+            if (!duel_088BFF78((int)a->player, a->id, (unsigned int)i)) {
                 continue;
             }
             return 0x7F;

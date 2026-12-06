@@ -217,7 +217,7 @@ int duel_0886F2C0(DuelAct *a, int b)
     unsigned int i;
 
     for (i = 0; i < duel.players[a->player & 1].n_hand; i++) {
-        if (!(!CARD_IsMonster(duel.players[a->player & 1].hand[i].id) != 0)) {
+        if (CARD_IsMonster(duel.players[a->player & 1].hand[i].id)) {
             return 1;
         }
     }
@@ -841,8 +841,8 @@ int duel_08870C40(DuelAct *a)
 /* Two or more spells in the hand besides a and a usable monster among them. */
 int duel_08870C54(DuelAct *a, int b)
 {
-    unsigned int p;
-    unsigned int i;
+    int p;
+    int i;
     int spells = 0;
     int usable = 0;
     int id;
@@ -852,8 +852,8 @@ int duel_08870C54(DuelAct *a, int b)
     }
     for (i = 0; i < duel.players[a->player & 1].n_hand; i++) {
         p = a->player;
-        if (a->uid != CARD_UID(duel.players[(unsigned char)p & 1].hand[i])) {
-            id = duel.players[(unsigned char)p & 1].hand[i].id;
+        if (a->uid != CARD_UID(duel.players[a->player & 1].hand[i])) {
+            id = duel.players[a->player & 1].hand[i].id;
             if (CARD_IsMonster(id) != 0) {
                 if (duel_card_dfac8(a->player, id, 1)) {
                     usable++;
@@ -1108,6 +1108,25 @@ int duel_0887153C(DuelAct *a, int b)
 
 /* Every other card in the hand belongs to a's player. p recebe o jogador antes da contagem (primeiro uso numa
    chamada) e é relido depois: é isso que deixa p no $s mais baixo, abaixo do ponteiro de indução. */
+#if VERSION >= VERSION_EU
+int duel_08871674(DuelAct *a)
+{
+    unsigned int p;
+    unsigned int i;
+
+    if (duel_count_monsters(a->player) == 0) {
+        return 0;
+    }
+    for (i = 0; i < duel.players[(p = a->player) & 1].n_hand; i++) {
+        if (a->uid != CARD_UID(duel.players[p & 1].hand[i])) {
+            if ((p = a->player) != duel_field_card_deb2c(p, 0xB, (unsigned int)i)->owner) {
+                return 0;
+            }
+        }
+    }
+    return 1;
+}
+#else
 int duel_08871674(DuelAct *a)
 {
     unsigned int i;
@@ -1130,6 +1149,7 @@ int duel_08871674(DuelAct *a)
     }
     return 1;
 }
+#endif
 
 int duel_088717B4(DuelAct *a, int b)
 {
@@ -1184,6 +1204,20 @@ int duel_08871940(DuelAct *a)
 }
 
 /* Some face-up monster of a's player belongs to the opponent. */
+#if VERSION >= VERSION_EU
+int duel_088719DC(DuelAct *a)
+{
+    unsigned int p;
+    int z;
+
+    for (z = 0; z <= 4; z++) {
+        if (duel.players[((p = a->player), p & 1)].field[z].card.id != 0 && duel.players[p & 1].field[z].faceup != 0 && p != duel.players[p & 1].field[z].card.owner) {
+            return 1;
+        }
+    }
+    return 0;
+}
+#else
 int duel_088719DC(DuelAct *a)
 {
     unsigned int p = a->player;
@@ -1197,6 +1231,7 @@ int duel_088719DC(DuelAct *a)
     }
     return 0;
 }
+#endif
 
 int duel_08871A68(DuelAct *a)
 {
@@ -1936,7 +1971,7 @@ int duel_08873774(DuelAct *a)
 
 int duel_088737D8(DuelAct *a, int b)
 {
-    unsigned int i;
+    int i;
     unsigned int p;
 
     if (duel_0886CE38(a, b) == 0) {
@@ -1948,8 +1983,8 @@ int duel_088737D8(DuelAct *a, int b)
     if (duel_0886CD90(a, b) == 0) {
         return 0;
     }
-    for (i = 0; i < duel.players[(p = a->player) & 1].n_hand; i++) {
-        if (!(!duel_088BFFD8(p, a->id, i))) {
+    for (i = 0; i < duel.players[((p = a->player), p & 1)].n_hand; i++) {
+        if (!(!duel_088BFFD8(p, a->id, (unsigned int)i))) {
             return 1;
         }
     }
@@ -2016,7 +2051,7 @@ int duel_08873B8C(DuelAct *a)
     }
     if (a->kind != 0x23) {
         for (i = 0; i <= 10; i++) {
-            if (duel.players[p & 1].field[i].card.id != 0 && a->uid != CARD_UID(duel.players[a->player & 1].field[i].card)) {
+            if (duel.players[a->player & 1].field[i].card.id != 0 && a->uid != CARD_UID(duel.players[a->player & 1].field[i].card)) {
                 return duel_slot_efacc(p, i, 0) != 0;
             }
         }
@@ -2067,7 +2102,7 @@ int duel_08873D44(DuelAct *a)
 
 int duel_08873E24(DuelAct *a, int b)
 {
-    unsigned int i;
+    int i;
     unsigned int p;
 
     if ((unsigned int)(a->kind - 6) < 2) {
@@ -2077,8 +2112,8 @@ int duel_08873E24(DuelAct *a, int b)
         if (duel_0886CE38(a, b) == 0) {
             return 0;
         }
-        for (i = 0; i < duel.players[(p = a->player) & 1].n_hand; i++) {
-            if (!(!duel_088BFFD8(p, a->id, i))) {
+        for (i = 0; i < duel.players[((p = a->player), p & 1)].n_hand; i++) {
+            if (!(!duel_088BFFD8(p, a->id, (unsigned int)i))) {
                 return 1;
             }
         }
@@ -2419,14 +2454,14 @@ int duel_08874B90(DuelAct *a, int b)
 
 int duel_08874BC8(DuelAct *a)
 {
-    unsigned int i;
+    int i;
     unsigned int p;
 
     if (duel_phase_ok2(a->player) == 0) {
         return 0;
     }
-    for (i = 0; i < duel.players[(p = a->player) & 1].n_hand; i++) {
-        if (!(!duel_088BFFD8(p, a->id, i))) {
+    for (i = 0; i < duel.players[((p = a->player), p & 1)].n_hand; i++) {
+        if (!(!duel_088BFFD8(p, a->id, (unsigned int)i))) {
             return 1;
         }
     }
@@ -2750,7 +2785,7 @@ int duel_088758A4(DuelAct *a)
 
 int duel_088758FC(DuelAct *a)
 {
-    unsigned int i;
+    int i;
     unsigned int p;
 
     if (duel_count_type(a->player, 0x12) == 0) {
@@ -2759,8 +2794,8 @@ int duel_088758FC(DuelAct *a)
     if (duel_phase_ok2(a->player) == 0) {
         return 0;
     }
-    for (i = 0; i < duel.players[(p = a->player) & 1].n_hand; i++) {
-        if (!(!duel_088BFFD8(p, a->id, i))) {
+    for (i = 0; i < duel.players[((p = a->player), p & 1)].n_hand; i++) {
+        if (!(!duel_088BFFD8(p, a->id, (unsigned int)i))) {
             return 1;
         }
     }
@@ -2903,11 +2938,11 @@ int duel_08875ED0(DuelAct *a)
 
 int duel_08875F0C(DuelAct *a)
 {
-    unsigned int i;
+    int i;
     unsigned int p;
 
-    for (i = 0; i < duel.players[(p = a->player) & 1].n_hand; i++) {
-        if (!(!duel_088BFFD8(p, a->id, i))) {
+    for (i = 0; i < duel.players[((p = a->player), p & 1)].n_hand; i++) {
+        if (!(!duel_088BFFD8(p, a->id, (unsigned int)i))) {
             return 1;
         }
     }
@@ -3104,6 +3139,47 @@ int duel_0887665C(DuelAct *a)
     return duel_count_field(a->player) < 6;
 }
 
+#if VERSION >= VERSION_EU
+int duel_088766B0(DuelAct *a)
+{
+    DuelCard *c;
+    unsigned char p;
+    int id;
+    int i;
+
+    if (duel_phase_ok2(a->player) == 0) {
+        return 0;
+    }
+    if ((int)duel_grave_find_uid(a->player, a->uid) < 0) {
+        return 0;
+    }
+    for (i = 0; i <= 4; i++) {
+        if (duel_slot_efb84(a->player, (unsigned int)i) == 0) {
+            return 0;
+        }
+        switch ((unsigned short)duel_field_type(a->player, i)) {
+        case 0xB:
+        case 0xC:
+        case 0x10:
+            return 1;
+        }
+    }
+    for (i = 0; i < duel.players[((p = a->player), p & 1)].n_hand; i++) {
+        c = &duel.players[p & 1].hand[i];
+        id = c->id;
+        if (duel_088DFCC8(CARD_UID(*c)) == 0) {
+            return 0;
+        }
+        switch (CARD_GetType(id)) {
+        case 0xB:
+        case 0xC:
+        case 0x10:
+            return 1;
+        }
+    }
+    return 0;
+}
+#else
 int duel_088766B0(DuelAct *a)
 {
     DuelCard *c;
@@ -3143,6 +3219,7 @@ int duel_088766B0(DuelAct *a)
     }
     return 0;
 }
+#endif
 
 int duel_088768A8(DuelAct *a)
 {
@@ -3317,12 +3394,12 @@ int duel_0887707C(DuelAct *a)
 
 int duel_088770C0(DuelAct *a, int b)
 {
-    unsigned int i;
+    int i;
     int p;
 
     for (i = 0; i < duel.players[(p = a->player) & 1].n_hand; i++) {
-        unsigned int u = CARD_UID(duel.players[(unsigned char)p & 1].hand[i]);
-        if (u != a->uid && duel_088BFFD8(p, a->id, i) != 0) {
+        unsigned int u = CARD_UID(duel.players[a->player & 1].hand[i]);
+        if (u != a->uid && duel_088BFFD8(p, a->id, (unsigned int)i) != 0) {
             return 1;
         }
     }
@@ -3742,7 +3819,7 @@ int duel_08877F8C(DuelAct *a)
 
 int duel_08878138(DuelAct *a)
 {
-    unsigned int i;
+    int i;
     unsigned int p;
 
     if (duel_slot_efb84(a->player, a->zone) == 0) {
@@ -3754,8 +3831,8 @@ int duel_08878138(DuelAct *a)
     if (duel_phase_ok2(a->player) == 0) {
         return 0;
     }
-    for (i = 0; i < duel.players[(p = a->player) & 1].n_hand; i++) {
-        if (!(!duel_088BFFD8(p, a->id, i))) {
+    for (i = 0; i < duel.players[((p = a->player), p & 1)].n_hand; i++) {
+        if (!(!duel_088BFFD8(p, a->id, (unsigned int)i))) {
             return 1;
         }
     }
@@ -4038,7 +4115,7 @@ int duel_08878C6C(DuelAct *a)
 
 int duel_08878CDC(DuelAct *a, int b)
 {
-    unsigned int i;
+    int i;
     unsigned int p;
 
     if (duel_0886CD90(a, b) == 0) {
@@ -4047,8 +4124,8 @@ int duel_08878CDC(DuelAct *a, int b)
     if (duel_phase != 0 && duel_find_effect_card(1 - a->player, 0x178B, -1) != 0) {
         return 0;
     }
-    for (i = 0; i < duel.players[(p = a->player) & 1].n_hand; i++) {
-        if (!(!duel_088BFFD8(p, a->id, i))) {
+    for (i = 0; i < duel.players[((p = a->player), p & 1)].n_hand; i++) {
+        if (!(!duel_088BFFD8(p, a->id, (unsigned int)i))) {
             return 1;
         }
     }
@@ -4244,7 +4321,7 @@ int duel_088795C4(DuelAct *a)
 
 int duel_08879600(DuelAct *a, int b)
 {
-    unsigned int i;
+    int i;
     unsigned int p;
 
     if (duel_0886CE38(a, b) == 0) {
@@ -4253,8 +4330,8 @@ int duel_08879600(DuelAct *a, int b)
     if (duel_0886CD90(a, b) == 0) {
         return 0;
     }
-    for (i = 0; i < duel.players[(p = a->player) & 1].n_hand; i++) {
-        if (!(!duel_088BFFD8(p, a->id, i))) {
+    for (i = 0; i < duel.players[((p = a->player), p & 1)].n_hand; i++) {
+        if (!(!duel_088BFFD8(p, a->id, (unsigned int)i))) {
             return 1;
         }
     }
@@ -4329,7 +4406,7 @@ int duel_08879964(DuelAct *a)
 
 int duel_088799B0(DuelAct *a)
 {
-    unsigned int i;
+    int i;
     unsigned int p;
 
     p = a->player;
@@ -4342,8 +4419,8 @@ int duel_088799B0(DuelAct *a)
     if (duel_phase_ok2(a->player) == 0) {
         return 0;
     }
-    for (i = 0; i < duel.players[(p = a->player) & 1].n_hand; i++) {
-        if (!(!duel_088BFFD8(p, a->id, i))) {
+    for (i = 0; i < duel.players[((p = a->player), p & 1)].n_hand; i++) {
+        if (!(!duel_088BFFD8(p, a->id, (unsigned int)i))) {
             return 1;
         }
     }
@@ -4649,7 +4726,7 @@ int duel_0887A6B8(DuelAct *a, int b)
 
 int duel_0887A720(DuelAct *a)
 {
-    unsigned int i;
+    int i;
     unsigned int p;
 
     if (duel_0884E948(a, 1 - a->player) == 0) {
@@ -4661,8 +4738,8 @@ int duel_0887A720(DuelAct *a)
     if (duel_phase_ok2(a->player) == 0) {
         return 0;
     }
-    for (i = 0; i < duel.players[(p = a->player) & 1].n_hand; i++) {
-        if (!(!duel_088BFFD8(p, a->id, i))) {
+    for (i = 0; i < duel.players[((p = a->player), p & 1)].n_hand; i++) {
+        if (!(!duel_088BFFD8(p, a->id, (unsigned int)i))) {
             return 2;
         }
     }
@@ -5222,14 +5299,14 @@ int duel_0887BC80(DuelAct *a, int b)
 
 int duel_0887BD1C(DuelAct *a)
 {
-    unsigned int i;
+    int i;
     unsigned int p;
 
     if (duel_088DFE24(a->player, a->player) == 0) {
         return 0;
     }
-    for (i = 0; i < duel.players[(p = a->player) & 1].n_hand; i++) {
-        if (!(!duel_088BFFD8(p, a->id, i))) {
+    for (i = 0; i < duel.players[((p = a->player), p & 1)].n_hand; i++) {
+        if (!(!duel_088BFFD8(p, a->id, (unsigned int)i))) {
             return 1;
         }
     }
@@ -5683,8 +5760,10 @@ int duel_0887CFB4(DuelAct *a)
     if (duel.players[q & 1].flags >> 17 & 1) {
         return 0;
     }
+    k = 1;
     pl = &duel.players[q & 1];
-    for (k = 1, thr = 1000; k <= 3; k++, thr += 1000) {
+    for (; k <= 3; k++) {
+        thr = 1000 * k;
         if (pl->lp > thr) {
             for (i = 0; i < duel.players[q & 1].n_hand; i++) {
                 if (!(!duel_08827DA4(q, CARD_UID(pl->hand[i]), 1, k))) {

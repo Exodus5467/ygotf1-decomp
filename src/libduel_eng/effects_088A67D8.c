@@ -164,13 +164,13 @@ void *duel_088A6A48(unsigned int p)
     int z;
 
     for (i = 0; i < duel.players[p & 1].n_hand; i++) {
-        if (!duel_088A67D8(p, 0xB, i) != 0) {
+        if (!duel_088A67D8(p, 0xB, i)) {
             continue;
         }
         return &duel.players[p & 1].hand[i];
     }
     for (z = 0; z <= 4; z++) {
-        if (!duel_088A67D8(p, z, 0) != 0) {
+        if (!duel_088A67D8(p, z, 0)) {
             continue;
         }
         return &duel.players[p & 1].field[z];

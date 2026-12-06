@@ -362,13 +362,13 @@ int duel_08866A10(DuelAct *a)
 int duel_08866A3C(DuelAct *a, int b)
 {
     unsigned int p = a->player ^ a->opp;
-    unsigned int i;
+    int i;
 
     if (duel_0886CE38(a, b) == 0) {
         return -1;
     }
     for (i = 0; i < duel.players[p & 1].n_hand; i++) {
-        if (!duel_088BFFD8(p, a->id, i)) {
+        if (!duel_088BFFD8(p, a->id, (unsigned int)i)) {
             continue;
         }
         return duel_088619FC(a, b);

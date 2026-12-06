@@ -84,7 +84,7 @@ void duel_slot_markers(unsigned int p, int z, unsigned short (*out)[11])
 {
     DuelStats st;
     DuelStats st2;
-    unsigned int q;
+    int q;
     int i;
 
     for (q = 0; (int)q < 2; q++) {
