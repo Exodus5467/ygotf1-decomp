@@ -336,3 +336,5 @@ BOOT 184/225, `libduel_eng` 130/196, `libduel_draw` 113/125; 7 more files in C.
 - Float literal pools (`@pool-eu`): `ehflash` (4 literals at `0x08872c00..0x08872c0c`), `dd_fx_lines` (8 literals).
 - Observed in `duel_0888A938` (`effects_y`): EU drops `buf[256]` and `duel_wfmt_s` (`sp - 48` vs `sp - 560`) and passes
   `DIALOG_GetNameOfAttr(...)` directly to an EU-only helper at `0x088498dc` (right after `duel_0884ACD8` in `duel_dialog`).
+- `dd_fx_swirl` (`libduel_draw` 114/125): `dd_fx_swirl_update` matched under `#if VERSION >= VERSION_EU` with `(int)j` in
+  `w->grid[i][(int)j].u` (from `tools/permute.py`) and hoisting `y` to the `ii` loop header, plus 5 `@pool-eu` float literals.

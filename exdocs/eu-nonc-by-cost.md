@@ -20,7 +20,6 @@ Within a tier: fewer functions, then fewer words.
 | B | libduel_eng/ai_cond3 | 1 | 29 | `duel_088102DC` 29w 37/37 |  |
 | B | BOOT/src/main/ygsys_recipe | 1 | 30 | `YgSys_Recipe_DoUseDuel` 30w 234/234 |  |
 | B | libduel_draw/dd_wline | 1 | 31 | `dd_wline_draw` 31w 278/278 |  |
-| B | libduel_draw/dd_fx_swirl | 1 | 38 | `dd_fx_swirl_update` 38w 449/449 |  |
 | B | libduel_draw/dd_fx_trail | 1 | 45 | `dd_trail_update` 45w 1227/1227 |  |
 | B | libduel_draw/dd_fx_glow | 1 | 52 | `dd_fx_glow_update` 52w 995/995 |  |
 | B | libduel_eng/ai_088070A8 | 2 | 63 | `duel_08807C7C` 44w 442/442, `duel_088087C0` 19w 1268/1268 |  |

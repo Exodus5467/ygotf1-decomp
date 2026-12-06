@@ -1,4 +1,5 @@
 // @range 0x0884F3D0-0x0884FD60
+// @pool-eu 0x0886F62C 0x0886F630 0x0886F634 0x0886F638 0x0886F63C
 /* Screen transitions of the duel: a swirl that twists the captured screen (a 31x21 grid turned
    more towards the centre, sound 0x6248) or, for id 5788, a plain fade to/from black. */
 #include "libduel_draw.h"
@@ -114,7 +115,11 @@ int dd_fx_swirl_update(int phase, DdFxSwirl *w)
             tv = sceVfpuScalarRound((float)i / 20.0f * 270.0f) + 1.0f;
             for (j = 0; j < 31; j++) {
                 x = ((float)j / 30.0f * 2.0f + -1.0f) * 240.0f;
+#if VERSION >= VERSION_EU
+                w->grid[i][(int)j].u = sceVfpuScalarRound((float)j / 30.0f * 478.0f) + 1.0f;
+#else
                 w->grid[i][j].u = sceVfpuScalarRound((float)j / 30.0f * 478.0f) + 1.0f;
+#endif
                 w->grid[i][j].v = tv;
                 d = x * x + y * y;
                 w->grid[i][j].x = sceVfpuScalarRound(x + cx);
@@ -140,13 +145,20 @@ int dd_fx_swirl_update(int phase, DdFxSwirl *w)
         s = 1.0f - k;
     s = s * 0.6f + 0.4f;
     for (ii = 0; ii < 21; ii++) {
+#if VERSION >= VERSION_EU
+        y = ((float)ii / 20.0f * 2.0f + -1.0f) * 136.0f * s;
+#endif
         for (jj = 0; jj < 31; jj++) {
             x = ((float)jj / 30.0f * 2.0f + -1.0f) * 240.0f * s;
             if (w->out == 0)
                 a = w->twist[ii][jj] * 24.0f + (6.2831855f - w->twist[ii][jj] * 24.0f) * k;
             else
                 a = w->twist[ii][jj] * 24.0f * k;
+#if VERSION >= VERSION_EU
+            sceVfpuVector3Set(&p, x, y, 0.0f);
+#else
             sceVfpuVector3Set(&p, x, ((float)ii / 20.0f * 2.0f + -1.0f) * 136.0f * s, 0.0f);
+#endif
             sceVfpuMatrix3Unit(m);
             sceVfpuMatrix3RotZ(m, m, a);
             sceVfpuMatrix3Transform(&p, m, &p);
