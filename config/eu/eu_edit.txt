@@ -432,3 +432,7 @@ libduel_eng/ai_cond3  -O4,s: duel_088102DC inline field[z] inside loop
 libduel_eng/attack_check  -O4,s: duel_attack_check swap imm and level declarations
 libduel_eng/ai_08838548  -O4,s: duel_08838A84 indexed pl->field[z] in case 3 z=5..9 loop
 libduel_eng/ai_08863284  -O4,s: duel_08863A64 for-loops in case 2
+libduel_eng/effect_live  -O4,s: duel_act_e30c0 single loop counter i <= 4 in case 0x123B/0x188C
+libduel_eng/duel_start  -O4,s: duel_read_line while loop; duel_setup_load_text while loop, signed p, inline link
+libduel_eng/act_cond  -O4,s: duel_0886E590 unsigned int p and (p = a->player) & 1 in for condition
+libduel_eng/ai_cond4  -O4,s: duel_088106D8 inline a->player; duel_08810D08 direct CARD_IsThisReverseMonster test

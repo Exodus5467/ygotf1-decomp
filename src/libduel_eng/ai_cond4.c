@@ -144,6 +144,15 @@ int duel_088106D8(DuelAct *a)
     n = 0;
     for (z = 0; z < 5; z++) {
         p = a->player;
+#if VERSION >= VERSION_EU
+        if (duel.players[(1 - a->player) & 1].field[z].card.id != 0 && duel.players[(1 - a->player) & 1].field[z].faceup == 0) {
+            n++;
+        }
+        id = duel.players[a->player & 1].field[z].card.id;
+        if (id != 0 && duel.players[a->player & 1].field[z].faceup == 0 && CARD_IsThisReverseMonster((unsigned short)id) != 0) {
+            return 0;
+        }
+#else
         if (duel.players[(1 - p) & 1].field[z].card.id != 0 && duel.players[(1 - p) & 1].field[z].faceup == 0) {
             n++;
         }
@@ -151,6 +160,7 @@ int duel_088106D8(DuelAct *a)
         if (id != 0 && duel.players[p & 1].field[z].faceup == 0 && CARD_IsThisReverseMonster((unsigned short)id) != 0) {
             return 0;
         }
+#endif
     }
     return n > 0;
 }
@@ -273,12 +283,20 @@ int duel_08810D08(DuelAct *a, int b)
         }
         break;
     case 0x17:
+#if VERSION >= VERSION_EU
+        for (i = 0; i < duel.players[a->player & 1].n_hand; i++) {
+            if (CARD_IsThisReverseMonster(duel.players[a->player & 1].hand[i].id) != 0) {
+                return 1;
+            }
+        }
+#else
         for (i = 0; i < duel.players[a->player & 1].n_hand; i++) {
             r = !CARD_IsThisReverseMonster(duel.players[a->player & 1].hand[i].id);
             if (!r) {
                 return 1;
             }
         }
+#endif
         break;
     }
     return 0;

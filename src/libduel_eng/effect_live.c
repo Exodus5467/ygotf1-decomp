@@ -320,11 +320,11 @@ int duel_act_e30c0(DuelAct *a)
         return 1;
     case 0x123B:
     case 0x188C:
-        for (i = 0, z = 0; i <= 4; i++, z++) {
+        for (i = 0; i <= 4; i++) {
             unsigned int q = 1 - a->player;
             int hit;
 
-            if (duel.players[q & 1].field[z].card.id != 0 && duel.players[q & 1].field[z].faceup != 0) {
+            if (duel.players[q & 1].field[i].card.id != 0 && duel.players[q & 1].field[i].faceup != 0) {
                 hit = 0;
                 switch (a->id) {
                 case 0x123B:

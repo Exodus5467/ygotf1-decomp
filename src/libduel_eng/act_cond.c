@@ -747,7 +747,11 @@ int duel_0886E53C(DuelAct *a)
    does not already hold all of them. */
 int duel_0886E590(DuelAct *a)
 {
+#if VERSION >= VERSION_EU
+    unsigned int p = a->player;
+#else
     unsigned char p = a->player;
+#endif
     int ok;
     unsigned int i;
     int n;
@@ -759,7 +763,11 @@ int duel_0886E590(DuelAct *a)
     }
     if (ok && duel.players[p & 1].lp > 500) {
         n = 0;
+#if VERSION >= VERSION_EU
+        for (i = 0; i < duel.players[(p = a->player) & 1].n_hand; i++) {
+#else
         for (i = 0; i < duel.players[a->player & 1].n_hand; i++, p = a->player) {
+#endif
             if (duel_08827D98(p, CARD_UID(duel.players[p & 1].hand[i]))) {
                 n++;
             }
