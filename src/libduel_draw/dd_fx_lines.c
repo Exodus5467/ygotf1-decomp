@@ -1,4 +1,5 @@
 // @range 0x08847D0C-0x08848B40
+// @pool-eu 0x0886F4D0 0x0886F50C 0x0886F4BC 0x0886F494 0x0886F498 0x0886F500 0x0886F4A4 0x0886F4F8
 /* Card effect "speed lines" (effects 102-106): a tunnel of 33x33 vertices turning towards the
    camera (sen_07.gim), bursts of 8 sparks flying outwards (blu_light_g.gim) and lens flares
    (lens_aP8A.gim), with the whoosh sound 0x6237 when it starts and ends. */
@@ -288,9 +289,9 @@ int dd_fx_lines_update(int phase, DdFxLines *w)
         sp->flags |= 1;
         sp->t = 0;
         for (j2 = 0; j2 < 8; j2++) {
+            pj = &sp->p[j2];
             dist = RAND15() / 32767.0f * 300.0f + 100.0f;
             ang = RAND15() / 32767.0f * 6.2831855f;
-            pj = &sp->p[j2];
             pj->cell = RAND15() % 8;
             sceVfpuVector3Set(&pj->dir, dist * sinf(ang), dist * cosf(ang), 0.0f);
         }

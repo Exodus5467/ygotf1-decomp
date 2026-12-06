@@ -129,6 +129,23 @@ int get_minfo_id(unsigned char *mac)
     NetPeer *p;
     int i;
 
+#if VERSION >= VERSION_EU
+    for (i = 0; i < 9; i++) {
+        unsigned char *m;
+        p = &minfo[i];
+        m = p->mac;
+        if (memcmp2(m, mac, 6) == 0) {
+            return i;
+        }
+        if (p->state == 0) {
+            p->state = 1;
+            memcpy(m, mac, 6);
+            sceNetAdhocctlGetNameByAddr(mac, &p->hello);
+            net.peers_seen++;
+            return i;
+        }
+    }
+#else
     for (i = 0, p = minfo; i < 9; i++, p++) {
         if (memcmp2(p->mac, mac, 6) == 0) {
             return i;
@@ -142,6 +159,7 @@ int get_minfo_id(unsigned char *mac)
             return i;
         }
     }
+#endif
     return -1;
 }
 

@@ -1,4 +1,5 @@
 // @range 0x0882FC3C-0x088336B0
+// @pool-eu 0x08872c00 0x08872c04 0x08872c08 0x08872c0c
 // @data 0x088ED960-0x088ED9A8
 /* original file: common\ehsys\ehflash.c (JP BOOT debug info, symbols/jp/BOOT.files.tsv); was ehf.c and the view setup at the start of ehp.c
    EHF (Flash-like) animation player: instances, frames, script, primitives, shapes, fonts, matrices. */
@@ -792,8 +793,8 @@ void *lEhfDraw_DrawPrim(void *list, EhfInst *e, EhfClip *clip, float *mtx, EhfCo
     float m2[16];
     float m[16];
     EhfColor cx;
-    EhfClip *c;
     int masking = -1;
+    EhfClip *c;
     int mr, mg, mb, ma;
     int ar, ag, ab, aa;
 

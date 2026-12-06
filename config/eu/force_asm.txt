@@ -1,10 +1,8 @@
 # files kept as asm for this version: module/file  reason (read by tools/region_gen.py)
 BOOT/ccc_gcc  3 differ (-O4,s): sceCccDecodeUTF8 29w sceCccEncodeSJIS 60w sceCccIsValidSJIS 42w
 BOOT/common/efscrsys/efs_ptcl_emi  1 differ (-O4,s): Efs_Ptcl_Emit_Basic 106w
-BOOT/common/efscrsys/efs_ptcl_sha  1 differ (-O4,s): Efs_Ptcl_Shad_Basic 14w
 BOOT/common/efscrsys/efscrsys  3 differ (-O4,s): EfScrSys_EnumEffects 32w lEfScrSys_LoadEfsFile 39w lEfScrSys_SearchFunction 2w
 BOOT/common/ehsys/ehfile  1 differ (-O4,s): lEhFileUMD_Recursive_AnalyzeDirectoryRecord 103w
-BOOT/common/ehsys/ehflash  1 differ (-O4,s): lEhfDraw_DrawPrim 32w
 BOOT/common/ehsys/ehfolder  3 differ (-O4,s): EhFolder_Destroy 84w lEhFolder_SearchFileSub 25w EhFolder2_ReadFile 2w
 BOOT/common/ehsys/ehgum  3 differ (-O4,s): _EhGum_CheckUpdate 20w EhGum_StoreContext 53w EhGum_LoadContext 59w
 BOOT/common/ehsys/ehheap  4 differ (-O4,s): lEhHeap_IncreaseCtrlArea 139w lEhHeap_SearchCtrl 8w lEhHeap_SplitArea 4w
@@ -27,12 +25,10 @@ BOOT/src/main/ygfont  9 differ (-O4,s): YgFont_RectPrintRaw64 8w lYgFont_ThisCod
 BOOT/src/main/ygselwindow  3 differ (-O4,s): YgSelWnd_Init 62w menu_draw 85w YgSelWnd_Cont 95w
 BOOT/src/main/ygsys  18 differ (-O4,s): YgSys_InitPersonalInfo 125w YgSys_IsUpdatedPersonalInfo 7w YgSys_GetPersonalInfoSize 1w
 BOOT/src/main/ygsys_CardDetail  2 differ (-O4,s): YgSys_CardDetail_Draw2_WithPosition 219w YgSys_CardDetail_Raw_DrawCardText 151w
-BOOT/src/main/ygsys_CardImgPack  1 differ (-O4,s): lCIP_AllReadReadEnd 30w
 BOOT/src/main/ygsys_PerfectDetail  8 differ (-O4,s): YgSys_PerfectDetail_Init 1w YgSys_PerfectDetail_Main 147w YgSys_PerfectDetail_Draw 8w
 BOOT/src/main/ygsys_dlfile  2 differ (-O4,s): YgSysDLFile_GetFileList 118w lYgSysDLFile_GetCard 74w
 BOOT/src/main/ygsys_ms  1 differ (-O4,s): lMs_UtilityGetMsg 97w
 BOOT/src/main/ygsys_recipe  1 differ (-O4,s): YgSys_Recipe_DoUseDuel 30w
-BOOT/src/net_src/adhoc/matching/matching_handler  1 differ (-O4,s): get_minfo_id 39w
 BOOT/src/net_src/adhoc/ygadh  16 differ (-O4,s): lAdh_IsAliveAddr 31w lAdh_DeleteLockAddr 2w lAdh_GetLockAddrIndex 31w
 BOOT/vfpu_math_gcc  2 differ (-O4,s): sceFpuNormalizePhase 5w cosf 5w
 BOOT/vfpu_mem_gcc  1 differ (-O4,s): vfpu_memmove 6w

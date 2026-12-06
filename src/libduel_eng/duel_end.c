@@ -401,19 +401,17 @@ void duel_0884DBAC(DuelAct *a, int i)
 void duel_0884DD94(void)
 {
     int ids[5];
+    int z;
     int n = 0;
     int k = 0;
-    int z;
-    int *pp;
     int id;
     int j;
     int c;
 
-    for (z = 0, pp = ids; z <= 4; z++) {
+    for (z = 0; z <= 4; z++) {
         id = field_get_card(duel_view_player, z);
         if (id != 0) {
-            *pp++ = id;
-            n++;
+            ids[n++] = id;
             duel_0884DAF0(0, duel_field_atk(duel_view_player, z));
         }
         if (duel_zone_usable(duel_view_player ^ 1, z) == 0) {

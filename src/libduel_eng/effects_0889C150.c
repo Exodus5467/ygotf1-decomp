@@ -232,6 +232,27 @@ int duel_0889C774(DuelAct *a)
 
 int duel_0889C8E0(DuelAct *a)
 {
+#if VERSION >= VERSION_EU
+    int z;
+    int i;
+    int k;
+    unsigned int q;
+
+    int flag;
+    unsigned int mask;
+    unsigned int p;
+    int id;
+
+    q = 1 - a->player;
+    flag = 0;
+    mask = duel_0884E4E4(a);
+    duel_088C7BA4();
+    duel_088D184C(a, mask, 0);
+    for (i = 0; i < 2; i++) {
+        p = duel_turn_player ^ i;
+        for (z = 0; z <= 10; z++) {
+            if (mask & 1 << (z + (p << 4))) {
+#else
     int i;
     int z;
     int bit;
@@ -253,6 +274,7 @@ int duel_0889C8E0(DuelAct *a)
         bit = p << 4;
         for (z = 0; z <= 10; bit++, z++) {
             if (mask & 1 << bit) {
+#endif
                 id = duel.players[p & 1].field[z].card.id;
                 for (k = duel.players[q & 1].n_hand - 1; k >= 0; k--) {
                     if (CARD_IsThisSameCard(duel.players[q & 1].hand[k].id, id)) {

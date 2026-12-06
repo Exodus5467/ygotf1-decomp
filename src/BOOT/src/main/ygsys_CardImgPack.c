@@ -324,9 +324,16 @@ int lCIP_AllReadReadEnd(void *handle, int n)
         if (!c->closed)
             return 0;
     } else {
+#if VERSION >= VERSION_EU
+        nread = n / (unsigned int)(c->hdr.chunks << 11);
+        i = 0;
+        base = ((c->hdr.table_size + 0x7FF) & ~0x7FF) >> 11;
+        for (; i < nread; i++) {
+#else
         base = ((c->hdr.table_size + 0x7FF) & ~0x7FF) >> 11;
         nread = n / (unsigned int)(c->hdr.chunks << 11);
         for (i = 0; i < nread; i++) {
+#endif
             chunks = c->hdr.chunks;
             slot = c->prefetch_idx + i;
             buf = (unsigned int)(c->slots + slot * (chunks << 11));
