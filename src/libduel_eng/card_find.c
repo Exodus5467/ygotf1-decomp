@@ -74,11 +74,10 @@ int duel_list_find_id(unsigned int p, unsigned int id)
         unsigned int q = p ^ k;
         unsigned int j;
 
-        for (i = 0, j = q; i < 0x100; i++) {
-            if (duel.list[(int)j].id == id) {
+        for (i = 0; i < 0x100; i++) {
+            if (duel.list[(int)q + i * 2].id == id) {
                 return q + i * 2;
             }
-            j += 2;
         }
     }
     return 0;

@@ -446,10 +446,10 @@ void duel_0884DD94(void)
 int duel_0884DF2C(int (*fn)(unsigned int p, int z, int a))
 {
     int n = 0;
-    unsigned int p;
+    int p;
     int z;
 
-    for (p = 0; (int)p < 2; p++) {
+    for (p = 0; p < 2; p++) {
         for (z = 0; z <= 10; z++) {
             if (fn(p, z, 0) != 0) {
                 n++;

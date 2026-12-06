@@ -1,4 +1,5 @@
 // @range 0x08844024-0x08846348
+// @pool-eu 0x0886F4D0 0x0886F4B0 0x0886F4B4 0x0886F4B8 0x0886F4F8 0x0886F4F4 0x0886F4D4 0x0886F504 0x0886F508 0x0886F500 0x0886F4BC
 /* Effects 78-81: a burst of light on the card model, fixed where the model's node was when it starts:
    a glow, petals, a ring and motes thrown outward; kinds 13-18 and 40 get the purple variant with
    flame tongues swirling around it. */
@@ -421,8 +422,8 @@ int dd_burst2_update(int phase, DdBurst2Fx *d)
             sa = w * sinf(ang);
             d->flame[i1][0].u = 0.0f;
             d->flame[i1][0].v = fr;
-            d->flame[i1][0].color = 0x7A2EFF;
             nx = -ca;
+            d->flame[i1][0].color = 0x7A2EFF;
             ny = -sa;
             d->flame[i1][0].x = ca + x;
             d->flame[i1][0].y = sa + y;

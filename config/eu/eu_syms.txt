@@ -264,3 +264,8 @@ BOOT postfx_clut_a 0x088F8080
 BOOT postfx_clut_b 0x088F8480
 BOOT _binary_sysmsg_bin_end 0x088B6670
 BOOT src/net_src/adhoc/ygadh_game_net@0x886ed2c 0x0886C94C
+BOOT lEhGe_InitParam 0x08872C10
+BOOT lEhGe_RecoverFBP 0x08872F84
+BOOT lEhGe_RecoverFBW 0x08872F8C
+BOOT common/ehsys/ehpad@0x8875390^ 0x08872FBC
+BOOT common/ehsys/ehpad@0x887539c 0x08872FC8

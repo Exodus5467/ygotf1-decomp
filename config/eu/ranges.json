@@ -206,8 +206,8 @@
     "0x88ed9cc": 143573596,
     "0x88edfc4": 143575124
    },
-   "qualified": false,
-   "why": "uses lEhGe_InitParam, which has no EU address; EhGe_WriteScreenshotBmp is medium; forced asm: 1 differ (-O4,s): lEhGe_AllRecoverAndClear 25w"
+   "qualified": true,
+   "why": ""
   },
   "common/ehsys/ehgim": {
    "map": {
@@ -261,19 +261,19 @@
    "map": {
     "0x8839a8c": 142838048,
     "0x8839f5c": 142839208,
-    "0x8875390": 143077312,
-    "0x887539c": 143077324
+    "0x8875390": 143077308,
+    "0x887539c": 143077320
    },
-   "qualified": false,
-   "why": "rodata 0x8875390-0x887539c bytes differ; EhPad_VSync is medium; forced asm: 1 differ (-O4,s): lEhPad_CheckRepeat 28w"
+   "qualified": true,
+   "why": ""
   },
   "common/ehsys/ehpckt": {
    "map": {
     "0x8839f5c": 142839208,
     "0x883a43c": 142840364
    },
-   "qualified": false,
-   "why": "lEhPckt_InitPacket is large; forced asm: 1 differ (-O4,s): lEhPckt_InitPacket 36w"
+   "qualified": true,
+   "why": ""
   },
   "common/ehsys/ehpcktgu": {
    "map": {
@@ -420,8 +420,8 @@
     "0x885e2c0": 142983176,
     "0x885e3c8": 142983444
    },
-   "qualified": false,
-   "why": "Snd_FileReadWatchEntry is small; forced asm: 1 differ (-O4,s): Snd_FileReadWatchEntry 18w"
+   "qualified": true,
+   "why": ""
   },
   "common/snd/snd_list": {
    "map": {
@@ -860,8 +860,8 @@
     "0x8804a0c": 142625292,
     "0x8805ec4": 142630596
    },
-   "qualified": false,
-   "why": "uses lEhGe_InitParam, which has no EU address"
+   "qualified": true,
+   "why": ""
   },
   "libgu_ctx": {
    "map": {
@@ -890,8 +890,8 @@
     "0x88eb110": 143563168,
     "0x88eb114": 143563172
    },
-   "qualified": false,
-   "why": "parent libgu is asm"
+   "qualified": true,
+   "why": ""
   },
   "libgu_state": {
    "map": {
@@ -3135,8 +3135,8 @@
     "0x8844024": 142881728,
     "0x8846348": 142890244
    },
-   "qualified": false,
-   "why": "dd_burst_update is medium"
+   "qualified": true,
+   "why": ""
   },
   "dd_fx_card2d": {
    "map": {
@@ -3217,8 +3217,8 @@
     "0x8876b30": 143086928,
     "0x8876b54": 143086964
    },
-   "qualified": false,
-   "why": "dd_fx_fusion_start is large"
+   "qualified": true,
+   "why": ""
   },
   "dd_fx_glow": {
    "map": {
@@ -3325,8 +3325,8 @@
     "0x8876c40": 143087200,
     "0x8876c80": 143087264
    },
-   "qualified": false,
-   "why": "dd_pyre_update is medium"
+   "qualified": true,
+   "why": ""
   },
   "dd_fx_rays": {
    "map": {
@@ -3892,8 +3892,8 @@
     "0x8804000": 142622720,
     "0x88070a8": 142635188
    },
-   "qualified": false,
-   "why": "duel_08804828 calls another function in JP; duel_088042D4 is medium"
+   "qualified": true,
+   "why": ""
   },
   "ai_088070A8": {
    "map": {
@@ -3916,8 +3916,8 @@
     "0x8811bdc": 142678396,
     "0x88137bc": 142685592
    },
-   "qualified": false,
-   "why": "duel_08811BDC is medium"
+   "qualified": true,
+   "why": ""
   },
   "ai_08815E90": {
    "map": {
@@ -3942,8 +3942,8 @@
     "0x8827618": 142765628,
     "0x8827da4": 142767604
    },
-   "qualified": false,
-   "why": "duel_08827618 is medium"
+   "qualified": true,
+   "why": ""
   },
   "ai_08827DA4": {
    "map": {
@@ -4118,8 +4118,8 @@
     "0x8840b5c": 142868676,
     "0x88415c4": 142871252
    },
-   "qualified": false,
-   "why": "duel_08840B5C calls another function in JP; duel_08840B6C is medium"
+   "qualified": true,
+   "why": ""
   },
   "ai_088415C4": {
    "map": {
@@ -4342,8 +4342,8 @@
     "0x885d4e4": 142983140,
     "0x885e1dc": 142986476
    },
-   "qualified": false,
-   "why": "duel_0885DA60 is medium"
+   "qualified": true,
+   "why": ""
   },
   "ai_0885E1DC": {
    "map": {
@@ -4486,8 +4486,8 @@
     "0x8809b50": 142645784,
     "0x880b448": 142652316
    },
-   "qualified": false,
-   "why": "duel_0880AEF4 calls another function in JP; duel_08809BE8 is close"
+   "qualified": true,
+   "why": ""
   },
   "attack": {
    "map": {
@@ -4542,8 +4542,8 @@
     "0x88e5f84": 143534612,
     "0x88e6998": 143537136
    },
-   "qualified": false,
-   "why": "duel_card_locate is large"
+   "qualified": true,
+   "why": ""
   },
   "card_place": {
    "map": {
@@ -4966,8 +4966,8 @@
     "0x88b1eac": 143327068,
     "0x88b2d0c": 143330548
    },
-   "qualified": false,
-   "why": "duel_088B1EAC is large"
+   "qualified": true,
+   "why": ""
   },
   "effects_088B2D0C": {
    "map": {
@@ -5385,8 +5385,8 @@
     "0x88eac0c": 143554156,
     "0x88eb710": 143556956
    },
-   "qualified": false,
-   "why": "duel_count_field_cards is large"
+   "qualified": true,
+   "why": ""
   },
   "field_stats": {
    "map": {
@@ -5487,8 +5487,8 @@
     "0x88d6de8": 143472924,
     "0x88da5ec": 143487268
    },
-   "qualified": false,
-   "why": "duel_req_move_card calls another function in JP; duel_req_change_pos is medium"
+   "qualified": true,
+   "why": ""
   },
   "req_step": {
    "map": {

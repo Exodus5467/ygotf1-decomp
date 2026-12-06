@@ -1,4 +1,5 @@
 // @range 0x088357B0-0x08837098
+// @pool-eu 0x0886EAC4 0x0886EA54 0x0886EA2C 0x0886EA00 0x0886EA04 0x0886EA08 0x0886EA0C 0x0886EA10 0x0886EA3C 0x0886EA30 0x0886EAC0 0x0886EA14
 // @data 0x08876B30-0x08876B54
 /* Fusion: the material cards circle around the centre of the screen and spin into a whirlpool
    (a 33x33 polar mesh textured with what was drawn into VRAM) that closes, flashes and opens on
@@ -277,9 +278,10 @@ int dd_fx_fusion_update(int state, DdFxFusion *fx)
             break;
         }
         for (n1 = 0; n1 < 33; n1++) {
-            DdTexVert *m = &fx->mesh[buf][n0][n1];
+            DdTexVert *m;
 
             ang = (float)n1 * 6.2831855f / 32.0f + k;
+            m = &fx->mesh[buf][n0][n1];
             m->x = rad * sinf(ang);
             m->y = rad * cosf(ang);
         }

@@ -180,12 +180,12 @@ int duel_0884107C(unsigned int p)
     }
     if (duel_count_active(0x13F8) != 0) {
         mask = 0;
-        for (q = 0, b = 0; q < 2; q++, b += 16) {
+        for (q = 0; q < 2; q++) {
             for (z = 0; z < 5; z++) {
                 if (duel.players[q & 1].field[z].card.id != 0 && duel.players[q & 1].field[z].faceup != 0
                     && duel_field_level(q, z) < 4
                     && (duel.players[q & 1].field[z].flags >> 16 & 1 || duel.players[q & 1].field[z].flags >> 17 & 1)) {
-                    mask |= 1 << (z + b);
+                    mask |= 1 << (z + q * 16);
                 }
             }
         }
@@ -261,7 +261,6 @@ int duel_088413D0(unsigned int p)
     int i;
     int n;
     unsigned int q;
-    int z;
 
     for (i = 0; i < 2; i++) {
         q = p ^ i;
@@ -274,11 +273,11 @@ int duel_088413D0(unsigned int p)
                 duel_088CAB04(q, n, 0);
             }
         }
-        for (z = 5; z <= 10; z++) {
-            if (duel.players[q & 1].field[z].card.id != 0 && duel.players[q & 1].field[z].faceup == 0
-                && duel_slot_effect_with(q, 0xB, 0x1379, CARD_UID(duel.players[q & 1].field[z].card)) != 0) {
+        for (n = 5; n <= 10; n++) {
+            if (duel.players[q & 1].field[n].card.id != 0 && duel.players[q & 1].field[n].faceup == 0
+                && duel_slot_effect_with(q, 0xB, 0x1379, CARD_UID(duel.players[q & 1].field[n].card)) != 0) {
                 duel_088C44E4(q, 0x1379);
-                duel_088D1BEC(q, z, 0, 0x1379);
+                duel_088D1BEC(q, n, 0, 0x1379);
             }
         }
         duel_088C89BC(q, 0xB, 0x1379, 1);

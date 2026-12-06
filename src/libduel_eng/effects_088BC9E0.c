@@ -370,15 +370,16 @@ void duel_088BDCD4(unsigned int p)
 void duel_088BDE24(unsigned int p, int b, int k)
 {
     unsigned int i;
+    int c = k;
 
     for (i = 0; i < duel.players[p & 1].n_d; i++) {
-        if (CARD_IsThisSameCard(k, duel.players[p & 1].zone_d[i].id) &&
+        if (CARD_IsThisSameCard(c, duel.players[p & 1].zone_d[i].id) &&
             !duel_slot_effect_with(p, 0xB, 0x12A1, CARD_UID(duel.players[p & 1].zone_d[i]))) {
             duel_088BFC64(p, 0xD, i);
         }
     }
     for (i = 0; i < duel.players[p & 1].n_18; i++) {
-        if (CARD_IsThisSameCard(k, duel.players[p & 1].zone_c[i].id)) {
+        if (CARD_IsThisSameCard(c, duel.players[p & 1].zone_c[i].id)) {
             duel_088BFC64(p, 0xC, i);
         }
     }
@@ -858,14 +859,14 @@ static int duel_088BFF08(unsigned int key)
     int hi = 0x16C;
     int mid;
 
-    do {
+    while (lo < hi) {
         mid = (lo + hi) / 2;
         if (duel_w_08912988[mid].key < key) {
             lo = mid + 1;
         } else {
             hi = mid;
         }
-    } while (lo < hi);
+    }
     if (key == duel_w_08912988[lo].key) {
         return lo;
     }

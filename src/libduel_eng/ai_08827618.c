@@ -177,8 +177,7 @@ int duel_08827A90(unsigned int p, int id)
     duel_atk_rec.n = 0;
     for (q = 0; q < 2; q++) {
         for (z = 0; z <= 4; z++) {
-            r = !duel_0882926C(q, z, 0);
-            if (!r) {
+            if (duel_0882926C(q, z, 0)) {
                 return 1;
             }
         }

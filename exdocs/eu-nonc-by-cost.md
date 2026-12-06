@@ -11,46 +11,29 @@ Within a tier: fewer functions, then fewer words.
 | A | libduel_eng/ai_08850164 | 1 | 9 | `duel_08850164` 9w 890/890 |  |
 | A | libduel_draw/dd_action_menu | 1 | 11 | `func_0882228C` 11w 162/162 |  |
 | A | libduel_draw/dd_fx_orb | 1 | 7 | `dd_fx_orb_update` 7w 477/477 |  |
-| B | libduel_draw/dd_fx_fusion | 1 | 12 | `dd_fx_fusion_update` 12w 1430/1430 |  |
 | B | BOOT/common/efscrsys/efs_ptcl_sha | 1 | 14 | `Efs_Ptcl_Shad_Basic` 14w 315/315 |  |
 | B | libduel_eng/ai_08846498 | 1 | 14 | `duel_08846498` 14w 58/60 |  |
 | B | libduel_draw/dd_field | 1 | 14 | `dd_field_update` 14w 183/183 |  |
 | B | libduel_eng/attack_check | 1 | 15 | `duel_attack_check` 15w 839/839 |  |
-| B | BOOT/common/snd/snd_file | 1 | 18 | `Snd_FileReadWatchEntry` 18w 33/34 |  |
 | B | libduel_draw/dd_lp_digits | 1 | 19 | `lpc_drum` 19w 184/184 |  |
-| B | libduel_eng/ai_08827618 | 1 | 21 | `duel_08827A90` 21w 61/59 |  |
 | B | libduel_draw/dd_dice | 1 | 21 | `dd_dice_draw` 21w 135/135 |  |
 | B | libduel_eng/field_bonus | 1 | 22 | `duel_field_base_stats` 22w 387/388 |  |
-| B | libduel_eng/field_st | 1 | 22 | `duel_count_same_name_other` 22w 79/79 |  |
-| B | libduel_draw/dd_fx_burst | 1 | 23 | `dd_burst2_update` 23w 1078/1078 |  |
-| B | BOOT/common/ehsys/ehge | 1 | 25 | `lEhGe_AllRecoverAndClear` 25w 46/47 |  |
-| B | libduel_eng/card_find | 1 | 25 | `duel_list_find_id` 25w 26/25 |  |
-| B | BOOT/common/ehsys/ehpad | 1 | 28 | `lEhPad_CheckRepeat` 28w 31/32 |  |
 | B | libduel_eng/ai_cond3 | 1 | 29 | `duel_088102DC` 29w 37/37 |  |
 | B | BOOT/src/main/ygsys_CardImgPack | 1 | 30 | `lCIP_AllReadReadEnd` 30w 60/60 |  |
 | B | BOOT/src/main/ygsys_recipe | 1 | 30 | `YgSys_Recipe_DoUseDuel` 30w 234/234 |  |
-| B | libduel_eng/ai_0885D4E4 | 1 | 31 | `duel_0885DA60` 31w 95/95 |  |
 | B | libduel_draw/dd_wline | 1 | 31 | `dd_wline_draw` 31w 278/278 |  |
 | B | BOOT/common/ehsys/ehflash | 1 | 32 | `lEhfDraw_DrawPrim` 32w 310/310 |  |
-| B | libduel_draw/dd_fx_pyre | 1 | 33 | `dd_pyre_update` 33w 1176/1176 |  |
-| B | BOOT/common/ehsys/ehpckt | 1 | 36 | `lEhPckt_InitPacket` 36w 83/83 |  |
 | B | libduel_draw/dd_fx_swirl | 1 | 38 | `dd_fx_swirl_update` 38w 449/449 |  |
 | B | BOOT/src/net_src/adhoc/matching/matching_handler | 1 | 39 | `get_minfo_id` 39w 54/54 |  |
 | B | libduel_eng/effects_0889C150 | 1 | 45 | `duel_0889C8E0` 45w 130/130 |  |
 | B | libduel_draw/dd_fx_trail | 1 | 45 | `dd_trail_update` 45w 1227/1227 |  |
 | B | libduel_draw/dd_fx_lines | 1 | 51 | `dd_fx_lines_update` 51w 832/832 |  |
 | B | libduel_draw/dd_fx_glow | 1 | 52 | `dd_fx_glow_update` 52w 995/995 |  |
-| B | libduel_eng/ai_08811BDC | 1 | 53 | `duel_08812DBC` 53w 646/646 |  |
-| B | libduel_eng/req_effect | 1 | 56 | `duel_req_change_pos` 56w 221/221 |  |
-| B | libduel_eng/ai_08840B5C | 2 | 28 | `duel_0884107C` 11w 101/101, `duel_088413D0` 17w 107/107 |  |
-| B | libduel_eng/ai_08804000 | 2 | 44 | `duel_08804EDC` 21w 68/66, `duel_08804FEC` 23w 59/58 |  |
-| B | libduel_eng/duel_end | 2 | 44 | `duel_0884DD94` 42w 97/97, `duel_0884DF2C` 2w 33/33 |  |
+| B | libduel_eng/duel_end | 1 | 42 | `duel_0884DD94` 42w 97/97 |  |
 | B | libduel_eng/req_088D28F8 | 1 | 40 | `duel_req_088D5DEC` 40w 127/127 |  |
 | B | libduel_eng/ai_088070A8 | 2 | 63 | `duel_08807C7C` 44w 442/442, `duel_088087C0` 19w 1268/1268 |  |
 | B | libduel_eng/effects_y | 1 | 52 | `duel_0888A938` 52w 120/120 |  |
-| B | libduel_eng/effects_088BC9E0 | 3 | 34 | `duel_088BDE24` 9w 74/74, `duel_088BFB48` 20w 71/69, `duel_088BFF08` 5w 28/28 |  |
-| B | libduel_eng/effects_088B1EAC | 2 | 33 | `duel_088B1F74` 29w 50/51, `duel_088B2460` 4w 531/531 |  |
-| B | libduel_eng/ai_util | 3 | 48 | `duel_0880A2B8` 13w 87/87, `duel_0880A400` 12w 88/88, `duel_0880A54C` 23w 224/224 |  |
+| B | libduel_eng/effects_088BC9E0 | 1 | 20 | `duel_088BFB48` 20w 71/69 |  |
 | C | BOOT/common/ehsys/ehmodule | 1 | 24 | `EhModule_Init` 24w 38/34 |  |
 | C | libduel_eng/effects_zd | 1 | 40 | `duel_088905D0` 40w 91/92 |  |
 | C | libduel_eng/ai_08844C2C | 1 | 61 | `duel_08844C2C` 61w 124/126 |  |

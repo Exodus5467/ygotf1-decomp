@@ -98,15 +98,14 @@ SndHandle *Snd_FileReadWatchEntry(int id, int key, int data)
 {
     SndHandle *free = 0;
     SndHandle *h = &snd_FileEnv[15];
-    int i = 15;
+    int i;
 
-    do {
+    for (i = 15; i >= 0; i--, h--) {
         if (!(h->flags & 0x80))
             free = h;
         else if (h->id == id && h->key == key)
             return h;
-        h--;
-    } while (--i >= 0);
+    }
     if (free == 0)
         return 0;
     free->data = data;

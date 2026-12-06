@@ -430,12 +430,11 @@ int duel_08804EDC(void)
     case 2:
         duel_0880EA18(p);
         z = 0;
-        do {
-            if (!duel_08804CC4(p, z, 0)) {
-                continue;
-            }
-            return 0;
-        } while (++z <= 4);
+        while (z <= 4) {
+            if (duel_08804CC4(p, z, 0))
+                return 0;
+            z++;
+        }
         return 1;
     default:
         return 1;
@@ -461,12 +460,11 @@ int duel_08804FEC(void)
         duel_ai_main_step++;
     case 2:
         z = 0;
-        do {
-            if (!duel_08804CC4(p, z, 1)) {
-                continue;
-            }
-            return 0;
-        } while (++z <= 4);
+        while (z <= 4) {
+            if (duel_08804CC4(p, z, 1))
+                return 0;
+            z++;
+        }
         return 1;
     default:
         return 1;

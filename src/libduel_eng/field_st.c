@@ -241,10 +241,12 @@ int duel_count_zone_f_type(unsigned int p, unsigned int type)
 /* Other face-up monsters with the same name as monster z of player p. */
 int duel_count_same_name_other(unsigned int p, int z)
 {
-    int id = field_get_card(p, z);
     unsigned int q;
     int i;
     int n;
+    int id;
+
+    id = field_get_card(p, z);
 
     if (duel.players[p & 1].field[z].faceup == 0) {
         return 0;
@@ -253,13 +255,15 @@ int duel_count_same_name_other(unsigned int p, int z)
         return 0;
     }
     n = 0;
-    for (q = 0; (int)q < 2; q++) {
+    q = 0;
+    do {
         for (i = 0; i < 5; i++) {
             if ((q != p || i != z) && duel.players[q & 1].field[i].faceup != 0 && duel_field_same_name(q, i, id)) {
                 n++;
             }
         }
-    }
+        q++;
+    } while ((int)q < 2);
     return n;
 }
 

@@ -72,7 +72,7 @@ int duel_088B1F74(unsigned int p, int z, int i)
     int k;
 
     if (p == duel_w_089147DC->player && z == 0xB) {
-        for (k = 0; duel_rituals[k].monster != 0; k++) {
+        for (k = 0; duel_rituals[k].monster; k++) {
             if (duel_rituals[k].monster == duel.players[p & 1].hand[i].id && duel_088B20A0(duel_w_089147DC, k) != 0) {
                 return 0x800;
             }
@@ -204,10 +204,12 @@ int duel_088B2460(DuelAct *a)
                         continue;
                     }
                     id = duel.players[a->player & 1].hand[i].id;
-                    for (k = 0; duel_rituals[k].monster != 0; k++) {
+                    k = 0;
+                    while (duel_rituals[k].monster) {
                         if (id == duel_rituals[k].monster) {
                             a->w[0] = k;
                         }
+                        k++;
                     }
                     return 0x7E;
                 }
@@ -227,10 +229,12 @@ int duel_088B2460(DuelAct *a)
     case 0x7F: /* monster picked by the player */
         if (duel_08835AC0()) {
             id = duel.players[a->player & 1].hand[duel_w_08919654].id;
-            for (k = 0; duel_rituals[k].monster != 0; k++) {
+            k = 0;
+            while (duel_rituals[k].monster) {
                 if (id == duel_rituals[k].monster) {
                     a->w[0] = k;
                 }
+                k++;
             }
             return 0x7E;
         }

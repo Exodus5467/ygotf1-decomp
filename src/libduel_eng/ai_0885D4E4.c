@@ -143,11 +143,12 @@ int duel_0885D99C(DuelAct *a, unsigned int p, int z)
 int duel_0885DA60(DuelAct *a, unsigned int p, int z)
 {
     int id = duel.players[p & 1].field[z].card.id;
-    DuelPlayer *pl = &duel.players[p & 1];
+    DuelPlayer *pl;
     int card = field_get_card(p, z);
     int i;
     int n;
 
+    pl = &duel.players[p & 1];
     if (id == 0) {
         return 0;
     }

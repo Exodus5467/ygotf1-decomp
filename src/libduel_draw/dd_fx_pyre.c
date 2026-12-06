@@ -1,4 +1,5 @@
 // @range 0x08846348-0x0884774C
+// @pool-eu 0x0886F4A8 0x0886F4EC 0x0886F4C0 0x0886F500 0x0886F4C4 0x0886F50C 0x0886F4AC
 // @data 0x08876C40-0x08876C80
 /* Effects 83-90 and 118-128: a ring of 16 petals turning under a node of the card model, sparks
    rising from it and, in the red variant (dd_fx_table.arg4 != 0), flame flares bursting outward
@@ -234,7 +235,7 @@ int dd_pyre_update(int phase, DdPyreFx *d)
         w4 = 4.0f;
         dv = 0.5f;
         for (i2 = 0; i2 < 8; i2++) {
-            tu = i2 % 4 * du;
+            { float t = i2 % 4 * du; tu = t; }
             tv = i2 / 4 * dv;
             d->spark_v[i2][0].u = tu;      d->spark_v[i2][0].v = tv;      d->spark_v[i2][0].x = -w4;
             d->spark_v[i2][0].y = w4;      d->spark_v[i2][0].z = 0.0f;
@@ -311,8 +312,8 @@ int dd_pyre_update(int phase, DdPyreFx *d)
             dv = 0.5f;
             eps = 0.001953125f;
             for (i5 = 0; i5 < 6; i5++) {
-                tu = du * (i5 % 4);
-                tv = dv + du * (i5 / 4);
+                { int c = (i5 % 4) ; tu = du * c; }
+                { float t = dv + du * (i5 / 4); tv = t; }
                 switch (i5 / 2) {
                 case 0:
                     d->flare_v[i5][0].u = tu;         d->flare_v[i5][0].v = tv + du;

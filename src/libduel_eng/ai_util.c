@@ -237,9 +237,9 @@ int duel_0880A17C(unsigned int p, unsigned int q, int skip, int fa, int fd)
 
 int duel_0880A2B8(unsigned int p, unsigned int q, int skip, int fa, int fd)
 {
-    int best = -1;
     DuelStats st;
     int z;
+    int best = -1;
     int m = -1;
 
     for (z = 0; z < 5; z++) {
@@ -268,9 +268,9 @@ int duel_0880A2B8(unsigned int p, unsigned int q, int skip, int fa, int fd)
 
 int duel_0880A400(unsigned int p, unsigned int q, int skip, int fa, int fd)
 {
-    int best = -1;
     DuelStats st;
     int z;
+    int best = -1;
     int m = 99999;
 
     for (z = 0; z < 5; z++) {
@@ -299,9 +299,9 @@ int duel_0880A400(unsigned int p, unsigned int q, int skip, int fa, int fd)
 
 int duel_0880A54C(DuelAct *a, unsigned int p, int skip, int any)
 {
+    int z;
     int best = -1;
     int m = -1;
-    int z;
 
     for (z = 0; z < 5; z++) {
         if (z != skip && duel.players[p & 1].field[z].card.id != 0 && duel.players[p & 1].field[z].faceup != 0 &&

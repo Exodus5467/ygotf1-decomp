@@ -303,3 +303,21 @@ BOOT 174/225, `libduel_eng` 117/196. All edits match US and JP without `#if`.
   function whose body is split by `#if` (`dd_fx_orb_update`).
 - Still open in tier A: `dd_fx_orb_update` (7 words, was 11: argument evaluation order at the `dd_rand_dir` call),
   `func_0882228C`, `duel_zone_usable`, `duel_08832D14` (6 words seen), `duel_08850164`.
+
+## Tier B pass (2026-12-06)
+
+BOOT 180/225, `libduel_eng` 125/196, `libduel_draw` 112/125; 15 more files in C. All edits match US and JP without `#if`.
+
+- `tools/permute.py` (`VERSION=eu`, one process per function, 12 minutes) matched 13 of 49 tier B functions, including the
+  big draw ones (`dd_pyre_update`, `dd_fx_fusion_update`, `dd_burst2_update`). Its output is noisy (`__typeof__` temporaries,
+  `do`/`while` loops, redundant casts); a reducer (`build/_min.py`, local) reverts diff hunks one and two at a time while the
+  score stays 0, which left one to four small edits per function.
+- By hand (variant lists scored in bulk, `build/_try.py`, `build/_try3.py`: six to ten spellings per function, all three
+  versions at once): 14 more. Idioms that fixed several: the element addressed by the loop index (`list[q + i * 2]`,
+  `nRepStatus[i]`, `ChangeFlag[i]`) instead of a walking pointer or a second counter; a second loop with its own
+  variable (`j`) instead of reusing the outer one; a plain `int` loop for a 2-iteration player loop; declaration order
+  (`best`/`m`/`z`, `ap`/`pl`); `while (x)` for a `for (k = 0; x != 0; k++)` scan; a copy of a parameter (`int c = k`).
+- `(int)` casts that US/JP need can break EU and vice versa; `build/_try3.py` checks all three per variant.
+- Data fixes: `ehpad` has a 9-byte table at 0x08872FBC (not 0x08872FC0) and a pi literal pooled at 0x08872FC8
+  (`@pool-eu`); `lEhGe_InitParam`, `lEhGe_RecoverFBP`, `lEhGe_RecoverFBW` read from the code into `eu_syms.txt`.
+- Still open in tier B: 25 files; the permuter got `duel_08804EDC` to 2 words and `duel_08812DBC` and others to 0.
