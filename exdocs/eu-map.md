@@ -287,3 +287,19 @@ All match US and JP without `#if`. What worked, mostly:
 
 `effect_mod` is in C too (`libduel_eng` 108/196) once `duel_effects` = 0x08914C58 (duel + 0x276C, read from
 `duel_effect_free`) was added to `config/eu/eu_syms.txt`.
+
+## Tier 0 and tier A pass (2026-12-06)
+
+BOOT 174/225, `libduel_eng` 117/196. All edits match US and JP without `#if`.
+
+- Tier 0 BOOT files (`eff_outline`, `ygsys_Movie`, `ygsys_Snd`, `ygadh_game_net`) only lacked EU addresses
+  (`postfx_*`, `_binary_sysmsg_bin_end`, the end of the `ygadh_game_net` range), read from the relocations of the
+  matching functions (`build/_addr.py`, local) into `config/eu/eu_syms.txt`.
+- Respellings that worked: a plain `int i; for (i = 0; i < 2; i++)`; a separate loop variable instead of a reused
+  parameter; a different outer counter for the second of two loops; a call result in a local before a call that takes
+  it; `1 - p` written in the call instead of a hoisted local; indexed `&p[i * 5]` instead of a walking pointer, with
+  the operand order `i * 5 + base`; swapped statement or declaration order.
+- `tools/permute.py` with `VERSION=eu` (copy of the work tree) found six of these within minutes. It cannot parse a
+  function whose body is split by `#if` (`dd_fx_orb_update`).
+- Still open in tier A: `dd_fx_orb_update` (7 words, was 11: argument evaluation order at the `dd_rand_dir` call),
+  `func_0882228C`, `duel_zone_usable`, `duel_08832D14` (6 words seen), `duel_08850164`.

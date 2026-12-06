@@ -209,9 +209,8 @@ int duel_msg_poll(void)
     case 0xB:                          /* kinds and sources of the pending chain entries */
         m = &duel_msg_buf[1];
         n = *m++;
-        i = 0;
         duel_w_08914920 = n;
-        for (; i < n; i++) {
+        for (i = 0; i < n; i++) {
             duel_chain.kinds[i] = m[0];
             *(unsigned int *)&duel_chain.srcs[i] = m[1] | m[2] << 16;
             m += 3;

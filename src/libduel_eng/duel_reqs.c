@@ -50,10 +50,10 @@ void duel_088C88B8(unsigned int p, int z, int v, int c)
 
 void duel_088C8940(int q, int sz)
 {
-    unsigned int p;
+    int p;
     int z;
 
-    for (p = 0; (int)p < 2; p++) {
+    for (p = 0; p < 2; p++) {
         for (z = 0; z <= 10; z++) {
             duel_088C88B8(p, z, (unsigned short)((q & 0xFF) | (sz & 0xFF) << 8), 1);
         }
@@ -143,10 +143,10 @@ void duel_088C8DC4(unsigned short loc, unsigned short t)
 
 void duel_088C8E88(int q, int sz)
 {
-    unsigned int p;
+    int p;
     int z;
 
-    for (p = 0; (int)p < 2; p++) {
+    for (p = 0; p < 2; p++) {
         for (z = 0; z < 5; z++) {
             duel_088C88B8(p, z, (unsigned short)((q & 0xFF) | (sz & 0xFF) << 8), 1);
         }

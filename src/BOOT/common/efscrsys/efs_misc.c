@@ -377,10 +377,8 @@ int Efs_Misc_VectorLinear(void *ctx, EhfNode *node, EhfCmd *cmd, int phase)
         EHF_KEY_VEC(*out, k0);
         return 0;
     }
-    i = 1;
-    if (i < n) {
-        p = &cmd->a.p[5];
-        do {
+    for (i = 1; i < n; i++) {
+            p = i * 5 + (void **)cmd->a.p; /* operand order of the addu */
             k1 = p[1];
             k = p[-4];
             f1 = k1->frame;
@@ -391,8 +389,7 @@ int Efs_Misc_VectorLinear(void *ctx, EhfNode *node, EhfCmd *cmd, int phase)
                 vec4_lerp((float)(f - f0) / (float)(f1 - f0), out, &a0, &a1);
                 return 0;
             }
-        } while (i++, p += 5, i < n);
-    }
+        }
     k0 = *(n * 5 - 4 + (EhfKey **)cmd->a.p); /* the last key (operand order of the original's addu) */
     EHF_KEY_VEC(*out, k0);
     return 0;

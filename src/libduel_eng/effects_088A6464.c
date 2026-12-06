@@ -18,8 +18,8 @@ int field_get_card(unsigned int, int);
 int duel_088A6464(int id, int f)
 {
     int n = duel_w_089149F0;
-    int last = -1;
     int i;
+    int last = -1;
     int cnt = 0;
     int cnt2 = 0;
     int k;
@@ -61,11 +61,13 @@ int duel_088A6464(int id, int f)
 int duel_088A65EC(unsigned int p, int z, int f)
 {
     int n = duel_w_089149F0;
-    int last = -1;
     int i;
+    int last = -1;
     int cnt = 0;
-    int cnt2 = 0;
+    int cnt2;
     int k;
+
+    cnt2 = 0;
 
     if (duel_w_089149E8 == 0x1A4E && f == 2) {
         n = 2;

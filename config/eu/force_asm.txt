@@ -1,6 +1,5 @@
 # files kept as asm for this version: module/file  reason (read by tools/region_gen.py)
 BOOT/ccc_gcc  3 differ (-O4,s): sceCccDecodeUTF8 29w sceCccEncodeSJIS 60w sceCccIsValidSJIS 42w
-BOOT/common/efscrsys/efs_misc  1 differ (-O4,s): Efs_Misc_VectorLinear 11w
 BOOT/common/efscrsys/efs_ptcl_emi  1 differ (-O4,s): Efs_Ptcl_Emit_Basic 106w
 BOOT/common/efscrsys/efs_ptcl_sha  1 differ (-O4,s): Efs_Ptcl_Shad_Basic 14w
 BOOT/common/efscrsys/efscrsys  3 differ (-O4,s): EfScrSys_EnumEffects 32w lEfScrSys_LoadEfsFile 39w lEfScrSys_SearchFunction 2w

@@ -24,8 +24,8 @@
     "0x881ffb0": 142737328,
     "0x8820ebc": 142741012
    },
-   "qualified": false,
-   "why": "uses postfx_clut_a, which has no EU address"
+   "qualified": true,
+   "why": ""
   },
   "common/efscrsys/efs_camera": {
    "map": {
@@ -86,8 +86,8 @@
     "0x88ed2e0": 143571824,
     "0x88ed380": 143571984
    },
-   "qualified": false,
-   "why": "Efs_Misc_HistoryBuffer is medium; forced asm: 1 differ (-O4,s): Efs_Misc_VectorLinear 11w"
+   "qualified": true,
+   "why": ""
   },
   "common/efscrsys/efs_model": {
    "map": {
@@ -1465,8 +1465,8 @@
     "0x8865cb0": 143014072,
     "0x8865d40": 143014200
    },
-   "qualified": false,
-   "why": "uses _binary_sysmsg_bin_end, which has no EU address"
+   "qualified": true,
+   "why": ""
   },
   "src/main/ygsys_PerfectDetail": {
    "map": {
@@ -1485,8 +1485,8 @@
     "0x88f04ac": 143584572,
     "0x88f073c": 143585228
    },
-   "qualified": false,
-   "why": "uses _binary_sysmsg_bin_end, which has no EU address"
+   "qualified": true,
+   "why": ""
   },
   "src/main/ygsys_dlfile": {
    "map": {
@@ -1520,7 +1520,7 @@
     "0x88f07ac": 143585340
    },
    "qualified": false,
-   "why": "data 0x88f073c-0x88f07ac bytes differ; lMs_UtilityInit_GetSize reaches 0x88efd74 (offset 0xdc into a symbol) at another offset in JP; uses _binary_sysmsg_bin_end, which has no EU address"
+   "why": "data 0x88f073c-0x88f07ac bytes differ; lMs_UtilityInit_GetSize reaches 0x88efd74 (offset 0xdc into a symbol) at another offset in JP; lMs_UtilityGetMsg is medium"
   },
   "src/main/ygsys_recipe": {
    "map": {
@@ -1620,9 +1620,12 @@
    "why": "YgAdh_Update calls another function in JP; change_state is large; forced asm: 16 differ (-O4,s): lAdh_IsAliveAddr 31w lAdh_DeleteLockAddr 2w lAdh_GetLockAddrIndex 31w"
   },
   "src/net_src/adhoc/ygadh_game_net": {
-   "map": {},
-   "qualified": false,
-   "why": "range 0x886e0a4-0x886ed2c not mappable"
+   "map": {
+    "0x886e0a4": 143047880,
+    "0x886ed2c": 143051084
+   },
+   "qualified": true,
+   "why": ""
   },
   "src/scrfunc/ygscrfunc": {
    "map": {
@@ -3957,8 +3960,8 @@
     "0x882926c": 142772924,
     "0x882a23c": 142776964
    },
-   "qualified": false,
-   "why": "duel_0882926C is medium"
+   "qualified": true,
+   "why": ""
   },
   "ai_0882A23C": {
    "map": {
@@ -4061,8 +4064,8 @@
     "0x8836868": 142826972,
     "0x8837500": 142830204
    },
-   "qualified": false,
-   "why": "duel_08836868 calls another function in JP; duel_088369D8 is medium"
+   "qualified": true,
+   "why": ""
   },
   "ai_08837500": {
    "map": {
@@ -4621,8 +4624,8 @@
     "0x88c77d4": 143410412,
     "0x88c7f18": 143412280
    },
-   "qualified": false,
-   "why": "duel_088C7954 is medium"
+   "qualified": true,
+   "why": ""
   },
   "duel_counters": {
    "map": {
@@ -4725,8 +4728,8 @@
     "0x88c87a8": 143414452,
     "0x88c936c": 143417440
    },
-   "qualified": false,
-   "why": "duel_088C8F04 is medium"
+   "qualified": true,
+   "why": ""
   },
   "duel_reqs2": {
    "map": {
@@ -4909,8 +4912,8 @@
     "0x88a6464": 143279760,
     "0x88a67d8": 143280628
    },
-   "qualified": false,
-   "why": "duel_088A6464 is medium"
+   "qualified": true,
+   "why": ""
   },
   "effects_088A67D8": {
    "map": {
@@ -5047,8 +5050,8 @@
     "0x8911fc0": 143713872,
     "0x891205c": 143714028
    },
-   "qualified": false,
-   "why": "duel_eff_f82b8 is small"
+   "qualified": true,
+   "why": ""
   },
   "effects_b": {
    "map": {
@@ -5203,8 +5206,8 @@
     "0x8884118": 143140652,
     "0x8884f18": 143144228
    },
-   "qualified": false,
-   "why": "duel_08884D60 is medium"
+   "qualified": true,
+   "why": ""
   },
   "effects_u": {
    "map": {
@@ -5450,16 +5453,16 @@
     "0x8911f40": 143713744,
     "0x8911fc0": 143713872
    },
-   "qualified": false,
-   "why": "duel_msg_poll is medium"
+   "qualified": true,
+   "why": ""
   },
   "piles": {
    "map": {
     "0x88e6998": 143537136,
     "0x88e7518": 143539768
    },
-   "qualified": false,
-   "why": "duel_d_push_top is large"
+   "qualified": true,
+   "why": ""
   },
   "protect": {
    "map": {

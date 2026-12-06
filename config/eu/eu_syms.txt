@@ -247,3 +247,20 @@ BOOT lYgFont_ThisCodeSeparate 0x08844DDC
 BOOT lAdh_check_alive_group 0x08866D70
 # libduel_eng: duel.effects as its own symbol (duel + 0x276C), from duel_effect_free
 libduel_eng duel_effects 0x08914C58
+# tier 0: read from the code (build/_addr.py)
+BOOT postfx_vtx_088EC1E0 0x088EAA70
+BOOT postfx_vtx_088EC200 0x088EAA90
+BOOT postfx_vtx_088EC300 0x088EAB90
+BOOT postfx_vtx_088EC500 0x088EAD90
+BOOT postfx_vtx_088EC580 0x088EAE10
+BOOT postfx_vtx_088EC600 0x088EAE90
+BOOT postfx_vtx_088EC620 0x088EAEB0
+BOOT postfx_vtx_088EC720 0x088EAFB0
+BOOT postfx_vtx_088EC920 0x088EB1B0
+BOOT postfx_vtx_088EC9A0 0x088EB230
+BOOT postfx_vtx_088ECA20 0x088EB2B0
+BOOT postfx_vtx_088ECA40 0x088EB2D0
+BOOT postfx_clut_a 0x088F8080
+BOOT postfx_clut_b 0x088F8480
+BOOT _binary_sysmsg_bin_end 0x088B6670
+BOOT src/net_src/adhoc/ygadh_game_net@0x886ed2c 0x0886C94C

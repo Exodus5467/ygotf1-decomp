@@ -250,10 +250,10 @@ int duel_eff_f8544(int x, DuelAct *a)
 
 int duel_eff_f8564(DuelAct *a)
 {
-    unsigned int i;
+    int i;
 
     duel_088C7BA4();
-    for (i = 0; (int)i < 2; i++) {
+    for (i = 0; i < 2; i++) {
         unsigned int q = duel.turn_player ^ i;
 
         duel_088C625C(q, 1, q != a->player);

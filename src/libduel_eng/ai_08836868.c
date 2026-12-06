@@ -142,10 +142,9 @@ int duel_088369D8(unsigned int p)
         }
     }
     for (i = 0; i < 5; i++) {
-        k = 1 - p;
         if (duel_slot_e8170(p, i, 0x1A79) && duel.players[p & 1].field[i].link && duel_can_attack(p, i, 1)) {
             for (j = 0; j <= 4; j++) {
-                if (!duel_can_attack_target(p, i, k, j, 1)) {
+                if (!duel_can_attack_target(p, i, 1 - p, j, 1)) {
                     continue;
                 }
                 return 0;

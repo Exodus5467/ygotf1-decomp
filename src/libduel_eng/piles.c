@@ -102,7 +102,8 @@ void duel_d_shuffle(unsigned int p)
 
     p &= 1;
     for (i = duel.players[p].n_d - 1; i >= 0; i--) {
-        duel_card_swap(&duel.players[p].zone_d[i], &duel.players[p].zone_d[duel_rand(i + 1)]);
+        int r = duel_rand(i + 1);
+        duel_card_swap(&duel.players[p].zone_d[i], &duel.players[p].zone_d[r]);
     }
 }
 

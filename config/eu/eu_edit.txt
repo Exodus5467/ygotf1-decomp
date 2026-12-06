@@ -371,3 +371,13 @@ libduel_eng/effects_08865F2C  -O4,s: every function matches per file
 libduel_eng/effects_08898B10  -O4,s: every function matches per file
 libduel_eng/stat_reason  -O4,s: every function matches per file
 libduel_eng/effect_mod  -O4,s: every function matches per file
+libduel_eng/msg  -O4,s: every function matches per file
+libduel_eng/effects_a  -O4,s: every function matches per file
+libduel_eng/ai_0882926C  -O4,s: every function matches per file
+libduel_eng/piles  -O4,s: every function matches per file
+libduel_eng/duel_cmds  -O4,s: every function matches per file
+libduel_eng/effects_t  -O4,s: every function matches per file
+libduel_eng/ai_08836868  -O4,s: every function matches per file
+libduel_eng/duel_reqs  -O4,s: every function matches per file
+libduel_eng/effects_088A6464  -O4,s: every function matches per file
+BOOT/common/efscrsys/efs_misc  -O4,s: every function matches per file
