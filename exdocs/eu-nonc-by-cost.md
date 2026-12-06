@@ -11,7 +11,6 @@ Within a tier: fewer functions, then fewer words.
 | A | libduel_eng/ai_08850164 | 1 | 9 | `duel_08850164` 9w 890/890 |  |
 | A | libduel_draw/dd_action_menu | 1 | 11 | `func_0882228C` 11w 162/162 |  |
 | A | libduel_draw/dd_fx_orb | 1 | 7 | `dd_fx_orb_update` 7w 477/477 |  |
-| B | BOOT/common/efscrsys/efs_ptcl_sha | 1 | 14 | `Efs_Ptcl_Shad_Basic` 14w 315/315 |  |
 | B | libduel_eng/ai_08846498 | 1 | 14 | `duel_08846498` 14w 58/60 |  |
 | B | libduel_draw/dd_field | 1 | 14 | `dd_field_update` 14w 183/183 |  |
 | B | libduel_eng/attack_check | 1 | 15 | `duel_attack_check` 15w 839/839 |  |
@@ -19,17 +18,11 @@ Within a tier: fewer functions, then fewer words.
 | B | libduel_draw/dd_dice | 1 | 21 | `dd_dice_draw` 21w 135/135 |  |
 | B | libduel_eng/field_bonus | 1 | 22 | `duel_field_base_stats` 22w 387/388 |  |
 | B | libduel_eng/ai_cond3 | 1 | 29 | `duel_088102DC` 29w 37/37 |  |
-| B | BOOT/src/main/ygsys_CardImgPack | 1 | 30 | `lCIP_AllReadReadEnd` 30w 60/60 |  |
 | B | BOOT/src/main/ygsys_recipe | 1 | 30 | `YgSys_Recipe_DoUseDuel` 30w 234/234 |  |
 | B | libduel_draw/dd_wline | 1 | 31 | `dd_wline_draw` 31w 278/278 |  |
-| B | BOOT/common/ehsys/ehflash | 1 | 32 | `lEhfDraw_DrawPrim` 32w 310/310 |  |
 | B | libduel_draw/dd_fx_swirl | 1 | 38 | `dd_fx_swirl_update` 38w 449/449 |  |
-| B | BOOT/src/net_src/adhoc/matching/matching_handler | 1 | 39 | `get_minfo_id` 39w 54/54 |  |
-| B | libduel_eng/effects_0889C150 | 1 | 45 | `duel_0889C8E0` 45w 130/130 |  |
 | B | libduel_draw/dd_fx_trail | 1 | 45 | `dd_trail_update` 45w 1227/1227 |  |
-| B | libduel_draw/dd_fx_lines | 1 | 51 | `dd_fx_lines_update` 51w 832/832 |  |
 | B | libduel_draw/dd_fx_glow | 1 | 52 | `dd_fx_glow_update` 52w 995/995 |  |
-| B | libduel_eng/duel_end | 1 | 42 | `duel_0884DD94` 42w 97/97 |  |
 | B | libduel_eng/ai_088070A8 | 2 | 63 | `duel_08807C7C` 44w 442/442, `duel_088087C0` 19w 1268/1268 |  |
 | B | libduel_eng/effects_y | 1 | 52 | `duel_0888A938` 52w 120/120 |  |
 | B | libduel_eng/effects_088BC9E0 | 1 | 20 | `duel_088BFB48` 20w 71/69 |  |

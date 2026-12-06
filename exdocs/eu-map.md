@@ -321,3 +321,18 @@ BOOT 180/225, `libduel_eng` 125/196, `libduel_draw` 112/125; 15 more files in C.
 - Data fixes: `ehpad` has a 9-byte table at 0x08872FBC (not 0x08872FC0) and a pi literal pooled at 0x08872FC8
   (`@pool-eu`); `lEhGe_InitParam`, `lEhGe_RecoverFBP`, `lEhGe_RecoverFBW` read from the code into `eu_syms.txt`.
 - Still open in tier B: 25 files; the permuter got `duel_08804EDC` to 2 words and `duel_08812DBC` and others to 0.
+
+## Tier B hand-matching pass (2026-12-06)
+
+BOOT 184/225, `libduel_eng` 130/196, `libduel_draw` 113/125; 7 more files in C.
+
+- Unconditional matches (all three versions): `lEhfDraw_DrawPrim` (declaration swap of `c` and `masking`),
+  `Efs_Ptcl_Shad_Basic` (declaration swap of `v` and `count`, plus `p = pool->p; p += i;` instead of `&pool->p[i]`),
+  `duel_0884DD94` (`ids[n++] = id;` instead of walking pointer `pp`), `dd_fx_lines_update` (compute `pj = &sp->p[j2]`
+  at the top of the loop before `RAND15()`).
+- `#if VERSION >= VERSION_EU` matches: `lCIP_AllReadReadEnd` (compute `nread` and `i = 0` before `base`),
+  `get_minfo_id` (indexed `&minfo[i]` and hoisted `m = p->mac`), `duel_0889C8E0` (`1 << (z + (p << 4))` instead of
+  walking `bit++`, plus `int z; int i;` order).
+- Float literal pools (`@pool-eu`): `ehflash` (4 literals at `0x08872c00..0x08872c0c`), `dd_fx_lines` (8 literals).
+- Observed in `duel_0888A938` (`effects_y`): EU drops `buf[256]` and `duel_wfmt_s` (`sp - 48` vs `sp - 560`) and passes
+  `DIALOG_GetNameOfAttr(...)` directly to an EU-only helper at `0x088498dc` (right after `duel_0884ACD8` in `duel_dialog`).
