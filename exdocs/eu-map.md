@@ -338,3 +338,9 @@ BOOT 184/225, `libduel_eng` 130/196, `libduel_draw` 113/125; 7 more files in C.
   `DIALOG_GetNameOfAttr(...)` directly to an EU-only helper at `0x088498dc` (right after `duel_0884ACD8` in `duel_dialog`).
 - `dd_fx_swirl` (`libduel_draw` 114/125): `dd_fx_swirl_update` matched under `#if VERSION >= VERSION_EU` with `(int)j` in
   `w->grid[i][(int)j].u` (from `tools/permute.py`) and hoisting `y` to the `ii` loop header, plus 5 `@pool-eu` float literals.
+
+## 2026-12-06: `libduel_eng` 152/196
+
+The EU-only dialog helper `duel_dlg_text` (`0x088498dc`, formats via `duel_text_expand` at `0x088FB94C`, then `duel_host_call(0x31, 0, ...)`) replaces the
+US `duel_wfmt_s(buf, 0x108, ...)` + `duel_0884ACD8` pair at many call sites. The EU `DuelDlgCards` has two leading words and is reached through
+`duel_w_0891524C`. 17 more files in C after this (dialog callers, `ai_cond1/5`, `duel_text`, `field_find`, `field_count`, `attack_check`, ...).
