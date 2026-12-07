@@ -4196,8 +4196,8 @@
         "0x8846498": 142891040,
         "0x8846584": 142891280
       },
-      "qualified": false,
-      "why": "duel_08846498 is medium"
+      "qualified": true,
+      "why": ""
     },
     "ai_08846584": {
       "map": {
@@ -4590,8 +4590,8 @@
         "0x8911d88": 143713304,
         "0x8911da0": 143713328
       },
-      "qualified": false,
-      "why": "duel_card_take calls another function in JP; duel_d_reverse is large"
+      "qualified": true,
+      "why": ""
     },
     "direct_attack": {
       "map": {

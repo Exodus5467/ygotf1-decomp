@@ -19,11 +19,15 @@ void duel_08846498(unsigned int p, int z, int id, int f)
             sp = EFF_PLAYER(ef);
             sz = EFF_ZONE(ef);
             if (duel_slot_e8170(sp, sz, id) != 0) {
+#if VERSION >= VERSION_EU
+                f = f ? (duel_088D1438(sp, sz, 0, 0), f) : 1;
+#else
                 if (f != 0) {
                     duel_088D1438(sp, sz, 0, 0);
                 } else {
                     f = 1;
                 }
+#endif
             }
         }
     }

@@ -112,6 +112,23 @@ void duel_deck_build_uids(unsigned int p, DuelDecks *d)
         u[i] = uid;
         k++;
     }
+#if VERSION >= VERSION_EU
+    for (j = r->n_main - 1; j >= 0; j--) {
+        int x = duel_rand(j + 1);
+        unsigned short t = u[j];
+
+        u[j] = u[x];
+        u[x] = t;
+    }
+    u += r->n_main;
+    for (i = 0; i < r->n_fusion; i++) {
+        int uid = p + k * 2;
+
+        duel.list[uid].id = r->fusion_ids[i];
+        *u++ = uid;
+        k++;
+    }
+#else
     j = r->n_main - 1;
     if (j >= 0) {
         q = &u[j];
@@ -132,6 +149,7 @@ void duel_deck_build_uids(unsigned int p, DuelDecks *d)
         *u++ = uid;
         k++;
     }
+#endif
     duel.players[p & 1].unk8 = k - 1;
     duel.players[p & 1].unk4 = k;
 }
@@ -158,6 +176,36 @@ void duel_piles_swap(unsigned int p, DuelDecks *d)
         *u++ = CARD_UID(duel.players[q].zone_c[i]);
     }
     s = &d->save[p];
+#if VERSION >= VERSION_EU
+    duel.players[q].n_hand = s->n_hand;
+    u = s->uid;
+    duel.players[q].n_d = s->n_d;
+    duel.players[q].n_18 = s->n_c;
+    for (i = 0; i < duel.players[q].n_hand; i++) {
+        DuelCard *c = &duel.players[q].hand[i];
+        unsigned int uid = *u++;
+
+        c->id = duel.list[uid].id;
+        c->owner = uid & 1;
+        c->uid_hi = uid >> 1;
+    }
+    for (i = 0; i < (unsigned int)duel.players[q].n_d; i++) {
+        DuelCard *c = &duel.players[q].zone_d[i];
+        unsigned int uid = *u++;
+
+        c->id = duel.list[uid].id;
+        c->owner = uid & 1;
+        c->uid_hi = uid >> 1;
+    }
+    for (i = 0; i < (unsigned int)duel.players[q].n_18; i++) {
+        DuelCard *c = &duel.players[q].zone_c[i];
+        unsigned int uid = *u++;
+
+        c->id = duel.list[uid].id;
+        c->owner = uid & 1;
+        c->uid_hi = uid >> 1;
+    }
+#else
     u = s->uid;
     *(unsigned int *)((char *)&duel.players[0].n_hand + q * sizeof(DuelPlayer)) = s->n_hand;
     duel.players[q].n_d = s->n_d;
@@ -183,6 +231,7 @@ void duel_piles_swap(unsigned int p, DuelDecks *d)
         duel.players[q].zone_c[i].owner = uid & 1;
         duel.players[q].zone_c[i].uid_hi = uid >> 1;
     }
+#endif
     memcpy(s, &t, 0x1B8);
 }
 

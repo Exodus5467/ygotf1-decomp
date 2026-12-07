@@ -375,3 +375,15 @@ US `duel_wfmt_s(buf, 0x108, ...)` + `duel_0884ACD8` pair at many call sites. The
 - Partial / remaining:
   - `dd_wline` (`dd_wline_draw`): reduced from 31w to 5w with `j`/`b` computed before `a` and split `ep = edges` / `cp = corners` (remaining: `0x40(sp)`/`0x48(sp)` `cnt`/`corners` spill slot swap).
   - `dd_dice` (`dd_dice_draw`, 21w: `s4`/`s5` `x`/`y` swap), `dd_fx_rock` (`dd_fx_rock_update`, 80w: signed `i < 8` + `$f23` for `k = (float)i2 / 16.0f`), `dd_duel_options` (`opt_draw`, 343w, untouched).
+
+## 2026-12-07: `libduel_eng` 163/196, `libduel_draw` 121/125, `BOOT` 189/225
+
+- Qualified 2 `libduel_eng` files (161 -> 163/196):
+  - `ai_08846498` (`duel_08846498`, 14w -> 0w, `#if VERSION >= VERSION_EU`): `f = f ? (duel_088D1438(sp, sz, 0, 0), f) : 1;` produces the diamond CFG `b loop_test; nop` at the end of the `while (e != 0)` loop under `-O4,s`. US/JP (`-O4,p`) have no extra branch and keep `if (f != 0) ... else f = 1;`.
+  - `deck_setup` (7/7, `#if VERSION >= VERSION_EU`): `duel_deck_build_uids` uses `for (j = r->n_main - 1; j >= 0; j--)` with `u[j]` instead of `*q--`; `duel_piles_swap` uses `duel.players[q].n_hand`, `u = s->uid;` placed after `duel.players[q].n_hand = s->n_hand;`, and `DuelCard *c = &duel.players[q].<pile>[i];` before `unsigned int uid = *u++;`.
+- Pattern note (KIND 1): scanning `build/eu/elf/libduel_eng.elf` and `libduel_draw.elf` for `0x10000001` (`b .+8`) before a branch in matched C found `dd_cobj_goto` (`for (...);`) and `duel_0880A2B8`/`duel_0880A400` (`v = MAX(v, st.def)` ternary assignment). Ternary assignment (`x = cond ? (call(), x) : val;`) is the exact idiom for `b loop_test; nop` at the end of a conditional in `-O4,s`.
+- Partial progress recorded in `config/eu/eu_todo.txt`:
+  - `ai_08835AEC` (`duel_08836370`): 130w -> 9w with `int i; (unsigned int)i < 0x17`, `while (k != 0)`, and `if (n > 0) { big = 0; do { ... } while (big < n); }`.
+  - `effects_0889CD38` (`duel_088A1584`): 54w -> 9w with `duel.players[a->player & 1].n_hand` and unmasked `a->player` in `duel_slot_effect_with` and `hand[i]`.
+  - `duel_result` (`duel_records_update`): 67w -> 60w with `rec[i]`/`cur[i]` and `int i` declared first.
+  - `ai_cond0` (`duel_ai_0881D17C`/`D464`/`D9C8`): 24w/40w/19w with `for` loops and unmasked `a->player`.
