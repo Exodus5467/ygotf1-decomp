@@ -1,15 +1,8 @@
 # files tried for EU whose functions or data do not all match yet (module/file  reason); see VERSION=eu tools/jp_diff.py
-libduel_draw/dd_action_menu  func_0882228C differs (-O4,s)
-libduel_draw/dd_dice  dd_dice_draw differs (-O4,s)
+libduel_draw/dd_dice  dd_dice_draw differs (-O4,s): 21w (s4/s5 x/y swap; tried split decl perms, x0/y0/yy, while, state checks)
 libduel_draw/dd_duel_options  opt_draw differs (-O4,s)
-libduel_draw/dd_field  dd_field_update differs (-O4,s)
-libduel_draw/dd_fx_glow  dd_fx_glow_update differs (-O4,s)
-libduel_draw/dd_fx_orb  dd_fx_orb_update differs (-O4,s)
-libduel_draw/dd_fx_orbs  dd_orbs_update differs (-O4,s)
-libduel_draw/dd_fx_rock  dd_fx_rock_update differs (-O4,s)
-libduel_draw/dd_fx_trail  dd_trail_update differs (-O4,s)
-libduel_draw/dd_lp_digits  lpc_drum differs (-O4,s)
-libduel_draw/dd_wline  dd_wline_draw differs (-O4,s)
+libduel_draw/dd_fx_rock  dd_fx_rock_update differs (-O4,s): 80w (2696/2696 B; signed i<8 in cell loop + $f23 for k=(float)i2/16.0f in swirl loop; tried k/fv/ang CSE, u order, float decl perms)
+libduel_draw/dd_wline  dd_wline_draw differs (-O4,s): 5w from 31w with j/b before a and split ep=edges/cp=corners (0x40/0x48 sp cnt/corners spill swap; tried decl perms, while, closed order)
 libduel_eng/ai_088070A8  2 differ (-O4,s): duel_08807C7C 442/442 duel_088087C0 ...
 libduel_eng/ai_0880B448  4 differ (-O4,s): duel_0880C60C 699/699 duel_0880DC1C ...
 libduel_eng/ai_08815E90  6 differ (-O4,s): duel_08815E90 154/154 duel_0881616C ...

@@ -355,3 +355,23 @@ US `duel_wfmt_s(buf, 0x108, ...)` + `duel_0884ACD8` pair at many call sites. The
   - `duel_result`: `duel_records_update` is 491/491 words (no extra block; indexed `rec[i]`/`cur[i]` drops diff from 443w to 67w `s2`/`s3`/`s4` swap); `duel_bonus_calc` uses `b = &cur[i]` with `s0 = &cur[i + 0x28]` CSE.
   - `duel_finish` (`duel_char_find` matches with `while (lo <= hi)`), `card_desc` (`duel_0884E9E8` matches with direct `if (d->target(a, p, z) != 0)`), `ai_08835AEC` (`duel_088367A8` matches with `duel_ai_tab[i]`), `effects_0889CD38` (`duel_088A0328` matches with `i`/`p` decl swap), `effects_088B9CC8` (`duel_088BAB94` 42w with `locs[n_locs++]`).
 - No new EU-only symbols or struct layouts were required in this round.
+
+## 2026-12-06 (round 3): `libduel_draw` 121/125, `BOOT` 189/225, `libduel_eng` 159/196
+
+- Qualified 7 `libduel_draw` files (114 -> 121/125) and 1 `BOOT` file (`src/main/ygsys_recipe`, 188 -> 189/225):
+  - `dd_fx_orb` (`dd_fx_orb_update`, 7w -> 0w, unconditional + `@pool-eu` 1 literal): `dd_rand_dir(float *out, float len)` parameter order (pointer before float, same EABI32 registers `$a0`/`$f12`, fixes argument evaluation order); `@pool-eu 0x0886ea3c`.
+  - `dd_action_menu` (`func_0882228C`, 11w -> 0w, unconditional): split declaration from initialization (`n` declared before `more`, while `more` is assigned before `n`).
+  - `dd_field` (`dd_field_update`, 14w -> 0w, unconditional + `@data` `0x088734b8..0x088734d0` + `@pool-eu` 3 literals): `loop = (dt > 0.0f) ? 1 : 0;` inside `if (m)` (fixes `s1`/`s2` `loop`/`f` swap).
+  - `BOOT/src/main/ygsys_recipe` (`YgSys_Recipe_DoUseDuel`, 30w -> 0w, unconditional): signed `int i` (dropping `(int)i` cast) + `int spare;` declared before `unsigned short owned;`.
+  - `dd_lp_digits` (`lpc_drum`, 19w -> 0w, `#if VERSION >= VERSION_EU` + `@pool-eu` 3 literals): `cur` before `next` in declarations + `tx = uv[0]; ty = uv[1];` locals before `dd_lp_rect` (loads `uv[0]`/`uv[1]` before `0.5f`).
+  - `dd_fx_trail` (`dd_trail_update`, 45w -> 0w, `#if VERSION >= VERSION_EU` + `@pool-eu` 4 literals): signed `int j` in `for (j = 0; j < 8; j++)` + indexed `&d->curve[0][n9]` in `EhMath_Spline_Interp`.
+  - `dd_fx_glow` (`dd_fx_glow_update`, 52w -> 0w, `#if VERSION >= VERSION_EU` + `@pool-eu` 6 literals): `void *list = 0;` at top + `int *pb = core_bones;` (removing `FxVec3 *pc = &c;`).
+  - `dd_fx_orbs` (`dd_orbs_update`, 66w -> 0w, `#if VERSION >= VERSION_EU` + `@pool-eu` 5 literals): `ang = 0.017453292f * (DD_RAND(r) / 32767.0f);` before `o->phase = 12.566371f * o->idx / 5.0f + ang;` + `xo = (io - 2) * 45;`.
+- Patterns that worked:
+  - **Splitting declaration from initialization** lets declaration order and live-range start order vary independently (`func_0882228C`).
+  - **Pointer-before-float parameter order** when EABI32 puts them in separate register banks (`$a0`/`$f12`) flips argument evaluation order (`dd_rand_dir` in `dd_fx_orb`).
+  - **Extracting a sub-expression into a local before a compound expression** fixes both constant-load/scheduling order (`tx, ty` in `lpc_drum`, `ang` in `dd_fx_orbs`) and callee-saved register priority (`void *list = 0`, `int *pb` in `dd_fx_glow`).
+  - **Signed loop counter** (`int` instead of `unsigned int`) and **indexed array access** instead of walking pointer (`dd_fx_trail`, `YgSys_Recipe_DoUseDuel`).
+- Partial / remaining:
+  - `dd_wline` (`dd_wline_draw`): reduced from 31w to 5w with `j`/`b` computed before `a` and split `ep = edges` / `cp = corners` (remaining: `0x40(sp)`/`0x48(sp)` `cnt`/`corners` spill slot swap).
+  - `dd_dice` (`dd_dice_draw`, 21w: `s4`/`s5` `x`/`y` swap), `dd_fx_rock` (`dd_fx_rock_update`, 80w: signed `i < 8` + `$f23` for `k = (float)i2 / 16.0f`), `dd_duel_options` (`opt_draw`, 343w, untouched).

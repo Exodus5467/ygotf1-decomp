@@ -1,4 +1,5 @@
 // @range 0x08849060-0x0884A86C
+// @pool-eu 0x0886f48c 0x0886f4f4 0x0886f4f8 0x0886f4d0 0x0886f490 0x0886f500
 // @data 0x08876C80-0x08876CE4
 /* Card effects "hit sound" (effects 204-376: only the hit sounds and the character's reaction)
    and "body glow" (effect 18): orange glows (orang_light.gim) projected on the character's
@@ -203,8 +204,8 @@ void *dd_fx_glow_sprite(void *list, FxVec3 *pos, int alpha, FxVec4 *rect, FxMat4
 
 int dd_fx_glow_update(int phase, DdFxGlow *w)
 {
-    void *list;
 #if VERSION >= VERSION_EU
+    void *list = 0;
     DdFxArg *arg = w->arg;
     int run = arg->run;
     int zz0;
@@ -311,6 +312,7 @@ int dd_fx_glow_update(int phase, DdFxGlow *w)
 
                         vec3_lerp(&q, &limb[i][n1], &limb[i][n1 + 1], (float)k / 8.0f);
 #else
+    void *list;
     FxVec3 *pos;
     DdFxArg *arg = w->arg;
     int run = arg->run;
@@ -477,12 +479,21 @@ int dd_fx_glow_update(int phase, DdFxGlow *w)
             int core_bones[3] = { 4, 22, 25 };
             FxVec3 c;
             FxVec3 core[3];
+#if VERSION >= VERSION_EU
+            int *pb = core_bones;
+
+            for (n6 = 0; n6 < 3; n6++)
+                dd_slot_pos(pb[n6], &core[n6]);
+            vec3_lerp(&core[1], &core[1], &core[2], 0.5f);
+            vec3_lerp(&c, &core[1], &core[0], 1.1f);
+#else
             FxVec3 *pc = &c;
 
             for (n6 = 0; n6 < 3; n6++)
                 dd_slot_pos(core_bones[n6], &core[n6]);
             vec3_lerp(&core[1], &core[1], &core[2], 0.5f);
             vec3_lerp(pc, &core[1], &core[0], 1.1f);
+#endif
             list = dd_blend_enable(list, 1, 0, 6, 10, 0, 0xFFFFFFFF);
 #if VERSION >= VERSION_EU
             for (n7 = 0; n7 < 1; n7++) {

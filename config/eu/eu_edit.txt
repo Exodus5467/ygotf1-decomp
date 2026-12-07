@@ -440,3 +440,11 @@ libduel_eng/effects_088B4560  -O4,s: duel_088B4D54 while(k!=0); duel_088B5E58 wh
 libduel_eng/req_step  -O4,s: duel_req_host_3b_table indexed duel_ids_08911D2C[k]
 libduel_eng/effects_088BC9E0  -O4,s: duel_088BFB48 for(i=0;i<n;i++) with int zz=z after switch
 BOOT/common/movie/sound  -O4,s: soundbuf_create for(i=0;i<2;i++) loop for snd_out[i]
+libduel_draw/dd_fx_orb  -O4,s: dd_rand_dir(float *out, float len) parameter order in dd_fx_orb_update
+libduel_draw/dd_action_menu  -O4,s: func_0882228C split fit/more/n decls from init with n before more
+libduel_draw/dd_field  -O4,s: dd_field_update loop = (dt > 0.0f) ? 1 : 0 inside if (m)
+BOOT/src/main/ygsys_recipe  -O4,s: YgSys_Recipe_DoUseDuel signed int i and spare declared before owned
+libduel_draw/dd_lp_digits  -O4,s: lpc_drum cur/next order and tx/ty locals for uv[0]/uv[1] before 0.5f load
+libduel_draw/dd_fx_trail  -O4,s: dd_trail_update signed int j and indexed &d->curve[0][n9]
+libduel_draw/dd_fx_glow  -O4,s: dd_fx_glow_update void *list = 0 and int *pb = core_bones
+libduel_draw/dd_fx_orbs  -O4,s: dd_orbs_update ang = 0.017453292f * (DD_RAND(r) / 32767.0f) before o->phase and xo = (io - 2) * 45

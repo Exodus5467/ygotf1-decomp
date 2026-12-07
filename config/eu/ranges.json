@@ -1529,8 +1529,8 @@
         "0x88eeba0": 143578160,
         "0x88eee88": 143578904
       },
-      "qualified": false,
-      "why": "YgSys_Recipe_Id2Deck is large; forced asm: 1 differ (-O4,s): YgSys_Recipe_DoUseDuel 30w"
+      "qualified": true,
+      "why": ""
     },
     "src/main/ygsys_sysmsg": {
       "map": {
@@ -2639,8 +2639,8 @@
         "0x8876110": 143084336,
         "0x8876208": 143084584
       },
-      "qualified": false,
-      "why": "func_08820F88 is small"
+      "qualified": true,
+      "why": ""
     },
     "dd_api": {
       "map": {
@@ -3033,10 +3033,12 @@
     "dd_field": {
       "map": {
         "0x880720c": 142635608,
-        "0x8807cd4": 142638424
+        "0x8807cd4": 142638424,
+        "0x8874a90": 143078584,
+        "0x8874aa8": 143078608
       },
-      "qualified": false,
-      "why": "data 0x8874a90-0x8874aa8 not mappable; dd_field_init is medium"
+      "qualified": true,
+      "why": ""
     },
     "dd_field_browse": {
       "map": {
@@ -3227,8 +3229,8 @@
         "0x8876c80": 143087264,
         "0x8876ce4": 143087364
       },
-      "qualified": false,
-      "why": "dd_fx_glow_sprite is medium"
+      "qualified": true,
+      "why": ""
     },
     "dd_fx_halo": {
       "map": {
@@ -3295,8 +3297,8 @@
         "0x8830aac": 142804172,
         "0x8831290": 142806220
       },
-      "qualified": false,
-      "why": "dd_fx_orb_update is medium"
+      "qualified": true,
+      "why": ""
     },
     "dd_fx_orbs": {
       "map": {
@@ -3305,8 +3307,8 @@
         "0x8876b54": 143086964,
         "0x8876b9c": 143087036
       },
-      "qualified": false,
-      "why": "dd_orb_draw is medium"
+      "qualified": true,
+      "why": ""
     },
     "dd_fx_petal": {
       "map": {
@@ -3478,8 +3480,8 @@
         "0x8876bb4": 143087060,
         "0x8876bd0": 143087088
       },
-      "qualified": false,
-      "why": "dd_trail_update is medium"
+      "qualified": true,
+      "why": ""
     },
     "dd_fx_tunnel": {
       "map": {
@@ -3596,8 +3598,8 @@
         "0x8877850": 143090288,
         "0x8877878": 143090328
       },
-      "qualified": false,
-      "why": "lpc_draw is small"
+      "qualified": true,
+      "why": ""
     },
     "dd_lp_panel": {
       "map": {

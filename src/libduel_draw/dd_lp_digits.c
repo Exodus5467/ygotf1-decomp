@@ -1,6 +1,7 @@
 // @range 0x08857100-0x08858224
 // @rodata 0x08870D3C-0x08870DF0
 // @data 0x08877850-0x08877878
+// @pool-eu 0x0886f89c 0x0886f8a0 0x0886f8a4
 /* LP counting object of the duel (continues dd_lp_panel.c): draws the panel with the five
    rolling digits (3D drums in Japan, 2D sprites and a damage bar elsewhere), counts the LP from
    one value to the other and rolls each digit to its new value. */
@@ -138,28 +139,36 @@ void *lpc_back(void *dl, DdLpCount *c)
 /* drum of digit i: the current face, and the next one turned by t half a turn */
 void *lpc_drum(void *dl, LpDigit *d, int i)
 {
-#if VERSION >= VERSION_EU
-    void *next = 0;
-    DdMat4 m, view, rot, rot2, mv;
-    const int *uv;
-    void *cur = 0;
-#else
     void *cur = 0;
     void *next = 0;
     const int *uv;
     DdMat4 m, view, rot, rot2, mv;
-#endif
     DdVec4A pos;
+#if VERSION >= VERSION_EU
+    int tx, ty;
+#endif
 
     if (d->cur != -1) {
         uv = lp_digit3d_uv[d->cur];
         cur = EhPckt_GuGetMemory(&dl, 0x60);
+#if VERSION >= VERSION_EU
+        tx = uv[0];
+        ty = uv[1];
+        dd_lp_rect(cur, 0.0f, 0.0f, 0.0f, 0.3f, 0.5f, tx, ty, 24, 34, 128, 128, 0xFFFFFFFF);
+#else
         dd_lp_rect(cur, 0.0f, 0.0f, 0.0f, 0.3f, 0.5f, uv[0], uv[1], 24, 34, 128, 128, 0xFFFFFFFF);
+#endif
     }
     if (d->next != -1) {
         uv = lp_digit3d_uv[d->next];
         next = EhPckt_GuGetMemory(&dl, 0x60);
+#if VERSION >= VERSION_EU
+        tx = uv[0];
+        ty = uv[1];
+        dd_lp_rect(next, 0.0f, 0.0f, 0.0f, 0.3f, 0.5f, tx, ty, 24, 34, 128, 128, 0xFFFFFFFF);
+#else
         dd_lp_rect(next, 0.0f, 0.0f, 0.0f, 0.3f, 0.5f, uv[0], uv[1], 24, 34, 128, 128, 0xFFFFFFFF);
+#endif
     }
     EhGum_MatrixMode(2);
     EhGum_PushMatrix();

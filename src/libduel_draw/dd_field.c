@@ -1,5 +1,6 @@
 // @range 0x0880720C-0x08807CD4
 // @data 0x08874A90-0x08874AA8
+// @pool-eu 0x0886e5a0 0x0886e5a4 0x0886e5a8
 /* The 3D field behind the cards: two background slots (fmagicNNNN.ehp model, animation and
    camera tracks) that cross-fade when the field spell changes, the camera, fog and lights set from
    the background's tracks, and the queries other parts make (view matrix, projection). */
@@ -123,12 +124,10 @@ void dd_field_update(float dt)
 #else
     for (i = 0, s = f->slot; i < 2; i++, s++) {
 #endif
-        loop = 1;
         other = &f->slot[1 - i];
         m = s->model;
         if (m) {
-            if (!(dt > 0.0f))
-                loop = 0;
+            loop = (dt > 0.0f) ? 1 : 0;
             frame = s->time * (float)(int)EhGe_GetInfo()[1];
             dd_field_slot_tick(s, s->id, frame, tgModel_GetCurrentFrame(m), loop);
             tgModel_Animate(s->model, upd);

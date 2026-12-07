@@ -124,12 +124,12 @@ int YgSys_Recipe_DoUseDuel(RecipeData *deck, int with_side)
     unsigned short ids[126];
     int used_partner = 0;
     int n = 0;
-    unsigned int i;
+    int i;
     int k;
+    int spare;
     unsigned short owned;
     unsigned short limit;
     unsigned short id;
-    int spare;
 
     if (deck->n_main < 0x28 || deck->n_main > 0x50)
         return 0;
@@ -165,7 +165,7 @@ int YgSys_Recipe_DoUseDuel(RecipeData *deck, int with_side)
             owned = YgSys_GetTrunk(cur);
             limit = YgSys_GetLimitation(cur);
             if (owned < run) {
-                for (i = 0; (int)i < YgSys_GetRentalCount(); i++) {
+                for (i = 0; i < YgSys_GetRentalCount(); i++) {
                     if (cur == YgSys_GetRentalCard(i)) {
                         used_partner = 1;
                         owned++;

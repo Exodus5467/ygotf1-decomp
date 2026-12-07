@@ -1,4 +1,5 @@
 // @range 0x08830AAC-0x08831290
+// @pool-eu 0x0886ea3c
 /* Effect: a pink orb flying from one point to another in an arc, leaving bursts of fading
    sparks behind it; 24 frames. */
 #define DD_FX
@@ -23,7 +24,7 @@ typedef struct DdFxOrb {               /* 0x490 */
 } DdFxOrb;
 
 float *vec3_lerp(float *out, float *a, float *b, float t);
-void dd_rand_dir(float len, float *out);
+void dd_rand_dir(float *out, float len);
 
 int dd_fx_orb_update(int state, DdFxOrb *fx);
 
@@ -136,7 +137,7 @@ int dd_fx_orb_update(int state, DdFxOrb *fx)
         sceVfpuVector3Copy(t->pos, p);
         for (j = 0; j < 4; j++) {
             t->uv[j] = DD_RAND3(r) % 8;
-            dd_rand_dir(30.0f, t->dir[j]);
+            dd_rand_dir(t->dir[j], 30.0f);
 #else
     DdRandSeed *r;
     int step = dd_anim_step();
@@ -198,7 +199,7 @@ int dd_fx_orb_update(int state, DdFxOrb *fx)
         sceVfpuVector3Copy(t->pos, p);
         for (j = 0; j < 4; j++) {
             t->uv[j] = DD_RAND3(r) % 8;
-            dd_rand_dir(30.0f, t->dir[j]);
+            dd_rand_dir(t->dir[j], 30.0f);
 #endif
         }
         if (fx->next < 7)

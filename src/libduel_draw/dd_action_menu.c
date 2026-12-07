@@ -666,12 +666,16 @@ unsigned int *func_0882228C(unsigned int *dl)
     DdChainSel *c = &dd_chain_sel;
     int cx = w->def.x + w->def.w / 2;
     int by = w->def.y + w->def.h - 25;
-    int fit = (w->def.w - 9) / 22;
+    int fit;
     int cnt;
-    int more = dd_chain_sel.more;
+    int n;
     int i;
     int x;
-    int n = dd_chain_sel.n;
+    int more;
+
+    fit = (w->def.w - 9) / 22;
+    more = dd_chain_sel.more;
+    n = dd_chain_sel.n;
 
     if (fit < n) {
         n = fit;

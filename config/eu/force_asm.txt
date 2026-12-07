@@ -24,7 +24,6 @@ BOOT/src/main/ygsys_CardDetail  2 differ (-O4,s): YgSys_CardDetail_Draw2_WithPos
 BOOT/src/main/ygsys_PerfectDetail  8 differ (-O4,s): YgSys_PerfectDetail_Init 1w YgSys_PerfectDetail_Main 147w YgSys_PerfectDetail_Draw 8w
 BOOT/src/main/ygsys_dlfile  2 differ (-O4,s): YgSysDLFile_GetFileList 118w lYgSysDLFile_GetCard 74w
 BOOT/src/main/ygsys_ms  1 differ (-O4,s): lMs_UtilityGetMsg 97w
-BOOT/src/main/ygsys_recipe  1 differ (-O4,s): YgSys_Recipe_DoUseDuel 30w
 BOOT/src/net_src/adhoc/ygadh  16 differ (-O4,s): lAdh_IsAliveAddr 31w lAdh_DeleteLockAddr 2w lAdh_GetLockAddrIndex 31w
 BOOT/vfpu_math_gcc  2 differ (-O4,s): sceFpuNormalizePhase 5w cosf 5w
 BOOT/vfpu_mem_gcc  1 differ (-O4,s): vfpu_memmove 6w
