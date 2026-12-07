@@ -53,6 +53,9 @@ int duel_088420F4(void)
     unsigned int k;
     int z;
     int j;
+#if VERSION >= VERSION_EU
+    unsigned int lz;
+#endif
     int r;
     unsigned int n;
     unsigned short buf[256];
@@ -103,7 +106,11 @@ int duel_088420F4(void)
                 if (duel_w_08919608 >= 5) {
                     switch (duel_w_08919604) {
                     case 0:
+#if VERSION >= VERSION_EU
+                        duel_088C4448(p, duel_w_08919608, CARD_UID(duel.players[me].field[duel_w_08919608].card));
+#else
                         duel_088C4448(p, duel_w_08919608, CARD_UID(duel.players[(int)me].field[duel_w_08919608].card));
+#endif
                         duel_w_08919604++;
                         break;
                     case 1:
@@ -150,6 +157,37 @@ int duel_088420F4(void)
         }
         DSTEP++;
         duel_w_08919608 = 5;
+#if VERSION >= VERSION_EU
+    case 4: { /* opponent's spells/traps that act on this turn */
+        int z;
+        for (; duel_w_08919608 < 10; duel_w_08919608++) {
+            z = duel_w_08919608;
+            id = duel.players[(1 - p) & 1].field[z].card.id;
+            if (id == 0 || duel.players[(1 - p) & 1].field[z].faceup == 0) {
+                continue;
+            }
+            switch ((unsigned short)id) {
+            case 0x1102:
+            case 0x1AA3:
+                duel_088CC1D0(1 - p, z, 1);
+                if (!quiet && duel_slot_value_1909(1 - p, z) + 1 == 3) {
+                    duel_088D1438(1 - p, z, 0, 0);
+                }
+                duel_w_08919608++;
+                return 0;
+            case 0x1400:
+                duel_088CC1D0(1 - p, z, 1);
+                if (!quiet && duel_slot_value_1909(1 - p, z) + 1 == 2) {
+                    duel_088D1438(1 - p, z, 0, 0);
+                }
+                duel_w_08919608++;
+                return 0;
+            }
+        }
+        DSTEP++;
+        return 0;
+    }
+#else
     case 4: /* opponent's spells/traps that act on this turn */
         for (; duel_w_08919608 < 10; duel_w_08919608++) {
             z = duel_w_08919608;
@@ -177,11 +215,14 @@ int duel_088420F4(void)
         }
         DSTEP++;
         return 0;
+#endif
     case 5: /* 0x149D of both players pointing at a card of the turn player */
         for (i = 0; i < 2; i++) {
             q = p ^ i;
             for (j = 5; j < 10; j++) {
+#if VERSION < VERSION_EU
                 unsigned int lz;
+#endif
                 if (duel.players[q & 1].field[j].card.id != 0x149D || duel.players[q & 1].field[j].faceup == 0) {
                     continue;
                 }
@@ -245,8 +286,13 @@ int duel_088420F4(void)
         return 0;
     case 12:
         duel_w_08919608 = 0;
+#if VERSION >= VERSION_EU
+        for (k = 0; k < 32; k++) {
+            if (duel_ai_checks_08907D84[k](p) == 0) {
+#else
         for (k = 0, f = duel_ai_checks_08907D84; k < 32; k++, f++) {
             if ((*f)(p) == 0) {
+#endif
                 return 0;
             }
             duel_w_08919608 = 0;

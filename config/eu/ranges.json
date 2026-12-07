@@ -4136,8 +4136,8 @@
         "0x88420f4": 142874004,
         "0x8842c24": 142876820
       },
-      "qualified": false,
-      "why": "duel_088420F4 is medium"
+      "qualified": true,
+      "why": ""
     },
     "ai_08842C24": {
       "map": {
