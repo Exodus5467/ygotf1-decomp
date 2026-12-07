@@ -56,6 +56,7 @@ int duel_net_poll(void)
     int i;
     int found;
     int cnt;
+    DuelNetRec *r;
 
     YgSys_GetDuelSettingPtr();
     n = YgAdh_Game_GetMemberTotal();
@@ -65,10 +66,11 @@ int duel_net_poll(void)
         if (i == YgAdh_Game_GetMyID()) {
             continue;
         }
-        if (duel_net_in[i].m.kind == 6 && duel_net_in[i].m.from != YgAdh_Game_GetMyID() &&
-            (duel_net_in[i].m.mask & 1 << YgAdh_Game_GetMyID()) && memcmp2(duel_net_last[i], &duel_net_in[i].m.kind, 8) != 0) {
-            memcpy(duel_net_last[i], &duel_net_in[i].m.kind, 8);
-            switch (duel_net_in[i].m.cls) {
+        r = &duel_net_in[i];
+        if (r->m.kind == 6 && r->m.from != YgAdh_Game_GetMyID() &&
+            (r->m.mask & 1 << YgAdh_Game_GetMyID()) && memcmp2(duel_net_last[i], &r->m.kind, 8) != 0) {
+            memcpy(duel_net_last[i], &r->m.kind, 8);
+            switch (r->m.cls) {
             case 0:
                 sel = i;
                 goto clear;
