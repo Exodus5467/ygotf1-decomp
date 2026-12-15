@@ -66,6 +66,19 @@ void tgMtrlAnim_Evaluate(Tgma *anim, char *model, char *mats, char *uv, float t)
 
     for (i = 0; i < n; i++) {
         int j;
+#if VERSION >= VERSION_EU
+        TgmaNode *nd = &anim->nodes[i];
+        char *layer0 = *(char **)(model + 0xC) + nd->material * 0xA4;
+        char *m0 = mats + i * 0xA4;
+
+        for (j = 0; j < 4; j++) {
+            unsigned short *e = nd->layer[j];
+            char *layer = layer0 + j * 0x20;
+            char *m;
+            unsigned int *ls = (unsigned int *)(layer + 0x18);   /* flags, texture */
+            char *tex;
+            int idx;
+#else
         unsigned short *e = anim->nodes[i].layer[0];
         char *layer = *(char **)(model + 0xC) + anim->nodes[i].material * 0xA4;
         char *m = mats + i * 0xA4;
@@ -74,6 +87,7 @@ void tgMtrlAnim_Evaluate(Tgma *anim, char *model, char *mats, char *uv, float t)
             unsigned int *ls = (unsigned int *)(layer + 0x18);   /* flags, texture */
             char *tex;
             int idx;
+#endif
 
             if (!(ls[0] & 1)) {
                 break;
@@ -102,6 +116,9 @@ void tgMtrlAnim_Evaluate(Tgma *anim, char *model, char *mats, char *uv, float t)
                     int a = (unsigned int)(keyframe_eval(t, &anim->tracks[e[2]]) * 255.0f);
                     a = ALLEGREX_MAX(a, 0);
                     a = ALLEGREX_MIN(a, 255);
+#if VERSION >= VERSION_EU
+                    m = m0 + j * 0x20;
+#endif
                     *(unsigned int *)(m + 0x24) &= 0xFFFFFF;
                     *(unsigned int *)(m + 0x24) |= a << 24;
                 }

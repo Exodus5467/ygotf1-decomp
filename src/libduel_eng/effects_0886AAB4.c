@@ -1,6 +1,7 @@
 // @range 0x0886AAB4-0x0886CB44
 /* Card effect handlers and activation checks (DuelAct *a). */
 #include "duel.h"
+#include "region.h"
 
 int duel_act_resolve_6a230(DuelAct *a);
 int CARD_GetSpellSpeed(int id);
@@ -240,7 +241,7 @@ one:
 /* Whether no pending chain entry of the same kind already comes from the card that caused a. */
 int duel_0886B4E8(DuelAct *a)
 {
-    unsigned int k = a->kind & 0xFFFF;
+    unsigned int k = EUV(a->kind & 0xFFFF, a->kind);
     unsigned int uid;
     unsigned int i;
 
@@ -323,11 +324,19 @@ void duel_0886B6B8(int *f)
         }
     }
     best = 0;
+#if VERSION >= VERSION_EU
+    for (q = 0; q < 2; q++) {
+#else
     for (q = 0, bits = 0; q < 2; q++, bits += 16) {
+#endif
+#if VERSION >= VERSION_EU
         for (z = 0; z <= 4; z++) {
+#else
+        for (z = 0; z <= 4; z++) {
+#endif
             switch (field_get_card(q, z)) {
             case 0x1955:
-                if (duel.players[q & 1].field[z].faceup == 0 || (duel.players[q & 1].field[z].flags >> 1 & 1) || (duel_w_08917DB8 & 1 << (z + bits))) {
+                if (duel.players[q & 1].field[z].faceup == 0 || (duel.players[q & 1].field[z].flags >> 1 & 1) || (duel_w_08917DB8 & 1 << (z + EUV(bits, q * 16)))) {
                     continue;
                 }
                 if (f[11] && duel.players[q & 1].field[z].pos != 0) {
@@ -353,13 +362,22 @@ void duel_0886B6B8(int *f)
             continue;
         }
         pl = &duel.players[q & 1];
+#if VERSION >= VERSION_EU
+#define SIDE_FLAG f[1 - q]
+#else
         g = &f[1 - q];
+#define SIDE_FLAG *g
+#endif
+#if VERSION >= VERSION_EU
+        for (z = 0, bits = q * 16; z <= 4; z++) {   /* EU hoists q * 16 and 1 - q instead of a pointer into f */
+#else
         for (z = 0; z <= 4; z++) {
+#endif
             id = field_get_card(q, z);
             if (id == 0) {
                 continue;
             }
-            if (pl->field[z].faceup == 0 || (pl->field[z].flags >> 1 & 1) || (duel_w_08917DB8 & 1 << (z + q * 16))) {
+            if (pl->field[z].faceup == 0 || (pl->field[z].flags >> 1 & 1) || (duel_w_08917DB8 & 1 << (z + EUV(q * 16, bits)))) {
                 continue;
             }
             if (f[11] && pl->field[z].pos != 0) {
@@ -371,7 +389,7 @@ void duel_0886B6B8(int *f)
             switch (id) {
             case 0x1296:
                 if (duel_slot_affected(q, z, 0x12D3)) {
-                    *g = 1;
+                    SIDE_FLAG = 1;
                 } else {
                     f[0] = f[1] = 1;
                 }
@@ -389,6 +407,7 @@ void duel_0886B6B8(int *f)
             }
         }
     }
+#undef SIDE_FLAG
     if (f[8] == 0) {
         for (q = 0; q < 2; q++) {
             if (f[q + 2] == 0 && duel_find_effect_card(q, 0x1760, -1)) {
@@ -443,8 +462,15 @@ int duel_0886BCDC(void)
     int f[12];
 
     duel_0886B6B8(f);
+#if VERSION >= VERSION_EU
+    for (q = 0; q < 2; q++) {   /* EU: g from the index */
+#else
     for (q = 0, g = f; q < 2; q++, g++) {
+#endif
         pl = &duel.players[q & 1];
+#if VERSION >= VERSION_EU
+        g = &f[q];
+#endif
         for (z = 0; z <= 10; z++) {
             id = field_get_card(q, z);
             neg = 0;

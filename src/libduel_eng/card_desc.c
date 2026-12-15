@@ -331,8 +331,7 @@ int duel_0884E9E8(DuelAct *a, int b)
             duel_w_089147DC = a;
             for (p = 0; p < 2; p++) {
                 for (z = 0; z <= 10; z++) {
-                    r = !d->target(a, p, z);
-                    if (!r) {
+                    if (d->target(a, p, z)) {
                         duel_w_089147DC = save;
                         return 1;
                     }

@@ -46,9 +46,7 @@ int duel_088C2F80(void)
     for (i = 0; (int)i < 2; i++) {
         unsigned int q = duel_turn_player ^ i;
 
-        int r = !duel_slot_counter(q, 11, 0x1A0B);
-
-        if (!r) {
+        if (duel_slot_counter(q, 11, 0x1A0B)) {
             duel_088C44E4(q, 0x1A0B);
             duel_088C5E70(q, 1);
             duel_088C89BC(q, 11, 0x1A0B, 0);
@@ -172,18 +170,18 @@ int duel_088C33F4(void)
 
 int duel_088C34F0(void)
 {
-    unsigned int i;
+    unsigned int q;
     int z;
+    int i;
+    int y;
+    int n;
 
-    for (i = 0; (int)i < 2; i++) {
-        unsigned int q = duel_turn_player ^ i;
-
+    for (i = 0; i < 2; i++) {
+        q = duel_turn_player ^ i;
         for (z = 5; z < 10; z++) {
             if (duel.players[q & 1].field[z].card.id == 0x169A && duel.players[q & 1].field[z].faceup != 0 &&
                 !(duel.players[q & 1].field[z].flags >> 5 & 1)) {
-                int y;
-                int n = 0;
-
+                n = 0;
                 for (y = 0; y <= 10; y++) {
                     if (duel.players[q & 1].field[y].faceup != 0 &&
                         CARD_IsNamedDemon(duel.players[q & 1].field[y].card.id) != 0) {
@@ -266,7 +264,12 @@ int duel_088C3804(void)
             }
         }
     }
+#if VERSION >= VERSION_EU
+    for (p = 0; p < 2; p++) {
+        r = t[p];
+#else
     for (p = 0, r = t[0]; p < 2; p++, r += 2) {
+#endif
         if (r[0] >= 0 && r[1] >= 0
             && (duel_hand_find_name(p, 0x17C9) >= 0 || duel_d_find_name(p, 0x17C9) >= 0)
             && duel_088C004C(p, 0x10, duel_list_find_id(p, 0x17C9)) == 0
@@ -302,11 +305,11 @@ int duel_088C39F0(void)
 
 int duel_088C3B48(void)
 {
-    unsigned int i;
+    int i;
     unsigned int q;
     int z;
 
-    for (i = 0; (int)i < 2; i++) {
+    for (i = 0; i < 2; i++) {
         q = duel_turn_player ^ i;
         for (z = 0; z <= 4; z++) {
             if (field_get_card(q, z) == 0x1744) {

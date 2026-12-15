@@ -1377,8 +1377,8 @@ int duel_088A0174(DuelAct *a, int b)
 
 int duel_088A0328(DuelAct *a, int b)
 {
-    unsigned int p = duel_w_089148FC;
     unsigned int i;
+    unsigned int p = duel_w_089148FC;
     int id;
 
     switch (duel_step) {
@@ -1821,8 +1821,12 @@ int duel_088A1584(DuelAct *a, int b)
     switch (duel_step) {
     case 0x80:
         for (i = 0; i < duel.players[a->player & 1].n_hand; i++) {
+#if VERSION >= VERSION_EU
+            if (duel_slot_effect_with(a->player, 0xB, 0x12A1, CARD_UID(duel.players[a->player & 1].hand[i])) == 0) {
+#else
             if (duel_slot_effect_with((unsigned char)a->player, 0xB, 0x12A1,
                                       CARD_UID(duel.players[(unsigned char)a->player & 1].hand[i])) == 0) {
+#endif
                 duel_088327C0(a->player, 1, 0, 0);
                 return 0x7F;
             }

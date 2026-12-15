@@ -24,7 +24,11 @@ int duel_field_level(unsigned int p, int z)
     unsigned int ref = duel_slot_ref(p, z);
     int lvl;
     int ctx[2];
+#if VERSION >= VERSION_EU
+    int q;
+#else
     unsigned int q;
+#endif
 
     if (id == 0) {
         return 0;
@@ -104,7 +108,7 @@ int duel_field_level(unsigned int p, int z)
         }
         }
     }
-    for (q = 0; (int)q < 2; q++) {
+    for (q = 0; EUV((int)q, q) < 2; q++) {
         if (duel.players[q & 1].field[10].card.id != 0 && SLOT_ACTIVE(&duel.players[q & 1].field[10]) &&
             (int)(imm & ((p != q) + 1)) <= 0) {
             switch (duel.players[q & 1].field[10].card.id) {
@@ -129,7 +133,11 @@ unsigned int duel_field_type(unsigned int p, int z)
 unsigned int duel_field_type_ex(unsigned int p, int z, int skip)
 {
     int i;
+#if VERSION >= VERSION_EU
+    int q;
+#else
     unsigned int q;
+#endif
     int best = 0;
     unsigned int e;
     unsigned int type;
@@ -154,7 +162,7 @@ unsigned int duel_field_type_ex(unsigned int p, int z, int skip)
             return duel_field_type(r & 0xFF, (unsigned char)((r & 0xFFFF) >> 8));
         }
     }
-    for (q = 0; (int)q < 2; q++) {
+    for (q = 0; EUV((int)q, q) < 2; q++) {
         for (i = 0; i < 5; i++) {
             if (duel_slot_e8170(q, i, 0x12A1) && duel_slot_effect_with(q, i, 0x12A1, p) &&
                 best < duel.players[q & 1].field[i].unk4 && skip != duel.players[q & 1].field[i].unk4) {
@@ -278,7 +286,7 @@ int duel_field_kind_ex(unsigned int p, int z, unsigned int *stamp)
             return duel_field_kind_ex(r & 0xFF, (unsigned char)((r & 0xFFFF) >> 8), 0);
         }
     }
-    for (q = 0; (int)q < 2; q++) {
+    for (q = 0; EUV((int)q, q) < 2; q++) {
         for (i = 5; i < 10; i++) {
             if ((int)(ref & ((p != q) + 1)) <= 0 && duel.players[q & 1].field[i].card.id == 0x171F &&
                 SLOT_ACTIVE(&duel.players[q & 1].field[i]) && best < duel.players[q & 1].field[i].unk4 &&

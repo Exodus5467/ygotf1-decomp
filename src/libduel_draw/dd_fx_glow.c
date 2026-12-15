@@ -477,12 +477,24 @@ int dd_fx_glow_update(int phase, DdFxGlow *w)
             int core_bones[3] = { 4, 22, 25 };
             FxVec3 c;
             FxVec3 core[3];
+#if VERSION >= VERSION_EU
+            int *pb = core_bones;
+#else
             FxVec3 *pc = &c;
+#endif
 
             for (n6 = 0; n6 < 3; n6++)
+#if VERSION >= VERSION_EU
+                dd_slot_pos(pb[n6], &core[n6]);
+#else
                 dd_slot_pos(core_bones[n6], &core[n6]);
+#endif
             vec3_lerp(&core[1], &core[1], &core[2], 0.5f);
+#if VERSION >= VERSION_EU
+            vec3_lerp(&c, &core[1], &core[0], 1.1f);
+#else
             vec3_lerp(pc, &core[1], &core[0], 1.1f);
+#endif
             list = dd_blend_enable(list, 1, 0, 6, 10, 0, 0xFFFFFFFF);
 #if VERSION >= VERSION_EU
             for (n7 = 0; n7 < 1; n7++) {

@@ -167,6 +167,19 @@ int duel_read_line(char *buf, int size, char **pos)
     char *s = *pos;
     int n = 0;
 
+#if VERSION >= VERSION_EU
+    while (*s != 0) {
+        buf[n] = *s;
+        n++;
+        s++;
+        if (n >= size - 1) {
+            return 0;
+        }
+        if (s[-1] == '\n') {
+            break;
+        }
+    }
+#else
     if (*s != 0) {
         do {
             buf[n] = *s;
@@ -177,6 +190,7 @@ int duel_read_line(char *buf, int size, char **pos)
             }
         } while (s[-1] != '\n' && *s != 0);
     }
+#endif
     buf[n] = 0;
     *pos = s;
     return n;
@@ -399,10 +413,16 @@ int duel_setup_parse_line(char *line)
 void duel_setup_load_text(char *text)
 {
     char line[256];
+#if VERSION >= VERSION_EU
+    int p;
+#else
     unsigned int p;
+#endif
     int z;
     unsigned int i;
+#if VERSION < VERSION_EU
     unsigned int link;
+#endif
     int n;
 
     duel.players[0].lp = 8000;
@@ -410,7 +430,11 @@ void duel_setup_load_text(char *text)
     duel.players[0].unk4 = 1;
     duel.players[1].unk4 = 1;
     duel_cmd(1, 0, 0, 0);
+#if VERSION >= VERSION_EU
+    while ((n = duel_read_line(line, 0x100, &text)) != 0) {
+#else
     for (n = duel_read_line(line, 0x100, &text); n != 0; n = duel_read_line(line, 0x100, &text)) {
+#endif
         if (duel_setup_parse_line(line)) {
             break;
         }
@@ -427,10 +451,16 @@ void duel_setup_load_text(char *text)
             duel.players[p & 1].field[z].card.id = 0;
             duel_cmd((p ? 0x8000 : 0) | 0x44, z & 0xFF, id,
                      duel.players[p & 1].field[z].faceup + duel.players[p & 1].field[z].pos * 10);
+#if VERSION >= VERSION_EU
+            if (duel.players[p & 1].field[z].link != 0) {
+                duel_cmd((p ? 0x8000 : 0) | 0x3A, z & 0xFF, duel.players[p & 1].field[z].link, duel.players[p & 1].field[z].link >> 16);
+            }
+#else
             link = duel.players[p & 1].field[z].link;
             if (link != 0) {
                 duel_cmd((p ? 0x8000 : 0) | 0x3A, z & 0xFF, link, link >> 16);
             }
+#endif
         }
     }
     for (i = 0; i < duel_w_0891524C.n; i++) {

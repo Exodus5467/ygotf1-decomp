@@ -411,6 +411,9 @@ int duel_0889B4D4(DuelAct *a, DuelAct *b)
     unsigned int q;
     unsigned int i;
     unsigned int n;
+#if VERSION >= VERSION_EU
+    DuelPlayer *pl;
+#endif
 
     switch (duel_step) {
     case 0x80:
@@ -421,10 +424,18 @@ int duel_0889B4D4(DuelAct *a, DuelAct *b)
         return 0x7E;
     case 0x7E:
         q = 1 - a->player;
+#if VERSION >= VERSION_EU
+        pl = &duel.players[q & 1];
+        n = pl->n_hand;
+        for (i = 0; i < n; i++) {
+            if (b->id == pl->hand[i].id) {
+                duel_088CAE24(q, &pl->hand[i], 1);
+#else
         n = duel.players[q & 1].n_hand;
         for (i = 0; i < n; i++) {
             if (b->id == duel.players[q & 1].hand[i].id) {
                 duel_088CAE24(q, &duel.players[q & 1].hand[i], 1);
+#endif
                 return 0x7E;
             }
         }

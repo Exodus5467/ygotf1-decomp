@@ -142,12 +142,24 @@ int EhFolder_Destroy(EhpPack *p)
     char *ptr;
     int i;
     int len;
+#if VERSION >= VERSION_EU
+    int j;
+    EhpEntry *ent = p->e;
+
+    for (j = 0; (data = (e = &ent[j])->name) != 0; j++) {
+        {
+#else
 
     e = p->e;
     if (e->name != 0) {
         size = &p->size;
         do {
+#endif
+#if VERSION >= VERSION_EU
+            ext = (unsigned char *)lEhFolder_SearchSuffix((char *)p + data);
+#else
             ext = (unsigned char *)lEhFolder_SearchSuffix((char *)p + *(int *)e);
+#endif
             if (ext != 0) {
                 key = EXT4(ext);
                 if (key != 0x6D69672E && key != 0x6668652E && key != 0x736D742E && key != 0x746D742E && key != 0x616D742E) {
@@ -157,7 +169,11 @@ int EhFolder_Destroy(EhpPack *p)
                         if (key == st->ext[i]) {
                             if (st->handler[i] != 0) {
                                 if (e[1].name == 0) {
+#if VERSION >= VERSION_EU
+                                    len = p->size - data;
+#else
                                     len = *size - data;
+#endif
                                 } else {
                                     len = e[1].data - data;
                                 }
@@ -168,8 +184,12 @@ int EhFolder_Destroy(EhpPack *p)
                     }
                 }
             }
+#if VERSION >= VERSION_EU
+        }
+#else
             e++;
         } while (e->name != 0);
+#endif
     }
     *(unsigned int *)p = 0;
     return 1;
@@ -219,24 +239,22 @@ EhpEntry *lEhFolder_SearchFileSub(EhpPack *p, const void *key, int by_name)
     hi = p->count + 1;
     lo = 0;
     mid = hi / 2;
-    if (mid > 0) {
-        do {
-            e = &tbl[mid];
-            if (by_name) {
-                c = stricmp((char *)p + e->name, key);
-            } else {
-                c = (char *)p + e->data - (char *)key;
-            }
-            if (c == 0) {
-                return e;
-            }
-            if (c < 0) {
-                lo = mid;
-            } else {
-                hi = mid;
-            }
-            mid = (lo + hi) / 2;
-        } while (lo < mid);
+    while (lo < mid) {
+        e = &tbl[mid];
+        if (by_name) {
+            c = stricmp((char *)p + e->name, key);
+        } else {
+            c = (char *)p + e->data - (char *)key;
+        }
+        if (c == 0) {
+            return e;
+        }
+        if (c < 0) {
+            lo = mid;
+        } else {
+            hi = mid;
+        }
+        mid = (lo + hi) / 2;
     }
     return 0;
 }
@@ -476,11 +494,10 @@ int EhFolder2_ReadFile(int dev, EhpPack *pack, const void *key, int by_name, voi
     int size;
     EhpMount *m;
 
-    for (i = 0, m = lEhFolder2_FdTbl; i < lEhFolder2_FdSS; i++) {
+    for (i = 0, m = lEhFolder2_FdTbl; i < lEhFolder2_FdSS; i++, m++) {
         if (m->pack == pack) {
             break;
         }
-        m++;
     }
     if ((e = lEhFolder_SearchFileSub(pack, key, by_name)) != 0) {
         size = lEhFolder_GetFileSizeSub(pack, e);

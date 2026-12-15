@@ -227,6 +227,25 @@ int duel_ai_0881C894(DuelAct *a)
 
 int duel_ai_0881C8F4(DuelAct *a)
 {
+#if VERSION >= VERSION_EU
+    int i = 0;
+    DuelAct t = *a;
+    DuelAiSummon *e;
+    int id;
+
+    if (duel.players[a->player & 1].lp <= 2000) {
+        return 0;
+    }
+    for (; (id = (e = &duel_ai_summons[i])->id) != 0x1379; i++) {
+        t.id = id;
+        if (CARD_GetType(t.id) == 0x16 && duel_grave_count_id(1 - a->player, t.id) != 0 &&
+            e->cond(&t, 0) != 0 && duel_08869ACC(&t, 0) != 0) {
+            duel_w_08913D08 = t.id;
+            return 1;
+        }
+    }
+    return 0;
+#else
     DuelAct t = *a;
     DuelAiSummon *e;
 
@@ -246,6 +265,7 @@ int duel_ai_0881C8F4(DuelAct *a)
         } while (e->id != 0x1379);
     }
     return 0;
+#endif
 }
 
 int duel_ai_0881CA34(DuelAct *a)

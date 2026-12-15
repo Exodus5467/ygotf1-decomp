@@ -92,6 +92,18 @@ int duel_088441D0(unsigned int p)
     if (duel_w_08919608 == 0) {
         duel_w_08919608 = 5;
     }
+#if VERSION >= VERSION_EU
+    q = 1 - p;
+    for (; (z = *(volatile unsigned int *)&duel_w_08919608) < 10; duel_w_08919608++) {
+        if (duel_slot_e8170(p, z, 0x1491) != 0 && (n = duel_zone_f_count_monsters(q)) != 0) {
+            duel_088C4448(p, z, CARD_UID(duel.players[p & 1].field[z].card));
+            duel_088C4730(q, n * 100, 1, 0x1491);
+            duel_w_08919608++;
+            return 0;
+        }
+    }
+    return 1;
+#else
     z = *(volatile unsigned int *)&duel_w_08919608;
     if (z < 10) {
         q = 1 - p;
@@ -105,6 +117,7 @@ int duel_088441D0(unsigned int p)
         } while ((z = ++duel_w_08919608) < 10);
     }
     return 1;
+#endif
 }
 
 int duel_08844324(unsigned int p)

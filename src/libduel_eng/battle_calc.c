@@ -88,11 +88,19 @@ static inline void duel_battle_atk_card(DuelFighter *me, DuelFighter *foe, unsig
     case 0x13CB:
         if (duel_turn_player == mp && duel_phase == 3) {
             me->destroyed = 0;
+#if VERSION >= VERSION_EU
+            for (i = 0; i < 2; i++) {   /* EU indexes the records */
+                if (DAMAGE[i].b[0] == mp && DAMAGE[i].b[1] == me->zone) {
+                    DAMAGE[i].w0 = 0;
+                }
+            }
+#else
             for (i = 0, s = &duel_special; i < 2; i++, s = SPEC_NEXT_REC(s)) {
                 if (s->recs[0].b[0] == mp && s->recs[0].b[1] == me->zone) {
                     s->recs[0].w0 = 0;
                 }
             }
+#endif
         }
         break;
     case 0x147C:
@@ -229,11 +237,19 @@ static inline void duel_battle_def_card(DuelFighter *me, DuelFighter *foe, unsig
     case 0x13CB:
         if (duel_turn_player == mp && duel_phase == 3) {
             me->destroyed = 0;
+#if VERSION >= VERSION_EU
+            for (i = 0; i < 2; i++) {   /* EU indexes the records */
+                if (DAMAGE[i].b[0] == mp && DAMAGE[i].b[1] == me->zone) {
+                    DAMAGE[i].w0 = 0;
+                }
+            }
+#else
             for (i = 0, s = &duel_special; i < 2; i++, s = SPEC_NEXT_REC(s)) {
                 if (s->recs[0].b[0] == mp && s->recs[0].b[1] == me->zone) {
                     s->recs[0].w0 = 0;
                 }
             }
+#endif
         }
         break;
     case 0x147C:
@@ -593,6 +609,15 @@ void duel_088482F8(int show, int check)
         d_neg = duel.players[tp & 1].field[ATK_TZ].flags >> 5 & 1;
     }
     ref = duel_slot_ref(p, ATK_ZONE);
+#if VERSION >= VERSION_EU
+    doubled = 0;
+    for (i = 0; i < 2; i++) {   /* EU clears the two sides in a loop */
+        FIGHTER(i)->destroyed = 0;
+        FIGHTER(i)->w30 = 0;
+        FIGHTER(i)->w34 = 0;
+        DAMAGE[i].w0 = 0;
+    }
+#else
     FIGHTER(0)->destroyed = 0;
     FIGHTER(0)->w30 = 0;
     FIGHTER(0)->w34 = 0;
@@ -601,8 +626,11 @@ void duel_088482F8(int show, int check)
     FIGHTER(1)->w30 = 0;
     FIGHTER(1)->w34 = 0;
     doubled = 0;
+#endif
+#if VERSION < VERSION_EU
     r1 = &DAMAGE[1];
     r1->w0 = 0;
+#endif
 
     /* 1. compare ATK with the ATK or DEF of the target */
     if (ATK_DIRECT) {
@@ -813,8 +841,14 @@ void duel_088482F8(int show, int check)
         }
     }
     if (duel_slot_effect_kind(p, 0xB, 0x151E, 4)) {
+#if VERSION >= VERSION_EU
+        for (i = 0; i < 2; i++) {
+            DAMAGE[i].w0 = 0;
+        }
+#else
         r1->w0 = 0;
         DAMAGE[0].w0 = 0;
+#endif
     }
     if (A->atk == D->atk) {
         if (duel_find_effect_card(p, 0x15EC, -1)) {

@@ -102,10 +102,17 @@ int YgFade_Draw(void **list)
             t = yfl.duration - t;
         w = t * 480 / yfl.duration;
         rand3_seeds[gEhMath_nRandIndex][0] = 0;
+#if VERSION >= VERSION_EU
+        for (i = 0; i < 136; i++)
+            *list = lYgFade_DrawHorizontalLine(*list, 480 - w, i * 2, 480);
+        for (j = 0; j < 136; j++)
+            *list = lYgFade_DrawHorizontalLine(*list, 0, 271 - j * 2, w);
+#else
         for (i = 0, y = 0; i < 136; i++, y += 2)
             *list = lYgFade_DrawHorizontalLine(*list, 480 - w, y, 480);
         for (j = 0, x = 0; j < 136; j++, x += 2)   /* separate variables: the register pair swaps (s0/s1) */
             *list = lYgFade_DrawHorizontalLine(*list, 0, 271 - x, w);
+#endif
         *list = lYgFade_ReturnSet(*list);
         break;
     }

@@ -94,7 +94,11 @@ void YgSys_Ms_GetDirName(char *out)
         strcpy(out, "ULUS10136");
         break;
     case 2: case 3: case 4: case 5: case 6:
+#if VERSION >= VERSION_EU
+        strcpy(out, "ULES00600");
+#else
         strcpy(out, "SLPS10000");
+#endif
         break;
     }
     strcat(out, "0001");
@@ -168,7 +172,11 @@ void lMs_UtilitySetTitles(char *p)
         strcat(p + 0x3C, "ULUS10136");
         break;
     case 2: case 3: case 4: case 5: case 6:
+#if VERSION >= VERSION_EU
+        strcat(p + 0x3C, "ULES00600");
+#else
         strcat(p + 0x3C, "SLPS10000");
+#endif
         break;
     default:
         strcat(p + 0x3C, "ULUS10136");
@@ -258,6 +266,9 @@ void lMs_UtilityTerm(void)
 void lMs_UtilityGetMsg(int msg, unsigned short *out)
 {
     unsigned short code[8];
+#if VERSION >= VERSION_EU
+    int i;
+#endif
 
     switch (msg) {
     case 1:
@@ -267,6 +278,10 @@ void lMs_UtilityGetMsg(int msg, unsigned short *out)
     case 3:
     case 4:
         memset(code, 0, 0x10);
+#if VERSION >= VERSION_EU
+        for (i = 0; i < 8; i++)
+            code[i] = s_size32Str[i];
+#else
         code[0] = s_size32Str[0];
         code[1] = s_size32Str[1];
         code[2] = s_size32Str[2];
@@ -275,10 +290,15 @@ void lMs_UtilityGetMsg(int msg, unsigned short *out)
         code[5] = s_size32Str[5];
         code[6] = s_size32Str[6];
         code[7] = s_size32Str[7];
+#endif
         YgSys_swprintf(out, YgSys_GetSysMessage(msg), 0x2122, code);
         break;
     case 5:
         memset(code, 0, 0x10);
+#if VERSION >= VERSION_EU
+        for (i = 0; i < 8; i++)
+            code[i] = s_size32Str[i];
+#else
         code[0] = s_size32Str[0];
         code[1] = s_size32Str[1];
         code[2] = s_size32Str[2];
@@ -287,6 +307,7 @@ void lMs_UtilityGetMsg(int msg, unsigned short *out)
         code[5] = s_size32Str[5];
         code[6] = s_size32Str[6];
         code[7] = s_size32Str[7];
+#endif
         YgSys_swprintf(out, YgSys_GetSysMessage(msg), code);
         break;
     case 8:

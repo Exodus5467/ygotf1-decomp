@@ -401,18 +401,17 @@ void duel_0884DBAC(DuelAct *a, int i)
 void duel_0884DD94(void)
 {
     int ids[5];
+    int z;
     int n = 0;
     int k = 0;
-    int z;
-    int *pp;
     int id;
     int j;
     int c;
 
-    for (z = 0, pp = ids; z <= 4; z++) {
+    for (z = 0; z <= 4; z++) {
         id = field_get_card(duel_view_player, z);
         if (id != 0) {
-            *pp++ = id;
+            ids[n] = id;
             n++;
             duel_0884DAF0(0, duel_field_atk(duel_view_player, z));
         }
@@ -446,10 +445,10 @@ void duel_0884DD94(void)
 int duel_0884DF2C(int (*fn)(unsigned int p, int z, int a))
 {
     int n = 0;
-    unsigned int p;
+    int p;
     int z;
 
-    for (p = 0; (int)p < 2; p++) {
+    for (p = 0; p < 2; p++) {
         for (z = 0; z <= 10; z++) {
             if (fn(p, z, 0) != 0) {
                 n++;

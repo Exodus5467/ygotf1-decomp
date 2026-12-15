@@ -303,3 +303,84 @@ BOOT 174/225, `libduel_eng` 117/196. All edits match US and JP without `#if`.
   function whose body is split by `#if` (`dd_fx_orb_update`).
 - Still open in tier A: `dd_fx_orb_update` (7 words, was 11: argument evaluation order at the `dd_rand_dir` call),
   `func_0882228C`, `duel_zone_usable`, `duel_08832D14` (6 words seen), `duel_08850164`.
+
+## Medium tier pass (2026-12-14)
+
+BOOT 180/225, `libduel_draw` 112/125, `libduel_eng` 138/196: 30 more files in C, the 41-150 word tier of
+`exdocs/eu-nonc-by-cost.md` plus `duel_text`, `effects_zh` and `effects_088966D8`. Edits that also match US and JP are
+not guarded; the rest are `#if VERSION >= VERSION_EU`.
+
+- **EU added two text helpers to `libduel_eng`.** `duel_wcpy_nocolor` (0x088FB94C, after `duel_wfmt_d`) copies a text
+  or a dialog text id and drops the `$C` color codes; `duel_dialog_plain` (0x088498DC, after `duel_0884ACD8`) shows such
+  a text through message 0x108. Effect handlers that built `wfmt_s(buf, 0x108, name)` + `duel_0884ACD8` call it instead
+  (`effects_x`, `effects_y`, `effects_za`, `effects_zh`, `effects_088966D8`), so their 512-byte buffers go away. Both
+  are rows in `config/eu/eu_syms.txt`.
+- **The EU replaced `SLPS10000` with `ULES00600`** in both save-data id switches of `ygsys_ms`
+  (`YgSys_Ms_GetDirName`, `lMs_UtilitySetTitles`).
+- `-O4,s` spellings that worked, besides declaration order:
+  - indexed slots and bits instead of walking ones: `1 << (z + b)` with `b = q << 4` fixed, `s->field[i]`, `t[p]`
+    per iteration (`effects_0889C150`, `effects_y`, `effects_088C134C`, `field_find`, `duel_checks`);
+  - `if (f())` instead of `r = !f(); if (!r)`, and `for`/`while` instead of `if (x) do ... while`;
+  - unrolled copies as loops (`lMs_UtilityGetMsg`, `YgFade_Draw`, `duel_08887944`);
+  - a global loop counter reloaded at the test: `for (; (z = *(volatile unsigned int *)&g) < 10; g++)`
+    (`ai_08844C2C`, `ai_08844024`); declaring the global `volatile` breaks other functions;
+  - a hoisted player pointer (`effects_0889A75C`, `effects_088B4560`); `int` counters instead of `unsigned` + cast;
+    an assignment inside the index, `(1 - (p = a->player)) & 1`.
+- `efs_ptcl_emi` needs `@pool-eu` for its two 4-byte float literals and `@rodata-eu 0x08872BC8-0x08872BD0` for its
+  8-byte one: `tools/pool_lits.py` only moves 4-byte literals.
+- Parked (a few words of scheduling or register allocation left): `tgMtrlAnim_Evaluate` 15w,
+  `lEfScrSys_LoadEfsFile` 39w, `EhGum_LoadContext` 22w, `dd_fx_glow_update` 48w, `duel_0884ADAC` 4w,
+  `duel_ai_0881EE58` 4w, `duel_card_desc` 33w, `duel_088A1584` 54w, `duel_088C1B88` 14w, `duel_08807C7C` 44w.
+  Greedy declaration search found nothing for `effects_v`, `req_step`, `effects_088B9CC8`.
+
+## Expensive-file pass (2026-12-14)
+
+`libduel_eng` 146/196. Eight more files closed, all edits `#if VERSION >= VERSION_EU` / `EUV`: `effect_live`,
+`duel_finish`, `ai_088420F4`, `ai_088451E8`, `ai_08863284`, `effects_0886AAB4`, `duel_start`, `duel_net`. None needed a full
+rewrite: the big word counts (500-650) were register naming and loop shape, not different logic. Method: diff the
+*structure* first (registers masked: a small script that aligns the two disassemblies), and only then permute declarations.
+The new `eu_syms.txt` rows are `duel_deck_stats_cur` and `duel_w_0891A194/98/9C` (what blocked `duel_result`).
+
+Spellings that fixed whole functions (the same rules as the medium tier, now with the cost they saved):
+
+- **Pointer walk -> index.** `for (i = 0, z = 0; ...; i++, z++)` with `field[z]` becomes `for (i = 0; ...; i++)` with
+  `field[i]` (`duel_act_e30c0`, 536w -> 0); `p[-d]` with `p++` becomes `p[i - d]` (`duel_titles_check`, 662w -> 0);
+  `g = f; ...; g++` becomes `g = &f[q]` per iteration (`duel_0886BCDC`); the Fisher-Yates shuffle walks `u[j]`
+  and `u[x]` instead of a decrementing pointer (`duel_deck_build_uids`).
+- **Hoist the player pointer, or the other way round.** EU wants `recipe = (int *)(g + slot + ...)` hoisted after
+  `slot = ...` (`duel_titles_check`); `bits = q * 16` set in the `for` initializer of the inner loop, not per
+  iteration and not in the outer step (`duel_0886B6B8`); but no `link` temporary in `duel_setup_load_text` (it reloads
+  the field twice) and no `g` pointer into `f[]` (`f[1 - q]` instead).
+- **Index variables are `int`, not `unsigned` with an `(int)` cast.** `for (q = 0; (int)q < 2; q++)` with an
+  unsigned `q` compiles to `sltiu` and a guarded loop entry; `int q` compiles to `slti` and enters the loop without the
+  zero test (`duel_field_type_ex`: 7w -> 1w -> 0 with the `slti`). Dropping `(int)` on `me` also lets mwcc CSE
+  `me * 4012` (`ai_088420F4`, `ai_088451E8`).
+- **Loop form.** `do ... while (--k > 0)` with a guard `if (n > 0)` becomes `for (k = n; k > 0; k--)`
+  (`duel_08863A64`); a `for (n = f(); n != 0; n = f())` becomes `while ((n = f()) != 0)` (`duel_setup_load_text`);
+  `if (*s) do ... while` becomes `while (*s) { ...; if (done) break; }` (`duel_read_line`).
+- **Masking.** EU drops a redundant `& 0xFFFF` on a `unsigned short`-valued field read (`duel_0886B4E8`:
+  `a->kind` not `a->kind & 0xFFFF`).
+- **Binary search.** `duel_char_find` is `while (lo <= hi)`, not do-while.
+- **Address of a member used twice.** The JP/US code CSEs `&duel_net_in[i].m.kind` across the two calls; EU does not,
+  and `(char *)&duel_net_in[i] + 4` for the second use is what reproduces it (`duel_net_poll`).
+- **Declaration order is the lever for saved registers,** and the winning order is rarely the source order:
+  `slot; s; i; k; v; t[]` in `duel_titles_check`, `i; *rec; v` in `duel_records_update`, `n; n7; v; e; ef; i; q` in `duel_088CFBA4`. `permd.py` (permute up
+  to four declaration lines of one function, compile, score) finds them in seconds; five or more is too slow
+  (5040 compiles for seven).
+- Edit-script trap: text passed through the shell tool loses one level of backslashes (`'\n'` arrived as a real
+  newline inside a character constant). Build such strings with `chr(92)`.
+
+Parked, with the state they were left in:
+
+- `battle_calc` `duel_088482F8`: 4 words, delay slot (`bnez a0; nop` here against `bnezl a0; lw ...` in EU) at the
+  `if (ef->kind < 6) continue;` loop. Tried `if (ef->kind >= 6) {}` and `e = ef->next` in the step: no gain.
+- `duel_result`: `duel_records_update` 60w and `duel_bonus_calc` 34w, register naming only (the pointer is `cur[i + 0x28]`
+  on EU, `b[0x28]` elsewhere); declaration order and the four-way permutations did not close it.
+- `leave_field`: `duel_088CFBA4` is solved; `duel_act_apply` 8w (`n` and `p` swap s1/s5) and `duel_088CC8EC` 394w
+  (s1/s2/s4/s5 permuted among four flag variables; permuting their declarations changes nothing, so it is use order).
+- `field_props`: `duel_field_level` 2 words long, an extra `b L; nop` after the single-case `switch` at the end of the
+  `case 10` block. A `default: break;` and a trailing `break;` did not produce it.
+- `deck_setup`: `duel_piles_swap` is scheduled differently from the start (lui/addiu pairs for the `duel` base are
+  spread differently); same shape, 61 structure words.
+- `duel_draws` `duel_088C4864`: EU does not keep `(1 - tp) << 31 & 0x80000000 | 0x1E200000` in a saved register
+  across the loops (10 words shorter than ours); needs a rewrite of those call sites as separate temporaries.

@@ -175,12 +175,19 @@ int duel_save_once_120(int i)
     return 0;
 }
 
+#if VERSION >= VERSION_EU
+#define CUR *cur_i
+#define BEST rec[i]   /* EU: the record by index, the result slot by pointer */
+#else
+#define CUR *cur
+#define BEST *best
+#endif
 /* caso 9: duel_stat_get(1) uma vez só (o MAX chamava duas) */
 #define REC_MAX(e)                                                             \
     v = (e);                                                                   \
-    if (*best < v) {                                                           \
-        *best = v;                                                             \
-        *cur = v;                                                              \
+    if (BEST < v) {                                                           \
+        BEST = v;                                                             \
+        CUR = v;                                                              \
     }                                                                          \
     break
 
@@ -189,18 +196,33 @@ int duel_save_once_120(int i)
 void duel_records_update(void)
 {
     DuelResults *r;
+#if VERSION >= VERSION_EU
+    int i;
+    int *rec;
+    int v;
+#else
     int *rec;
     int v;
     int i;
+#endif
     int *cur;
+#if VERSION >= VERSION_EU
+    int *cur_i;
+#else
     int *best;
+#endif
 
     r = YgSys_GetDuelResultLatestPtr();
     cur = (int *)((unsigned char *)r + 0x3C);
     rec = (int *)YgSys_GetDuelRecordPtr();
 
+#if VERSION >= VERSION_EU
+    for (i = 0; i < 0x28; i++) {
+        cur_i = cur + i;
+#else
     for (i = 0, best = rec; i < 0x28; i++, cur++, best++) {
-        *cur = 0;
+#endif
+        CUR = 0;
         switch (i) {
         case 0:
             REC_MAX(duel_stat_get(0x13));
@@ -292,9 +314,9 @@ void duel_records_update(void)
                 break;
             }
             v = (unsigned int)r->frames / 30 + 1;
-            if (v < *best) {
-                *best = v;
-                *cur = v;
+            if (v < BEST) {
+                BEST = v;
+                CUR = v;
             }
             break;
         case 38:
@@ -305,9 +327,9 @@ void duel_records_update(void)
                 break;
             }
             v = duel.turn + 1;
-            if (v < *best) {
-                *best = v;
-                *cur = v;
+            if (v < BEST) {
+                BEST = v;
+                CUR = v;
             }
             break;
         case 39:
@@ -320,20 +342,27 @@ void duel_records_update(void)
             }
 #endif
             v = duel.turn + 1;
-            if (*best < v) {
-                *best = v;
-                *cur = v;
+            if (BEST < v) {
+                BEST = v;
+                CUR = v;
             }
         }
-        if (*cur != 0) {
+        if (CUR != 0) {
             *(unsigned char *)((unsigned int)rec + i + 0xA0) = 1;
 
         }
     }
 }
+#undef CUR
+#undef BEST
 
 /* Bonuses of the duel (r->bonus[i]); a bonus counts only the first time it is earned (save +0xCC).
    With any new bonus, bonus 0x52 too, and the total is 30 per new bonus. */
+#if VERSION >= VERSION_EU
+#define BV cur[i + 0x28]
+#else
+#define BV b[0x28]
+#endif
 void duel_bonus_calc(void)
 {
     int *b;
@@ -355,160 +384,165 @@ void duel_bonus_calc(void)
     g = (unsigned char *)YgSys_GetDuelSettingPtr();
     n = 0;
 
+#if VERSION >= VERSION_EU
+    for (i = 0; i < 0x53; i++) {   /* EU: b from the index */
+        b = cur + i;
+#else
     for (i = 0, b = cur; i < 0x53; i++, b++) {
-        b[0x28] = 0;
+#endif
+        BV = 0;
         switch (i) {
         case 0:
             for (k = 2; k < 0x98; k++) {
                 if (YgSys_GetNpcPairStatus(k) == 3) {
-                    b[0x28] += 2;
+                    BV += 2;
                 }
             }
             break;
         case 1:
-            b[0x28] = YgSys_GetLevel() * 2;
+            BV = YgSys_GetLevel() * 2;
             break;
         case 2:
             if (YgSys_IsExtra(7)) {
                 for (k = 0; k < 0x76; k++) {
                     if (rec[k + 0x120] != 0) {
-                        b[0x28] += 2;
+                        BV += 2;
                     }
                 }
             }
             break;
         case 5:
-            b[0x28] = (duel_turn_get() + 1) * 2;
+            BV = (duel_turn_get() + 1) * 2;
             break;
         case 6:
             if (g[0x11A] == 2) {
-                b[0x28] = 0x32;
+                BV = 0x32;
             }
             break;
         case 7:
             if (YgSys_IsNetActive()) {
-                b[0x28] = 0x32;
+                BV = 0x32;
             }
             break;
         case 8:
             if (g[0x119] == 2 && duel_series_result() == 1) {
-                b[0x28] = 0x32;
+                BV = 0x32;
             }
             break;
         case 9:
             if (duel_w_0891A194 != 0) {
-                b[0x28] = 400;
+                BV = 400;
             }
             break;
         case 10:
-            b[0x28] = duel_w_0891A198 * 25;
+            BV = duel_w_0891A198 * 25;
             break;
         case 11:
             if (duel_setup.unk228 == 2) {
-                b[0x28] = 0x14;
+                BV = 0x14;
             }
             break;
         case 12:
             if (duel_setup.unk228 != 10 && duel_setup.unk228 != 11 && duel.turn + 1 < 6) {
-                b[0x28] = 10;
+                BV = 10;
             }
             break;
         case 13:
             if (r->unk14 != 0) {
-                b[0x28] = 10;
+                BV = 10;
             }
             break;
         case 14:
             if (duel_turn_player != duel_view_player) {
-                b[0x28] = 0x14;
+                BV = 0x14;
             }
             break;
         case 15:
             if (g[0x11A] == 2 && duel_turn_player == duel_view_player && duel_w_0891A19C != duel_tag_slot(duel_view_player)) {
-                b[0x28] = 10;
+                BV = 10;
             }
             break;
         case 16:
             if (r->lp[duel_view_player] <= 1000) {
-                b[0x28] = 0x14;
+                BV = 0x14;
             }
             break;
         case 17:
             if (r->lp[duel_view_player] <= 100) {
-                b[0x28] = 100;
+                BV = 100;
             }
             break;
         case 18:
             if (duel_setup.unk228 != 10 && duel_setup.unk228 != 11 && duel_stat_get(0x36) == 0) {
-                b[0x28] = 10;
+                BV = 10;
             }
             break;
         case 19:
             if (r->lp[duel_view_player] >= 20000) {
-                b[0x28] = 0x14;
+                BV = 0x14;
             }
             break;
         case 20:
             if (r->lp[duel_view_player] == 0x1662) {
-                b[0x28] = 0x23D;
+                BV = 0x23D;
             }
             break;
         case 21:
             if ((unsigned int)duel.players[duel_view_player & 1].n_d < 6) {
-                b[0x28] = 0x14;
+                BV = 0x14;
             }
             break;
         case 22:
             if (duel.players[duel_view_player & 1].n_d == 0) {
-                b[0x28] = 100;
+                BV = 100;
             }
             break;
         case 23:
             k = duel_stat_get(0x1F);
             if (k >= 10) {
-                b[0x28] = k * 2;
+                BV = k * 2;
             }
             break;
         case 24:
             k = duel_stat_get(0x21);
             if (k >= 10) {
-                b[0x28] = k * 2;
+                BV = k * 2;
             }
             break;
         case 25:
             if (duel_setup.unk228 != 10 && duel_setup.unk228 != 11 && duel_stat_get(0x1F) == 0) {
-                b[0x28] = 0xF;
+                BV = 0xF;
             }
             break;
         case 26:
             if (duel_setup.unk228 != 10 && duel_setup.unk228 != 11 && duel_stat_get(0x21) == 0) {
-                b[0x28] = 0xF;
+                BV = 0xF;
             }
             break;
         case 27:
-            b[0x28] = duel_stat_get(0x23) * 4;
+            BV = duel_stat_get(0x23) * 4;
             break;
         case 28:
-            b[0x28] = duel_stat_get(0x24) * 4;
+            BV = duel_stat_get(0x24) * 4;
             break;
         case 29:
-            b[0x28] = duel_stat_get(0x18) * 4;
+            BV = duel_stat_get(0x18) * 4;
             break;
         case 30:
             if (duel_setup.unk228 != 10 && duel_setup.unk228 != 11 && duel_stat_get(0x19) == 0) {
-                b[0x28] = 10;
+                BV = 10;
             }
             break;
         case 31:
             k = duel_stat_get(0x25);
             if (k >= 3) {
-                b[0x28] = k * 2;
+                BV = k * 2;
             }
             break;
         case 32:
             k = duel_stat_get(0);
             if (k >= 3000) {
-                b[0x28] = k / 500;
+                BV = k / 500;
             }
             break;
         case 33: {
@@ -524,261 +558,261 @@ void duel_bonus_calc(void)
                 }
             }
             if (k >= 3000) {
-                b[0x28] = k / 250;
+                BV = k / 250;
             }
             break;
         }
         case 34:
             k = duel_stat_get(0x14);
             if (k >= 5000) {
-                b[0x28] = k / 250;
+                BV = k / 250;
             }
             break;
         case 35:
             k = duel_stat_get(5);
             if (k >= 1500) {
-                b[0x28] = k / 50;
+                BV = k / 50;
             }
             break;
         case 36:
             if (duel_stat_get(0x37) != 0) {
-                b[0x28] = 0x14;
+                BV = 0x14;
             }
             break;
         case 37:
             if (r->mode == 1 && duel_stat_get(1) == 0 && (duel_stat_get(3) != 0 || duel_stat_get(5) != 0)) {
-                b[0x28] = 10;
+                BV = 10;
             }
             break;
         case 38:
             if (r->mode == 1 && duel_stat_get(3) == 0 && duel_stat_get(5) == 0 && duel_stat_get(1) != 0) {
-                b[0x28] = 0x14;
+                BV = 0x14;
             }
             break;
         case 39:
             k = duel_stat_get(0xF);
             if (k >= 8) {
-                b[0x28] = k * 4;
+                BV = k * 4;
             }
             break;
         case 40:
             k = duel_stat_get(0xD);
             if (k >= 8) {
-                b[0x28] = k * 4;
+                BV = k * 4;
             }
             break;
         case 41:
             k = duel_stat_get(0x26);
             if (k >= 5) {
-                b[0x28] = k * 4;
+                BV = k * 4;
             }
             break;
         case 42:
             k = duel_stat_get(0x28);
             if (k >= 5) {
-                b[0x28] = k * 4;
+                BV = k * 4;
             }
             break;
         case 43:
             k = duel_stat_get(0x29);
             if (k >= 5) {
-                b[0x28] = k * 4;
+                BV = k * 4;
             }
             break;
         case 44:
             k = duel_stat_get(0x2B);
             if (k >= 5) {
-                b[0x28] = k * 4;
+                BV = k * 4;
             }
             break;
         case 45:
             k = duel_stat_get(0x34);
             if (k >= 3) {
-                b[0x28] = k * 4;
+                BV = k * 4;
             }
             break;
         case 46:
             k = duel_stat_get(0x2E);
             if (k >= 5) {
-                b[0x28] = k * 4;
+                BV = k * 4;
             }
             break;
         case 47:
             k = duel_stat_get(0x30);
             if (k >= 3) {
-                b[0x28] = k * 6;
+                BV = k * 6;
             }
             break;
         case 48:
             if (duel_stat_get(0x3B) != 0) {
-                b[0x28] = 10;
+                BV = 10;
             }
             break;
         case 49:
             if (duel_stat_get(0x3C) != 0) {
-                b[0x28] = 10;
+                BV = 10;
             }
             break;
         case 50:
             if (duel_stat_get(0x3D) != 0) {
-                b[0x28] = 0x3C;
+                BV = 0x3C;
             }
             break;
         case 51:
-            b[0x28] = r->lp_left[duel_view_player ^ 1] * 20;
+            BV = r->lp_left[duel_view_player ^ 1] * 20;
             break;
         case 52:
             if (duel_setup.unk228 == 3) {
-                b[0x28] = 0x32;
+                BV = 0x32;
             }
             break;
         case 53:
             if (duel_setup.unk228 == 4) {
-                b[0x28] = 100;
+                BV = 100;
             }
             break;
         case 54:
             if (duel_setup.unk228 == 7) {
-                b[0x28] = 0x32;
+                BV = 0x32;
             }
             break;
         case 55:
             if (duel_setup.unk228 == 6) {
-                b[0x28] = 0x32;
+                BV = 0x32;
             }
             break;
         case 56:
             if (duel_stat_get(0x3F) != 0) {
-                b[0x28] = 1;
+                BV = 1;
             }
             break;
         case 57:
             if (duel_card_used(0xFE9) != 0) {
-                b[0x28] = 0x1E;
+                BV = 0x1E;
             }
             break;
         case 58:
             if (duel_card_used(0x1117) != 0) {
-                b[0x28] = 10;
+                BV = 10;
             }
             break;
         case 59:
             if (duel_card_used(0x111C) != 0) {
-                b[0x28] = 0x1E;
+                BV = 0x1E;
             }
             break;
         case 60:
             if (duel_card_used(0x1122) != 0) {
-                b[0x28] = 0x14;
+                BV = 0x14;
             }
             break;
         case 61:
             if (duel_card_used(0x112E) != 0) {
-                b[0x28] = 10;
+                BV = 10;
             }
             break;
         case 62:
             if (duel_card_used(0x128C) != 0) {
-                b[0x28] = 10;
+                BV = 10;
             }
             break;
         case 63:
             if (duel_card_used(0x138A) != 0) {
-                b[0x28] = 0x1E;
+                BV = 0x1E;
             }
             break;
         case 64:
             if (duel_card_used(0x146E) != 0) {
-                b[0x28] = 0x1E;
+                BV = 0x1E;
             }
             break;
         case 65:
             if (duel_card_used(0x15B4) != 0) {
-                b[0x28] = 0x14;
+                BV = 0x14;
             }
             break;
         case 66:
             if (duel_card_used(0x1645) != 0) {
-                b[0x28] = 0x1E;
+                BV = 0x1E;
             }
             break;
         case 67:
             if (duel_card_used(0x17EE) != 0) {
-                b[0x28] = 0x14;
+                BV = 0x14;
             }
             break;
         case 68:
             if (duel_card_used(0x183D) != 0) {
-                b[0x28] = 0x14;
+                BV = 0x14;
             }
             break;
         case 69:
             if (duel_card_used(0x1905) != 0) {
-                b[0x28] = 0x14;
+                BV = 0x14;
             }
             break;
         case 70:
             if (duel_card_used(0x1A4E) != 0) {
-                b[0x28] = 0x14;
+                BV = 0x14;
             }
             break;
         case 71:
             if (duel_card_used(0x162D) != 0) {
-                b[0x28] = 5;
+                BV = 5;
             }
             break;
         case 72:
             if (duel_stat_get(0x40) != 0) {
-                b[0x28] = 5;
+                BV = 5;
             }
             break;
         case 73:
             if (duel_card_used(0x16A3) != 0) {
-                b[0x28] = 10;
+                BV = 10;
             }
             break;
         case 74:
             if (duel_card_used(0x16CF) != 0) {
-                b[0x28] = 10;
+                BV = 10;
             }
             break;
         case 75:
             if (duel_card_used(0x16DC) != 0) {
-                b[0x28] = 5;
+                BV = 5;
             }
             break;
         case 76:
             if (duel_card_used(0x17A8) != 0) {
-                b[0x28] = 10;
+                BV = 10;
             }
             break;
         case 77:
             if (duel_card_used(0x17CA) != 0) {
-                b[0x28] = 5;
+                BV = 5;
             }
             break;
         case 78:
             if (duel_card_used(0x184E) != 0) {
-                b[0x28] = 5;
+                BV = 5;
             }
             break;
         case 79:
             if (duel_card_used(0x188D) != 0) {
-                b[0x28] = 10;
+                BV = 10;
             }
             break;
         case 80:
             if (duel_card_used(0x143F) != 0) {
-                b[0x28] = 0x1E;
+                BV = 0x1E;
             }
             break;
         case 81:
             if (duel_card_used(0x143D) != 0) {
-                b[0x28] = 10;
+                BV = 10;
             }
             break;
         }
-        if (b[0x28] != 0 && duel_save_once_cc(i)) {
+        if (BV != 0 && duel_save_once_cc(i)) {
             n++;
         }
     }
@@ -789,3 +823,4 @@ void duel_bonus_calc(void)
         cur[0x28 + 0x52] = n * 30;
     }
 }
+#undef BV

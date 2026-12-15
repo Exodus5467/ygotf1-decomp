@@ -117,3 +117,33 @@ void duel_wfmt_d(char *dst, char *fmt, int n)
     d[1] = 0;
     d[0] = 0;
 }
+
+#if VERSION >= VERSION_EU
+/* EU: copies a text (or a dialog text id), dropping the "$C" color codes. */
+void duel_wcpy_nocolor(char *dst, char *src)
+{
+    char *f = src;
+    char *d = dst;
+    char c;
+
+    d[0] = 0;
+    if (TEXT_ID(f)) {
+        f = (char *)DIALOG_GetDialogText((int)f);
+    }
+    if (f == 0) {
+        return;
+    }
+    while ((c = f[0]) != 0 || f[1] != 0) {
+        if (c == '$' && f[1] == 0 && f[2] == 'C' && f[3] == 0) {
+            f += 6;
+        } else {
+            d[0] = c;
+            d[1] = f[1];
+            f += 2;
+            d += 2;
+        }
+    }
+    d[1] = 0;
+    d[0] = 0;
+}
+#endif

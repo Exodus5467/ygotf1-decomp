@@ -26,7 +26,11 @@ int duel_08844C2C(unsigned int p, int id)
     switch (duel_w_08919608) {
     case 0:
         duel_w_08919608 = 5;
+#if VERSION >= VERSION_EU
+        for (; (z = *(volatile unsigned int *)&duel_w_08919608) < 10; duel_w_08919608++) {
+#else
         for (; (z = duel_w_08919608) < 10; duel_w_08919608++) {
+#endif
             if (duel_slot_e8170(p, z, id) != 0
                 && duel_0886B0E4((p << 31 & 0x80000000) | 0x4200000 | (z << 16 & 0x1F0000) | (id & 0xFFFF),
                                  CARD_UID(duel.players[p & 1].field[z].card), 0) != 0) {

@@ -73,8 +73,13 @@ int duel_088C134C(void)
             for (k = 0; k < 2; k++) {
                 q = duel_turn_player ^ k;
                 n = duel_find_effect_card(1 - q, 0x12FB, -1) > 0;
+#if VERSION >= VERSION_EU
+                for (z = 0, b = q << 4; z < 5; z++) {
+                    if (mask & 1 << (z + b)) {
+#else
                 for (z = 0, b = q << 4; z < 5; z++, b++) {
                     if (mask & 1 << b) {
+#endif
                         duel_088D1BEC(q, z, n, 0x12FB);
                     }
                 }
@@ -561,8 +566,8 @@ int duel_088C2BA0(void)
 
 int duel_088C2CA8(void)
 {
-    int r = 0;
     int k;
+    int r = 0;
     unsigned int q;
     unsigned int e;
     int i;
@@ -594,8 +599,8 @@ int duel_088C2CA8(void)
 
 int duel_088C2E14(void)
 {
-    int r = 0;
     int k;
+    int r = 0;
     unsigned int q;
     unsigned int e;
     int i;

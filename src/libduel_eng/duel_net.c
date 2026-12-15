@@ -2,6 +2,7 @@
 /* Online duel: duel messages exchanged through the ad hoc records of BOOT's netsync, and accessors
    of the duel state for the other modules. */
 #include "duel.h"
+#include "region.h"
 #include "libc.h"
 #include "duel_setup.h"
 
@@ -49,6 +50,7 @@ void duel_cmd(unsigned short cmd, unsigned short a, unsigned short b, unsigned s
 void duel_088D4CD8(unsigned short cmd, unsigned short a, unsigned short b, unsigned short c);
 #endif
 
+#define NET_KIND_ADDR (&duel_net_in[i].m.kind)
 int duel_net_poll(void)
 {
     int n;
@@ -66,8 +68,8 @@ int duel_net_poll(void)
             continue;
         }
         if (duel_net_in[i].m.kind == 6 && duel_net_in[i].m.from != YgAdh_Game_GetMyID() &&
-            (duel_net_in[i].m.mask & 1 << YgAdh_Game_GetMyID()) && memcmp2(duel_net_last[i], &duel_net_in[i].m.kind, 8) != 0) {
-            memcpy(duel_net_last[i], &duel_net_in[i].m.kind, 8);
+            (duel_net_in[i].m.mask & 1 << YgAdh_Game_GetMyID()) && memcmp2(duel_net_last[i], NET_KIND_ADDR, 8) != 0) {
+            memcpy(duel_net_last[i], EUV(NET_KIND_ADDR, (char *)&duel_net_in[i] + 4), 8);
             switch (duel_net_in[i].m.cls) {
             case 0:
                 sel = i;

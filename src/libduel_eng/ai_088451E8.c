@@ -2,6 +2,7 @@
 // @rodata 0x08907F54-0x08907F70
 /* Computer player: step machine of the end phase (check tables, cards that pay or keep a cost, end-of-turn effects). */
 #include "duel.h"
+#include "region.h"
 
 typedef int (*DuelAiCheck)(unsigned int p);
 
@@ -68,11 +69,19 @@ int duel_088451E8(void)
     unsigned int p = duel_turn_player;
     int z;
     int id;
+#if VERSION >= VERSION_EU
+    int r;
+#else
     unsigned int q;
+#endif
     int lp;
     DuelEffectBits *ef;
     unsigned int me = p & 1;
+#if VERSION >= VERSION_EU
+    unsigned int q;
+#else
     int r;
+#endif
     int skip;                          /* no automatic resolutions (flag bit 24 or 0x137E in the hand) */
     int b24 = duel.players[me].flags >> 24 & 1;
     unsigned int k;
@@ -264,7 +273,7 @@ int duel_088451E8(void)
                 duel_w_08919624 = duel_08809F2C(p) < 0;
                 break;
             }
-            if (SLOT_ACTIVE(&duel.players[(int)me].field[duel_w_08919608]) == 0) {
+            if (SLOT_ACTIVE(&duel.players[EUV((int)me, me)].field[duel_w_08919608]) == 0) {
                 duel_w_08919624 = 0;
             }
         } else {
@@ -377,7 +386,7 @@ int duel_088451E8(void)
                     duel_088C4448(p, z, CARD_UID(duel.players[me].field[z].card));
                     duel_088D1438(p, z, 0, 0);
                     duel_cmd(0x3F, (uid & 1) | 0x1E | (uid & 0x3FF) << 6,
-                             me | 0x16 | (duel.players[(int)me].n_hand & 0x3FF) << 6, 0);
+                             me | 0x16 | (duel.players[EUV((int)me, me)].n_hand & 0x3FF) << 6, 0);
                 }
                 break;
             case 0x15A0: /* both players lose 200 << counter */
@@ -431,7 +440,7 @@ int duel_088451E8(void)
                         if ((unsigned char)((loc & 0xFFFF) >> 8) == 0xF) {
                             duel_088C44E4(p, 0x12C8);
                             duel_cmd(0x3F, ((unsigned char)loc & 1) | 0x1E | (uid & 0x3FF) << 6,
-                                     (int)me | 0x16 | (((DuelPlayer *)&duel)[me].n_hand & 0x3FF) << 6, 0);
+                                     EUV((int)me, me) | 0x16 | (EUV(((DuelPlayer *)&duel)[me], duel.players[me]).n_hand & 0x3FF) << 6, 0);
                         }
                     }
                 }

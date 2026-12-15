@@ -1,6 +1,7 @@
 // @range 0x088395D4-0x0883AB6C
 // @rodata 0x088707A4-0x088707FC
 // @data 0x08876BB4-0x08876BD0
+// @pool-eu 0x0886F500 0x0886F504 0x0886F508 0x0886F50C
 /* The charge trail of effects 13-23: three ribbons that follow a point of the scene along a spline
    of its last 32 positions, a glow at the head and, in the second variant (owners of kind 19),
    sparks and a ring that refracts the screen behind it (task of 0x7F70 bytes). */
@@ -229,7 +230,7 @@ int dd_trail_update(int phase, DdTrailFx *d)
             d->npts++;
         for (n5 = d->npts - 1; n5 > 0; n5--) {
             d->pts[n5] = d->pts[n5 - 1];
-            for (j = 0; (unsigned int)j < 8; j++)
+            for (j = 0; j < 8; j++)
 #else
     char *pc;
     int n39;
@@ -378,8 +379,13 @@ int dd_trail_update(int phase, DdTrailFx *d)
         }
         sceVfpuVector4Set(&d->pts[0], head.x, head.y, head.z, 1.0f);
         EhMath_Spline_Prepare(d->coef, d->pts, d->npts);
+#if VERSION >= VERSION_EU
+        for (n9 = 0; n9 < 8; n9++)
+            EhMath_Spline_Interp(n9 / 8.0f, &d->curve[0][n9], d->pts, d->coef, d->npts);
+#else
         for (n9 = 0, pc = (char *)d; n9 < 8; n9++, pc += sizeof(ScePspFVector4))
             EhMath_Spline_Interp(n9 / 8.0f, ((DdTrailFx *)pc)->curve[0], d->pts, d->coef, d->npts);
+#endif
         rgb = d->r | (d->b << 16 | d->g << 8);
         for (i = 0; i < 3; i++)
             for (j = 0; j < 2; j++)

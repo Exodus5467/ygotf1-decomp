@@ -808,6 +808,15 @@ void duel_088CFBA4(DuelSlot *s, unsigned int p, int z, unsigned int f)
     int destroy = (f & 2) != 0;
     int b4 = (f & 4) != 0;
     int b24 = (f & 0x1000000) != 0;
+#if VERSION >= VERSION_EU
+    int n;
+    int n7;
+    unsigned int v;
+    unsigned int e;
+    DuelEffect *ef;
+    int i;
+    int q;
+#else
     int n;
     int q;
     unsigned int v;
@@ -815,6 +824,7 @@ void duel_088CFBA4(DuelSlot *s, unsigned int p, int z, unsigned int f)
     DuelEffect *ef;
     int i;
     int n7;
+#endif
 
     switch (id) {
     case 0x12BE:
@@ -1142,10 +1152,17 @@ unsigned int duel_act_apply(DuelAct *a, unsigned int mask, int kind, unsigned in
 {
     unsigned int old = duel.zone_off;
     unsigned int hit = duel_act_hits_mask(a, mask, kind, (flags & 2) != 0);
+#if VERSION >= VERSION_EU
+    int n;
+    int p;
+    unsigned int bit;
+    unsigned int kept = 0;
+#else
     unsigned int kept = 0;
     unsigned int bit;
     int p;
     int n;
+#endif
     int i;
     int j;
     int dest;

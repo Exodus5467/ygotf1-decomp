@@ -128,10 +128,10 @@ int soundbuf_create(MovieSnd *s, int bufsize, int nbufs, MovieCtrl *ctrl, unsign
         }
         s->pts = (int *)*mem;
         *mem = (*mem + s->nbufs * 4 + 0x3F) & ~0x3F;
-        snd_out[0] = *mem;
-        *mem = (*mem + s->bufsize + 0x3F) & ~0x3F;
-        snd_out[1] = *mem;
-        *mem = (*mem + s->bufsize + 0x3F) & ~0x3F;
+        for (i = 0; i < 2; i++) {
+            snd_out[i] = *mem;
+            *mem = (*mem + s->bufsize + 0x3F) & ~0x3F;
+        }
         soundIntervalSize = 0x1053;
         goto done;
     }

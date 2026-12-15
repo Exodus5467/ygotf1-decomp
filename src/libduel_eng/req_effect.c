@@ -475,12 +475,12 @@ void duel_req_change_pos(void)
     unsigned int flip;
     unsigned int z;
     unsigned int zo;
-    unsigned int p;
     unsigned int w;
     DuelSlot *s;
     unsigned int src;
     int q;
     int k;
+    unsigned int p;
 
     p = (duel_req.id & 0x8000) != 0;
     z = duel_req.arg;

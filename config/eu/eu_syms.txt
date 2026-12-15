@@ -264,3 +264,10 @@ BOOT postfx_clut_a 0x088F8080
 BOOT postfx_clut_b 0x088F8480
 BOOT _binary_sysmsg_bin_end 0x088B6670
 BOOT src/net_src/adhoc/ygadh_game_net@0x886ed2c 0x0886C94C
+# libduel_eng: the text helpers EU added (attribute names without color codes)
+libduel_eng duel_wcpy_nocolor() 0x088FB94C
+libduel_eng duel_dialog_plain() 0x088498DC
+libduel_eng duel_deck_stats_cur 0x08916830
+libduel_eng duel_w_0891A194 0x08916824
+libduel_eng duel_w_0891A198 0x08916828
+libduel_eng duel_w_0891A19C 0x0891682C

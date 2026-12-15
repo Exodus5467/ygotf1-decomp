@@ -1,5 +1,6 @@
 // @range 0x08837098-0x08838068
 // @data 0x08876B54-0x08876B9C
+// @pool-eu 0x0886EA3C 0x0886EAC0 0x0886E9FC 0x0886E9F8 0x0886EA44
 /* The spirit orbs: up to five flames that appear in a row over a dimmed field, bob, and shed sparks;
    the last one joins when the others have faded in (task of 0x219C bytes). */
 #include "dd_fx.h"
@@ -139,7 +140,12 @@ int dd_orbs_update(int phase, DdOrbFx *d)
             o->flags |= 1;
             d->set[i].flags |= 1;
             o->idx = i;
+#if VERSION >= VERSION_EU
+            ang = 0.017453292f * (DD_RAND(r) / 32767.0f);
+            o->phase = 12.566371f * o->idx / 5.0f + ang;
+#else
             o->phase = 12.566371f * o->idx / 5.0f + 0.017453292f * (DD_RAND(r) / 32767.0f);
+#endif
             o->phase2 = 6.2831855f * (DD_RAND(r) / 32767.0f);
             if (i != d->count - 1)
                 o->t = 32;
@@ -153,7 +159,12 @@ int dd_orbs_update(int phase, DdOrbFx *d)
         set = &d->set[xo];
         set->flags |= 1;
         o->idx = d->count - 1;
+#if VERSION >= VERSION_EU
+        ang = 0.017453292f * (DD_RAND(r) / 32767.0f);
+        o->phase = 12.566371f * o->idx / 5.0f + ang;
+#else
         o->phase = 12.566371f * o->idx / 5.0f + 0.017453292f * (DD_RAND(r) / 32767.0f);
+#endif
         o->phase2 = 6.2831855f * (DD_RAND(r) / 32767.0f);
         d->last = 1;
     }
@@ -179,8 +190,13 @@ int dd_orbs_update(int phase, DdOrbFx *d)
             s = sinf(0.08726647f * ob->t + ob->phase);
             y = (int)(amp * s);
             e = dd_ease_sin(ob->t, 32, 1);
+#if VERSION >= VERSION_EU
+            xo = (io - 2) * 45;
+            x = xo * e + 314.0f;
+#else
             xo = io * 45;
             x = (xo - 90) * e + 314.0f;
+#endif
             y = e * (y - 40) + 157.0f;
             ob->x = x;
             ob->y = y;

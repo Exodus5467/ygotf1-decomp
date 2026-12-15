@@ -5,6 +5,7 @@
 #include "libc.h"
 #include "duel.h"
 #include "duel_setup.h"
+#include "region.h"
 
 typedef struct DuelChar {              /* 0x18, 41 at 0x089135FC sorted by id */
     unsigned short id : 10;
@@ -69,11 +70,22 @@ void duel_titles_check(void)
     unsigned short *p;
     unsigned char *save;
     int slot;
+#if VERSION >= VERSION_EU
+    DeckStats *s;
+    int i;
+    int k;
+    unsigned int v;
+    int t[3];
+#else
     int i;
     int k;
     unsigned int v;
     int t[3];
     DeckStats *s;
+#endif
+#if VERSION >= VERSION_EU
+    int *recipe;
+#endif
 
     YgSys_GetDuelResultLatestPtr();
     rec = (unsigned char *)YgSys_GetDuelRecordPtr();
@@ -84,7 +96,17 @@ void duel_titles_check(void)
         return;
     }
     slot = duel_w_0891A19C * sizeof(PlayerSlot);
+#if VERSION >= VERSION_EU
+    recipe = (int *)(g + slot + 0x120 + SLOT_RECIPE_OFF);   /* EU forms the address once, before the loop */
+#endif
+#if VERSION >= VERSION_EU
+    p = (unsigned short *)s;   /* EU indexes the stats with i instead of walking a second pointer */
+#define TITLE_P(d) p[i - (d)]
+    for (i = 0; i < 0x76; i++) {
+#else
+#define TITLE_P(d) p[-(d)]
     for (i = 0, p = (unsigned short *)s; i < 0x76; i++, p++) {
+#endif
         if (rec[i + 0x120] != 0) {
             continue;
         }
@@ -310,7 +332,7 @@ void duel_titles_check(void)
         case 69:
         case 70:
         case 71:
-            v = s->n_monster == p[-0x1B];
+            v = s->n_monster == TITLE_P(0x1B);
             break;
         case 72:
         case 73:
@@ -332,7 +354,7 @@ void duel_titles_check(void)
         case 89:
         case 90:
         case 91:
-            v = s->n_monster == p[-0x36];
+            v = s->n_monster == TITLE_P(0x36);
             break;
         case 92:
             v = (s->flags & 1) == 0;
@@ -362,7 +384,11 @@ void duel_titles_check(void)
             v = s->attr[13] + s->attr[14] == 0;
             break;
         case 101:
+#if VERSION >= VERSION_EU
+            v = *recipe == 80;
+#else
             v = *(int *)((unsigned char *)g + slot + 0x120 + SLOT_RECIPE_OFF) == 80;
+#endif
             break;
         case 102:
             v = (s->flags & 0x10) == 0;
@@ -431,7 +457,7 @@ void duel_titles_check(void)
             k = 0;
             v = 1;
             for (; k < 0x30; k++) {
-                if (save[k + 0x3E38] == 0) {
+                if (save[k + EUV(0x3E38, 0x3E3C)] == 0) {
                     v = 0;
                     break;
                 }
@@ -442,7 +468,7 @@ void duel_titles_check(void)
                 k = 0;
                 v = 1;
                 for (; k < 0x2C; k++) {
-                    if (save[k + 0x3DF8] == 0) {
+                    if (save[k + EUV(0x3DF8, 0x3DFC)] == 0) {
                         v = 0;
                         break;
                     }
@@ -568,7 +594,11 @@ DuelChar *duel_char_find(int id)
     int hi = 0x28;
     int mid;
 
+#if VERSION >= VERSION_EU
+    while (lo <= hi) {   /* EU tests first (b to the test), JP/US fall into a do-while */
+#else
     do {
+#endif
         DuelChar *c;
         int v;
 
@@ -583,7 +613,11 @@ DuelChar *duel_char_find(int id)
         } else {
             hi = mid - 1;
         }
+#if VERSION >= VERSION_EU
+    }
+#else
     } while (lo <= hi);
+#endif
     return 0;
 }
 

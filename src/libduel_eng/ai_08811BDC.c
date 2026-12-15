@@ -431,9 +431,9 @@ int duel_08811BDC(DuelAct *a, DuelAct *b)
 /* a: card that changes the ATK/DEF in the battle (kind 20): would it change the outcome? */
 int duel_08812DBC(DuelAct *a)
 {
+    unsigned int pl;                   /* player of a */
     unsigned int ap;                   /* attacker */
     int az;
-    unsigned int pl;                   /* player of a */
     unsigned int tp;                   /* attacked player */
     int tz;
     int direct;

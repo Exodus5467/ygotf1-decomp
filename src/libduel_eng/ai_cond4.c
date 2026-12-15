@@ -143,8 +143,7 @@ int duel_088106D8(DuelAct *a)
     }
     n = 0;
     for (z = 0; z < 5; z++) {
-        p = a->player;
-        if (duel.players[(1 - p) & 1].field[z].card.id != 0 && duel.players[(1 - p) & 1].field[z].faceup == 0) {
+        if (duel.players[(1 - (p = a->player)) & 1].field[z].card.id != 0 && duel.players[(1 - p) & 1].field[z].faceup == 0) {
             n++;
         }
         id = duel.players[p & 1].field[z].card.id;
@@ -274,8 +273,7 @@ int duel_08810D08(DuelAct *a, int b)
         break;
     case 0x17:
         for (i = 0; i < duel.players[a->player & 1].n_hand; i++) {
-            r = !CARD_IsThisReverseMonster(duel.players[a->player & 1].hand[i].id);
-            if (!r) {
+            if (CARD_IsThisReverseMonster(duel.players[a->player & 1].hand[i].id)) {
                 return 1;
             }
         }

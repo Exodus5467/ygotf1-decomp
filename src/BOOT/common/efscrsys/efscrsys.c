@@ -366,8 +366,8 @@ void EfScrSys_EnumEffects(void (*fn)(char *name, void *arg), void *arg)
             tab = (EfsCmd **)((char *)f + f->tab);
             str = (char *)f + f->str;
 
-            for (k = 0; k < f->n; k++, tab++) {
-                fn(str + ((*tab)->h.id & 0xFFFFFF), arg);
+            for (k = 0; k < f->n; k++) {
+                fn(str + (tab[k]->h.id & 0xFFFFFF), arg);
             }
         }
     }
@@ -901,9 +901,10 @@ void *lEfScrSys_SearchFunction(unsigned int id)
     int mid;
 
     if (efs.cmds_sorted == 0) {
-        int n = 0;
+        int n;
 
         e->cmds_sorted = 1;
+        n = 0;
         while (gEfScrSys_aet[n].fn != 0) {
             n++;
         }

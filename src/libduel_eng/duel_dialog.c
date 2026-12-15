@@ -9,6 +9,7 @@ int duel_088482F8(int a, int b);
 int duel_req_flag(int a);
 unsigned short *CARD_GetCardName(int id);
 void duel_wfmt_s(char *dst, char *fmt, unsigned short *arg);
+void duel_wcpy_nocolor(char *dst, char *src);
 
 typedef struct DuelDlgCard {
     unsigned short id : 13;
@@ -37,6 +38,21 @@ void duel_0884ACD8(unsigned int p, int msg)
         duel_host_call(0x31, 0, msg, 0);
     }
 }
+
+#if VERSION >= VERSION_EU
+/* EU: shows a text with its color codes removed, through message 0x108. */
+void duel_dialog_plain(unsigned int p, char *text)
+{
+    unsigned short buf[256];
+    unsigned short name[256];
+
+    if (duel_player_type[p] == 0) {
+        duel_wcpy_nocolor((char *)name, text);
+        duel_wfmt_s((char *)buf, (char *)0x108, name);
+        duel_host_call(0x31, 0, (unsigned int)buf, 0);
+    }
+}
+#endif
 
 int duel_0884AD18(int msg)
 {

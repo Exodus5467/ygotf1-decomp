@@ -137,6 +137,18 @@ unsigned int *_EhGum_SetMatrix(unsigned int *list, int mode)
 
 unsigned int *_EhGum_CheckUpdate(unsigned int *list)
 {
+#if VERSION >= VERSION_EU
+    int i;
+    int *d;
+
+    for (i = 0; i < 4; i++) {
+        d = &mtx_dirty[i];
+        if (*d != 0) {
+            list = _EhGum_SetMatrix(list, i);
+            *d = 0;
+        }
+    }
+#else
     int i = 0;
     int *d = mtx_dirty;
 
@@ -148,6 +160,7 @@ unsigned int *_EhGum_CheckUpdate(unsigned int *list)
         i++;
         d++;
     } while (i < 4);
+#endif
     return list;
 }
 
@@ -282,10 +295,21 @@ unsigned int *EhGumPckt_UpdateMatrix(unsigned int *list)
 void EhGum_StoreContext(MtxState *s)
 {
     register float *p = cur_stack;
+#if VERSION >= VERSION_EU
+    int i;
+#endif
 
     MTX_SAVE(p);
     s->mode = cur_matrix;
     s->top = cur_stack;
+#if VERSION >= VERSION_EU
+    for (i = 0; i < 4; i++) {
+        s->slots[i].base = mat_stack[i].base;
+        s->slots[i].end = mat_stack[i].end;
+        s->slots[i].cur = mat_stack[i].cur;
+        s->dirty[i] = mtx_dirty[i];
+    }
+#else
     s->slots[0].base = mat_stack[0].base;
     s->slots[0].end = mat_stack[0].end;
     s->slots[0].cur = mat_stack[0].cur;
@@ -302,14 +326,26 @@ void EhGum_StoreContext(MtxState *s)
     s->slots[3].end = mat_stack[3].end;
     s->slots[3].cur = mat_stack[3].cur;
     s->dirty[3] = mtx_dirty[3];
+#endif
 }
 
 void EhGum_LoadContext(MtxState *s)
 {
+#if VERSION >= VERSION_EU
+    int i;
+#endif
     register float *p;
 
     cur_matrix = s->mode;
     cur_stack = p = s->top;
+#if VERSION >= VERSION_EU
+    for (i = 0; i < 4; i++) {
+        mat_stack[i].base = s->slots[i].base;
+        mat_stack[i].end = s->slots[i].end;
+        mat_stack[i].cur = s->slots[i].cur;
+        mtx_dirty[i] = s->dirty[i];
+    }
+#else
     mat_stack[0].base = s->slots[0].base;
     mat_stack[0].end = s->slots[0].end;
     mat_stack[0].cur = s->slots[0].cur;
@@ -326,6 +362,7 @@ void EhGum_LoadContext(MtxState *s)
     mat_stack[3].end = s->slots[3].end;
     mat_stack[3].cur = s->slots[3].cur;
     mtx_dirty[3] = s->dirty[3];
+#endif
     MTX_LOAD(p);
 }
 

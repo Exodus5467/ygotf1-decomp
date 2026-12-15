@@ -1,5 +1,7 @@
 // @range 0x088265CC-0x08828334
 // @data 0x088ED3D0-0x088ED474
+// @pool-eu 0x08872BC0 0x08872BD0
+// @rodata-eu 0x08872BC8-0x08872BD0
 /* original file: common\efscrsys\efs_ptcl_emi.c (JP BOOT debug info, symbols/jp/BOOT.files.tsv); was particle.c (from Efs_Ptcl_Emit_Basic),
    particle2.c and particle3.c (to Efs_Ptcl_EmitOpt_Vel_Radial_Var). EHF particle emitters: emission, position and velocity options. */
 
@@ -101,37 +103,35 @@ int Efs_Ptcl_Emit_Basic(void *inst, EhfNode *node, EhfCmd *cmd, int phase)
 
         if (e->bursts != 0) {
         e->accum += dt;
-        if (e->accum > a[1].f) {
-            do {
-                p = &base[e->next];
-                if (p->pos.w != 0.0f) {
-                    break;
-                }
-                if (e->pos != 0) {
-                    e->pos(p, e, e->pos_arg);
-                    p->pos.w = dt;
-                } else {
-                    Vec4 z = { 0 };
+        while (e->accum > a[1].f) {
+            p = &base[e->next];
+            if (p->pos.w != 0.0f) {
+                break;
+            }
+            if (e->pos != 0) {
+                e->pos(p, e, e->pos_arg);
+                p->pos.w = dt;
+            } else {
+                Vec4 z = { 0 };
 
-                    p->pos = z;
-                    p->pos.w = dt;
-                }
-                if (e->vel != 0) {
-                    e->vel(&p->vel, p, e, e->vel_arg);
-                } else {
-                    Vec4 z = { 0 };
+                p->pos = z;
+                p->pos.w = dt;
+            }
+            if (e->vel != 0) {
+                e->vel(&p->vel, p, e, e->vel_arg);
+            } else {
+                Vec4 z = { 0 };
 
-                    p->vel = z;
+                p->vel = z;
+            }
+            p->vel.w = a[0].f;
+            if (++e->next >= pool->n) {
+                if (e->bursts > 0) {
+                    e->bursts--;
                 }
-                p->vel.w = a[0].f;
-                if (++e->next >= pool->n) {
-                    if (e->bursts > 0) {
-                        e->bursts--;
-                    }
-                    e->next = 0;
-                }
-                e->accum -= a[1].f;
-            } while (e->accum > a[1].f);
+                e->next = 0;
+            }
+            e->accum -= a[1].f;
         }
         }
         return 0;

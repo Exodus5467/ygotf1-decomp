@@ -80,6 +80,7 @@ unsigned short *DIALOG_GetNameOfAttr(int i);
 void duel_08832988(unsigned int p, unsigned short id, unsigned short n, int a);
 void duel_wfmt_s(unsigned short *dst, int fmt, unsigned short *arg);
 void duel_0884ACD8(unsigned int p, void *msg);
+void duel_dialog_plain(unsigned int p, char *text);
 int duel_field_kind(unsigned int p, int z);
 unsigned int duel_088D13CC(DuelAct*, unsigned int);
 int duel_088A9008(DuelAct*, int, unsigned int*);
@@ -398,14 +399,26 @@ int duel_0888A88C(DuelAct *a, int b)
 
 int duel_0888A938(DuelAct *a)
 {
+#if VERSION < VERSION_EU
     unsigned short buf[256];
+#endif
+#if VERSION >= VERSION_EU
+    int i;
+    int z;
+    unsigned int mask;
+    unsigned int q;
+    unsigned int k;
+#else
     unsigned int k;
     int z;
     unsigned int mask;
     unsigned int q;
+#endif
     DuelPlayer *s; /* declared before b: the slot pointer takes the higher $s than the zone bit */
     int b;
+#if VERSION < VERSION_EU
     int i;
+#endif
 
     if (a->b4_2) {
         return 0;
@@ -418,19 +431,31 @@ int duel_0888A938(DuelAct *a)
         duel_08832988(1 - a->player, a->id, 1, duel_w_0891968C);
         return 0x7E;
     case 0x7E:
+#if VERSION >= VERSION_EU
+        duel_dialog_plain(a->player, (char *)DIALOG_GetNameOfAttr(duel_h_0891968E));
+#else
         duel_wfmt_s(buf, 0x108, DIALOG_GetNameOfAttr(duel_h_0891968E));
         duel_0884ACD8(a->player, buf);
+#endif
         return 0x7D;
     case 0x7D:
         k = duel_h_0891968E;
         mask = 0;
         for (i = 0; i < 2; i++) {
             q = i != 0 ? a->player : 1 - a->player;
+#if VERSION >= VERSION_EU
+            for (z = 0, s = &duel.players[q & 1], b = q << 4; z < 5; z++) {
+                if (s->field[z].card.id != 0 && s->field[z].faceup != 0 && duel_field_kind(q, z) == k) {
+                    mask |= 1 << (z + b);
+                }
+            }
+#else
             for (z = 0, s = &duel.players[q & 1], b = q * 16; z < 5; z++, s = (DuelPlayer *)((char *)s + sizeof(DuelSlot)), b++) {
                 if (s->field[0].card.id != 0 && s->field[0].faceup != 0 && duel_field_kind(q, z) == k) {
                     mask |= 1 << b;
                 }
             }
+#endif
         }
         duel_088D13CC(a, mask);
         return 0;

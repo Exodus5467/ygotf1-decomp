@@ -112,6 +112,15 @@ void duel_deck_build_uids(unsigned int p, DuelDecks *d)
         u[i] = uid;
         k++;
     }
+#if VERSION >= VERSION_EU
+    for (j = r->n_main - 1; j >= 0; j--) {
+        int x = duel_rand(j + 1);
+        unsigned short t = u[j];
+
+        u[j] = u[x];
+        u[x] = t;
+    }
+#else
     j = r->n_main - 1;
     if (j >= 0) {
         q = &u[j];
@@ -124,6 +133,7 @@ void duel_deck_build_uids(unsigned int p, DuelDecks *d)
             q--;
         } while (--j >= 0);
     }
+#endif
     u += r->n_main;
     for (i = 0; i < r->n_fusion; i++) {
         int uid = p + k * 2;

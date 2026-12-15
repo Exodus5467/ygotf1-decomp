@@ -3638,6 +3638,12 @@ duel_088BCC2C = 0x088B9E68; // type:func
 duel_088BCD08 = 0x088B9F2C; // type:func jp:large usrc:src/libduel_eng/effects_088BC9E0.c
 duel_088BB8C0 = 0x088B8CA0; // type:func
 duel_effects = 0x08914C58; // type:data
+duel_wcpy_nocolor = 0x088FB94C; // type:func
+duel_dialog_plain = 0x088498DC; // type:func
+duel_deck_stats_cur = 0x08916830; // type:data
+duel_w_0891A194 = 0x08916824; // type:data
+duel_w_0891A198 = 0x08916828; // type:data
+duel_w_0891A19C = 0x0891682C; // type:data
 // --- generated imports below (tools/link_map.py); edit lines above only ---
 sceCccUTF8toUTF16 = 0x088FE218; // type:func import:libehsys nid:00D1378F
 sceCccStrlenUTF16 = 0x088FE220; // type:func import:libehsys nid:4BDEB2A8
