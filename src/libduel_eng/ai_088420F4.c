@@ -29,7 +29,7 @@ void duel_08832624(unsigned int, unsigned int, int, int);
 int duel_088D1438(unsigned int p, int z, unsigned int q, unsigned short id);
 int duel_088D189C(unsigned int, int, unsigned int, int);
 unsigned short duel_slot_e1854(unsigned int, int);
-int duel_slot_counter_1a90(unsigned int p, int z);
+int duel_count_slot_effect_code0x1a90(unsigned int p, int z);
 int duel_slot_ref_immune(unsigned int p, int z, int opp);
 void duel_088CC594(unsigned int p, int z, int n, int id);
 int duel_slot_value_1909(unsigned int p, int z);
@@ -142,7 +142,7 @@ int duel_088420F4(void)
                     if (loc != 0xFFFF) {
                         k = loc >> 8 & 0xFF;
                         lp = loc & 0xFF;
-                        if (duel_slot_counter_1a90(lp, k) != 0 && duel_slot_ref_immune(lp, k, lp != p) == 0) {
+                        if (duel_count_slot_effect_code0x1a90(lp, k) != 0 && duel_slot_ref_immune(lp, k, lp != p) == 0) {
                             duel_088CC594(lp, k, -1, 0x1A90);
                             duel_w_08919608++;
                             return 0;

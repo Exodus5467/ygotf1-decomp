@@ -40,7 +40,7 @@ int duel_088BFFD8();
 int duel_0887FCA8(unsigned int p, int z, int k);
 void duel_0881956C(unsigned int p, unsigned short id, int (*fn)(unsigned int q, int z, int i));
 void duel_08835978(int (*fn)());
-int duel_08835AC0(void);
+int duel_is_global7d4c8_set_and_state11(void);
 void duel_08832950(unsigned int, int);
 void duel_088CBAA4(unsigned int, int, int);
 int duel_0884E440(DuelAct *a, unsigned int p, int z);
@@ -252,7 +252,7 @@ int duel_08891F38(DuelAct *a, DuelAct *b)
         }
         return 0x7D;
     case 0x7D:
-        if (duel_08835AC0() != 0) {
+        if (duel_is_global7d4c8_set_and_state11() != 0) {
             duel_088263A8(a->player, &duel.players[a->player & 1].hand[duel_w_08919654], 1, a->id << 16);
             return 0;
         }

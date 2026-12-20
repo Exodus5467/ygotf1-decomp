@@ -42,7 +42,7 @@ void duel_dialog_plain(unsigned int p, char *text);
 void duel_0884ACD8(unsigned int p, void *msg);
 void duel_088359E8(unsigned int p, int id, int (*fn)(DuelAct *a, unsigned int p, int z));
 int duel_0884E440(DuelAct *a, unsigned int p, int z);
-int duel_08835AC0(void);
+int duel_is_global7d4c8_set_and_state11(void);
 void duel_088C87A8(unsigned int p, int z, unsigned short id, unsigned short a, unsigned short b);
 int duel_088D1D58(DuelAct *a, int b);
 void duel_088CAE24(unsigned int p, DuelCard *c, int a);
@@ -237,7 +237,7 @@ int duel_088946B4(DuelAct *a)
             }
             return 0x7D;
         case 0x7F:
-            if (duel_08835AC0() != 0) {
+            if (duel_is_global7d4c8_set_and_state11() != 0) {
                 duel_w_089148FC = duel_w_08919650 + duel_w_08919654;
                 return 0x7E;
             }

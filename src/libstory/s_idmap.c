@@ -826,7 +826,7 @@ int st_remap_812334(int id)
     }
 }
 
-int st_remap_812400(int id)
+int st_language_index(int id)
 {
     switch (id) {
     case 0:

@@ -10,7 +10,7 @@ void duel_cmd(unsigned short cmd, unsigned short a, unsigned short b, unsigned s
 int field_get_card(unsigned int, int);
 int duel_slot_value_1909(unsigned int p, int z);
 int duel_slot_e68a0(unsigned int, int);
-int duel_slot_e8170(unsigned int p, int z, int id);
+int duel_is_active_field_card_with_id(unsigned int p, int z, int id);
 int duel_slot_counter(unsigned int p, int z, int id);
 int duel_is_cur_card(int id);
 void duel_088C87A8(unsigned int p, int z, unsigned short id, unsigned short a, unsigned short b);
@@ -51,10 +51,10 @@ void duel_088CC284(unsigned int p, int z, int n)
                 if (c < m) {
                     duel_cmd((p ? 0x8000 : 0) | 0x3C, z, (short)n, 0);
                 }
-                if (duel_slot_e8170(p, z, 0x1817) != 0 && c < 5 && c + n >= 5) {
+                if (duel_is_active_field_card_with_id(p, z, 0x1817) != 0 && c < 5 && c + n >= 5) {
                     duel_088C87A8(p, z, 0x181A, (unsigned char)((duel_turn_player == p) + 1) << 4 | 2, 0);
                 }
-                if (duel_slot_e8170(p, z, 0x16DE) != 0 && c < 4 && c + n >= 4) {
+                if (duel_is_active_field_card_with_id(p, z, 0x16DE) != 0 && c < 4 && c + n >= 4) {
                     duel_0884F30C((p << 31 & 0x80000000) | 0x200000 | (z << 16 & 0x1F0000) | duel.players[q].field[z].card.id,
                                   CARD_UID(duel.players[q].field[z].card), 0);
                 }

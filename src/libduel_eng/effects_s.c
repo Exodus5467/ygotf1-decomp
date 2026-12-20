@@ -43,10 +43,10 @@ int duel_0887DB24(DuelAct *a, int b);
 #endif
 void duel_088C78E0(unsigned int p);
 void duel_088328FC(unsigned int p);
-DuelCard *duel_0884C7CC(void);
+DuelCard *duel_get_current_duel_pick_card_address(void);
 int duel_088CB554(unsigned int p, DuelCard *c);
 void duel_0884C588(unsigned int, int, int, int);
-void duel_0884C7C0(int i);
+void duel_set_duel_pick_index(int i);
 int duel_088BFF78(unsigned int, int, int);
 void duel_0884ACD8(unsigned int p, int msg);
 #ifdef __MWERKS__
@@ -343,11 +343,11 @@ int duel_08883EA0(DuelAct *a)
         if (a->id == 0x139D) {
             duel_0884C588(a->player, 6, a->id, 0);
         } else {
-            duel_0884C7C0(0);
+            duel_set_duel_pick_index(0);
         }
         return 0x7E;
     case 0x7E:
-        duel_088CB554(a->player, duel_0884C7CC());
+        duel_088CB554(a->player, duel_get_current_duel_pick_card_address());
         return 100;
     case 0x78:
         duel_088328FC(1 - a->player);

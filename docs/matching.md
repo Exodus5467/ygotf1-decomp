@@ -1284,7 +1284,7 @@ extended `@rodata`), `duel_088C8DC4`, `duel_ai_0881D17C`, `duel_req_088D6168`, `
   this way: the K&R `field_get_card` takes `duel_08844C2C` from 68 to 50 and no cast does the same.
 - Not unifiable without touching code that matches (they stay for the port): `duel_grave_find_uid`/`duel_f_find_uid`
   (`duel_0884C8E4` only matches with the K&R declarations `unsigned int f();`; the return `int`/`unsigned` changes the tests
-  `>= 0`), `duel_0886B0E4` (`duel_0884F30C` passes `uid` as int without `andi`), `duel_count_free_monster_zones`,
+  `>= 0`), `duel_check_request` (`duel_0884F30C` passes `uid` as int without `andi`), `duel_count_free_monster_zones`,
   `duel_slot_value_1909`, `duel_088D1438`, `duel_0884F91C`, `duel_0884AF68` (the definition or an `@asm` gets worse), those with
   an arity different from the definition (`duel_088619C4`, `duel_0886191C`, `duel_08861964`, `duel_0883F174`,
   `duel_ai_088204A8`) and the K&R/no common signature of round 15.
@@ -2101,7 +2101,7 @@ jump tables are contiguous: `@rodata 0x08834DB4`), `st_chr_update` (15 -> 0) and
   separate in `case 1`/`case 27` besides the no-cleanup mode; an artificial `return` turns the mode on but does not separate
   the bodies — the "other mwcc builds" family), `st_fld_place_chrs`/`fbm_input` (stack and order of the stores, not tried
   in depth).
-## Round 25 (`engR2`: `duel_088482F8`, the battle calculation in `battle_calc.c`)
+## Round 25 (`engR2`: `duel_run_duel_routine_with_second_argument_zero`, the battle calculation in `battle_calc.c`)
 
 Rewrite from the asm of a 10.7 KB function (never tried): 2543 -> 20 words with `static inline` helpers
 (the old asm_try gave 1138 because the `static` helpers were not expanded and only 4.7 KB were compared). The logic
@@ -2280,7 +2280,7 @@ in the middle becomes 1000 words); use the number of `!` lines of `fd.py --struc
   `bnezl; li` of the original; `switch (id) { case 0x1596: case 0x1598: ...; break; }` for `beql; beq; nop; b`;
   `if (unk480 > 1) prev = a - 1; else prev = 0;` for the `bnez` with the `prev = 0` out of line.
 
-## Round 26 (`engS1`): `duel_088482F8` matches (counter and loop pointer swapped)
+## Round 26 (`engS1`): `duel_run_duel_routine_with_second_argument_zero` matches (counter and loop pointer swapped)
 
 The 20 words of round 25 (loop of `case 0x13CB` in the two copies: the original puts the counter in `a0` and the
 pointer in `a1`) come out with an **explicit pointer declared before the counter, at the helper level**:
@@ -3346,7 +3346,7 @@ Nine old entries matching, one at 4 instructions. In none was the cause declarat
      `volatile` of `CHAIN_F8` and get the order `sh`/`lw` right (101 -> 89). A cast overlay struct
      (`((struct X *)&duel_chain)->f`) does NOT work: mwcc joins the base and the code shrinks; they have to be real fields;
   2. an anonymous temporary that crosses a call (the `owner` bit of `CARD_UID(*f())`, which calls `f` twice)
-     belonged to a variable: `y = CARD_UID(*duel_0884C7CC()); duel_chain.unk69c = y;` moved ALL the `$s` into place
+     belonged to a variable: `y = CARD_UID(*duel_get_current_duel_pick_card_address()); duel_chain.unk69c = y;` moved ALL the `$s` into place
      (87 -> 13). Test each local of the function as the destination (`k`, `id`, `x`, `y`): only one works;
   3. a value in an argument register (`a0`) with the `lui` of the two globals advanced = the same variable receives the next
      global and goes as an argument: `y = duel_chain.unk698; if (duel_088A6B5C(p, y) == 0)` (7 -> 0); a vector index that

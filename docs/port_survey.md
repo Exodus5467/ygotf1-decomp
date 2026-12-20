@@ -112,7 +112,7 @@ PSP, undefined or wrong on the PC).
 | `-Wlogical-not-parentheses` | 50 | 50 | faithful: `!(x & 1) == 1` / `!= 1` is matching idiom and has the same semantics in gcc; the 9 in drafts (`dd_fx32_s3_update`, `dd_fx_lines_update`, `dd_orbs_update`, `dd_trail_update`, `duel_0887F8E4`) differ from the original only in registers/order |
 | `-Wtype-limits` | 8 | 8 | faithful (below) |
 | `-Wint-to-pointer-cast` | 6 | 6 | port, not fixed: `HeapEnt.addr` (`BOOT/heap.c`) has 31 bits, so the heap arena must stay below `0x80000000` on the host (noted in the source) |
-| `-Wint-conversion` | 3 | 3 | faithful: `duel_0880F8C4`/`duel_088807F0` receive a `DuelAct *` as `b`, which the definition ignores (step 2) |
+| `-Wint-conversion` | 3 | 3 | faithful: `duel_is_record_bit_differs_and_state5`/`duel_088807F0` receive a `DuelAct *` as `b`, which the definition ignores (step 2) |
 | `-Waddress` | 3 | 3 | faithful: `&r != 0` in `Efs_GeomStaticVar` (matches); `&sce_newlib_stop_func != 0` in `_stop` is the weak-symbol test, the same as the asm (0x08804364: address, then `lw` and `jalr`) |
 | `-Wreturn-type` | 2 | 2 | faithful: `lYgSys_LoadingProc`/`lYgSys_LoadingTerm` (`BOOT/deck.c`) are `jr ra` and `EhSys_MainProc`/`EhSys_ChangeMode` ignore the return |
 | `-Woverflow` | 2 | 2 | faithful: `idx = 0xFFFF` in an `unsigned char` (`duel_req_088D63FC`, `duel_req_088D9DBC`, both match): the original stores `0xFF` |

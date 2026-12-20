@@ -20,7 +20,7 @@ extern struct {
 } duel_w_08914A2A;
 
 unsigned int duel_088D13CC(DuelAct*, unsigned int);
-int duel_08835AC0(void);
+int duel_is_global7d4c8_set_and_state11(void);
 int duel_0884E440(DuelAct *a, unsigned int p, int z);
 int duel_field_atk(unsigned int p, int z);
 int duel_field_def(unsigned int p, int z);
@@ -133,7 +133,7 @@ int duel_08885B70(DuelAct *a, int b)
         duel_w_089148FC = duel_0884E4E4(a);
         return 0x78;
     case 0x7E:
-        if (duel_08835AC0() != 0) {
+        if (duel_is_global7d4c8_set_and_state11() != 0) {
             duel_w_089148FC = 1 << (duel_w_08919650 + duel_w_08919654 + duel_w_0891964C * 16);
             return 0x78;
         }
@@ -244,7 +244,7 @@ int duel_088860BC(DuelAct *a)
         duel_08835978(duel_08886084);
         return 0x7F;
     case 0x7F:
-        if (duel_08835AC0() != 0) {
+        if (duel_is_global7d4c8_set_and_state11() != 0) {
             q = duel_w_0891964C;
             i = duel_w_08919654;
             pl = &duel.players[q & 1];

@@ -36,7 +36,7 @@ int duel_0887FCA8(unsigned int p, int z, int k);
 void duel_0881956C(unsigned int p, unsigned short id, int (*fn)(unsigned int q, int z, int i));
 void duel_0884ACD8(unsigned int p, int msg);
 void duel_08835978(int (*fn)());
-int duel_08835AC0(void);
+int duel_is_global7d4c8_set_and_state11(void);
 void duel_088C77EC(unsigned int p, int uid);
 void duel_088CA384(unsigned int p, int i, int f);
 void duel_088C78E0(unsigned int p);
@@ -73,7 +73,7 @@ int duel_rand(int n);
 int duel_0884AF88(int);
 void duel_08832AF4(unsigned int, int, int, int);
 void duel_0884C588(unsigned int, int, int, int);
-DuelCard *duel_0884CCBC(int k);
+DuelCard *duel_get_duel_pick_card_address_by_ordinal(int k);
 int duel_0887F728(DuelAct *a, int b);
 int duel_pick_st_zone(unsigned int p);
 void duel_088CA184(unsigned short loc, unsigned short to);
@@ -258,7 +258,7 @@ int duel_088A1F20(DuelAct *a)
         }
         return 0x7E;
     case 0x7E:
-        if (duel_08835AC0() != 0) {
+        if (duel_is_global7d4c8_set_and_state11() != 0) {
             duel_w_089148FC = duel_w_08919654;
             return 0x7D;
         }
@@ -559,7 +559,7 @@ int duel_088A2D0C(DuelAct *a)
         return 0x7C;
     case 0x7C:
         if (a->w[0] < a->w[1]) {
-            duel_088263A8(a->player, duel_0884CCBC(a->w[0] + 1), 1, a->id << 16);
+            duel_088263A8(a->player, duel_get_duel_pick_card_address_by_ordinal(a->w[0] + 1), 1, a->id << 16);
             a->w[0]++;
             return 0x7C;
         }
@@ -628,7 +628,7 @@ int duel_088A2FE0(DuelAct *a)
         duel_088359E8(a->player, a->id, duel_08855908);
         return 0x7D;
     case 0x7D:
-        if (duel_08835AC0() != 0) {
+        if (duel_is_global7d4c8_set_and_state11() != 0) {
             duel_088D147C(a, duel_w_0891964C, duel_w_08919650 + duel_w_08919654);
             return ++duel_w_089148FC < duel_h_0891968E ? 0x7E : 0x7C;
         }

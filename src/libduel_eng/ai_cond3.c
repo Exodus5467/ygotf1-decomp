@@ -18,7 +18,7 @@ int duel_0885F0B0();
 unsigned int duel_08807434(unsigned int p, int a);
 int duel_hand_count_level(unsigned int p, int lvl);
 int duel_08807AB4(unsigned int p);
-int duel_0880F8C4(DuelAct *a, int b);
+int duel_is_record_bit_differs_and_state5(DuelAct *a, int b);
 int duel_zone_f_count_monsters(unsigned int p);
 int duel_find_effect_card(unsigned int p, int id, int z);
 
@@ -117,7 +117,7 @@ int duel_08810120(DuelAct *a)
 
 int duel_088101B0(DuelAct *a, int b)
 {
-    if (duel_0880F8C4(a, b) != 0) {
+    if (duel_is_record_bit_differs_and_state5(a, b) != 0) {
         int n = duel_count_monsters(1 - a->player);
 
         return duel_count_monsters(a->player) < n;
@@ -127,7 +127,7 @@ int duel_088101B0(DuelAct *a, int b)
 
 int duel_08810204(DuelAct *a, int b)
 {
-    if (duel_0880F8C4(a, b) != 0) {
+    if (duel_is_record_bit_differs_and_state5(a, b) != 0) {
         return duel_zone_f_count_monsters(1 - a->player);
     }
     return 0;

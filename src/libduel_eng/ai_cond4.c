@@ -8,7 +8,7 @@ extern int duel_phase;
 extern unsigned int duel_turn_player;
 
 int duel_08809FC4();
-int duel_0880F8C4(DuelAct *a, int b);
+int duel_is_record_bit_differs_and_state5(DuelAct *a, int b);
 int duel_is_cur_card(int id);
 unsigned int duel_0884E4A0(DuelAct*);
 int duel_088159C8(unsigned int p, unsigned int mask, int (*fn)());
@@ -77,7 +77,7 @@ int duel_08810370(DuelAct *a)
 
 int duel_088104D0(DuelAct *a, int b)
 {
-    if (duel_0880F8C4(a, b) == 0) {
+    if (duel_is_record_bit_differs_and_state5(a, b) == 0) {
         return 0;
     }
     if (duel_is_cur_card(0x169F) != 0) {

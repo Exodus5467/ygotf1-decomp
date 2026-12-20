@@ -22,7 +22,7 @@ int duel_08819FEC(DuelAct *a, int b);
 int duel_count_free_monster_zones(unsigned int p);
 int duel_hand_count_monsters(unsigned int p);
 int duel_08809B50(unsigned int p, int id, int a);
-DuelCard *duel_0884C7CC(void);
+DuelCard *duel_get_current_duel_pick_card_address(void);
 int duel_0884E5E0(DuelAct *a);
 int duel_0880A8AC(unsigned int p, unsigned int q);
 int duel_field_level(unsigned int p, int z);
@@ -326,7 +326,7 @@ int duel_ai_0881DDF4(DuelAct *a)
 int duel_ai_0881DE54(DuelAct *a)
 {
     if (duel_08809B50(a->player, (unsigned short)a->id, 0) >= 0) {
-        return (int)CARD_GetLevel(duel_0884C7CC()->id) > 4;
+        return (int)CARD_GetLevel(duel_get_current_duel_pick_card_address()->id) > 4;
     }
     return 0;
 }
@@ -337,7 +337,7 @@ int duel_ai_0881DEA0(DuelAct *a)
         return 0;
     }
     if (duel_08809B50(a->player, a->id, 0) >= 0) {
-        unsigned int id = duel_0884C7CC()->id;
+        unsigned int id = duel_get_current_duel_pick_card_address()->id;
         unsigned int p = a->player;
         int atk = CARD_GetAtk(id);
         int x = duel_0880A8AC(p, p);
@@ -354,7 +354,7 @@ int duel_ai_0881DF94(DuelAct *a)
     int z;
 
     if (duel_08809B50(a->player, a->id, 0) >= 0) {
-        lv = CARD_GetLevel(duel_0884C7CC()->id);
+        lv = CARD_GetLevel(duel_get_current_duel_pick_card_address()->id);
         for (z = 0; z < 5; z++) {
             if (duel.players[a->player & 1].field[z].card.id != 0 && duel_field_level(a->player, z) >= lv) {
                 return 0;

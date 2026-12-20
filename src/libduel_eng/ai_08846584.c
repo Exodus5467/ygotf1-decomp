@@ -16,7 +16,7 @@ void duel_field_stats(unsigned int p, int z, DuelStats *st);
 int duel_slot_count_src(unsigned int p, int z, int id);
 int duel_find_effect_card(unsigned int p, int id, int z);
 int duel_count_active(int id);
-int duel_slot_e8170(unsigned int p, int z, int id);
+int duel_is_active_field_card_with_id(unsigned int p, int z, int id);
 int duel_count_monsters(unsigned int p);
 int duel_hand_count_type(unsigned int, unsigned int);
 int duel_slot_has_effect(unsigned int p, int z, int id);
@@ -27,7 +27,7 @@ int duel_slot_effect_sum(unsigned int p, int z, unsigned int id);
 int CARD_IsNamedArien(int id);
 int CARD_IsNamedEHero(int id);
 int CARD_IsNamedDHero(int id);
-int duel_slot_counter_1a90(unsigned int p, int z);
+int duel_count_slot_effect_code0x1a90(unsigned int p, int z);
 int duel_count_1a90(void);
 unsigned int duel_slot_immunity(unsigned int p, int z);
 int duel_effect_applies(int, unsigned int, int);
@@ -42,7 +42,7 @@ void duel_0884DAF0(int a, int b);
         for ((i) = 0; (i) < (n); (i)++) (x) = ((x) + 1) >> 1; \
     } while (0)
 
-/* act[k].pad14: 0 base ATK, 1 base DEF, 2 ATK, 3 DEF (>= 0), 4 attribute, 5 level, 6/7 destroyed flags (duel_088482F8) */
+/* act[k].pad14: 0 base ATK, 1 base DEF, 2 ATK, 3 DEF (>= 0), 4 attribute, 5 level, 6/7 destroyed flags (duel_run_duel_routine_with_second_argument_zero) */
 
 #ifdef NON_MATCHING /* 264 palavras (rodada 25): estrutura idêntica ao asm (fd.py --struct 0 linhas); só coloração: ap/k/st/pk ficam em s3/s5/s2/s4 no original e em s2/s4/s3/s5 aqui (ordem e tipo das declarações não resolvem: hill.py chega a 240).
    Rodada 35: o último laço conta em i (não em k) e, com esta ordem das declarações, k e pk ficam certos (s5/s4): 253 palavras; falta ap/st
@@ -131,7 +131,7 @@ void duel_08846584(int mode, int view)
     if ((st[ap].attr == 4 || (st[ap].mask & 0x10)) != 0 && duel_count_active(0x1951) != 0) {
         nul = 1;
     }
-    if (duel_slot_e8170(ap, duel_special.zone[0], 0x1955) != 0 && duel_count_monsters((1 - (int)ap)) == 2) {
+    if (duel_is_active_field_card_with_id(ap, duel_special.zone[0], 0x1955) != 0 && duel_count_monsters((1 - (int)ap)) == 2) {
         n--;
     }
     if (SLOT_ACTIVE(&duel.players[ap & 1].field[duel_special.zone[0]])) {
@@ -180,7 +180,7 @@ void duel_08846584(int mode, int view)
         add += duel_slot_affected_ex(ap, duel_special.zone[0], 0x1846) * 1500;
     }
     if (duel_special.unk8 == 0 && CARD_IsNamedArien(ta->id) != 0) {
-        c = duel_slot_counter_1a90(ap, duel_special.zone[0]);
+        c = duel_count_slot_effect_code0x1a90(ap, duel_special.zone[0]);
         x = c * duel_count_1a90() * 300;
         add -= x;
         add2 -= x;
@@ -240,7 +240,7 @@ void duel_08846584(int mode, int view)
         if (((st[ap].attr == 4) || ((st[ap].mask & 0x10) != 0)) != 0 && duel_count_active(0x1951) != 0) {
             nul2 = 1;
         }
-        if (duel_slot_e8170(tp, duel_special.zone[1], 0x1955) != 0 && duel_count_monsters(1 - tp) == 2) {
+        if (duel_is_active_field_card_with_id(tp, duel_special.zone[1], 0x1955) != 0 && duel_count_monsters(1 - tp) == 2) {
             n2--;
         }
         if (SLOT_ACTIVE(&duel.players[tp & 1].field[duel_special.zone[1]])) {
@@ -279,7 +279,7 @@ void duel_08846584(int mode, int view)
         }
         add += duel_slot_effect_sum(tp, duel_special.zone[1], 0x1853);
         if (CARD_IsNamedArien(aa->id) != 0) {
-            c = duel_slot_counter_1a90(tp, duel_special.zone[1]);
+            c = duel_count_slot_effect_code0x1a90(tp, duel_special.zone[1]);
             x = c * duel_count_1a90() * 300;
             add -= x;
             add2 -= x;
@@ -307,7 +307,7 @@ void duel_08846584(int mode, int view)
                 if ((ef->kind & 0xF) == 10) {
                     ep = EFF_PLAYER(ef);
                     ez = EFF_ZONE(ef);
-                    if (duel_slot_e8170(ep, ez, 0x1238) != 0) {
+                    if (duel_is_active_field_card_with_id(ep, ez, 0x1238) != 0) {
                         duel_088C4448(ep, ez, CARD_UID(duel.players[ep & 1].field[ez].card));
                     }
                 }

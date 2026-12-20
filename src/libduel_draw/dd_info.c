@@ -39,9 +39,9 @@ int dv_zone_faceup(int player, int zone, int index);
 int dv_slot_value_1909(int player, int zone);
 int dv_slot_e68a0(int player, int zone);
 int dv_slot_link_1a0c(int player, int zone);
-int dv_slot_counter_1a90(int player, int zone);
-int dv_slot_counter_1439(int player, int zone);
-int dv_slot_counter_1513(int player, int zone);
+int dd_get_slot_counter1a90(int player, int zone);
+int dd_get_slot_counter1439(int player, int zone);
+int dd_get_slot_counter1513(int player, int zone);
 int dv_slot_link(int player, int zone);
 int dv_field_card(int player, int zone);
 int dd_mode_get(void);
@@ -340,11 +340,11 @@ void dd_info_stats(DdInfoView *v)
                 st.extra[2] = dv_slot_link_1a0c(uid, zone);
                 if (CARD_IsThisCounterUseCard(id))
                     mask |= 0x400;
-                if ((st.extra[3] = dv_slot_counter_1a90(uid, zone)) > 0)
+                if ((st.extra[3] = dd_get_slot_counter1a90(uid, zone)) > 0)
                     mask |= 0x800;
-                if ((st.extra[4] = dv_slot_counter_1439(uid, zone)) > 0)
+                if ((st.extra[4] = dd_get_slot_counter1439(uid, zone)) > 0)
                     mask |= 0x1000;
-                if ((st.extra[5] = dv_slot_counter_1513(uid, zone)) > 0)
+                if ((st.extra[5] = dd_get_slot_counter1513(uid, zone)) > 0)
                     mask |= 0x2000;
                 switch (id) {
                 case 0x1357:

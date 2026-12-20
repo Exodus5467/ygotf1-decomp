@@ -71,7 +71,7 @@ void duel_088CB980(unsigned int p);
 void duel_088C625C(unsigned int p, int a, int b);
 int duel_088DFCC8(unsigned int uid);
 void duel_cmd(unsigned short cmd, int p, unsigned short id, int arg);
-DuelCard *duel_0884CCBC(int i);
+DuelCard *duel_get_duel_pick_card_address_by_ordinal(int i);
 void duel_088263A8(unsigned int p, DuelCard *c, int a, unsigned int b);
 void duel_0884C588(unsigned int, int, int, int);
 int duel_088BFF78(unsigned int, int, int);
@@ -141,7 +141,7 @@ int duel_eff_fb2c0(DuelAct *a)
         return 0x7C;
     case 0x7C:
         if (a->w[0] < a->w[1]) {
-            duel_088263A8(a->player, duel_0884CCBC(a->w[0] + 1), 1, a->id << 16);
+            duel_088263A8(a->player, duel_get_duel_pick_card_address_by_ordinal(a->w[0] + 1), 1, a->id << 16);
             a->w[0]++;
             return 0x7C;
         }

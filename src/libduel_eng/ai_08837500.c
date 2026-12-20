@@ -27,7 +27,7 @@ extern int duel_w_08913EFC;
 extern unsigned short duel_w_0891968C;
 
 void duel_cmd(unsigned short cmd, unsigned short a, unsigned short b, unsigned short c);
-int duel_08843844(void);
+int duel_is_global7d4a8_state6(void);
 int duel_08843440(unsigned int p);
 int duel_088434D8(unsigned int p);
 int duel_08843344(unsigned int p);
@@ -57,7 +57,7 @@ int duel_slot_affected(unsigned int p, int z, int id);
 int duel_count_attack_targets(unsigned int p, int z);
 void duel_08832950(unsigned int, int);
 int duel_088E9150(int id);
-int duel_slot_e8170(unsigned int p, int z, int id);
+int duel_is_active_field_card_with_id(unsigned int p, int z, int id);
 void duel_088C4448(unsigned int, int, int);
 void duel_088328E8(unsigned int, unsigned short, int);
 void duel_088C77D4(unsigned int p, unsigned short id, unsigned short a, unsigned short b);
@@ -84,7 +84,7 @@ int duel_08837500(unsigned int p)
         duel_w_08919610++;
         return 0;
     case 1:
-        if (duel_08843844() != 0) {
+        if (duel_is_global7d4a8_state6() != 0) {
             a = duel_08843440(p);
             i = 1 - p;
             b = duel_088434D8(i);
@@ -264,7 +264,7 @@ int duel_08837B9C(unsigned int p)
             duel_w_08919610 = 5;
             return 0;
         }
-        if (duel_08843844()) {
+        if (duel_is_global7d4a8_state6()) {
             k = duel_088434D8(q);
             duel_088C77D4(p, 0x151E, 4, 0);
             if (k >= 0) {
@@ -305,7 +305,7 @@ int duel_08837B9C(unsigned int p)
                     return 0;
                 }
                 if (duel_088E9150(0x1443)) {
-                    k = duel_slot_e8170(1, 10, 0x1443);
+                    k = duel_is_active_field_card_with_id(1, 10, 0x1443);
                     duel_088C4448(k, 10, CARD_UID(duel.players[k & 1].field[10].card));
                     duel_08832950(q, 0x139C);
                     duel_w_08919610 = 10;
@@ -348,7 +348,7 @@ int duel_08837B9C(unsigned int p)
                 return 0;
             }
             if (duel_088E9150(0x1443)) {
-                k = duel_slot_e8170(1, 10, 0x1443);
+                k = duel_is_active_field_card_with_id(1, 10, 0x1443);
                 duel_088C4448(k, 10, CARD_UID(duel.players[k & 1].field[10].card));
                 duel_088328E8(q, 0x139C, duel_atk_zone);
                 duel_w_08919610 = 0xB;

@@ -17,7 +17,7 @@ void duel_088C87A8(unsigned int p, int z, unsigned short id, unsigned short a, u
 void duel_0884ACD8(unsigned int p, int msg);
 int duel_0884E3E4(DuelAct *a, unsigned int p, int z);
 void duel_088359E8(unsigned int p, int id, int (*fn)(DuelAct *a, unsigned int p, int z));
-int duel_08835AC0(void);
+int duel_is_global7d4c8_set_and_state11(void);
 int duel_088D1CF4(DuelAct*, unsigned int, int);
 
 extern int duel_w_08914904;
@@ -123,7 +123,7 @@ int duel_08863128(DuelAct *a)
         duel_w_08914904++;
         return 0;
     case 1:
-        if (duel_08835AC0() != 0) {
+        if (duel_is_global7d4c8_set_and_state11() != 0) {
             p = duel_w_0891964C;
             z = duel_w_08919650 + duel_w_08919654;
             a->w[1] = duel.players[p & 1].field[z].card.id;

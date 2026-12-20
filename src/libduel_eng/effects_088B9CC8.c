@@ -19,7 +19,7 @@ int CARD_IsNamedLevel(int id);
 void duel_088B5588(unsigned int p, int b, int c);
 void duel_088B2F34(unsigned int p, int b, int c);
 int CARD_GetAtk2(int id);
-int duel_card_e5b88(int id, int a);
+int duel_card_has_attribute(int id, int a);
 int CARD_IsThisSameCard(int id, int id2);
 int duel_tributable(unsigned int p, unsigned int q, int z);
 int CARD_IsAbleToSpecialSummon(int id);
@@ -189,7 +189,7 @@ void duel_088BA6F0(unsigned int p)
 
     for (i = 0; i < duel.players[p & 1].n_hand; i++) {
         id = duel.players[p & 1].hand[i].id;
-        if (CARD_IsMonster(id) && duel_card_e5b88(id, 3) && duel_card_dfac8(p, id, 0)) {
+        if (CARD_IsMonster(id) && duel_card_has_attribute(id, 3) && duel_card_dfac8(p, id, 0)) {
             duel_088BFC64(p, 0xB, i);
         }
     }
@@ -283,7 +283,7 @@ void duel_088BAB94(unsigned int p, int b)
     }
     for (i = 0; i < duel.players[p & 1].n_18; i++) {
         id = duel.players[p & 1].zone_c[i].id;
-        if (CARD_IsAbleToSpecialSummon(id) && CARD_IsAbleToSpecialSummonFromFusion(id) && duel_card_e5b88(id, CARD_GetAttr(b))) {
+        if (CARD_IsAbleToSpecialSummon(id) && CARD_IsAbleToSpecialSummonFromFusion(id) && duel_card_has_attribute(id, CARD_GetAttr(b))) {
             n = duel_088A6300(id);
             n_ok = 0;
             for (j = 0; j < n; j++) {

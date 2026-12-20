@@ -23,7 +23,7 @@ int duel_slot_count_src(unsigned int p, int z, int id);
 int duel_count_monsters(unsigned int p);
 int duel_slot_affected(unsigned int p, int z, int id);
 int duel_find_effect_card(unsigned int p, int id, int z);
-int duel_card_check_9148(unsigned int p, int id);
+int duel_count_face_up_field_cards_without_excluded_slot(unsigned int p, int id);
 void duel_0886B6B8(int *f);
 int CARD_IsThisCantDisableCard(int id);
 int CARD_IsThisEffectiveMonster(int id);
@@ -148,7 +148,7 @@ int duel_0886AFF8(unsigned int p, int i, int id)
 }
 
 /* Same for an action packed in a word: id | zone << 16 | b3_4 << 21 | opp << 24 | kind << 25 | player << 31. */
-int duel_0886B0E4(unsigned int w, int uid, int x)
+int duel_check_request(unsigned int w, int uid, int x)
 {
     DuelAct act = { 0 };
 
@@ -417,7 +417,7 @@ void duel_0886B6B8(int *f)
     }
     if (f[7] == 0) {
         for (q = 0; q < 2; q++) {
-            if (f[q] == 0 && duel_card_check_9148(q, 0x1302)) {
+            if (f[q] == 0 && duel_count_face_up_field_cards_without_excluded_slot(q, 0x1302)) {
                 if (f[0] == 0) {
                     f[0] = 2;
                 }
@@ -430,16 +430,16 @@ void duel_0886B6B8(int *f)
             if (f[q] != 0) {
                 continue;
             }
-            if (duel_card_check_9148(q, 0x1360)) {
+            if (duel_count_face_up_field_cards_without_excluded_slot(q, 0x1360)) {
                 f[2] = f[3] = 1;
             }
-            if (duel_card_check_9148(q, 0x1765)) {
+            if (duel_count_face_up_field_cards_without_excluded_slot(q, 0x1765)) {
                 f[2] = f[3] = 1;
             }
-            if (duel_card_check_9148(q, 0x1495)) {
+            if (duel_count_face_up_field_cards_without_excluded_slot(q, 0x1495)) {
                 f[10] = 1;
             }
-            if (duel_card_check_9148(q, 0x148E)) {
+            if (duel_count_face_up_field_cards_without_excluded_slot(q, 0x148E)) {
                 f[6] = 1;
             }
         }

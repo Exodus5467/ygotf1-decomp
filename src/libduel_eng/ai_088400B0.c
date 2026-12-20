@@ -17,7 +17,7 @@ int CARD_IsNamedNeos(int id);
 void duel_088C4448(unsigned int, int, int);
 int duel_088D1BEC(unsigned int, int, int, int);
 int duel_088D189C(unsigned int, int, unsigned int, int);
-int duel_slot_e8170(unsigned int p, int z, int id);
+int duel_is_active_field_card_with_id(unsigned int p, int z, int id);
 int duel_0883FA64(unsigned int p, int id);
 
 int duel_088400B0(void)
@@ -151,7 +151,7 @@ int duel_088405C8(unsigned int p)
 
     for (; duel_w_08919608 <= 4; duel_w_08919608++) {
         z = duel_w_08919608;
-        if (!duel_slot_e8170(p, z, 0xFBD)) {
+        if (!duel_is_active_field_card_with_id(p, z, 0xFBD)) {
             continue;
         }
         duel_088C4448(p, z, CARD_UID(duel.players[p & 1].field[z].card));

@@ -49,9 +49,9 @@ int duel_slot_value_1909(unsigned int p, int z);
 unsigned int duel_slot_min_1130(unsigned int p, int z);
 int duel_slot_e68a0(unsigned int p, int z);
 unsigned int duel_slot_link_1a0c(unsigned int p, int z);
-int duel_slot_counter_1a90(unsigned int p, int z);
-int duel_slot_counter_1513(unsigned int p, int z);
-int duel_slot_counter_1439(unsigned int p, int z);
+int duel_count_slot_effect_code0x1a90(unsigned int p, int z);
+int duel_count_slot_effect_code0x1513(unsigned int p, int z);
+int duel_count_slot_effect_code0x1439(unsigned int p, int z);
 int field_get_card(unsigned int p, int z);
 int duel_zone_usable(unsigned int p, unsigned int z);
 int duel_zone_card_id(unsigned int p, int z, int i);
@@ -63,12 +63,12 @@ int duel_list_card_level(unsigned int p, int i);
 void duel_slot_markers(unsigned int p, int z, unsigned short (*out)[11]);
 int duel_08832D08(void);
 int duel_088B2094(void);
-void duel_0884C7C0(int i);
-int duel_0884C824(void);
+void duel_set_duel_pick_index(int i);
+int duel_get_duel_pick_entry_count(void);
 unsigned int duel_0884C830(int i);
-DuelCard *duel_0884C7EC(int i);
+DuelCard *duel_get_duel_pick_card_address_by_index(int i);
 unsigned int duel_0884C8E4(int i);
-void duel_0884CB8C(int i, int v);
+void duel_set_duel_pick_ordinal_by_index(int i, int v);
 void duel_088C936C(unsigned int p, int a, int b, int id, int opp);
 int duel_088C9878(unsigned int p, int z, int x, int y, int id, int opp);
 void duel_088C452C(unsigned int p, int n);
@@ -321,19 +321,19 @@ unsigned int dv_slot_link_1a0c(int side, int z)
     return duel_slot_link_1a0c(P(side), z);
 }
 
-int dv_slot_counter_1a90(int side, int z)
+int dd_get_slot_counter1a90(int side, int z)
 {
-    return duel_slot_counter_1a90(P(side), z);
+    return duel_count_slot_effect_code0x1a90(P(side), z);
 }
 
-int dv_slot_counter_1513(int side, int z)
+int dd_get_slot_counter1513(int side, int z)
 {
-    return duel_slot_counter_1513(P(side), z);
+    return duel_count_slot_effect_code0x1513(P(side), z);
 }
 
-int dv_slot_counter_1439(int side, int z)
+int dd_get_slot_counter1439(int side, int z)
 {
-    return duel_slot_counter_1439(P(side), z);
+    return duel_count_slot_effect_code0x1439(P(side), z);
 }
 
 int dv_field_card(int side, int z)
@@ -400,12 +400,12 @@ int dv_088B2094(void)
 
 void dv_0884C7C0(int i)
 {
-    duel_0884C7C0(i);
+    duel_set_duel_pick_index(i);
 }
 
 int dv_0884C824(void)
 {
-    return duel_0884C824();
+    return duel_get_duel_pick_entry_count();
 }
 
 unsigned int dv_0884C830(int i)
@@ -415,7 +415,7 @@ unsigned int dv_0884C830(int i)
 
 DuelCard *dv_0884C7EC(int i)
 {
-    return duel_0884C7EC(i);
+    return duel_get_duel_pick_card_address_by_index(i);
 }
 
 unsigned int dv_0884C8E4(int i)
@@ -425,7 +425,7 @@ unsigned int dv_0884C8E4(int i)
 
 void dv_0884CB8C(int i, int v)
 {
-    duel_0884CB8C(i, v);
+    duel_set_duel_pick_ordinal_by_index(i, v);
 }
 
 void dv_088C936C(int side, int a, int b, int id, int opp)

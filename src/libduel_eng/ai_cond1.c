@@ -22,7 +22,7 @@ int duel_08819FEC(DuelAct *a, int b);
 int duel_count_free_monster_zones(unsigned int p);
 int duel_hand_count_monsters(unsigned int p);
 int duel_08809B50(unsigned int p, int id, int a);
-DuelCard *duel_0884C7CC(void);
+DuelCard *duel_get_current_duel_pick_card_address(void);
 int duel_0884E5E0(DuelAct *a);
 int duel_0880A8AC(unsigned int p, unsigned int q);
 int duel_field_level(unsigned int p, int z);
@@ -132,7 +132,7 @@ int duel_ai_0881C3B0(DuelAct *a)
     unsigned int id;
 
     if (duel_08809B50(a->player, a->id, 0) >= 0) {
-        c = duel_0884C7CC();
+        c = duel_get_current_duel_pick_card_address();
         id = c->id;
         duel_08809FC4(1 - a->player, &x, &y, 0);
         if (CARD_GetAtk(id) > 1700 && CARD_GetAtk(id) > MAX(x, y) ||
@@ -148,7 +148,7 @@ int duel_ai_0881C3B0(DuelAct *a)
 
 int duel_ai_0881C4DC(DuelAct *a)
 {
-    if (duel_08809B50(a->player, a->id, 0) >= 0 && CARD_GetDef(duel_0884C7CC()->id) > 0x708) {
+    if (duel_08809B50(a->player, a->id, 0) >= 0 && CARD_GetDef(duel_get_current_duel_pick_card_address()->id) > 0x708) {
         return 1;
     }
     return 0;
@@ -162,7 +162,7 @@ int duel_ai_0881C538(DuelAct *a)
     int v;
 
     if (duel_08809B50(a->player, a->id, 0) >= 0 && duel_088086D4(a->id, duel_dlg_cards.unk0) == 0) {
-        id = duel_0884C7CC()->id;
+        id = duel_get_current_duel_pick_card_address()->id;
         switch (a->id) {
         case 0x14F7:
         case 0x1880:
@@ -193,11 +193,11 @@ int duel_ai_0881C6D4(DuelAct *a)
     unsigned int id;
 
     if (duel_08809B50(1 - a->player, a->id, 0) >= 0) {
-        id = duel_0884C7CC()->id;
+        id = duel_get_current_duel_pick_card_address()->id;
         v = MAX(CARD_GetAtk(id), CARD_GetDef(id));
     }
     if (duel_08809B50(a->player, a->id, 0) >= 0) {
-        id = duel_0884C7CC()->id;
+        id = duel_get_current_duel_pick_card_address()->id;
         duel_08809FC4(1 - a->player, &x, &y, 0);
         v = MAX(v, MAX(x, y));
         if (CARD_GetAtk(id) > 1700 && v <= CARD_GetDef(id) || CARD_GetFrame(id) == 1) {

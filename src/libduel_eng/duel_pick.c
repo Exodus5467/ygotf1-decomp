@@ -43,7 +43,7 @@ int duel_grave_card_usable(unsigned int p, unsigned int q, int i);
 int duel_zone_f_card_usable(unsigned int p, unsigned int q, int i);
 unsigned int duel_card_locate(unsigned int);
 
-unsigned int duel_0884C718(void)
+unsigned int duel_get_duel_pick_limit(void)
 {
     int k = duel_w_0891524C.kind;
     unsigned int r = 1;
@@ -62,32 +62,32 @@ unsigned int duel_0884C718(void)
     return MIN(r, duel_w_0891524C.n);
 }
 
-int duel_0884C7B8(void)
+int duel_is_request_flag50_set(void)
 {
     return duel_req_flag(0x32);
 }
 
-void duel_0884C7C0(int i)
+void duel_set_duel_pick_index(int i)
 {
     duel_w_0891524C.cur = i;
 }
 
-DuelCard *duel_0884C7CC(void)
+DuelCard *duel_get_current_duel_pick_card_address(void)
 {
     return &duel_w_0891524C.c[duel_w_0891524C.cur];
 }
 
-DuelCard *duel_0884C7EC(int i)
+DuelCard *duel_get_duel_pick_card_address_by_index(int i)
 {
     return &duel_w_0891524C.c[i];
 }
 
-unsigned int duel_0884C804(void)
+unsigned int duel_get_current_duel_pick_zone(void)
 {
     return duel_w_0891524C.where[duel_w_0891524C.cur].b.zone;
 }
 
-unsigned int duel_0884C824(void)
+unsigned int duel_get_duel_pick_entry_count(void)
 {
     return duel_w_0891524C.n;
 }
@@ -105,7 +105,7 @@ unsigned int duel_0884C830(int i)
     return duel_w_0891524C.c[i].id;
 }
 
-unsigned int duel_0884C8CC(int i)
+unsigned int duel_get_duel_pick_zone_by_index(int i)
 {
     return duel_w_0891524C.where[i].b.zone;
 }
@@ -187,34 +187,34 @@ unsigned int duel_0884C8E4(int i)
     return f;
 }
 
-void duel_0884CB8C(int i, int v)
+void duel_set_duel_pick_ordinal_by_index(int i, int v)
 {
     if (i < 0x200) {
         duel_w_0891524C.where[i].w = duel_w_0891524C.where[i].b.zone | (unsigned char)v << 8;
     }
 }
 
-int duel_0884CBC4(int i)
+int duel_get_duel_pick_ordinal_by_index(int i)
 {
     return duel_w_0891524C.where[i].w >> 8;
 }
 
-void duel_0884CBE0(int k)
+void duel_renumber_duel_pick_ordinals_after_removal(int k)
 {
     unsigned int i;
 
     for (i = 0; i < duel_w_0891524C.n; i++) {
-        int v = duel_0884CBC4(i);
+        int v = duel_get_duel_pick_ordinal_by_index(i);
 
         if (v == k) {
-            duel_0884CB8C(i, 0);
+            duel_set_duel_pick_ordinal_by_index(i, 0);
         } else if (v > k) {
-            duel_0884CB8C(i, v - 1);
+            duel_set_duel_pick_ordinal_by_index(i, v - 1);
         }
     }
 }
 
-void duel_0884CC68(int k)
+void duel_select_duel_pick_index_by_ordinal(int k)
 {
     unsigned int i;
 
@@ -227,7 +227,7 @@ void duel_0884CC68(int k)
     duel_w_0891524C.cur = -1;
 }
 
-DuelCard *duel_0884CCBC(int k)
+DuelCard *duel_get_duel_pick_card_address_by_ordinal(int k)
 {
     unsigned int i;
 
@@ -239,7 +239,7 @@ DuelCard *duel_0884CCBC(int k)
     return &duel_w_0891524C.c[i];
 }
 
-unsigned int duel_0884CD24(void)
+unsigned int duel_advance_duel_random_state(void)
 {
     duel_089195C8 = duel_089195C8 * 0x343FD + 0x269EC3;
     return duel_089195C8 >> 16 & 0x7FFF;
@@ -247,7 +247,7 @@ unsigned int duel_0884CD24(void)
 
 int duel_rand(int n)
 {
-    return (unsigned int)(n * duel_0884CD24()) >> 15;
+    return (unsigned int)(n * duel_advance_duel_random_state()) >> 15;
 }
 
 int duel_0884CD88(unsigned int p, int z)

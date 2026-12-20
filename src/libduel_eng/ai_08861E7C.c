@@ -22,7 +22,7 @@ void duel_088359E8(unsigned int p, int id, int (*fn)(DuelAct *a, unsigned int p,
 unsigned short *CARD_GetCardName(int id);
 void duel_wfmt_s(unsigned short *dst, int fmt, unsigned short *arg);
 void duel_0884ACD8(unsigned int p, int msg);
-int duel_08835AC0(void);
+int duel_is_global7d4c8_set_and_state11(void);
 int duel_field_base_atk(unsigned int p, int z);
 int duel_field_level(unsigned int p, int z);
 int duel_field_atk(unsigned int p, int z);
@@ -201,7 +201,7 @@ int duel_088622B8(DuelAct *a, int b)
         duel_w_08914904++;
         return 0;
     case 1:
-        if (duel_08835AC0() != 0) {
+        if (duel_is_global7d4c8_set_and_state11() != 0) {
             p = duel_w_0891964C;
             z = duel_w_08919650 + duel_w_08919654;
             switch (a->id) {

@@ -141,7 +141,7 @@ int duel_count_faceup_skip(unsigned int p, int id, int skip)
     return n;
 }
 
-int duel_card_check_9148(unsigned int p, int id)
+int duel_count_face_up_field_cards_without_excluded_slot(unsigned int p, int id)
 {
     return duel_count_faceup_skip(p, id, -1);
 }

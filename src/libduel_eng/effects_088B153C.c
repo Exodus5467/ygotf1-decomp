@@ -10,7 +10,7 @@ typedef struct DuelRitual {             /* 4 */
 
 extern DuelRitual duel_rituals[];       /* 0x0891291C */
 
-int duel_card_e5b88(int id, int kind);
+int duel_card_has_attribute(int id, int kind);
 int duel_card_protected(int id, int uid);
 int CARD_IsMonster(int id);
 int duel_list_card_level(unsigned int p, int i);
@@ -33,9 +33,9 @@ int duel_088B153C(unsigned int id, int i)
     }
     switch (id) {
     case 0x1698:
-        return duel_card_e5b88(r->monster, 2);
+        return duel_card_has_attribute(r->monster, 2);
     case 0x1716:
-        return duel_card_e5b88(r->monster, 5);
+        return duel_card_has_attribute(r->monster, 5);
     }
     return 0;
 }

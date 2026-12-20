@@ -4,7 +4,7 @@
 
 extern unsigned int duel_w_08919608;
 
-int duel_slot_e8170(unsigned int p, int z, int id);
+int duel_is_active_field_card_with_id(unsigned int p, int z, int id);
 int duel_0884F30C(unsigned int a, unsigned short uid, unsigned int b);
 int field_get_card(unsigned int, int);
 void duel_088CC1D0(unsigned int p, int z, int a);
@@ -23,7 +23,7 @@ int duel_08843858(unsigned int p, int id)
 
     for (; duel_w_08919608 < 5; duel_w_08919608++) {
         z = duel_w_08919608;
-        if (duel_slot_e8170(p, z, id) != 0
+        if (duel_is_active_field_card_with_id(p, z, id) != 0
             && duel_0884F30C((p << 31 & 0x80000000) | 0x4200000 | (z << 16 & 0x1F0000) | (id & 0xFFFF),
                              CARD_UID(duel.players[p & 1].field[z].card), 0) != 0) {
             duel_w_08919608++;
@@ -39,7 +39,7 @@ int duel_08843998(unsigned int p, int id)
 
     for (; duel_w_08919608 <= 5; duel_w_08919608++) {
         z = duel_w_08919608 + 5;
-        if (duel_slot_e8170(p, z, id) != 0
+        if (duel_is_active_field_card_with_id(p, z, id) != 0
             && duel_0884F30C((p << 31 & 0x80000000) | 0x4200000 | (z << 16 & 0x1F0000) | (id & 0xFFFF),
                              CARD_UID(duel.players[p & 1].field[z].card), 0) != 0) {
             duel_w_08919608++;
@@ -135,7 +135,7 @@ int duel_08843D9C(unsigned int p)
 
     for (; duel_w_08919608 <= 4; duel_w_08919608++) {
         z = duel_w_08919608;
-        if (duel_slot_e8170(p, z, 0x1338) != 0 && duel_count_monsters(p) == 1) {
+        if (duel_is_active_field_card_with_id(p, z, 0x1338) != 0 && duel_count_monsters(p) == 1) {
             duel_088C4448(p, z, CARD_UID(duel.players[p & 1].field[z].card));
             if (duel.players[p & 1].field[z].pos == 0) {
                 duel_088C9878(p, z, 0, 0, 0x1338, 0);

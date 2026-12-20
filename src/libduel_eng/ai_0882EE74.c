@@ -14,7 +14,7 @@ extern unsigned short duel_w_089147E8[]; /* duel_chain.uids */
 extern int duel_w_089149F0;            /* count of duel_chain.ids */
 extern unsigned int duel_w_089149F8;   /* materials picked */
 
-int duel_08835AC0(void);
+int duel_is_global7d4c8_set_and_state11(void);
 int duel_host_call(int, int, unsigned int, int);
 int duel_0884AD18(int msg);
 void duel_wfmt_d();
@@ -32,7 +32,7 @@ void duel_088C7BA4(void);
 void duel_088C7CF0(void);
 int duel_088D1608(int p, int z, int flags);
 void duel_0884C588(unsigned int, int, int, int);
-DuelCard *duel_0884CCBC(int i);
+DuelCard *duel_get_duel_pick_card_address_by_ordinal(int i);
 void duel_088CB400(unsigned int, DuelCard*, int);
 int duel_08827544(int id);
 int duel_slot_has_effect(unsigned int p, int z, int id);
@@ -239,7 +239,7 @@ int duel_0882F320(void)
         duel_summon.step = 1;
         return 0;
     case 1:
-        if (duel_08835AC0() != 0) {
+        if (duel_is_global7d4c8_set_and_state11() != 0) {
             duel_summon.locs[duel_summon.n++] = (unsigned char)duel_w_0891964C | (unsigned char)(duel_w_08919650 + duel_w_08919654) << 8;
             max = duel_summon.id != 0x19C8 ? 3 : 2;
             if (((volatile DuelSummon *)&duel_summon)->n >= max) {

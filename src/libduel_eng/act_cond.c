@@ -54,7 +54,7 @@ int CARD_IsThisCantDisableCard(int id);
 int CARD_IsOnePlayerTargetCard(int id);
 int CARD_GetIcon(int);
 unsigned int duel_field_type(unsigned int p, int z);
-int duel_card_check_9148(unsigned int p, int id);
+int duel_count_face_up_field_cards_without_excluded_slot(unsigned int p, int id);
 int duel_sum_e68a0(unsigned int p);
 int duel_088613D8(DuelAct *a);
 int duel_088770C0(DuelAct *a, DuelAct *b);
@@ -107,7 +107,7 @@ int duel_hand_can_discard(unsigned int p, int n, int uid, int monster, int type1
     return !(n > 0);
 }
 
-int duel_0886CD1C(DuelAct *a, unsigned int p)
+int duel_count_available_monster_zones_for_second_argument(DuelAct *a, unsigned int p)
 {
     return duel_count_free_monster_zones(p);
 }
@@ -142,7 +142,7 @@ int duel_0886CE38(DuelAct *a, int b)
 {
     unsigned int p = a->player ^ a->opp;
 
-    if (duel_0886CD1C(a, p) == 0) {
+    if (duel_count_available_monster_zones_for_second_argument(a, p) == 0) {
         return 0;
     }
     return duel_phase_ok2(p) != 0;
@@ -152,7 +152,7 @@ int duel_0886CE90(DuelAct *a, int b)
 {
     unsigned int p = a->player ^ a->opp;
 
-    if (duel_0886CD1C(a, p) == 0) {
+    if (duel_count_available_monster_zones_for_second_argument(a, p) == 0) {
         return 0;
     }
     if (duel_phase_ok2(p) == 0) {
@@ -312,7 +312,7 @@ int duel_0886D4C4(DuelAct *a)
     if (a->kind == 2) {
         return 1;
     }
-    return duel_0886CD1C(a, 1 - a->player) != 0;
+    return duel_count_available_monster_zones_for_second_argument(a, 1 - a->player) != 0;
 }
 
 int duel_0886D50C(DuelAct *a)
@@ -388,7 +388,7 @@ int duel_0886D754(DuelAct *a)
     if (a->kind != 0x23 && (duel.players[a->player & 1].flags >> 16 & 1)) {
         return 0;
     }
-    if (duel_0886CD1C(a, a->player) < need) {
+    if (duel_count_available_monster_zones_for_second_argument(a, a->player) < need) {
         return 0;
     }
     return duel_phase_ok2(a->player) != 0;
@@ -684,7 +684,7 @@ int duel_0886E35C(DuelAct *a)
     if (duel_count_monsters(p) == 0) {
         return 0;
     }
-    return duel_0886CD1C(a, a->player) != 0;
+    return duel_count_available_monster_zones_for_second_argument(a, a->player) != 0;
 }
 
 int duel_0886E3F0(DuelAct *a)
@@ -910,7 +910,7 @@ int duel_0886E784(DuelAct *a, DuelAct *b)
         }
         return CARD_GetIcon(b->id) == 4 ? 1 : 0;
     case 0x1960:
-        return duel_card_check_9148(a->player, 0x18A6) > 0;
+        return duel_count_face_up_field_cards_without_excluded_slot(a->player, 0x18A6) > 0;
     case 0x148C: /* a spell of the opponent during his turn */
         if (duel_turn_player == 1 - (a->player ^ a->opp) && (b->player ^ b->opp) != (a->player ^ a->opp) &&
             CARD_GetType(b->id) == 0x16) {

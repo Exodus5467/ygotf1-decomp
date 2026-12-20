@@ -21,7 +21,7 @@ int duel_count_free_monster_zones(unsigned int p);
 int duel_count_monsters_fn(unsigned int p, int (*fn)(int id));
 int CARD_IsNamedDemon(int id);
 int CARD_GetThisMonstersWeapon(int id);
-int duel_card_check_9148(unsigned int p, int id);
+int duel_count_face_up_field_cards_without_excluded_slot(unsigned int p, int id);
 int duel_count_monsters(unsigned int p);
 int duel_08827934(unsigned int p, int id);
 int CARD_IsNamedEHero(int id);
@@ -151,7 +151,7 @@ unsigned int duel_08827DA4(unsigned int p, int uid, int mode, int tribute)
         break;
     case 0x158B:
     case 0x160F:
-        if (duel_card_check_9148(p, id) != 0) {
+        if (duel_count_face_up_field_cards_without_excluded_slot(p, id) != 0) {
             sum = 0;
         }
         break;
@@ -161,7 +161,7 @@ unsigned int duel_08827DA4(unsigned int p, int uid, int mode, int tribute)
     case 0x164D:
     case 0x164E:
     case 0x164F:
-        if (duel_card_check_9148(p, CARD_GetThisMonstersWeapon(id)) == 0) {
+        if (duel_count_face_up_field_cards_without_excluded_slot(p, CARD_GetThisMonstersWeapon(id)) == 0) {
             sum = 0;
         }
         break;
@@ -409,7 +409,7 @@ check:
         break;
     case 0x164C:
         if (duel_count_free_monster_zones(p) != 0 && duel.players[p & 1].n_hand < 2 &&
-            duel_card_check_9148(p, 0x165E) != 0) {
+            duel_count_face_up_field_cards_without_excluded_slot(p, 0x165E) != 0) {
             r |= 4;
         }
         break;
@@ -495,7 +495,7 @@ check:
         }
         break;
     case 0x14FC:
-        if (duel_count_free_monster_zones(p) != 0 && duel_card_check_9148(p, 0x1414) != 0) {
+        if (duel_count_free_monster_zones(p) != 0 && duel_count_face_up_field_cards_without_excluded_slot(p, 0x1414) != 0) {
             r |= 4;
         }
         break;

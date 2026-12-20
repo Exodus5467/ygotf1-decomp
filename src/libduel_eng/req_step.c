@@ -67,7 +67,7 @@ void duel_wfmt_s(unsigned short *dst, int fmt, unsigned short *arg);
 void duel_0884AD18(unsigned short *msg);
 void duel_0884ACD8(unsigned int p, int msg);
 void duel_0884AD2C(unsigned short *msg, int kind);
-int duel_0884B08C(void);
+int duel_is_request_flag49_set(void);
 void duel_wcscpy(unsigned short *dst, unsigned short *src);
 void duel_wcscat(unsigned short *dst, unsigned short *src);
 unsigned short *CARD_GetCardName(int id);
@@ -86,7 +86,7 @@ extern int duel_phase;                 /* 0x089195DC = duel.phase */
 extern int duel_w_089195FC;
 extern int duel_w_08919600;
 
-void duel_0884CD24(void);
+void duel_advance_duel_random_state(void);
 void duel_0884DA24(int a, int b);
 
 extern int duel_ids_08911D2C[5];
@@ -1154,7 +1154,7 @@ void duel_req_host_37(void)
     unsigned int w = duel_req.w;
 
     if (duel_req_step == 0) {
-        duel_0884CD24();
+        duel_advance_duel_random_state();
         duel_host_call(0x37, (unsigned short)((p & 0xFF) | (arg & 0xFF) << 8), (unsigned short)((lo & 0xFF) | (hi & 0xFF) << 8), w);
         duel_req_step++;
     } else if (duel_req_flag(0x37) == 0) {
@@ -1172,7 +1172,7 @@ void duel_req_host_38(void)
     arg = duel_req.arg;
     loc = *(unsigned short *)&duel_req.loc;
     if (duel_req_step == 0) {
-        duel_0884CD24();
+        duel_advance_duel_random_state();
         duel_host_call(0x38, p, arg, loc);
         duel_req_step++;
     } else if (duel_req_flag(0x38) == 0) {
@@ -1332,7 +1332,7 @@ void duel_req_message(void)
             duel_0884ACD8(duel_view_player, msg);
         }
     }
-    if (duel_0884B08C() == 0) {
+    if (duel_is_request_flag49_set() == 0) {
         duel_busy_0891523C = 0;
     }
 }

@@ -14,8 +14,8 @@ int duel_088087C0(unsigned int p, int id, int a);
 int duel_088087C0(unsigned int p, int id);
 #define duel_088087C0(a0, a1, a2) duel_088087C0(a0, a1) /* port: the definition takes 2 arguments, the rest are not read */
 #endif
-void duel_0884C7C0(int i);
-void duel_0884CB8C(int i, int v);
+void duel_set_duel_pick_index(int i);
+void duel_set_duel_pick_ordinal_by_index(int i, int v);
 int duel_count_field_all(unsigned int p);
 int duel_rand(int n);
 int duel_hand_revealed(unsigned int p);
@@ -65,8 +65,8 @@ int duel_08809B50(unsigned int p, int id, int a)
     if (i < 0) {
         return -1;
     }
-    duel_0884C7C0(i);
-    duel_0884CB8C(i, 1);
+    duel_set_duel_pick_index(i);
+    duel_set_duel_pick_ordinal_by_index(i, 1);
     duel_w_08919624 = 1;
     return i;
 }
@@ -84,8 +84,8 @@ int duel_08809BE8(unsigned int p, int id, int a, int n)
         if (j < 0) {
             break;
         }
-        duel_0884C7C0(j);
-        duel_0884CB8C(j, i + 1);
+        duel_set_duel_pick_index(j);
+        duel_set_duel_pick_ordinal_by_index(j, i + 1);
     }
     duel_w_08919624 = i;
     return i;
@@ -113,8 +113,8 @@ int duel_08809CA8(unsigned int p, int id, int a, int n)
         if (j < 0) {
             break;
         }
-        duel_0884C7C0(j);
-        duel_0884CB8C(j, i + 1);
+        duel_set_duel_pick_index(j);
+        duel_set_duel_pick_ordinal_by_index(j, i + 1);
     }
     duel_w_08919624 = i;
     return i;

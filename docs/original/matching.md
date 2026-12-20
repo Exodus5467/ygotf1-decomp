@@ -1293,7 +1293,7 @@ Bateram `dmgr_partner_update` (gêmea de `tpartner_update`; `dmgr_partner_draw` 
   reproduz assim: `field_get_card` K&R leva `duel_08844C2C` de 68 a 50 e nenhum cast faz o mesmo.
 - Não unificáveis sem mexer em código que bate (ficam para o port): `duel_grave_find_uid`/`duel_f_find_uid`
   (`duel_0884C8E4` só bate com as declarações K&R `unsigned int f();`; o retorno `int`/`unsigned` muda os testes
-  `>= 0`), `duel_0886B0E4` (`duel_0884F30C` passa `uid` int sem `andi`), `duel_count_free_monster_zones`,
+  `>= 0`), `duel_check_request` (`duel_0884F30C` passa `uid` int sem `andi`), `duel_count_free_monster_zones`,
   `duel_slot_value_1909`, `duel_088D1438`, `duel_0884F91C`, `duel_0884AF68` (a definição ou um `@asm` piora), as de
   aridade diferente da definição (`duel_088619C4`, `duel_0886191C`, `duel_08861964`, `duel_0883F174`,
   `duel_ai_088204A8`) e os K&R/sem assinatura comum da rodada 15.
@@ -2124,7 +2124,7 @@ tabelas de saltos são contíguas: `@rodata 0x08834DB4`), `st_chr_update` (15 ->
   separado nos `case 1`/`case 27` além do modo sem limpeza; um `return` artificial liga o modo mas não separa os
   corpos — família "outras builds do mwcc"), `st_fld_place_chrs`/`fbm_input` (pilha e ordem dos stores, não tentadas
   a fundo).
-## Rodada 25 (`engR2`: `duel_088482F8`, cálculo da batalha em `battle_calc.c`)
+## Rodada 25 (`engR2`: `duel_run_duel_routine_with_second_argument_zero`, cálculo da batalha em `battle_calc.c`)
 
 Reescrita do asm de uma função de 10,7 KB (nunca tentada): 2543 -> 20 palavras com os helpers `static inline`
 (o asm_try antigo dava 1138 porque os helpers `static` não eram expandidos e só 4,7 KB eram comparados). A lógica
@@ -2304,7 +2304,7 @@ desvio de 3 instruções no meio vira 1000 palavras); usar o número de linhas `
   `bnezl; li` do original; `switch (id) { case 0x1596: case 0x1598: ...; break; }` para `beql; beq; nop; b`;
   `if (unk480 > 1) prev = a - 1; else prev = 0;` para o `bnez` com o `prev = 0` fora de linha.
 
-## Rodada 26 (`engS1`): `duel_088482F8` bate (contador e ponteiro de laço trocados)
+## Rodada 26 (`engS1`): `duel_run_duel_routine_with_second_argument_zero` bate (contador e ponteiro de laço trocados)
 
 As 20 palavras da rodada 25 (laço do `case 0x13CB` nas duas cópias: o original põe o contador em `a0` e o
 ponteiro em `a1`) saem com um **ponteiro explícito declarado antes do contador, no nível do helper**:
@@ -3393,7 +3393,7 @@ Nove entradas antigas batendo, uma a 4 instruções. Em nenhuma a causa era orde
      `volatile` de `CHAIN_F8` e acertam a ordem `sh`/`lw` (101 -> 89). Um struct de sobreposição com cast
      (`((struct X *)&duel_chain)->f`) NÃO serve: o mwcc une a base e o código encolhe; têm de ser campos de verdade;
   2. um temporário anônimo que atravessa uma chamada (o bit `owner` do `CARD_UID(*f())`, que chama `f` duas vezes)
-     pertencia a uma variável: `y = CARD_UID(*duel_0884C7CC()); duel_chain.unk69c = y;` moveu TODOS os `$s` para o
+     pertencia a uma variável: `y = CARD_UID(*duel_get_current_duel_pick_card_address()); duel_chain.unk69c = y;` moveu TODOS os `$s` para o
      lugar (87 -> 13). Testar cada local da função como destino (`k`, `id`, `x`, `y`): só um serve;
   3. valor num registrador de argumento (`a0`) com os `lui` dos dois globais adiantados = a mesma variável recebe o
      global seguinte e vai como argumento: `y = duel_chain.unk698; if (duel_088A6B5C(p, y) == 0)` (7 -> 0); índice

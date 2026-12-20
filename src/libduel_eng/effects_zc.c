@@ -23,8 +23,8 @@ void duel_088C8B70(unsigned int p, unsigned short loc, unsigned short t);
 int duel_088BFF78(unsigned int, int, int);
 void duel_0884ACD8(unsigned int p, void *msg);
 void duel_0884C588(unsigned int, int, int, int);
-unsigned int duel_0884C804(void);
-DuelCard *duel_0884C7CC(void);
+unsigned int duel_get_current_duel_pick_zone(void);
+DuelCard *duel_get_current_duel_pick_card_address(void);
 void duel_088CC178(unsigned int p, int z, int a);
 int duel_slot_effect_with(unsigned int, int, int, int);
 void duel_088C44E4(unsigned int p, int id);
@@ -151,7 +151,7 @@ int duel_0888F82C(DuelAct *a)
         duel_0884C588((int)a->player, 6, (int)a->id, cid);
         return 0x7E;
     case 0x7E:
-        switch (duel_0884C804()) {
+        switch (duel_get_current_duel_pick_zone()) {
         case 0xB:
             return 0x7D;
         case 0xD:
@@ -159,7 +159,7 @@ int duel_0888F82C(DuelAct *a)
         }
         return 0;
     case 0x7D:
-        uid = CARD_UID(*duel_0884C7CC());
+        uid = CARD_UID(*duel_get_current_duel_pick_card_address());
         duel_088CC178(p, z, n + 1);
         duel_088CB728(p, 0xB, uid, p, s, 1, 0);
         duel_cmd((p ? 0x8000 : 0) | 0x5F, n + 1, s, 0);

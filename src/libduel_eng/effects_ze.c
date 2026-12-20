@@ -15,7 +15,7 @@ int duel_phase_ok2();
 int duel_088BFF78(unsigned int, int, int);
 void duel_0884ACD8(unsigned int p, void *msg);
 void duel_0884C588(unsigned int, int, int, int);
-DuelCard *duel_0884C7CC(void);
+DuelCard *duel_get_current_duel_pick_card_address(void);
 void duel_088263A8(unsigned int p, DuelCard *c, int a, unsigned int b);
 int duel_count_tributable_except(unsigned int p, unsigned int except);
 void duel_088328B8(unsigned int p, unsigned short a, int b);
@@ -38,7 +38,7 @@ int duel_st_affects(unsigned int p, int z, unsigned int q, int sz);
 int duel_slot_can_act(unsigned int p, unsigned int z, int x, int y);
 void duel_088C8DC4(int loc, unsigned short t);
 int CARD_IsThisReverseMonster(int);
-int duel_08835AC0(void);
+int duel_is_global7d4c8_set_and_state11(void);
 void duel_088D147C(DuelAct *a, unsigned int p, int z);
 int duel_0884E5E0(DuelAct *a);
 void duel_088359E8(unsigned int p, int id, int (*fn)(DuelAct *a, unsigned int p, int z));
@@ -88,7 +88,7 @@ int duel_08890820(DuelAct *a)
         duel_0884C588(a->player, 6, a->id, 0);
         return 0x7D;
     case 0x7D:
-        duel_088263A8(a->player, duel_0884C7CC(), 1, a->id << 16);
+        duel_088263A8(a->player, duel_get_current_duel_pick_card_address(), 1, a->id << 16);
         return 0;
     }
     return 0;
@@ -313,7 +313,7 @@ int duel_0889117C(DuelAct *a)
         duel_088359E8(a->player, a->id, duel_0884E440);
         return 0x7F;
     case 0x7F:
-        if (duel_08835AC0() != 0) {
+        if (duel_is_global7d4c8_set_and_state11() != 0) {
             duel_088D147C(a, duel_w_0891964C, duel_w_08919650 + duel_w_08919654);
             return 0;
         }

@@ -30,7 +30,7 @@ int duel_088C7548(unsigned int p, unsigned int i, int x);
 void duel_0884F398(unsigned int code, int b);
 void duel_0884F654(unsigned int code, int b, int c);
 int duel_088C9878(unsigned int p, int z, int x, int y, int id, int opp);
-DuelCard *duel_0884C7CC(void);
+DuelCard *duel_get_current_duel_pick_card_address(void);
 void duel_0884C588(unsigned int, int, int, int);
 void duel_0884ACD8(unsigned int p, int msg);
 void duel_0884AD18(int msg);
@@ -41,7 +41,7 @@ unsigned int CARD_GetType(int);
 int CARD_IsMonster(int id);
 int duel_can_place_st(unsigned int p, int id);
 int duel_0886AFF8(unsigned int p, int i, int id);
-int duel_df664(unsigned int p);
+int duel_is_player_action_allowed_under_locks(unsigned int p);
 int duel_card_e59b0(int id);
 int CARD_IsThisSpecialSummonMonster(int id);
 int duel_08828740(unsigned int, int);
@@ -117,7 +117,7 @@ void duel_088348BC(int a, unsigned int p, int b)
         duel_w_08919644++;
         break;
     case 2:
-        duel_088367A8(p, b, duel_0884C7CC()->id, duel_0884C7CC()->owner + (duel_0884C7CC()->uid_hi << 1));
+        duel_088367A8(p, b, duel_get_current_duel_pick_card_address()->id, duel_get_current_duel_pick_card_address()->owner + (duel_get_current_duel_pick_card_address()->uid_hi << 1));
         duel_w_08919638 = 0;
         break;
     }
@@ -174,7 +174,7 @@ unsigned int duel_08834A84(int id, unsigned int p, int i)
                 if (duel_0886AFF8(p, i, id)) {
                     r |= 8;
                 }
-                if (duel_df664(p) && !duel_card_e59b0(id)) {
+                if (duel_is_player_action_allowed_under_locks(p) && !duel_card_e59b0(id)) {
                     r |= 0x80;
                 }
             } else {
@@ -192,7 +192,7 @@ unsigned int duel_08834A84(int id, unsigned int p, int i)
                 duel_err = 2;
                 r |= duel_08828740(p, uid);
             }
-            if (CARD_IsThisMagicSetMonster(id) && duel_can_place_st(p, id) && duel_df664(p)) {
+            if (CARD_IsThisMagicSetMonster(id) && duel_can_place_st(p, id) && duel_is_player_action_allowed_under_locks(p)) {
                 r |= 0x80;
             }
             if (CARD_IsEffectiveMonsterInHand(id) && duel_0886AFF8(p, i, id)) {
@@ -539,7 +539,7 @@ void duel_08835A54(unsigned int p, int a, int (*fn)())
     }
 }
 
-int duel_08835AC0(void)
+int duel_is_global7d4c8_set_and_state11(void)
 {
     return duel_w_08919638 != 0 && duel_w_08919640 == 0xB;
 }

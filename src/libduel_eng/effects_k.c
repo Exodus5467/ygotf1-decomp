@@ -29,7 +29,7 @@ void duel_088C87A8(unsigned int p, int z, unsigned short id, unsigned short a, u
 void duel_088C87D8(DuelAct *a, unsigned int p, int z, unsigned short id, int b, int c);
 void duel_0884ACD8(unsigned int p, int msg);
 void duel_088359E8(unsigned int p, int id, int (*fn)());
-int duel_08835AC0(void);
+int duel_is_global7d4c8_set_and_state11(void);
 void duel_088D147C(DuelAct *a, int b, int c);
 void duel_088C452C(unsigned int p, int n);
 void duel_088CBAA4(unsigned int, int, int);
@@ -38,7 +38,7 @@ int duel_0886CE90(DuelAct *a, int b);
 int duel_count_free_monster_zones(unsigned int p);
 int duel_088BFF78(unsigned int, int, int);
 void duel_0884C588(unsigned int, int, int, int);
-DuelCard *duel_0884CCBC(int i);
+DuelCard *duel_get_duel_pick_card_address_by_ordinal(int i);
 void duel_088C7CF0(void);
 void duel_088C7BA4(void);
 int duel_0884E4E4(DuelAct *a);
@@ -103,7 +103,7 @@ int duel_eff_fc114(DuelAct *a, int b)
                 duel_088359E8(a->player, a->id, duel_08856754);
                 return 0x7D;
             case 0x7D:
-                if (duel_08835AC0()) {
+                if (duel_is_global7d4c8_set_and_state11()) {
                     duel_088D147C(a, duel_w_0891964C, duel_w_08919650 + duel_w_08919654);
                     return 0;
                 }
@@ -179,7 +179,7 @@ int duel_eff_fc534(DuelAct *a, int b)
     case 0x7D:
         if (a->w[0] < a->w[1]) {
             duel_w_089148FC = duel_pick_monster_zone(q);
-            duel_088263A8(q, duel_0884CCBC(a->w[0] + 1), 1, a->id << 16);
+            duel_088263A8(q, duel_get_duel_pick_card_address_by_ordinal(a->w[0] + 1), 1, a->id << 16);
             return 0x7C;
         }
         duel_088C7CF0();

@@ -2,7 +2,7 @@
 // @data 0x0890794C-0x08907968
 /* Summoning a monster (duel_summon): the step machines that pick the tributes and pay the costs of
    each kind of summon. The player (or the computer) picks a zone with duel_08835978 /
-   duel_0881956C and a zone filter (ai_0882A23C.c); duel_08835AC0 tells whether a zone was picked
+   duel_0881956C and a zone filter (ai_0882A23C.c); duel_is_global7d4c8_set_and_state11 tells whether a zone was picked
    (duel_w_0891964C player, duel_w_08919650 + duel_w_08919654 zone). Return: 1 done, 0 continue,
    -1 cancelled. */
 #include "duel.h"
@@ -13,7 +13,7 @@ extern int duel_w_0891964C;            /* picked player */
 extern int duel_w_08919650;            /* picked zone */
 extern int duel_w_08919654;
 
-int duel_08835AC0(void);
+int duel_is_global7d4c8_set_and_state11(void);
 int duel_host_call(int, int, unsigned int, int);
 int duel_0884AD18(int msg);
 void duel_wfmt_d(unsigned short *dst, int fmt, int n);
@@ -116,7 +116,7 @@ int duel_summon_tributes(void)
         duel_summon.step++;
         return 0;
     case 0x20:
-        if (duel_08835AC0() != 0) {
+        if (duel_is_global7d4c8_set_and_state11() != 0) {
             p = duel_w_0891964C;
             z = duel_w_08919650 + duel_w_08919654;
             duel_host_call(0x28, p, z, CARD_UID(duel.players[p & 1].field[z].card));
@@ -171,7 +171,7 @@ int duel_summon_tributes(void)
         duel_summon.step++;
         return 0;
     case 0x16:
-        if (duel_08835AC0() != 0) {
+        if (duel_is_global7d4c8_set_and_state11() != 0) {
             p = duel_w_0891964C;
             z = duel_w_08919650 + duel_w_08919654;
             duel_host_call(0x28, p, z, CARD_UID(duel.players[p & 1].field[z].card));
@@ -224,7 +224,7 @@ int duel_summon_tributes(void)
         duel_summon.step++;
         return 0;
     case 0xC:
-        if (duel_08835AC0() != 0) {
+        if (duel_is_global7d4c8_set_and_state11() != 0) {
             p = duel_w_0891964C;
             z = duel_w_08919650 + duel_w_08919654;
             duel_host_call(0x28, p, z, CARD_UID(duel.players[p & 1].field[z].card));
@@ -334,7 +334,7 @@ int duel_0882BBB4(void)
             return 0;
         }
     case 2:
-        if (duel_08835AC0() != 0) {
+        if (duel_is_global7d4c8_set_and_state11() != 0) {
             p = duel_w_0891964C;
             z = duel_w_08919650 + duel_w_08919654;
             duel_088C4448(p, z, CARD_UID(duel.players[p & 1].field[z].card));
@@ -407,7 +407,7 @@ int duel_0882C0C0(void)
         duel_summon.step++;
         return 0;
     case 1:
-        if (duel_08835AC0() != 0) {
+        if (duel_is_global7d4c8_set_and_state11() != 0) {
             p = duel_w_0891964C;
             z = duel_w_08919650 + duel_w_08919654;
             duel_host_call(0x28, p, z, CARD_UID(duel.players[p & 1].field[z].card));
@@ -441,7 +441,7 @@ int duel_0882C270(void)
             duel_summon.step++;
             return 0;
         case 1:
-            if (duel_08835AC0() != 0) {
+            if (duel_is_global7d4c8_set_and_state11() != 0) {
                 p = duel_w_0891964C;
                 z = duel_w_08919650 + duel_w_08919654;
                 duel_host_call(0x28, p, z, CARD_UID(duel.players[p & 1].field[z].card));
@@ -483,7 +483,7 @@ int duel_0882C400(void)
         duel_summon.step++;
         return 0;
     case 2:
-        if (duel_08835AC0() != 0) {
+        if (duel_is_global7d4c8_set_and_state11() != 0) {
             p = duel_w_0891964C;
             z = duel_w_08919650 + duel_w_08919654;
             duel_host_call(0x28, p, z, CARD_UID(duel.players[p & 1].field[z].card));
@@ -518,7 +518,7 @@ int duel_0882C62C(void)
         duel_summon.step++;
         return 0;
     case 1:
-        if (duel_08835AC0() != 0) {
+        if (duel_is_global7d4c8_set_and_state11() != 0) {
             p = duel_w_0891964C;
             z = duel_w_08919650 + duel_w_08919654;
             i = duel_hand_find_name(duel_summon.player, 0x15A3);
@@ -550,7 +550,7 @@ int duel_0882C7B8(void)
         duel_summon.step++;
         return 0;
     case 1:
-        if (duel_08835AC0() != 0) {
+        if (duel_is_global7d4c8_set_and_state11() != 0) {
             duel_088D1608(duel_w_0891964C, duel_w_08919650 + duel_w_08919654, 0);
             duel_summon.step++;
             return 0;
@@ -581,7 +581,7 @@ int duel_0882C8C0(void)
         duel_summon.step++;
         return 0;
     case 1:
-        if (duel_08835AC0() != 0) {
+        if (duel_is_global7d4c8_set_and_state11() != 0) {
             p = duel_w_0891964C;
             z = duel_w_08919650 + duel_w_08919654;
             duel_host_call(0x28, p, z, CARD_UID(duel.players[p & 1].field[z].card));

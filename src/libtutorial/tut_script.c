@@ -75,7 +75,7 @@ typedef struct TutDuelView {     /* the fields of libduel_eng's Duel used here (
     int busy3808;                /* +0x3808 */
 } TutDuelView;
 
-typedef struct TutReqView {      /* duel_get_14a30 */
+typedef struct TutReqView {      /* duel_get_duel_request_buffer */
     unsigned char pad0[0x808];
     int n808;
     int n80c;
@@ -103,7 +103,7 @@ extern unsigned short tut_answer; /* 0x08817928 */
 extern unsigned short tut_watch;  /* 0x0881792A card watched by the $1..$4 variables */
 extern int tut_reset_pending;    /* 0x0881792C */
 
-void *duel_get_14a30(void);
+void *duel_get_duel_request_buffer(void);
 TutDuelView *duel_get(void);
 int duel_net_cmd();
 void duel_08835F34(unsigned int p, int z, int i, int k);
@@ -157,7 +157,7 @@ void duel_w624_set_thunk(int v);
 
 void *tut_duel_req(void)
 {
-    return duel_get_14a30();
+    return duel_get_duel_request_buffer();
 }
 
 TutDuelView *tut_duel(void)

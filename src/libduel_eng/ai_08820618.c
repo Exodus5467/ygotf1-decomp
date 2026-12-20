@@ -41,14 +41,14 @@ int duel_0880A8AC(unsigned int p, unsigned int q);
 int duel_088BFFD8(unsigned int p, int id, int i);
 int duel_08828740(unsigned int, int);
 int duel_088BFF78(unsigned int, int, int);
-int duel_0884C824(void);
+int duel_get_duel_pick_entry_count(void);
 unsigned int duel_0884C830(int i);
-DuelCard *duel_0884C7EC(int i);
+DuelCard *duel_get_duel_pick_card_address_by_index(int i);
 int duel_count_monsters_faceup_is(unsigned int p, unsigned int faceup);
 void duel_088367A8(unsigned int p, int b, int id, int uid);
 int duel_find_effect_card(unsigned int p, int id, int z);
 int duel_count_free_st_zones(unsigned int p);
-int duel_df664(unsigned int p);
+int duel_is_player_action_allowed_under_locks(unsigned int p);
 int CARD_GetIcon(int);
 int duel_card_e59b0(int id);
 int duel_can_pay(unsigned int p, int id);
@@ -178,7 +178,7 @@ int duel_08820948(unsigned int p, int b)
     if (duel_088BFF78(p, 0xFFFE, 0xC) != 0) {
         int c;
 
-        for (q = 0; q < duel_0884C824(); q++) {
+        for (q = 0; q < duel_get_duel_pick_entry_count(); q++) {
             c = duel_0884C830(q);
             ok = 1;
             switch (c) {
@@ -193,7 +193,7 @@ int duel_08820948(unsigned int p, int b)
                 break;
             }
             if (ok) {
-                duel_088367A8(p, 0xC, c, CARD_UID(*duel_0884C7EC(q)));
+                duel_088367A8(p, 0xC, c, CARD_UID(*duel_get_duel_pick_card_address_by_index(q)));
                 return 1;
             }
         }
@@ -331,7 +331,7 @@ int duel_08821124(unsigned int p)
         }
     }
     if (duel_088BFF78(p, 0xFFFE, 0xD) != 0) {
-        for (i = 0; (int)i < duel_0884C824(); i++) {
+        for (i = 0; (int)i < duel_get_duel_pick_entry_count(); i++) {
         id = duel_0884C830(i);
         k = duel_d_find_name(p, id);
         if (k >= 0) {
@@ -344,7 +344,7 @@ int duel_08821124(unsigned int p)
         }
     }
     if (duel_088BFF78(p, 0xFFFE, 0xE) != 0) {
-        for (i = 0; (int)i < duel_0884C824(); i++) {
+        for (i = 0; (int)i < duel_get_duel_pick_entry_count(); i++) {
         id = duel_0884C830(i);
         k = duel_grave_find_name(p, id);
         if (k >= 0) {
@@ -490,7 +490,7 @@ int duel_08821888(unsigned int p)
     int id;
     int ok;
 
-    if (duel_count_free_st_zones(p) >= 2 && duel_df664(p) != 0 && duel_0880AFC4(p) != 0) {
+    if (duel_count_free_st_zones(p) >= 2 && duel_is_player_action_allowed_under_locks(p) != 0 && duel_0880AFC4(p) != 0) {
         n = (unsigned int *)((char *)&duel.players[0].n_hand + (p & 1) * 0xFAC);
         i = 0;
         if (*n != 0) {
@@ -567,7 +567,7 @@ int duel_ai_step_08821ABC(void)
         }
         duel_ai_main_step++;
     case 1:
-        if (duel_count_free_st_zones(p) >= 2 && duel_df664(p) != 0 && duel_0880AFC4(p) != 0) {
+        if (duel_count_free_st_zones(p) >= 2 && duel_is_player_action_allowed_under_locks(p) != 0 && duel_0880AFC4(p) != 0) {
             n = 0;
             for (z = 5; z <= 10; z++) {
                 if (duel.players[p & 1].field[z].card.id != 0 && duel.players[p & 1].field[z].faceup == 0 &&
@@ -719,7 +719,7 @@ void duel_field_stats(unsigned int p, int z, DuelStats *st);
 int duel_0886BCDC(void);
 unsigned int duel_card_locate(unsigned int);
 int duel_0884F30C(unsigned int a, unsigned short uid, unsigned int b);
-int duel_slot_e8170(unsigned int p, int z, int id);
+int duel_is_active_field_card_with_id(unsigned int p, int z, int id);
 void duel_088CC4B4(unsigned int p, int z, int n);
 void duel_088C0BB0(unsigned int p, int z);
 int duel_slot_faceup_live(unsigned int p, int z);
@@ -916,7 +916,7 @@ int duel_ai_atk_08822000(void)
         }
         if (j >= 2) {
             for (i = 5; i < 10; i++) {
-                if (duel_slot_e8170(a->player, i, 0x1662) != 0) {
+                if (duel_is_active_field_card_with_id(a->player, i, 0x1662) != 0) {
                     duel_0884F30C(((unsigned int)a->player << 31 & 0x80000000) | 0x200000 | ((unsigned int)i << 16 & 0x1F0000) | 0x1662,
                                   CARD_UID(duel.players[a->player & 1].field[i].card), 0);
                 }
@@ -925,7 +925,7 @@ int duel_ai_atk_08822000(void)
         for (k = 0; k < 2; k++) {
             p = duel_turn_player ^ k;
             for (j = 5; j <= 9; j++) {
-                if (duel_slot_e8170(p, j, 0x19B2) != 0) {
+                if (duel_is_active_field_card_with_id(p, j, 0x19B2) != 0) {
                     duel_088CC4B4(p, j, 1);
                 }
             }
@@ -994,7 +994,7 @@ int duel_field_level(unsigned int p, int z);
 void duel_088C448C(int p, int a);
 void duel_088D1438(unsigned int p, int z, int a, int b);
 void duel_088C7E68(unsigned int, int, int, int);
-int duel_0886B0E4(unsigned int a, unsigned short uid, unsigned int c);
+int duel_check_request(unsigned int a, unsigned short uid, unsigned int c);
 
 #define DUEL_EV(p, z, f, id) ((p) << 31 & 0x80000000 | (f) | (unsigned int)(z) << 16 & 0x1F0000 | (id))
 
@@ -1067,7 +1067,7 @@ int duel_ai_atk_088230CC(void)
         duel_088C7E68(a->player, a->zone, 0x15, 1);
         duel_088C0BB0(a->player, a->zone);
         for (i = 0; i < 5; i++) {
-            if (i != a->zone && duel_slot_e8170(a->player, i, 0x18B6) != 0) {
+            if (i != a->zone && duel_is_active_field_card_with_id(a->player, i, 0x18B6) != 0) {
                 duel_0884F30C(DUEL_EV(a->player, i, 0xE200000, 0x18B6),
                               CARD_UID(duel.players[a->player & 1].field[i].card), 0);
             }
@@ -1079,7 +1079,7 @@ int duel_ai_atk_088230CC(void)
             for (m = 0; m < 2; m++) {
                 q = duel_turn_player ^ m;
                 for (j = 0; j < 5; j++) {
-                    if ((q != a->player || j != a->zone) && duel_slot_e8170(q, j, 0x19F0) != 0) {
+                    if ((q != a->player || j != a->zone) && duel_is_active_field_card_with_id(q, j, 0x19F0) != 0) {
                         duel_0884F30C(DUEL_EV(q, j, 0xE200000, 0x19F0), CARD_UID(duel.players[q & 1].field[j].card), 0);
                     }
                 }
@@ -1111,7 +1111,7 @@ int duel_ai_atk_088230CC(void)
                 int e = *(int *)&ev;
 
                 code = (unsigned short)a->id | ((a->player << 31 & 0x80000000 | 0xE200000) | a->zone << 16 & 0x1F0000);
-                if (duel_0886B0E4(code, ev.uid, e) != 0) {
+                if (duel_check_request(code, ev.uid, e) != 0) {
                     duel_cmd((a->player ? 0x8000 : 0) | 0x61, a->id, 0, 0);
                     duel_0884F30C(code, ev.uid, e);
                 }
@@ -1585,7 +1585,7 @@ int duel_ai_atk_update(void)
                         for (k0 = 0; k0 < 2; k0++) {
                             q0 = duel_turn_player ^ k0;
                             for (i0 = 0; i0 <= 4; i0++) {
-                                if (duel_slot_e8170(q0, i0, 0x1744) != 0 && !(duel.players[q0 & 1].field[i0].flags >> 4 & 1) &&
+                                if (duel_is_active_field_card_with_id(q0, i0, 0x1744) != 0 && !(duel.players[q0 & 1].field[i0].flags >> 4 & 1) &&
                                     duel_0884F30C(DUEL_EV2(q0, i0, kind, 0x1744), CARD_UID(duel.players[q0 & 1].field[i0].card),
                                                   *(unsigned int *)&ev) != 0) {
                                     duel_088C7E68(q0, i0, 4, 1);
@@ -1601,7 +1601,7 @@ int duel_ai_atk_update(void)
                     for (k = 0; k < 2; k++) {
                         q1 = duel_turn_player ^ k;
                         for (i1 = 5; i1 < 10; i1++) {
-                            if (duel_slot_e8170(q1, i1, 0x16D0) != 0) {
+                            if (duel_is_active_field_card_with_id(q1, i1, 0x16D0) != 0) {
                                 duel_0884F30C(DUEL_EV2(q1, i1, kind, 0x16D0), CARD_UID(duel.players[q1 & 1].field[i1].card),
                                               *(unsigned int *)&ev);
                             }
@@ -1611,7 +1611,7 @@ int duel_ai_atk_update(void)
                 if (kind == 6 || kind == 8) {
                     for (k = 0; k < 2; k++) {
                         q = duel_turn_player ^ k;
-                        if (duel_slot_e8170(q, 10, 0x183F) != 0 &&
+                        if (duel_is_active_field_card_with_id(q, 10, 0x183F) != 0 &&
                             (CARD_IsThisSameCard(a->id, 0xFE4) != 0 || CARD_IsThisSameCard(a->id, 0xFE5) != 0)) {
                             duel_0884F30C(((unsigned int)q << 31 & 0x80000000) | (kind << 25 & 0x7E000000) | ((q != a->player) << 24 & 0x1000000) | 0x2A183F,
                                           CARD_UID(duel.players[q & 1].field[10].card), *(unsigned int *)&ev);
@@ -1633,7 +1633,7 @@ int duel_ai_atk_update(void)
                     for (k2 = 0; k2 < 2; k2++) {
                         q2 = duel_turn_player ^ k2;
                         for (i2 = 0; i2 <= 4; i2++) {
-                            if (duel_slot_e8170(q2, i2, 0x1398) != 0) {
+                            if (duel_is_active_field_card_with_id(q2, i2, 0x1398) != 0) {
                                 duel_0884F30C(DUEL_EV2(q2, i2, kind, 0x1398), CARD_UID(duel.players[q2 & 1].field[i2].card),
                                               *(unsigned int *)&ev);
                             }
@@ -1642,7 +1642,7 @@ int duel_ai_atk_update(void)
                 }
                 if (kind != 8) {
                     for (i3 = 0; i3 <= 4; i3++) {
-                        if (duel_slot_e8170(1 - a->player, i3, 4999) != 0) {
+                        if (duel_is_active_field_card_with_id(1 - a->player, i3, 4999) != 0) {
                             q = 1 - a->player;
                             duel_0884F30C(DUEL_EV2(q, i3, kind, 4999), CARD_UID(duel.players[q & 1].field[i3].card),
                                           *(unsigned int *)&ev);
@@ -1651,7 +1651,7 @@ int duel_ai_atk_update(void)
                 }
                 if (kind == 6) {
                     for (i4 = 0; i4 <= 4; i4++) {
-                        if (duel_slot_e8170(1 - a->player, i4, 0x19A5) != 0) {
+                        if (duel_is_active_field_card_with_id(1 - a->player, i4, 0x19A5) != 0) {
                             q = 1 - a->player;
                             duel_0884F30C(DUEL_EV2(q, i4, kind, 0x19A5), CARD_UID(duel.players[q & 1].field[i4].card),
                                           *(unsigned int *)&ev);

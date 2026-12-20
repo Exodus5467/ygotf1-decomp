@@ -4,7 +4,7 @@
 #include "duel.h"
 #include "card_db.h"
 
-int duel_slot_e8170(unsigned int p, int z, int id);
+int duel_is_active_field_card_with_id(unsigned int p, int z, int id);
 int duel_slot_effect_with(unsigned int, int, int, int);
 DuelCard *duel_field_card_deb2c(unsigned int p, int z, int i);
 unsigned int duel_act_target(DuelAct *a, int i);
@@ -100,7 +100,7 @@ void duel_add_counters(unsigned int p, int id, int n)
         hi = 9;
     }
     for (; lo <= hi; lo++) {
-        if (duel_slot_e8170(p, lo, id)) {
+        if (duel_is_active_field_card_with_id(p, lo, id)) {
             duel.players[p & 1].field[lo].link += n;
         }
     }
@@ -119,7 +119,7 @@ void duel_set_flag4(unsigned int p, int id)
         hi = 9;
     }
     for (; lo <= hi; lo++) {
-        if (duel_slot_e8170(p, lo, id)) {
+        if (duel_is_active_field_card_with_id(p, lo, id)) {
             duel.players[p & 1].field[lo].flags |= 0x10;
         }
     }

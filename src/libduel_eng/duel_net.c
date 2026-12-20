@@ -201,7 +201,7 @@ Duel *duel_get(void)
     return &duel;
 }
 
-void *duel_get_14a30(void)
+void *duel_get_duel_request_buffer(void)
 {
     return duel_req;
 }

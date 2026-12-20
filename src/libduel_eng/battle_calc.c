@@ -45,7 +45,7 @@ int duel_find_effect_card(unsigned int p, int id, int z);
 int duel_slot_e12e0(unsigned int p, int z, int id, unsigned int q);
 int duel_count_active(int id);
 void duel_088C87A8(unsigned int p, int z, unsigned short id, unsigned short a, unsigned short b);
-int duel_slot_e8170(unsigned int p, int z, int id);
+int duel_is_active_field_card_with_id(unsigned int p, int z, int id);
 void duel_088C77D4(unsigned int p, unsigned short id, unsigned short a, unsigned short b);
 int duel_slot_effect_kind(unsigned int p, int z, int id, int kind);
 int duel_is_cur_card(int id);
@@ -61,9 +61,9 @@ unsigned int duel_field_attrs(unsigned int p, int z);
 int duel_field_attr_is(unsigned int p, int z, int attr);
 void duel_088C4448(unsigned int, int, int);
 int duel_count_type_skip(unsigned int p, unsigned int type, int skip);
-unsigned int duel_slot_e5a48(unsigned int, int);
+unsigned int duel_is_field_card_category_in_effect_set(unsigned int, int);
 int duel_count_attr(unsigned int p, int attr);
-int duel_slot_counter_1a90(unsigned int p, int z);
+int duel_count_slot_effect_code0x1a90(unsigned int p, int z);
 int CARD_IsNamedGraveKeeper(int id);
 int duel_slot_affected_ex(unsigned int p, int z, int id);
 int CARD_IsThisUnionMonster(int);
@@ -193,19 +193,19 @@ static inline void duel_battle_atk_card(DuelFighter *me, DuelFighter *foe, unsig
     case 0x1622:
     case 0x164D:
     case 0x1691:
-        foe->w34 = duel_slot_e5a48(fp, *fz);
+        foe->w34 = duel_is_field_card_category_in_effect_set(fp, *fz);
         break;
     case 0x182B:
         foe->w34 = CARD_IsThisReverseMonster(foe->id) == 1;
         break;
     case 0x18AC:
-        foe->w34 = mp != fp && duel_slot_e5a48(fp, *fz);
+        foe->w34 = mp != fp && duel_is_field_card_category_in_effect_set(fp, *fz);
         break;
     case 0x17E4:
     case 0x1827:
     case 0x1861:
         if (duel_count_attr(0, 5) || duel_count_attr(1, 5)) {
-            foe->w34 = duel_slot_e5a48(fp, *fz);
+            foe->w34 = duel_is_field_card_category_in_effect_set(fp, *fz);
         }
         break;
     case 0x1949:
@@ -345,19 +345,19 @@ static inline void duel_battle_def_card(DuelFighter *me, DuelFighter *foe, unsig
     case 0x1622:
     case 0x164D:
     case 0x1691:
-        foe->w34 = duel_slot_e5a48(fp, *fz);
+        foe->w34 = duel_is_field_card_category_in_effect_set(fp, *fz);
         break;
     case 0x182B:
         foe->w34 = CARD_IsThisReverseMonster(foe->id) == 1;
         break;
     case 0x18AC:
-        foe->w34 = fp != mp && duel_slot_e5a48(fp, *fz);
+        foe->w34 = fp != mp && duel_is_field_card_category_in_effect_set(fp, *fz);
         break;
     case 0x17E4:
     case 0x1827:
     case 0x1861:
         if (duel_count_attr(0, 5) || duel_count_attr(1, 5)) {
-            foe->w34 = duel_slot_e5a48(fp, *fz);
+            foe->w34 = duel_is_field_card_category_in_effect_set(fp, *fz);
         }
         break;
     case 0x1949:
@@ -429,7 +429,7 @@ static inline void duel_battle_atk_after(DuelFighter *me, DuelFighter *foe, unsi
         }
         break;
     case 0x1A93:
-        if (show && foe->destroyed && duel_slot_counter_1a90(fp, *fz)) {
+        if (show && foe->destroyed && duel_count_slot_effect_code0x1a90(fp, *fz)) {
             duel_088C87A8(mp, *mz, me->id, 4, 0);
         }
         break;
@@ -585,7 +585,7 @@ static inline void duel_battle_keep(DuelFighter *me, unsigned int mp, const int 
     }
 }
 
-void duel_088482F8(int show, int check)
+void duel_run_duel_routine_with_second_argument_zero(int show, int check)
 {
     unsigned int p = duel_special.player[0];
     unsigned int tp = ATK_TP;
@@ -762,7 +762,7 @@ void duel_088482F8(int show, int check)
             continue;
         }
         if (r->a[0] != r->b[0]) {
-            if (duel_slot_e8170(r->a[0], r->a[1], 0x1589)) { /* the damage is redirected */
+            if (duel_is_active_field_card_with_id(r->a[0], r->a[1], 0x1589)) { /* the damage is redirected */
                 if (show) {
                     duel_088C77D4(((volatile DuelSpecRec *)r)->a[0], 0x1589, 4, (unsigned int)r->w0 > 0xFFFF ? 0xFFFF : r->w0);
                 }
@@ -832,7 +832,7 @@ void duel_088482F8(int show, int check)
                 continue;
             }
         }
-        if (duel_slot_e8170(r->b[0], 10, 0x1A0C) && duel.players[r->b[0] & 1].field[10].link >= 4) {
+        if (duel_is_active_field_card_with_id(r->b[0], 10, 0x1A0C) && duel.players[r->b[0] & 1].field[10].link >= 4) {
             r->w0 = 0;
             continue;
         }
@@ -891,7 +891,7 @@ void duel_088482F8(int show, int check)
         }
         duel_battle_atk_after(A, D, p, &ATK_ZONE, tp, &ATK_TZ, show, check);
         duel_battle_keep(A, p, &ATK_ZONE, tp, show, check, a_neg, 0);
-        if (duel_slot_e5a48(tp, ATK_TZ)) {
+        if (duel_is_field_card_category_in_effect_set(tp, ATK_TZ)) {
             if (duel_slot_effect_with(p, ATK_ZONE, 0x15FF, 1)) {
                 D->w34 = 1;
                 if (show) {
@@ -913,7 +913,7 @@ void duel_088482F8(int show, int check)
         }
         duel_battle_def_after(D, A, tp, &ATK_TZ, p, &ATK_ZONE, show, check);
         duel_battle_keep(D, tp, &ATK_TZ, p, show, check, d_neg, 1);
-        if (duel_slot_e5a48(p, ATK_ZONE)) {
+        if (duel_is_field_card_category_in_effect_set(p, ATK_ZONE)) {
             if (duel_slot_e12e0(tp, ATK_TZ, 0x165F, p ^ 1)) {
                 A->w34 = 1;
             }

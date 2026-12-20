@@ -10,7 +10,7 @@ extern unsigned int duel_w_0891960C;
 
 int field_get_card(unsigned int, int);
 int duel_slot_counter(unsigned int p, int z, int id);
-int duel_slot_e8170(unsigned int p, int z, int id);
+int duel_is_active_field_card_with_id(unsigned int p, int z, int id);
 int duel_slot_e68a0(unsigned int, int);
 int duel_count_active(int id);
 int duel_count_monster_active(unsigned int p, int id);
@@ -115,7 +115,7 @@ void duel_088C321C(unsigned int p)
     int z;
 
     for (z = 5; z < 10; z++) {
-        if (duel_slot_e8170(q, z, 0x159B) != 0) {
+        if (duel_is_active_field_card_with_id(q, z, 0x159B) != 0) {
             if ((duel.players[q & 1].field[z].flags >> 4 & 1) == 0) {
                 if (duel_0884F30C((q << 31 & 0x80000000) | 0x200000 | ((unsigned int)z << 16 & 0x1F0000) | 0x159B,
                                   CARD_UID(duel.players[q & 1].field[z].card), 0) != 0) {
@@ -138,7 +138,7 @@ int duel_088C3348(void)
     for (i = 0; (int)i < 2; i++) {
         q = duel_turn_player ^ i;
         for (z = 5; z < 10; z++) {
-            if (duel_slot_e8170(q, z, 0x1624) != 0 && duel_slot_e68a0(q, z) == 0) {
+            if (duel_is_active_field_card_with_id(q, z, 0x1624) != 0 && duel_slot_e68a0(q, z) == 0) {
                 duel_088D1438(q, z, 0, 0);
                 return 1;
             }
@@ -156,7 +156,7 @@ int duel_088C33F4(void)
     for (i = 0; (int)i < 2; i++) {
         q = duel_turn_player ^ i;
         for (z = 0; z <= 4; z++) {
-            if (duel_slot_e8170(q, z, 0x1645) != 0 &&
+            if (duel_is_active_field_card_with_id(q, z, 0x1645) != 0 &&
                 (duel_grave_count_id(q, 0xFB7) == 0 || duel_grave_count_id(q, 0xFB8) == 0 ||
                  duel_grave_count_id(q, 0xFB9) == 0 || duel_grave_count_id(q, 0xFBA) == 0 ||
                  duel_grave_count_id(q, 0xFBB) == 0)) {
@@ -230,7 +230,7 @@ int duel_088C373C(void)
     for (i = 0; (int)i < 2; i++) {
         q = duel_turn_player ^ i;
         for (z = 0; z <= 4; z++) {
-            if (duel_slot_e8170(q, z, 0x16BF) != 0 && duel.players[q & 1].field[z].pos != 0) {
+            if (duel_is_active_field_card_with_id(q, z, 0x16BF) != 0 && duel.players[q & 1].field[z].pos != 0) {
                 duel_088D1438(q, z, 0, 0);
                 return 1;
             }

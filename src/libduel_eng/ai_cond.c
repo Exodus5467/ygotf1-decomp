@@ -3,7 +3,7 @@
 #include "duel.h"
 #include "card_db.h"
 
-int duel_card_check_9148(unsigned int p, int id);
+int duel_count_face_up_field_cards_without_excluded_slot(unsigned int p, int id);
 int duel_field_def(unsigned int p, int z);
 int duel_field_atk(unsigned int p, int z);
 int duel_field_base_atk(unsigned int p, int z);
@@ -23,7 +23,7 @@ int duel_slot_has_effect(unsigned int p, int z, int id);
 int duel_08836868(unsigned int p);
 int duel_08809F2C();
 int duel_can_attack(unsigned int p, int z, int arg);
-DuelCard *duel_0884C7CC(void);
+DuelCard *duel_get_current_duel_pick_card_address(void);
 unsigned int duel_0884E4A0(DuelAct*);
 int duel_0884E3E4(DuelAct *a, unsigned int p, int z);
 int duel_0884E5E0(DuelAct *a);
@@ -78,7 +78,7 @@ int duel_ai_0881E0A0(DuelAct *a)
 {
     int z;
 
-    if (duel_card_check_9148(a->player, 0xFBC) == 0) {
+    if (duel_count_face_up_field_cards_without_excluded_slot(a->player, 0xFBC) == 0) {
         return 0;
     }
     for (z = 0; z < 5; z++) {
@@ -385,7 +385,7 @@ int duel_ai_0881EDB8(DuelAct *a)
         return 0;
     }
     if (duel_08809B50(a->player, a->id, 0) >= 0) {
-        id = duel_0884C7CC()->id;
+        id = duel_get_current_duel_pick_card_address()->id;
         return CARD_IsThisEffectiveMonster(id) != 0 && id != a->id;
     }
     return 0;

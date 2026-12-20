@@ -33,7 +33,7 @@ void duel_088C4448(unsigned int, int, int);
 void duel_088C050C(unsigned int p, int id);
 void duel_088C01F8(unsigned int p, int id, int a);
 void duel_088C1884(unsigned int p);
-int duel_slot_e8170(unsigned int p, int z, int id);
+int duel_is_active_field_card_with_id(unsigned int p, int z, int id);
 void duel_088C7E68(unsigned int, int, int, int);
 #ifdef __MWERKS__
 int duel_0884F30C(unsigned int a, unsigned short uid, DuelMoveEv ev);
@@ -130,7 +130,7 @@ void duel_088CA4E8(unsigned int p, DuelCard *c, int a, int z, int b, int d)
         }
         if (CARD_GetType(c->id) == 9) {
             for (f = 0; f <= 4; f++) {
-                if (duel_slot_e8170(c->owner, f, 0x1A8D)) {
+                if (duel_is_active_field_card_with_id(c->owner, f, 0x1A8D)) {
                     duel_088C7E68(c->owner, f, 4, 1);
                 }
             }

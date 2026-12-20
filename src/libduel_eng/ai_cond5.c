@@ -25,7 +25,7 @@ unsigned short duel_slot_src_attr8(unsigned int p, int z, int active);
 int CARD_IsThisUnionMonster(int);
 int duel_pick_st_zone(unsigned int p);
 int duel_0886CE38();
-int duel_0886CD1C(DuelAct *a, unsigned int p);
+int duel_count_available_monster_zones_for_second_argument(DuelAct *a, unsigned int p);
 int duel_count_field_cards(unsigned int p, int faceup, int facedown, int fzone);
 int duel_08814684(DuelAct *a, DuelAct *b);
 int CARD_GetLimitation(unsigned short);
@@ -39,9 +39,9 @@ int duel_field_level(unsigned int p, int z);
 int duel_088BFFD8(unsigned int p, int id, int i);
 void duel_act_0887E140(DuelAct *a, int d[2]);
 #ifdef __MWERKS__
-int duel_0880F8C4(DuelAct *a, DuelAct *b);
+int duel_is_record_bit_differs_and_state5(DuelAct *a, DuelAct *b);
 #else
-int duel_0880F8C4(DuelAct *a, int b); /* the original passes a DuelAct * as b, which the definition ignores */
+int duel_is_record_bit_differs_and_state5(DuelAct *a, int b); /* the original passes a DuelAct * as b, which the definition ignores */
 #endif
 int duel_08809FC4();
 int duel_count_monsters_state(unsigned int p, int pos, int state);
@@ -414,7 +414,7 @@ int duel_08814384(DuelAct *a, DuelAct *b)
 
 int duel_08814548(DuelAct *a, DuelAct *b)
 {
-    if (duel_0886CD1C(a, 1 - a->player) == 3) {
+    if (duel_count_available_monster_zones_for_second_argument(a, 1 - a->player) == 3) {
         if (duel_count_monsters(1 - a->player) == 0) {
             return 1;
         }
@@ -632,7 +632,7 @@ int duel_08814DD4(DuelAct *a, DuelAct *b)
     int y;
     int d;
 
-    if (duel_0880F8C4(a, b) != 0 && duel_count_monsters(1 - a->player) != 0) {
+    if (duel_is_record_bit_differs_and_state5(a, b) != 0 && duel_count_monsters(1 - a->player) != 0) {
         duel_08809FC4(1 - a->player, &x, &d, 1);
         duel_08809FC4(a->player, &y, &d, 1);
         if (!(x < y)) {
@@ -644,7 +644,7 @@ int duel_08814DD4(DuelAct *a, DuelAct *b)
 
 int duel_08814E70(DuelAct *a, DuelAct *b)
 {
-    if (duel_0880F8C4(a, b) != 0) {
+    if (duel_is_record_bit_differs_and_state5(a, b) != 0) {
         if (duel_count_monsters_state(1 - a->player, 1, 1) != 0) {
             return 1;
         }

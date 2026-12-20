@@ -34,7 +34,7 @@ int duel_zone_f_card_usable(unsigned int p, unsigned int q, int i);
 int CARD_IsNamedVehicloid(int id);
 int CARD_IsNamedRoid(int id);
 int duel_088A6B5C(unsigned int p, int id);
-int duel_card_e5b88(int id, int a);
+int duel_card_has_attribute(int id, int a);
 int CARD_GetAttr(int id);
 extern unsigned int duel_w_08914920;
 int CARD_IsNamedNeoSpacian(int id);
@@ -524,7 +524,7 @@ void duel_088BE8C8(unsigned int p, int b, int i)
 {
     int id = duel.players[p & 1].hand[i].id;
 
-    if (duel_card_e5b88(id, CARD_GetAttr(b)) && duel_card_dfac8(p, id, 0)) {
+    if (duel_card_has_attribute(id, CARD_GetAttr(b)) && duel_card_dfac8(p, id, 0)) {
         duel_088BFC64(p, 0xB, i);
     }
 }
@@ -852,7 +852,7 @@ void duel_088BFC64(unsigned int p, int zone, unsigned int i)
     duel_w_08915258.n += duel_w_08915258.n < 0x1FF;
 }
 
-static int duel_088BFF08(unsigned int key)
+static int duel_find_candidate_enumerator_index(unsigned int key)
 {
     int lo = 0;
     int hi = 0x16C;
@@ -874,7 +874,7 @@ static int duel_088BFF08(unsigned int key)
 
 int duel_088BFF78(unsigned int p, int key, int c)
 {
-    int k = duel_088BFF08(key & 0xFFFF);
+    int k = duel_find_candidate_enumerator_index(key & 0xFFFF);
 
     duel_w_08915258.n = 0;
     if (k >= 0) {
@@ -885,7 +885,7 @@ int duel_088BFF78(unsigned int p, int key, int c)
 
 int duel_088BFFD8(unsigned int p, unsigned int key, int c)
 {
-    int k = duel_088BFF08(key & 0xFFFF);
+    int k = duel_find_candidate_enumerator_index(key & 0xFFFF);
     unsigned int n = duel_w_08915258.n;
     unsigned int m;
 

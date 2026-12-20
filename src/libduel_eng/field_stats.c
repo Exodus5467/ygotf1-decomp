@@ -30,10 +30,10 @@ unsigned short duel_slot_e1854(unsigned int, int);
 unsigned int duel_field_flag9(unsigned int, int);
 int duel_slot_value_1909(unsigned int p, int z);
 int duel_slot_e68a0(unsigned int, int);
-int duel_slot_e8170(unsigned int p, int z, int id);
+int duel_is_active_field_card_with_id(unsigned int p, int z, int id);
 int duel_find_effect_card(unsigned int p, int id, int skip);
 int duel_count_active(int id);
-int duel_card_check_9148(unsigned int p, int id);
+int duel_count_face_up_field_cards_without_excluded_slot(unsigned int p, int id);
 int duel_088E9150(int id);
 int duel_count_type_skip(unsigned int p, unsigned int type, int skip);
 int duel_count_type(unsigned int, unsigned int);
@@ -153,7 +153,7 @@ void duel_field_stats(unsigned int p, int z, DuelStats *st)
     if (SLOT_ACTIVE(&SLOT)) {
         switch (st->id) {
         case 0xFB2:
-            atk_eff += duel_card_check_9148(p, 0x11D0) * 500;
+            atk_eff += duel_count_face_up_field_cards_without_excluded_slot(p, 0x11D0) * 500;
             break;
         case 0x1009:
             if (SLOT.flags >> 4 & 1) {
@@ -185,7 +185,7 @@ void duel_field_stats(unsigned int p, int z, DuelStats *st)
             def_eff += duel.players[p & 1].n_hand * 300;
             break;
         case 0x11D0:
-            atk_eff += duel_card_check_9148(p, 0xFB2) * 500;
+            atk_eff += duel_count_face_up_field_cards_without_excluded_slot(p, 0xFB2) * 500;
             break;
         case 0x129E:
         case 0x154A:                   /* 300 for each 0x1278, 0x142D and 0xFC9 in both graveyards */
@@ -353,8 +353,8 @@ void duel_field_stats(unsigned int p, int z, DuelStats *st)
             def_eff += duel.players[p & 1].n_hand * 400;
             break;
         case 0x1809:
-            if (duel_field_flag9(p, z) != 0 && duel_card_check_9148(p, 0x1807) != 0 &&
-                duel_card_check_9148(p, 0x180B) != 0 && duel_card_check_9148(p, 0x180C) != 0) {
+            if (duel_field_flag9(p, z) != 0 && duel_count_face_up_field_cards_without_excluded_slot(p, 0x1807) != 0 &&
+                duel_count_face_up_field_cards_without_excluded_slot(p, 0x180B) != 0 && duel_count_face_up_field_cards_without_excluded_slot(p, 0x180C) != 0) {
                 st->atk = 3000;
             }
             break;
@@ -468,7 +468,7 @@ void duel_field_stats(unsigned int p, int z, DuelStats *st)
     case 0x1782:
         if (AFFECTS(st->imm & 1)) {
             for (i = 5; i <= 10; i++) {
-                if (duel_slot_e8170(p, i, 0x1843) && duel_slot_has_effect(p, i, 0x1843)) {
+                if (duel_is_active_field_card_with_id(p, i, 0x1843) && duel_slot_has_effect(p, i, 0x1843)) {
                     st->atk = 3000;
                 }
             }
@@ -1166,7 +1166,7 @@ void duel_field_stats(unsigned int p, int z, DuelStats *st)
                 st->atk = 0;
             }
         }
-        if (duel_slot_e8170(p, z, 0x1955) && duel_count_monsters_special(1 - p) == 2) {
+        if (duel_is_active_field_card_with_id(p, z, 0x1955) && duel_count_monsters_special(1 - p) == 2) {
             st->atk <<= 1;
         }
         n = duel_slot_affected_ex(p, z, 0x1381);

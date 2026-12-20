@@ -11,7 +11,7 @@ unsigned int duel_act_target(DuelAct *a, int i);
 int duel_rand(int n);
 void duel_088C78E0(unsigned int p);
 void duel_088328FC(unsigned int p);
-DuelCard *duel_0884C7CC(void);
+DuelCard *duel_get_current_duel_pick_card_address(void);
 void duel_088CB554(unsigned int p, DuelCard *c);
 int duel_088AA224(DuelAct *a);
 void duel_0884C588(unsigned int, int, int, int);
@@ -64,7 +64,7 @@ int duel_eff_fa288(DuelAct *a)
         duel_0884C588(a->player, 6, a->id, duel_088AA224(a));
         return 0x7D;
     case 0x7D:
-        duel_088CB554(a->player, duel_0884C7CC());
+        duel_088CB554(a->player, duel_get_current_duel_pick_card_address());
         return 100;
     case 0x78:
         if (duel_count_owned_name(a->player, a->w[1]) < CARD_GetLimitation(a->w[1])) {

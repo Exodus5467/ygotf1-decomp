@@ -21,7 +21,7 @@ int duel_slot_efacc(unsigned int p, int z);
 #endif
 int duel_find_effect_card(unsigned int p, int id, int skip);
 int duel_count_active(int id);
-int duel_card_check_9148(unsigned int p, int id);
+int duel_count_face_up_field_cards_without_excluded_slot(unsigned int p, int id);
 int duel_slot_immune(unsigned int p, int z, int opp);
 int duel_slot_ref_immune(unsigned int p, int z, int opp);
 int duel_slot_affected(unsigned int p, int z, int id);
@@ -29,7 +29,7 @@ unsigned short duel_slot_src_attr8(unsigned int p, int z, int active);
 int duel_slot_has_effect(unsigned int p, int z, int id);
 int duel_slot_effect_with(unsigned int, int, int, int);
 int duel_list_has_effect(int uid, int id);
-int duel_slot_e8170(unsigned int p, int z, int id);
+int duel_is_active_field_card_with_id(unsigned int p, int z, int id);
 unsigned short duel_slot_e1854(unsigned int, int);
 int duel_st_affects(unsigned int p, int z, unsigned int q, int sz);
 int duel_card_can_affect();
@@ -326,7 +326,7 @@ void duel_088CC8EC(struct DuelActX1 x, DuelSlot *s, int cause, unsigned int f)
     /* monsters destroyed and sent to the graveyard: field spells 0x169F and 0x187F, and 0x1971 */
     if (!special && destroyed && to_grave && z < 5 && CARD_IsMonster(id) && CARD_IsNamedDemon(id)) {
         for (q = 0; q < 2; q++) {
-            if (duel_slot_e8170(q, 10, 0x169F)) {
+            if (duel_is_active_field_card_with_id(q, 10, 0x169F)) {
                 c = &SLOT_AT(q, 10)->card;
                 duel_0884F30C(TRIG_P(q) | TRIG_K(kind) | ((owner != q) << 24 & 0x1000000) | 0x2A169F, CARD_UID(*c),
                               *(unsigned int *)&x);
@@ -336,7 +336,7 @@ void duel_088CC8EC(struct DuelActX1 x, DuelSlot *s, int cause, unsigned int f)
     if (destroyed && to_grave && z < 5 && CARD_IsThisFusionMonster(id)) {
         if (!special) {
             for (q = 0; q < 2; q++) {
-                if (duel_slot_e8170(q, 10, 0x187F)) {
+                if (duel_is_active_field_card_with_id(q, 10, 0x187F)) {
                     c = &SLOT_AT(q, 10)->card;
                     duel_0884F30C(TRIG_P(q) | TRIG_K(kind) | ((owner != q) << 24 & 0x1000000) | 0x2A187F, CARD_UID(*c),
                                   *(unsigned int *)&x);
@@ -346,7 +346,7 @@ void duel_088CC8EC(struct DuelActX1 x, DuelSlot *s, int cause, unsigned int f)
         for (n = 0; n < 2; n++) {
             q = duel_turn_player ^ n;
             for (i = 5; i < 10; i++) {
-                if (duel_slot_e8170(q, i, 0x1971)) {
+                if (duel_is_active_field_card_with_id(q, i, 0x1971)) {
                     c = &SLOT_AT(q, i)->card;
                     duel_0884F30C(TRIG_P(q) | TRIG_K(kind) | 0x200000 | TRIG_Z(i) | 0x1971,
                                   CARD_UID(*c), *(unsigned int *)&x);
@@ -361,7 +361,7 @@ void duel_088CC8EC(struct DuelActX1 x, DuelSlot *s, int cause, unsigned int f)
         int j;
 
         for (j = 0; j <= 4; j++) {
-            if (duel_slot_e8170(p, j, 0x1A59)) {
+            if (duel_is_active_field_card_with_id(p, j, 0x1A59)) {
                 duel_0884F30C(TRIG_P(p) | TRIG_K(kind) | 0x200000 | TRIG_Z(j) | 0x1A59,
                               CARD_UID(SLOT_AT(p, j)->card), *(unsigned int *)&x);
             }
@@ -371,7 +371,7 @@ void duel_088CC8EC(struct DuelActX1 x, DuelSlot *s, int cause, unsigned int f)
         int j;
 
         for (j = 0; j <= 4; j++) {
-            if (duel_slot_e8170(p, j, 0x1A58)) {
+            if (duel_is_active_field_card_with_id(p, j, 0x1A58)) {
                 duel_0884F30C(TRIG_P(p) | TRIG_K(kind) | 0x200000 | TRIG_Z(j) | 0x1A58,
                               CARD_UID(SLOT_AT(p, j)->card), *(unsigned int *)&x);
             }
@@ -398,7 +398,7 @@ void duel_088CC8EC(struct DuelActX1 x, DuelSlot *s, int cause, unsigned int f)
     }
     if (CARD_GetType(id) == 9 && to_grave) {
         for (n = 0; n <= 4; n++) {
-            if (duel_slot_e8170(owner, n, 0x1A8D)) {
+            if (duel_is_active_field_card_with_id(owner, n, 0x1A8D)) {
                 duel_088C7E68(owner, n, 4, 1);
             }
         }
@@ -500,9 +500,9 @@ void duel_088CC8EC(struct DuelActX1 x, DuelSlot *s, int cause, unsigned int f)
     }
 
     if (keep) {
-        if (destroyed && type == 0x11 && duel_card_check_9148(p, 0x1782)) {
+        if (destroyed && type == 0x11 && duel_count_face_up_field_cards_without_excluded_slot(p, 0x1782)) {
             for (i = 5; i <= 10; i++) {
-                if (duel_slot_e8170(p, i, 0x1843)) {
+                if (duel_is_active_field_card_with_id(p, i, 0x1843)) {
                     int j;
 
                     duel_088C87A8(p, i, 0x1843, 2, 0);
@@ -529,7 +529,7 @@ void duel_088CC8EC(struct DuelActX1 x, DuelSlot *s, int cause, unsigned int f)
     }
     if (special && to_grave && CARD_IsNamedDHero(id)) {
         for (i = 0; i <= 4; i++) {
-            if (i != z && duel_slot_e8170(p, i, 0x1A03)) {
+            if (i != z && duel_is_active_field_card_with_id(p, i, 0x1A03)) {
                 n = owner == duel_turn_player ? 2 : 1;
                 duel_088C87A8(p, i, 0x1A03, (n & 0xF) << 4 | 2, uid);
             }
@@ -1084,7 +1084,7 @@ int duel_send_card(unsigned int p, int z, int dest, int f, int cause)
                     to_grave = 0;
                 }
             }
-            if (keep && dest > 10 && duel_slot_e8170(p, z, 0x16F8)) {
+            if (keep && dest > 10 && duel_is_active_field_card_with_id(p, z, 0x16F8)) {
                 dest = 0xF;
                 to_grave = 0;
             }

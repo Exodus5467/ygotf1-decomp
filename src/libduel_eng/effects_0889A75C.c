@@ -23,7 +23,7 @@ int CARD_IsThisSameCard(int a, int b);
 int duel_zone_f_card_usable(unsigned int p, unsigned int q, int i);
 int duel_088DFCC8(unsigned int uid);
 int duel_088AA224(DuelAct *a);
-DuelCard *duel_0884CCBC(int i);
+DuelCard *duel_get_duel_pick_card_address_by_ordinal(int i);
 void duel_088CB400(unsigned int, DuelCard*, int);
 int duel_088DFE24(int, unsigned int);
 int duel_phase_ok2(unsigned int p);
@@ -67,7 +67,7 @@ int duel_088A32A4(DuelAct *a);
 void duel_088C625C(unsigned int p, int a, int b);
 int duel_088BFF78(unsigned int, int, int);
 void duel_0884C588(unsigned int, int, int, int);
-DuelCard *duel_0884C7CC(void);
+DuelCard *duel_get_current_duel_pick_card_address(void);
 void duel_088CB554(unsigned int p, DuelCard *c);
 void duel_088CAF24(DuelAct *a, unsigned int p, DuelCard *c);
 void duel_088328FC(unsigned int p);
@@ -83,7 +83,7 @@ unsigned int duel_0884E538(DuelAct *a, int (*fn)());
 unsigned int duel_088D13CC(DuelAct*, unsigned int);
 int duel_0884E690(DuelAct *a, int (*fn)());
 void duel_088359E8(unsigned int p, int id, int (*fn)());
-int duel_08835AC0(void);
+int duel_is_global7d4c8_set_and_state11(void);
 void duel_088D147C(DuelAct *a, int b, int c);
 int duel_slot_has_effect(unsigned int p, int z, int id);
 int duel_088559C0();
@@ -192,10 +192,10 @@ int duel_0889AB24(DuelAct *a)
         return 0x7F;
     case 0x7F:
         if (k == 1) {
-            duel_088CB554(a->player, duel_0884C7CC());
+            duel_088CB554(a->player, duel_get_current_duel_pick_card_address());
             return 0x64;
         }
-        duel_088CAF24(a, a->player, duel_0884C7CC());
+        duel_088CAF24(a, a->player, duel_get_current_duel_pick_card_address());
         return 0;
     case 0x78:
         duel_088328FC(1 - a->player);
@@ -266,7 +266,7 @@ int duel_0889AD8C(DuelAct *a)
         duel_088359E8(a->player, a->id, duel_088559C0);
         return 0x7D;
     case 0x7D:
-        if (duel_08835AC0() != 0) {
+        if (duel_is_global7d4c8_set_and_state11() != 0) {
             duel_088D147C(a, duel_w_0891964C, duel_w_08919650 + duel_w_08919654);
             return 0;
         }
@@ -368,7 +368,7 @@ int duel_0889B138(DuelAct *a)
         }
         return 0x7C;
     case 0x7E:
-        if (duel_08835AC0() != 0) {
+        if (duel_is_global7d4c8_set_and_state11() != 0) {
             duel_w_08914900 = duel_w_08919654;
             return 0x7D;
         }
@@ -570,7 +570,7 @@ int duel_0889BAA8(DuelAct *a)
         return 0x7E;
     case 0x7E:
         for (i = 0; i < duel_w_08919624; i++) {
-            duel_088CB400(a->player, duel_0884CCBC(i + 1), 0);
+            duel_088CB400(a->player, duel_get_duel_pick_card_address_by_ordinal(i + 1), 0);
         }
         duel_088C87A8(a->player, a->zone, a->id, 0x12, duel_w_08919624 * 300);
         return 0;

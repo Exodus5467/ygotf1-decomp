@@ -14,7 +14,7 @@ void duel_088C7CF0(void);
 void duel_088C7BA4(void);
 void duel_088C78E0(unsigned int p);
 void duel_088328FC(unsigned int p);
-DuelCard *duel_0884C7CC(void);
+DuelCard *duel_get_current_duel_pick_card_address(void);
 void duel_088CB554(unsigned int p, DuelCard *c);
 void duel_088263A8(unsigned int p, DuelCard *c, int a, unsigned int b);
 int duel_0886CE38();
@@ -50,11 +50,11 @@ int duel_eff_fa920(DuelAct *a, int b)
         duel_0884C588(p, 6, a->id, duel_088AA224(a));
         return 0x7D;
     case 0x7D:
-        if (duel_0886CE38(a, b) && duel_card_dfac8(p, duel_0884C7CC()->id, 1)) {
+        if (duel_0886CE38(a, b) && duel_card_dfac8(p, duel_get_current_duel_pick_card_address()->id, 1)) {
             if (duel_player_type[p] == 1) {
-                duel_w_08919624 = duel_0884C7CC()->id == 0x18AA;
+                duel_w_08919624 = duel_get_current_duel_pick_card_address()->id == 0x18AA;
             } else {
-                duel_0884AD40(0x35, CARD_UID(*duel_0884C7CC()));
+                duel_0884AD40(0x35, CARD_UID(*duel_get_current_duel_pick_card_address()));
             }
             return 0x7C;
         }
@@ -62,9 +62,9 @@ int duel_eff_fa920(DuelAct *a, int b)
         return 0x7C;
     case 0x7C:
         if (duel_w_08919624 != 0) {
-            duel_088263A8(p, duel_0884C7CC(), 1, a->id << 16);
+            duel_088263A8(p, duel_get_current_duel_pick_card_address(), 1, a->id << 16);
         } else {
-            duel_088CB554(p, duel_0884C7CC());
+            duel_088CB554(p, duel_get_current_duel_pick_card_address());
         }
         return 100;
     case 0x78:
@@ -153,11 +153,11 @@ int duel_eff_fad48(DuelAct *a)
         if (duel_player_type[a->player] == 1) {
             duel_w_08919624 = 0;
         } else {
-            duel_0884AF68(0xF7, CARD_UID(*duel_0884C7CC()), 1);
+            duel_0884AF68(0xF7, CARD_UID(*duel_get_current_duel_pick_card_address()), 1);
         }
         return 0x7C;
     case 0x7C:
-        duel_0882619C(1 - a->player, duel_0884C7CC(), 1, duel_w_08919624, a->id << 16 | 0x20);
+        duel_0882619C(1 - a->player, duel_get_current_duel_pick_card_address(), 1, duel_w_08919624, a->id << 16 | 0x20);
         return 0;
     }
     return 0;

@@ -166,7 +166,7 @@ int duel_hand_find_uid(unsigned int p, int uid)
 }
 
 /* Card id was used in this duel (flag b15 of its list entry). */
-int duel_card_used_e66ac(unsigned int id)
+int duel_find_duel_card_use_index(unsigned int id)
 {
     int i;
 
@@ -247,17 +247,17 @@ unsigned int duel_slot_link_1a0c(unsigned int p, int z)
     return 0;
 }
 
-int duel_slot_counter_1513(unsigned int p, int z)
+int duel_count_slot_effect_code0x1513(unsigned int p, int z)
 {
     return duel_slot_counter(p, z, 0x1513);
 }
 
-int duel_slot_counter_1a90(unsigned int p, int z)
+int duel_count_slot_effect_code0x1a90(unsigned int p, int z)
 {
     return duel_slot_counter(p, z, 0x1A90);
 }
 
-int duel_slot_counter_1439(unsigned int p, int z)
+int duel_count_slot_effect_code0x1439(unsigned int p, int z)
 {
     return duel_slot_counter(p, z, 0x1439);
 }

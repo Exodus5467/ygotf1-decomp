@@ -39,7 +39,7 @@ void duel_088C89BC(unsigned int p, int z, int id, int c);
 int duel_field_attr_is(unsigned int p, int z, int attr);
 int duel_field_level(unsigned int p, int z);
 void duel_088AFD5C(int kind, unsigned int a);
-void duel_0884ACD0(int a);
+void duel_run_duel_routine_with_second_argument_zero_wrapper(int a);
 int duel_st_affects(unsigned int p, int z, unsigned int q, int sz);
 int CARD_IsThisReverseMonster(int);
 extern int duel_phase;
@@ -53,14 +53,14 @@ int duel_088D1F1C(DuelAct*, int);
 int duel_088C168C(void);
 int duel_088C30D4(void);
 unsigned int duel_field_type(unsigned int p, int z);
-int duel_0886B0E4(unsigned int a, unsigned short uid, int c);
+int duel_check_request(unsigned int a, unsigned short uid, int c);
 int duel_card_protected(int id, int uid);
 int duel_slot_effect_with(unsigned int, int, int, int);
 int duel_slot_value_1909(unsigned int p, int z);
 void duel_088CC1D0(unsigned int p, int z, int a);
 int CARD_IsMonster(int id);
 int CARD_IsThisToken(int);
-int duel_card_check_9148(unsigned int p, int id);
+int duel_count_face_up_field_cards_without_excluded_slot(unsigned int p, int id);
 int duel_088C1D80(unsigned int p);
 int duel_088DFCC8(unsigned int uid);
 int duel_count_active(int id);
@@ -69,12 +69,12 @@ int duel_special_has_effect(int p, int z, int id);
 void duel_088C78E0(unsigned int p);
 extern int duel_w_08919614;
 extern int duel_atk_w28;               /* 0x08913F28 */
-int duel_08843844(void);
+int duel_is_global7d4a8_state6(void);
 int duel_attack_check(unsigned int p, int z, int arg);
 int duel_host_call(int, int, unsigned int, int);
 int duel_088C9878(unsigned int p, int z, int x, int y, int id, int opp);
-int duel_slot_counter_1439(unsigned int p, int z);
-int duel_slot_e8170(unsigned int p, int z, int id);
+int duel_count_slot_effect_code0x1439(unsigned int p, int z);
+int duel_is_active_field_card_with_id(unsigned int p, int z, int id);
 int duel_slot_e68a0(unsigned int, int);
 void duel_088CC284(unsigned int p, int z, int n);
 int duel_pick_st_zone(unsigned int p);
@@ -447,7 +447,7 @@ int duel_0883A2BC(unsigned int p)
         duel_w_08919610++;
         return 0;
     case 4:
-        duel_0884ACD0(1);
+        duel_run_duel_routine_with_second_argument_zero_wrapper(1);
         duel_w_08919610++;
         return 0;
     case 5: /* show the damage of each side */
@@ -760,7 +760,7 @@ int duel_0883B4A8(unsigned int p)
             x.s_b16 = 0;
             x.s_b17 = 0;
             xv = *(unsigned int *)&x;
-            if (duel_0886B0E4(ev, x.s_uid, xv) != 0) {
+            if (duel_check_request(ev, x.s_uid, xv) != 0) {
                 duel_cmd((tp ? 0x8000 : 0) | 0x61, duel_special.unk24, 1, 0);
                 duel_0884F30C(ev, o->uid, xv);
             }
@@ -858,7 +858,7 @@ int duel_0883BB00(unsigned int p)
                 }
                 break;
             case 0x147A:
-                if (duel_card_check_9148(p, 0x146F) == 0) {
+                if (duel_count_face_up_field_cards_without_excluded_slot(p, 0x146F) == 0) {
                     a->pad14[7] = 1;
                 }
                 break;
@@ -872,7 +872,7 @@ int duel_0883BB00(unsigned int p)
                 }
                 break;
             case 0x147A:
-                if (duel_card_check_9148(tp, 0x146F) == 0) {
+                if (duel_count_face_up_field_cards_without_excluded_slot(tp, 0x146F) == 0) {
                     o->pad14[7] = 1;
                 }
                 break;
@@ -1375,7 +1375,7 @@ int duel_0883D798(unsigned int p)
                             duel_0884F30C(BATTLE_EV(z, sp, sz, 0x200000), CARD_UID(duel.players[sp & 1].field[sz].card), 0);
                             break;
                         case 0x143A: /* the attacker dealt battle damage */
-                            if (p == sp && duel_atk_direct == 0 && p != tp && oon && duel_slot_counter_1439(tp, duel_atk_tz) != 0 &&
+                            if (p == sp && duel_atk_direct == 0 && p != tp && oon && duel_count_slot_effect_code0x1439(tp, duel_atk_tz) != 0 &&
                                 ((duel_special.recs[0].b[0] == p && duel_special.recs[0].w0 != 0) ||
                                  (duel_special.recs[1].b[0] == p && duel_special.recs[1].w0 != 0))) {
                                 duel_088C4448(sp, sz, CARD_UID(duel.players[sp & 1].field[sz].card));
@@ -1390,7 +1390,7 @@ int duel_0883D798(unsigned int p)
         }
         /* 0x143E in a field spell zone */
         for (i = 0; i < 2; i++) {
-            if (duel_slot_e8170(i, 10, 0x143E) != 0) {
+            if (duel_is_active_field_card_with_id(i, 10, 0x143E) != 0) {
                 duel_0884F30C(((unsigned int)(q = i) << 31 & 0x80000000) | ((i != duel_turn_player) << 24 & 0x1000000) | 0x2A143E,
                               CARD_UID(duel.players[i & 1].field[10].card), 0);
             }
@@ -1437,7 +1437,7 @@ int duel_0883D798(unsigned int p)
         return 0;
     case 1:
         duel_cmd(0x1E, 0, 0, 0);
-        if (duel_08843844() != 0) {
+        if (duel_is_global7d4a8_state6() != 0) {
             duel_w_0891960C = 12;
             duel_w_08919610 = 0;
             duel_w_08919614 = 0;
@@ -1540,7 +1540,7 @@ int duel_0883E63C(unsigned int p)
         for (i = 0; i < 2; i++) {
             q = duel_turn_player ^ i;
             for (z = 0; z < 5; z++) {
-                if (duel_slot_e8170(q, z, 0x12A6) == 0) {
+                if (duel_is_active_field_card_with_id(q, z, 0x12A6) == 0) {
                     continue;
                 }
                 arg = duel_slot_effect_arg(q, z, 0x12A6);
@@ -1577,7 +1577,7 @@ int duel_0883E63C(unsigned int p)
         for (i = 0; i < 2; i++) {
             q = duel_turn_player ^ i;
             for (z = 0; z < 5; z++) {
-                if (duel_slot_e8170(q, z, 0x1A95) != 0 && (arg = duel_slot_effect_arg(q, z, 0x1A95)) >= 0) {
+                if (duel_is_active_field_card_with_id(q, z, 0x1A95) != 0 && (arg = duel_slot_effect_arg(q, z, 0x1A95)) >= 0) {
                     duel_0884F30C(BATTLE_EV(0x1A95, q, z, 0x200000), CARD_UID(ATK_SLOT(q, z)->card), arg);
                     duel_088C89BC(q, z, 0x1A95, 0);
                     return 0;

@@ -28,7 +28,7 @@ void duel_cmd(unsigned short cmd, unsigned short a, unsigned short b, unsigned s
 void duel_bzero(void *p, int n);
 int field_get_card(unsigned int, int);
 int duel_0884F30C(unsigned int a, unsigned short uid, unsigned int b);
-int duel_0886B0E4(unsigned int a, unsigned short uid, int c);
+int duel_check_request(unsigned int a, unsigned short uid, int c);
 void duel_088AFD5C(int kind, unsigned int a);
 int duel_0883F174(unsigned int p);
 int duel_08836868(unsigned int p);
@@ -42,7 +42,7 @@ int duel_count_free_monster_zones(unsigned int p);
 int duel_phase_ok2(unsigned int p);
 int duel_088BFFD8(unsigned int p, int id, int i);
 void duel_0884C588(unsigned int, int, int, int);
-DuelCard *duel_0884C7CC(void);
+DuelCard *duel_get_current_duel_pick_card_address(void);
 void duel_0882619C(unsigned int, DuelCard*, int, int, unsigned int);
 int duel_can_attack(unsigned int p, int z, int arg);
 int duel_can_attack_target(unsigned int p, int z, unsigned int q, int i, int arg);
@@ -225,7 +225,7 @@ int duel_08843344(unsigned int p)
         switch (id) {
         case 0x1954:
             if (pl->field[z].faceup != 0
-                && duel_0886B0E4(m | ((unsigned int)z << 16 & 0x1F0000) | (id & 0xFFFF),
+                && duel_check_request(m | ((unsigned int)z << 16 & 0x1F0000) | (id & 0xFFFF),
                                  CARD_UID(pl->field[z].card), 0) != 0) {
                 return 0;
             }
@@ -285,7 +285,7 @@ int duel_0884356C(void)
         duel_w_08919618++;
         return 0;
     case 3:
-        duel_0882619C(p, duel_0884C7CC(), 1, 0, 0x151E0000);
+        duel_0882619C(p, duel_get_current_duel_pick_card_address(), 1, 0, 0x151E0000);
         duel_w_08919618++;
         return 0;
     case 4:
@@ -324,7 +324,7 @@ int duel_0884356C(void)
     return 1;
 }
 
-int duel_08843844(void)
+int duel_is_global7d4a8_state6(void)
 {
     return duel_w_08919618 == 6;
 }

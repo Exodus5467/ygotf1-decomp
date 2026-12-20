@@ -12,7 +12,7 @@ int duel_is_cur_card(int id);
 int field_get_card(unsigned int, int);
 int duel_find_effect_card(unsigned int p, int id, int z);
 int duel_slot_e1390(unsigned int p, int z, int id, unsigned int q);
-unsigned int duel_slot_e5a48(unsigned int, int);
+unsigned int duel_is_field_card_category_in_effect_set(unsigned int, int);
 unsigned int duel_slot_immunity(unsigned int p, int z);
 unsigned int duel_slot_ref(unsigned int, int);
 
@@ -62,7 +62,7 @@ unsigned int duel_slot_immunity(unsigned int p, int z)
     if (duel_slot_e1390(p, z, 0x1693, q)) {
         r |= 1;
     }
-    if (duel_slot_e5a48(p, z) == 0) {
+    if (duel_is_field_card_category_in_effect_set(p, z) == 0) {
         if (duel_count_active(0x1667)) {
             return 3;
         }

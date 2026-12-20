@@ -64,7 +64,7 @@ void duel_0884B064(int msg);
 void duel_0881956C(unsigned int p, int id, int (*fn)());
 int duel_host_call(int, int, unsigned int, int);
 void duel_088359B0(int (*fn)());
-int duel_08835AC0(void);
+int duel_is_global7d4c8_set_and_state11(void);
 void duel_088CAE34(unsigned int p, int a);
 void duel_088CAE24(unsigned int p, DuelCard *c, int a);
 void duel_088CAB5C(unsigned int p, int i);
@@ -189,7 +189,7 @@ int duel_08832D14(unsigned int p, int n, unsigned int f)
         duel_ev_unk++;
         return 0;
     case 3:
-        if (duel_08835AC0()) {
+        if (duel_is_global7d4c8_set_and_state11()) {
             duel_h_08919690 = duel_w_08919654;
             duel_ev_unk++;
             return 0;
@@ -362,7 +362,7 @@ int duel_08833638(unsigned int p, int id, int a)
         duel_ev_unk++;
         return 0;
     case 3:
-        if (duel_08835AC0()) {
+        if (duel_is_global7d4c8_set_and_state11()) {
             duel_w_0891968C = duel_w_08919654;
             duel_ev_unk++;
             return 0;
@@ -476,7 +476,7 @@ int duel_08833A88(unsigned int p, int id)
         duel_ev_unk++;
         return 0;
     case 1:
-        if (duel_08835AC0()) {
+        if (duel_is_global7d4c8_set_and_state11()) {
             duel_w_0891968C = duel_w_08919654;
             duel_h_0891968E = CARD_UID(duel.players[p & 1].hand[duel_w_08919654]);
             duel_ev_unk++;

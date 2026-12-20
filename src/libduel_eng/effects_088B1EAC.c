@@ -29,7 +29,7 @@ extern unsigned int duel_view_player;
 extern int duel_w_0891964C;
 extern int duel_w_08919650;
 extern int duel_w_08919654;
-int duel_08835AC0(void);
+int duel_is_global7d4c8_set_and_state11(void);
 void duel_088359B0(int (*fn)());
 void duel_0881956C(unsigned int p, int id, int (*fn)());
 void duel_0884ACD8(unsigned int p, int msg);
@@ -225,7 +225,7 @@ int duel_088B2460(DuelAct *a)
         }
         return 0x7E;
     case 0x7F: /* monster picked by the player */
-        if (duel_08835AC0()) {
+        if (duel_is_global7d4c8_set_and_state11()) {
             id = duel.players[a->player & 1].hand[duel_w_08919654].id;
             for (k = 0; duel_rituals[k].monster != 0; k++) {
                 if (id == duel_rituals[k].monster) {
@@ -251,7 +251,7 @@ int duel_088B2460(DuelAct *a)
         }
         return 0x7C;
     case 0x7C: /* tribute picked: from the hand or from the field */
-        if (duel_08835AC0()) {
+        if (duel_is_global7d4c8_set_and_state11()) {
             if (duel_w_08919650 == 0xB) {
                 q = duel_w_0891964C;
                 i = duel_w_08919654;

@@ -21,7 +21,7 @@ int duel_088A6B5C(unsigned int p, int id);
 int duel_088A79F0(unsigned int p, int id);
 int duel_088A77A8(unsigned int p, int z, unsigned int i);
 int duel_088DFE24(int, unsigned int);
-int duel_card_e5b88(int id, int a);
+int duel_card_has_attribute(int id, int a);
 int duel_grave_card_usable(unsigned int p, unsigned int q, int i);
 unsigned int duel_field_type(unsigned int p, int z);
 int CARD_GetIcon(int);
@@ -191,7 +191,7 @@ void duel_088BC1F0(unsigned int p, int b, int uid)
 
     for (i = 0; i < duel.players[p & 1].n_grave; i++) {
         id = duel.players[p & 1].grave[i].id;
-        if (CARD_IsMonster(id) && CARD_GetLevel(id) < 5 && duel_card_e5b88(id, 5) && uid != CARD_UID(duel.players[p & 1].grave[i]) &&
+        if (CARD_IsMonster(id) && CARD_GetLevel(id) < 5 && duel_card_has_attribute(id, 5) && uid != CARD_UID(duel.players[p & 1].grave[i]) &&
             duel_grave_card_usable(p, p, i)) {
             duel_088BFC64(p, 0xE, i);
         }

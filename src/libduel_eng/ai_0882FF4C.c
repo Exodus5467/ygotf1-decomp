@@ -17,7 +17,7 @@ extern int duel_w_0891964C;            /* picked player */
 extern int duel_w_08919650;            /* picked zone */
 extern int duel_w_08919654;
 
-int duel_08835AC0(void);
+int duel_is_global7d4c8_set_and_state11(void);
 int duel_host_call(int, int, unsigned int, int);
 void duel_0881956C(unsigned int p, int id, int (*fn)());
 void duel_08835978(int (*fn)());
@@ -41,7 +41,7 @@ int duel_can_attack_target(unsigned int p, int z, unsigned int q, int i, int arg
 extern int duel_atk_zone;              /* 0x08913F2C */
 int duel_zone_card_uid(unsigned int p, int z, int i);
 int duel_08809B50(unsigned int p, unsigned short id, unsigned short a);
-DuelCard *duel_0884C7CC(void);
+DuelCard *duel_get_current_duel_pick_card_address(void);
 void duel_0884C588(unsigned int, int, int, int);
 int duel_0880B448(unsigned int p, int id);
 unsigned int duel_0880BD00(unsigned int p, int id, int x); /* x is unsigned short in the definition; passed unmasked here */
@@ -108,7 +108,7 @@ int duel_08830030(unsigned int p, int id, int arg)
         duel_ev_unk++;
         return 0;
     case 2:
-        if (duel_08835AC0() != 0) {
+        if (duel_is_global7d4c8_set_and_state11() != 0) {
             q = duel_w_0891964C;
             z = duel_w_08919650 + duel_w_08919654;
             duel_h_0891968E[q] |= 1 << z;
@@ -334,7 +334,7 @@ int duel_0883078C(unsigned int p, int id, int (*fn)())
         duel_ev_unk++;
         return 0;
     case 1:
-        if (duel_08835AC0() != 0) {
+        if (duel_is_global7d4c8_set_and_state11() != 0) {
             /* duel_w_0891964C/50/54 are one array in the original: [1] is duel_w_08919650 */
             duel_w_0891968C = (unsigned char)duel_w_0891964C | (unsigned char)((&duel_w_0891964C)[1] + duel_w_08919654) << 8;
             duel_h_0891968E[0] = duel_zone_card_uid(duel_w_0891964C, (&duel_w_0891964C)[1], duel_w_08919654);
@@ -355,7 +355,7 @@ int duel_088309F8(unsigned int p, int id, int arg)
     case 0:
         if (duel_player_type[p] == 1) {
             duel_08809B50(p, (unsigned short)id, (unsigned short)arg);
-            duel_w_0891968C = duel_0884C7CC()->owner + (duel_0884C7CC()->uid_hi << 1);
+            duel_w_0891968C = duel_get_current_duel_pick_card_address()->owner + (duel_get_current_duel_pick_card_address()->uid_hi << 1);
             return 1;
         }
         switch ((unsigned short)id) {
@@ -377,7 +377,7 @@ int duel_088309F8(unsigned int p, int id, int arg)
         duel_ev_unk++;
         return 0;
     }
-    duel_w_0891968C = duel_0884C7CC()->owner + (duel_0884C7CC()->uid_hi << 1);
+    duel_w_0891968C = duel_get_current_duel_pick_card_address()->owner + (duel_get_current_duel_pick_card_address()->uid_hi << 1);
     return 1;
 }
 

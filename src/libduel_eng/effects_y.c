@@ -65,7 +65,7 @@ int duel_0887DB24(DuelAct *a);
 int duel_0887DB24(DuelAct *a, int b);
 #define duel_0887DB24(a) duel_0887DB24(a, 0) /* port: b: the definition ignores it (the original leaves a1 as is) */
 #endif
-int duel_df664(unsigned int p);
+int duel_is_player_action_allowed_under_locks(unsigned int p);
 int duel_088BFFD8();
 void duel_0884AD18(int msg);
 void duel_08832894(unsigned int p, int a);
@@ -267,7 +267,7 @@ int duel_0888A324(DuelAct *a)
         if (duel.players[a->player & 1].n_hand == 0) {
             return 0;
         }
-        if (duel_df664(a->player) == 0) {
+        if (duel_is_player_action_allowed_under_locks(a->player) == 0) {
             return 0;
         }
         found = 0;

@@ -25,7 +25,7 @@ int duel_has_st_12be(unsigned int p);
 int duel_count_monsters_fn(unsigned int p, int (*fn)(int id));
 int duel_phase_ok(unsigned int p);
 int duel_phase_ok2(unsigned int p);
-int duel_card_check_9148(unsigned int p, int id);
+int duel_count_face_up_field_cards_without_excluded_slot(unsigned int p, int id);
 
 /* Monster z of player p is protected by a face-up 0x1368 naming it whose effect is not its own. */
 int duel_field_protected(unsigned int p, int z)
@@ -145,7 +145,7 @@ int duel_facedown_can_act(unsigned int p, int z)
     switch (id) {
     case 0x158B:
     case 0x160F:
-        if (duel_card_check_9148(p, id)) {
+        if (duel_count_face_up_field_cards_without_excluded_slot(p, id)) {
             return 0;
         }
         break;
@@ -155,7 +155,7 @@ int duel_facedown_can_act(unsigned int p, int z)
     case 0x164D:
     case 0x164E:
     case 0x164F:
-        if (duel_card_check_9148(p, CARD_GetThisMonstersWeapon(id)) == 0) {
+        if (duel_count_face_up_field_cards_without_excluded_slot(p, CARD_GetThisMonstersWeapon(id)) == 0) {
             return 0;
         }
         break;

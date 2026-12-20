@@ -110,7 +110,7 @@ indefinido ou errado no PC).
 | `-Wlogical-not-parentheses` | 50 | 50 | fiel: `!(x & 1) == 1` / `!= 1` é idioma de matching e tem a mesma semântica no gcc; os 9 em rascunho (`dd_fx32_s3_update`, `dd_fx_lines_update`, `dd_orbs_update`, `dd_trail_update`, `duel_0887F8E4`) diferem do original só em registradores/ordem |
 | `-Wtype-limits` | 8 | 8 | fiel (abaixo) |
 | `-Wint-to-pointer-cast` | 6 | 6 | port, não corrigido: `HeapEnt.addr` (`BOOT/heap.c`) tem 31 bits, então a arena do heap precisa ficar abaixo de `0x80000000` no host (anotado no fonte) |
-| `-Wint-conversion` | 3 | 3 | fiel: `duel_0880F8C4`/`duel_088807F0` recebem um `DuelAct *` como `b`, que a definição ignora (passo 2) |
+| `-Wint-conversion` | 3 | 3 | fiel: `duel_is_record_bit_differs_and_state5`/`duel_088807F0` recebem um `DuelAct *` como `b`, que a definição ignora (passo 2) |
 | `-Waddress` | 3 | 3 | fiel: `&r != 0` em `Efs_GeomStaticVar` (bate); `&sce_newlib_stop_func != 0` em `_stop` é o teste do símbolo fraco, igual ao asm (0x08804364: endereço, depois `lw` e `jalr`) |
 | `-Wreturn-type` | 2 | 2 | fiel: `lYgSys_LoadingProc`/`lYgSys_LoadingTerm` (`BOOT/deck.c`) são `jr ra` e `EhSys_MainProc`/`EhSys_ChangeMode` ignoram o retorno |
 | `-Woverflow` | 2 | 2 | fiel: `idx = 0xFFFF` num `unsigned char` (`duel_req_088D63FC`, `duel_req_088D9DBC`, ambas batem): o original grava `0xFF` |

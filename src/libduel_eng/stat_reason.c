@@ -15,7 +15,7 @@ void duel_field_stats(unsigned int p, int z, DuelStats *st);
 void duel_field_base_stats(unsigned int p, int z, DuelStats *st);
 unsigned int duel_field_bonus(DuelStats *st, unsigned int p, int z, unsigned int q, int qz);
 unsigned int duel_card_bonus(DuelStats *st, unsigned int p, int z, unsigned int q, int qz);
-int duel_slot_e8170(unsigned int p, int z, int id);
+int duel_is_active_field_card_with_id(unsigned int p, int z, int id);
 int duel_effect_reason(DuelStats *st, unsigned int p, int z, unsigned int q, int qz);
 
 /* Marker for card qz of player q acting on monster z of player p (0 none). */
@@ -68,7 +68,7 @@ int duel_effect_reason(DuelStats *st, unsigned int p, int z, unsigned int q, int
             if (duel_card_bonus(st, q, qz, p, z)) {
                 return 5;
             }
-            if (duel_slot_e8170(q, qz, 0x1905)) {
+            if (duel_is_active_field_card_with_id(q, qz, 0x1905)) {
                 if (p != q || z != qz) {
                     return 5;
                 }

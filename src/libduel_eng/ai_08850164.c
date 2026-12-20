@@ -52,8 +52,8 @@ int duel_0884EBDC(DuelAct *a);
 int duel_0884F038(DuelAct *a);
 int duel_0884FA28(DuelAct *a);
 int duel_0884FD04(DuelAct *a, unsigned int p);
-int duel_0886B0E4(unsigned int code, unsigned short uid, int arg);
-void duel_0884F07C(int which, unsigned int code, unsigned short uid, unsigned int arg);
+int duel_check_request(unsigned int code, unsigned short uid, int arg);
+void duel_insert(int which, unsigned int code, unsigned short uid, unsigned int arg);
 void duel_088C4448(unsigned int, int, int);
 void duel_088C87A8(unsigned int p, int z, unsigned short id, unsigned short a, unsigned short b);
 void duel_cmd(unsigned short cmd, unsigned short a, unsigned short b, unsigned short c);
@@ -303,24 +303,24 @@ int duel_08850164(void)
                     }
                     code = (q << 31 & 0x80000000) | 0x200000 | ((unsigned int)z << 16 & 0x1F0000) | 0x1771;
                     uid = CARD_UID(duel.players[q & 1].field[z].card);
-                    if (duel_0886B0E4(code, uid, n) != 0) {
-                        duel_0884F07C(1, code, uid, n);
+                    if (duel_check_request(code, uid, n) != 0) {
+                        duel_insert(1, code, uid, n);
                         n++;
                     }
                 }
                 if (q == duel_special.player[0] && duel_special_get_id(&duel_special.slot[0]) == 0x1771) {
                     code = (q << 31 & 0x80000000) | 0x200000 | (duel_special.zone[0] << 16 & 0x1F0000) | 0x1771;
                     uid = CARD_UID(duel_special.slot[0].card);
-                    if (duel_0886B0E4(code, uid, n) != 0) {
-                        duel_0884F07C(1, code, uid, n);
+                    if (duel_check_request(code, uid, n) != 0) {
+                        duel_insert(1, code, uid, n);
                         n++;
                     }
                 }
                 if (q == duel_special.player[1] && duel_special_get_id(&duel_special.slot[1]) == 0x1771) {
                     code = (q << 31 & 0x80000000) | 0x200000 | (duel_special.zone[1] << 16 & 0x1F0000) | 0x1771;
                     uid = CARD_UID(duel_special.slot[1].card);
-                    if (duel_0886B0E4(code, uid, n) != 0) {
-                        duel_0884F07C(1, code, uid, n);
+                    if (duel_check_request(code, uid, n) != 0) {
+                        duel_insert(1, code, uid, n);
                         n++;
                     }
                 }

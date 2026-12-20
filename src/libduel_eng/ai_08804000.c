@@ -70,7 +70,7 @@ int duel_count_facedown_st(unsigned int p);
 int duel_hand_count_type(unsigned int, unsigned int);
 int duel_field_base_atk(unsigned int p, int z);
 int duel_count_type(unsigned int, unsigned int);
-int duel_card_check_9148(unsigned int p, int id);
+int duel_count_face_up_field_cards_without_excluded_slot(unsigned int p, int id);
 int duel_08805DA4(unsigned int p, int id, int a, int b);
 int duel_slot_has_effect(unsigned int p, int z, int id);
 int duel_count_faceup_name(unsigned int p, int id);
@@ -742,7 +742,7 @@ int duel_08805810(unsigned int p, int z)
             }
             break;
         case 0x147A:
-            if (duel_card_check_9148(p, 0x146F) == 0) {
+            if (duel_count_face_up_field_cards_without_excluded_slot(p, 0x146F) == 0) {
                 return 1;
             }
             break;
@@ -906,7 +906,7 @@ int duel_08805DA4(unsigned int p, int id, int set, int tribute)
         }
         break;
     case 0x147A:
-        if (duel_card_check_9148(p, 0x146F) == 0) {
+        if (duel_count_face_up_field_cards_without_excluded_slot(p, 0x146F) == 0) {
             return 1;
         }
         break;
@@ -1156,7 +1156,7 @@ int duel_08806730(unsigned int p, int n, unsigned short id)
         case 0xFB6:
             return duel_08809F2C(p) > 0;
         case 0x147A:
-            return !duel_card_check_9148(p, 0x146F);
+            return !duel_count_face_up_field_cards_without_excluded_slot(p, 0x146F);
         case 0x14CB:
         case 0x174D:
             return !duel_count_monsters(1 - p);

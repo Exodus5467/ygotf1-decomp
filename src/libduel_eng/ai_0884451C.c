@@ -6,7 +6,7 @@ extern unsigned int duel_w_08919608;
 
 int duel_08843858(unsigned int p, int id);
 int duel_slot_has_effect(unsigned int p, int z, int id);
-int duel_slot_e8170(unsigned int p, int z, int id);
+int duel_is_active_field_card_with_id(unsigned int p, int z, int id);
 int duel_slot_effect_kind(unsigned int p, int z, int id, int kind);
 unsigned int duel_slot_effect12_arg(unsigned int, int, int);
 int duel_0884F30C(unsigned int a, unsigned short uid, unsigned int b);
@@ -76,7 +76,7 @@ int duel_0884483C(unsigned int p)
 
     for (; duel_w_08919608 <= 4; duel_w_08919608++) {
         z = duel_w_08919608;
-        if (duel_slot_e8170(p, z, 0x13B2) != 0 && duel_slot_effect_kind(p, z, 0x13B2, 2) != 0) {
+        if (duel_is_active_field_card_with_id(p, z, 0x13B2) != 0 && duel_slot_effect_kind(p, z, 0x13B2, 2) != 0) {
             duel_088C4448(p, z, CARD_UID(duel.players[p & 1].field[z].card));
             duel_088C87A8(p, z, field_get_card(p, z), 3, 1);
             duel_w_08919608++;

@@ -20,7 +20,7 @@ unsigned int duel_act_target(DuelAct *a, int i);
 int duel_field_level(unsigned int p, int z);
 int duel_field_def(unsigned int p, int z);
 int duel_slot_count_14c0(unsigned int p, int z);
-unsigned int duel_slot_e5a48(unsigned int, int);
+unsigned int duel_is_field_card_category_in_effect_set(unsigned int, int);
 unsigned int duel_field_flag9(unsigned int, int);
 int CARD_IsNamedEHero(int id);
 
@@ -230,7 +230,7 @@ int duel_08856248(DuelAct *a, unsigned int p, int z)
     case 0x17B6:
         return p == duel_turn_player;
     case 0x17B3:
-        return duel.players[p & 1].field[z].pos != 0 ? 0 : duel_slot_e5a48(p, z);
+        return duel.players[p & 1].field[z].pos != 0 ? 0 : duel_is_field_card_category_in_effect_set(p, z);
     case 0x1840:
         return field_get_card(p, z) == 0xFE5;
     case 0x1988:

@@ -25,7 +25,7 @@ int CARD_IsNamedEHero(int id);
 int CARD_IsNamedDHero(int id);
 int duel_count_monsters_fn(unsigned int p, int (*fn)(int id));
 void duel_08809B50(unsigned int p, unsigned short id, unsigned short a);
-DuelCard *duel_0884C7CC(void);
+DuelCard *duel_get_current_duel_pick_card_address(void);
 int duel_088054A8(unsigned int p, int skip, int mode);
 int duel_08807AB4(unsigned int p);
 int duel_find_effect_card(unsigned int p, int id, int z);
@@ -294,7 +294,7 @@ int duel_08811BDC(DuelAct *a, DuelAct *b)
                         return 1;
                     }
                     duel_08809B50(pl, a->id, 0);
-                    if (CARD_GetAtk(duel_0884C7CC()->id) >= atk) {
+                    if (CARD_GetAtk(duel_get_current_duel_pick_card_address()->id) >= atk) {
                         return 1;
                     }
                 }

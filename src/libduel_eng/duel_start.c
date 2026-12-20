@@ -54,7 +54,7 @@ void duel_deck_build_uids(unsigned int p, int a);
 int memcmp(const void *a, const void *b, int n);
 int sscanf(const char *s, const char *fmt, ...);
 int duel_088BFF78(unsigned int, int, int);
-unsigned int duel_0884C718(void);
+unsigned int duel_get_duel_pick_limit(void);
 int duel_08809B50(unsigned int p, int id, int a);
 int duel_08809BE8(unsigned int p, int id, int a, int n);
 int duel_08809CA8(unsigned int p, int id, int a, int n);
@@ -509,9 +509,9 @@ void duel_0884C588(unsigned int p, int a, int id, int b)
         if (a == 6 || a == 0x4A) {
             duel_08809B50(p, id, b);
         } else if (a > 6 && a <= 0x26) {
-            duel_08809BE8(p, id, b, duel_0884C718());
+            duel_08809BE8(p, id, b, duel_get_duel_pick_limit());
         } else if (a > 0x27 && a <= 0x48) {
-            duel_08809CA8(p, id, b, duel_0884C718());
+            duel_08809CA8(p, id, b, duel_get_duel_pick_limit());
         } else if (a >= 0x4B) {
             duel_08809DA8(p, id);
         }

@@ -18,7 +18,7 @@ unsigned int duel_f_find_uid(unsigned int p, int uid);
 int CARD_IsThisFusionMonster(int);
 int CARD_IsNamedRoid(int id);
 void duel_088C77EC(unsigned int p, int uid);
-int duel_slot_e8170(unsigned int p, int z, int id);
+int duel_is_active_field_card_with_id(unsigned int p, int z, int id);
 #ifdef __MWERKS__
 int duel_0884F30C(unsigned int a, unsigned short uid, DuelMoveEv ev);
 #else
@@ -57,7 +57,7 @@ int duel_088CAF24(DuelAct *a, unsigned int p, DuelCard *c)
             duel_088C77EC(p, uid);
             if (CARD_IsNamedRoid(id)) {
                 for (z = 0; z <= 4; z++) {
-                    if (duel_slot_e8170(p, z, 0x1A50)) {
+                    if (duel_is_active_field_card_with_id(p, z, 0x1A50)) {
                         duel_0884F30C((p << 31 & 0x80000000) | 0x34200000 | ((unsigned int)z << 16 & 0x1F0000) | 0x1A50,
                                       CARD_UID(duel.players[p & 1].field[z].card), ev);
                     }

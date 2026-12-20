@@ -8,7 +8,7 @@ int duel_slot_has_effect(unsigned int p, int z, int id);
 int duel_slot_has_effect2(unsigned int p, int z, int id);
 int duel_slot_effect_with(unsigned int, int, int, int);
 int duel_find_effect_card(unsigned int p, int id, int z);
-int duel_card_check_9148(unsigned int p, int id);
+int duel_count_face_up_field_cards_without_excluded_slot(unsigned int p, int id);
 int duel_has_st_12be(unsigned int p);
 int duel_req_flag(int i);
 int duel_msg_busy(void);
@@ -201,7 +201,7 @@ int duel_can_pay(unsigned int p, int id)
     return duel_count_active(0x132C) * 500 < duel.players[p & 1].lp;
 }
 
-int duel_df664(unsigned int p)
+int duel_is_player_action_allowed_under_locks(unsigned int p)
 {
     if (duel_slot_effect_with(p, 11, 0x1679, 2)) {
         return 0;
@@ -329,7 +329,7 @@ int duel_card_dfac8(unsigned int p, int id, int field)
     switch (id) {
     case 0x158B:
     case 0x160F:
-        if (duel_card_check_9148(p, id) != 0) {
+        if (duel_count_face_up_field_cards_without_excluded_slot(p, id) != 0) {
             return 0;
         }
         break;
@@ -339,7 +339,7 @@ int duel_card_dfac8(unsigned int p, int id, int field)
     case 0x164D:
     case 0x164E:
     case 0x164F:
-        if (duel_card_check_9148(p, CARD_GetThisMonstersWeapon(id)) == 0) {
+        if (duel_count_face_up_field_cards_without_excluded_slot(p, CARD_GetThisMonstersWeapon(id)) == 0) {
             return 0;
         }
         break;

@@ -41,7 +41,7 @@ int duel_can_attack(unsigned int p, int z, int arg);
 int duel_can_attack_any(unsigned int p, int z, int arg);
 int duel_can_attack_target(unsigned int p, int z, unsigned int q, int i, int arg);
 int duel_count_active(int id);
-int duel_slot_e8170(unsigned int p, int z, int id);
+int duel_is_active_field_card_with_id(unsigned int p, int z, int id);
 int duel_slot_effect_kind(unsigned int p, int z, int id, int kind);
 int duel_slot_affected_ex(unsigned int p, int z, int id);
 int duel_count_e17a0(unsigned int p, int id);
@@ -137,12 +137,12 @@ int duel_088369D8(unsigned int p)
         }
     }
     for (i = 0; i < 5; i++) {
-        if (duel_slot_e8170(p, i, 0x16BF) && duel_can_attack_any(p, i, 1)) {
+        if (duel_is_active_field_card_with_id(p, i, 0x16BF) && duel_can_attack_any(p, i, 1)) {
             return 0;
         }
     }
     for (i = 0; i < 5; i++) {
-        if (duel_slot_e8170(p, i, 0x1A79) && duel.players[p & 1].field[i].link && duel_can_attack(p, i, 1)) {
+        if (duel_is_active_field_card_with_id(p, i, 0x1A79) && duel.players[p & 1].field[i].link && duel_can_attack(p, i, 1)) {
             for (j = 0; j <= 4; j++) {
                 if (!duel_can_attack_target(p, i, 1 - p, j, 1)) {
                     continue;
@@ -173,10 +173,10 @@ int duel_08836C98(unsigned int p, int z)
     if (duel_count_active(0x1443)) {
         return 0;
     }
-    if (duel_slot_e8170(p, z, 0x16BF)) {
+    if (duel_is_active_field_card_with_id(p, z, 0x16BF)) {
         return 0;
     }
-    if (duel_slot_e8170(p, z, 0x1A79) &&
+    if (duel_is_active_field_card_with_id(p, z, 0x1A79) &&
         *(unsigned int *)((char *)&duel.players[0].field[0].link + (p & 1) * 0xFAC + z * 20)) {
         return 0;
     }

@@ -15,7 +15,7 @@ typedef struct StMsg {                 /* 0x08AC935C */
 extern StMsg st_msg;
 
 void *EhFolder_SearchFile(void *pack, const char *name, int *size);
-int st_remap_812400(int id);
+int st_language_index(int id);
 void *st_file_load(const char *path, int heap);
 void *st_ehp_load(void *ehp, const char *name, int heap);
 void st_res_free(void *p, int heap);
@@ -82,7 +82,7 @@ int st_msg_open(int route)
 
     memset(path, 0, 0x20);
     memset(lang_path, 0, 0x20);
-    st_msg.lang = st_remap_812400(YgSys_GetLang());
+    st_msg.lang = st_language_index(YgSys_GetLang());
     st_script_dir(path, route);
     strcpy(lang_path, path);
     strcat(path, "brain.ehp");

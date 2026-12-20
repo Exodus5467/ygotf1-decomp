@@ -30,7 +30,7 @@ int duel_list_find_id(unsigned int p, unsigned int id);
 void duel_msg_send(unsigned short cmd, int arg, void *data, int len);
 void duel_bzero(void *p, int n);
 void duel_088C7E68(unsigned int, int, int, int);
-int duel_0886B0E4(unsigned int code, int uid, int arg);
+int duel_check_request(unsigned int code, int uid, int arg);
 int duel_0884E9E8(DuelAct *a, int b);
 int CARD_IsMonster(int id);
 int CARD_GetIcon(int);
@@ -56,7 +56,7 @@ int duel_0884F038(DuelAct *a)
     return duel_view_player != (a->player ^ a->opp);
 }
 
-void duel_0884F07C(which, code, uid, arg)
+void duel_insert(which, code, uid, arg)
     int which;
     unsigned int code;
     unsigned short uid;
@@ -112,8 +112,8 @@ int duel_0884F30C(unsigned int code, int uid, int arg)
     if ((unsigned short)uid >> 1 == 0) {
         uid = (unsigned short)duel_list_find_id((code & 0x80000000) >> 31, code & 0xFFFF);
     }
-    if (duel_0886B0E4(code, uid, arg) != 0) {
-        duel_0884F07C(0, code, uid, arg);
+    if (duel_check_request(code, uid, arg) != 0) {
+        duel_insert(0, code, uid, arg);
         return 1;
     }
     return 0;
@@ -137,11 +137,11 @@ void duel_0884F398(unsigned int code, int uid)
             if (!duel_0884E9E8(&t, 0)) {
                 continue;
             }
-            duel_0884F07C(0, t.id | ((t.zone << 16 & 0x1F0000) | ((t.b3_4 << 21 & 0xE00000) | ((t.opp << 24 & 0x1000000) | ((t.player << 31 & 0x80000000) | (t.kind << 25 & 0x7E000000))))), uid, duel_w_08914948[i]);
+            duel_insert(0, t.id | ((t.zone << 16 & 0x1F0000) | ((t.b3_4 << 21 & 0xE00000) | ((t.opp << 24 & 0x1000000) | ((t.player << 31 & 0x80000000) | (t.kind << 25 & 0x7E000000))))), uid, duel_w_08914948[i]);
             return;
         }
     } else if (duel_0884E9E8(&t, 0) != 0) {
-        duel_0884F07C(0, t.id | ((t.zone << 16 & 0x1F0000) | ((t.b3_4 << 21 & 0xE00000) | (((t.player << 31 & 0x80000000) | (t.opp << 24 & 0x1000000))))), uid, 0);
+        duel_insert(0, t.id | ((t.zone << 16 & 0x1F0000) | ((t.b3_4 << 21 & 0xE00000) | (((t.player << 31 & 0x80000000) | (t.opp << 24 & 0x1000000))))), uid, 0);
     }
 }
 
@@ -163,17 +163,17 @@ void duel_0884F654(unsigned int code, int uid, int b)
             if (!duel_0884E9E8(&t, b)) {
                 continue;
             }
-            duel_0884F07C(1, t.id | ((t.zone << 16 & 0x1F0000) | ((t.b3_4 << 21 & 0xE00000) | ((t.opp << 24 & 0x1000000) | ((t.player << 31 & 0x80000000) | (t.kind << 25 & 0x7E000000))))), uid, duel_w_08914948[i]);
+            duel_insert(1, t.id | ((t.zone << 16 & 0x1F0000) | ((t.b3_4 << 21 & 0xE00000) | ((t.opp << 24 & 0x1000000) | ((t.player << 31 & 0x80000000) | (t.kind << 25 & 0x7E000000))))), uid, duel_w_08914948[i]);
             return;
         }
     } else if (duel_0884E9E8(&t, b) != 0) {
-        duel_0884F07C(1, t.id | ((t.zone << 16 & 0x1F0000) | ((t.b3_4 << 21 & 0xE00000) | (((t.player << 31 & 0x80000000) | (t.opp << 24 & 0x1000000))))), uid, 0);
+        duel_insert(1, t.id | ((t.zone << 16 & 0x1F0000) | ((t.b3_4 << 21 & 0xE00000) | (((t.player << 31 & 0x80000000) | (t.opp << 24 & 0x1000000))))), uid, 0);
     }
 }
 
 void duel_0884F91C(unsigned int code, int uid)
 {
-    duel_0884F07C(0, code, uid, 0);
+    duel_insert(0, code, uid, 0);
 }
 
 int duel_0884F930(DuelAct *a)

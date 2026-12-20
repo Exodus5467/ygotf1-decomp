@@ -131,7 +131,7 @@ void duel_088C7BA4(void);
 void duel_088C7C54(void);
 void duel_088C7CF0(void);
 void duel_08835F34(unsigned int p, int z, int i, int d);
-void duel_0884F07C(int which, unsigned int code, unsigned short uid, unsigned int arg);
+void duel_insert(int which, unsigned int code, unsigned short uid, unsigned int arg);
 void duel_atk_reset(void);
 void duel_ev_set_list(unsigned int p, int kind, unsigned short *list, int n);
 int CARD_IsMonster(int id);
@@ -233,7 +233,7 @@ int duel_msg_poll(void)
         duel_w_089147D4 = duel_msg_buf[1];
         return 1;
     case 0x14:
-        duel_0884F07C(duel_msg_buf[1], duel_msg_buf[2] | duel_msg_buf[3] << 16, duel_msg_buf[6],
+        duel_insert(duel_msg_buf[1], duel_msg_buf[2] | duel_msg_buf[3] << 16, duel_msg_buf[6],
                       duel_msg_buf[4] | duel_msg_buf[5] << 16);
         return 1;
     case 0xF:

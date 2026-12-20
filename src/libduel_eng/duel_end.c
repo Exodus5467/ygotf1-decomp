@@ -24,7 +24,7 @@ int duel_0884CF30(unsigned int p);
 int duel_0884CFBC(unsigned int p);
 int duel_slot_effect_kind(unsigned int p, int z, int id, int kind);
 int duel_count_monsters(unsigned int p);
-int duel_0884B08C(void);
+int duel_is_request_flag49_set(void);
 int duel_0884B050(void);
 void duel_msg_send3(unsigned short cmd, unsigned short a, unsigned short b, unsigned short c);
 void duel_cmd(unsigned short cmd, unsigned short a, unsigned short b, unsigned short c);
@@ -43,7 +43,7 @@ void duel_0883447C(void);
 int duel_msg_poll(void);
 int duel_req_088D557C(void);
 int duel_08827544(int id);
-int duel_card_used_e66ac(unsigned int id);
+int duel_find_duel_card_use_index(unsigned int id);
 unsigned int CARD_GetType(int);
 int CARD_GetIcon(int);
 int field_get_card(unsigned int, int);
@@ -158,7 +158,7 @@ int duel_0884D310(void)
     unsigned int v = duel_view_player;
     unsigned int u;
 
-    if (duel_0884B08C() != 0) {
+    if (duel_is_request_flag49_set() != 0) {
         return 0;
     }
     switch (duel_w_08919600) {
@@ -241,7 +241,7 @@ int duel_0884D72C(void)
     if ((duel_w_089195EC != 0 && (duel_msg_state & 1)) || duel_w_08917DC4 != 0) {
         return 1;
     }
-    r = duel_0884B08C();
+    r = duel_is_request_flag49_set();
     if (r == 0) {
         r = duel_0884DFB0();
     }
@@ -336,7 +336,7 @@ void duel_0884DB38(int i, int v)
 
 int duel_card_used(unsigned int id)
 {
-    return duel_card_used_e66ac(id);
+    return duel_find_duel_card_use_index(id);
 }
 
 void duel_0884DB7C(int id)

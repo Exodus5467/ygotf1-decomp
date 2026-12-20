@@ -5,7 +5,7 @@
 
 extern int duel_player_type[2];
 int duel_host_call(int, int, unsigned int, int);
-int duel_088482F8(int a, int b);
+int duel_run_duel_routine_with_second_argument_zero(int a, int b);
 int duel_req_flag(int a);
 unsigned short *CARD_GetCardName(int id);
 void duel_wfmt_s(char *dst, char *fmt, unsigned short *arg);
@@ -27,9 +27,9 @@ typedef struct DuelDlgCards {          /* 0x08915254: cards shown by a dialog */
 
 extern DuelDlgCards duel_dlg_cards;
 
-int duel_0884ACD0(int a)
+int duel_run_duel_routine_with_second_argument_zero_wrapper(int a)
 {
-    return duel_088482F8(a, 0);
+    return duel_run_duel_routine_with_second_argument_zero(a, 0);
 }
 
 void duel_0884ACD8(unsigned int p, int msg)
@@ -153,7 +153,7 @@ int duel_0884B078(int a, int b)
     return duel_host_call(0x31, 0xD, a, b);
 }
 
-int duel_0884B08C(void)
+int duel_is_request_flag49_set(void)
 {
     return duel_req_flag(0x31);
 }

@@ -45,7 +45,7 @@ int duel_ai_088204A8(DuelAct *a, int b);
 unsigned int duel_0884E4A0(DuelAct*);
 int duel_088159C8(unsigned int p, unsigned int mask, int (*fn)());
 int duel_08817474();
-int duel_0884CBC4(int i);
+int duel_get_duel_pick_ordinal_by_index(int i);
 int duel_0880AF74(unsigned int p, int id);
 int duel_0880AA04(int id, int a);
 int duel_rand(int n);
@@ -483,7 +483,7 @@ int duel_08807C7C(DuelAct *a)
 /* Has pick entry i been used already? */
 int duel_08808364(int i)
 {
-    return duel_0884CBC4(i) > 0;
+    return duel_get_duel_pick_ordinal_by_index(i) > 0;
 }
 
 /* First unused pick entry with card id, or -1. */

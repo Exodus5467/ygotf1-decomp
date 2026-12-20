@@ -6,7 +6,7 @@ int duel_act_immune(DuelAct *a, unsigned int p, int z);
 int duel_act_can_target(DuelAct *a, unsigned int p, int z);
 int duel_act_can_affect(DuelAct *a, unsigned int p, int z, int arg);
 int duel_field_level(unsigned int p, int z);
-int duel_slot_e8170(unsigned int p, int z, int id);
+int duel_is_active_field_card_with_id(unsigned int p, int z, int id);
 int duel_slot_efb84(unsigned int p, int z);
 int duel_field_same_name(unsigned int p, int z, int id);
 int duel_088559C0(DuelAct *a, unsigned int p, int z);
@@ -94,7 +94,7 @@ int duel_08859C78(DuelAct *a, unsigned int p, int z)
         if (duel_act_can_affect(a, p, z, 1) == 0) {
             return 0;
         }
-        if (z < 5 && duel_slot_e8170(p, z, 0x1434) != 0) {
+        if (z < 5 && duel_is_active_field_card_with_id(p, z, 0x1434) != 0) {
             return 0;
         }
     } else {
@@ -107,7 +107,7 @@ int duel_08859C78(DuelAct *a, unsigned int p, int z)
         if (a->uid == CARD_UID(duel.players[p & 1].field[z].card)) {
             return 0;
         }
-        if (z < 5 && duel_slot_e8170(p, z, 0x1434) != 0) {
+        if (z < 5 && duel_is_active_field_card_with_id(p, z, 0x1434) != 0) {
             return 0;
         }
     }

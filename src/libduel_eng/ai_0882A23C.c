@@ -21,7 +21,7 @@ unsigned int CARD_GetType(int);
 int CARD_GetAttr(int id);
 int duel_field_level(unsigned int p, int z);
 int duel_count_active(int id);
-int duel_slot_e8170(unsigned int p, int z, int id);
+int duel_is_active_field_card_with_id(unsigned int p, int z, int id);
 int duel_list_card_level(unsigned int p, int i);
 int CARD_IsNamedDHero(int id);
 
@@ -255,7 +255,7 @@ int duel_0882AAA0(unsigned int p, int z, int i)
     if (duel_count_active(0x13F2) != 0) {
         return 0;
     }
-    if (duel_slot_e8170(p, zz, 0x19B2) != 0) {
+    if (duel_is_active_field_card_with_id(p, zz, 0x19B2) != 0) {
         need = (duel_list_card_level(duel_summon.player, duel_summon.uid) >= 7 ? 1 : 0) + 1;
 
         if (duel.players[duel_summon.player & 1].field[zz].link >= need) {

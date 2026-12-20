@@ -25,7 +25,7 @@ int duel_count_free_monster_zones(unsigned int p);
 void duel_0884C588(unsigned int, int, int, int);
 void duel_088C7BA4(void);
 void duel_088C7CF0(void);
-DuelCard *duel_0884CCBC(int k);
+DuelCard *duel_get_duel_pick_card_address_by_ordinal(int k);
 void duel_088328FC(unsigned int p);
 void duel_088C78E0(unsigned int p);
 void duel_088C87A8(unsigned int p, int z, unsigned short id, unsigned short a, unsigned short b);
@@ -34,7 +34,7 @@ int duel_088C97F0(DuelAct*, unsigned int, int, int, int);
 int duel_grave_find_uid(unsigned int p, int uid);
 void duel_088CA428(unsigned int p, unsigned int uid, int a);
 void duel_0884C588(unsigned int, int, int, int);
-DuelCard *duel_0884C7CC(void);
+DuelCard *duel_get_current_duel_pick_card_address(void);
 void duel_08832974(unsigned int p, int a, int b);
 int duel_088E9150(int id);
 void duel_0884AD18(int msg);
@@ -134,7 +134,7 @@ int duel_08895E4C(DuelAct *a, int b)
         return 0x7C;
     case 0x7C:
         if (a->w[0] < a->w[1]) {
-            duel_088263A8(a->player, duel_0884CCBC(a->w[0] + 1), 1, a->id << 16);
+            duel_088263A8(a->player, duel_get_duel_pick_card_address_by_ordinal(a->w[0] + 1), 1, a->id << 16);
             a->w[0]++;
             return 0x7C;
         }
@@ -218,7 +218,7 @@ int duel_0889632C(DuelAct *a)
         duel_0884C588(a->player, 6, a->id, 0);
         return 0x7E;
     case 0x7E:
-        duel_08832974(1 - a->player, a->id, duel_0884C7CC()->id);
+        duel_08832974(1 - a->player, a->id, duel_get_current_duel_pick_card_address()->id);
         return 0x7D;
     case 0x7D:
         if (duel_088E9150(0x159D) != 0) {
@@ -233,10 +233,10 @@ int duel_0889632C(DuelAct *a)
         return 0x7C;
     case 0x7C:
         if (duel_w_08919624 != 0) {
-            duel_088CB554(a->player, duel_0884C7CC());
+            duel_088CB554(a->player, duel_get_current_duel_pick_card_address());
         } else {
             duel_088C78E0(a->player);
-            duel_cmd((a->player ? 0x8000 : 0) | 0x57, 0xD, CARD_UID(*duel_0884C7CC()), 0);
+            duel_cmd((a->player ? 0x8000 : 0) | 0x57, 0xD, CARD_UID(*duel_get_current_duel_pick_card_address()), 0);
             duel_088C7880(a->player);
             duel_088C7B90(0x1E);
             duel_088C7880(a->player);

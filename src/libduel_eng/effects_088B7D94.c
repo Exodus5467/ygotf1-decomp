@@ -17,7 +17,7 @@ int CARD_GetIcon(int);
 int CARD_IsNamedDarkScorpion(int id);
 int CARD_IsNamedDemon(int id);
 int duel_grave_card_usable(unsigned int p, unsigned int q, int i);
-int duel_card_e5b88(int id, int a);
+int duel_card_has_attribute(int id, int a);
 int CARD_IsThisNormalMonster(int id);
 int duel_zone_f_card_usable(unsigned int p, unsigned int q, int i);
 unsigned int duel_zone_faceup(unsigned int, int, int);
@@ -254,7 +254,7 @@ void duel_088B8A88(unsigned int p)
 
     for (i = 0; i < duel.players[p & 1].n_grave; i++) {
         id = duel.players[p & 1].grave[i].id;
-        if (CARD_IsMonster(id) && duel_card_e5b88(id, 1)) {
+        if (CARD_IsMonster(id) && duel_card_has_attribute(id, 1)) {
             duel_088BFC64(p, 0xE, i);
         }
     }
@@ -301,7 +301,7 @@ void duel_088B8D98(unsigned int p, int b, int c)
 
     for (i = 0; i < duel.players[p & 1].n_grave; i++) {
         id = duel.players[p & 1].grave[i].id;
-        if (CARD_IsMonster(id) && duel_card_e5b88(id, c ? 2 : 1)) {
+        if (CARD_IsMonster(id) && duel_card_has_attribute(id, c ? 2 : 1)) {
             duel_088BFC64(p, 0xE, i);
         }
     }
@@ -358,7 +358,7 @@ void duel_088B913C(unsigned int p)
 
     for (i = 0; i < duel.players[p & 1].n_grave; i++) {
         id = duel.players[p & 1].grave[i].id;
-        if (CARD_IsMonster(id) && CARD_GetAtk2(id) < 0x5DD && duel_card_e5b88(id, 3)) {
+        if (CARD_IsMonster(id) && CARD_GetAtk2(id) < 0x5DD && duel_card_has_attribute(id, 3)) {
             duel_088BFC64(p, 0xE, i);
         }
     }
@@ -388,7 +388,7 @@ void duel_088B9370(unsigned int p, int b, int i)
 {
     int id = duel.players[p & 1].hand[i].id;
 
-    if (CARD_IsMonster(id) && duel_card_e5b88(id, CARD_GetAttr(b)) && duel_088DFCC8(CARD_UID(duel.players[p & 1].hand[i]))) {
+    if (CARD_IsMonster(id) && duel_card_has_attribute(id, CARD_GetAttr(b)) && duel_088DFCC8(CARD_UID(duel.players[p & 1].hand[i]))) {
         duel_088BFC64(p, 0xB, i);
     }
 }
@@ -457,7 +457,7 @@ void duel_088B97B8(unsigned int p, int b, int i)
 {
     int id = duel.players[p & 1].hand[i].id;
 
-    if (CARD_IsMonster(id) && duel_card_e5b88(id, 1) && duel_088DFCC8(CARD_UID(duel.players[p & 1].hand[i]))) {
+    if (CARD_IsMonster(id) && duel_card_has_attribute(id, 1) && duel_088DFCC8(CARD_UID(duel.players[p & 1].hand[i]))) {
         duel_088BFC64(p, 0xB, i);
     }
 }
@@ -503,7 +503,7 @@ void duel_088B9AE0(unsigned int p)
 
     for (i = 0; i < duel.players[p & 1].n_grave; i++) {
         id = duel.players[p & 1].grave[i].id;
-        if (CARD_IsMonster(id) && duel_card_e5b88(id, 1)) {
+        if (CARD_IsMonster(id) && duel_card_has_attribute(id, 1)) {
             duel_088BFC64(p, 0xE, i);
         }
     }

@@ -53,7 +53,7 @@ int CARD_IsNamedEHero(int id);
 int duel_slot_ref_immune(unsigned int p, int z, int opp);
 void duel_088C44E4(unsigned int p, int id);
 void duel_088C89BC(unsigned int p, int z, int id, int c);
-int duel_slot_e8170(unsigned int p, int z, int id);
+int duel_is_active_field_card_with_id(unsigned int p, int z, int id);
 void duel_088C7D74(unsigned int, unsigned int);
 void duel_0884DB38(int a, int b);
 int duel_0884F30C(unsigned int a, unsigned short uid, unsigned int b);
@@ -217,7 +217,7 @@ int duel_08838A84(unsigned int p)
             DuelPlayer *pl = &duel.players[(int)o & 1];
 
             for (z = 0; z <= 4; z++) {
-                if (duel_slot_e8170(o, z, 0x19A8) && pl->field[z].pos == 0 &&
+                if (duel_is_active_field_card_with_id(o, z, 0x19A8) && pl->field[z].pos == 0 &&
                     !duel_slot_has_effect(o, z, 0xFB6)) {
                     duel_088C4448(o, z, CARD_UID(pl->field[z].card));
                     duel_088C87A8(o, z, 0xFB6, 2, 0);

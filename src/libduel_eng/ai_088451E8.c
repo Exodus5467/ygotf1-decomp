@@ -42,7 +42,7 @@ int duel_0884AD18(int msg);
 int duel_08845124(unsigned int p, int z, int i);
 int duel_08845190(unsigned int p, int z, int i);
 void duel_08835978(int (*fn)());
-int duel_08835AC0(void);
+int duel_is_global7d4c8_set_and_state11(void);
 void duel_088D1AC8(unsigned int, int);
 void duel_088CC284(unsigned int p, int z, int n);
 void duel_088C07FC(unsigned int p, int z, int c);
@@ -313,7 +313,7 @@ int duel_088451E8(void)
         duel_w_08919600 = 101;
         return 0;
     case 122: /* tribute the picked monster */
-        if (duel_08835AC0() != 0) {
+        if (duel_is_global7d4c8_set_and_state11() != 0) {
             duel_088D1AC8(duel_w_0891964C, duel_w_08919650 + duel_w_08919654);
             duel_w_08919608++;
             duel_w_08919600 = 101;
@@ -343,7 +343,7 @@ int duel_088451E8(void)
         duel_w_08919600 = 101;
         return 0;
     case 132:
-        if (duel_08835AC0() != 0) {
+        if (duel_is_global7d4c8_set_and_state11() != 0) {
             duel_088CC284(duel_w_0891964C, duel_w_08919650 + duel_w_08919654, -1);
             duel_w_08919608++;
             duel_w_08919600 = 101;

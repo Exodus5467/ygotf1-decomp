@@ -64,7 +64,7 @@ DuelCard *duel_card_by_uid(int uid);
 unsigned int duel_card_locate(unsigned int);
 int duel_grave_find_uid(unsigned int p, int uid);
 void duel_grave_to_top(unsigned int p, unsigned short uid);
-DuelCard *duel_0884C7EC(int i);
+DuelCard *duel_get_duel_pick_card_address_by_index(int i);
 void duel_list_effect_add(int uid, int kind, int src, int arg);
 int duel_rand(int n);
 void duel_effects_move_src(unsigned short from, unsigned short to);
@@ -206,8 +206,8 @@ void duel_player_flag_set(unsigned int p, unsigned int bit, int on);
 void duel_mode_set(unsigned int bit, int on);
 int field_get_card(unsigned int, int);
 int duel_088480D0(unsigned int p);
-int duel_0884ACD0(int a);
-int duel_slot_e8170(unsigned int p, int z, int id);
+int duel_run_duel_routine_with_second_argument_zero_wrapper(int a);
+int duel_is_active_field_card_with_id(unsigned int p, int z, int id);
 int duel_can_attack_any(unsigned int p, int z, int arg);
 void duel_mark_attacked(unsigned int p, int z);
 void duel_effects_end_turn(void);
@@ -426,7 +426,7 @@ void duel_req_088D2FD8(void)
         if (duel_req_flag(0x41) == 0) {
             duel_host_call(0x35, p, loc, n);
             for (i = 0; i < (int)n; i++) {
-                duel_list_effect_add(loc, 3, 0x12E5, CARD_UID(*duel_0884C7EC(i)));
+                duel_list_effect_add(loc, 3, 0x12E5, CARD_UID(*duel_get_duel_pick_card_address_by_index(i)));
             }
             duel_req_step++;
         }
@@ -1524,7 +1524,7 @@ void duel_req_088D5D2C(void)
 
     if (duel_req_step == 0) {
         duel_088480D0(0);
-        duel_0884ACD0(0);
+        duel_run_duel_routine_with_second_argument_zero_wrapper(0);
         duel_host_call(0xC, arg, loc, (unsigned short)((lo & 0xFF) | (hi & 0xFF) << 8));
         duel_req_step++;
     }
@@ -1558,7 +1558,7 @@ void duel_req_088D5DEC(void)
         duel_phase = 3;
         m = 0;
         for (z = 0; z <= 4; z++) {
-            if (duel_slot_e8170(p, z, 0x1A79) != 0 && duel.players[p & 1].field[z].pos == 0 &&
+            if (duel_is_active_field_card_with_id(p, z, 0x1A79) != 0 && duel.players[p & 1].field[z].pos == 0 &&
                 duel_can_attack_any(p, z, 1) != 0) {
                 m |= 1 << z;
             }
@@ -1618,7 +1618,7 @@ void duel_req_088D5FC8(void)
 void duel_req_088D613C(void)
 {
     duel_088480D0(0);
-    duel_0884ACD0(0);
+    duel_run_duel_routine_with_second_argument_zero_wrapper(0);
     duel_busy_0891523C = 0;
 }
 

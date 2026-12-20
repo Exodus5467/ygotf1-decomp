@@ -22,7 +22,7 @@ int CARD_IsThisSameCard(int id, int id2);
 int CARD_IsAbleToSpecialSummon(int id);
 int CARD_IsAbleToSpecialSummonFromFusion(int id);
 int CARD_GetAttr(int id);
-int duel_card_e5b88(int id, int a);
+int duel_card_has_attribute(int id, int a);
 unsigned int duel_zone_faceup(unsigned int, int, int);
 int duel_field_level(unsigned int p, int z);
 int duel_list_card_level(unsigned int p, int i);
@@ -391,7 +391,7 @@ void duel_088B5A24(unsigned int p, int x)
 
     for (i = 0; i < duel.players[p & 1].n_grave; i++) {
         id = duel.players[p & 1].grave[i].id;
-        if (CARD_IsMonster(id) && duel_card_e5b88(id, CARD_GetAttr(x))) {
+        if (CARD_IsMonster(id) && duel_card_has_attribute(id, CARD_GetAttr(x))) {
             duel_088BFC64(p, 0xE, i);
         }
     }
@@ -760,7 +760,7 @@ void duel_088B7240(unsigned int p, int b, int i)
 {
     int id = duel.players[p & 1].hand[i].id;
 
-    if (duel_card_e5b88(id, 2) && duel_list_card_level(p, CARD_UID(duel.players[p & 1].hand[i])) < 5 && duel_card_dfac8(p, id, 0)) {
+    if (duel_card_has_attribute(id, 2) && duel_list_card_level(p, CARD_UID(duel.players[p & 1].hand[i])) < 5 && duel_card_dfac8(p, id, 0)) {
         duel_088BFC64(p, 0xB, i);
     }
 }

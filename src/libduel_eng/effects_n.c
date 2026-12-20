@@ -16,7 +16,7 @@ void duel_0884ACD8(unsigned int p, int msg);
 int duel_0887FCA8(unsigned int p, int z, int k);
 void duel_0881956C(unsigned int p, unsigned short id, int (*fn)(unsigned int q, int z, int i));
 void duel_08835978(int (*fn)());
-int duel_08835AC0(void);
+int duel_is_global7d4c8_set_and_state11(void);
 void duel_0884AF68(int msg, int uid, int a);
 int duel_pick_monster_zone();
 DuelCard *duel_card_by_uid(int uid);
@@ -59,7 +59,7 @@ int duel_eff_fd690(DuelAct *a, int b)
         }
         return 0x7E;
     case 0x7E:
-        if (duel_08835AC0() != 0) {
+        if (duel_is_global7d4c8_set_and_state11() != 0) {
             a->w[2] = CARD_UID(duel.players[duel_w_0891964C & 1].hand[duel_w_08919654]);
             if (duel_player_type[a->player] == 1) {
                 duel_w_08919624 = 0;

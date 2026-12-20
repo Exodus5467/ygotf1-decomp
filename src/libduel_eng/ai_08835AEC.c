@@ -54,7 +54,7 @@ unsigned short duel_088358F8(unsigned int p, int z);
 int duel_08835620(unsigned int p, int z, unsigned int i);
 int duel_08835740(DuelAct *a, unsigned int p, int z, unsigned int i);
 DuelCard *duel_field_card_deb2c(unsigned int p, int z, int i);
-int duel_0886B0E4(unsigned int code, unsigned short uid, int b);
+int duel_check_request(unsigned int code, unsigned short uid, int b);
 int duel_grave_find_name(unsigned int p, int id);
 int duel_d_find_name(unsigned int, int);
 int duel_c_find_name(unsigned int p, int id);
@@ -203,7 +203,7 @@ void duel_0883603C(void)
 
 int duel_08836074(unsigned int p, int id)
 {
-    return duel_0886B0E4((p << 31 & 0x80000000) | 0x500000 | (id & 0xFFFF), 0, 0);
+    return duel_check_request((p << 31 & 0x80000000) | 0x500000 | (id & 0xFFFF), 0, 0);
 }
 
 int duel_0883609C(unsigned int p, int id)
@@ -214,7 +214,7 @@ int duel_0883609C(unsigned int p, int id)
     if (i < 0) {
         return 0;
     }
-    return duel_0886B0E4(code, CARD_UID(duel.players[p & 1].grave[i]), 0);
+    return duel_check_request(code, CARD_UID(duel.players[p & 1].grave[i]), 0);
 }
 
 unsigned int duel_08836144(unsigned int p, int id)
@@ -309,7 +309,7 @@ void duel_08836370(unsigned int p, int a, int z)
             k = e->next;
             if (e->kind == 1 && e->src == 0x1A04 && e->kind_hi == 0) {
                 uid = e->arg;
-                if (duel_grave_find_uid(p, uid) >= 0 && duel_0886B0E4((p << 31 & 0x80000000) | 0x464E0000 | duel.list[uid].id, uid, 0)) {
+                if (duel_grave_find_uid(p, uid) >= 0 && duel_check_request((p << 31 & 0x80000000) | 0x464E0000 | duel.list[uid].id, uid, 0)) {
                     list[n++] = -uid;
                 }
             }

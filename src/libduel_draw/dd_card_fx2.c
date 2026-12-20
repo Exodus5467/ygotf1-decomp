@@ -86,9 +86,9 @@ void dd_fx_orb_start(void *a, void *b, void (*cb)(DdCard *c), void *arg);
 int dv_slot_link_1a0c(int player, int zone);
 int dv_slot_e68a0(int player, int zone);
 int dv_slot_min_1130(int player, int zone);
-int dv_slot_counter_1513(int player, int zone);
-int dv_slot_counter_1439(int player, int zone);
-int dv_slot_counter_1a90(int player, int zone);
+int dd_get_slot_counter1513(int player, int zone);
+int dd_get_slot_counter1439(int player, int zone);
+int dd_get_slot_counter1a90(int player, int zone);
 void dd_fx_tally_start(int up, float *pos, int from, int to, void (*done)(DdTask *), DdTask *t);
 void dd_fx_counter_start2(float *pos, int from, int to, void (*done)(DdTask *), DdTask *t);
 void dd_fx_blink_start(float *pos, int from, int to, void (*done)(DdTask *), DdTask *t);
@@ -532,15 +532,15 @@ void dd_num_counter(DdCard *c, int delta, int kind)
     default:
         return;
     case 0:
-        get = dv_slot_counter_1a90;
+        get = dd_get_slot_counter1a90;
         show = dd_fx_tally_start_fixed;
         break;
     case 1:
-        get = dv_slot_counter_1439;
+        get = dd_get_slot_counter1439;
         show = dd_fx_throb_start;
         break;
     case 2:
-        get = dv_slot_counter_1513;
+        get = dd_get_slot_counter1513;
         show = dd_fx_blink_start;
         break;
     case 3:

@@ -93,7 +93,7 @@ unsigned int duel_field_flag9(unsigned int p, int z)
     return duel.players[p & 1].field[z].flags >> 9 & 1;
 }
 
-unsigned int duel_slot_e5a48(unsigned int p, int z)
+unsigned int duel_is_field_card_category_in_effect_set(unsigned int p, int z)
 {
     unsigned int id = duel.players[p & 1].field[z].card.id;
 
@@ -113,12 +113,12 @@ int duel_field_e5ae0(unsigned int p, int z)
     case 7:
         return 1;
     case 8:
-        return !(duel_slot_e5a48(p, z) != 0);
+        return !(duel_is_field_card_category_in_effect_set(p, z) != 0);
     }
     return 0;
 }
 
-int duel_card_e5b88(int id, int kind)
+int duel_card_has_attribute(int id, int kind)
 {
     return kind == CARD_GetAttr(id);
 }

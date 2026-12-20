@@ -20,7 +20,7 @@ extern unsigned int duel_w_089149F8;   /* materials picked */
 #define CHAIN_N (*(int *)&duel_chain.pad638[0x6A0 - 0x638])
 #define CHAIN_I (*(unsigned int *)&duel_chain.pad638[0x6A8 - 0x638])
 
-int duel_08835AC0(void);
+int duel_is_global7d4c8_set_and_state11(void);
 int duel_host_call(int, int, unsigned int, int);
 int duel_0884AD18(int msg);
 void duel_wfmt_d();
@@ -38,7 +38,7 @@ void duel_088C7BA4(void);
 void duel_088C7CF0(void);
 int duel_088D1608(int p, int z, int flags);
 void duel_0884C588(unsigned int, int, int, int);
-DuelCard *duel_0884CCBC(int i);
+DuelCard *duel_get_duel_pick_card_address_by_ordinal(int i);
 void duel_088CB400(unsigned int, DuelCard*, int);
 int duel_08827544(int id);
 int duel_slot_has_effect(unsigned int p, int z, int id);
@@ -133,7 +133,7 @@ int duel_0882D398(void)
         return 0;
     case 2:
         if (++duel_summon.step2 <= (unsigned int)duel_w_08919624) {
-            duel_088CB400(duel_summon.player, duel_0884CCBC(duel_summon.step2), 0);
+            duel_088CB400(duel_summon.player, duel_get_duel_pick_card_address_by_ordinal(duel_summon.step2), 0);
             return 0;
         }
         duel_summon.step++;
@@ -164,7 +164,7 @@ int duel_0882D398(void)
         duel_summon.step++;
         return 0;
     case 6:
-        if (duel_08835AC0() != 0) {
+        if (duel_is_global7d4c8_set_and_state11() != 0) {
             duel_088D1608(duel_w_0891964C, duel_w_08919650 + duel_w_08919654, 0);
             if (--duel_summon.step2 == 0) {
                 duel_summon.step = 3;
@@ -283,7 +283,7 @@ int duel_0882DB98(void)
         return 0;
     case 3:
     case 5:
-        if (duel_08835AC0() != 0) {
+        if (duel_is_global7d4c8_set_and_state11() != 0) {
             p = duel_w_0891964C;
             z = duel_w_08919650 + duel_w_08919654;
             duel_host_call(0x28, p, z, CARD_UID(duel.players[p & 1].field[z].card));
@@ -333,7 +333,7 @@ int duel_0882DE18(void)
             duel_summon.step++;
             return 0;
         case 3:
-            if (duel_08835AC0() != 0) {
+            if (duel_is_global7d4c8_set_and_state11() != 0) {
                 p = duel_w_0891964C;
                 z = duel_w_08919650 + duel_w_08919654;
                 duel_host_call(0x28, p, z, CARD_UID(duel.players[p & 1].field[z].card));
@@ -462,7 +462,7 @@ int duel_0882E1B8(void)
         duel_summon.step++;
         return 0;
     case 2:
-        if (duel_08835AC0() != 0) {
+        if (duel_is_global7d4c8_set_and_state11() != 0) {
             p = duel_w_0891964C;
             z = duel_w_08919650 + duel_w_08919654;
             id = field_get_card(p, z);
@@ -640,7 +640,7 @@ int duel_0882EC88(void)
         return 0;
     case 1:
     case 3:
-        if (duel_08835AC0() != 0) {
+        if (duel_is_global7d4c8_set_and_state11() != 0) {
             duel_summon.locs[duel_summon.n++] = (unsigned char)duel_w_0891964C | (unsigned char)(duel_w_08919650 + duel_w_08919654) << 8;
             duel_summon.step++;
             return 0;

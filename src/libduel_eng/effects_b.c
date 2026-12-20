@@ -21,7 +21,7 @@ void duel_wfmt_s(void *dst, int fmt, void *arg);
 void duel_0884ACD8(unsigned int p, void *msg);
 int duel_0884E440(DuelAct *a, unsigned int p, int z);
 void duel_088359E8(unsigned int p, int id, int (*fn)());
-int duel_08835AC0(void);
+int duel_is_global7d4c8_set_and_state11(void);
 void duel_088CB728(int, int, int, unsigned int, int, int, int);
 void duel_088C8B78(unsigned int, unsigned short, unsigned short, int);
 void duel_0884DB38(int a, int b);
@@ -62,7 +62,7 @@ int duel_eff_f85d4(DuelAct *a)
         duel_088359E8(a->player, 0x10D3, duel_0884E440);
         return 0x7E;
     case 0x7E:
-        if (duel_08835AC0() != 0) {
+        if (duel_is_global7d4c8_set_and_state11() != 0) {
             int c = duel_w_0891964C;
             int d = duel_w_08919650 + duel_w_08919654;
             int z = duel_pick_st_zone(a->player);
@@ -134,7 +134,7 @@ int duel_eff_f890c(DuelAct *a)
         }
         return 0x7E;
     case 0x7E:
-        if (duel_08835AC0() != 0) {
+        if (duel_is_global7d4c8_set_and_state11() != 0) {
             if (p != duel.players[a->player & 1].hand[duel_w_08919654].owner) {
                 duel_w_08914900 = 1;
             }

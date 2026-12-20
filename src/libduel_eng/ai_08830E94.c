@@ -16,7 +16,7 @@ extern int duel_w_0891964C;            /* picked player */
 extern int duel_w_08919650;            /* picked zone */
 extern int duel_w_08919654;
 
-int duel_08835AC0(void);
+int duel_is_global7d4c8_set_and_state11(void);
 int duel_host_call(int, int, unsigned int, int);
 void duel_0881956C(unsigned int p, int id, int (*fn)());
 void duel_08835978(int (*fn)());
@@ -40,7 +40,7 @@ int duel_can_attack_target(unsigned int p, int z, unsigned int q, int i, int arg
 extern int duel_atk_zone;              /* 0x08913F2C */
 int duel_zone_card_uid(unsigned int p, int z, int i);
 int duel_08809B50(unsigned int p, unsigned short id, unsigned short a);
-DuelCard *duel_0884C7CC(void);
+DuelCard *duel_get_current_duel_pick_card_address(void);
 void duel_0884C588(unsigned int, int, int, int);
 int duel_0880B448(unsigned int p, int id);
 unsigned int duel_0880BD00(unsigned int p, int id, unsigned short x);
@@ -60,7 +60,7 @@ extern unsigned int duel_w_08913CF4;   /* player the computer is choosing for [?
 int duel_rand(int n);
 int duel_088BFFD8(unsigned int p, int id, int i);
 int duel_count_free_monster_zones(unsigned int p);
-DuelCard *duel_0884CCBC(int i);
+DuelCard *duel_get_duel_pick_card_address_by_ordinal(int i);
 int duel_0884AD18(int msg);
 void duel_wfmt_s();
 void duel_wfmt_d();
@@ -207,12 +207,12 @@ int duel_08830E94(unsigned int p, int id)
             }
             duel.unk3830 = n; /* duel_w_0891968C */
             for (k = 0; k < duel.unk3830; k++) {
-                duel.unk3832[k] = duel_0884CCBC(k + 1)->owner + (duel_0884CCBC(k + 1)->uid_hi << 1);
+                duel.unk3832[k] = duel_get_duel_pick_card_address_by_ordinal(k + 1)->owner + (duel_get_duel_pick_card_address_by_ordinal(k + 1)->uid_hi << 1);
             }
             return 1;
         }
-        duel_w_0891968C[0] = duel_0884C7CC()->id;
-        duel_h_0891968E[0] = duel_0884C7CC()->owner + (duel_0884C7CC()->uid_hi << 1);
+        duel_w_0891968C[0] = duel_get_current_duel_pick_card_address()->id;
+        duel_h_0891968E[0] = duel_get_current_duel_pick_card_address()->owner + (duel_get_current_duel_pick_card_address()->uid_hi << 1);
         return 1;
     }
     return 0;

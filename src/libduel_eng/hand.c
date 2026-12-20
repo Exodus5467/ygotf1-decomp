@@ -11,14 +11,14 @@ int duel_is_cur_card(int id);
 int duel_find_effect_card(unsigned int p, int id, int z);
 int duel_slot_has_effect(unsigned int p, int z, int id);
 int duel_slot_counter(unsigned int p, int z, int id);
-int duel_card_check_9148(unsigned int p, int id);
+int duel_count_face_up_field_cards_without_excluded_slot(unsigned int p, int id);
 int duel_card_dfac8(unsigned int p, int id, int a);
 void duel_c_push(unsigned int p, DuelCard *c);
 void duel_card_copy(DuelCard *dst, DuelCard *src);
 int duel_card_same(DuelCard *a, DuelCard *b);
 void duel_bzero(void *p, int n);
 void duel_slot_foreach_effect(unsigned int p, int z, int (*fn)(DuelEffect *e, int *ctx), int *ctx);
-int duel_card_e5b88(int id, int a);
+int duel_card_has_attribute(int id, int a);
 int duel_rand(int n);
 unsigned int duel_hand_locked(unsigned int p);
 
@@ -40,7 +40,7 @@ int duel_grave_card_usable(unsigned int p, unsigned int q, int i)
         }
         switch (id) {
         case 0x14FC:
-            if (duel_card_check_9148(p, 0x1414) == 0) {
+            if (duel_count_face_up_field_cards_without_excluded_slot(p, 0x1414) == 0) {
                 return 0;
             }
             break;
@@ -95,7 +95,7 @@ int duel_zone_f_card_usable(unsigned int p, unsigned int q, int i)
         }
         switch (id) {
         case 0x14FC:
-            if (duel_card_check_9148(p, 0x1414) == 0) {
+            if (duel_count_face_up_field_cards_without_excluded_slot(p, 0x1414) == 0) {
                 return 0;
             }
             break;
@@ -180,7 +180,7 @@ int duel_list_card_level(unsigned int p, int i)
     ctx[0] = i;
     duel_slot_foreach_effect(0, 11, duel_level_cb, ctx);
     lvl = ctx[1];
-    if (duel_card_e5b88(id, 3)) {
+    if (duel_card_has_attribute(id, 3)) {
         for (q = 0; (int)q < 2; q++) {
             if (duel.players[q & 1].field[10].card.id == 0x150B && SLOT_ACTIVE(&duel.players[q & 1].field[10]) &&
                 duel_is_cur_card(duel.players[q & 1].field[10].card.id)) {

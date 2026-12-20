@@ -27,7 +27,7 @@ unsigned int duel_slot_immunity(unsigned int p, int z);
 unsigned int duel_slot_ref(unsigned int, int);
 int duel_find_effect_card(unsigned int p, int id, int z);
 int duel_count_e17a0(unsigned int p, int id);
-int duel_card_check_9148(unsigned int p, int id);
+int duel_count_face_up_field_cards_without_excluded_slot(unsigned int p, int id);
 
 int duel_can_attack_target(unsigned int p, int z, unsigned int q, int i, int arg)
 {
@@ -218,7 +218,7 @@ int duel_can_attack_target(unsigned int p, int z, unsigned int q, int i, int arg
                 return 0;
             }
         }
-        if ((int)(imm & 2) <= 0 && duel_find_effect_card(q, 0x1777, -1) && duel_card_check_9148(q, 6000)) {
+        if ((int)(imm & 2) <= 0 && duel_find_effect_card(q, 0x1777, -1) && duel_count_face_up_field_cards_without_excluded_slot(q, 6000)) {
             if (duel.players[q & 1].field[i].faceup == 0) {
                 return 0;
             }

@@ -12,7 +12,7 @@ void duel_0884AD18(int msg);
 int duel_0884E5E0(DuelAct *a);
 int duel_088D1B78(DuelAct *a, int b, int c);
 void duel_088D147C(DuelAct *a, int b, int c);
-int duel_08835AC0(void);
+int duel_is_global7d4c8_set_and_state11(void);
 int duel_0884E690(DuelAct *a, int (*fn)());
 int duel_08855908();
 int duel_0887FCA8(unsigned int p, int z, int k);
@@ -71,8 +71,8 @@ void duel_0884ACD8(unsigned int p, void *msg);
 void duel_088328FC(unsigned int p);
 void duel_088C78E0(unsigned int p);
 void duel_0884C588(unsigned int, int, int, int);
-unsigned int duel_0884C804(void);
-DuelCard *duel_0884C7CC(void);
+unsigned int duel_get_current_duel_pick_zone(void);
+DuelCard *duel_get_current_duel_pick_card_address(void);
 void duel_088CAF24(DuelAct *a, unsigned int p, DuelCard *c);
 int duel_slot_e68a0(unsigned int, int);
 int duel_first_free_zone(unsigned int p);
@@ -277,12 +277,12 @@ int duel_088991B4(DuelAct *a)
         duel_0884C588(a->player, 6, a->id, 0);
         return 0x7D;
     case 0x7D:
-        switch (duel_0884C804()) {
+        switch (duel_get_current_duel_pick_zone()) {
         case 0xD:
-            duel_088CB554(a->player, duel_0884C7CC());
+            duel_088CB554(a->player, duel_get_current_duel_pick_card_address());
             break;
         case 0xE:
-            duel_088CAF24(a, a->player, duel_0884C7CC());
+            duel_088CAF24(a, a->player, duel_get_current_duel_pick_card_address());
             break;
         }
         return 0x64;
@@ -689,7 +689,7 @@ int duel_0889A430(DuelAct *a)
         duel_08835A54(a->player, 1, duel_0885CC08);
         return 0x7E;
     case 0x7E:
-        if (duel_08835AC0() != 0) {
+        if (duel_is_global7d4c8_set_and_state11() != 0) {
             duel_088D1B78(a, duel_w_0891964C, duel_w_08919650 + duel_w_08919654);
             return 0x7D;
         }
@@ -703,7 +703,7 @@ int duel_0889A430(DuelAct *a)
         }
         return 0x7C;
     case 0x7C:
-        if (duel_08835AC0() != 0) {
+        if (duel_is_global7d4c8_set_and_state11() != 0) {
             duel_w_089148FC = duel_w_08919654;
             return 0x7B;
         }
@@ -728,7 +728,7 @@ int duel_0889A430(DuelAct *a)
         duel_08835A54(a->player, a->id, duel_08855908);
         return 0x78;
     case 0x78:
-        if (duel_08835AC0() != 0) {
+        if (duel_is_global7d4c8_set_and_state11() != 0) {
             duel_088D147C(a, duel_w_0891964C, duel_w_08919650 + duel_w_08919654);
             return 0;
         }

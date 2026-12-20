@@ -19,7 +19,7 @@ int duel_0884E690(DuelAct *a, int (*fn)(DuelAct *a, unsigned int p, int z));
 void duel_0884ACD8(unsigned int p, int msg);
 void duel_0884AD18(int msg);
 void duel_088359E8(unsigned int p, int id, int (*fn)());
-int duel_08835AC0(void);
+int duel_is_global7d4c8_set_and_state11(void);
 void duel_088CB914(unsigned int p, int a);
 unsigned int duel_088D1920(DuelAct *a, unsigned int mask);
 void duel_088C87D8(DuelAct *a, unsigned int p, int z, unsigned short id, int b, int c);
@@ -62,7 +62,7 @@ int duel_eff_fde68(DuelAct *a)
         duel_088359E8(a->player, a->id, duel_088537B0);
         return 0x7D;
     case 0x7D:
-        if (duel_08835AC0() != 0) {
+        if (duel_is_global7d4c8_set_and_state11() != 0) {
             {
                 unsigned int i = duel_w_0891964C;
                 int k = duel_w_08919650 + duel_w_08919654;

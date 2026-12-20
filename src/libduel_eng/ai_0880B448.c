@@ -441,13 +441,13 @@ int duel_0880C50C(unsigned int p, int skip, int check)
 }
 
 void duel_08846584(int mode, int view);
-int duel_088482F8(int a, int b);
+int duel_run_duel_routine_with_second_argument_zero(int a, int b);
 int duel_find_effect_card(unsigned int p, int id, int z);
 int duel_count_monsters_pos_is(unsigned int p, unsigned int pos);
 int duel_slot_has_effect(unsigned int p, int z, int id);
 int duel_count_active(int id);
 int duel_slot_affected(unsigned int p, int z, int id);
-int duel_slot_counter_1439(unsigned int p, int z);
+int duel_count_slot_effect_code0x1439(unsigned int p, int z);
 
 typedef struct DuelSpecialCopy {      /* duel_special as the attack simulation saves it (scalars first) */
     int player0, player1, unk8, c0, c1, c2, c3, zone0, zone1, unk24, uid;
@@ -497,7 +497,7 @@ void duel_0880C60C(unsigned int p, int z, int tz, int force, DuelAtkGuess *g)
     for (; n != 0; n--) {
         duel_special.act[p].pad14[2] /= 2;
     }
-    duel_088482F8(0, 1);
+    duel_run_duel_routine_with_second_argument_zero(0, 1);
     for (i = 0; i < 2; i++) {
         if (duel_special.recs[i].b[0] == p) {
             n = duel_special.recs[i].w0;
@@ -576,7 +576,7 @@ void duel_0880C60C(unsigned int p, int z, int tz, int force, DuelAtkGuess *g)
             }
         }
         if (g->lost == 0 && g->won == 0 && duel_count_active(0x166C) == 0) {
-            if (duel_slot_affected(p, z, 0x143A) != 0 && duel_slot_counter_1439(q, tz) != 0) {
+            if (duel_slot_affected(p, z, 0x143A) != 0 && duel_count_slot_effect_code0x1439(q, tz) != 0) {
                 g->ok = 1;
             }
             switch (field_get_card(q, tz)) {
@@ -921,7 +921,7 @@ int duel_0880DC1C(unsigned int p, int mode)
 }
 
 /* Save the monster zones of both players into buf (200 bytes). */
-void duel_0880E388(DuelSlot *buf, unsigned int p)
+void duel_save_monster_zones(DuelSlot *buf, unsigned int p)
 {
     duel_memcpy(buf, duel.players[0].field, sizeof(DuelSlot) * 5);
     duel_memcpy(buf + 5, duel.players[1].field, sizeof(DuelSlot) * 5);
@@ -1065,7 +1065,7 @@ int duel_0880EA18(unsigned int p)
     DuelSlot buf[10];
 
     if (duel_w_08913EC4 == 0) {
-        duel_0880E388(buf, p);
+        duel_save_monster_zones(buf, p);
         duel_0880E414(p);
         duel_w_08913ED8 = duel_0880E690(p);
         duel_w_08913EC4 = 1;
@@ -1134,7 +1134,7 @@ int duel_0880EC5C(unsigned int p, int notrib)
             continue;
         }
         better = 0;
-        duel_0880E388(buf, p);
+        duel_save_monster_zones(buf, p);
         duel_0880E414(p);
         z = duel_0880E4F0(p, id, 0, n, trib);
         if (z >= 0) {
@@ -1169,7 +1169,7 @@ void duel_0880EFAC(unsigned int p, int id, int n, unsigned short *list, DuelStat
     int z;
     unsigned int v;
 
-    duel_0880E388(buf, p);
+    duel_save_monster_zones(buf, p);
     z = duel_0880E4F0(p, id, 0, n, list);
     if (z >= 0) {
         if (duel_h_08914A18 & 1) {
@@ -1358,7 +1358,7 @@ int duel_0880F3B4(unsigned int p, int *pos)
 }
 
 /* Conditions of the computer player for activating cards (DuelAct of the card). */
-int duel_0880F8C4(DuelAct *a, int b)
+int duel_is_record_bit_differs_and_state5(DuelAct *a, int b)
 {
     return duel_turn_player != a->player && duel_phase == 5;
 }

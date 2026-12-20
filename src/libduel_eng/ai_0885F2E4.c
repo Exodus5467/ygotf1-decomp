@@ -20,7 +20,7 @@ int duel_slot_ef098(unsigned int p, int z);
 #define duel_slot_ef098(a0, a1, a2) duel_slot_ef098(a0, a1) /* port: the definition takes 2 arguments, the rest are not read */
 #endif
 int duel_slot_efb84(unsigned int p, int z);
-int duel_slot_counter_1a90(unsigned int p, int z);
+int duel_count_slot_effect_code0x1a90(unsigned int p, int z);
 int duel_088BFFD8(unsigned int p, int id, int i);
 int duel_0884E698(DuelAct *a, int (*fn)(DuelAct *a, unsigned int p, int z), unsigned int skip);
 int duel_088594D0(DuelAct *a, unsigned int p, int z);
@@ -291,7 +291,7 @@ int duel_0885FDFC(DuelAct *a, unsigned int p, int z)
         }
         return 0;
     case 0x1A9C:
-        if (duel_slot_counter_1a90(p, z) == 0) {
+        if (duel_count_slot_effect_code0x1a90(p, z) == 0) {
             return 0;
         }
         return duel_slot_ef098(p, z, a->id) != 0;

@@ -49,7 +49,7 @@ int duel_card_dfac8(unsigned int p, int id, int field);
 void duel_088263A8(unsigned int p, DuelCard *c, int a, unsigned int b);
 void duel_088328FC(unsigned int p);
 void duel_088C78E0(unsigned int p);
-DuelCard *duel_0884C7CC(void);
+DuelCard *duel_get_current_duel_pick_card_address(void);
 void duel_088C69EC(unsigned int p, int uid, int b);
 void duel_088C87A8(unsigned int p, int z, unsigned short id, unsigned short a, unsigned short b);
 void duel_0884C588(unsigned int, int, int, int);
@@ -104,7 +104,7 @@ int duel_08881160(DuelAct *a, int b);
 unsigned short duel_slot_src_attr8(unsigned int p, int z, int active);
 int duel_slot_has_effect(unsigned int p, int z, int id);
 int duel_0886CE38();
-int duel_08835AC0(void);
+int duel_is_global7d4c8_set_and_state11(void);
 void duel_088D147C(DuelAct *a, int b, int c);
 void duel_cmd(unsigned short cmd, unsigned short a, unsigned short b, unsigned short c);
 
@@ -200,7 +200,7 @@ int duel_08896A04(DuelAct *a)
         duel_0884C588(a->player, 6, a->id, 0);
         return 0x7E;
     case 0x7E:
-        uid = CARD_UID(*duel_0884C7CC());
+        uid = CARD_UID(*duel_get_current_duel_pick_card_address());
         duel_088C69EC(a->player, uid, 0x80);
         if (a->uid == CARD_UID(duel.players[a->player & 1].field[a->zone].card)) {
             duel_088C87A8(a->player, a->zone, a->id, 3, uid);
@@ -669,7 +669,7 @@ int duel_08897E0C(DuelAct *a)
         duel_088359E8(a->player, a->id, duel_08856248);
         return 0x7D;
     case 0x7D:
-        if (duel_08835AC0() != 0) {
+        if (duel_is_global7d4c8_set_and_state11() != 0) {
             duel_088D147C(a, duel_w_0891964C, duel_w_08919650 + duel_w_08919654);
             return 0;
         }

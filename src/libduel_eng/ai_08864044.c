@@ -9,15 +9,15 @@ void duel_088C7BA4(void);
 void duel_088C7CF0(void);
 void duel_088CABA8(unsigned int p, int i);
 int duel_088BFF78(unsigned int, int, int);
-int duel_0884C824(void);
-DuelCard *duel_0884C7EC(int i);
+int duel_get_duel_pick_entry_count(void);
+DuelCard *duel_get_duel_pick_card_address_by_index(int i);
 int duel_0886CE38(DuelAct *a, int b);
 void duel_0884ACD8(unsigned int p, int msg);
 int duel_0884E3E4(DuelAct *a, unsigned int p, int z);
 void duel_08835F34(unsigned int p, int z, int i, int d);
 int duel_088537B0(DuelAct *a, unsigned int p, int z);
 void duel_088359E8(unsigned int p, int id, int (*fn)());
-int duel_08835AC0(void);
+int duel_is_global7d4c8_set_and_state11(void);
 int duel_0884E690(DuelAct *a, int (*fn)(DuelAct *a, unsigned int p, int z));
 void duel_088D1D64(DuelAct *a, unsigned int mask);
 int duel_08861360(DuelAct *a);
@@ -65,10 +65,10 @@ int duel_08864044(DuelAct *a)
         return 0;
     case 2:
         duel_088BFF78(a->player, a->id, 0);
-        for (i = 0; i < duel_0884C824(); i++) {
-            a->w[i] = CARD_UID(*duel_0884C7EC(i));
+        for (i = 0; i < duel_get_duel_pick_entry_count(); i++) {
+            a->w[i] = CARD_UID(*duel_get_duel_pick_card_address_by_index(i));
         }
-        a->n7 = duel_0884C824();
+        a->n7 = duel_get_duel_pick_entry_count();
         break;
     }
     return 1;
@@ -108,7 +108,7 @@ int duel_088641D8(DuelAct *a, DuelAct *b)
         duel_w_08914904++;
         return 0;
     case 2:
-        if (duel_08835AC0() != 0) {
+        if (duel_is_global7d4c8_set_and_state11() != 0) {
             p = duel_w_0891964C;
             z = duel_w_08919650 + duel_w_08919654;
             a->w[2]++;
@@ -176,7 +176,7 @@ int duel_088644D8(DuelAct *a)
         duel_w_08914904++;
         return 0;
     case 2:
-        if (duel_08835AC0() != 0) {
+        if (duel_is_global7d4c8_set_and_state11() != 0) {
             q = duel_w_0891964C;
             z = duel_w_08919650 + duel_w_08919654;
             duel_host_call(0x28, q, z, CARD_UID(duel.players[q & 1].field[z].card));

@@ -27,7 +27,7 @@ int duel_find_st(unsigned int p, int id)
 }
 
 /* Zone z of player p holds card id, active, in an enabled zone. */
-int duel_slot_e8170(unsigned int p, int z, int id)
+int duel_is_active_field_card_with_id(unsigned int p, int z, int id)
 {
     int r = 0;
     int ok = 0;

@@ -812,8 +812,8 @@ int duel_hand_find_uid(unsigned int, int);
 unsigned int duel_c_find_uid(unsigned int p, int uid);
 unsigned int duel_d_find_uid(unsigned int p, int uid);
 int duel_zone_card_id(unsigned int, int, int);
-int duel_card_e5b88(int id, int kind);
-int duel_slot_e8170(unsigned int p, int z, int id);
+int duel_card_has_attribute(int id, int kind);
+int duel_is_active_field_card_with_id(unsigned int p, int z, int id);
 int CARD_IsNamedBES(int id);
 int CARD_IsNamedEHero(int id);
 int CARD_GetFrame(int id);
@@ -833,12 +833,12 @@ int CARD_GetFrame(int id);
                 }                                                                            \
                 duel_add_counters(0, 0x14BF, 1 << ((c)->owner << 3));                        \
                 duel_add_counters(1, 0x14BF, 1 << ((c)->owner << 3));                        \
-                if (duel_card_e5b88((c)->id, 4)) {                                           \
+                if (duel_card_has_attribute((c)->id, 4)) {                                           \
                     duel_set_flag4(p, 0x1762);                                               \
                 }                                                                            \
                 if (CARD_IsNamedBES((c)->id)) {                                        \
                     for (k = 5; k < 10; k++) {                                               \
-                        if (duel_slot_e8170(p, k, 0x1972)) {                                 \
+                        if (duel_is_active_field_card_with_id(p, k, 0x1972)) {                                 \
                             duel_slot_effect_add(p, k, 1, 0x1972, 0);                        \
                         }                                                                    \
                     }                                                                        \

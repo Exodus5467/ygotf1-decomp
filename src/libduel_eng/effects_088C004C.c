@@ -7,7 +7,7 @@
 int CARD_IsMonster(int id);
 int duel_count_monster_active_both(int id);
 void duel_088CC718(int id);
-int duel_slot_e8170(unsigned int p, int z, int id);
+int duel_is_active_field_card_with_id(unsigned int p, int z, int id);
 void duel_088CC1A0(unsigned int p, int z, unsigned int v);
 void duel_088C7E68(unsigned int, int, int, int);
 int field_get_card(unsigned int, int);
@@ -88,7 +88,7 @@ void duel_088C01F8(unsigned int p, int id, unsigned int v)
         hi = 9;
     }
     for (; z <= hi; z++) {
-        if (duel_slot_e8170(p, z, id)) {
+        if (duel_is_active_field_card_with_id(p, z, id)) {
             duel_088CC1A0(p, z, v);
         }
     }
@@ -110,7 +110,7 @@ void duel_088C02A4(int id, unsigned int v)
     }
     for (p = 0; p < 2; p++) {
         for (z = lo; z <= hi; z++) {
-            if (duel_slot_e8170(p, z, id)) {
+            if (duel_is_active_field_card_with_id(p, z, id)) {
                 duel_088CC1A0(p, z, v);
             }
         }
@@ -159,7 +159,7 @@ void duel_088C050C(unsigned int p, int id)
         hi = 9;
     }
     for (; z <= hi; z++) {
-        if (duel_slot_e8170(p, z, id)) {
+        if (duel_is_active_field_card_with_id(p, z, id)) {
             duel_088C7E68(p, z, 4, 1);
         }
     }
@@ -181,7 +181,7 @@ void duel_088C05B0(int id)
     }
     for (p = 0; p < 2; p++) {
         for (z = lo; z <= hi; z++) {
-            if (duel_slot_e8170(p, z, id)) {
+            if (duel_is_active_field_card_with_id(p, z, id)) {
                 duel_088C7E68(p, z, 4, 1);
             }
         }
@@ -280,7 +280,7 @@ void duel_088C0BB0(unsigned int p, int z)
     for (k = 0; k < 2; k++) {
         q = duel_turn_player ^ k;
         for (i = 0; i < 5; i++) {
-            if ((q != p || i != z) && duel_slot_e8170(q, i, 0x104C)) {
+            if ((q != p || i != z) && duel_is_active_field_card_with_id(q, i, 0x104C)) {
                 duel_0884F30C((q << 31 & 0x80000000) | 0x200000 | ((unsigned int)i << 16 & 0x1F0000) | 0x104C, CARD_UID(duel.players[q & 1].field[i].card), 0);
             }
         }
