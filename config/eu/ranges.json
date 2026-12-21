@@ -4110,8 +4110,8 @@
     "0x88400b0": 142866020,
     "0x8840b5c": 142868676
    },
-   "qualified": false,
-   "why": "duel_088400B0 is medium"
+   "qualified": true,
+   "why": ""
   },
   "ai_08840B5C": {
    "map": {

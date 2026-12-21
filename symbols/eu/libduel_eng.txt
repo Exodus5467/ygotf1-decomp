@@ -2723,7 +2723,6 @@ duel_088405B8 = 0x0883FB50; // type:func matched src/libduel_eng/ai_088400B0.c
 duel_088405C0 = 0x0883FB58; // type:func matched src/libduel_eng/ai_088400B0.c
 duel_088405C8 = 0x0883FB60; // type:func jp:medium usrc:src/libduel_eng/ai_088400B0.c
 duel_088406C4 = 0x0883FC50; // type:func jp:large usrc:src/libduel_eng/ai_088400B0.c
-duel_08840854 = 0x0883FC7C; // type:func jp:large usrc:src/libduel_eng/ai_088400B0.c
 duel_08840B5C = 0x088400C4; // type:func matched src/libduel_eng/ai_08840B5C.c
 duel_08840B64 = 0x088400CC; // type:func matched src/libduel_eng/ai_08840B5C.c
 duel_08840B6C = 0x088400D4; // type:func jp:medium usrc:src/libduel_eng/ai_08840B5C.c
@@ -3646,6 +3645,7 @@ duel_w_0891A198 = 0x08916828; // type:data
 duel_w_0891A19C = 0x0891682C; // type:data
 duel_ai_0881DAF0 = 0x0881D494; // type:data
 duel_08813F4C = 0x08813CC8; // type:data
+duel_08840854 = 0x0883FDD8; // type:func jp:large usrc:src/libduel_eng/ai_088400B0.c
 // --- generated imports below (tools/link_map.py); edit lines above only ---
 sceCccUTF8toUTF16 = 0x088FE218; // type:func import:libehsys nid:00D1378F
 sceCccStrlenUTF16 = 0x088FE220; // type:func import:libehsys nid:4BDEB2A8

@@ -438,3 +438,13 @@ Parked, with the state they were left in:
 - `dd_pyre_update` (33w -> 0, permuter 9 min from the 19w start): all 17 kept hunks are individually necessary and are permuter artefacts (pointer and parameter copies `d_pc`/`phase_pc`, `for (;;)` with the increment at the end of the body, declaration moves, a repeated `dv = 0.5f`), so it was not applied. Reproduce: `bash build/_dd_perm.sh dd_fx_pyre:dd_pyre_update`, then `MIN=9 bash build/_perm2.sh dd_fx_pyre:dd_pyre_update` (continues from the best `score_N.c`).
 - `dd_fx_swirl_update` 38w -> 16w, `dd_dice_draw` 21w -> 18w with the permuter; `dd_wline_draw`, `lpc_drum`, `func_0882228C`, `dd_field_update`, `dd_fx_orb_update` found nothing (permuter on an EU-flattened copy for the ones with `#if` inside the function: `build/_perm3.sh`).
 - New local tools: `build/_hunk.py` (reduce a permuter winner to the hunks that matter), `build/_mv.py` (greedy declaration moves), `build/_inc.py` (move a `for` increment into the body), `build/_flat.py`.
+
+## `ai_088400B0` (2026-12-21)
+
+`libduel_eng` 153/196.
+
+- The "97/11" and "84/172" sizes were a boundary error: the map put `duel_08840854` at 0x0883FC7C, after the first
+  branch of `duel_088406C4`. The prologue is at 0x0883FDD8 (`eu_syms.txt` row). Then both sizes agreed (388 and 336 B).
+- What was left (63w and 43w) was one idiom: EU keeps `z * 20` in a register and adds the player base at each use.
+  Writing the slot tests as `duel.players[q & 1].field[z]` instead of `pl->field[z]` matches. `pl` stays for the
+  `CARD_UID` argument.
