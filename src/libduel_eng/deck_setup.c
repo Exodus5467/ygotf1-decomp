@@ -147,6 +147,59 @@ void duel_deck_build_uids(unsigned int p, DuelDecks *d)
 }
 
 /* Swap the hand, deck and zone C of player p with the ones saved in the block. */
+#if VERSION >= VERSION_EU /* EU: plain struct accesses and a card pointer, see exdocs/eu-map.md */
+void duel_piles_swap(unsigned int p, DuelDecks *d)
+{
+    unsigned int q = p & 1;
+    DuelPileSave t;
+    DuelPileSave *s;
+    unsigned short *u = (unsigned short *)((unsigned int)&t + 6); /* sp+24 e +6 em dois passos, como o original */
+    unsigned int i;
+
+    t.n_hand = duel.players[q].n_hand;
+    t.n_d = duel.players[q].n_d;
+    t.n_c = duel.players[q].n_18;
+    for (i = 0; i < duel.players[q].n_hand; i++) {
+        *u++ = CARD_UID(duel.players[q].hand[i]);
+    }
+    for (i = 0; i < (unsigned int)duel.players[q].n_d; i++) {
+        *u++ = CARD_UID(duel.players[q].zone_d[i]);
+    }
+    for (i = 0; i < (unsigned int)duel.players[q].n_18; i++) {
+        *u++ = CARD_UID(duel.players[q].zone_c[i]);
+    }
+    s = &d->save[p];
+    duel.players[q].n_hand = s->n_hand;
+    duel.players[q].n_d = s->n_d;
+    duel.players[q].n_18 = s->n_c;
+    u = s->uid;
+    for (i = 0; i < duel.players[q].n_hand; i++) {
+        DuelCard *c = &duel.players[q].hand[i];
+        unsigned int uid = *u++;
+
+        c->id = duel.list[uid].id;
+        c->owner = uid & 1;
+        c->uid_hi = uid >> 1;
+    }
+    for (i = 0; i < (unsigned int)duel.players[q].n_d; i++) {
+        DuelCard *c = &duel.players[q].zone_d[i];
+        unsigned int uid = *u++;
+
+        c->id = duel.list[uid].id;
+        c->owner = uid & 1;
+        c->uid_hi = uid >> 1;
+    }
+    for (i = 0; i < (unsigned int)duel.players[q].n_18; i++) {
+        DuelCard *c = &duel.players[q].zone_c[i];
+        unsigned int uid = *u++;
+
+        c->id = duel.list[uid].id;
+        c->owner = uid & 1;
+        c->uid_hi = uid >> 1;
+    }
+    memcpy(s, &t, 0x1B8);
+}
+#else
 void duel_piles_swap(unsigned int p, DuelDecks *d)
 {
     unsigned int q = p & 1;
@@ -195,6 +248,7 @@ void duel_piles_swap(unsigned int p, DuelDecks *d)
     }
     memcpy(s, &t, 0x1B8);
 }
+#endif
 
 void duel_slot_clear(DuelSlot *s)
 {

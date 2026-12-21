@@ -547,3 +547,7 @@ US/JP spell several loops as a guarded `do`/`while` on a local bound (`n = duel_
 `ai_08820618` 33/40 (`duel_08821888` closes with `i` declared first; `duel_08820948` 241w -> 19w and
 `duel_08821124` 471w -> 5w are left on the schedule of `q = 1 - p`). For `duel_08820948` and `duel_08821888` the EU
 version is the whole function under `#if`, since the loop body moves out one level.
+`deck_setup` (2026-12-21): `duel_piles_swap` uses `t.uid`, `duel.players[q].n_hand` (no cast pointer sum), sets
+`u = s->uid` after the three counts, and writes each restored card through `DuelCard *c = &...[i]` (whole function
+under `#if`). Tried without effect: `duel_08836370` (`ai_08835AEC`, the `next` copy and `t = &duel_ai_tab[i]` give
+264/265 at best).

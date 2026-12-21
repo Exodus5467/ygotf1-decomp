@@ -4588,8 +4588,8 @@
     "0x8911d88": 143713304,
     "0x8911da0": 143713328
    },
-   "qualified": false,
-   "why": "duel_card_take calls another function in JP; duel_d_reverse is large"
+   "qualified": true,
+   "why": ""
   },
   "direct_attack": {
    "map": {
