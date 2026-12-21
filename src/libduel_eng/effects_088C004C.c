@@ -78,6 +78,19 @@ int duel_088C0120(void)
 void duel_088C01F8(unsigned int p, int id, unsigned int v)
 {
     int z;
+#if VERSION >= VERSION_EU /* EU: the first zone in its own variable, copied by the loop */
+    int lo;
+    int hi;
+
+    if (CARD_IsMonster(id)) {
+        lo = 0;
+        hi = 4;
+    } else {
+        lo = 5;
+        hi = 9;
+    }
+    for (z = lo; z <= hi; z++) {
+#else
     int hi;
 
     if (CARD_IsMonster(id)) {
@@ -88,6 +101,7 @@ void duel_088C01F8(unsigned int p, int id, unsigned int v)
         hi = 9;
     }
     for (; z <= hi; z++) {
+#endif
         if (duel_is_active_field_card_with_id(p, z, id)) {
             duel_088CC1A0(p, z, v);
         }
@@ -149,6 +163,19 @@ int duel_088C0364(int id)
 void duel_088C050C(unsigned int p, int id)
 {
     int z;
+#if VERSION >= VERSION_EU /* EU: the first zone in its own variable, copied by the loop */
+    int lo;
+    int hi;
+
+    if (CARD_IsMonster(id)) {
+        lo = 0;
+        hi = 4;
+    } else {
+        lo = 5;
+        hi = 9;
+    }
+    for (z = lo; z <= hi; z++) {
+#else
     int hi;
 
     if (CARD_IsMonster(id)) {
@@ -159,6 +186,7 @@ void duel_088C050C(unsigned int p, int id)
         hi = 9;
     }
     for (; z <= hi; z++) {
+#endif
         if (duel_is_active_field_card_with_id(p, z, id)) {
             duel_088C7E68(p, z, 4, 1);
         }

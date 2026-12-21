@@ -281,6 +281,12 @@ int duel_count_monsters_fn(unsigned int p, int (*fn)(int id));
    and the effects in its list that set or swap them. */
 void duel_field_base_stats(unsigned int p, int z, DuelStats *st)
 {
+#if VERSION >= VERSION_EU
+    unsigned int next;                 /* EU: the effect loop advances through a copy */
+#define FB_NEXT next
+#else
+#define FB_NEXT e
+#endif
     int same = 0;
     unsigned int active = SLOT_ACTIVE(&duel.players[p & 1].field[z]);
     unsigned int e;
@@ -391,12 +397,16 @@ void duel_field_base_stats(unsigned int p, int z, DuelStats *st)
         break;
     }
     }
+#if VERSION >= VERSION_EU
+    for (e = duel.players[p & 1].field[z].effects; e != 0; e = next) {
+#else
     for (e = duel.players[p & 1].field[z].effects; e != 0;) {
+#endif
         DuelEffect *ef = &duel.effects[e];
         int src = ef->src;
         int k;
 
-        e = ef->next;
+        FB_NEXT = ef->next;
         k = ef->kind & 0xF;
         switch (k) {
         case 2:
@@ -417,11 +427,11 @@ void duel_field_base_stats(unsigned int p, int z, DuelStats *st)
                 break;
             case 0x1602:
             case 0x1608:
-                ef = &duel.effects[(unsigned short)e];
+                ef = &duel.effects[(unsigned short)FB_NEXT];
                 st->batk = ef->arg;
                 ef = &duel.effects[ef->next];
                 st->bdef = ef->arg;
-                e = ef->next;
+                FB_NEXT = ef->next;
                 break;
             case 0x1621:
                 st->batk = 200;
@@ -431,3 +441,4 @@ void duel_field_base_stats(unsigned int p, int z, DuelStats *st)
         }
     }
 }
+#undef FB_NEXT

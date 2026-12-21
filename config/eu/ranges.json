@@ -3942,8 +3942,8 @@
     "0x8827618": 142765628,
     "0x8827da4": 142767604
    },
-   "qualified": false,
-   "why": "duel_08827618 is medium"
+   "qualified": true,
+   "why": ""
   },
   "ai_08827DA4": {
    "map": {
@@ -4534,16 +4534,16 @@
     "0x884e228": 142921060,
     "0x884f038": 142924652
    },
-   "qualified": false,
-   "why": "duel_card_desc is small"
+   "qualified": true,
+   "why": ""
   },
   "card_find": {
    "map": {
     "0x88e5f84": 143534612,
     "0x88e6998": 143537136
    },
-   "qualified": false,
-   "why": "duel_card_locate is large"
+   "qualified": true,
+   "why": ""
   },
   "card_place": {
    "map": {
@@ -4966,8 +4966,8 @@
     "0x88b1eac": 143327068,
     "0x88b2d0c": 143330548
    },
-   "qualified": false,
-   "why": "duel_088B1EAC is large"
+   "qualified": true,
+   "why": ""
   },
   "effects_088B2D0C": {
    "map": {
@@ -5353,8 +5353,8 @@
     "0x88f1e5c": 143582856,
     "0x88f2d70": 143586728
    },
-   "qualified": false,
-   "why": "duel_card_bonus is medium"
+   "qualified": true,
+   "why": ""
   },
   "field_count": {
    "map": {

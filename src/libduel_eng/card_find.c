@@ -72,6 +72,14 @@ int duel_list_find_id(unsigned int p, unsigned int id)
 
     for (k = 0; (int)k < 2; k++) {
         unsigned int q = p ^ k;
+#if VERSION >= VERSION_EU /* EU: the list index q + 2i at each step, no walker */
+
+        for (i = 0; i < 0x100; i++) {
+            if (duel.list[q + i * 2].id == id) {
+                return q + i * 2;
+            }
+        }
+#else
         unsigned int j;
 
         for (i = 0, j = q; i < 0x100; i++) {
@@ -80,6 +88,7 @@ int duel_list_find_id(unsigned int p, unsigned int id)
             }
             j += 2;
         }
+#endif
     }
     return 0;
 }

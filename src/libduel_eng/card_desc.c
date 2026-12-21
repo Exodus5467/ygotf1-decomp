@@ -56,6 +56,9 @@ int duel_0884E230(void)
 static DuelCardDesc *duel_card_desc(DuelAct *a)
 {
     int n;
+#if VERSION >= VERSION_EU
+    int hi;                            /* EU: the search works on a copy of the count */
+#endif
     int lo = 0;
     DuelCardDesc *t;
     unsigned int id = a->id;
@@ -83,6 +86,18 @@ static DuelCardDesc *duel_card_desc(DuelAct *a)
         n = DESC_N_3;
         break;
     }
+#if VERSION >= VERSION_EU
+    hi = n;
+    while (lo < hi) {
+        int mid = (lo + hi) / 2;
+
+        if (t[mid].id < id) {
+            lo = mid + 1;
+        } else {
+            hi = mid;
+        }
+    }
+#else
     while (lo < n) {
         int mid = (lo + n) / 2;
 
@@ -92,6 +107,7 @@ static DuelCardDesc *duel_card_desc(DuelAct *a)
             n = mid;
         }
     }
+#endif
     if (t[lo].id == id) {
         return &t[lo];
     }

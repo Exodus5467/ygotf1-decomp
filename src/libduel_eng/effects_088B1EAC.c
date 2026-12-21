@@ -70,10 +70,19 @@ int duel_088B23AC(DuelAct *a, int b);
 int duel_088B1F74(unsigned int p, int z, int i)
 {
     int k;
+#if VERSION >= VERSION_EU
+    unsigned short m;                  /* EU: the monster id read once, by the loop test */
+#endif
 
     if (p == duel_w_089147DC->player && z == 0xB) {
+#if VERSION >= VERSION_EU
+        for (k = 0; (m = duel_rituals[k].monster) != 0; k++) {
+            if (m == duel.players[p & 1].hand[i].id
+#else
         for (k = 0; duel_rituals[k].monster != 0; k++) {
-            if (duel_rituals[k].monster == duel.players[p & 1].hand[i].id && duel_088B20A0(duel_w_089147DC, k) != 0) {
+            if (duel_rituals[k].monster == duel.players[p & 1].hand[i].id
+#endif
+                && duel_088B20A0(duel_w_089147DC, k) != 0) {
                 return 0x800;
             }
         }
@@ -183,6 +192,9 @@ int duel_088B2460(DuelAct *a)
     int id;
     unsigned int loc;
     unsigned int mask;
+#if VERSION >= VERSION_EU
+    unsigned short m;
+#endif
 
     if (a->b4_2) {
         return 0;
@@ -204,8 +216,13 @@ int duel_088B2460(DuelAct *a)
                         continue;
                     }
                     id = duel.players[a->player & 1].hand[i].id;
+#if VERSION >= VERSION_EU
+                    for (k = 0; (m = duel_rituals[k].monster) != 0; k++) {
+                        if (id == m) {
+#else
                     for (k = 0; duel_rituals[k].monster != 0; k++) {
                         if (id == duel_rituals[k].monster) {
+#endif
                             a->w[0] = k;
                         }
                     }
@@ -227,8 +244,13 @@ int duel_088B2460(DuelAct *a)
     case 0x7F: /* monster picked by the player */
         if (duel_is_global7d4c8_set_and_state11()) {
             id = duel.players[a->player & 1].hand[duel_w_08919654].id;
+#if VERSION >= VERSION_EU
+            for (k = 0; (m = duel_rituals[k].monster) != 0; k++) {
+                if (id == m) {
+#else
             for (k = 0; duel_rituals[k].monster != 0; k++) {
                 if (id == duel_rituals[k].monster) {
+#endif
                     a->w[0] = k;
                 }
             }

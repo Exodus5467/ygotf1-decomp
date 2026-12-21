@@ -479,3 +479,26 @@ the constant `0x1AC`) and both in `duel_08831C2C`, whose `msg` buffer is gone in
   and a do-while all leave it (or make it worse).
 - Local helpers: `build/_cmd2.sh` with `VD=<dir> VF=<file>` runs every variant in `build/<dir>/`;
   `build/_reorder.pl SRC "HEADER" OUTDIR "line|line|..." ...` writes every permutation of groups of declaration lines.
+
+## Small files: `ai_08827618`, `card_find`, `card_desc`, `effects_088B1EAC`, `field_bonus` (2026-12-21)
+
+`libduel_eng` 161/196. `ai_08820618` and `ai_cond6` were blocked by `duel_08821094`, which the map does not have;
+it is at 0x088209A4, right after `duel_08820FD0` (`eu_syms.txt` row). After that, `ai_08820618` is 32/40 with
+`AI_IF(f())` for its eleven `r = !f(); if (!r)` (EU tests the result directly).
+
+Two `-O4,s` idioms explain most of the one-word differences (EU one word longer):
+
+- **The loop works on a copy, and the copy leaves a block behind.** When EU has an extra `b` to the loop test (or to
+  the next instruction), the original loops on a copy that register coalescing later removes, so the jump is never
+  threaded: `for (z = lo; z <= hi; z++)` with `lo` set in the `if`/`else` (`duel_088C01F8`, `duel_088C050C`),
+  `hi = n; while (lo < hi)` in the binary search of `duel_card_desc`, and `for (...; e != 0; e = next)` with
+  `next = ef->next` in the body (`duel_field_base_stats`). Moving the initialiser (`lo = 0` after the switch) is not
+  the same: it also moves the register.
+- **A `u16` copy of a bit field, set by the loop test**: `for (k = 0; (m = duel_rituals[k].monster) != 0; k++)` and
+  then `m ==` (the `andi v1,v0,0xffff` in the delay slot of the loop branch; `effects_088B1EAC`, three loops).
+
+Also: `duel_list_find_id` indexes `duel.list[q + i * 2]` in EU (no walking `j`). `duel_08827A90`: `if (f())`.
+Left open: `effects_zd` (`duel_088905D0` 40w -> 4w with `mask |= 1 << (i + z)` and `z` fixed at `p * 16`; what
+remains is `z` and the player pointer in s0/s6, no declaration order moves it; not applied), `effects_088C134C`
+(`duel_088C1B88` 14w -> 11w with an `int` counter, the second loop pair swaps s3/s4; not applied), `ai_cond6`
+(`duel_08814EC8` 26w, `id`/`z` swap; declaration orders, a split initialiser and a ternary for `r` do nothing).
