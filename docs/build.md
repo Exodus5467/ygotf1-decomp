@@ -853,8 +853,14 @@ The SDK linked into BOOT came out of Sony's `psp-gcc`, a GCC 3.3.x with the `all
 - `include/` only has what `ehfile` uses; it grows per subsystem.
 - BOOT: all of `.text` in C. The ~400 functions in `@asm` remain; in the part of the SDK compiled with GCC, almost all of them because they load data through `lui r` + `lw/lwc1 x(r)` (see "GCC code as `asm` functions of mwcc"). Since round 34 these functions may leave C through the SDK's GCC (see "GCC track").
 
-## Embedded EHP archives of BOOT (modding entry point)
+## Files embedded in BOOT (modding entry point)
 
-BOOT links five EHP archives in with `ld -r -b binary` (`pack_chr_name`, `pack_sysgfx`, `pack_recipes`, `pack_loading`, `pack_sysmsg`). `tools/splat_config.py` carves each one as a `bin` segment (`assets/<v>/BOOT/<name>.bin`; `tools/fix_ld.py` defines the symbols inside them by address). `make ehp-verify` checks that xan1242's `ehppack` (`make ehppack`, built from `ext/ehppack`) rebuilds each blob byte for byte.
+BOOT links seven blobs into `.data` with `ld -r -b binary`: five EHP archives (`pack_chr_name`, `pack_sysgfx`, `pack_recipes`, `pack_loading`, `pack_sysmsg`), the fallback texture `dummy.gim` (`ehf_default_gim`) and the sound bank header `psp_sndhed.bin` (`snd_bank_cfg`). What each one is and what to change in it: [`docs/assets.md`](assets.md).
 
-To replace one: `tools/ehp_embed.py extract build/<v>/embedded`, edit the loose files, `tools/ehp_embed.py repack build/<v>/embedded` (writes `build/<v>/ehp/<name>.bin`), then `make MODULE=BOOT`. A blob in `build/<v>/ehp/` is linked in place of the carved asset. The pinned layout still applies: a blob whose size changes shifts everything after it, so `check` fails until the link stops being address-pinned (a same-size edit differs only in `.data`, as expected).
+`tools/splat_config.py` carves each as a `bin` segment (`assets/<v>/BOOT/<key>.bin`; `tools/fix_ld.py` defines the symbols inside them by address). `tools/assets.py` (needs `make ehppack`, xan1242's tool from `ext/ehppack`):
+
+- `extract` writes `assets/<v>/embedded/` (gitignored): one folder per EHP, raw files for the other two, and a README describing them.
+- `build` packs it back into `build/<v>/ehp/<key>.bin`; `make MODULE=BOOT` links those in place of the carved assets.
+- `verify` (`make ehp-verify`) unpacks and repacks every blob and requires identical bytes: 7/7 in JP, US and EU.
+
+The pinned layout still applies: a blob whose size changes shifts everything after it, so `check` fails until the link stops being address-pinned (a same-size edit differs only in `.data`).

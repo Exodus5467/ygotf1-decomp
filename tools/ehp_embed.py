@@ -75,16 +75,53 @@ def names(version):
     return out
 
 
-def blobs(version):
+# An embedded EHP is named by the files in it (the same in every version); an unknown one falls back to its symbol.
+EHP_BY_FILE = [("loading.ehf", "pack_loading"), ("window01.gim", "pack_sysgfx"), ("RCP000.ydc", "pack_recipes"),
+               ("chr_name_e.bin", "pack_chr_name"), ("sysmsg_e.bin", "pack_sysmsg")]
+
+
+def ehp_name(data):
+    import ehp
+    files = {n for n, _, _ in ehp.parse(data)}
+    return next((n for f, n in EHP_BY_FILE if f in files), None)
+
+
+def scan_raw(segs, ehps):
+    """[(name, vaddr, bytes, kind)] of the non-EHP blobs: the GIM that EhfTex falls back to and the SHDS sound bank config."""
+    out = []
+    inside = lambda a: any(x <= a < x + len(b) for x, b in ehps)
+    for va, img in segs:
+        for m in re.finditer(rb"MIG\.00\.1PSP\0", img):
+            a = va + m.start()
+            if a % 4 == 0 and not inside(a):  # the root block (id 2) at +0x10 spans the whole file
+                out.append(("ehf_default_gim", a, img[m.start():m.start() + 16 + struct.unpack_from("<I", img, m.start() + 20)[0]], "gim"))
+        for m in re.finditer(rb"SHDS\0\0\0\0\x24\0\0\0", img):
+            a = va + m.start()
+            end = img.find(b"SHDE", m.start())  # the bank ends with an SHDE tag
+            if a % 4 == 0 and not inside(a) and end > 0:
+                out.append(("snd_bank_cfg", a, img[m.start():end + 4], "shds"))
+    return out
+
+
+def embedded_from(elf, version):
+    """[(name, vaddr, bytes, kind)] of every blob BOOT links in with `ld -r -b binary`, by address; kind: ehp|gim|shds."""
+    segs = load_image(elf)
+    nm = names(version)
+    ehps = scan(segs)
+    out = [(ehp_name(d) or re.sub(r"^_binary_|_bin$", "", nm.get(va, f"ehp_{va:08X}")), va, d, "ehp") for va, d in ehps]
+    out += scan_raw(segs, ehps)
+    return sorted(out, key=lambda x: x[1])
+
+
+def embedded(version):
     elf = os.path.join(ROOT, "build", version, "elf", "BOOT.elf")
     if not os.path.exists(elf):
         raise SystemExit(f"{elf} missing (see AGENTS.md, Setup)")
-    nm = names(version)
-    out = []
-    for va, data in scan(load_image(elf)):
-        n = re.sub(r"^_binary_|_bin$", "", nm.get(va, f"ehp_{va:08X}"))
-        out.append((n, va, data))
-    return out
+    return embedded_from(elf, version)
+
+
+def blobs(version):
+    return [(n, va, d) for n, va, d, k in embedded(version) if k == "ehp"]
 
 
 def run(exe, *args):

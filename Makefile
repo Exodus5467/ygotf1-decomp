@@ -126,7 +126,7 @@ tools/ext/ehppack: $(EHPPACK_SRC)
 	g++ -w -O1 -fpermissive -std=gnu++14 -o $@ $<
 
 ehp-verify: tools/ext/ehppack
-	python3 tools/ehp_embed.py --version $(VERSION) verify
+	python3 tools/assets.py --version $(VERSION) verify
 
 # the PC port is built from the US version until every JP file has C (HOST_VERSION=jp|us|eu)
 HOST_VERSION ?= us
