@@ -551,3 +551,6 @@ version is the whole function under `#if`, since the loop body moves out one lev
 `u = s->uid` after the three counts, and writes each restored card through `DuelCard *c = &...[i]` (whole function
 under `#if`). Tried without effect: `duel_08836370` (`ai_08835AEC`, the `next` copy and `t = &duel_ai_tab[i]` give
 264/265 at best).
+`effects_088A8B94` (2026-12-21): `if (!f(a, p, z))` for US/JP's `if (!f(a, p, z) != 0)` (two sites), `p ^= 1, i++`
+in that order in `duel_088ABE60`, and `t->uid` compared without `& 0xFFFF` in `duel_088A9174` (the field is a 9-bit
+bit field; US/JP keep the mask).

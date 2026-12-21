@@ -4930,8 +4930,8 @@
     "0x89119a8": 143712312,
     "0x8911a38": 143712456
    },
-   "qualified": false,
-   "why": "duel_088AB224 reaches 0x8914d4c (offset 0x31c into a symbol) at another offset in JP; duel_088A9174 is medium"
+   "qualified": true,
+   "why": ""
   },
   "effects_088AF390": {
    "map": {

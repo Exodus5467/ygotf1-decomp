@@ -205,10 +205,18 @@ void duel_088A9174(DuelAct *a, int i)
     }
     z = t->zone;
     if (z < 11) {
+#if VERSION >= VERSION_EU
+        if (t->uid != CARD_UID(duel.players[t->player & 1].field[z].card)) {
+#else
         if ((t->uid & 0xFFFF) != CARD_UID(duel.players[t->player & 1].field[z].card)) {
+#endif
             for (p = 0; p < 2; p++) {
                 for (j = 0; j <= 10; j++) {
+#if VERSION >= VERSION_EU
+                    if (t->uid == CARD_UID(duel.players[p & 1].field[j].card)) {
+#else
                     if ((t->uid & 0xFFFF) == CARD_UID(duel.players[p & 1].field[j].card)) {
+#endif
                         t->player = p;
                         t->zone = j;
                         return;
@@ -1045,7 +1053,11 @@ int duel_088AB3D0(DuelAct *a, int b)
         } else {
             for (p = 0; p < 2; p++) {
                 for (z = 0; z <= 4; z++) {
+#if VERSION >= VERSION_EU
+                    if (!duel_0884E3E4(a, p, z)) {
+#else
                     if (!duel_0884E3E4(a, p, z) != 0) {
+#endif
                         continue;
                     }
                     duel_088A8D40(a, p, z);
@@ -1311,9 +1323,17 @@ int duel_088ABE60(DuelAct *a)
         }
         if (duel_player_type[a->player] == 1) {
             p = (unsigned char)duel_act_target(a, 0) ^ 1;
+#if VERSION >= VERSION_EU
+            for (i = 0; i < 2; p ^= 1, i++) {
+#else
             for (i = 0; i < 2; i++, p ^= 1) {
+#endif
                 for (z = 0; z <= 4; z++) {
+#if VERSION >= VERSION_EU
+                    if (!duel_088ABD7C(a, p, z)) {
+#else
                     if (!duel_088ABD7C(a, p, z) != 0) {
+#endif
                         continue;
                     }
                     duel_088A8D40(a, p, z);
