@@ -525,3 +525,13 @@ the dead `z = 0`, stays at 4w.
 `duel_088862DC` (`effects_v`, 62w -> 45w with `CARD_UID(duel.players[p & 1].field[a->zone].card)` for the cast
 pointer sum; the hand loop keeps an `andi 0xff` like `duel_088A1584`), `dd_dice_draw` (its EU body does not move with
 declarations or with `d->` for `dd_dice.`).
+
+## Shift masks from the loop index: `effects_zd`, `ai_08815E90`, `ai_08839360` (2026-12-21)
+
+Where US/JP walk a second counter for the bit (`for (i = 0, z = p * 16; i < 5; i++, z++) ... 1 << z`), EU computes
+the bit from the loop index: `1 << (i + p * 16)`, written inline (a variable `z = p * 16` or `b = p * 16`, at any
+declaration position, leaves `z` and the player pointer swapped). With a named base, the base is set in the loop
+initialiser: `for (i = 0, pb = p << 4; ...) ... 1 << (i + pb)`. This closes `effects_zd` (`duel_088905D0`), and
+fixes `duel_08815E90`, `duel_088163E4`, `duel_08818C34` (all four `switch (id)` loops) in `ai_08815E90` (24/27) and
+`duel_0883E63C` in `ai_08839360` (`1 << (zz + ap * 16)`, both cases). `duel_0881616C` stays at 18w (`pb`/`i` in
+s0/s1), `duel_0881657C` goes 284w -> 117w with the same first loop but is still two words long (not applied).

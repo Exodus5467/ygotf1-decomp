@@ -176,10 +176,18 @@ int duel_088905D0(DuelAct *a)
             atk = duel_field_atk(p, z);
             p = 1 - p;
             mask = 0;
+#if VERSION >= VERSION_EU /* EU: the bit is computed from i, see exdocs/eu-map.md */
+            for (i = 0; i < 5; i++) {
+#else
             for (i = 0, z = p * 16; i < 5; i++, z++) {
+#endif
                 if (duel.players[p & 1].field[i].card.id != 0 && duel.players[p & 1].field[i].faceup != 0 &&
                     duel_field_def(p, i) <= atk) {
+#if VERSION >= VERSION_EU
+                    mask |= 1 << (i + p * 16);
+#else
                     mask |= 1 << z;
+#endif
                 }
             }
             duel_088D13CC(a, mask);

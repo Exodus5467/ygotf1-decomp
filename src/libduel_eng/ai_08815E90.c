@@ -86,12 +86,20 @@ int duel_08815E90(unsigned int p, unsigned int mask)
     int t;
     unsigned int b;
 
+#if VERSION >= VERSION_EU
+    for (i = 5; i <= 10; i++) {
+        if (mask & (1 << (i + p * 16))) {
+            z[n++] = i;
+        }
+    }
+#else
     for (i = 5, b = p * 16 + 5; i <= 10; i++) {
         if (mask & (1 << b)) {
             z[n++] = i;
         }
         b++;
     }
+#endif
     for (i = n - 1; i > 0; i--) {
         j = duel_rand(i + 1);
         k = z[i];
@@ -139,8 +147,13 @@ int duel_0881616C(unsigned int p, unsigned int mask, int a)
     int n = 0;
     int i;
     int t;
+#if VERSION >= VERSION_EU
+    unsigned int pb;
+    unsigned int m;
+#else
     unsigned int pb = p << 4;
     unsigned int m;
+#endif
 
     int z[11];
     int j;
@@ -148,12 +161,20 @@ int duel_0881616C(unsigned int p, unsigned int mask, int a)
     DuelStats st;
     int k;
 
+#if VERSION >= VERSION_EU
+    for (i = 0, pb = p << 4; i <= 10; i++) {
+        if (mask & (1 << (i + pb))) {
+            z[n++] = i;
+        }
+    }
+#else
     for (i = 0, b = pb; i <= 10; i++) {
         if (mask & (1 << b)) {
             z[n++] = i;
         }
         b++;
     }
+#endif
     for (i = n - 1; i > 0; i--) {
         j = duel_rand(i + 1);
         k = z[i];
@@ -169,10 +190,16 @@ int duel_0881616C(unsigned int p, unsigned int mask, int a)
     if (duel_phase == 3 && duel_turn_player == p) {
         m = 0;
         for (i = 0; i <= 10; i++) {
+#if VERSION >= VERSION_EU
+            if ((mask & 1 << (i + pb)) && duel_can_attack(p, i, 1)) {
+                m |= 1 << (i + pb);
+            }
+#else
             if ((mask & 1 << pb) && duel_can_attack(p, i, 1)) {
                 m |= 1 << pb;
             }
             pb++;
+#endif
         }
         t = duel_08815548(p, m, 1, 0);
         if (t >= 0) {
@@ -197,6 +224,15 @@ int duel_088163E4(unsigned int p, unsigned int mask)
     int i;
     int j;
     int t;
+#if VERSION >= VERSION_EU
+    unsigned int pb;
+
+    for (i = 0, pb = p << 4; i <= 10; i++) {
+        if (mask & (1 << (i + pb))) {
+            z[n++] = i;
+        }
+    }
+#else
     unsigned int pb = p << 4;
     unsigned int b;
 
@@ -206,6 +242,7 @@ int duel_088163E4(unsigned int p, unsigned int mask)
         }
         b++;
     }
+#endif
     for (i = n - 1; i > 0; i--) {
         j = duel_rand(i + 1);
         t = z[i];
@@ -1081,8 +1118,13 @@ void duel_08818C34(unsigned int p, int id, int (*fn)(DuelAct *a, unsigned int p,
     case 0x1957:
         switch (id) {
         case 0x1927:
+#if VERSION >= VERSION_EU
+            for (z = 0; z < 5; z++) {
+                if ((mask & 1 << (z + p * 16)) &&
+#else
             for (z = 0, b = p << 4; z < 5; b++, z++) {
                 if ((mask & 1 << b) &&
+#endif
                     (duel.players[p & 1].field[z].flags >> 22 & 1) + (duel.players[p & 1].field[z].flags >> 23 & 1) != 0 &&
                     (int)CARD_GetLevel(duel.players[p & 1].field[z].card.id) < 5) {
                     duel_08835F34(p, z, 0, 0xB);
@@ -1091,24 +1133,41 @@ void duel_08818C34(unsigned int p, int id, int (*fn)(DuelAct *a, unsigned int p,
             }
             break;
         case 0x140B:
+#if VERSION >= VERSION_EU
+            for (b = 0; b < 5; b++) {
+                if ((mask & 1 << (b + p * 16)) &&
+#else
             for (b = 0, z = p << 4; b < 5; b++, z++) {
-                if ((mask & 1 << z) && duel_088BFFD8(p, id, duel_field_level(p, b)) != 0) {
+                if ((mask & 1 << z) &&
+#endif
+                    duel_088BFFD8(p, id, duel_field_level(p, b)) != 0) {
                     duel_08835F34(p, b, 0, 0xB);
                     return;
                 }
             }
             break;
         case 0x15A3:
+#if VERSION >= VERSION_EU
+            for (b = 0; b < 5; b++) {
+                if ((mask & 1 << (b + p * 16)) &&
+#else
             for (b = 0, q = p << 4; b < 5; q++, b++) {
-                if ((mask & 1 << q) && CARD_IsThisFusionMonster(duel.players[p & 1].field[b].card.id) == 0) {
+                if ((mask & 1 << q) &&
+#endif
+                    CARD_IsThisFusionMonster(duel.players[p & 1].field[b].card.id) == 0) {
                     duel_08835F34(p, b, 0, 0xB);
                     return;
                 }
             }
             break;
         case 0x1957:
+#if VERSION >= VERSION_EU
+            for (z = 5; z < 10; z++) {
+                if ((mask & 1 << (z + p * 16)) != 0) {
+#else
             for (z = 5, b = p * 16 + 5; z < 10; z++, b++) {
                 if ((mask & 1 << b) != 0) {
+#endif
                     duel_08835F34(p, z, 0, 0xB);
                     return;
                 }

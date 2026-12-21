@@ -5293,8 +5293,8 @@
     "0x8890094": 143189404,
     "0x8890820": 143191352
    },
-   "qualified": false,
-   "why": "duel_0889021C reaches 0x89187ec (offset 0xa24 into a symbol) at another offset in JP; duel_088905D0 is medium"
+   "qualified": true,
+   "why": ""
   },
   "effects_ze": {
    "map": {

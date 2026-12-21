@@ -1600,11 +1600,19 @@ int duel_0883E63C(unsigned int p)
         mask = 0;
         for (uid = 0; uid < 2; uid++) {
             ap = duel_turn_player ^ uid;
+#if VERSION >= VERSION_EU
+            for (zz = 0; zz < 5; zz++) {
+#else
             arg = ap << 4;
             for (zz = 0; zz < 5; zz++, arg++) {
+#endif
                 if (ATK_SLOT(ap, zz)->card.id != 0 && CARD_IsMonster(ATK_SLOT(ap, zz)->card.id) == 0 &&
                     duel_field_flag9(ap, zz) == 0 && duel_slot_has_effect(ap, zz, 0x1362) != 0) {
+#if VERSION >= VERSION_EU
+                    mask |= 1 << (zz + ap * 16);
+#else
                     mask |= 1 << arg;
+#endif
                 }
             }
         }
@@ -1619,10 +1627,18 @@ int duel_0883E63C(unsigned int p)
             bits = 0;
             for (uid = 0; uid < 2; uid++) {
                 ap = duel_turn_player ^ uid;
+#if VERSION >= VERSION_EU
+                for (zz = 0; zz < 5; zz++) {
+#else
                 arg = ap << 4;
                 for (zz = 0; zz < 5; zz++, arg++) {
+#endif
                     if (ATK_SLOT(ap, zz)->card.id != 0 && duel_slot_has_effect(ap, zz, 0x1512) != 0) {
+#if VERSION >= VERSION_EU
+                        bits |= 1 << (zz + ap * 16);
+#else
                         bits |= 1 << arg;
+#endif
                     }
                 }
             }
