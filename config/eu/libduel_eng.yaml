@@ -31,6 +31,7 @@ segments:
       - [0x3114, asm, text_0]
       - [0x5A78, c, ai_util]
       - [0x73FC, asm, text_1]
+      - [0xBC38, c, ai_cond3]
       - [0xC1B4, c, ai_cond4]
       - [0xD9DC, c, ai_08811BDC]
       - [0xF5F8, asm, text_2]

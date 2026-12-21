@@ -153,10 +153,17 @@ int duel_088102DC(DuelAct *a)
     int z;
 
     if (duel_phase == 5) {
+#if VERSION >= VERSION_EU
+        for (z = 5; z <= 10; z++) {
+            unsigned int q = 1 - a->player;
+
+            if (duel.players[q & 1].field[z].card.id != 0 && (duel.players[q & 1].field[z].flags >> 20 & 1)) {
+#else
         unsigned int q = 1 - a->player;
         unsigned int b = (unsigned int)&duel.players[q & 1];
         for (z = 5; z <= 10; z++) {
             if (duel.players[q & 1].field[z].card.id != 0 && (*(unsigned int *)(b + z * 20 + 64) >> 20 & 1)) {
+#endif
                 return 1;
             }
         }

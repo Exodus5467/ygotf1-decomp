@@ -106,10 +106,16 @@ int duel_08815288(unsigned int p)
 
     duel_w_08913CF4 = p;
     for (i = 0; i < AI_CARDS_N; i++) {
+#if VERSION >= VERSION_EU
+        if (duel_08814EC8(p, &duel_ai_cards[i], 0)) {
+            return 1;
+        }
+#else
         r = !duel_08814EC8(p, &duel_ai_cards[i], 0);
         if (!r) {
             return 1;
         }
+#endif
     }
     return duel_08821094(p) != 0;
 }
@@ -121,19 +127,31 @@ int duel_0881530C(unsigned int p, DuelAct *b)
 
     duel_w_08913CF4 = p;
     for (i = 0; i < 0x56; i++) {
+#if VERSION >= VERSION_EU
+        if (duel_08814EC8(p, &duel_ai_chain_cards[i], b)) {
+            return 1;
+        }
+#else
         r = !duel_08814EC8(p, &duel_ai_chain_cards[i], b);
         if (!r) {
             return 1;
         }
+#endif
     }
     if (!(p != (b->player ^ b->opp) || CARD_IsMonster(b->id) != 0 || b->id == 0x13F9)) {
         return 0;
     }
     for (i = 0; i < AI_CARDS_N; i++) {
+#if VERSION >= VERSION_EU
+        if (duel_08814EC8(p, &duel_ai_cards[i], b)) {
+            return 1;
+        }
+#else
         r = !duel_08814EC8(p, &duel_ai_cards[i], b);
         if (!r) {
             return 1;
         }
+#endif
     }
     return 0;
 }
@@ -173,8 +191,13 @@ int duel_08815548(unsigned int p, unsigned int mask, int atk, int def)
     int z[11];
     DuelStats st;
 
+#if VERSION >= VERSION_EU
+    for (i = 0, b = p << 4; i <= 4; i++) {
+        if (mask & (1 << (i + b))) {
+#else
     for (i = 0, b = p << 4; i <= 4; i++, b++) {
         if (mask & (1 << b)) {
+#endif
             z[n++] = i;
         }
     }
@@ -246,8 +269,13 @@ int duel_088157AC(unsigned int p, unsigned int mask, unsigned int pos)
     int z[11];
     DuelStats st;
 
+#if VERSION >= VERSION_EU
+    for (i = 0, b = p << 4; i <= 4; i++) {
+        if (mask & (1 << (i + b))) {
+#else
     for (i = 0, b = p << 4; i <= 4; i++, b++) {
         if (mask & (1 << b)) {
+#endif
             z[n++] = i;
         }
     }
@@ -292,11 +320,24 @@ int duel_088159C8(unsigned int p, unsigned int mask, int (*fn)(unsigned int p, i
     int v;
     unsigned int b;
 
-    for (i = 0, b = p << 4; i <= 10; i++, b++) {
-        if (mask & (1 << b)) {
+#if VERSION >= VERSION_EU
+    for (i = 0, b = p << 4; i <= 10; i++) {
+        if (mask & (1 << (i + b))) {
             z[n++] = i;
         }
     }
+#else
+#if VERSION >= VERSION_EU
+    for (i = 0, b = p << 4; i <= 10; i++) {
+        if (mask & (1 << (i + b))) {
+#else
+    for (i = 0, b = p << 4; i <= 10; i++, b++) {
+        if (mask & (1 << b)) {
+#endif
+            z[n++] = i;
+        }
+    }
+#endif
     for (i = n - 1; i > 0; i--) {
         k = duel_rand(i + 1);
         t = z[i];
@@ -337,6 +378,17 @@ int duel_08815AF8(unsigned int p, int (*f)(unsigned int p, int zone, int i), int
 
 int duel_08815BD0(unsigned int p, int (*f)(unsigned int p, int zone, int i), int atk, int def)
 {
+#if VERSION >= VERSION_EU
+    int v;
+    int m;
+    int best;
+    unsigned int i;
+    unsigned int id;
+    int c;
+
+    m = -1;
+    best = -1;
+#else
     int v;
     int m = -1;
     unsigned int i;
@@ -344,6 +396,7 @@ int duel_08815BD0(unsigned int p, int (*f)(unsigned int p, int zone, int i), int
     int best = -1;
     int c;
 
+#endif
     for (i = 0; i < duel.players[p & 1].n_hand; i++) {
         if (f(p, 0xB, i) != 0) {
             id = duel.players[p & 1].hand[i].id;
@@ -401,10 +454,16 @@ int duel_08815E20(unsigned int p, unsigned int mask)
     unsigned int b = p << 4;
 
     for (i = 0; i <= 10; i++) {
+#if VERSION >= VERSION_EU
+        if (mask & (1 << (i + b))) {
+            z[n++] = i;
+        }
+#else
         if (mask & (1 << b)) {
             z[n++] = i;
         }
         b++;
+#endif
     }
     if (n > 0) {
         return z[duel_rand(n)];

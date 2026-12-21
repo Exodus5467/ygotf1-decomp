@@ -400,3 +400,14 @@ Parked, with the state they were left in:
   temporary, length temporary, both, early temporary, `&t->dir[j][0]`, ...) did not change the order.
 - The other effect files differ by register naming or scheduling (saved-register swaps in `dd_field`, `lpc_drum`,
   `dd_dice`; `neg.s`/`mul.s` temporaries in `dd_pyre_update`; constant-load order in `dd_fx_swirl_update`), not by one shared idiom.
+
+## `ai_cond*` pass (2026-12-20)
+
+`libduel_eng` 147/196; `ai_cond3` closed, `ai_cond6` 11/12 (`make VERSION=eu|us|jp check-all` 23/23). Idioms, all `>= VERSION_EU`:
+
+- `r = !f(); if (!r) return 1;` -> `if (f()) return 1;` (three sites in `ai_cond6`).
+- Zone bit scan: `for (i = 0, b = p << 4; i <= N; i++, b++) if (mask & (1 << b))` -> `1 << (i + b)` with `b` fixed (operand order `i + b`, not `b + i`; 4 functions).
+- `duel_088101..`: a raw `*(unsigned int *)(b + z * 20 + 64)` was really `field[z].flags` (field is at +0x30, flags at +0x10); with `q` declared inside the loop it matches (29w -> 0). Worth trying on other raw-offset spellings.
+- Declarations with initialisers (`int m = -1; int best = -1;`) -> declared plain, assigned as statements, `i` after them (`duel_08815BD0`, 21w -> 0).
+- Parked: `duel_08814EC8` 26w (`id`/`z` swap s4/s5; all 48 declaration orders tried, permuter 5 min), `duel_ai_0881EE58` and `duel_ai_0881AA48` 4w each (EU computes `z * 20` before `1 - player`; `q`, `ZSLOT`, permuter 22k candidates did nothing).
+- Tooling: `build/_abl.py` (ablate a list of edits against one function or `ALL`), `build/_eng_perm.sh` (permuter for `libduel_eng`). `wsl` expands `*` in arguments: pass `ALL`, not `*`.

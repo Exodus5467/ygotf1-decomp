@@ -4454,8 +4454,8 @@
     "0x880fdf4": 142670808,
     "0x8810370": 142672212
    },
-   "qualified": false,
-   "why": "duel_0880FFAC is large"
+   "qualified": true,
+   "why": ""
   },
   "ai_cond4": {
    "map": {
