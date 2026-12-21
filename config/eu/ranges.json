@@ -3217,8 +3217,8 @@
     "0x8876b30": 143086928,
     "0x8876b54": 143086964
    },
-   "qualified": false,
-   "why": "dd_fx_fusion_start is large"
+   "qualified": true,
+   "why": ""
   },
   "dd_fx_glow": {
    "map": {

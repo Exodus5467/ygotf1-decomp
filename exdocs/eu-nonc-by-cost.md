@@ -11,7 +11,6 @@ Within a tier: fewer functions, then fewer words.
 | A | libduel_eng/ai_08850164 | 1 | 9 | `duel_08850164` 9w 890/890 |  |
 | A | libduel_draw/dd_action_menu | 1 | 11 | `func_0882228C` 11w 162/162 |  |
 | A | libduel_draw/dd_fx_orb | 1 | 7 | `dd_fx_orb_update` 7w 477/477 |  |
-| B | libduel_draw/dd_fx_fusion | 1 | 12 | `dd_fx_fusion_update` 12w 1430/1430 |  |
 | B | BOOT/common/efscrsys/efs_ptcl_sha | 1 | 14 | `Efs_Ptcl_Shad_Basic` 14w 315/315 |  |
 | B | libduel_eng/ai_08846498 | 1 | 14 | `duel_08846498` 14w 58/60 |  |
 | B | libduel_draw/dd_field | 1 | 14 | `dd_field_update` 14w 183/183 |  |

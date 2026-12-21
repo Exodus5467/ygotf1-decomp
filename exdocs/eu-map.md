@@ -384,3 +384,19 @@ Parked, with the state they were left in:
   spread differently); same shape, 61 structure words.
 - `duel_draws` `duel_088C4864`: EU does not keep `(1 - tp) << 31 & 0x80000000 | 0x1E200000` in a saved register
   across the loops (10 words shorter than ours); needs a rewrite of those call sites as separate temporaries.
+
+## `libduel_draw` effect batch (2026-12-20)
+
+`libduel_draw` 113/125, `dd_fx_fusion` closed (`make VERSION=eu check-all`, `us`, `jp` 23/23).
+
+- `dd_fx_fusion_update` (12w): the permuter (`build/_dd_perm.sh`, 4 min) found 0w, but its winner was mostly cosmetic
+  mutations. Delta-debugging by group (`for` -> `while`, casts, declaration order, `state` copy, ...) left one needed
+  change: in the mesh loop EU assigns `m` after `ang` (`DdTexVert *m; ang = ...; m = &fx->mesh[...]`). Guarded `>= VERSION_EU`.
+  The file then needed an `eu_edit.txt` row (region_gen called it "large") and a 12-literal `@pool-eu` line
+  (`build/_pool_add.py` run with the file put back in `eu_todo.txt`).
+- Same permuter on `lpc_drum` (19w -> 19w), `dd_dice_draw` (21w -> 18w): no result. `dd_field_update` and
+  `dd_fx_orb_update` cannot be permuted (`unbalanced braces`: the function body is split by `#if VERSION`).
+- `dd_fx_orb_update` (7w): EU loads the address of `t->dir[j]` before the `30.0f` argument; 8 spellings (pointer
+  temporary, length temporary, both, early temporary, `&t->dir[j][0]`, ...) did not change the order.
+- The other effect files differ by register naming or scheduling (saved-register swaps in `dd_field`, `lpc_drum`,
+  `dd_dice`; `neg.s`/`mul.s` temporaries in `dd_pyre_update`; constant-load order in `dd_fx_swirl_update`), not by one shared idiom.
