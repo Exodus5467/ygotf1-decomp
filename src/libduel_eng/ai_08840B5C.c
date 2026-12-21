@@ -180,12 +180,19 @@ int duel_0884107C(unsigned int p)
     }
     if (duel_count_active(0x13F8) != 0) {
         mask = 0;
+#if VERSION >= VERSION_EU /* EU: the shift base is recomputed from q */
+        for (q = 0; q < 2; q++) {
+#define AI_B (q * 16)
+#else
         for (q = 0, b = 0; q < 2; q++, b += 16) {
+#define AI_B b
+#endif
             for (z = 0; z < 5; z++) {
                 if (duel.players[q & 1].field[z].card.id != 0 && duel.players[q & 1].field[z].faceup != 0
                     && duel_field_level(q, z) < 4
                     && (duel.players[q & 1].field[z].flags >> 16 & 1 || duel.players[q & 1].field[z].flags >> 17 & 1)) {
-                    mask |= 1 << (z + b);
+                    mask |= 1 << (z + AI_B);
+#undef AI_B
                 }
             }
         }

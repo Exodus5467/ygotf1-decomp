@@ -502,3 +502,12 @@ Left open: `effects_zd` (`duel_088905D0` 40w -> 4w with `mask |= 1 << (i + z)` a
 remains is `z` and the player pointer in s0/s6, no declaration order moves it; not applied), `effects_088C134C`
 (`duel_088C1B88` 14w -> 11w with an `int` counter, the second loop pair swaps s3/s4; not applied), `ai_cond6`
 (`duel_08814EC8` 26w, `id`/`z` swap; declaration orders, a split initialiser and a ternary for `r` do nothing).
+
+## `ai_08846498`, `field_st`, `attack_check` (2026-12-21)
+
+`libduel_eng` 164/196. `duel_08846498`: the `for (...; e = next)` copy again (the extra `b`). `duel_count_same_name_other`:
+`int q` (no cast in the test) and `id` declared last and assigned apart. `duel_attack_check`: `attr` and `level`
+declared before `imm` (s7/s8). `ai_08840B5C` 28/29: `duel_0884107C` writes `1 << (z + q * 16)` (no `b` walker);
+`duel_088413D0` is left at 17w. Also tried without effect: `duel_08832D14` (4w with `MIN(duel_w_08919654 - 1, ...)`
+swapped, the load order is left), `func_0882228C` in `dd_action_menu` (`more`/`n` swap, 120 declaration orders),
+`dd_fx_orb_update` (the `30.0f` constant is loaded after the pointer argument in EU; no spelling moves it).
