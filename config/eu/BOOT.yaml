@@ -240,8 +240,6 @@ segments:
       - [0x651B0, c, src/net_src/adhoc/matching/net]
       - [0x65B70, c, src/net_src/adhoc/matching/net_multi_player]
       - [0x665BC, c, src/main/ygsys_sysmsg]
-      - [0x665BC, asm, src/main/ygsys_sysmsg_asm_0886A55C]
-      - [0x666B4, c, src/main/ygsys_sysmsg]
       - [0x66C08, asm, text_24]
       - [0x67D28, c, src/net_src/adhoc/ygadh_game_net]
       - [0x689AC, asm, sceStub_text]

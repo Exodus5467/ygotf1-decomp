@@ -4093,6 +4093,16 @@ Eight mwcc entries of the skip (`dd_info_stats`, `duel_0883449C`, `duel_req_mill
 
 ## Round 43 (`vE`): the five smallest leftovers of mwcc
 
+> 2026-12-21: `lYgFont_GetAndSetCharCodeInChache` matches (`i` reused as the insertion point, `dst` built in steps, `font`
+> assigned after the declarations), and with it every project function of the BOOT in US and JP.
+>
+> `ygBasicWindow_Draw` matches too, by the same route: one variable for both inner loops, the insertion point in
+> its own local and the items through a local pointer.
+>
+> `YgSys_SysMsg_Init` matches. The source is two nested `switch` with `default:` on top of `case 0:`, read off the
+> unoptimized copy of the function in `yugipsp_dbg.prx` (the JP debug-tool executable; its tools and notes are on the `jp-dbg-tools` branch), where each `default` is an assert that falls
+> into `case 0`. The notes on it below and in earlier rounds are history.
+
 None of the five matched (`YgSys_SysMsg_Init` 2, `dd_info_stats` 4, `duel_0883449C` 5, `duel_req_mill` 9,
 `st_chr_step_value` 10). What is recorded here so as not to repeat:
 

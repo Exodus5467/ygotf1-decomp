@@ -1,6 +1,5 @@
 // @range 0x088433F0-0x08845AC0
 // @rodata 0x08875600-0x08875734
-// @asm 0x08843600-0x08843918
 /* original file: src\main\ygbasicwindow.c (JP BOOT debug info, symbols/jp/BOOT.files.tsv); was menu.c + menu_draw.c */
 /* Menu/window layer: item registry (16 slots on the caller's heap), draw-order layout, item state
    and geometry; the rendering follows below. The paddings live in .rodata (asm). */
@@ -92,38 +91,40 @@ void ygBasicWindow_Term(Menu *m)
 }
 
 /* Builds every item in ascending def->z (insertion sort into a local index list). */
-#ifdef NON_MATCHING /* forma igual (198 instruções); os temporários dos laços saem um registrador acima do original (o item em a1 em vez de t0, as constantes 0x80000000 em a3/t0 em vez de a2/a3). Com as 720 ordens de declaração, `it` no primeiro laço ou if no lugar do continue, fica em 67 palavras. Rodada 30: a cópia não é a causa (o laço de deslocamento e a cópia de struct já batem na forma); só a coloração dos temporários difere (o mwcc dá a1 ao item e o original às constantes 1/0x80000000/0x80000001 do desenrolamento). Sem efeito: z/def/item em local (função ou bloco, int/short), helpers inline para a busca e o deslocamento, while/do-while, j + 1 / j - 1, ponteiro `items`, pragmas opt_* */
+/* The variables are the original's, read off the unoptimized copy in yugipsp_dbg.prx (0x0885B374): `j` serves both inner
+   loops, the insertion point is kept in `pos` and the items go through a local pointer. */
 void ygBasicWindow_Draw(void **dl, Menu *m)
 {
+    MenuItem **items = m->items;
     int order[16];
     int count = 0;
-    int j;
     int i;
-    int k;
+    int j;
+    int pos;
     MenuItem *it;
 
     memset(order, -1, sizeof order);
     for (i = 0; i < 16; i++) {
-        if (m->items[i] == 0)
-            continue;
-        for (k = 0; k < count; k++) {
-            if (m->items[i]->def->z < m->items[k]->def->z)
-                break;
+        if (items[i] != 0) {
+            for (j = 0; j < count; j++) {
+                if (items[i]->def->z < items[j]->def->z)
+                    break;
+            }
+            pos = j;
+            for (j = count - 1; j >= pos; j--)
+                order[j + 1] = order[j];
+            order[pos] = i;
+            count++;
         }
-        for (j = count - 1; j >= k; j--)
-            order[j + 1] = order[j];
-        order[k] = i;
-        count++;
     }
     for (i = 0; i < count; i++) {
-        it = m->items[order[i]];
+        it = items[order[i]];
         ygBasicWindow_Update1Window(dl, it, m);
         if (it->def->visible != 0)
             ygBasicWindow_Draw1Window(dl, it, m);
         it->cur = *it->def;
     }
 }
-#endif
 
 int ygBasicWindow_DeleteWindow(Menu *m, MenuItemDef *def)
 {

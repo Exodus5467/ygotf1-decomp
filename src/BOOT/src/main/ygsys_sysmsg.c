@@ -1,5 +1,4 @@
 // @range 0x0886C904-0x0886CF50
-// @asm 0x0886C904-0x0886C9FC
 /* original file: src\main\ygsys_sysmsg.c (JP BOOT debug info, symbols/jp/BOOT.files.tsv); was msgbox.c */
 /* In-game message box: a centred window with UCS-2 text, either plain (closes on demand,
    type 0) or with buttons through the menu widget (type 1 OK, type 2 YES/NO). One box at a
@@ -33,10 +32,8 @@ void lYgSys_SysMsg_CreateSelWindow(void *heap, unsigned short *text, int buttons
 int lYgSys_SysMsg_DrawBasicWindow(void **dl);
 int lYgSys_SysMsg_DrawSelWindow(void **dl);
 
-#ifdef NON_MATCHING /* 2 palavras (rodada 42): o original faz `li v0,2; beql s2,v0` no teste do tipo; com `type != 2` o
-   mwcc junta esse 2 com o 2 do 4º argumento em a3 (36 palavras). `type - 2 != 0` mais `init = flag != 1 ? 2 : 3;`
-   num comando à parte deixa tudo igual menos o teste (`addiu v0,s2,-2; beqzl v0`). Sem efeito no 2 do teste: 2U,
-   2L, (short), helpers inline do teste e do valor, switch em todas as ordens de case, `two` local, enum, tipos. */
+/* The nested switches with `default` on top of `case 0` are the original's: in the debug-tool executable (yugipsp_dbg.prx,
+   0x08897A54) each default is an assert that falls into case 0, and the release build compiles the assert out. */
 int YgSys_SysMsg_Init(unsigned short *text, void *heap, int type, int flag)
 {
     MsgBox *m = &msgbox;
@@ -45,23 +42,33 @@ int YgSys_SysMsg_Init(unsigned short *text, void *heap, int type, int flag)
     if (g_bActive != 0) {
         return 0;
     }
-    memset(m, 0, 0x1E8);
+    memset(&msgbox, 0, 0x1E8);
     m->kind = lYgSys_SysMsg_WndTypeToWndValue(type);
-    if (type - 2 != 0) {
-        if (type != 1) {
-            lYgSys_SysMsg_CreateBasicWindow(heap, text);
-        } else {
-            lYgSys_SysMsg_CreateSelWindow(heap, text, 1, 0);
+    switch (type) {
+    default:
+    case 0:
+        lYgSys_SysMsg_CreateBasicWindow(heap, text);
+        break;
+    case 1:
+        lYgSys_SysMsg_CreateSelWindow(heap, text, 1, 0);
+        break;
+    case 2:
+        switch (flag) {
+        default:
+        case 0:
+            init = 2;
+            break;
+        case 1:
+            init = 3;
+            break;
         }
-    } else {
-        init = flag != 1 ? 2 : 3;
         lYgSys_SysMsg_CreateSelWindow(heap, text, 3, init);
+        break;
     }
     g_bActive = 1;
     YgSys_SndPlaySE(0x621A);
     return 1;
 }
-#endif
 
 /* `dl` 0: draw into a list of layer 4 of our own. */
 int YgSys_SysMsg_Draw(void **dl)

@@ -1,6 +1,5 @@
 // @range 0x08845AC0-0x0884A9B4
 // @data 0x088EE8C4-0x088EEA58
-// @asm 0x088469E8-0x08846EA0
 /* original file: src\main\ygfont.c (JP BOOT debug info, symbols/jp/BOOT.files.tsv); was font.c */
 /* One translation unit: font.c, font_text.c, font_flags.c and font_tags.c were merged here (round 34) because
    lYgFont_OpBufFlash only matches with lYgFont_SetOneCharaArray as a static function defined earlier in the same file. */
@@ -362,58 +361,59 @@ int YgFont_GetStrHeight(void)
     return h;
 }
 
-#ifdef NON_MATCHING
 /* Returns the atlas slot of `code`, rendering it with sceFont into the least recently used slot
    when absent; keeps the sorted index and the LRU list up to date. */
-/* Fica em asm (55 palavras): forma igual, só f e font com s1/s5 trocados (e por isso os $s do laço de
-   cópia deslocados). `code` é u16 que o original nunca mascara na entrada: os chamadores passam o
-   registrador cru e lYgFont_SearchCharCode/sceFontGetChar* recebem u16 (com `unsigned int` neles o mwcc
-   mascarava code uma vez na entrada: 302 palavras). Testados sem efeito na troca: ordem/tipos das
-   declarações, font no bloco do if, f vinda de cópia, helpers inline (corpo inteiro, LRU), i = pos,
-   pragmas opt_*. */
+/* The shape is the original's, read off the unoptimized copy in yugipsp_dbg.prx (0x0885FF74): `i` itself becomes the
+   insertion point and `dst` is built in steps. The debug build is JP, so `font` (US on) is ours: it has to be
+   assigned after the declarations. */
 unsigned int lYgFont_GetAndSetCharCodeInChache(SceFontGlyphImage *img, unsigned short code)
 {
     FontCtx *f = lYgFont_pefl;
     int i = lYgFont_SearchCharCode(code);
-    int font = f->font;
     int slot;
-    int pos;
     int evict;
     SceFontCharInfo ci;
     unsigned char bitmap[0x200] __attribute__((aligned(8)));
-    unsigned char *src, *dst;
+    unsigned char *src;
+    unsigned char *dst;
+    int size;
     int k;
+#if VERSION >= VERSION_US
+    int font;
 
+    font = f->font;
+#endif
     if (i >= 0x100) {
-        pos = i - 0x100;
+        i -= 0x100;
         slot = f->count;
         if (slot == 0x100) {
             evict = lYgFont_SearchCharCode(f->slots[f->lru_head].code);
-            if (pos < evict) {
-                mem_move(&f->index[pos + 1], &f->index[pos], (evict - pos) * 4);
-            } else if (evict < pos) {
-                pos--;
-                if (pos != evict)
-                    mem_move(&f->index[evict], &f->index[evict + 1], (pos - evict) * 4);
+            if (i < evict) {
+                mem_move(&f->index[i + 1], &f->index[i], (evict - i) * 4);
+            } else if (evict < i) {
+                i--;
+                if (i != evict)
+                    mem_move(&f->index[evict], &f->index[evict + 1], (i - evict) * 4);
             }
             slot = f->lru_head;
-            f->lru_head = f->slots[slot].next;
+            f->lru_head = f->slots[f->lru_head].next;
             f->slots[f->lru_head].prev = 0xFFFF;
             f->count--;
         } else if (slot != 0) {
-            if (slot != pos)
-                mem_move(&f->index[pos + 1], &f->index[pos], (slot - pos) * 4);
+            if (f->count != i)
+                mem_move(&f->index[i + 1], &f->index[i], (f->count - i) * 4);
         } else {
             f->lru_head = 0;
         }
-        f->slots[slot].code = code;
-        f->index[pos].code = code;
-        f->index[pos].slot = slot;
-#if VERSION >= VERSION_US
+        f->index[i].code = f->slots[slot].code = code;
+        f->index[i].slot = slot;
+#if VERSION == VERSION_JP
+        sceFontGetCharInfo(f->font, code, &ci);
+#else
         if (code < 0x2300 && font_half_width[code] != 0)
             font = f->font2;
-#endif
         sceFontGetCharInfo(font, code, &ci);
+#endif
         f->slots[slot].advance = ci.advance_h;
         memset(bitmap, 0, sizeof bitmap);
         img->x64 = 0x200;
@@ -421,13 +421,20 @@ unsigned int lYgFont_GetAndSetCharCodeInChache(SceFontGlyphImage *img, unsigned 
         img->x64 += ci.bitmap_left * 64;
         img->y64 += f->baseline - ci.bitmap_top * 64;
         img->buffer = bitmap;
+#if VERSION == VERSION_JP
+        sceFontGetCharGlyphImage(f->font, code, img);
+#else
         sceFontGetCharGlyphImage(font, code, img);
+#endif
+        dst = f->atlas;
         src = bitmap;
-        dst = f->atlas + slot / 16 * 0x2000 + slot % 16 * 0x80;
+        size = 0x80;
+        dst += slot / 16 * 0x2000;
+        dst += slot % 16 * size;
         for (k = 0; k < 4; k++) {
-            memcpy(dst, src, 0x80);
-            src += 0x80;
-            dst += 0x800;
+            memcpy(dst, src, size);
+            src += size;
+            dst += size * 16;
         }
         f->count++;
     } else {
@@ -449,7 +456,6 @@ unsigned int lYgFont_GetAndSetCharCodeInChache(SceFontGlyphImage *img, unsigned 
     }
     return slot;
 }
-#endif
 
 /* 0: breakable/space, 1: punctuation that may end a line, 2: opening quote, -1: other. */
 static int lYgFont_ThisCodeSeparate(unsigned short c)

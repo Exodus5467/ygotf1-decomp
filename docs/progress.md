@@ -39,7 +39,7 @@ Functions "in asm" stay in the `.c` as `// @asm A-B`, with the equivalent C unde
 
 None (2026-10-30): all the `.text` of every module is in `.c`. What is missing are the functions in `@asm` (C under `NON_MATCHING`), listed per file in the sections below. Since 2026-11-15 (round 33) the debug menu (`src/libduel_draw/dd_debug_menu.c`) also has C and matches: there is no function without C.
 
-## BOOT (225 files, 2170 functions matching, 14 in asm)
+## BOOT (225 files, 2173 functions matching, 11 in asm)
 
 | File | Range | Matching | Asm | Content |
 |---|---|---|---|---|
@@ -219,8 +219,8 @@ None (2026-10-30): all the `.text` of every module is in `.c`. What is missing a
 | [`src/main/ygmain.c`](../src/BOOT/src/main/ygmain.c) | 0x0883DD58-0x0883DF04 | 3 | 0 | original file `src/main/ygmain.c` (before main.c): BOOT entry after the C runtime: init order, the frame loop, soft reset, the loading overlay and small accessors of the game globals |
 | [`src/main/ygsys.c`](../src/BOOT/src/main/ygsys.c) | 0x0883DF04-0x088433E8 | 179 | 0 | original file `src/main/ygsys.c` (before main.c + save.c + inv.c + cfg.c + deck.c + wstr.c + wfmt.c): BOOT entry after the C runtime: init order, the frame loop, soft reset, the loading overlay and small accessors of the game globals; save state ("sysstate"): new-game defaults, checksum, player name, day counter, money and duel record counters; card inventory records (one 4-byte bitfield per card index), the current deck, tag partner slots and the player name inside the save state; save-state flag records, option bitfields and the session game state (player slots filled from recipes / saved decks); stage progress, per-character deck slots, deck/recipe comparison, request flags, region and language, and the language-dependent name/message packs; charmap, wcs*; UCS-2 formatting |
 | [`common/efscrsys/efs_dbg.c`](../src/BOOT/common/efscrsys/efs_dbg.c) | 0x088433E8-0x088433F0 | 1 | 0 | original file `common/efscrsys/efs_dbg.c` (before wfmt.c): UCS-2 formatting |
-| [`src/main/ygbasicwindow.c`](../src/BOOT/src/main/ygbasicwindow.c) | 0x088433F0-0x08845AC0 | 22 | 1 | original file `src/main/ygbasicwindow.c` (before menu.c + menu_draw.c): window item registration; 9-slice frame |
-| [`src/main/ygfont.c`](../src/BOOT/src/main/ygfont.c) | 0x08845AC0-0x0884A9B4 | 72 | 1 | font: sceFont glyph cache, UCS-2 text layout with $R/$C/$f/$F tags, flags and line emission (font.c, font_text.c, font_flags.c and font_tags.c were one unit; merged in round 34) |
+| [`src/main/ygbasicwindow.c`](../src/BOOT/src/main/ygbasicwindow.c) | 0x088433F0-0x08845AC0 | 23 | 0 | original file `src/main/ygbasicwindow.c` (before menu.c + menu_draw.c): window item registration; 9-slice frame |
+| [`src/main/ygfont.c`](../src/BOOT/src/main/ygfont.c) | 0x08845AC0-0x0884A9B4 | 73 | 0 | font: sceFont glyph cache, UCS-2 text layout with $R/$C/$f/$F tags, flags and line emission (font.c, font_text.c, font_flags.c and font_tags.c were one unit; merged in round 34) |
 | [`src/main/ygselwindow.c`](../src/BOOT/src/main/ygselwindow.c) | 0x0884A9B4-0x0884C8D0 | 17 | 0 | window with a scrolling list and buttons |
 | [`src/main/ygsys_recipe.c`](../src/BOOT/src/main/ygsys_recipe.c) | 0x0884C8D0-0x0884D0FC | 6 | 0 | original file `src/main/ygsys_recipe.c` (before card_db.c): deck recipes RCP*.ydc, cardinfo_<lang>.ehp, card accessors, 64 + 2 scene callbacks |
 | [`common/efscrsys/efs_model.c`](../src/BOOT/common/efscrsys/efs_model.c) | 0x0884D0FC-0x0884D2F8 | 1 | 0 | original file `common/efscrsys/efs_model.c` (before card_db.c): deck recipes RCP*.ydc, cardinfo_<lang>.ehp, card accessors, 64 + 2 scene callbacks |
@@ -265,7 +265,7 @@ None (2026-10-30): all the `.text` of every module is in `.c`. What is missing a
 | [`src/net_src/adhoc/matching/matching_handler.c`](../src/BOOT/src/net_src/adhoc/matching/matching_handler.c) | 0x0886AC20-0x0886B51C | 6 | 0 | original file `src/net_src/adhoc/matching/matching_handler.c` (before net_match.c): sceNetAdhocMatching host/guest, callback that queues events in a ring of Mbx packets, peer table |
 | [`src/net_src/adhoc/matching/net.c`](../src/BOOT/src/net_src/adhoc/matching/net.c) | 0x0886B51C-0x0886BEE0 | 17 | 0 | original file `src/net_src/adhoc/matching/net.c` (before net_match.c + net_ctl.c): sceNetAdhocMatching host/guest, callback that queues events in a ring of Mbx packets, peer table; sceNetAdhocctl, net_update state machine, PTP handshake with the MAC list, 22 + 1 in asm; `include/net.h` with NetSession/NetPeer |
 | [`src/net_src/adhoc/matching/net_multi_player.c`](../src/BOOT/src/net_src/adhoc/matching/net_multi_player.c) | 0x0886BEE0-0x0886C904 | 9 | 0 | original file `src/net_src/adhoc/matching/net_multi_player.c` (before net_ctl.c): sceNetAdhocctl, net_update state machine, PTP handshake with the MAC list, 22 + 1 in asm; `include/net.h` with NetSession/NetPeer |
-| [`src/main/ygsys_sysmsg.c`](../src/BOOT/src/main/ygsys_sysmsg.c) | 0x0886C904-0x0886CF50 | 7 | 1 | in-game message box, simple or with OK/YES/NO buttons via a menu widget |
+| [`src/main/ygsys_sysmsg.c`](../src/BOOT/src/main/ygsys_sysmsg.c) | 0x0886C904-0x0886CF50 | 8 | 0 | in-game message box, simple or with OK/YES/NO buttons via a menu widget |
 | [`src/main/ygsys_dlfile.c`](../src/BOOT/src/main/ygsys_dlfile.c) | 0x0886CF50-0x0886E0A4 | 11 | 0 | YGTF files .YGC/.YGR/.YGL in the save folder: listing, reading, verification and unscrambling |
 | [`src/net_src/adhoc/ygadh_game_net.c`](../src/BOOT/src/net_src/adhoc/ygadh_game_net.c) | 0x0886E0A4-0x0886ED2C | 29 | 0 | exchange of 0x100-byte records per player via ad hoc PDP, packet queue, block transfer in 0x80 chunks, local-player side |
 
