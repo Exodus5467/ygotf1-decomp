@@ -107,6 +107,7 @@ libduel_eng duel_08815288 0x08814FF0
 libduel_eng duel_0881530C() 0x08815068
 libduel_eng duel_08820F60 0x08820890
 libduel_eng duel_08820FD0() 0x088208F4
+libduel_eng duel_08821094() 0x088209A4
 libduel_eng duel_088409B0 0x0883FF2C
 libduel_eng duel_0884F398 0x0884DECC
 libduel_eng duel_0884F654() 0x0884E16C

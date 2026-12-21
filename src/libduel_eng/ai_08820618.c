@@ -3,6 +3,13 @@
 /* The computer player's choice of a card to activate (second part): the tables of cards checked
    on the field and in the hand, and the step machine that goes through them. */
 #include "duel.h"
+
+/* EU (-O4,s) tests the result directly; US/JP keep it negated in r */
+#if VERSION >= VERSION_EU
+#define AI_IF(e) if (e)
+#else
+#define AI_IF(e) r = !(e); if (!r)
+#endif
 int duel_08821888(unsigned int p);
 int duel_08821124(unsigned int p);
 
@@ -236,8 +243,7 @@ int duel_ai_step_08820E08(void)
     switch (duel_ai_main_step) {
     case 0:
         for (i = 0; i < 0x3D; i++) {
-            r = !duel_08820618(p, &duel_ai_field_cards[i]);
-            if (!r) {
+            AI_IF(duel_08820618(p, &duel_ai_field_cards[i])) {
                 return 0;
             }
         }
@@ -267,8 +273,7 @@ int duel_08820F60(unsigned int p)
     int r;
 
     for (i = 0; i < 0xB6; i++) {
-        r = !duel_08820618(p, &duel_ai_summons[i]);
-        if (!r) {
+        AI_IF(duel_08820618(p, &duel_ai_summons[i])) {
             return 1;
         }
     }
@@ -281,8 +286,7 @@ int duel_08820FD0(unsigned int p, int b)
     int r;
 
     for (i = 0; i < 4; i++) {
-        r = !duel_08820618(p, &duel_ai_cards_08906D80[i]);
-        if (!r) {
+        AI_IF(duel_08820618(p, &duel_ai_cards_08906D80[i])) {
             return 1;
         }
     }
@@ -290,8 +294,7 @@ int duel_08820FD0(unsigned int p, int b)
         return 0;
     }
     for (i = 0; i < 5; i++) {
-        r = !duel_08820618(p, &duel_ai_cards_08906DA0[i]);
-        if (!r) {
+        AI_IF(duel_08820618(p, &duel_ai_cards_08906DA0[i])) {
             return 1;
         }
     }
@@ -301,6 +304,14 @@ int duel_08820FD0(unsigned int p, int b)
 int duel_08821094(unsigned int p)
 {
     unsigned int i;
+#if VERSION >= VERSION_EU /* EU: by index, no walking pointer */
+
+    for (i = 0; i < 0x103; i++) {
+        if (CARD_IsMonster(duel_ai_monster_cards[i].id) != 0 && duel_08814EC8(p, &duel_ai_monster_cards[i], 0) != 0) {
+            return 1;
+        }
+    }
+#else
     DuelAiCard *e = duel_ai_monster_cards;
 
     for (i = 0; i < 0x103; e++, i++) {
@@ -308,6 +319,7 @@ int duel_08821094(unsigned int p)
             return 1;
         }
     }
+#endif
     return 0;
 }
 
@@ -325,8 +337,7 @@ int duel_08821124(unsigned int p)
     int k;
 
     for (i = 0, e = duel_ai_monster_cards; i < 0x103; i++, e++) {
-        r = !duel_08820618(p, e);
-        if (!r) {
+        AI_IF(duel_08820618(p, e)) {
             return 1;
         }
     }
@@ -560,8 +571,7 @@ int duel_ai_step_08821ABC(void)
 #else
         for (i = 0; i < 0x57; i++) {
 #endif
-            r = !duel_08820618(p, &duel_ai_st_cards[i]);
-            if (!r) {
+            AI_IF(duel_08820618(p, &duel_ai_st_cards[i])) {
                 return 0;
             }
         }
@@ -1870,8 +1880,7 @@ int duel_08826548(unsigned int p, int id)
     duel_atk_rec.n = 0;
     for (q = 0; q < 2; q++) {
         for (z = 0; z <= 4; z++) {
-            r = !duel_088297A0(q, z, 0);
-            if (!r) {
+            AI_IF(duel_088297A0(q, z, 0)) {
                 return 1;
             }
         }
@@ -1891,8 +1900,7 @@ int duel_0882662C(unsigned int p, int id)
     duel_atk_rec.n = 0;
     for (q = 0; q < 2; q++) {
         for (z = 0; z <= 4; z++) {
-            r = !duel_08829D74(q, z, 0);
-            if (!r) {
+            AI_IF(duel_08829D74(q, z, 0)) {
                 return 1;
             }
         }
@@ -2037,8 +2045,7 @@ int duel_08826AE0(unsigned int p, int id)
     duel_atk_rec.n = 0;
     for (q = 0; q < 2; q++) {
         for (z = 0; z <= 4; z++) {
-            r = !duel_08829EB8(q, z, 0);
-            if (!r) {
+            AI_IF(duel_08829EB8(q, z, 0)) {
                 return 1;
             }
         }
@@ -2173,8 +2180,7 @@ int duel_08827044(unsigned int p, int id)
     duel_atk_rec.f1 = 1;
     duel_atk_rec.n = 0;
     for (z = 0; z <= 4; z++) {
-        r = !duel_0882EA4C(p, z, 0);
-        if (!r) {
+        AI_IF(duel_0882EA4C(p, z, 0)) {
             return 1;
         }
     }
@@ -2223,8 +2229,7 @@ int duel_088271EC(unsigned int p)
     duel_atk_rec.n = 0;
     p = 1 - p;
     for (z = 0; z <= 4; z++) {
-        r = !duel_0882A940(p, z, 0);
-        if (!r) {
+        AI_IF(duel_0882A940(p, z, 0)) {
             return 1;
         }
     }

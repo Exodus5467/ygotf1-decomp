@@ -3505,6 +3505,7 @@ duel_08815288 = 0x08814FF0; // type:func jp:medium usrc:src/libduel_eng/ai_cond6
 duel_0881530C = 0x08815068; // type:func
 duel_08820F60 = 0x08820890; // type:func jp:medium usrc:src/libduel_eng/ai_08820618.c
 duel_08820FD0 = 0x088208F4; // type:func
+duel_08821094 = 0x088209A4; // type:func
 duel_088409B0 = 0x0883FF2C; // type:func jp:medium usrc:src/libduel_eng/ai_088400B0.c
 duel_0884F398 = 0x0884DECC; // type:func jp:large usrc:src/libduel_eng/ai_0884F038.c
 duel_0884F654 = 0x0884E16C; // type:func

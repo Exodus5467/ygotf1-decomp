@@ -3935,7 +3935,7 @@
     "0x8907908": 143671192
    },
    "qualified": false,
-   "why": "uses duel_08821094, which has no EU address; duel_08820618 is medium"
+   "why": "duel_08820618 is medium"
   },
   "ai_08827618": {
    "map": {
@@ -4479,7 +4479,7 @@
     "0x8815e90": 142695352
    },
    "qualified": false,
-   "why": "uses duel_08821094, which has no EU address; duel_08814EC8 is medium"
+   "why": "duel_08814EC8 is medium"
   },
   "ai_util": {
    "map": {
