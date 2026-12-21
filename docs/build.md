@@ -852,3 +852,9 @@ The SDK linked into BOOT came out of Sony's `psp-gcc`, a GCC 3.3.x with the `all
 - `.bss`: the C globals remain `extern` (defined by the `.bss` asm), except in files with `// @bss`: `splat_config.py` splits the `bss` segment into `bss_N` (asm) and a `.bss` subsegment with the file's name, which splat links at that position (see `docs/matching.md`, "`static` in `.bss`").
 - `include/` only has what `ehfile` uses; it grows per subsystem.
 - BOOT: all of `.text` in C. The ~400 functions in `@asm` remain; in the part of the SDK compiled with GCC, almost all of them because they load data through `lui r` + `lw/lwc1 x(r)` (see "GCC code as `asm` functions of mwcc"). Since round 34 these functions may leave C through the SDK's GCC (see "GCC track").
+
+## Embedded EHP archives of BOOT (modding entry point)
+
+BOOT links five EHP archives in with `ld -r -b binary` (`pack_chr_name`, `pack_sysgfx`, `pack_recipes`, `pack_loading`, `pack_sysmsg`). `tools/splat_config.py` carves each one as a `bin` segment (`assets/<v>/BOOT/<name>.bin`; `tools/fix_ld.py` defines the symbols inside them by address). `make ehp-verify` checks that xan1242's `ehppack` (`make ehppack`, built from `ext/ehppack`) rebuilds each blob byte for byte.
+
+To replace one: `tools/ehp_embed.py extract build/<v>/embedded`, edit the loose files, `tools/ehp_embed.py repack build/<v>/embedded` (writes `build/<v>/ehp/<name>.bin`), then `make MODULE=BOOT`. A blob in `build/<v>/ehp/` is linked in place of the carved asset. The pinned layout still applies: a blob whose size changes shifts everything after it, so `check` fails until the link stops being address-pinned (a same-size edit differs only in `.data`, as expected).

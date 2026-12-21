@@ -141,6 +141,17 @@ if _DERIVED:
         for dn in re.findall(r"(?<![\w.])D_([0-9A-Fa-f]{8})(?!\w)", open(sf, encoding="utf8", errors="replace").read()):
             if "D_" + dn not in have:
                 provides.append(f"PROVIDE(D_{dn} = 0x{dn});"); have.add("D_" + dn)
+# the EHP archives carved as `bin` segments (tools/splat_config.py) no longer have an asm label: every data symbol inside
+# one (or at its end) is defined by address, in every version (US relies on the asm labels everywhere else)
+if module == "BOOT":
+    sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
+    import ehp_embed
+    _span = [(va, va + len(b)) for va, b in ehp_embed.scan(ehp_embed.load_image(f"{ELFDIR}/{module}.elf"))]
+    _have = {p.split("(")[1].split(" ")[0] for p in provides}
+    for line in open(f"{SYMDIR}/{module}.txt", encoding="utf8", errors="replace"):
+        m = re.match(r"(\w+)\s*=\s*(0x[0-9A-Fa-f]+);\s*//\s*type:data", line)
+        if m and m.group(1) not in _have and any(a <= int(m.group(2), 16) <= b for a, b in _span):
+            provides.append(f"PROVIDE({m.group(1)} = {m.group(2)});"); _have.add(m.group(1))
 # variables imported from BOOT (.sceVstub): the converted ELF keeps their references at 0
 if module != "BOOT":
     sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))

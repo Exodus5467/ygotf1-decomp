@@ -88,6 +88,16 @@ for cf in c_files(m):
     # the bss is split around it like .data (tools/fix_ld.py drops the auto-listed `obj(.bss)` line)
     for md in re.finditer(r"//\s*@bss\s+0x([0-9A-Fa-f]+)-0x([0-9A-Fa-f]+)", src):
         branges.append((int(md.group(1), 16), int(md.group(2), 16), file_id(m, cf)))
+# BOOT carries a few EHP archives linked in with `ld -r -b binary` (tools/ehp_embed.py): each becomes a `bin` segment,
+# assets/<v>/BOOT/<name>.bin, so the Makefile can swap in a repacked blob (build/<v>/ehp/<name>.bin)
+EHP_BINS = set()
+if m == "BOOT":
+    import ehp_embed
+    _nm = ehp_embed.names(V.VERSION)
+    for va, blob in ehp_embed.scan(ehp_embed.load_image(ELF)):
+        n = re.sub(r"^_binary_|_bin$", "", _nm.get(va, f"ehp_{va:08X}"))
+        assert not any(a < va + len(blob) and va < b for a, b, _ in dranges), f"embedded EHP {n} overlaps a C @data range"
+        dranges.append((va, va + len(blob), n)); EHP_BINS.add(n)
 ranges.sort(); dranges.sort(); branges.sort()
 subs = []
 for n, s in alloc:
@@ -121,7 +131,7 @@ for n, s in alloc:
         for a, b, cname in dranges:
             if a > cur:
                 subs.append(f"      - [0x{off + cur - vram:X}, data, data_{i}]"); i += 1
-            subs.append(f"      - [0x{off + a - vram:X}, .data, {cname}]")
+            subs.append(f"      - [0x{off + a - vram:X}, {'bin' if cname in EHP_BINS else '.data'}, {cname}]")
             cur = b
         if cur < vram + size:
             subs.append(f"      - [0x{off + cur - vram:X}, data, data_{i}]")

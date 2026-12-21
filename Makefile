@@ -87,9 +87,13 @@ GCC_SRCS := $(shell grep -l '@cc gcc' $(C_SRCS) /dev/null 2>/dev/null)
 $(GCC_SRCS:%.c=$(B)/%.c.o): tools/psp_gcc.sh tools/psp_gcc_peep.py $(wildcard tools/ext/psp_gcc_insand.so)
 $(foreach s,$(filter %_gcc.c,$(GCC_SRCS)),$(if $(wildcard $(s:_gcc.c=.c)),$(eval $(B)/$(s).o: $(s:_gcc.c=.c))))
 
+# a blob in EHP_OVERRIDE (tools/ehp_embed.py repack) replaces the carved asset of the same name; an object that
+# changes size no longer fits the original layout, so `check` then fails by design (modded builds skip it)
+EHP_OVERRIDE ?= $(B)/ehp
+$(foreach b,$(BIN_SRCS),$(eval $(B)/$(b:.bin=.bin.o): $(wildcard $(EHP_OVERRIDE)/$(notdir $(b)))))
 $(B)/%.bin.o: %.bin
 	@mkdir -p $(dir $@)
-	$(LD) -r -b binary -o $@ $<
+	@o=$(EHP_OVERRIDE)/$(notdir $<); if [ -f $$o ]; then echo "$< <- $$o"; $(LD) -r -b binary -o $@ $$o; else $(LD) -r -b binary -o $@ $<; fi
 	@python3 tools/min_align.py $@
 
 $(OUT): $(LD_SCRIPT) $(ASM_OBJS) $(C_OBJS) $(BIN_OBJS)

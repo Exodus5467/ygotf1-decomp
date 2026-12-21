@@ -8,7 +8,8 @@ for every version; names are looked up in symbols/<v>/BOOT.txt by address when a
 usage: ehp_embed.py [--version jp|us|eu] list
        ehp_embed.py [--version jp|us|eu] verify          unpack + repack each blob with ehppack, compare bytes
        ehp_embed.py [--version jp|us|eu] extract OUT     write OUT/<name>.ehp and OUT/<name>/ (loose files)
-       ehp_embed.py [--version jp|us|eu] repack DIR OUT  pack DIR/<name>/ of each blob into OUT/<name>.ehp (modding)
+       ehp_embed.py [--version jp|us|eu] repack DIR [OUT]  pack DIR/<name>/ of each blob into OUT/<name>.bin (default build/<v>/ehp: the Makefile links
+                                                 those in place of the carved assets/<v>/BOOT/<name>.bin)
        ehp_embed.py selftest                             no ISO needed
 
 ehppack: tools/ext/ehppack (`make ehppack` builds it from ext/ehppack/ehppack/ehppack.cpp, xan1242's tool).
@@ -143,11 +144,12 @@ def cmd_extract(a):
 
 def cmd_repack(a):
     exe = find_ehppack(a.ehppack)
-    os.makedirs(a.out, exist_ok=True)
+    out = a.out or os.path.join(ROOT, "build", a.version, "ehp")
+    os.makedirs(out, exist_ok=True)
     for n, va, data in blobs(a.version):
         folder = os.path.join(a.dir, n)
         if os.path.isdir(folder):
-            run(exe, "-p", os.path.abspath(folder), os.path.abspath(os.path.join(a.out, n + ".ehp")))
+            run(exe, "-p", os.path.abspath(folder), os.path.abspath(os.path.join(out, n + ".bin")))
             print(f"{n}: packed from {folder}")
 
 
@@ -174,7 +176,7 @@ def main():
     sub.add_parser("list").set_defaults(f=cmd_list)
     sub.add_parser("verify").set_defaults(f=cmd_verify)
     p = sub.add_parser("extract"); p.add_argument("out"); p.set_defaults(f=cmd_extract)
-    p = sub.add_parser("repack"); p.add_argument("dir"); p.add_argument("out"); p.set_defaults(f=cmd_repack)
+    p = sub.add_parser("repack"); p.add_argument("dir"); p.add_argument("out", nargs="?"); p.set_defaults(f=cmd_repack)
     sub.add_parser("selftest").set_defaults(f=cmd_selftest)
     a = ap.parse_args()
     sys.exit(a.f(a) or 0)
