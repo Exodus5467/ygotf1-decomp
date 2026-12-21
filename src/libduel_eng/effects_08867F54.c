@@ -450,7 +450,11 @@ int duel_08868C28(DuelAct *a, int b)
             return -1;
         }
         if (n == 1) {
+#if VERSION >= VERSION_EU
+            a->w[0] = CARD_UID(duel.players[q & 1].hand[last]);
+#else
             a->w[0] = CARD_UID(duel.players[(unsigned char)q & 1].hand[last]);
+#endif
             duel_w_08914904 = 4;
             return 0;
         }
@@ -483,6 +487,53 @@ int duel_08868C28(DuelAct *a, int b)
 }
 
 /* Pays 1000, 2000 or 3000 life points: k * 1000 for the k that the cards of the hand allow. */
+#if VERSION >= VERSION_EU /* EU: k * 1000 for the walking v, see exdocs/eu-map.md */
+int duel_08868F80(DuelAct *a)
+{
+    unsigned int p = a->player ^ a->opp;
+    unsigned int i;
+    int k;
+    unsigned int mask;
+    int lo;
+    int hi;
+
+    switch (duel_w_08914904) {
+    case 0:
+        mask = 0;
+        lo = 0;
+        hi = 0;
+        for (k = 1; k <= 3; k++) {
+            if (!(k * 1000 < duel.players[p & 1].lp)) {
+                break;
+            }
+            for (i = 0; i < duel.players[p & 1].n_hand; i++) {
+                if (duel_08827DA4(p, CARD_UID(duel.players[p & 1].hand[i]), 1, k)) {
+                    mask |= 1 << k;
+                    if (lo == 0) {
+                        lo = k;
+                    }
+                    hi = k;
+                }
+            }
+        }
+        if (mask == 0) {
+            break;
+        }
+        if (hi == lo || duel_player_type[p] == 1) {
+            duel_w_08919624 = hi;
+        } else {
+            duel_0884B010(0x12D, 0x12E, lo, hi, (mask == 0xA) + 1);
+        }
+        duel_w_08914904++;
+        return 0;
+    case 1:
+        a->w[0] = duel_w_08919624;
+        duel_088C4564(p, a->w[0] * 1000);
+        break;
+    }
+    return 1;
+}
+#else
 int duel_08868F80(DuelAct *a)
 {
     unsigned int p = a->player ^ a->opp;
@@ -530,3 +581,4 @@ int duel_08868F80(DuelAct *a)
     }
     return 1;
 }
+#endif

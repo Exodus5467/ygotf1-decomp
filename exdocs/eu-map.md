@@ -554,3 +554,6 @@ under `#if`). Tried without effect: `duel_08836370` (`ai_08835AEC`, the `next` c
 `effects_088A8B94` (2026-12-21): `if (!f(a, p, z))` for US/JP's `if (!f(a, p, z) != 0)` (two sites), `p ^= 1, i++`
 in that order in `duel_088ABE60`, and `t->uid` compared without `& 0xFFFF` in `duel_088A9174` (the field is a 9-bit
 bit field; US/JP keep the mask).
+`effects_08867F54` (2026-12-21, partial): `duel_08868F80` compares `k * 1000 < lp` where US/JP walk `v += 1000`, and
+declares `hi, mask, lo` / zeroes `mask, lo, hi` in a different order (3w left); `duel_08868C28` drops the
+`(unsigned char)` cast on the bit-field player (11w left).
