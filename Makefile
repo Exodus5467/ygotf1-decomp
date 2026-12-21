@@ -98,7 +98,7 @@ $(OUT): $(LD_SCRIPT) $(ASM_OBJS) $(C_OBJS) $(BIN_OBJS)
 clean:
 	rm -rf $(B)/asm/$(MODULE) $(B)/src/$(MODULE) $(B)/assets/$(MODULE) $(OUT) $(B)/$(MODULE).map $(LD_SCRIPT) $(ASMDIR)/$(MODULE) $(ASSETDIR)/$(MODULE)
 
-.PHONY: all check check-all clean verify host-check host-lto host-warn host-link host-run
+.PHONY: all check check-all clean verify ehppack ehp-verify host-check host-lto host-warn host-link host-run
 
 check-all:
 	@for m in $$(ls $(ELFDIR) | sed 's/\.elf$$//'); do printf '%s: ' $$m; $(MAKE) --no-print-directory MODULE=$$m check 2>&1 | tail -1; done
@@ -112,6 +112,17 @@ verify:
 	python3 tools/asm_status.py
 	@n=$$($(MAKE) --no-print-directory check-all 2>&1 | grep -c ': MATCH$$'); t=$$(ls $(ELFDIR)/*.elf | wc -l); \
 	  [ "$$n" = "$$t" ] || { echo "check-all $$n/$$t"; exit 1; }; echo "ALL MATCH"
+
+# embedded EHP archives of BOOT (`ld -r -b binary` blobs): build xan1242's ehppack and check that it
+# rebuilds each one byte for byte (tools/ehp_embed.py; source in ext/ehppack, gitignored third-party code)
+EHPPACK_SRC ?= ext/ehppack/ehppack/ehppack.cpp
+ehppack: tools/ext/ehppack
+
+tools/ext/ehppack: $(EHPPACK_SRC)
+	g++ -w -O1 -fpermissive -std=gnu++14 -o $@ $<
+
+ehp-verify: tools/ext/ehppack
+	python3 tools/ehp_embed.py --version $(VERSION) verify
 
 # the PC port is built from the US version until every JP file has C (HOST_VERSION=jp|us|eu)
 HOST_VERSION ?= us
