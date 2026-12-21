@@ -334,6 +334,13 @@ int duel_ai_0881AB94(DuelAct *a, int b)
     if (duel_08819FEC(a, b) == 0) {
         return 0;
     }
+#if VERSION >= VERSION_EU
+    for (i = 0; i < duel.players[a->player & 1].n_hand; i++) {
+        if (CARD_IsThisToonMonster(duel.players[a->player & 1].hand[i].id)) {
+            return 1;
+        }
+    }
+#else
     i = 0;
     if (duel.players[a->player & 1].n_hand != 0) {
         do {
@@ -344,6 +351,7 @@ int duel_ai_0881AB94(DuelAct *a, int b)
             i++;
         } while (i < duel.players[a->player & 1].n_hand);
     }
+#endif
     return 0;
 }
 
@@ -550,6 +558,15 @@ int duel_ai_0881B55C(DuelAct *a)
     if (duel_pick_st_zone(a->player) == 0) {
         return 0;
     }
+#if VERSION >= VERSION_EU
+    for (i = 0; i < duel.players[a->player & 1].n_hand; i++) {
+        unsigned int id = duel.players[a->player & 1].hand[i].id;
+
+        if (CARD_IsMonster(id) != 0 && CARD_IsNamedDarkScorpion(id) != 0) {
+            return 1;
+        }
+    }
+#else
     i = 0;
     if (duel.players[a->player & 1].n_hand != 0) {
         do {
@@ -561,6 +578,7 @@ int duel_ai_0881B55C(DuelAct *a)
             i++;
         } while (i < duel.players[a->player & 1].n_hand);
     }
+#endif
     return 0;
 }
 
@@ -667,7 +685,11 @@ int duel_ai_0881B9D4(DuelAct *a)
 
 int duel_ai_0881BA44(DuelAct *a)
 {
+#if VERSION >= VERSION_EU
+    int p;
+#else
     unsigned int p;
+#endif
     int best = -1;
     unsigned int bp;
     int z;
@@ -700,6 +722,24 @@ int duel_ai_0881BB3C(DuelAct *a, int b)
     unsigned int i;
 
     if (duel_count_tributes(1 - a->player, 0, 1) > 0 && !(duel.players[a->player & 1].flags >> 17 & 1)) {
+#if VERSION >= VERSION_EU
+        for (i = 0; i < duel.players[a->player & 1].n_hand; i++) {
+        unsigned int id = duel.players[a->player & 1].hand[i].id;
+
+        if (CARD_IsMonster(id) != 0 && CARD_IsThisSpecialSummonMonster(id) == 0 &&
+            duel_count_free_monster_zones(a->player) != 0) {
+            int lv = duel_list_card_level(a->player, CARD_UID(duel.players[a->player & 1].hand[i]));
+
+            if (lv >= 7) {
+                if ((int)duel_08807434(a->player, 1) >= 0) {
+                    return 1;
+                }
+            } else if (lv >= 5) {
+                return 1;
+            }
+        }
+        }
+#else
         i = 0;
         if (duel.players[a->player & 1].n_hand != 0) do {
             unsigned int id = duel.players[a->player & 1].hand[i].id;
@@ -718,6 +758,7 @@ int duel_ai_0881BB3C(DuelAct *a, int b)
             }
             i++;
         } while (i < duel.players[a->player & 1].n_hand);
+#endif
     }
     return 0;
 }
@@ -752,6 +793,26 @@ int duel_ai_0881BDB4(DuelAct *a)
         if ((int)k < 0) {
             return 0;
         }
+#if VERSION >= VERSION_EU
+        for (i = 0; i < duel.players[a->player & 1].n_hand; i++) {
+            unsigned int id = duel.players[a->player & 1].hand[i].id;
+
+            if (i != k) {
+            if (CARD_IsMonster(id) != 0 && CARD_IsThisSpecialSummonMonster(id) == 0 &&
+                duel_count_free_monster_zones(a->player) != 0) {
+                int lv = duel_list_card_level(a->player, CARD_UID(duel.players[a->player & 1].hand[i]));
+
+                if (lv >= 7) {
+                    if ((int)duel_08807434(a->player, 1) >= 0) {
+                        return 1;
+                    }
+                } else if (lv >= 5) {
+                    return 1;
+                }
+            }
+            }
+        }
+#else
         i = 0;
         if (duel.players[a->player & 1].n_hand != 0) {
             do {
@@ -774,6 +835,7 @@ int duel_ai_0881BDB4(DuelAct *a)
                 i++;
             } while (i < duel.players[a->player & 1].n_hand);
         }
+#endif
     }
     return 0;
 }
@@ -784,6 +846,16 @@ int duel_ai_0881BF94(DuelAct *a)
     unsigned int i;
 
     if (!(duel.players[p & 1].flags >> 17 & 1) && duel_count_free_monster_zones(p) != 0) {
+#if VERSION >= VERSION_EU
+        for (i = 0; i < duel.players[a->player & 1].n_hand; i++) {
+            unsigned int id = duel.players[a->player & 1].hand[i].id;
+
+            if (CARD_IsMonster(id) != 0 && CARD_IsThisSpecialSummonMonster(id) == 0 &&
+                duel_list_card_level(a->player, CARD_UID(duel.players[a->player & 1].hand[i])) >= 7) {
+                return 1;
+            }
+        }
+#else
         i = 0;
         if (duel.players[a->player & 1].n_hand != 0) {
             do {
@@ -796,6 +868,7 @@ int duel_ai_0881BF94(DuelAct *a)
                 i++;
             } while (i < duel.players[a->player & 1].n_hand);
         }
+#endif
     }
     return 0;
 }

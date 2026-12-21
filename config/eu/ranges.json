@@ -4430,8 +4430,8 @@
     "0x881d0d8": 142723952,
     "0x881e0a0": 142727704
    },
-   "qualified": false,
-   "why": "duel_ai_0881DDF4 calls another function in JP; uses duel_ai_0881DAF0, which has no EU address; duel_ai_0881D17C is large"
+   "qualified": true,
+   "why": ""
   },
   "ai_cond1": {
    "map": {

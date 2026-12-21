@@ -3644,6 +3644,7 @@ duel_deck_stats_cur = 0x08916830; // type:data
 duel_w_0891A194 = 0x08916824; // type:data
 duel_w_0891A198 = 0x08916828; // type:data
 duel_w_0891A19C = 0x0891682C; // type:data
+duel_ai_0881DAF0 = 0x0881D494; // type:data
 // --- generated imports below (tools/link_map.py); edit lines above only ---
 sceCccUTF8toUTF16 = 0x088FE218; // type:func import:libehsys nid:00D1378F
 sceCccStrlenUTF16 = 0x088FE220; // type:func import:libehsys nid:4BDEB2A8

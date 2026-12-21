@@ -411,3 +411,13 @@ Parked, with the state they were left in:
 - Declarations with initialisers (`int m = -1; int best = -1;`) -> declared plain, assigned as statements, `i` after them (`duel_08815BD0`, 21w -> 0).
 - Parked: `duel_08814EC8` 26w (`id`/`z` swap s4/s5; all 48 declaration orders tried, permuter 5 min), `duel_ai_0881EE58` and `duel_ai_0881AA48` 4w each (EU computes `z * 20` before `1 - player`; `q`, `ZSLOT`, permuter 22k candidates did nothing).
 - Tooling: `build/_abl.py` (ablate a list of edits against one function or `ALL`), `build/_eng_perm.sh` (permuter for `libduel_eng`). `wsl` expands `*` in arguments: pass `ALL`, not `*`.
+
+## `ai_cond0` and `ai_cond2` (2026-12-20)
+
+`libduel_eng` 148/196; `ai_cond0` closed, `ai_cond2` 62/63 (`check-all` 23/23 on eu, us, jp). All `>= VERSION_EU`:
+
+- `if (n != 0) do { ... i++; } while (i < n)` -> `for (i = 0; i < n; i++)` (9 loops in `ai_cond0`/`ai_cond2`): EU has no guard and tests at the bottom. Together with `if (f())` for `r = !f(); if (!r)` this fixed 6 functions and cut sizes like 101 -> 83 words (`build/_dw.py`, `build/_gr.py`, `build/_cl.py` do it mechanically).
+- A file-local prototype can be the whole difference: `duel_08806730(unsigned int p, ...)` adds `andi a0,a1,0xff` at every call; EU wants `int p` (53w -> 0).
+- `unsigned int p` + `for (p = 0; (int)p < 2; ...)` -> `int p`: EU enters the loop from the top instead of jumping to the bottom test (`duel_ai_0881BA44`, 7w -> 0).
+- The mapper can leave a US function with no EU address because the EU one differs a lot (`duel_ai_0881DAF0`): add `libduel_eng duel_ai_0881DAF0 0x0881D494` to `eu_syms.txt`, do not rewrite it as a new function.
+- Parked: `duel_ai_0881AA48` and `duel_ai_0881EE58` (4w each, `int q`, `ZSLOT`, loop shapes tried), `duel_08814EC8` (26w).

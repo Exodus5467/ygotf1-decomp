@@ -271,3 +271,4 @@ libduel_eng duel_deck_stats_cur 0x08916830
 libduel_eng duel_w_0891A194 0x08916824
 libduel_eng duel_w_0891A198 0x08916828
 libduel_eng duel_w_0891A19C 0x0891682C
+libduel_eng duel_ai_0881DAF0 0x0881D494
