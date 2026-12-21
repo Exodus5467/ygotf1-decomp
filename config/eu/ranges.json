@@ -5361,8 +5361,8 @@
     "0x88e94e4": 143548032,
     "0x88ea23c": 143551592
    },
-   "qualified": false,
-   "why": "duel_count_type_skip is small"
+   "qualified": true,
+   "why": ""
   },
   "field_find": {
    "map": {

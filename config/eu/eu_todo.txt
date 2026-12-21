@@ -48,7 +48,6 @@ libduel_eng/effects_v  1 differ (-O4,s): duel_088862DC 195/195
 libduel_eng/effects_zd  1 differ (-O4,s): duel_088905D0 91/92
 libduel_eng/field_active  4 differ (-O4,s): duel_find_effect_card 151/157 duel_count_active ...
 libduel_eng/field_bonus  1 differ (-O4,s): duel_field_base_stats 387/388
-libduel_eng/field_count  1 differ (-O4,s): duel_zone_usable 211/211
 libduel_eng/field_props  3 differ (-O4,s): duel_field_level 257/259 duel_field_type_ex ...
 libduel_eng/field_st  1 differ (-O4,s): duel_count_same_name_other 79/79
 libduel_eng/field_stats  1 differ (-O4,s): duel_field_stats 2979/2979
