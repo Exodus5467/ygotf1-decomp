@@ -1,10 +1,10 @@
 # files tried for EU whose functions or data do not all match yet (module/file  reason); see VERSION=eu tools/jp_diff.py
-libduel_draw/dd_action_menu  31/32 (-O4,s, 2026-12-21): func_0882228C 11w 162/162; 120 declaration orders tried
+libduel_draw/dd_action_menu  31/32 (-O4,s, 2026-12-21): func_0882228C 11w 162/162; 120 declaration orders tried; more/n swap s3/s5: c-> accesses, assigned in the body in both orders, n > fit, unsigned more, the cnt spellings tried
 libduel_draw/dd_dice  10/11 (-O4,s, 2026-12-21): dd_dice_draw 21w 135/135; declaration orders do nothing
 libduel_draw/dd_duel_options  19/20 (-O4,s, 2026-12-21): opt_draw 343w 766/766
 libduel_draw/dd_field  13/14 (-O4,s, 2026-12-21): dd_field_update 14w 183/183
 libduel_draw/dd_fx_glow  5/6 (-O4,s, 2026-12-21): dd_fx_glow_update 48w 995/995
-libduel_draw/dd_fx_orb  1/2 (-O4,s, 2026-12-21): dd_fx_orb_update 7w 477/477; float constant schedule does not move
+libduel_draw/dd_fx_orb  1/2 (-O4,s, 2026-12-21): dd_fx_orb_update 7w 477/477; float constant schedule does not move; EU computes t->dir[j] before loading 30.0f: a pointer local, &t->dir[j][0], a len local, swapped statements tried
 libduel_draw/dd_fx_pyre  3/4 (-O4,s, 2026-12-21): dd_pyre_update 33w 1176/1176
 libduel_draw/dd_fx_rock  2/3 (-O4,s, 2026-12-21): dd_fx_rock_update 80w 674/675
 libduel_draw/dd_fx_swirl  4/5 (-O4,s, 2026-12-21): dd_fx_swirl_update 38w 449/449
@@ -14,13 +14,13 @@ libduel_eng/ai_088070A8  19/21 (-O4,s, 2026-12-21): duel_08807C7C 44w 442/442, d
 libduel_eng/ai_0880B448  25/29 (-O4,s, 2026-12-21): duel_0880C60C 26w 699/699, duel_0880DC1C 344w 468/463, duel_0880E690 162w 232/227, duel_0880EC5C 26w 203/203
 libduel_eng/ai_08815E90  24/27 (-O4,s, 2026-12-21): duel_0881616C 18w 155/155, duel_0881657C 284w 296/295, duel_0881956C 86w 387/385; shifts from the loop index applied 2026-12-21; duel_0881616C pb/i swap s0/s1; duel_0881657C 117w with the same first loop but 297/295
 libduel_eng/ai_08820618  34/40 (-O4,s, 2026-12-21): duel_08820948 19w 248/248, duel_08821094 27w 34/36, duel_08821124 5w 475/475, duel_ai_atk_update 44w 939/939, duel_08826C0C 37w 108/108, duel_08826DB8 38w 112/112; plain for loops over the hand applied 2026-12-21, duel_08820D44 without the pl pointer; duel_08820948/duel_08821124 prologue schedule of q = 1 - p; duel_08821094 EU keeps i * 8 and re-adds the base
-libduel_eng/ai_08832B54  18/19 (-O4,s, 2026-12-21): duel_08832D14 8w 235/235; 4w with the MIN operands swapped (not applied)
+libduel_eng/ai_08832B54  18/19 (-O4,s, 2026-12-21): duel_08832D14 8w 235/235; 4w with W < N ? W : N (not applied): EU then only loads duel_w_08919654 before n_hand; 6 orders, locals for either operand, the cast n_hand address tried
 libduel_eng/ai_08835AEC  13/15 (-O4,s, 2026-12-21): duel_08836370 187w 264/265, duel_088367A8 45w 49/49; duel_08836370: next copy plus t = &duel_ai_tab[i] gives 264/265 at best
 libduel_eng/ai_08838548  3/4 (-O4,s, 2026-12-21): duel_08838A84 95w 576/579
 libduel_eng/ai_08839360  6/7 (-O4,s, 2026-12-21): duel_0883BB00 112w 1829/1829; duel_0883D798 done (next copy in the attacker effects loop), duel_0883E63C done 2026-12-21
 libduel_eng/ai_08840B5C  28/29 (-O4,s, 2026-12-21): duel_088413D0 17w 107/107; duel_088413D0: n and the player pointer swap s0/s1; declaration orders, loop spellings, a player pointer do nothing
 libduel_eng/ai_0884F038  9/11 (-O4,s, 2026-12-21): duel_0884F398 111w 170/168, duel_0884F654 113w 173/171
-libduel_eng/ai_08850164  0/1 (-O4,s, 2026-12-21): duel_08850164 9w 890/890
+libduel_eng/ai_08850164  0/1 (-O4,s, 2026-12-21): duel_08850164 9w 890/890; EU keeps the index in a2 and z in v1: local index copy, while, block-local t/z, z as other locals or types, 1 + i tried (20 variants)
 libduel_eng/ai_cond6  11/12 (-O4,s, 2026-12-21): duel_08814EC8 26w 244/244; s4/s5 swap; permuter, declaration orders, continue, bound copy, unsigned z, compare order tried
 libduel_eng/duel_draws  17/18 (-O4,s, 2026-12-21): duel_088C4864 78w 761/761; r/tp in s0/s4; permuter found nothing
 libduel_eng/effects_08867F54  13/15 (-O4,s, 2026-12-21): duel_088686B0 4w 51/51, duel_08868C28 11w 195/195; k * 1000, mask/lo/hi order, lp <= k * 1000 (duel_08868F80 done) and no (unsigned char) cast applied 2026-12-21; duel_088686B0: EU enters the loop at the test and reloads the table address in the delay slot, 9 loop spellings tried
