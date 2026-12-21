@@ -503,7 +503,7 @@ int duel_08868F80(DuelAct *a)
         lo = 0;
         hi = 0;
         for (k = 1; k <= 3; k++) {
-            if (!(k * 1000 < duel.players[p & 1].lp)) {
+            if (duel.players[p & 1].lp <= k * 1000) {
                 break;
             }
             for (i = 0; i < duel.players[p & 1].n_hand; i++) {

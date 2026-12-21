@@ -500,6 +500,9 @@ static inline void duel_battle_keep(DuelFighter *me, unsigned int mp, const int 
 {
     int i;
     unsigned int e;
+#if VERSION >= VERSION_EU
+    unsigned int next;
+#endif
     DuelEffectBits *ef;
     unsigned int q;
     int sz;
@@ -558,9 +561,15 @@ static inline void duel_battle_keep(DuelFighter *me, unsigned int mp, const int 
     }
     if (!check && me->destroyed) {
         /* equip cards and others attached to the monster that keep it on the field (0x15B3) */
+#if VERSION >= VERSION_EU
+        for (e = duel.players[mp & 1].field[*mz].effects; e != 0; e = next) {
+            ef = (DuelEffectBits *)&duel.effects[e];
+            next = ef->next;
+#else
         for (e = duel.players[mp & 1].field[*mz].effects; e != 0;) {
             ef = (DuelEffectBits *)&duel.effects[e];
             e = ef->next;
+#endif
             if (ef->kind < 6) {
                 continue;
             }

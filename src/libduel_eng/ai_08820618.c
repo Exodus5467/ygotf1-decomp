@@ -289,6 +289,31 @@ int duel_08820948(unsigned int p, int b)
 }
 #endif
 
+#if VERSION >= VERSION_EU /* EU: duel.players[p & 1].field[z] without the pl pointer */
+int duel_08820D44(unsigned int p)
+{
+    int z;
+
+    if (duel_find_effect_card(p, 0x145D, -1) != 0) {
+        return 1;
+    }
+    if (duel_find_effect_card(p, 0x146F, -1) != 0) {
+        return 1;
+    }
+    if (duel_find_effect_card(p, 0x1A6F, -1) != 0) {
+        return 1;
+    }
+    for (z = 0; z < 5; z++) {
+        if (duel.players[p & 1].field[z].faceup == 0) {
+            switch (duel.players[p & 1].field[z].card.id) {
+            case 0x11F5:
+                return 1;
+            }
+        }
+    }
+    return 0;
+}
+#else
 int duel_08820D44(unsigned int p)
 {
     int z;
@@ -314,6 +339,7 @@ int duel_08820D44(unsigned int p)
     }
     return 0;
 }
+#endif
 
 int duel_ai_step_08820E08(void)
 {

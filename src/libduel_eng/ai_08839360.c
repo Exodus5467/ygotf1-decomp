@@ -1262,6 +1262,9 @@ int duel_0883BB00(unsigned int p)
 /* p: attacking player; end of the damage step: cards that act after the battle */
 int duel_0883D798(unsigned int p)
 {
+#if VERSION >= VERSION_EU
+    unsigned int next;
+#endif
     unsigned int tp = duel_atk_tp;
     DuelSpecAct *a = &duel_special.act[p];
     DuelSpecAct *o = &duel_special.act[1 - p];
@@ -1360,9 +1363,15 @@ int duel_0883D798(unsigned int p)
         }
         /* cards attached to the attacker */
         if (aon) {
+#if VERSION >= VERSION_EU
+            for (e = ATK_SLOT(p, duel_atk_zone)->effects; e != 0; e = next) {
+                ef = &duel.effects[e];
+                next = ef->next;
+#else
             for (e = ATK_SLOT(p, duel_atk_zone)->effects; e != 0;) {
                 ef = &duel.effects[e];
                 e = ef->next;
+#endif
                 switch (ef->kind & 0xF) {
                 case 10:
                     sp = EFF_PLAYER(ef);

@@ -4526,8 +4526,8 @@
     "0x88482f8": 142896636,
     "0x884acd0": 142907540
    },
-   "qualified": false,
-   "why": "duel_088482F8 is medium"
+   "qualified": true,
+   "why": ""
   },
   "card_desc": {
    "map": {

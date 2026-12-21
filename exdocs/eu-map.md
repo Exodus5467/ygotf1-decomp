@@ -557,3 +557,8 @@ bit field; US/JP keep the mask).
 `effects_08867F54` (2026-12-21, partial): `duel_08868F80` compares `k * 1000 < lp` where US/JP walk `v += 1000`, and
 declares `hi, mask, lo` / zeroes `mask, lo, hi` in a different order (3w left); `duel_08868C28` drops the
 `(unsigned char)` cast on the bit-field player (11w left).
+Small leftovers (2026-12-21): `battle_calc` closes with the `next` copy in the equip-card loop of its inlined
+destroy check (both copies of the empty delay slot came from it); `duel_0883D798` (`ai_08839360`) the same in the
+attacker-effects loop; `duel_08820D44` (`ai_08820618`) writes `duel.players[p & 1].field[z]` without the `pl`
+pointer; `duel_08868F80` (`effects_08867F54`) tests `lp <= k * 1000`. Still open: `duel_088686B0` (EU enters the
+loop at its test; `int` counter, `while`, `do`, `!= 4`, `<= 3`, a bound variable, a table pointer tried).
