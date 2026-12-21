@@ -511,3 +511,13 @@ declared before `imm` (s7/s8). `ai_08840B5C` 28/29: `duel_0884107C` writes `1 <<
 `duel_088413D0` is left at 17w. Also tried without effect: `duel_08832D14` (4w with `MIN(duel_w_08919654 - 1, ...)`
 swapped, the load order is left), `func_0882228C` in `dd_action_menu` (`more`/`n` swap, 120 declaration orders),
 `dd_fx_orb_update` (the `30.0f` constant is loaded after the pointer argument in EU; no spelling moves it).
+
+## `ai_0885D4E4`, `effects_088BC9E0` (2026-12-21)
+
+`duel_0885DA60`: `card = field_get_card(p, z)` is initialised before `pl`. `effects_088BC9E0`: the binary search in
+`duel_find_candidate_enumerator_index` is a `while (lo < hi)` (EU jumps to the test first; US/JP `do`),
+`duel_088BFB48` is a plain `for (i = 0; i < n; i++)` on a block copy `zz = z`, and `duel_088BDE24` compares through
+a copy `kk = k`. `duel_088ADF28` (`effects_088A8B94`): `int p` without the `(int)` cast. Left: `duel_088A1584`
+(`effects_0889CD38`) goes 54w -> 9w if the hand index drops its `& 1`, but the bit-field reload of `a->player` keeps
+an `andi 0xff`; not applied. `effects_zd`: a separate base `b = p * 16` at any declaration position, with or without
+the dead `z = 0`, stays at 4w.

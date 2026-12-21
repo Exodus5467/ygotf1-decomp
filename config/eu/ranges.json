@@ -4342,8 +4342,8 @@
     "0x885d4e4": 142983140,
     "0x885e1dc": 142986476
    },
-   "qualified": false,
-   "why": "duel_0885DA60 is medium"
+   "qualified": true,
+   "why": ""
   },
   "ai_0885E1DC": {
    "map": {
@@ -5022,8 +5022,8 @@
     "0x88bc9e0": 143367268,
     "0x88c004c": 143379612
    },
-   "qualified": false,
-   "why": "duel_088BC9E0 is large"
+   "qualified": true,
+   "why": ""
   },
   "effects_088C004C": {
    "map": {

@@ -2146,10 +2146,18 @@ int duel_088ADEB0(DuelAct *a, int b)
 
 int duel_088ADF28(DuelAct *a)
 {
+#if VERSION >= VERSION_EU
+    int p;
+#else
     unsigned int p;
+#endif
     int z;
 
+#if VERSION >= VERSION_EU
+    for (p = 0; p < 2; p++) {
+#else
     for (p = 0; (int)p < 2; p++) {
+#endif
         for (z = 0; z <= 4; z++) {
             if (duel_0884E3E4(a, p, z) != 0) {
                 duel_088C87A8(p, z, 0x1518, 2, a->uid);

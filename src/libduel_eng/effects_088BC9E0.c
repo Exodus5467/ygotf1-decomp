@@ -370,19 +370,26 @@ void duel_088BDCD4(unsigned int p)
 void duel_088BDE24(unsigned int p, int b, int k)
 {
     unsigned int i;
+#if VERSION >= VERSION_EU
+    int kk = k;                        /* EU: compares through a copy */
+#define BC_K kk
+#else
+#define BC_K k
+#endif
 
     for (i = 0; i < duel.players[p & 1].n_d; i++) {
-        if (CARD_IsThisSameCard(k, duel.players[p & 1].zone_d[i].id) &&
+        if (CARD_IsThisSameCard(BC_K, duel.players[p & 1].zone_d[i].id) &&
             !duel_slot_effect_with(p, 0xB, 0x12A1, CARD_UID(duel.players[p & 1].zone_d[i]))) {
             duel_088BFC64(p, 0xD, i);
         }
     }
     for (i = 0; i < duel.players[p & 1].n_18; i++) {
-        if (CARD_IsThisSameCard(k, duel.players[p & 1].zone_c[i].id)) {
+        if (CARD_IsThisSameCard(BC_K, duel.players[p & 1].zone_c[i].id)) {
             duel_088BFC64(p, 0xC, i);
         }
     }
 }
+#undef BC_K
 
 void duel_088BDF80(unsigned int p)
 {
@@ -811,6 +818,15 @@ void duel_088BFB48(unsigned int p, int b, int z)
         n = duel.players[p & 1].n_d;
         break;
     }
+#if VERSION >= VERSION_EU
+    {
+        int zz = z;
+
+        for (i = 0; i < n; i++) {
+            duel_088BFC64(p, zz, i);
+        }
+    }
+#else
     i = 0;
     if (n > 0) {
         int zz = z;
@@ -819,6 +835,7 @@ void duel_088BFB48(unsigned int p, int b, int z)
             duel_088BFC64(p, zz, i);
         } while (++i < n);
     }
+#endif
 }
 
 void duel_088BFC64(unsigned int p, int zone, unsigned int i)
@@ -858,14 +875,22 @@ static int duel_find_candidate_enumerator_index(unsigned int key)
     int hi = 0x16C;
     int mid;
 
+#if VERSION >= VERSION_EU
+    while (lo < hi) {
+#else
     do {
+#endif
         mid = (lo + hi) / 2;
         if (duel_w_08912988[mid].key < key) {
             lo = mid + 1;
         } else {
             hi = mid;
         }
+#if VERSION >= VERSION_EU
+    }
+#else
     } while (lo < hi);
+#endif
     if (key == duel_w_08912988[lo].key) {
         return lo;
     }
