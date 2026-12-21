@@ -1536,11 +1536,20 @@ void duel_req_088D5D2C(void)
 /* End of the battle phase of p: clear the attack flags and let the monsters with 0x1A79 attack again. */
 void duel_req_088D5DEC(void)
 {
+#if VERSION >= VERSION_EU
+    int z;
+    unsigned int p;
+    int phase;
+    unsigned int m;
+
+    p = (duel_req.req.id & 0x8000) != 0;
+#else
     unsigned int p = (duel_req.req.id & 0x8000) != 0;
     int phase;
     unsigned int m;
     int z;
 
+#endif
     for (z = 0; z <= 4; z++) {
         duel.players[p & 1].field[z].flags &= ~0x400000;
         duel.players[p & 1].field[z].flags &= ~0x800000;

@@ -521,3 +521,7 @@ a copy `kk = k`. `duel_088ADF28` (`effects_088A8B94`): `int p` without the `(int
 (`effects_0889CD38`) goes 54w -> 9w if the hand index drops its `& 1`, but the bit-field reload of `a->player` keeps
 an `andi 0xff`; not applied. `effects_zd`: a separate base `b = p * 16` at any declaration position, with or without
 the dead `z = 0`, stays at 4w.
+`req_088D28F8` (2026-12-21): `duel_req_088D5DEC` declares `z` first and assigns `p` apart. Tried without effect:
+`duel_088862DC` (`effects_v`, 62w -> 45w with `CARD_UID(duel.players[p & 1].field[a->zone].card)` for the cast
+pointer sum; the hand loop keeps an `andi 0xff` like `duel_088A1584`), `dd_dice_draw` (its EU body does not move with
+declarations or with `d->` for `dd_dice.`).
