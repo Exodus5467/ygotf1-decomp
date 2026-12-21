@@ -1,39 +1,39 @@
 # files tried for EU whose functions or data do not all match yet (module/file  reason); see VERSION=eu tools/jp_diff.py
-libduel_draw/dd_action_menu  func_0882228C differs (-O4,s)
-libduel_draw/dd_dice  dd_dice_draw differs (-O4,s)
-libduel_draw/dd_duel_options  opt_draw differs (-O4,s)
-libduel_draw/dd_field  dd_field_update differs (-O4,s)
-libduel_draw/dd_fx_glow  dd_fx_glow_update differs (-O4,s)
-libduel_draw/dd_fx_orb  dd_fx_orb_update differs (-O4,s)
-libduel_draw/dd_fx_pyre  dd_pyre_update differs (-O4,s)
-libduel_draw/dd_fx_rock  dd_fx_rock_update differs (-O4,s)
-libduel_draw/dd_fx_swirl  dd_fx_swirl_update differs (-O4,s)
-libduel_draw/dd_lp_digits  lpc_drum differs (-O4,s)
-libduel_draw/dd_wline  dd_wline_draw differs (-O4,s)
-libduel_eng/ai_088070A8  2 differ (-O4,s): duel_08807C7C 442/442 duel_088087C0 ...
-libduel_eng/ai_0880B448  4 differ (-O4,s): duel_0880C60C 699/699 duel_0880DC1C ...
-libduel_eng/ai_08815E90  21/27 -> 24/27 (2026-12-21: shifts computed from the loop index, 1 << (i + pb) / 1 << (z + p * 16)); duel_0881616C 18w (pb/i swap s0/s1), duel_0881657C 284w (117w with the same first loop, still 297/295), duel_0881956C
-libduel_eng/ai_08820618  32/40 -> 33/40 (2026-12-21: plain for loops over the hand); duel_08820948 19w (prologue schedule of q = 1 - p), duel_08821124 5w (same, pl/q), duel_08820D44 3w, duel_08821094 27w (EU keeps i * 8 and re-adds the base), duel_ai_atk_update, duel_08826C0C, duel_08826DB8
-libduel_eng/ai_08832B54  1 differ (-O4,s): duel_08832D14 235/235
-libduel_eng/ai_08835AEC  2 differ (-O4,s): duel_08836370 264/265 duel_088367A8 ...
-libduel_eng/ai_08838548  1 differ (-O4,s): duel_08838A84 576/579
-libduel_eng/ai_08839360  2 differ (-O4,s): duel_0883BB00 112w 1829/1829, duel_0883D798 2w 930/930 (an extra b+nop at a case end); duel_0883E63C done (1 << (zz + ap * 16), 2026-12-21)
-libduel_eng/ai_08840B5C  27/29 -> 28/29: duel_088413D0 17w (n and the player pointer swap s0/s1; declaration orders, loop spellings, a player pointer do nothing)
-libduel_eng/ai_0884F038  2 differ (-O4,s): duel_0884F398 170/168 duel_0884F654 ...
-libduel_eng/ai_08850164  1 differ (-O4,s): duel_08850164 890/890
-libduel_eng/ai_cond6  1 differ (-O4,s): duel_08814EC8 244/244 (26w, s4/s5 swap)
-libduel_eng/battle_calc  1 differ (-O4,s): duel_run_duel_routine_with_second_argument_zero 2709/2726
-libduel_eng/duel_draws  1 differ (-O4,s): duel_088C4864 761/761 (78w, r/tp in s0/s4)
-libduel_eng/effects_08867F54  12/15 (2026-12-21: duel_08868F80 122w -> 3w with k * 1000 and mask/lo/hi reordered, duel_08868C28 136w -> 11w without the (unsigned char) cast); duel_088686B0 4w
-libduel_eng/effects_0889CD38  2 differ (-O4,s): duel_088A0328 153/153 duel_088A1584 ...
-libduel_eng/effects_088A67D8  9/14 -> 13/14 (2026-12-21: plain for on duel_w_089149F8, c[i]); duel_088A79F0 18w (z and the player pointer swap s0/s1; declaration orders, pl spellings, CHAIN_F8++ do nothing)
-libduel_eng/effects_088B9CC8  2 differ (-O4,s): duel_088BAB94 153/153 duel_088BB310 ...
-libduel_eng/effects_088C004C  6 differ (-O4,s): duel_088C01F8 40/41 duel_088C0364 ...
-libduel_eng/effects_088C134C  7 differ (-O4,s): duel_088C134C 93/94 duel_088C1B88 ...
-libduel_eng/effects_v  1 differ (-O4,s): duel_088862DC 195/195
-libduel_eng/field_active  4 differ (-O4,s): duel_find_effect_card 151/157 duel_count_active ...
-libduel_eng/field_props  3 differ (-O4,s): duel_field_level 257/259 duel_field_type_ex ...
-libduel_eng/field_stats  1 differ (-O4,s): duel_field_stats 2979/2979
-libduel_eng/leave_field  3 differ (-O4,s): duel_088CC8EC 2182/2182 duel_088CFBA4 ...
-libduel_eng/req_step  3 differ (-O4,s): duel_req_announce_field 145/144 duel_req_end_turn ...
+libduel_draw/dd_action_menu  31/32 (-O4,s, 2026-12-21): func_0882228C 11w 162/162; 120 declaration orders tried
+libduel_draw/dd_dice  10/11 (-O4,s, 2026-12-21): dd_dice_draw 21w 135/135; declaration orders do nothing
+libduel_draw/dd_duel_options  19/20 (-O4,s, 2026-12-21): opt_draw 343w 766/766
+libduel_draw/dd_field  13/14 (-O4,s, 2026-12-21): dd_field_update 14w 183/183
+libduel_draw/dd_fx_glow  5/6 (-O4,s, 2026-12-21): dd_fx_glow_update 48w 995/995
+libduel_draw/dd_fx_orb  1/2 (-O4,s, 2026-12-21): dd_fx_orb_update 7w 477/477; float constant schedule does not move
+libduel_draw/dd_fx_pyre  3/4 (-O4,s, 2026-12-21): dd_pyre_update 33w 1176/1176
+libduel_draw/dd_fx_rock  2/3 (-O4,s, 2026-12-21): dd_fx_rock_update 80w 674/675
+libduel_draw/dd_fx_swirl  4/5 (-O4,s, 2026-12-21): dd_fx_swirl_update 38w 449/449
+libduel_draw/dd_lp_digits  11/12 (-O4,s, 2026-12-21): lpc_drum 19w 184/184
+libduel_draw/dd_wline  13/14 (-O4,s, 2026-12-21): dd_wline_draw 31w 278/278
+libduel_eng/ai_088070A8  19/21 (-O4,s, 2026-12-21): duel_08807C7C 44w 442/442, duel_088087C0 19w 1268/1268
+libduel_eng/ai_0880B448  25/29 (-O4,s, 2026-12-21): duel_0880C60C 26w 699/699, duel_0880DC1C 344w 468/463, duel_0880E690 162w 232/227, duel_0880EC5C 26w 203/203
+libduel_eng/ai_08815E90  24/27 (-O4,s, 2026-12-21): duel_0881616C 18w 155/155, duel_0881657C 284w 296/295, duel_0881956C 86w 387/385; shifts from the loop index applied 2026-12-21; duel_0881616C pb/i swap s0/s1; duel_0881657C 117w with the same first loop but 297/295
+libduel_eng/ai_08820618  33/40 (-O4,s, 2026-12-21): duel_08820948 19w 248/248, duel_08820D44 3w 53/53, duel_08821094 27w 34/36, duel_08821124 5w 475/475, duel_ai_atk_update 44w 939/939, duel_08826C0C 37w 108/108, duel_08826DB8 38w 112/112; plain for loops over the hand applied 2026-12-21; duel_08820948/duel_08821124 prologue schedule of q = 1 - p; duel_08821094 EU keeps i * 8 and re-adds the base
+libduel_eng/ai_08832B54  18/19 (-O4,s, 2026-12-21): duel_08832D14 8w 235/235; 4w with the MIN operands swapped (not applied)
+libduel_eng/ai_08835AEC  13/15 (-O4,s, 2026-12-21): duel_08836370 187w 264/265, duel_088367A8 45w 49/49; duel_08836370: next copy plus t = &duel_ai_tab[i] gives 264/265 at best
+libduel_eng/ai_08838548  3/4 (-O4,s, 2026-12-21): duel_08838A84 95w 576/579
+libduel_eng/ai_08839360  5/7 (-O4,s, 2026-12-21): duel_0883BB00 112w 1829/1829, duel_0883D798 2w 930/930; duel_0883D798: an extra b+nop at a case end; duel_0883E63C done 2026-12-21
+libduel_eng/ai_08840B5C  28/29 (-O4,s, 2026-12-21): duel_088413D0 17w 107/107; duel_088413D0: n and the player pointer swap s0/s1; declaration orders, loop spellings, a player pointer do nothing
+libduel_eng/ai_0884F038  9/11 (-O4,s, 2026-12-21): duel_0884F398 111w 170/168, duel_0884F654 113w 173/171
+libduel_eng/ai_08850164  0/1 (-O4,s, 2026-12-21): duel_08850164 9w 890/890
+libduel_eng/ai_cond6  11/12 (-O4,s, 2026-12-21): duel_08814EC8 26w 244/244; s4/s5 swap; permuter, declaration orders, continue, bound copy, unsigned z, compare order tried
+libduel_eng/battle_calc  0/1 (-O4,s, 2026-12-21): duel_run_duel_routine_with_second_argument_zero 4w 2726/2726
+libduel_eng/duel_draws  17/18 (-O4,s, 2026-12-21): duel_088C4864 78w 761/761; r/tp in s0/s4; permuter found nothing
+libduel_eng/effects_08867F54  12/15 (-O4,s, 2026-12-21): duel_088686B0 4w 51/51, duel_08868C28 11w 195/195, duel_08868F80 3w 126/126; k * 1000 and mask/lo/hi order, no (unsigned char) cast applied 2026-12-21
+libduel_eng/effects_0889CD38  63/64 (-O4,s, 2026-12-21): duel_088A1584 54w 66/65; duel_088A1584 9w without the & 1 (not applied)
+libduel_eng/effects_088A67D8  13/14 (-O4,s, 2026-12-21): duel_088A79F0 18w 160/160; plain for on duel_w_089149F8 and c[i] applied 2026-12-21; z and the player pointer swap s0/s1
+libduel_eng/effects_088B9CC8  28/30 (-O4,s, 2026-12-21): duel_088BAB94 61w 153/153, duel_088BB310 13w 138/138
+libduel_eng/effects_088C004C  11/12 (-O4,s, 2026-12-21): duel_088C0CD0 355w 415/413; lo/hi copy applied 2026-12-21
+libduel_eng/effects_088C134C  20/21 (-O4,s, 2026-12-21): duel_088C1B88 14w 127/127; 11w with an int counter (not applied)
+libduel_eng/effects_v  10/11 (-O4,s, 2026-12-21): duel_088862DC 62w 195/195
+libduel_eng/field_active  6/10 (-O4,s, 2026-12-21): duel_find_effect_card 135w 151/157, duel_count_active 114w 162/160, duel_count_monster_active 85w 109/113, duel_count_monster_active_atk 92w 120/124
+libduel_eng/field_props  6/7 (-O4,s, 2026-12-21): duel_field_level 77w 257/259
+libduel_eng/field_stats  0/1 (-O4,s, 2026-12-21): duel_field_stats 73w 2979/2979
+libduel_eng/leave_field  5/7 (-O4,s, 2026-12-21): duel_088CC8EC 394w 2182/2182, duel_act_apply 8w 208/208
+libduel_eng/req_step  56/57 (-O4,s, 2026-12-21): duel_req_host_3b_table 66w 67/67
 # BOOT: the files kept as asm are listed in force_asm.txt; the others unqualified have their reason in ranges.json
