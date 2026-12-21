@@ -566,3 +566,7 @@ loop at its test; `int` counter, `while`, `do`, `!= 4`, `<= 3`, a bound variable
 `unsigned int k` declared first for the deck loop (whole function under `#if`). The other 12-20 word files
 (`effects_08867F54`, `ai_08840B5C`, `effects_088A67D8`, `dd_field`, `dd_lp_digits`) are register swaps that pointer,
 declaration-order and loop-spelling variants do not move; what was tried is in `eu_todo.txt`.
+`dd_fx_swirl` (2026-12-21): the grid `u` goes through a local (`u = sceVfpuScalarRound(...) + 1.0f; grid.u = u;`), and
+the row's `y` is computed once before the inner loop of the twist pass instead of inside the
+`sceVfpuVector3Set` call. Its `-O4,s` object has five float literals in `.rodata` that the `-O4,p` builds keep inline, so the file needs `// @rodata-eu 0x0886F62C-0x0886F640`; without it the module links them at the end and shifts `.data`. `dd_wline` (partial, 31w -> 5w): `edges`, `ep`, `corners`, `cp` set one per statement, and
+`j`, `b` computed before `a` in the loop; the stack slots of `cnt` and `corners` are still swapped.

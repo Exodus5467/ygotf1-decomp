@@ -106,8 +106,15 @@ unsigned int *dd_wline_draw(unsigned int *list, int style, int n, float *pts, in
     void *gim;
 
     dd_wline_style = style;
+#if VERSION >= VERSION_EU
+    edges = EhPckt_GuGetMemory(&list, n * 2 * 2 * sizeof(DdWVert));
+    ep = edges;
+    corners = edges + n * 2;
+    cp = corners;
+#else
     ep = edges = EhPckt_GuGetMemory(&list, n * 2 * 2 * sizeof(DdWVert));
     cp = corners = edges + n * 2;
+#endif
     if (closed) {
         prev = n - 1;
         next = 0;
@@ -128,11 +135,19 @@ unsigned int *dd_wline_draw(unsigned int *list, int style, int n, float *pts, in
     else
         dir = 4;
     for (i = 0; i < cnt; i++) {
+#if VERSION >= VERSION_EU
+        j = i + 1;
+        if (j >= n)
+            j = 0;
+        b = &pts[j * 3];
+        a = &pts[i * 3];
+#else
         a = &pts[i * 3];
         j = i + 1;
         if (j >= n)
             j = 0;
         b = &pts[j * 3];
+#endif
         if (a[0] < b[0])
             nd = 1;
         else if (a[0] > b[0])

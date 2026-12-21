@@ -3,13 +3,12 @@ libduel_draw/dd_action_menu  31/32 (-O4,s, 2026-12-21): func_0882228C 11w 162/16
 libduel_draw/dd_dice  10/11 (-O4,s, 2026-12-21): dd_dice_draw 21w 135/135; declaration orders do nothing
 libduel_draw/dd_duel_options  19/20 (-O4,s, 2026-12-21): opt_draw 343w 766/766
 libduel_draw/dd_field  13/14 (-O4,s, 2026-12-21): dd_field_update 14w 183/183; loop at each declaration position, f without const, dd_field. for f->, loop = 1 moved or set inside if (m), dt <= 0.0f tried
-libduel_draw/dd_fx_glow  5/6 (-O4,s, 2026-12-21): dd_fx_glow_update 48w 995/995
+libduel_draw/dd_fx_glow  5/6 (-O4,s, 2026-12-21): dd_fx_glow_update 48w 995/995; s3/s4 list/counter swap: 8 counter choices for the limb loops tried (the current n1/j/n1 is best)
 libduel_draw/dd_fx_orb  1/2 (-O4,s, 2026-12-21): dd_fx_orb_update 7w 477/477; float constant schedule does not move; EU computes t->dir[j] before loading 30.0f: a pointer local, &t->dir[j][0], a len local, swapped statements tried
-libduel_draw/dd_fx_pyre  3/4 (-O4,s, 2026-12-21): dd_pyre_update 33w 1176/1176
+libduel_draw/dd_fx_pyre  3/4 (-O4,s, 2026-12-21): dd_pyre_update 33w 1176/1176; flare loop: -fw/-fz and tu/tv swap float registers; fw/fz/eps/tu/tv declared at 8 positions, nfw/nfz locals, tv before tu tried
 libduel_draw/dd_fx_rock  2/3 (-O4,s, 2026-12-21): dd_fx_rock_update 80w 674/675
-libduel_draw/dd_fx_swirl  4/5 (-O4,s, 2026-12-21): dd_fx_swirl_update 38w 449/449
 libduel_draw/dd_lp_digits  11/12 (-O4,s, 2026-12-21): lpc_drum 19w 184/184; all 24 orders of the EU declarations tried (19w at best)
-libduel_draw/dd_wline  13/14 (-O4,s, 2026-12-21): dd_wline_draw 31w 278/278
+libduel_draw/dd_wline  13/14 (-O4,s, 2026-12-21): dd_wline_draw 5w 278/278; edges/ep/corners/cp set one by one and j, b before a applied 2026-12-21; only the stack slots of cnt and corners swap (64/72): all 24 EU declaration orders, moving corners or cnt past the shared declarations, cnt first in the closed branches, the closed block before the allocation tried
 libduel_eng/ai_088070A8  19/21 (-O4,s, 2026-12-21): duel_08807C7C 44w 442/442, duel_088087C0 19w 1268/1268
 libduel_eng/ai_0880B448  25/29 (-O4,s, 2026-12-21): duel_0880C60C 26w 699/699, duel_0880DC1C 344w 468/463, duel_0880E690 162w 232/227, duel_0880EC5C 26w 203/203
 libduel_eng/ai_08815E90  24/27 (-O4,s, 2026-12-21): duel_0881616C 18w 155/155, duel_0881657C 284w 296/295, duel_0881956C 86w 387/385; shifts from the loop index applied 2026-12-21; duel_0881616C pb/i swap s0/s1; duel_0881657C 117w with the same first loop but 297/295
