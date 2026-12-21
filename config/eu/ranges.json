@@ -4026,8 +4026,8 @@
     "0x89079c4": 143671380,
     "0x8907a18": 143671464
    },
-   "qualified": false,
-   "why": "duel_08830E94 is small"
+   "qualified": true,
+   "why": ""
   },
   "ai_08832B54": {
    "map": {

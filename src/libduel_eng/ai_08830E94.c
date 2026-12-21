@@ -66,6 +66,9 @@ void duel_wfmt_s();
 void duel_wfmt_d();
 unsigned short *CARD_GetCardName(int id);
 unsigned short *duel_08861480(int id, int i);
+#if VERSION >= VERSION_EU
+void duel_dialog_plain(unsigned int p, char *text);
+#endif
 int duel_find_effect_card(unsigned int p, int id, int z);
 int duel_slot_has_effect(unsigned int p, int z, int id);
 int duel_slot_effect_kind(unsigned int p, int z, int id, int kind);
@@ -279,7 +282,11 @@ int duel_08831590(unsigned int p, int id, unsigned int arg)
     unsigned short tmp[256];
     int r;
     int k;
+#if VERSION >= VERSION_EU
+    int n;
+#else
     int *v;
+#endif
     int bits;
 
     switch (duel_ev_unk) {
@@ -334,8 +341,12 @@ int duel_08831590(unsigned int p, int id, unsigned int arg)
             duel_0884AD40(0xE3, duel_list_find_id(p, id));
             break;
         case 0x10D6:
+#if VERSION >= VERSION_EU
+            duel_dialog_plain(p, (char *)0x1AC);
+#else
             duel_wfmt_s(msg, 0x108, 0x1AC);
             duel_0884ACD8(p, (int)msg);
+#endif
             break;
         case 0x12F3:
         case 0x14B3:
@@ -352,8 +363,12 @@ int duel_08831590(unsigned int p, int id, unsigned int arg)
             }
             break;
         case 0x1357:
+#if VERSION >= VERSION_EU
+            duel_dialog_plain(p, (char *)DIALOG_GetNameOfType(arg));
+#else
             duel_wfmt_s(msg, 0x108, DIALOG_GetNameOfType(arg));
             duel_0884ACD8(p, (int)msg);
+#endif
             break;
         case 0x139C:
             duel_0884AD18(0xE1);
@@ -395,16 +410,29 @@ int duel_08831590(unsigned int p, int id, unsigned int arg)
             break;
         case 0x171F:
         case 0x19C2:
+#if VERSION >= VERSION_EU
+            duel_dialog_plain(p, (char *)DIALOG_GetNameOfAttr(arg));
+#else
             duel_wfmt_s(msg, 0x108, DIALOG_GetNameOfAttr(arg));
             duel_0884ACD8(p, (int)msg);
+#endif
             break;
         case 0x1739:
+#if VERSION >= VERSION_EU
+            n = 0;
+            for (k = 1; k <= 6; k++) {
+                if (arg & 1 << k) {
+                    vals[n++] = k;
+                }
+            }
+#else
             v = vals;
             for (k = 1; k <= 6; k++) {
                 if (arg & 1 << k) {
                     *v++ = k;
                 }
             }
+#endif
             duel_wfmt_d(tmp, 0x129, vals[0]);
             duel_wfmt_d(msg, tmp, vals[1]);
             duel_0884ACD8(p, (int)msg);
@@ -436,7 +464,9 @@ int duel_08831590(unsigned int p, int id, unsigned int arg)
 /* Pick one of the names of the card (or a card name) for the event. */
 int duel_08831C2C(unsigned int p, int id, int arg)
 {
+#if VERSION < VERSION_EU
     unsigned short msg[256];
+#endif
 
     if (duel_player_type[p] == 1) {
         return 1;
@@ -453,13 +483,23 @@ int duel_08831C2C(unsigned int p, int id, int arg)
         case 0x16D3:
         case 0x1803:
         case 0x1A7E:
+#if VERSION >= VERSION_EU
+            duel_dialog_plain(p, (char *)CARD_GetCardName(arg));
+#else
             duel_wfmt_s(msg, 0x108, CARD_GetCardName(arg));
+#endif
             break;
         default:
+#if VERSION >= VERSION_EU
+            duel_dialog_plain(p, (char *)duel_08861480(id, arg));
+#else
             duel_wfmt_s(msg, 0x108, duel_08861480(id, arg));
+#endif
             break;
         }
+#if VERSION < VERSION_EU
         duel_0884ACD8(p, (int)msg);
+#endif
         duel_ev_unk++;
         return 0;
     }

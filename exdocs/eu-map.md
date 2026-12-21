@@ -448,3 +448,11 @@ Parked, with the state they were left in:
 - What was left (63w and 43w) was one idiom: EU keeps `z * 20` in a register and adds the player base at each use.
   Writing the slot tests as `duel.players[q & 1].field[z]` instead of `pl->field[z]` matches. `pl` stays for the
   `CARD_UID` argument.
+
+## `ai_08830E94` (2026-12-21)
+
+`libduel_eng` 154/196. No boundary problem; both functions were longer than the original (423/413, 79/74 words)
+for one reason: EU sends names to `duel_dialog_plain(p, name)` where US/JP format them into a stack buffer with
+`duel_wfmt_s(msg, 0x108, name)` and then call `duel_0884ACD8(p, msg)`. That is four sites in `duel_08831590` (including
+the constant `0x1AC`) and both in `duel_08831C2C`, whose `msg` buffer is gone in EU. The `0x1739` case of
+`duel_08831590` also fills `vals[n++]` where US/JP walk `*v++`.
