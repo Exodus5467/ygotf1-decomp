@@ -398,12 +398,19 @@ int duel_ai_0881EE58(DuelAct *a)
 
     if (duel_08836868(a->player) != 0 && duel_can_attack(a->player, a->zone, 1) != 0) {
         for (z = 0; z <= 4; z++) {
+#if VERSION >= VERSION_EU
+            if (duel.players[(1 - a->player) & 1].field[z].card.id != 0) {
+                int v;
+
+                duel_field_stats(1 - a->player, z, &st);
+#else
             unsigned int q = 1 - a->player;
 
             if (duel.players[q & 1].field[z].card.id != 0) {
                 int v;
 
                 duel_field_stats(q, z, &st);
+#endif
                 if (duel.players[(1 - a->player) & 1].field[z].pos != 0) {
                     v = st.def;
                 } else {

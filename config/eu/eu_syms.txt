@@ -272,3 +272,4 @@ libduel_eng duel_w_0891A194 0x08916824
 libduel_eng duel_w_0891A198 0x08916828
 libduel_eng duel_w_0891A19C 0x0891682C
 libduel_eng duel_ai_0881DAF0 0x0881D494
+libduel_eng duel_08813F4C 0x08813CC8

@@ -27,9 +27,6 @@ libduel_eng/ai_08846498  1 differ (-O4,s): duel_08846498 58/60
 libduel_eng/ai_0884F038  2 differ (-O4,s): duel_0884F398 170/168 duel_0884F654 ...
 libduel_eng/ai_08850164  1 differ (-O4,s): duel_08850164 890/890
 libduel_eng/ai_0885D4E4  1 differ (-O4,s): duel_0885DA60 95/95
-libduel_eng/ai_cond  3 differ (-O4,s): duel_ai_0881EE58 77/77 duel_ai_0881F58C ...
-libduel_eng/ai_cond2  1 differ (-O4,s): duel_ai_0881AA48 85/85 (4w, zone term order)
-libduel_eng/ai_cond5  1 differ (-O4,s): duel_08813E74 38/76
 libduel_eng/ai_cond6  1 differ (-O4,s): duel_08814EC8 244/244 (26w, s4/s5 swap)
 libduel_eng/attack_check  1 differ (-O4,s): duel_attack_check 839/839
 libduel_eng/battle_calc  1 differ (-O4,s): duel_run_duel_routine_with_second_argument_zero 2709/2726

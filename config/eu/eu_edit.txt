@@ -422,3 +422,6 @@ libduel_eng/duel_net  -O4,s: every function matches per file (expensive pass, 20
 libduel_draw/dd_fx_fusion  every function matches (-O4,s)
 libduel_eng/ai_cond3  -O4,s: every function matches per file (2026-12-20)
 libduel_eng/ai_cond0  -O4,s: every function matches per file (2026-12-20)
+libduel_eng/ai_cond5  -O4,s: every function matches per file (2026-12-20)
+libduel_eng/ai_cond  -O4,s: every function matches per file (2026-12-20)
+libduel_eng/ai_cond2  -O4,s: every function matches per file (2026-12-20)

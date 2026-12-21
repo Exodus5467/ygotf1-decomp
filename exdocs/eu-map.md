@@ -421,3 +421,11 @@ Parked, with the state they were left in:
 - `unsigned int p` + `for (p = 0; (int)p < 2; ...)` -> `int p`: EU enters the loop from the top instead of jumping to the bottom test (`duel_ai_0881BA44`, 7w -> 0).
 - The mapper can leave a US function with no EU address because the EU one differs a lot (`duel_ai_0881DAF0`): add `libduel_eng duel_ai_0881DAF0 0x0881D494` to `eu_syms.txt`, do not rewrite it as a new function.
 - Parked: `duel_ai_0881AA48` and `duel_ai_0881EE58` (4w each, `int q`, `ZSLOT`, loop shapes tried), `duel_08814EC8` (26w).
+
+## `ai_cond`, `ai_cond2`, `ai_cond5` (2026-12-20)
+
+`libduel_eng` 151/196 (`check-all` 23/23 on eu, us, jp). Only `ai_cond6` is left of the `ai_cond*` family (`duel_08814EC8`, 26w).
+
+- `duel_08813E74` was only `r = !f(); if (!r)`; its "38/76" size was the span to the next function, which the map had not placed (`eu_syms.txt`: `duel_08813F4C 0x08813CC8`). When a function shows 0w but a size mismatch, look for an unmapped neighbour.
+- 4w zone-term order (`duel_ai_0881EE58`, `duel_ai_0881AA48`): drop the local `q = 1 - a->player` and write `(1 - a->player)` at each use, including as the argument of `duel_field_stats`. EU then computes `z * 20` before the player term. (Keeping a `q` declared inside the loop, a `DuelSlot *`, `ZSLOT` or `int q` did nothing.)
+- `duel_08814EC8` (id in s4 and z in s5 on EU, the reverse here): no local-variable removal, initialisation, loop form or declaration order helps; 58k permuter candidates (12 min) found nothing.
