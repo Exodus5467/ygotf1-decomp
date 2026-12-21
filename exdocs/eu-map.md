@@ -429,3 +429,12 @@ Parked, with the state they were left in:
 - `duel_08813E74` was only `r = !f(); if (!r)`; its "38/76" size was the span to the next function, which the map had not placed (`eu_syms.txt`: `duel_08813F4C 0x08813CC8`). When a function shows 0w but a size mismatch, look for an unmapped neighbour.
 - 4w zone-term order (`duel_ai_0881EE58`, `duel_ai_0881AA48`): drop the local `q = 1 - a->player` and write `(1 - a->player)` at each use, including as the argument of `duel_field_stats`. EU then computes `z * 20` before the player term. (Keeping a `q` declared inside the loop, a `DuelSlot *`, `ZSLOT` or `int q` did nothing.)
 - `duel_08814EC8` (id in s4 and z in s5 on EU, the reverse here): no local-variable removal, initialisation, loop form or declaration order helps; 58k permuter candidates (12 min) found nothing.
+
+## `libduel_draw` effect batch, second pass (2026-12-20)
+
+`libduel_draw` 114/125; `dd_fx_burst` closed (`check-all` 23/23 on eu, us, jp).
+
+- `dd_burst2_update` (23w -> 0, permuter 141 candidates): `if (a && b)` as nested `if (a) { if (b) ... }`, and `nx = -ca;` before the `color` store in the flame loop. Needed an `eu_edit.txt` row and an 11-literal `@pool-eu` line.
+- `dd_pyre_update` (33w -> 0, permuter 9 min from the 19w start): all 17 kept hunks are individually necessary and are permuter artefacts (pointer and parameter copies `d_pc`/`phase_pc`, `for (;;)` with the increment at the end of the body, declaration moves, a repeated `dv = 0.5f`), so it was not applied. Reproduce: `bash build/_dd_perm.sh dd_fx_pyre:dd_pyre_update`, then `MIN=9 bash build/_perm2.sh dd_fx_pyre:dd_pyre_update` (continues from the best `score_N.c`).
+- `dd_fx_swirl_update` 38w -> 16w, `dd_dice_draw` 21w -> 18w with the permuter; `dd_wline_draw`, `lpc_drum`, `func_0882228C`, `dd_field_update`, `dd_fx_orb_update` found nothing (permuter on an EU-flattened copy for the ones with `#if` inside the function: `build/_perm3.sh`).
+- New local tools: `build/_hunk.py` (reduce a permuter winner to the hunks that matter), `build/_mv.py` (greedy declaration moves), `build/_inc.py` (move a `for` increment into the body), `build/_flat.py`.

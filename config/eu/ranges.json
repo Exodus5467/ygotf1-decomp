@@ -3135,8 +3135,8 @@
     "0x8844024": 142881728,
     "0x8846348": 142890244
    },
-   "qualified": false,
-   "why": "dd_burst_update is medium"
+   "qualified": true,
+   "why": ""
   },
   "dd_fx_card2d": {
    "map": {
