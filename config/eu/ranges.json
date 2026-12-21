@@ -4640,8 +4640,8 @@
     "0x884acd0": 142907540,
     "0x884b094": 142908420
    },
-   "qualified": false,
-   "why": "duel_0884ADAC is large"
+   "qualified": true,
+   "why": ""
   },
   "duel_draws": {
    "map": {
@@ -4746,8 +4746,8 @@
     "0x8912078": 143714056,
     "0x8912260": 143714544
    },
-   "qualified": false,
-   "why": "duel_series_result is medium"
+   "qualified": true,
+   "why": ""
   },
   "duel_start": {
    "map": {

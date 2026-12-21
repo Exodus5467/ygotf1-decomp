@@ -456,3 +456,26 @@ for one reason: EU sends names to `duel_dialog_plain(p, name)` where US/JP forma
 `duel_wfmt_s(msg, 0x108, name)` and then call `duel_0884ACD8(p, msg)`. That is four sites in `duel_08831590` (including
 the constant `0x1AC`) and both in `duel_08831C2C`, whose `msg` buffer is gone in EU. The `0x1739` case of
 `duel_08831590` also fills `vals[n++]` where US/JP walk `*v++`.
+
+## `duel_dialog`, `duel_result`, part of `duel_draws` (2026-12-21)
+
+`libduel_eng` 156/196. The `duel_dialog_plain` pattern of `ai_08830E94` has no other site among the todo files
+(no other `wfmt_s(.., 0x108, ..)` + `duel_0884ACD8`).
+
+- `duel_0884ADAC` (4w): EU takes the loop base from 0x089118DC, 8 bytes below `duel_dlg_cards`. That is the pick list
+  `duel_w_0891524C` (`DuelPick` of `duel_pick.c`), whose `cur`/`n`/`c[]` are `duel_dlg_cards`'s `unk0`/`n`/`c[]`.
+  Written through the pick list, `-O4,s` addresses `c[i]` as pick + 0x10 + 4i.
+- `duel_records_update` (60w): case 9's `a`/`b` declared at function scope right after `i` (27w with them at the top).
+  `duel_bonus_calc` (42w): `r = YgSys_GetDuelResultLatestPtr()` directly, without the `t` temporary that US/JP need.
+  Declaration orders alone get stuck at 34w.
+- `duel_draws` (still open; `duel_088C4864` 78w): the 10 extra words were two loops that spelled `1 - tp`
+  differently from the loop before them (`(unsigned int)(1 - tp)` or not), so `-O4,s` could not reuse the hoisted
+  `tp << 31 | 0x1E200000`; same spelling as the previous loop in EU (`TP1_0x1720`, `TP1_0x187B`). What is left is `r`
+  and `tp` swapping s0/s4: no declaration order or split initialiser moves it, and the permuter got 78 -> 72.
+  `duel_088C6A10`: `if (f())` for `r = !f(); if (!r)`. `duel_088C5E78`: the clamp as
+  `m = n < (unsigned)n_d ? n : n_d` and `id` declared before `z`.
+- `battle_calc` (4w, still open): two inlined copies of `if (ef->kind < 6) continue;` in `duel_battle_keep` give
+  `bnezl` + the loop-test load where EU has `bnez` + `nop`. `while`, `if (kind >= 6) {...}`, `goto`, `<= 5`, an `int` `e`
+  and a do-while all leave it (or make it worse).
+- Local helpers: `build/_cmd2.sh` with `VD=<dir> VF=<file>` runs every variant in `build/<dir>/`;
+  `build/_reorder.pl SRC "HEADER" OUTDIR "line|line|..." ...` writes every permutation of groups of declaration lines.

@@ -198,6 +198,8 @@ void duel_records_update(void)
     DuelResults *r;
 #if VERSION >= VERSION_EU
     int i;
+    int a;                             /* EU: case 9's pair at function scope, after i */
+    int b;
     int *rec;
     int v;
 #else
@@ -241,9 +243,14 @@ void duel_records_update(void)
         case 8:
             REC_MAX(duel_stat_get(7));
         case 9: {
+#if VERSION >= VERSION_EU
+            a = duel_stat_get(3);
+            b = duel_stat_get(5);
+#else
             int a = duel_stat_get(3);
             int b = duel_stat_get(5);
 
+#endif
             if (a < b) {
                 a = b;
             }
@@ -376,8 +383,12 @@ void duel_bonus_calc(void)
     unsigned char *g;
     int n;
 
+#if VERSION >= VERSION_EU
+    r = YgSys_GetDuelResultLatestPtr(); /* EU: no temporary for the result pointer */
+#else
     t = YgSys_GetDuelResultLatestPtr();
     r = (DuelResults *)t;
+#endif
     cur = r->cur;
     u = YgSys_GetDuelRecordPtr();
     rec = (unsigned char *)u;

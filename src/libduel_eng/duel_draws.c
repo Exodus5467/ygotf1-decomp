@@ -111,6 +111,14 @@ static inline void duel_dmg_trigger(unsigned short cid, DuelDmgEv *ev)
 }
 
 /* battle damage of record r (r->a: attacker, r->b: target) with the cards that react to it */
+/* EU (-O4,s): each loop spells 1 - tp like the loop before it, so the hoisted high bits are shared */
+#if VERSION >= VERSION_EU
+#define TP1_0x1720 (1 - tp)
+#define TP1_0x187B (unsigned int)(1 - tp)
+#else
+#define TP1_0x1720 (unsigned int)(1 - tp)
+#define TP1_0x187B (1 - tp)
+#endif
 void duel_088C4864(DuelSpecRec *r)
 {
 #ifdef __MWERKS__ /* declaração só para o matching; o port usa o protótipo do arquivo */
@@ -216,7 +224,7 @@ void duel_088C4864(DuelSpecRec *r)
         }
         for (z2 = 5; z2 < 10; z2++) {
             if (duel_is_active_field_card_with_id(1 - tp, z2, 0x1720)) {
-                duel_0884F30C(((unsigned int)(1 - tp) << 31 & 0x80000000 | 0x1E200000) | ((unsigned int)z2 << 16 & 0x1F0000)
+                duel_0884F30C((TP1_0x1720 << 31 & 0x80000000 | 0x1E200000) | ((unsigned int)z2 << 16 & 0x1F0000)
                               | duel.players[(1 - tp) & 1].field[z2].card.id, CARD_UID(duel.players[(1 - tp) & 1].field[z2].card), *(unsigned int *)&ev);
             }
         }
@@ -233,7 +241,7 @@ void duel_088C4864(DuelSpecRec *r)
     if (act->pad14[4] == 11) {
         for (k = 5; k < 10; k++) {
             if (duel_is_active_field_card_with_id(1 - tp, k, 0x187B)) {
-                duel_0884F30C(((1 - tp) << 31 & 0x80000000 | 0x1E200000) | ((unsigned int)k << 16 & 0x1F0000)
+                duel_0884F30C((TP1_0x187B << 31 & 0x80000000 | 0x1E200000) | ((unsigned int)k << 16 & 0x1F0000)
                               | duel.players[(1 - tp) & 1].field[k].card.id, CARD_UID(duel.players[(1 - tp) & 1].field[k].card), *(unsigned int *)&ev);
             }
         }
@@ -444,19 +452,32 @@ int duel_088C5E70(unsigned int p, int n)
 /* the first n cards of zone D of p to the graveyard (x: for the opponent; y: banished, zone 0xF) */
 void duel_088C5E78(unsigned int p, unsigned int n, int x, int y)
 {
+#if VERSION >= VERSION_EU /* -O4,s: the clamp as a ternary and id before z give EU's registers */
+    int i;
+    int m;
+
+    m = n < (unsigned int)duel.players[p & 1].n_d ? n : duel.players[p & 1].n_d;
+#else
     int m = duel.players[p & 1].n_d;
     int i;
 
     if (n < (unsigned int)m) {
         m = n;
     }
+#endif
     duel_cmd((p ? 0x8000 : 0) | 0x56, m, y | duel_dfc10(), x);
     duel_088C7BA4();
     for (i = 0; i < m; i++) {
         DuelCard *c = &duel.players[p & 1].zone_d[i];
+#if VERSION >= VERSION_EU
+        DuelMoveEv ev;
+        unsigned int id = c->id;
+        int z;
+#else
         unsigned int id = c->id;
         DuelMoveEv ev;
         int z;
+#endif
 
         z = y ? 0xF : 0xE;
         if (!y) {
@@ -674,11 +695,17 @@ void duel_088C69EC(unsigned int p, int a, int b)
 int duel_088C6A10(unsigned int p, unsigned short id, int x)
 {
     unsigned int i;
+#if VERSION < VERSION_EU
     int r;
+#endif
 
     for (i = 0; i < duel.players[p & 1].n_d; i++) {
+#if VERSION >= VERSION_EU
+        if (CARD_IsThisSameCard(duel.players[p & 1].zone_d[i].id, (unsigned short)id)) {
+#else
         r = !CARD_IsThisSameCard(duel.players[p & 1].zone_d[i].id, (unsigned short)id);
         if (!r) {
+#endif
             duel_088CB728(p, 0xD, CARD_UID(duel.players[p & 1].zone_d[i]), p, x, 1, 0);
             return 1;
         }

@@ -27,6 +27,23 @@ typedef struct DuelDlgCards {          /* 0x08915254: cards shown by a dialog */
 
 extern DuelDlgCards duel_dlg_cards;
 
+#if VERSION >= VERSION_EU
+/* the EU loop takes its base from the pick list at 0x0891524C (duel_pick.c), whose cur/n/c[] are
+   duel_dlg_cards's unk0/n/c[]: written through it, -O4,s addresses c[i] as pick + 0x10 + 4i */
+typedef struct DuelDlgPick {
+    int unk0;
+    int kind;
+    int cur;                           /* +0x08 = duel_dlg_cards.unk0 */
+    int n;                             /* +0x0C = duel_dlg_cards.n */
+    DuelDlgCard c[4];                  /* +0x10 = duel_dlg_cards.c */
+} DuelDlgPick;
+
+extern DuelDlgPick duel_w_0891524C;
+#define DLG duel_w_0891524C
+#else
+#define DLG duel_dlg_cards
+#endif
+
 int duel_run_duel_routine_with_second_argument_zero_wrapper(int a)
 {
     return duel_run_duel_routine_with_second_argument_zero(a, 0);
@@ -82,14 +99,18 @@ void duel_0884ADAC(int msg, int a, int b, int c, int d, unsigned int f)
     id[1] = b;
     id[2] = c;
     id[3] = d;
-    duel_dlg_cards.n = 0;
+    DLG.n = 0;
 
     for (i = 0; i < 4; i++) {
-        duel_dlg_cards.c[i].id = id[i];
-        duel_dlg_cards.c[i].mark = f >> i & 1;
-        duel_dlg_cards.n += id[i] != 0;
+        DLG.c[i].id = id[i];
+        DLG.c[i].mark = f >> i & 1;
+        DLG.n += id[i] != 0;
     }
-    duel_dlg_cards.unk0 = 0;
+#if VERSION >= VERSION_EU
+    DLG.cur = 0;
+#else
+    DLG.unk0 = 0;
+#endif
     duel_host_call(0x31, 3, msg, 0);
 }
 
