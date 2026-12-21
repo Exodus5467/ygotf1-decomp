@@ -1,5 +1,5 @@
 #!/usr/bin/env python3
-"""psp_gcc_peep.py in.s out.s [unused-name ...] : peephole between cc1 and as of tools/psp_gcc.sh (docs/build.md, "Trilha GCC").
+"""psp_gcc_peep.py in.s out.s [unused-name ...] : peephole between cc1 and as of tools/psp_gcc.sh (docs/build.md, "GCC track").
 
 The SDK libraries of the game were built by a later revision of Sony's psp-gcc than the public 1.7.1. Its mips.md
 clears a bit field with a two-address `ins rd,$0,pos,n` where 1.7.1 emits an AND. This pass rewrites the assembly
@@ -37,7 +37,7 @@ of cc1 1.7.1 (run with -dP, so every instruction carries its RTL, REG_DEAD notes
   G. Sony's assembler does not move the second `sw` of a two-word store (movdi/movdf to memory, `sw; sw` from one
      insn) into the delay slot of the unfilled conditional branch or `jal` right after it; psp-as 1.3.1 does. Such a
      branch (cc1's `[length = 8]`, in `.set reorder`) is written with its own `nop` under `.set noreorder` (rand,
-     the asinf wrapper of libm; after a `j` the original does swap: _fpadd_parts; rodada 38).
+     the asinf wrapper of libm; after a `j` the original does swap: _fpadd_parts; round 38).
 
 A rewrite that would change the number of instructions inside a `.set noreorder` pair (branch + delay slot) is not
 done. What the pass cannot do is in docs/build.md: the later revision allocates registers and schedules around the

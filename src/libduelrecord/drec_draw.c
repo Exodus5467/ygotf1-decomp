@@ -23,8 +23,8 @@ void *drec_draw_bar_frame(void *list, int x, int y, unsigned char down, unsigned
                           int show, unsigned int t, void *gim);
 void *drec_draw_scrollbar(void *list, int x, int y, int h, int pos, int page, int total);
 
-/* `switch (state) { case K: return; }` no lugar do `state != K &&`: o return de case é alvo de desvio e faz o mwcc
-   manter as cópias mortas depois de cada `b`, como o original (docs/matching.md, rodada 19) */
+/* `switch (state) { case K: return; }` in place of `state != K &&`: the case return is a branch target and makes mwcc
+   keep the dead copies after each `b`, like the original (docs/matching.md, round 19) */
 void duelrecord_draw(void)
 {
     void *list;

@@ -1,6 +1,6 @@
 // @cc gcc
 /* Functions of wcrtomb.c (newlib of the Sony SDK libc) that come out of C byte for byte with the SDK's GCC
-   (tools/psp_gcc.sh; docs/build.md, "Trilha GCC"); their ranges are the `@gcc` lines of wcrtomb.c. */
+   (tools/psp_gcc.sh; docs/build.md, "GCC track"); their ranges are the `@gcc` lines of wcrtomb.c. */
 
 #include "nl_stdio.h"
 extern int libc_errno;                 /* 0x08E35A34: errno, set by the system call wrappers */

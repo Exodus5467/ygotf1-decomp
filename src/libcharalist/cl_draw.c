@@ -59,8 +59,8 @@ unsigned int *cl_draw_face(unsigned int *list, int x, int y, int face, int lit);
 unsigned int *cl_draw_face_arrow(unsigned int *list, int x, int y, int face, int right);
 unsigned int *cl_draw_portrait(unsigned int *list, unsigned short id, int x, int y, int scale, void *head, void *body);
 
-/* `switch (state) { case K: return; }` no lugar do `state != K &&`: o return de case é alvo de desvio e faz o mwcc
-   manter as cópias mortas depois de cada `b`, como o original (docs/matching.md, rodada 19) */
+/* `switch (state) { case K: return; }` in place of `state != K &&`: the case return is a branch target and makes mwcc
+   keep the dead copies after each `b`, like the original (docs/matching.md, round 19) */
 /* 0x08804F48: export, once per frame */
 void charalist_draw(void)
 {

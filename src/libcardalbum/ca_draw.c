@@ -39,8 +39,8 @@ unsigned int *ca_draw_number(unsigned int *list, int x, short y, int n, int step
 unsigned int *ca_index_draw(unsigned int *list);
 CaPage *ca_cur_page(void);
 
-/* `switch (state) { case K: return; }` no lugar do `state != K &&`: o return de case é alvo de desvio e faz o mwcc
-   manter as cópias mortas depois de cada `b`, como o original (docs/matching.md, rodada 19) */
+/* `switch (state) { case K: return; }` in place of `state != K &&`: the case return is a branch target and makes mwcc
+   keep the dead copies after each `b`, like the original (docs/matching.md, round 19) */
 /* 0x08805CA4: export, once per frame */
 void cardalbum_draw(void)
 {

@@ -1007,9 +1007,9 @@ void *EhGumPckt_DrawSpline(void *list, int a, int b, int c, int d, int e, int f,
     return EhPckt_GuDrawSpline(_EhGum_CheckUpdate(list), a, b, c, d, e, f, g);
 }
 
-/* Do asm, com os flags do original (bit 8 = passou em todos os planos; o resto é calculado e descartado).
-   Para bater: c[5] relido por ponteiro volatile no 2º teste, e as fases 2 e 3 escritas com a expressão
-   inteira (c[1] * (c[2] * v[1]), c[2] * v[0]) em vez de ky/kx (o CSE reaproveita os registradores). */
+/* From the asm, with the original's flags (bit 8 = passed all the planes; the rest is computed and discarded).
+   To match: c[5] reread through a volatile pointer in the 2nd test, and phases 2 and 3 written with the whole
+   expression (c[1] * (c[2] * v[1]), c[2] * v[0]) instead of ky/kx (CSE reuses the registers). */
 /* 1 when the sphere is inside the view frustum of the current projection and view matrices. */
 int EhGum_CheckInView(DrawSphere *s)
 {

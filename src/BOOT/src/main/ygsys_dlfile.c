@@ -401,7 +401,7 @@ int lYgSysDLFile_GetLimitList(char *name, int size, ExtList *out)
     return 1;
 }
 
-#ifdef __MWERKS__ /* sem desenrolar: o laço do 3º checksum sai como no original */
+#ifdef __MWERKS__ /* not unrolled: the 3rd checksum loop comes out like the original */
 #pragma push
 #pragma opt_unroll_loops off
 #endif

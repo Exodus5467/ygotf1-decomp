@@ -1,6 +1,6 @@
 // @cc gcc
 /* Functions of libc_malloc.c (newlib of the Sony SDK libc) that come out of C byte for byte with the SDK's GCC
-   (tools/psp_gcc.sh; docs/build.md, "Trilha GCC"); their ranges are the `@gcc` lines of libc_malloc.c. */
+   (tools/psp_gcc.sh; docs/build.md, "GCC track"); their ranges are the `@gcc` lines of libc_malloc.c. */
 
 extern int charset;               /* 0x088EB5A4 */
 extern char libc_lconv[];              /* 0x08873B7C */

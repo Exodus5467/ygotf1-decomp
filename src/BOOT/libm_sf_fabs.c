@@ -1,7 +1,7 @@
 // @cc gcc -fno-builtin
 /* newlib 1.13.0 libm/math/sf_fabs.c: fabsf (libm_fabsf in BOOT).
    0x08809F38-0x08809F4C of BOOT (the range is listed as `@gcc` in the file that covers it). Compiled by the SDK's GCC
-   (tools/psp_gcc.sh; docs/build.md, "Trilha GCC"); the source below is upstream's, unchanged but for the headers. */
+   (tools/psp_gcc.sh; docs/build.md, "GCC track"); the source below is upstream's, unchanged but for the headers. */
 
 /* sf_fabs.c -- float version of s_fabs.c.
  * Conversion to float by Ian Lance Taylor, Cygnus Support, ian@cygnus.com.

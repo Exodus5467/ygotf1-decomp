@@ -305,7 +305,7 @@ void dk_cursor_grid(int side, PadBits *pad)
     }
 }
 
-/* 3 palavras (forma de sc/dt_cursor_list, asm idêntico): "if (top <= 0) top = 0" sai blezl e "b; ny = 0" no original */
+/* 3 words (shape of sc/dt_cursor_list, identical asm): "if (top <= 0) top = 0" comes out as blezl and "b; ny = 0" in the original */
 /* list cursor: d-pad up/down with wrap at the ends, left/right go to the other pane */
 void dk_cursor_list(int side, PadBits *pad)
 {
@@ -492,7 +492,7 @@ void dk_jump(int up)
     }
 }
 
- /* laços de busca com o ternário de entrada; alocação diferente */
+ /* search loops with the entry ternary; different allocation */
 /* index of the first card of the next (up = 0) or previous sort group from the cursor, -1 none */
 int dk_find_group(int up)
 {
@@ -543,7 +543,7 @@ int dk_find_group(int up)
     return k;
 }
 
- /* o original guarda max e max + 0x76C0 em registradores */
+ /* the original keeps max and max + 0x76C0 in registers */
 void dk_scroll_update(void)
 {
     PadState *pad = EhPad_Get();

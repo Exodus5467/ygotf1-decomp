@@ -259,7 +259,7 @@ void dk_layout_scroll(unsigned short keep, int count, unsigned short view, unsig
 
 
 /* stores the scroll of the pane(s) into their lists: which 0 = first, 1 = second, 2 = both
-   (o escalonador intercala as leituras e gravações de outro jeito, como sc_set_panes) */
+   (the scheduler interleaves the reads and writes differently, like sc_set_panes) */
 void dk_save_panes(unsigned short which)
 {
     DkPane *p;

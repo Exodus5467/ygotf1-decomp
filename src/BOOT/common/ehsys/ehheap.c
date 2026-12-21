@@ -379,7 +379,7 @@ int lEhHeap_ConnectPrePost(Heap *h, HeapEnt *e)
             h->n--;
         }
     } else if (e[1].free) {
-        HeapEnt *src, *dst; /* locais do ramo: com s/d os temporários do laço desenrolado mudam */
+        HeapEnt *src, *dst; /* branch locals: with s/d the temporaries of the unrolled loop change */
 
         end = h->ent + h->n;
         dst = e + 1;

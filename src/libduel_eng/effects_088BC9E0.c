@@ -241,9 +241,9 @@ void duel_088BD3F8(unsigned int p, int b, int i)
     }
 }
 
-/* c = (max << 16) | índice na mão. O índice é um local atribuído antes do teste (andi no delay slot do bnez). O anel
-   é gravado por duel_chain.uids[(duel_chain.uids_head + n) & 0x7F] (o store por array global não invalida o head nem
-   cnt[j], e o mwcc não desenrola por 8). */
+/* c = (max << 16) | index by hand. The index is a local assigned before the test (andi in the delay slot of the bnez). The ring
+   is written through duel_chain.uids[(duel_chain.uids_head + n) & 0x7F] (the store through a global array does not invalidate head or
+   cnt[j], and mwcc does not unroll by 8). */
 void duel_088BD4E0(unsigned int p, int b, unsigned int c)
 {
     int i;

@@ -1,7 +1,5 @@
 # Data formats (phase 2)
 
-> English translation of [original/formats.md](original/formats.md) (pt-BR). The Portuguese file is the reference; if they differ, it wins.
-
 Legend: **[obs]** read from the BOOT code, **[val]** validated by a tool against the files on the disc, **[inf]** inferred, **[?]** open.
 
 ## EHP — file package [obs][val]

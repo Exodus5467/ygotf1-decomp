@@ -1,7 +1,5 @@
 # Game architecture (phase 1)
 
-> English translation of [original/architecture.md](original/architecture.md) (pt-BR). The Portuguese file is the reference; if they differ, it wins. Identifiers, addresses, and Evidence IDs are kept as is.
-
 REA evidence cited in this document (Ghidra 12.1.3 session, profile `psp-elf32-exec-eabi32-allegrex-v2`): `ev_813a27b3…` (BOOT inventory: 1898 procedures, 1398 strings), `ev_1db9797e…` (xref of the directory table `0x088ee1d4` → string `gmodule/`), `ev_a7572215…` (names of the 274 imports applied by NID), `ev_967ae9bc…` (`0x0883d0f8` = `lui v0,0x890`, referenced only by the export table at `0x08871984`). The other observations come from the headless export of the same Ghidra (`tools/ghidra/ExportDecomp.java`) and can be checked at the address cited in `build/decomp/<module>/`.
 
 Source of the observations: `build/us/elf/BOOT.elf` (SHA-256 `fd01f7ac…82f03`), analyzed with Ghidra 12.1.3 + ghidra-allegrex via REA (inventory: Evidence `ev_813a27b3…`) and via headless export (`tools/ghidra/ExportDecomp.java`, output in `build/decomp/BOOT/`). Addresses are from the ELF relocated at base `0x08804000`. Legend: **[obs]** observed in the binary, **[inf]** inferred, **[?]** unknown.

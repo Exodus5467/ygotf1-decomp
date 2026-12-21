@@ -57,9 +57,9 @@ void duel_088C7CF0(void);
 unsigned int duel_card_locate(unsigned int);
 void duel_088C44E4(unsigned int p, int id);
 
-/* Rodada 36: `me` derramado como no original quando o `me | 0x16` e o n_hand do 0x12C8 não fazem CSE com os do
-   caso 200 (`(int)me | 0x16`, jogador lido por `((DuelPlayer *)&duel)[me]`); o caso 102 guarda o id num unsigned
-   (`uid`); `(int)` no id passado a duel_088D1438 põe o move a2,zero no atraso do jal. */
+/* Round 36: `me` spilled like the original when `me | 0x16` and the n_hand of 0x12C8 do not CSE with those of
+   case 200 (`(int)me | 0x16`, player read through `((DuelPlayer *)&duel)[me]`); case 102 keeps the id in an unsigned
+   (`uid`); `(int)` on the id passed to duel_088D1438 puts the move a2,zero in the delay slot of the jal. */
 /* returns 0 while the step machine has work left */
 int duel_088451E8(void)
 {

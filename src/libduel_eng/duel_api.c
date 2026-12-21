@@ -419,7 +419,7 @@ void duel_log_push(DuelLogEnt *v)
 {
     if (duel_log_mode == 1 && duel_log_n < 0x7FF) {
         int n = duel_log_n;
-        DuelLog *b = *(DuelLog *volatile *)&duel_log_buf; /* lido antes do store de duel_log_n */
+        DuelLog *b = *(DuelLog *volatile *)&duel_log_buf; /* read before the store of duel_log_n */
         DuelLogEnt *e;
 
         duel_log_n = n + 1;

@@ -168,7 +168,7 @@ int duel_08883324(DuelAct *a, DuelAct *b)
             c = duel.players[q & 1].field[z].card.id;
             if (c != 0) {
                 id = c;
-                /* o original testa faceup duas vezes (bnez repetido) */
+                /* the original tests faceup twice (repeated bnez) */
                 if (CARD_GetType(id) == 0x17 && duel.players[q & 1].field[z].faceup == 0 &&
                     duel.players[q & 1].field[z].faceup == 0) {
                     duel_088C96EC(q, z, 1);

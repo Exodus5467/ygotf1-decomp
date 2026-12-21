@@ -560,7 +560,7 @@ void fld_bg_draw_shadow(void)
 
 /* sky gradient behind the room: top, middle and bottom colour of the area at this time of day.
    field_bg_sky is const: the loads of the colours may then cross the vertex stores, which is what lets mwcc
-   keep 136 and 272 next to their use (docs/matching.md, Rodada 34 lC) */
+   keep 136 and 272 next to their use (docs/matching.md, Round 34 lC) */
 void *fld_bg_draw_sky(void *list)
 {
     FieldSkyVtx *v = EhPckt_GuGetMemory(&list, sizeof(FieldSkyVtx) * 6);

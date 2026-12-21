@@ -137,9 +137,9 @@ int YgSys_IsSoftResetDisable(void) { return gYgSys.var_a90; }
 void YgSys_SetAutoDuel(int v) { gYgSys.var_a8c = v; }
 int YgSys_IsAutoDuel(void) { return gYgSys.var_a8c; }
 
-/* Some cards map to fixed event slots, others to `kind`-relative ones. O original guarda os 22 blocos mortos dos
-   case (modo sem limpeza): o gatilho sem código é a chamada, sem uso do resultado, de um static inline com
-   `if (s == 0) return 0;` como único conteúdo do case 0x18c8 (rodada 35, ver docs/matching.md). */
+/* Some cards map to fixed event slots, others to `kind`-relative ones. The original keeps the 22 dead blocks of the
+   cases (no-cleanup mode): the trigger without code is the call, with the result unused, of a static inline with
+   `if (s == 0) return 0;` as the only content of case 0x18c8 (round 35, see docs/matching.md). */
 static inline int stat_save_ok(SysSave *s)
 {
     if (s == 0) {
@@ -415,7 +415,7 @@ unsigned short *YgSys_GetUserName(void)
 }
 
 /* Progress needed to finish `day`: 7 on day 1, then each day 1/7 longer than the previous.
-   The original is this loop unrolled by 8. `i = 1` depois do primeiro teste: o li a3,1 vai para o atraso do bnezl. */
+   The original is this loop unrolled by 8. `i = 1` after the first test: the li a3,1 goes into the delay slot of the bnezl. */
 int lYgSys_Lv2Exp(int day)
 {
     int i;
@@ -470,7 +470,7 @@ int YgSys_GetExp(int which)
     case 2:
         if (t == 0)
             return 0;
-        t -= s->day_progress; /* na própria variável: o subu vai para o atraso do b (rodada 35) */
+        t -= s->day_progress; /* in the variable itself: the subu goes into the delay slot of the b (round 35) */
         return t;
     }
     return 0;
@@ -2243,11 +2243,11 @@ int lYgSys_ftoa(float f, unsigned short *buf, int prec)
 }
 
 #ifdef __MWERKS__
-/* Estado da unidade de tradução (docs/matching.md, rodadas 31 e 33): o original compilou YgSys_swprintf depois de
-   alguma função com aritmética de double (ou multiplicação de 64 bits) na mesma unidade; sem isso o mwcc dá
-   a2/a3 aos temporários de YgSys_swprintf em vez de t0/t1/t2 (276 palavras). Nenhuma função vizinha do binário tem essa
-   aritmética: era uma função que o linker original descartou (sem referência). Aqui ela vai para `.init`, seção
-   que o linker script não coloca para este objeto (cai no /DISCARD/), e por isso não ocupa espaço no módulo. */
+/* State of the translation unit (docs/matching.md, rounds 31 and 33): the original compiled YgSys_swprintf after
+   some function with double arithmetic (or 64-bit multiplication) in the same unit; without that mwcc gives
+   a2/a3 to the temporaries of YgSys_swprintf instead of t0/t1/t2 (276 words). No neighboring function in the binary has this
+   arithmetic: it was a function that the original linker discarded (no references). Here it goes into `.init`, a section
+   that the linker script does not place for this object (it falls into /DISCARD/), so it takes no space in the module. */
 static double wfmt_tu_state(double x, double y) __attribute__((section(".init")));
 static double wfmt_tu_state(double x, double y) { return x * y; }
 #endif

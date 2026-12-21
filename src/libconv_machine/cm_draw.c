@@ -61,8 +61,8 @@ void cm_draw_lid(void);
 void cm_draw_card3d(CmCard *c);
 void cm_draw_result3d(void);
 
-/* `switch (cm.state) { case 0: return; }`: o return de case é alvo de desvio e faz o mwcc manter as cópias mortas
-   depois de cada `b`, como o original (docs/matching.md, rodada 19); case 3 antes de 4/5 (testes 5, 4, 3) */
+/* `switch (cm.state) { case 0: return; }`: the case return is a branch target and makes mwcc keep the dead copies
+   after each `b`, like the original (docs/matching.md, round 19); case 3 before 4/5 (tests 5, 4, 3) */
 /* 0x08804B50: export, once per frame (libselect_card draws itself while it is up) */
 void conv_draw(void)
 {

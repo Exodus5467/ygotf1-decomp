@@ -148,7 +148,7 @@ int duel_eff_f943c(DuelAct *a)
         } else {
             duel_w_089148FC = duel_pick_st_zone(a->player);
         }
-        /* relido depois do store (sem encaminhamento) */
+        /* reread after the store (no forwarding) */
         duel_088CB728(a->player, 0xD, CARD_UID(*duel_get_current_duel_pick_card_address()), a->player, *(volatile int *)&duel_w_089148FC, 0, 0);
         return 0x7D;
     case 0x7D:

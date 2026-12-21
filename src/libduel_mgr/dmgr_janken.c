@@ -64,8 +64,8 @@ void dmgr_jk_bg_anim(unsigned short mode);
 void dmgr_jk_title_anim(unsigned short mode);
 int dmgr_jk_anim_done(unsigned short i);
 void dmgr_jk_cards_reset(void);
-/* static no original: dmgr_jk_pick e dmgr_jk_reveal guardam valores em t4-t7 através da chamada (o mwcc só
-   usa o uso de registradores do chamado quando ele é static); fica global no build enquanto dmgr_jk_pick está em asm */
+/* static in the original: dmgr_jk_pick and dmgr_jk_reveal keep values in t4-t7 across the call (mwcc only
+   uses the callee's register usage when it is static); stays global in the build while dmgr_jk_pick is in asm */
 /* static in the original: dmgr_jk_pick and dmgr_jk_reveal keep registers live across the calls */
 static int dmgr_jk_cards_move(unsigned short n, unsigned short side);
 static void dmgr_jk_cards_hover(void);

@@ -1,4 +1,4 @@
-/* What the newlib libm sources of BOOT (libm_*.c, compiled by the SDK's GCC; docs/build.md, "Trilha GCC") take from
+/* What the newlib libm sources of BOOT (libm_*.c, compiled by the SDK's GCC; docs/build.md, "GCC track") take from
    newlib 1.13.0's fdlibm.h, math.h and errno.h, reduced to the parts they use, plus the names those functions have
    in symbols/BOOT.txt (the plain names belong to the VFPU versions, see vfpu_math.c). Private to src/BOOT. */
 #ifndef TF_FDLIBM_H

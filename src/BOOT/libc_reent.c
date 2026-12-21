@@ -2,7 +2,7 @@
 // @rodata 0x08873BC0-0x08873C18
 /* The Sony SDK libc's per-module reentrancy object (0x0880E280-0x0880E700 of BOOT): _getmodreent, the table of one
    reent struct per module (a hash of 32 slots by module id, chained in 0x104-byte blocks) and _REENT_INIT, compiled by
-   the SDK's GCC (tools/psp_gcc.sh; docs/build.md, "Trilha GCC"). The object was built with loop alignment (-falign-loops=64:
+   the SDK's GCC (tools/psp_gcc.sh; docs/build.md, "GCC track"). The object was built with loop alignment (-falign-loops=64:
    the nops before the printf of _getmodreent and before the two loops of _REENT_INIT_PTR), so it is compiled as one
    section (-fno-function-sections) and linked whole. PSP build only; the PC port uses the C in libc_mem.c. */
 

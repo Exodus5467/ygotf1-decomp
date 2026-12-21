@@ -56,7 +56,7 @@ static void cross3(float *r, const float *a, const float *b)
    set, else a direction. The light's coordinates, d and k are declared in each branch: as separate
    variables they are local to one basic block each (local-alloc, low $f registers), and a, b get
    $f16/$f15 as in the original; one set of function-level variables made them global pseudos and
-   pushed a to $f20 (docs/build.md, rodada 42). */
+   pushed a to $f20 (docs/build.md, round 42). */
 Mat4 *sceVfpuDropShadowMatrix(Mat4 *out, Vec4 *l, int point, float a, float b, float c)
 {
     float *m = out->m;

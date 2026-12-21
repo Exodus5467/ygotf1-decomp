@@ -1,7 +1,5 @@
 # Matching of the functions in `@asm` — working instructions
 
-> English translation of [original/matching.md](original/matching.md) (pt-BR). The Portuguese file is the reference; if they differ, it wins.
-
 Since 2026-10-30 all the `.text` of all modules is in C. What remains for fidelity are the functions
 kept as `// @asm A-B`, with the equivalent C under `#ifdef NON_MATCHING`. This file is the starting point
 of each session of this stage: read only it (and the stretch of `docs/build.md` that it indicates), not the whole repository.
@@ -31,7 +29,7 @@ them fuzzy (the report omits the field when the similarity is low, ~25% of words
 3. **Close the batch**: gate, commit, and stop. Do not start another batch in a session that is already long: a new session is better.
 
 Context economy (matters more than anything):
-- Never `cat` a whole `.c` or `.s`. Find the function with `grep -n "^nome\|@asm 0xADDR" src/<m>/<f>.c` and read
+- Never `cat` a whole `.c` or `.s`. Find the function with `grep -n "^name\|@asm 0xADDR" src/<m>/<f>.c` and read
   only that stretch (`Read` with offset/limit).
 - Use `tools/asm_try.sh` (only the differing words) instead of the full `mwcc_check.py` or `func_diff.sh`.
   `func_diff.sh` only with a line limit, and only when you need to see the context of a difference.
@@ -59,7 +57,7 @@ MODULE=$M tools/raw_asm.sh 0xLO 0xHI            # the original asm (the truth), 
    - if the C emits strings, local templates or jump tables, the file's `// @data`/`// @rodata` needs to cover
      that data (and a global defined only for the asm stops existing);
    - in `symbols/us/<m>.txt`, change the status of the line to `matched src/<m>/<f>.c`
-     (`MODULE=<m> python3 tools/sym_update.py arquivo` with `0xADDR nome type:func matched src/<m>/<f>.c`);
+     (`MODULE=<m> python3 tools/sym_update.py file` with `0xADDR name type:func matched src/<m>/<f>.c`);
    - `python3 tools/check_file.py <m> src/<m>/<f>.c` must give OK for the function;
    - remove the function from the queue: `sed -i "/\t$F\t/d" docs/matching_queue.tsv` (goes in the same commit).
    Before promoting: compile without `-DNON_MATCHING` as well (`asm_try.sh` does not see prototypes that exist only under
@@ -85,7 +83,7 @@ MODULE=$M tools/raw_asm.sh 0xLO 0xHI            # the original asm (the truth), 
    words) and move on. This saves the next session.
 
 Permuters (when the shape is already right and only registers or stack positions differ):
-- `MODULE=<m> python3 tools/perm_stmts.py src/<m>/<f>.c <func> LINHA N`: tries all orders of N consecutive lines
+- `MODULE=<m> python3 tools/perm_stmts.py src/<m>/<f>.c <func> LINE N`: tries all orders of N consecutive lines
   (up to 6) and leaves in the file the first one that matches. It is the first to try: the **order of the instructions**
   decides registers and stack positions more often than that of the declarations (`fmoney_number`, 2026-10-30: 24
   orders of the 4 assignments of a `case`, the 21st matched).
@@ -109,7 +107,7 @@ The most common cases at this stage:
 | fields loaded out of the loop in swapped stack positions | order of the assignments at the first use (`perm_stmts.py`) |
 | value computed before the call in the original | assign the temporary after the call, instead of initializing it in the declaration |
 | global reloaded by `lui` vs base in `$s` | `T *const p = &g;` declared first; or first access through the global and the rest through `p` |
-| base `lui`+`addiu` in a single `$s` only from a store; the earlier stores absolute | `T *p;` uninitialized and `(p = &g)->campo = v;` at the first store through the base (`fbm_cmd_open`, `fmsg_set_text`); `p = &g; p->campo = v;` on two lines does not work |
+| base `lui`+`addiu` in a single `$s` only from a store; the earlier stores absolute | `T *p;` uninitialized and `(p = &g)->member = v;` at the first store through the base (`fbm_cmd_open`, `fmsg_set_text`); `p = &g; p->member = v;` on two lines does not work |
 | `slti at` vs `slti v0` | `a > b`/`a <= b` give `$at`; `b < a`/`a >= b` give a temporary; `x < 0` → `bgez`, `x <= -1` → `slti at` |
 | extra or missing `andi 0xFFFF`/`0xFF` | parameter type (`unsigned short`/`char`); `(int)` cast on a 1-bit bitfield; prototype absent in the original (`int f();`) |
 | extra `seh` | `(short)(int)expr` |
@@ -128,18 +126,18 @@ The most common cases at this stage:
 | `sll/ext` rereading the value just written | chained assignment `m->a = m->b = 0;` |
 | `ext x,16,16` / `srl` instead of `sra` | `(pos >> 16) & 0xFFFF` / `(unsigned int)u16 >> 1` |
 | parameter passed on without `andi`, but masked in the index | `int` parameter (or K&R), index `[(unsigned short)p]` |
-| base at `&campo - 4` (`addiu s,base,16`, fields at `+4`) | view struct starting at that field |
+| base at `&member - 4` (`addiu s,base,16`, fields at `+4`) | view struct starting at that field |
 | `mflo; bgezl; addiu +1` after `div` | it is in the source: `q = a / b; if (q < 0) q++;` |
 | locals declared inside the loop in the wrong stack positions | raise them to function scope, in stack order |
 | `static` on the helper of the same file | mwcc keeps `$t`/`$a` registers alive across the `jal` (`move t0,a0` in the delay slot) |
 | body of the `default` right after the tests | `default:` as the first label of the `switch` |
 | `b L; nop` to a common `return K` | paths fall into the common `return` instead of having their own |
 | global pointer loaded only after a call | assign `s = &g;` right before the use, not in the declaration |
-| field reread after a comparison | `((volatile T *)p)->campo` |
+| field reread after a comparison | `((volatile T *)p)->member` |
 | `MAX(x, f())` in a draft | the original calls `f()` only once: logic bug, not shape |
 | one test that fails goes straight to the epilogue and the others do `beqz; nop` to a common return block | remove the inner `return K`s: all the failures fall into the final `return K` |
 | `bnezl` to the body and `b` to the epilogue on the other path / `beqzl` straight to the epilogue | `if (!c) return x;` before the body / body inside `if (c) { ... }` |
-| function table called by index | `T *t = tabela;` testing through the global and calling by `t[x].f()` |
+| function table called by index | `T *t = table;` testing through the global and calling by `t[x].f()` |
 | loop that is not rotated (`beqzl exit; ...; b top`) | `switch ((int)p) { case 0: goto out; }` as the exit test |
 | twin functions between modules (dk_/ds_/dt_/sc_, tut_text_*/dt_text_*) | same size and asm equal except for addresses: port the shape that already matches, with prototypes and auxiliary types |
 | `$s` of the request fields (p, arg, loc, w) swapped | order of the declarations and `int`×`unsigned`: exhaustive search over permutations (up to 6 declarations) solved most `duel_req_*` |
@@ -166,7 +164,7 @@ The most common cases at this stage:
 | `v0` already holds the test constant, but the original jumps to its own `li v0,K` | group the `case`s with the same body (`case 1: case 3:`) |
 | common `return` after the `if/else` becomes `li v0,1` in each branch | one `return 1;` in each branch |
 | `lui` of a global in `.bss` **before** the last `sw $s/ra` of the prologue (only the prologue differs) | the global was **function-`static`** (only it uses it): `static int sorted;` inside the function and `// @bss A-B` in the header (see below); file `static`/global does not reproduce it |
-| `b fim; move v0,zero` and then `beqz/bnez; nop` to the same `move v0,zero` (mwcc does `b??l` + copy in the 1st) | `default: break;` (or `goto` to the common `return`) instead of `default: return 0;`: the copy goes to the `b` |
+| `b end; move v0,zero` and then `beqz/bnez; nop` to the same `move v0,zero` (mwcc does `b??l` + copy in the 1st) | `default: break;` (or `goto` to the common `return`) instead of `default: return 0;`: the copy goes to the `b` |
 | dead copy of the first command of the `else` after the `b` of the `then` | `else { if (...) {...} return r; } return r;` instead of `else if` |
 | vertices with `lui K; sw` and `mtc1 K; neg.s` of the same value (dd_fx_*) | radius in a local: `float r = 75.0f; ... -r, r` (the literal `-75.0f` and the inline parameter are folded) |
 | `lui/lw gEhMath_nRandIndex` repeated at each draw | macro that reassigns `r = &rand3_seeds[gEhMath_nRandIndex]` in each `DD_RAND` |
@@ -221,7 +219,7 @@ the `& 1`) also comes out first; the original had the zone first in one of two w
 2. **Player from a `DuelAct` bitfield (`a->player`, `a->src.player`): no local for the player at the address.**
    `duel.players[(unsigned int)a->src.player & 1].field[z]` at each use (the cast avoids an extra `andi 0xff`) and
    `a->src.player` directly in the call. Matched: `duel_08870848`, `duel_eff_fbac8` (this one with `return 0;` after the
-   inner `switch`, for the `b fim; move v0,zero`).
+   inner `switch`, for the `b end; move v0,zero`).
 
 3. **Field offset folded into the base** (`lui; addiu duel+0x38; addu p*4012; addu z*20; lhu 0(…)`): the
    original adds the field's constant to the symbol's address. `*(unsigned short *)(y * 20 + ((q & 1) *
@@ -244,7 +242,7 @@ mwcc 219, which also explain the original:
 
 - **One copy per target.** The 1st instruction of a block is copied to the delay slot of **only one** branch that
   reaches it: the first in code order (an unconditional `b` counts). The other branches to the same block
-  stay `bXX; nop`. When the original has `b fim; move v0,zero` before and the following tests with `nop`, the `b` is
+  stay `bXX; nop`. When the original has `b end; move v0,zero` before and the following tests with `nop`, the `b` is
   the source's jump to the common `return`: a `switch` with `default: break;` (and not `default: return 0;`) falling
   into the final `return 0`, or a `goto` to the label of the common `return`. This matched `st_cond_daytime`,
   `st_cond_weekday`, `st_cond_day`, `st_cond_date` (libstory) and, in testing, `duel_08870DC4`/`duel_0887AD38`
@@ -367,7 +365,7 @@ Six of the 2–4 KB effect functions of libduel_draw matched with the same rules
    (`sltu/xori/beq 1`), `x % 16` instead of `& 0xF` (`bgez`+`beqzl`), `if (on == 1)` with `li v0,1` in the delay slot.
 
 ### Round 8 (`dd_fx_fusion_update` matching, `dd_fx_glow_update` at 1 instruction)
-- **Structural diff with the real size**: `asm_try.sh` compares only `len(código compilado)` of the original; with the function
+- **Structural diff with the real size**: `asm_try.sh` compares only `len(compiled code)` of the original; with the function
   smaller than the original the diff does not show what is missing. Compare up to the next symbol in `symbols/` and normalize the
   relocated `%lo` (`REL`) and the variable imports of BOOT (`rand3_*`, which are worth 0 in the ELF).
 - **Order of evaluation between calls**: a value computed in the original between two calls (in the `jal` delay) or
@@ -376,7 +374,7 @@ Six of the 2–4 KB effect functions of libduel_draw matched with the same rules
   before the expression with `sinf` (reuse a variable of the function; a new single-use local is propagated back).
 - **`fade * (x * 255.0f)` against `fade * x * 255.0f`**: the order of the `mul.s` says the associativity; `a | (b | K | c)`
   likewise for `or`.
-- **Struct base instead of an element pointer**: `sw x,1232+k(s)` with `s` walking by 48 = `fx->ring[i][k].campo`
+- **Struct base instead of an element pointer**: `sw x,1232+k(s)` with `s` walking by 48 = `fx->ring[i][k].member`
   directly (not `DdColVert *rv = fx->ring[i]`); the same for `note_quad`, `mesh`. The inverse (`addiu s0,s2,8`) is a pointer to
   a named sub-struct (`DdFusionPart *q = &s->p[j]`).
 - **Stack**: a local array used only in one block (`FxVec3 q`) stays with the block (each block has its own `q`, below the
@@ -502,7 +500,7 @@ was already identical and only registers were missing. What solved it, besides t
   float b) { return a * b; }` called with `m(expr, in)`) fixes the order of the operands (`dd_fx_spin_update`).
 - **Induction pointer with the field offset in the argument** (`move s1,d` and `addiu a0,s1,0x5610` in the call,
   counter below the pointer): `char *pc` at the top, `for (n = 0, pc = (char *)d; ...; n++, pc += sizeof(T))` and
-  `((Struct *)pc)->campo[0]` (`dd_trail_update`, loop of `EhMath_Spline_Interp`: 16 → 9 words, not applied; the spill remains).
+  `((Struct *)pc)->member[0]` (`dd_trail_update`, loop of `EhMath_Spline_Interp`: 16 → 9 words, not applied; the spill remains).
 
 ### Round 11 (dk_/dt_ family, librecipe_viewer)
 - **Temporaries of a loop identical to another one that matches** (`dk/dt_set_mode`, 39 → 0): the 2nd reread loop of the panels
@@ -534,7 +532,7 @@ If it gives `BAD`, `make VERSION=us MODULE=<m> check 2>&1 | grep -A3 "Error\|und
 dependency in make: after editing `include/`, `rm -rf build/src/<m>`. Never two `verify` at the same time.
 
 Commit in pt-BR, only the files of the batch (`config/us/<m>.yaml` changes every time a `@asm` line leaves — do not forget it): `src/<m>/`, `symbols/us/<m>.txt`, `config/us/<m>.yaml`, `docs/matching_queue.tsv`, `docs/matching_skip.tsv`.
-Message: `<m> <arquivo>: <funções> matching (<idioma que resolveu>); <m> MATCH, check-all MATCH`.
+Message: `<m> <file>: <functions> matching (<language that solved it>); <m> MATCH, check-all MATCH`.
 New idiom that solved more than one function: add a line to the section of `docs/build.md` and to the table above.
 
 ## Task 0: NON_MATCHING drafts that do not compile
@@ -604,7 +602,7 @@ Functions of several KB with low fuzzy usually have the right logic and the wron
 - **Address of a byte of bitfields in a register** (`addiu v0,s1,376` in the delay of the test and then `sb x,0(v0)` /
   `lbu x,0(v0)` in distant cases): all the accesses to these fields go through a view pointer
   (`DmgrResMf *m = (DmgrResMf *)&r->pad179 - 1;`, recomputed together with `r = dmgr_res`), including the tests; mwcc folds
-  `m->campo` into `376(s1)` in the tests and materializes `v0` for the other uses. Mixing `r->campo` and `m->campo` prevents the reuse of the `lbu` of the test in the RMW (`dmgr_result_update`).
+  `m->member` into `376(s1)` in the tests and materializes `v0` for the other uses. Mixing `r->member` and `m->member` prevents the reuse of the `lbu` of the test in the RMW (`dmgr_result_update`).
 - **`dmgr_res` in `s1` across calls**: a local `r = dmgr_res;` at the top, reloaded after `YgSelWnd_Cont`, and
   `switch (r->state)` / `r->sub` / `r->state = 7` where the original uses `s1`; the rest with `dmgr_res->` (reread).
 - **Bitfield written with the literal 0** comes out as `andi x,zero,K` (like the local of round 8); only non-zero constants give `li`.
@@ -678,7 +676,7 @@ stalls the family is `$s` coloring, address CSE and scheduling. Idioms that solv
   the `case`s end in `return;` (not `break;`).
 - **Zone offset in a local** (`zo = z * sizeof(DuelSlot)` before the player): when the original computes
   `z * 20` before the player's `mult` **and** puts it as the left operand of the `addu`, neither `ZSLOT` nor form 3 is enough;
-  `ZOSLOT(p, zo)` / `ZOFF(p, zo, T, campo)` in `req_effect.c` (change_pos 201 → 7, flip 202 → 2, move_zone 238 → 15).
+  `ZOSLOT(p, zo)` / `ZOFF(p, zo, T, member)` in `req_effect.c` (change_pos 201 → 7, flip 202 → 2, move_zone 238 → 15).
 - **Declare separately from assigning**: the order of the declarations decides the coloring and the order of the commands decides the order of
   the loads; with initializers they move together. Declare without initializing (in the order that gives the original's `$s`) and
   assign in the order of the original's loads (change_pos 22 → 9, flip 22 → 2).
@@ -803,7 +801,7 @@ Matched `title_newgame_update`, `tfd_adhoctop_init`, `tfd_duelinfo_draw`, `tmenu
   original reads the two fields through the element's base (`rv_apply_select`).
 - **List entry without the inline**: `cl_entry()` (inline with two `return`s) leaves the result in the lower `$s`; the
   computation in a block (`if (i >= cl.count[t]) e = 0; else e = &cl.list[t][i];`) gives the original's order.
-- `x = (b = &tab[set])->campo` inside the test when the original loads the global compared before computing `b`.
+- `x = (b = &tab[set])->member` inside the test when the original loads the global compared before computing `b`.
 - Promoting a function with a dense `switch` requires the table's `@rodata`: `title_newgame_update` (0x0882AD1C) and
   `tmenu_update` (0x0882AC40) shifted the whole module until they entered the header.
 No shape found (registers/scheduling): `tcfg_draw` (229: the two `li 1` hoisted, `found = 0` in the delay, the copy of `rows[]` in pairs), `tpanel_init` (2), `ll_move_grid` (6), `tfd_main_text` (8: `y + 16` before the `move a1`),
@@ -839,7 +837,7 @@ used by two functions, so it is not a function `static`).
 | `mul.s fd, resultado, const` with the constant reloaded at each use | inline `static inline float dd_dice_mul(float x, float k) { return x * k; }` called with the literal (a local `k` is propagated) |
 | `lb` (not `lbu`) rereading a byte of a 1-bit bitfield | the bitfield's base type is `signed char` |
 | `and; sltu v0,zero,v0; bnezl v0` (the bit materialized as 0/1 before the test) | `if (((*flags & bit) ? 1 : 0) == 0 && ...)` (`dd_cue_*`) |
-| field loaded before the previous argument (a global) in the call | cast `(unsigned int)campo` in the argument (`dd_card_ready_m/h`, `dd_ev_attack_done`), the parameter-type rule of round 7 |
+| field loaded before the previous argument (a global) in the call | cast `(unsigned int)member` in the argument (`dd_card_ready_m/h`, `dd_ev_attack_done`), the parameter-type rule of round 7 |
 | `beqzl` with the copy of `move v0,zero` and the last test `beqz; nop; b; li 1` with `move v0,zero` separate | direct `return` in each case and a common `return 0;` at the end, with the equality tests inside `if (a == b) { ... } else { ... }` (`dd_sel_cmp_*`) |
 | flag kept in a `$s` and always written (`move s0,zero` in the delay, `li s0,1`, `sw s0`) | `hl = 0; if (A == 0 \|\| B == 0) { } else { hl = 1; } g = hl;` (`&&` or a nested `if` become `sltu`); it was a logic bug: the draft only wrote the 1 (`dd_board_piles`) |
 | `beql first,head` to the `switch` and soon another `beq first,head` to skip the loop | `if (first != head) { for (o = first; o != head; ...) }` |
@@ -1106,7 +1104,7 @@ No shape: `duel_088D1F1C` (8: the original copies `lbu a0,a->player` in both pat
 - **`beql` to the epilogue with the `li` in the delay and the other tests `beq; nop` to a body `li v0,1; b end`**: it is a single
   `case` with all the ids (the 1st test is chained to the epilogue), not two groups with `return 1` (`duel_08810D08`);
   `n_hand` reread in the `for` condition instead of in a local.
-- `jogador | zona << 8` halfword tested with `andi 0xFF` and `ext 8,8` after `andi 0xFFFF`: read the halfword in a local
+- `player | zone << 8` halfword tested with `andi 0xFF` and `ext 8,8` after `andi 0xFFFF`: read the halfword in a local
   `unsigned int w` and use `w & 0xFF` / `(unsigned short)w >> 8 & 0xFF`; `(unsigned int)ef->kind << 8` fixes the order of the
   `or` (`duel_setup_load_text`).
 - Declaration search: types × order × order of the assignments (`duel_ai_0881A7C0`: `int id; int uid; int n;` in the
@@ -1300,7 +1298,7 @@ Matched `zone_cmd`, `func_08822914`, `func_08823344`, `dd_face_frame`, `dd_fx_ma
   but it changes the rest of the function.
 - **Narrowing `andi` repeated in the same register** (`andi s0,s0,0xffff` before each call, unnecessarily): `unsigned char`/`unsigned short`
   parameters of a `static inline` helper (`zone_cmd`: `zc_at(side,
-  zone, index)` around `dd_cobj_at`), with the `int`/`unsigned char` locals assigned from `(unsigned short)(int)campo`.
+  zone, index)` around `dd_cobj_at`), with the `int`/`unsigned char` locals assigned from `(unsigned short)(int)member`.
 - **Single-use temporary sunk until after a call**: mwcc substitutes a variable with a single definition further on; reusing an
   already dead variable (`dx`/`dy` from the start for the caption offset in `func_08822914`) keeps the computation before the call,
   as in the original.
@@ -1378,7 +1376,7 @@ Matching: `duel_088719DC`, `duel_088770C0`, `duel_08881054`, `duel_08890730`, `d
 `duel_088AFF8C`. New idioms:
 - **Field addresses materialized in `$s`** (`addiu s1,s2,290` / `addiu s0,s2,289` and then `lhu 0(s1)`, the open block
   of round 17): pointer to the **player** and index in a local, `pl = &duel.players[q & 1];
-  i = duel_w_08919654;` and `CARD_UID(pl->hand[i])` at each use; mwcc does CSE of `pl + i*4` and keeps `&campo` in `$s`
+  i = duel_w_08919654;` and `CARD_UID(pl->hand[i])` at each use; mwcc does CSE of `pl + i*4` and keeps `&member` in `$s`
   (`duel_088860BC`, 94 -> 0; in case 10 of `duel_field_controller` the `&slot` = `pl->field[zz]` comes out in `$s` the same
   way). Worth trying on `duel_0886DE70`/`duel_08865838`.
 - **Product `(p & 1) * 0xFAC` redone after a call** (mwcc kept it in a `$s`): `(int)p & 1` in the index of the access after the call;
@@ -1478,7 +1476,7 @@ Matched `lYgSysDLFile_GetLimitList` (BOOT), `fld_res_update` (libfield), `shop_o
   `count > 0xA28` because the size test is `(count << 1) * sizeof(short)`; mwcc reuses `count << 1`
   in the loop guard `i < count << 1`.
 - **Loop offset as its own variable** (`shop_draw_open`): `$s` of counter and offset `k * 96` swapped are resolved with `int off;` declared before `k`, `for (k = 0, off = 0; ...; k++, off += sizeof(T))`
-  and `((T *)((char *)base + off))->campo` (the base first in the `addu`).
+  and `((T *)((char *)base + off))->member` (the base first in the `addu`).
 - **Counter reused between loops with different roles** (`shop_draw_open`): the counter of the 1st loop is the `x`
   of the names in the 2nd (same `$s1`), and the 2nd loop has its own counter.
 - **`if (k >= n)` instead of `if (n <= k)`** and **local pointer to the sub-struct** (`RvGrid *g = &rv.grid;` in `$s0`,
@@ -1542,7 +1540,7 @@ order of the source).
 **Registers (`duel_0886DE70`, `duel_08865838`):** the address `&duel_chain.srcs[i]` comes out in its own `$a1`/`$s0`
 when the pointer `x = &duel_chain.srcs[i]` is declared in the block of the test of `kinds[i]` and **all** the fields
 (including the 1st test, `x->s_b16` / `x->s_player == a->player`) are read through it; with the 1st field read by
-`duel_chain.srcs[i].campo` mwcc folds the offset (`1528(t0)`) and creates `x` only later.
+`duel_chain.srcs[i].member` mwcc folds the offset (`1528(t0)`) and creates `x` only later.
 ## Round 19 (`drawM`: libduel_draw/libduel_eng/libduel_mgr, large functions little tried)
 
 Matching: `dd_fx_throb_update`, `dd_fx_blink_update`, `dd_fx_counter_update`, `dd_fx_note_update`, `dd_fx_petal_update`,
@@ -1907,7 +1905,7 @@ Matched `EhMath_Spline_Prepare` (was in `matching_skip`), `EhMath_Spline_Prepare
 - **`b X; ... X: b end; nop` (branch to a branch in only one path)**: ternary in place of `if/else` with the same
   assignment (`*dl = f ? f(...) : g(...);`): the common `sw` goes into the delay slot and the branch points to the
   next `b` (`menu_draw`).
-- **Early exit of a `*_draw` screen with `beql K -> epilogue; beqz -> epilogue; nop`**: `switch (estado) { case 0:
+- **Early exit of a `*_draw` screen with `beql K -> epilogue; beqz -> epilogue; nop`**: `switch (state) { case 0:
   case 4: return; }` turns the mode on with no post-likely cleanup without inverting the tests (`YgSys_PerfectDetail_Draw`, as in the screens of
   round 19).
 - **Field test after another `return`**: `if ((d = &w->def)->visible == 0) return;` puts the `addiu d` in the delay
@@ -2169,7 +2167,7 @@ Path: match the libdeck copy and copy the shape to the other four (only renaming
   ~110 to 9–18. (2) `id` u16 spilled on the stack with `andi v0,a0` before the `sh` (without `volatile`, which puts the `id` no
   wrong offset and rereads): `dt_eres_get((id = 0x8007, id))` in both branches. (3) The remaining 9 were `$s6-$s8`
   rotated in the bar of panel 0: **which variable receives each value** decides the color. A renaming search (the three
-  values in all the permutations of existing names, regex `(?<![>.\w])nome\b` only in the block) found
+  values in all the permutations of existing names, regex `(?<![>.\w])name\b` only in the block) found
   `by = sx; h = by; fx|x = h` in panel 0 (panel 1 keeps the natural names). It holds as a general idiom when the shape
   already matches and only the coloring of a stretch differs: reassign the value to another, already dead, variable.
 - Did not match: `sc_draw_counts` (21; the original loads `d[i]` after the `sh r.x` and `total` before; 64 combinations
@@ -2216,8 +2214,8 @@ thing as `ds_osk.c`/`dk_osk.c`/`rv_menu.c`, which already match.
 hundreds of words): use `fd.py --struct` as the metric. `build/tmp/engR4/vs.sh FUNC VARIANTS.py` runs `vt.py` and prints the two
 measures per variant; `reorder2.py` reorders the `case`s by the order of the tests of `sw.py` (accepts labels whose body the 219
 doubled in the delay slot of the test, which `reorder.py` discarded).
-- **Pointer to the loop element at the top of the body** (`a = &duel_special.act[k];` and `a->campo`): the original computes
-  `s1 = s6 + 44` in the delay slot of the 1st test; with `duel_special.act[k].campo` the 219 uses the index with the offset.
+- **Pointer to the loop element at the top of the body** (`a = &duel_special.act[k];` and `a->member`): the original computes
+  `s1 = s6 + 44` in the delay slot of the 1st test; with `duel_special.act[k].member` the 219 uses the index with the offset.
 - **Same subexpression in two places that the original does NOT merge**: `ta = &act[1 - ap]` at the top and `op = 1 - ap`
   after the 1st call; the 219 merges it (CSE) and keeps `1 - ap` on the stack. `1 - (int)ap` on one side (different type)
   prevents the merge; without a variable `op` (the expression at each use) the stack slot comes out in the original's order.
@@ -2355,7 +2353,7 @@ worked: structure first (`fd.py --struct`), then stack slots, finally registers.
   `beql` on both). A single `case` that the original folds (`beql`) and whose body exists out of line with `b; nop`
   stays separate (`0x14EB`/`0x15F8`). Automatic merge script: `build/tmp/engS3/merge.py`.
 - **Slot pointer vs base without the `+48`**: when the original accesses `48(s5)`, `56(s5)`, `64(s5)` (s5 = player + z*20)
-  the source is `pl->field[sz].campo` / `duel.players[p & 1].field[i].campo`, not `s = &...; s->campo`; the pointer `s`
+  the source is `pl->field[sz].member` / `duel.players[p & 1].field[i].member`, not `s = &...; s->member`; the pointer `s`
   exists only where the original keeps it (on the stack, for the test at the end). This alone took the frame from
   176 to the 192 of the original and 2214 -> 699 words.
 - **`if ((id = x) != 0)` with `unsigned short id`**: the test uses the wide value and the `andi 0xffff` comes out afterwards, where
@@ -2886,15 +2884,15 @@ did not change (pragmas `opt_lifetimes`/`opt_propagation`/`opt_common_subs`/`opt
 The "no-cleanup mode" that seemed to have no trigger in a function that returns a value was, in `YgSelWnd_Cont`, the shape
 of the source: three stretches are `static inline` helpers with `return` at each exit, and the final `return -1` of each inlined body is the
 target of the unfilled `b; nop`s.
-- **Input after the `switch` in a helper**: `return menu_input(w, pad);` with the body `if (cancelar) {...} else if
-  (aceitar) {...} else if (estilo) {...} else if (botões) {...} return -1;`. The paths that fall into the final `return -1` become
+- **Input after the `switch` in a helper**: `return menu_input(w, pad);` with the body `if (cancel) {...} else if
+  (accept) {...} else if (style) {...} else if (buttons) {...} return -1;`. The paths that fall into the final `return -1` become
   `b <li v0,-1>; nop` / `beqz ...; nop`; the explicit `return -1`/`return -2` go straight to the epilogue.
   `if (!bloqueado) {...} else YgSys_SndPlaySE(...);` puts the locked branch out of line (`bnezl` + `li a0`), as in the original.
 - **Reading the pad in a helper** (`static inline PadState *menu_pad(w) { if (w->pad == 0) return EhPad_Get(); return
   w->pad; }`): fixed the swap `s1`/`s2` of `pad` with the variables of the entry (28 -> 4). With a local `p` in the helper
   it stayed swapped: what counts is the `return` at each exit.
-- **`if (keep_open) { ...; if (botões) return botão; } else { YgSelWnd_ReqestCloseAnim(w); } return -1;`** instead of
-  `if (botões) return botão; return -1; } YgSelWnd_ReqestCloseAnim(w);`: mwcc stops merging the two returns into one block and the
+- **`if (keep_open) { ...; if (buttons) return button; } else { YgSelWnd_ReqestCloseAnim(w); } return -1;`** instead of
+  `if (buttons) return button; return -1; } YgSelWnd_ReqestCloseAnim(w);`: mwcc stops merging the two returns into one block and the
   `jal` falls into the shared `li v0,-1` (4 -> 0, and the dead `b; nop` of the `default` appears as in the original).
 - Materialized boolean test `sltu; xori 1; bnezl`: helper `return !((bits & (1 << k)) ? 1 : 0);` used in
   `if (menu_bit_off(...)) continue;` (with `!= 0` or `!helper()` mwcc folds the `!` into the branch).
@@ -3365,7 +3363,7 @@ Nine old entries matching, one at 4 instructions. In none was the cause declarat
   original reuses the `$s` of `bz/az/bp` for `fa/fb/fl`, keeps `(bz & 0xFF) << 8` in `$s8` and spills `bo` and
   the offset of player B; variable `bh` and reusing `bz/az/bp` by hand do not change the spill).
 - Scripts (in `build/tmp/hB/`): `fv.py` (variants applied only inside the function, with a variable -> `$s` map by
-  regex: `RX = [(nome, regex)]` in the variants file), `ad.py` (aligned diff, with an optional variant), `sbs.sh`
+  regex: `RX = [(name, regex)]` in the variants file), `ad.py` (aligned diff, with an optional variant), `sbs.sh`
   (side by side without the differences of `$s` alone), `mrand.py` (random search of the header of `duel_req_mill`).
 ## Round 33 (`kA`): `debug_menu_draw` and `debug_menu_update` (libduel_draw) written from scratch, matching
 
@@ -3946,7 +3944,7 @@ is spilled and shifts the whole map of `$s`.
   separates the expression of `me | 0x16` in case 200 (with that `me` starts to be spilled at 60(sp) as in the original).
   `[(int)me]` / `[(unsigned int)me]` also separate, but they redo the product (an extra `mult`).
 - **Natural form in one place, macro in the other**: in `duel_req_swap_zones` the test uses `ZOSLOT(bp, bo)->card.id` and
-  `sb = &duel.players[bp & 1].field[bz];` comes AFTER the test: the slot's pointer is not joined with that of the test (only the sum), and `addiu sb,soma,48` comes out in the delay of the `bnezl` as in the original. The fields of case 1 in the natural form
+  `sb = &duel.players[bp & 1].field[bz];` comes AFTER the test: the slot's pointer is not joined with that of the test (only the sum), and `addiu sb,sum,48` comes out in the delay of the `bnezl` as in the original. The fields of case 1 in the natural form
   (`duel.players[ap & 1].field[az].pos`) give the order product-before-offset that `ZOFF` had inverted.
 - **Value computed right before the call that uses it first**: `fl = ...` between the 1st and the 2nd `duel_effects_move_src`
   (the original assembles it after the 1st call); with `fa/fb/fl` `unsigned int` the 12 "unowned" bytes of the frame (round
@@ -3970,7 +3968,7 @@ is spilled and shifts the whole map of `$s`.
 ## Round 37 (`pA`): eight `@asm` hidden in libduel_draw (7 matching) and `tools/asm_status.py`
 
 The 7 functions of `dd_cursor_model.c` and `dd_cursor_move` were `// @asm` with C under `NON_MATCHING`, but `symbols/`
-said `matched`, so no round had seen them. `python3 tools/asm_status.py [módulo]` (sanity: `--test`) lists a
+said `matched`, so no round had seen them. `python3 tools/asm_status.py [module]` (sanity: `--test`) lists a
 function `matched` inside a `// @asm` and an `asm` function that no `// @asm` covers; it exits with 1 if it finds anything. It also found
 `strtod_r_tail` (BOOT, cold block of `strtod_r` in the GCC file), now `asm`.
 
@@ -4072,7 +4070,7 @@ Eight mwcc entries of the skip (`dd_info_stats`, `duel_0883449C`, `duel_req_mill
   before the function: none lowers `dd_info_stats`, `duel_0883449C`, `duel_req_mill`, `dd_chr_attach_mtx` or
   `dd_fx_shatter_update`. Several crash the compiler (internal error). `#pragma dumpir`/`opt_alwaysdumpopts` generate nothing in the
   release build (the strings "After register coloring" etc. belong to a disabled dump). Script:
-  `build/tmp/uF/prag.sh MODULE SRC FUNC "LINHA DO CABEÇALHO"`.
+  `build/tmp/uF/prag.sh MODULE SRC FUNC "HEADER LINE"`.
 - **`dd_chr_attach_mtx`**: the `move a3,a2` of the original is the FIRST instruction of the block after `if (id < 0x24) {
   ...; return; }`, carried to the delay of the `beqz` (the branch goes to target+4). The 1st loop uses `a2` (the parameter) and
   everything else uses `a3`: they are two webs of the same value, the second being born at the start of the `else`. Without the
@@ -4117,7 +4115,7 @@ None of the five matched (`YgSys_SysMsg_Init` 2, `dd_info_stats` 4, `duel_088344
 - **`dd_info_stats`: volatile reads AND writes do not fix the order of the writes.** All the 5040 orders of the seven
   copies with {} and {2,5,7} volatile, and the 128 volatile subsets of the 6 best: minimum 4 (the current form). The loads
   in the order of the original (`L1 L4 L2 S1 L6 S4 L5 S6 ...`, through locals `a..e` and volatile reads) come out in the
-  right order, but `v0/a0` rotate and the writes of `def`/`kind` swap even with `((volatile DdCardStats *)&st)->campo`:
+  right order, but `v0/a0` rotate and the writes of `def`/`kind` swap even with `((volatile DdCardStats *)&st)->member`:
   2048 combinations of loads × volatile writes, minimum 6.
 - `duel_0883449C`: the 120 orders of declaration with `z` assigned before `p` all stay at 18 (the `addu` rises,
   `p`/`z` swap `$s`); `z` through an intermediate local (`z0`/`z1`) or through volatile reads: 5.

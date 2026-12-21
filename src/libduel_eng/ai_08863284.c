@@ -185,7 +185,7 @@ int duel_0886371C(DuelAct *a, unsigned int p, int z)
     return duel.players[p & 1].field[z].card.id != 0;
 }
 
-/* default: goto ret1 (um return 1 compartilhado): com return 1 no default o mwcc sabia que v0 já valia 1 e pulava o li */
+/* default: goto ret1 (a shared return 1): with return 1 in the default mwcc knew v0 was already 1 and skipped the li */
 int duel_08863780(DuelAct *a, int b)
 {
     int has = duel_slot_has_effect(a->player, 11, 0x14A0);

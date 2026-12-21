@@ -416,7 +416,7 @@ void func_08820CC0(float *pos, float *rot, DdLoc at)
     if (rot == 0)
         rot = &tmp_rot.x;
     {
-#ifdef __MWERKS__ /* declaração só para o matching; o port usa o protótipo do arquivo */
+#ifdef __MWERKS__ /* declaration only for matching; the port uses the file's prototype */
         extern void dd_slot_xform(float *pos, float *rot, DdLoc at);
 #endif
 #ifdef __MWERKS__

@@ -1548,7 +1548,7 @@ int duel_ai_sum_088239EC(void)
         }
         duel_ai_atk_step++;
         return 0;
-    default:                           /* b epílogo sem li: o 1 do teste do case 1 já está em v0 */
+    default:                           /* b epilogue without li: the 1 from the case 1 test is already in v0 */
         return 1;
     }
 }
@@ -1663,8 +1663,8 @@ int CARD_IsThisSameCard(int id, int id2);
 
 /* Runs the step machine of the record in duel_atk_rec, then sends the event of the end of the
    attack or summon (kind 6-9) to the cards that answer it.
-   Forma: o id passa por faceup (int) e vira u16 só depois do teste; o índice do id usa (unsigned char)a->zone e
-   p é atribuído dentro do índice; um contador/jogador próprio por laço (q0/i0, q1/i1, k2/q2/i2, i3, i4). */
+   Shape: the id goes through faceup (int) and becomes u16 only after the test; the id index uses (unsigned char)a->zone and
+   p is assigned inside the index; a counter/player of its own per loop (q0/i0, q1/i1, k2/q2/i2, i3, i4). */
 int duel_ai_atk_update(void)
 {
     unsigned int q0;

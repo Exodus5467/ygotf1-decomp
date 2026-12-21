@@ -1,6 +1,6 @@
 // @cc gcc
 /* Functions of libc_stdio.c (newlib of the Sony SDK libc) that come out of C byte for byte with the SDK's GCC
-   (tools/psp_gcc.sh; docs/build.md, "Trilha GCC"); their ranges are the `@gcc` lines of libc_stdio.c. */
+   (tools/psp_gcc.sh; docs/build.md, "GCC track"); their ranges are the `@gcc` lines of libc_stdio.c. */
 
 typedef struct LibcFile {              /* newlib FILE, 0x5C bytes */
     unsigned char *p;

@@ -462,8 +462,8 @@ typedef struct DuelSpecialCopy {      /* duel_special as the attack simulation s
 extern DuelSpecialCopy duel_special_save; /* duel_special (0x08913F10) */
 
 /* Simulate the attack of p's monster at z on the opponent's zone tz (>= 5: direct attack) and judge it.
-   Forma: a cópia de duel_special pelo alias duel_special_save (campos escalares: lw/sw como no original; por
-   ponteiro sai cópia em bloco), forced = 0 depois da cópia, ok por variável, campos de st sem ponteiro. */
+   Shape: the copy of duel_special through the alias duel_special_save (scalar fields: lw/sw like the original; through a
+   pointer a block copy comes out), forced = 0 after the copy, ok as a variable, fields of st without a pointer. */
 void duel_0880C60C(unsigned int p, int z, int tz, int force, DuelAtkGuess *g)
 {
     DuelSpecialCopy saved;
@@ -843,8 +843,8 @@ static inline unsigned int duel_attacker_key(unsigned int p, int zz)
 }
 
 /* Pick the computer's next attack into duel_w_08913EF0; mode < 0 skips monsters that attack twice.
-   Forma: atk (int) lido com & 0xFFFF (não *(u16 *)&atk), zona copiada para um local depois de i na chave inline,
-   laço de ordenação com z e laço de escolha com j como contadores, g antes de g2. */
+   Shape: atk (int) read with & 0xFFFF (not *(u16 *)&atk), zone copied to a local after i in the inline key,
+   sort loop with z and choice loop with j as counters, g before g2. */
 int duel_0880DC1C(unsigned int p, int mode)
 {
     int list[5];
@@ -1005,8 +1005,8 @@ static inline void duel_ai_view_refresh(void)
 }
 
 /* Simulate all the attacks the computer would make this turn; returns the total damage dealt.
-   Forma: os dois laços de duel_ai_view_refresh escritos aqui com as mesmas variáveis q/t (com a inline os $s do
-   segundo saem trocados) e dmg_opp relido por volatile depois do store em dmg[z]. */
+   Shape: the two loops of duel_ai_view_refresh written here with the same variables q/t (with the inline the $s of the
+   second come out swapped) and dmg_opp reread as volatile after the store into dmg[z]. */
 int duel_0880E690(unsigned int p)
 {
     int q;

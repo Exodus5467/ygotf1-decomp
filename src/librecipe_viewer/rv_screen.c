@@ -57,8 +57,8 @@ void *rv_draw_grid_card(void *dl, int x, int y, RvEntry *e);
 void *rv_draw_grid_cursor(void *dl, unsigned short x, unsigned short y);
 void *rv_draw_scrollbar(void *dl, int x, int y, int h, int pos, int page, int total);
 
-/* `switch (rv.state) { case 7: return; }` e `case 0: ...; return;` (return alvo de desvio) mantêm as cópias mortas
-   depois de cada `b`, como o original (docs/matching.md, rodada 19) */
+/* `switch (rv.state) { case 7: return; }` and `case 0: ...; return;` (branch-target return) keep the dead copies
+   after each `b`, like the original (docs/matching.md, round 19) */
 /* 0x08805874: export */
 void recipe_viewer_draw(void)
 {

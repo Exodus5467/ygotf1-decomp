@@ -182,7 +182,7 @@ int duel_save_once_120(int i)
 #define CUR *cur
 #define BEST *best
 #endif
-/* caso 9: duel_stat_get(1) uma vez só (o MAX chamava duas) */
+/* case 9: duel_stat_get(1) only once (the MAX called it twice) */
 #define REC_MAX(e)                                                             \
     v = (e);                                                                   \
     if (BEST < v) {                                                           \

@@ -52,7 +52,7 @@ int dd_fx_flipup_start(int card, DdScrPos *pos, DdTaskTermFn term, void *arg)
     return id;
 }
 
-/* `2.0F * (float)hh` depois do `quad[0].x = -hw` dá o mul.s com a constante à esquerda como no original */
+/* `2.0F * (float)hh` after `quad[0].x = -hw` gives the mul.s with the constant on the left like the original */
 int dd_fx_flipup_update(int state, DdFxFlipUp *fx)
 {
     int step = dd_anim_step();

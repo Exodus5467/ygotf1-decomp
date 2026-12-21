@@ -1,5 +1,5 @@
 #!/usr/bin/env python3
-"""Random source permuter for one function (docs/matching.md, "Rodada 39 (rB)").
+"""Random source permuter for one function (docs/matching.md, "Round 39 (rB)").
 
 Applies semantics-preserving rewrites to the C of FUNC (the draft under NON_MATCHING), compiles the whole file
 with mwccpsp and scores the function by differing words against the original (relocated operands masked, as in
@@ -13,7 +13,7 @@ pool and applies 1-3 random mutations. Mutations (perm_decls/perm_stmts already 
   if/else swapped with the condition negated, x++ / ++x / x += 1 / x = x + 1; round 41 (aimed at the SDK's GCC):
   swap of two adjacent independent statements, if/else assignment <-> ternary, order of two case groups that end in
   break/return, (int) on a switch operand or on an int/short/char operand of a comparison.
-SDK GCC code (docs/build.md, "Trilha GCC"): pass the `_gcc.c` file. The function is then the LAST definition of FUNC
+SDK GCC code (docs/build.md, "GCC track"): pass the `_gcc.c` file. The function is then the LAST definition of FUNC
 in the file it #includes (the `#else` GCC branch; a _gcc.c without #include is edited itself), compiled with
 tools/psp_gcc.sh; the score applies the relocations whose target address is known (symbols/us/<m>.txt, D_XXXXXXXX)
 and masks the others.

@@ -701,7 +701,7 @@ void scal_calc_days_left(ScalDate *d)
 }
 
 /* index of the period that holds date d (the table ends in a catch-all entry). The original inlined this
-   helper in both callers: its returns give the `bne; nop; b fim; nop` blocks that a plain break merges */
+   helper in both callers: its returns give the `bne; nop; b end; nop` blocks that a plain break merges */
 static inline int scal_period_find(ScalDate *d)
 {
     int i = 0;

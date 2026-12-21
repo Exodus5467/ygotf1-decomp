@@ -250,8 +250,8 @@ void dd_info_show_uid(int which, int uid, int keep)
     in->target = 3;
 }
 
-/* closes the pair opened by the player (peek == 0) or by browsing (peek != 0). Os dois testes num só `||`
-   antes do return (o original mantém o bnez; nop; b <epílogo> do 2º) */
+/* closes the pair opened by the player (peek == 0) or by browsing (peek != 0). Both tests in a single `||`
+   before the return (the original keeps the bnez; nop; b <epilogue> of the 2nd) */
 void dd_info_hide(int peek)
 {
     DdInfo *in = &dd_info;
@@ -282,8 +282,8 @@ void dd_info_disable(int off)
         in->target = 0;
 }
 
-#ifdef NON_MATCHING /* 4 palavras (rodada 27; eram 7): o original lê si[2] antes de si[6]; as leituras voláteis de si[2],
-                      si[5] e si[7] acertam o resto; ~800 ordens x subconjuntos voláteis testados */
+#ifdef NON_MATCHING /* 4 words (round 27; were 7): the original reads si[2] before si[6]; the volatile reads of si[2],
+                      si[5] and si[7] fix the rest; ~800 orders x volatile subsets tested */
 /* current values of the card of panel `v` on the field */
 void dd_info_stats(DdInfoView *v)
 {

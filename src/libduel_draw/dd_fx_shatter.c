@@ -143,11 +143,11 @@ static float dd_rand_sgn(DdRandSeed *r, float s)
 #define DD_SHATTER_TINT(c, dark) ((unsigned int)(255.0f * (dark)) | ((unsigned int)(220.0f * (dark)) << 8 | \
                                   ((c).a << 24 | (unsigned int)(130.0f * (dark)) << 16)))
 
-#ifdef NON_MATCHING /* 41 palavras (rodada 33; eram 639), todas no laço que monta os cacos: no laço de fora a constante
-   0,4921875 fica em a0 e a 14,67 em v1 (aqui a1/a0), e no de dentro o original agenda 15.5 * j e a soma de -23.25
-   antes dos primeiros stores (aqui depois), o que troca $f1/$f2 entre u0 + du e -u0. Testados sem efeito: posição da
-   instrução de cx (26), cx em duas instruções, (float)i / (float)j em variável, cada local como expressão, ordem das
-   instruções do laço de fora */
+#ifdef NON_MATCHING /* 41 words (round 33; were 639), all in the loop that builds the shards: in the outer loop the constant
+   0.4921875 sits in a0 and 14.67 in v1 (here a1/a0), and in the inner one the original schedules 15.5 * j and the sum of -23.25
+   before the first stores (here after), which swaps $f1/$f2 between u0 + du and -u0. Tested with no effect: position of the
+   cx instruction (26), cx in two instructions, (float)i / (float)j in a variable, each local as an expression, order of the
+   instructions of the outer loop */
 int dd_fx_shatter_update(int state, DdFxShatter *fx)
 {
     DdRandSeed *r;

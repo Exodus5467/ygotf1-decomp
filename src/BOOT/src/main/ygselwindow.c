@@ -329,8 +329,8 @@ void menu_draw(void **dl, MenuWidget *w)
     }
 }
 
-/* Rodada 30: a entrada (depois do switch) e a leitura do pad são helpers inline com return em cada saída;
-   o mwcc deixa os "b; nop" sem preencher no fim de cada corpo inlinado (docs/matching.md, rodada 30). */
+/* Round 30: the entry (after the switch) and the pad read are inline helpers with a return on each exit;
+   mwcc leaves the "b; nop" unfilled at the end of each inlined body (docs/matching.md, round 30). */
 /* Advances the widget one frame. Returns -3 when idle, -2 when cancelled, the selected list index
    or button when accepted, -1 otherwise. */
 static inline int menu_bit_off(unsigned char bits, int k)

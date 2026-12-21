@@ -84,8 +84,8 @@ int dd_fx13_start_b(DdFxSlot *s, int a, int b)
     return task;
 }
 
-/* o laço de EhMath_Spline_Interp anda com o ponteiro pc (contador s0, ponteiro s1) e as fitas usam n5 (o contador do histórico) como contador
-   externo: com i o mwcc trocava as posições de derrame de list e do contador (0x60/0x64) */
+/* the EhMath_Spline_Interp loop walks with the pointer pc (counter s0, pointer s1) and the ribbons use n5 (the history counter) as the outer
+   counter: with i mwcc swapped the spill positions of list and of the counter (0x60/0x64) */
 int dd_trail_update(int phase, DdTrailFx *d)
 {
 #if VERSION >= VERSION_EU

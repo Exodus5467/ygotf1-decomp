@@ -1,7 +1,5 @@
 # Port survey (phase 5)
 
-> English translation of [original/port_survey.md](original/port_survey.md) (pt-BR). The Portuguese file is the reference; if they differ, it wins.
-
 Done on 2026-11-11, after matching round 22 (86.1% of the code matching). It answers two questions:
 how far the decomp's C is from compiling outside mwcc, and which firmware API `platform/` must cover.
 The numbers are *observed* (gcc and `symbols/`), except where marked *inferred*.

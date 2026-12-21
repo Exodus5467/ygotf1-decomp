@@ -2,7 +2,7 @@
 // @rodata 0x08873840-0x08873878
 /* newlib 1.13.0 libm/math/kf_sin.c: __kernel_sinf.
    0x08809A80-0x08809B54 of BOOT (the range is listed as `@gcc` in the file that covers it). Compiled by the SDK's GCC
-   (tools/psp_gcc.sh; docs/build.md, "Trilha GCC"); the source below is upstream's, unchanged but for the headers. */
+   (tools/psp_gcc.sh; docs/build.md, "GCC track"); the source below is upstream's, unchanged but for the headers. */
 
 /* kf_sin.c -- float version of k_sin.c
  * Conversion to float by Ian Lance Taylor, Cygnus Support, ian@cygnus.com.

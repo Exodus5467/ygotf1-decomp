@@ -868,7 +868,7 @@ int duel_0888E1A4(DuelAct *a, int b)
     case 0x7D:
         duel_w_08914900 = duel_w_0891968C >> 8 & 0xFF;
         return 0x7C;
-    case 0x7C: /* zonas lidas como volatile: o original carrega os globais antes de calcular 1 - a->player */
+    case 0x7C: /* zones read as volatile: the original loads the globals before computing 1 - a->player */
         if (duel_act_immune(a, a->player, *(volatile int *)&duel_w_089148FC) != 0) {
             return 0;
         }

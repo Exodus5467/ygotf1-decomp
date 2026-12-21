@@ -568,13 +568,13 @@ int duel_finish(void)
     }
     duel_deck_stats((RecipeData *)((unsigned int)&g->slot[duel_w_0891A19C] + SLOT_RECIPE_OFF), &duel_deck_stats_cur);
     if (g->partner_mode == 2) {
-#ifdef __MWERKS__ /* declaração só para o matching; o port usa o protótipo do arquivo */
+#ifdef __MWERKS__ /* declaration only for matching; the port uses the file's prototype */
         extern int YgSys_Recipe_GetLevel();
 #endif
 
         duel_w_0891A198 = (YgSys_Recipe_GetLevel(a->deck_id) + YgSys_Recipe_GetLevel(b->deck_id)) / 2;
     } else {
-#ifdef __MWERKS__ /* declaração só para o matching; o port usa o protótipo do arquivo */
+#ifdef __MWERKS__ /* declaration only for matching; the port uses the file's prototype */
         extern int YgSys_Recipe_GetLevel();
 #endif
 

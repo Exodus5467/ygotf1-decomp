@@ -1,6 +1,6 @@
 // @cc gcc -falign-loops=64
 /* Functions of libc_mem.c (newlib of the Sony SDK libc) that come out of C byte for byte with the SDK's GCC
-   (tools/psp_gcc.sh; docs/build.md, "Trilha GCC"); their ranges are the `@gcc` lines of libc_mem.c.
+   (tools/psp_gcc.sh; docs/build.md, "GCC track"); their ranges are the `@gcc` lines of libc_mem.c.
    -falign-loops=64 is the flag of the mem_move object (the `nop`s before its forward loops and the padding of its
    section up to memset); the lock functions have no loops. */
 #include "libc.h"

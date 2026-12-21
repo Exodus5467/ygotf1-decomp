@@ -724,12 +724,12 @@ void duel_req_draw(void)
     }
 }
 
-#ifdef NON_MATCHING /* 9 palavras: id e uid da carta do topo lidos no início (sem ponteiro), case 0 com if (n == 0);
-                      faltam p e n trocados (s3/s5).
-   Rodada 34: o original empilha n, banish, p nessa ordem (s5, s4, s3); aqui sai p, banish, n. Com p vindo de um
-   inline que devolve unsigned (`p = req_player()`) p passa para depois de banish (20 palavras, mas é o mapa
-   banish/p do original); n só sobe para antes de banish com um TERCEIRO uso de máquina no case 0 (um store a mais
-   dá o mapa exato do original, p=s3 n=s5 banish=s4, mas com código a mais); usos que o mwcc dobra não contam */
+#ifdef NON_MATCHING /* 9 words: id and uid of the top card read at the start (without a pointer), case 0 with if (n == 0);
+                      still missing p and n swapped (s3/s5).
+   Round 34: the original stacks n, banish, p in that order (s5, s4, s3); here p, banish, n comes out. With p coming from an
+   inline that returns unsigned (`p = req_player()`) p moves to after banish (20 words, but it is the original's
+   banish/p map); n only rises to before banish with a THIRD machine use in case 0 (one extra store
+   gives the exact map of the original, p=s3 n=s5 banish=s4, but with extra code); uses that mwcc folds do not count */
 /* Send arg cards from the top of the deck to the graveyard, or banish them (loc bits: 1 always,
    2 monsters, 4 cards of player 0, 8 cards of player 1); w: show them. */
 void duel_req_mill(void)
@@ -1644,7 +1644,7 @@ void duel_step_set_st(void)
     }
 }
 
-/* 0x088DEAF8: a zona z do jogador p */
+/* 0x088DEAF8: zone z of player p */
 DuelSlot *duel_slot_ptr(unsigned int p, int z)
 {
     return &duel.players[p & 1].field[z];

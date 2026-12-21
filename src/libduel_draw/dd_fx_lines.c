@@ -249,7 +249,7 @@ int dd_fx_lines_update(int phase, DdFxLines *w)
         EhGum_PushMatrix();
         EhGum_LoadIdentity();
         list = EhPckt_GuAmbient(list, (unsigned int)(in * 255.0f * out) << 24 | 0xFFFFFF);
-        { /* contadores em bloco, jj antes de ii: o contador do laço interno em s3 e o ponteiro da faixa em s1 */
+        { /* counters in a block, jj before ii: the inner loop counter in s3 and the strip pointer in s1 */
             int jj;
             int ii;
 

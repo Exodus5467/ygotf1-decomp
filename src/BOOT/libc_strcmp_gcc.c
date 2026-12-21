@@ -1,7 +1,7 @@
 // @cc gcc
 /* strcmp of the Sony SDK libc: newlib 1.12.0's libc/machine/mips/strcmp.c (two bytes per iteration when both strings
    are 16-bit aligned), written from the asm in newlib's text; compiled by the SDK's GCC (tools/psp_gcc.sh; docs/build.md,
-   "Trilha GCC") it is the original byte for byte. Its `@gcc` range is in libc_string.c, whose plain C the PC port uses. */
+   "GCC track") it is the original byte for byte. Its `@gcc` range is in libc_string.c, whose plain C the PC port uses. */
 
 #ifdef __mips__
 int

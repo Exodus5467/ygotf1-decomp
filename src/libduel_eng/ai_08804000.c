@@ -246,8 +246,8 @@ int duel_088044C8(unsigned int p)
         if (ok) {
             DuelCard *c = &duel.players[p & 1].hand[i];
 
-            /* duel_ai_player e duel_w_0891964C (Duel +0x37EC/+0x37F0): gravados como campos de duel, que
-               podem apelidar a carta c, as leituras do uid ficam depois */
+            /* duel_ai_player and duel_w_0891964C (Duel +0x37EC/+0x37F0): stored as fields of duel, which
+               may alias the card c, the uid reads come afterwards */
             ((unsigned int *)&duel)[0x37EC / 4] = p;
             ((unsigned int *)&duel)[0x37F0 / 4] = p;
             duel_w_0891962C = CARD_UID(*c);

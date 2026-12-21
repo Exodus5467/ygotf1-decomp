@@ -153,7 +153,7 @@ void duel_piles_swap(unsigned int p, DuelDecks *d)
     unsigned int q = p & 1;
     DuelPileSave t;
     DuelPileSave *s;
-    unsigned short *u = (unsigned short *)((unsigned int)&t + 6); /* sp+24 e +6 em dois passos, como o original */
+    unsigned short *u = (unsigned short *)((unsigned int)&t + 6); /* sp+24 and +6 in two steps, like the original */
     unsigned int i;
 
     t.n_hand = duel.players[q].n_hand;
@@ -205,7 +205,7 @@ void duel_piles_swap(unsigned int p, DuelDecks *d)
     unsigned int q = p & 1;
     DuelPileSave t;
     DuelPileSave *s;
-    unsigned short *u = (unsigned short *)((unsigned int)&t + 6); /* sp+24 e +6 em dois passos, como o original */
+    unsigned short *u = (unsigned short *)((unsigned int)&t + 6); /* sp+24 and +6 in two steps, like the original */
     unsigned int i;
 
     t.n_hand = duel.players[q].n_hand;

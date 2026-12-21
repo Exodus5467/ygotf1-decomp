@@ -340,7 +340,7 @@ int st_pl_x158_get(void)
     return st_pl->x158;
 }
 
-/* `m = n` antes do laço (cópia de um registrador para ele mesmo): o desvio de entrada fica bnez + nop */
+/* `m = n` before the loop (a copy of a register to itself): the entry branch stays bnez + nop */
 void st_pl_card_bit_set(unsigned int n, int on)
 {
     unsigned int *bits = st_pl_bits;

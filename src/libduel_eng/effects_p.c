@@ -679,8 +679,8 @@ int duel_0887F80C(DuelAct *a, DuelAct *b)
     return 0;
 }
 
-/* As duas chamadas recebem a->id (não a constante do case): é o que mantém o id em a2 e põe p em v0 e as constantes
-   dos testes em v1. O case 0x1776 é um ternário (bnel para a instrução seguinte com o li 2 no atraso). */
+/* Both calls receive a->id (not the case constant): that is what keeps the id in a2 and puts p in v0 and the constants
+   of the tests in v1. Case 0x1776 is a ternary (bnel to the next instruction with the li 2 in the delay slot). */
 int duel_0887F8E4(DuelAct *a, int b)
 {
     unsigned int p = a->player;

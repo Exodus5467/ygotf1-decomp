@@ -264,8 +264,8 @@ int duel_088163E4(unsigned int p, unsigned int mask)
 
 /* A card of p in the mask (zones) the computer gives up: one it does not control, a summon material
    whose sibling is in the hand, a card it wants in the graveyard, ... then the weakest.
-   Forma: pb atribuído no for, troca com temporário próprio (k2), papéis de t/zt trocados no laço de
-   duel_slot_affected, (f() != 0) ^ 1 e return duel_08815E20(...) direto. */
+   Shape: pb assigned in the for, swap with a temporary of its own (k2), roles of t/zt swapped in the loop of
+   duel_slot_affected, (f() != 0) ^ 1 and a direct return duel_08815E20(...). */
 int duel_0881657C(unsigned int p, unsigned int mask, int strong)
 {
     int zt;
@@ -1478,7 +1478,7 @@ void duel_0881956C(unsigned int p, int id, int (*fn)(unsigned int q, int z, int 
     for (k = 0; k < 2; k++) {
         q = p ^ !(k != 0);
         for (i = 0; i < duel.players[p & 1].n_hand; i++) {
-            if (!(fn(q, 0xB, i) != 0) == 0) { /* o original materializa o booleano (sltu; xori) */
+            if (!(fn(q, 0xB, i) != 0) == 0) { /* the original materializes the boolean (sltu; xori) */
                 duel_08835F34(q, 0xB, i, 0xB);
                 return;
             }

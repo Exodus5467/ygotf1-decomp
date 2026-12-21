@@ -91,8 +91,8 @@ int tfd_load_selectcard(void *arg, int id);
     (b)->text = 0;             \
     (b)->draw = 0
 
-/* names of the players of the ad hoc list; x calculado depois das duas sprites: as variáveis de indução
-   saem na ordem do uso (x+8, x+10, x+0x22, deck) */
+/* names of the players of the ad hoc list; x computed after the two sprites: the induction variables
+   come out in the order of use (x+8, x+10, x+0x22, deck) */
 void *tfd_adhoc_pass_init(void *list, int mode)
 {
     int i;

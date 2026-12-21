@@ -80,7 +80,7 @@ void YgSys_ModeShift_GetLatestInfo(SceneTrans *out)
     memcpy(out, &s->cur, sizeof(SceneTrans));
 }
 
-/* Sem propagação de cópias: o original mantém (int)scene num 5º $s através do memset (rodada 28). */
+/* No copy propagation: the original keeps (int)scene in a 5th $s across the memset (round 28). */
 #ifdef __MWERKS__
 #pragma opt_propagation off
 #endif

@@ -1,6 +1,6 @@
 // @cc gcc
 /* Functions of libc_misc.c (newlib of the Sony SDK libc) that come out of C byte for byte with the SDK's GCC
-   (tools/psp_gcc.sh; docs/build.md, "Trilha GCC"); their ranges are the `@gcc` lines of libc_misc.c. */
+   (tools/psp_gcc.sh; docs/build.md, "GCC track"); their ranges are the `@gcc` lines of libc_misc.c. */
 
 int _read(int fd, void *buf, int n);
 unsigned int _sbrk(int incr);

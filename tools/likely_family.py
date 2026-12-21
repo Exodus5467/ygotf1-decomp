@@ -1,6 +1,6 @@
 #!/usr/bin/env python3
 """likely_family.py: classify the queue functions (docs/matching_queue.tsv) by the two branch-likely
-families of docs/matching.md ("Desvios likely: quem recebe a cópia"). Compiles each file with
+families of docs/matching.md ("Likely branches: who receives the copy"). Compiles each file with
 -DNON_MATCHING (mwcc 219) and compares with build/us/elf/<m>.elf.
 
   likely  = the original has `bXX; nop` where mwcc emits `bXXl` with the copy of the target's first

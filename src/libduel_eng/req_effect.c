@@ -4,7 +4,7 @@
    a card from a zone or from the special slots to another pile. */
 #include "duel.h"
 
-/* Zone before player (docs/matching.md, "Zona antes do jogador" and round 8): the zone offset
+/* Zone before player (docs/matching.md, "Zone before the player" and round 8): the zone offset
    o = z * sizeof(DuelSlot) is a local computed before the player part, and is the left operand.
    ZOFF: field f of that zone with the field offset folded into the symbol; ZOSLOT: the zone itself. */
 #define ZOFF(p, o, T, f) (*(T *)((o) + (((p) & 1) * sizeof(DuelPlayer) + (unsigned int)&duel.players[0].field[0].f)))
@@ -384,8 +384,8 @@ void duel_req_move_zone(void)
 }
 
 
-/* Rodada 36: sa refeito depois do 1º memcpy porque a base vem de `((DuelPlayer *)&duel)[ap & 1]` (sem CSE com o
-   teste da zona A), sb na forma natural depois do teste, fl calculado entre as chamadas, fa/fb/fl unsigned int. */
+/* Round 36: sa redone after the 1st memcpy because the base comes from `((DuelPlayer *)&duel)[ap & 1]` (no CSE with the
+   zone A test), sb in the natural form after the test, fl computed between the calls, fa/fb/fl unsigned int. */
 /* Swap the cards of zones arg and loc (player | zone << 8): exchange the slots, hide the ids while
    the host animates the swap, then put them back. */
 void duel_req_swap_zones(void)

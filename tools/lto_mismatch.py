@@ -90,7 +90,7 @@ def classify(a, b):
     (ra, pa), (rb, pb) = a, b
     if pa is None or pb is None:  # K&R: floats/structs passed promoted or not at all
         p = pa if pb is None else pb
-        if p and any(x == "F" or x.startswith("S:") for x in p): return "float ou struct via K&R"
+        if p and any(x == "F" or x.startswith("S:") for x in p): return "float or struct via K&R"
         p = []
         pa, pb = pa or [], pb or []
         if not pa or not pb: pa = pb = []
@@ -98,18 +98,18 @@ def classify(a, b):
     fa, fb = [x for x in pa if x != "..."], [x for x in pb if x != "..."]
     n = min(len(fa), len(fb))
     if len(fa) != len(fb) and not (va and len(fb) >= len(fa) or vb and len(fa) >= len(fb)):
-        return "número de argumentos"
+        return "argument count"
     for x, y in zip(fa[:n], fb[:n]):
-        if (x == "F") != (y == "F"): return "float vs inteiro (posição)"
+        if (x == "F") != (y == "F"): return "float vs integer (position)"
     for x, y in zip(fa[:n], fb[:n]):
-        if (x.startswith("S:") or y.startswith("S:")) and x != y: return "struct por valor"
-    if (ra == "F") != (rb == "F"): return "retorno float"
-    if (ra.startswith("S:") or rb.startswith("S:")) and ra != rb: return "struct por valor"
-    if ra != rb and "V" in (ra, rb): return "benigno: retorno void"
-    return "benigno: tipos"
+        if (x.startswith("S:") or y.startswith("S:")) and x != y: return "struct by value"
+    if (ra == "F") != (rb == "F"): return "float return"
+    if (ra.startswith("S:") or rb.startswith("S:")) and ra != rb: return "struct by value"
+    if ra != rb and "V" in (ra, rb): return "benign: void return"
+    return "benign: types"
 
 
-SEVERE = ("número de argumentos", "float vs inteiro (posição)", "struct por valor", "retorno float", "float ou struct via K&R")
+SEVERE = ("argument count", "float vs integer (position)", "struct by value", "float return", "float or struct via K&R")
 
 
 def parse(log):
@@ -137,7 +137,7 @@ def main(argv):
     for name, a, b in parse(log):
         da = decl(*a, name, td); db = decl(*b, name, td) if b else None
         if da is None or db is None:
-            c = "benigno: variável" if da is None else "benigno: tipos"
+            c = "benign: variable" if da is None else "benign: types"
         else:
             c = classify(da[:2], db[:2])
         counts[c] = counts.get(c, 0) + 1
@@ -158,13 +158,13 @@ def test():
     assert shape("float x", td) == "F" and shape("unsigned short", td) == "I" and shape("Vec v", td) == "S:Vec"
     assert shape("Vec *v", td) == "P" and shape("real", td) == "F" and shape("int", td) == "I" and shape("struct Foo f", td) == "S:Foo"
     assert shape("void", td) == "V" and shape("void (*cb)(int)", td) == "P" and shape("const char *s", td) == "P"
-    assert classify(("V", ["F", "F", "P"]), ("V", ["P", "F", "F"])) == "float vs inteiro (posição)"
-    assert classify(("V", ["I"]), ("V", ["I", "I"])) == "número de argumentos"
-    assert classify(("V", ["I", "..."]), ("V", ["I", "I"])) == "benigno: tipos"
-    assert classify(("F", []), ("I", [])) == "retorno float"
-    assert classify(("V", ["S:Vec"]), ("V", ["I"])) == "struct por valor"
-    assert classify(("V", None), ("V", ["F"])) == "float ou struct via K&R"
-    assert classify(("V", ["I"]), ("I", ["P"])) == "benigno: retorno void"
+    assert classify(("V", ["F", "F", "P"]), ("V", ["P", "F", "F"])) == "float vs integer (position)"
+    assert classify(("V", ["I"]), ("V", ["I", "I"])) == "argument count"
+    assert classify(("V", ["I", "..."]), ("V", ["I", "I"])) == "benign: types"
+    assert classify(("F", []), ("I", [])) == "float return"
+    assert classify(("V", ["S:Vec"]), ("V", ["I"])) == "struct by value"
+    assert classify(("V", None), ("V", ["F"])) == "float or struct via K&R"
+    assert classify(("V", ["I"]), ("I", ["P"])) == "benign: void return"
     log = "a.c:3:6: warning: type of ‘f’ does not match original declaration [-Wlto-type-mismatch]\n" \
           "b.c:9:6: note: type mismatch in parameter 1\nb.c:9:6: note: ‘f’ was previously declared here\n"
     assert parse(log) == [["f", ("a.c", 3, 6), ("b.c", 9, 6)]]

@@ -1,11 +1,11 @@
 #!/usr/bin/env python3
-"""Confere o status das funções em symbols/us/<m>.txt contra os `// @asm A-B` de src/<m>/*.c.
+"""Checks the status of the functions in symbols/us/<m>.txt against the `// @asm A-B` markers of src/<m>/*.c.
 
-Inconsistências:
-  matched-in-asm  função marcada `matched` cuja faixa está num `// @asm` (fica fora do asm_queue)
-  asm-not-in-asm  função marcada `asm` que nenhum `// @asm` cobre (já virou C)
+Inconsistencies:
+  matched-in-asm  function marked `matched` whose range is inside an `// @asm` (stays out of the asm_queue)
+  asm-not-in-asm  function marked `asm` that no `// @asm` covers (already turned into C)
 
-Uso: tools/asm_status.py [módulo...]   (sem argumentos: todos; sai com 1 se achar algo)
+Usage: tools/asm_status.py [module...]   (no arguments: all; exits 1 if it finds anything)
      tools/asm_status.py --test        (sanity check)
 """
 import glob, os, re, sys
@@ -16,7 +16,7 @@ SYM = re.compile(r'^(\w+) = (0x[0-9A-Fa-f]+); // type:func (\w+)')
 
 
 def check(sym_text, srcs):
-    """srcs: {path: text}. Devolve [(tipo, nome, endereço, arquivo)]."""
+    """srcs: {path: text}. Returns [(kind, name, address, file)]."""
     ranges = [(int(a, 16), int(b, 16), p) for p, t in srcs.items() for a, b in ASM.findall(t)]
     out = []
     for line in sym_text.splitlines():

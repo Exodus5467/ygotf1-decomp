@@ -33,8 +33,8 @@ unsigned int *EhPckt_GuDrawSprite(unsigned int *list, int x, int y, int z, int u
 /* lesson at row i of a tab, TL_NONE past the end */
 #define TL_ENTRY(tab, i) ((i) >= tl.count[tab] ? TL_NONE : tl.list[tab][i])
 
-/* `switch (tl.state) { case 4: return; }`: o return de case é alvo de desvio e faz o mwcc manter as cópias mortas
-   depois de cada `b` das buscas na lista, como o original (docs/matching.md, rodada 19); i e y do 2º laço no bloco */
+/* `switch (tl.state) { case 4: return; }`: the case return is a branch target and makes mwcc keep the dead copies
+   after each `b` of the list searches, like the original (docs/matching.md, round 19); i and y of the 2nd loop in the block */
 /* 0x088042f4: export, once per frame */
 void tlist_draw(void)
 {

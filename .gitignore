@@ -12,8 +12,8 @@ assets/
 objdiff.json
 .env
 
-# graphify (grafo de conhecimento local, regerável)
+# graphify (local knowledge graph, regenerable)
 graphify-out/
 /mods/
-# cópias locais do jogo (ISOs e o PRX de debug copiado da ISO)
+# local copies of the game (ISOs and the debug PRX copied from the ISO)
 ISO/

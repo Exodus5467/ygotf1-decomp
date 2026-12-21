@@ -92,7 +92,7 @@ typedef struct DuelDmgEv {             /* event argument of battle damage */
 /* the cards on the field of both players (turn player first) that react to battle damage */
 static inline void duel_dmg_trigger(unsigned short cid, DuelDmgEv *ev)
 {
-#ifdef __MWERKS__ /* declaração só para o matching; o port usa o protótipo do arquivo */
+#ifdef __MWERKS__ /* declaration only for matching; the port uses the file's prototype */
     extern int duel_0884F30C(unsigned int a, unsigned short uid, unsigned int ev);
 #endif
     int z;
@@ -121,7 +121,7 @@ static inline void duel_dmg_trigger(unsigned short cid, DuelDmgEv *ev)
 #endif
 void duel_088C4864(DuelSpecRec *r)
 {
-#ifdef __MWERKS__ /* declaração só para o matching; o port usa o protótipo do arquivo */
+#ifdef __MWERKS__ /* declaration only for matching; the port uses the file's prototype */
     extern int duel_0884F30C(unsigned int a, unsigned short uid, unsigned int ev);
 #endif
     extern int duel_slot_effect_with();
@@ -397,7 +397,7 @@ int duel_088C5510(unsigned int p, int n, int f)
     }
     {
     /* the rest passes no event */
-#ifdef __MWERKS__ /* declaração só para o matching; o port usa o protótipo do arquivo */
+#ifdef __MWERKS__ /* declaration only for matching; the port uses the file's prototype */
     extern int duel_0884F30C(unsigned int a, unsigned short uid, unsigned int ev);
 #endif
 
@@ -736,17 +736,17 @@ int CARD_IsThisFusionMonster(int);
 int duel_card_protected(int id, int uid);
 int duel_d_find_name(unsigned int, int);
 
-/* 54 palavras (2026-11-09), só registradores: o parâmetro i (não usado) é o "grave" do original (75 -> 54, c volta
-   a s2); falta a rotação p/ban/grave (original s3/s4/s5, aqui s4/s5/s3): 720 ordens das declarações, tipos de
-   ban/i/p, cópia de p num local e grave = 0 em outras posições não mudam nada. Resolveram a forma: !ban materializado num bloco,
-   (unsigned short) no 3º argumento de duel_088C77D4, (unsigned int)q << 31, (x & 0xF) << 8 | ev.zone.
-   Rodada 33: ev = { 0 } num bloco no lugar do laço de bytes (mesmo código). O original tem cinco variáveis na
-   classe alta (f s8, z s7, x s6, grave s5, ban s4) e aqui só quatro: grave como local cai para $s0 e como
-   parâmetro fica entre p e c; tipos (enum, char, short), lnot_(), forma dos && (120 combinações de if aninhado),
-   q/k reaproveitando ban e ordem K&R dos parâmetros não mudam o mapa.
-   Rodada 34 (modelo do alocador em docs/matching.md): aqui o mwcc escolhe 4 candidatos (f, z, x, ban) e empilha o
-   resto por índice (p, i, c, id, o); o original escolhe 5 (f, z, x, grave, ban). grave como local com um uso a
-   menos vira candidato, mas então x deixa de ser (f, z, grave, ban; x cai para s2): são sempre 4 */
+/* 54 words (2026-11-09), registers only: the (unused) parameter i is the original's "grave" (75 -> 54, c goes back
+   to s2); still missing the p/ban/grave rotation (original s3/s4/s5, here s4/s5/s3): 720 declaration orders, types of
+   ban/i/p, copy of p into a local and grave = 0 in other positions change nothing. What fixed the shape: !ban materialized in a block,
+   (unsigned short) on the 3rd argument of duel_088C77D4, (unsigned int)q << 31, (x & 0xF) << 8 | ev.zone.
+   Round 33: ev = { 0 } in a block in place of the byte loop (same code). The original has five variables in the
+   high class (f s8, z s7, x s6, grave s5, ban s4) and here only four: grave as a local falls to $s0 and as a
+   parameter sits between p and c; types (enum, char, short), lnot_(), shape of the && (120 combinations of nested if),
+   q/k reusing ban and K&R parameter order do not change the map.
+   Round 34 (allocator model in docs/matching.md): here mwcc picks 4 candidates (f, z, x, ban) and stacks the
+   rest by index (p, i, c, id, o); the original picks 5 (f, z, x, grave, ban). grave as a local with one use
+   fewer becomes a candidate, but then x stops being one (f, z, grave, ban; x falls to s2): it is always 4 */
 /* card c (index i) of zone z of p banished or sent to the graveyard (x: by the opponent's effect), with the
    triggers of the cards that watch it */
 void duel_088C6BC8(unsigned int p, int z, int i, DuelCard *c, int x)

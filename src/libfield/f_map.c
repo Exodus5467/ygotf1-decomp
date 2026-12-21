@@ -13,7 +13,7 @@ FieldStory *fld_story_get(void);
 /* 1 when the cell can be walked on: the stairs of the hostel are shut (always for flag 0, from the
    22nd for flag 1, which leaves (13, 12) open) and the doors of room 2 while ctx->x14; then the
    attribute of the cell */
-/* i >= n_vert vai por goto ao "r = 0" do m == 0 (beqz; nop para o bloco do fim no original) */
+/* i >= n_vert goes by goto to the "r = 0" of m == 0 (beqz; nop to the end block in the original) */
 int fld_map_walkable(int cx, int cz, int flag)
 {
     FieldMap *m = fld_map_get();

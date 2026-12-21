@@ -206,7 +206,7 @@ void YgSelWnd_Term(MenuWidget *w);
 void *YgSelWnd_DrawButton(void *dl, MenuWidget *w, int x, int y, int which, int lit);
 void *YgSelWnd_DrawSelectCsr(void *dl, MenuWidget *w, int x, int y, int cw, int ch);
 void *YgSelWnd_DrawSelectItemBG(void *dl, MenuWidget *w, int x, int y, int cw, int ch);
-void *lYgSelWnd_DrawSelCsrBasic(void *dl, int x, int y, int w, int h); /* devolve a lista (YgSelWnd_DrawSelectCsr repassa) */
+void *lYgSelWnd_DrawSelCsrBasic(void *dl, int x, int y, int w, int h); /* returns the list (YgSelWnd_DrawSelectCsr passes it on) */
 int lYgSelWnd_GetWndAnimCount(MenuWidget *w);
 void YgSelWnd_SelCsrDec(MenuWidget *w);
 void lYgSelWnd_SelCsrDecLocal(MenuWidget *w);

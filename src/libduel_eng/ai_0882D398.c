@@ -377,7 +377,7 @@ int duel_0882E0A8(unsigned int p, int z, int i)
         return 0;
     }
     {
-        int want = id; /* card -> id -> cópia do bloco: é o que deixa a carta em s1 e a zona em s0 */
+        int want = id; /* card -> id -> block copy: that is what leaves the card in s1 and the zone in s0 */
 
         for (k = 0; k < duel_w_089149F0; k++) {
             if (duel_chain.ids[k] == want) {

@@ -1106,8 +1106,8 @@ int duel_0887153C(DuelAct *a, int b)
     return 0;
 }
 
-/* Every other card in the hand belongs to a's player. p recebe o jogador antes da contagem (primeiro uso numa
-   chamada) e é relido depois: é isso que deixa p no $s mais baixo, abaixo do ponteiro de indução. */
+/* Every other card in the hand belongs to a's player. p receives the player before the count (first use in a
+   call) and is reread afterwards: that is what leaves p in the lowest $s, below the induction pointer. */
 #if VERSION >= VERSION_EU
 int duel_08871674(DuelAct *a)
 {

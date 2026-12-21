@@ -616,7 +616,7 @@ void dk_deck_save(int slot)
     r->used = 1;
 }
 
-/* dk_list_find redeclarado com id u16: o original não remascara o id */
+/* dk_list_find redeclared with id u16: the original does not re-mask the id */
 /* one card of a loaded deck into dst: taken from the trunk, or else from the rented list (marked
    fixed) */
 static inline void dk_deck_take(DkList *dst, unsigned short id)
@@ -624,7 +624,7 @@ static inline void dk_deck_take(DkList *dst, unsigned short id)
     DkEnt e;
     DkList *l;
     int k;
-#ifdef __MWERKS__ /* declaração só para o matching; o port usa o protótipo do arquivo */
+#ifdef __MWERKS__ /* declaration only for matching; the port uses the file's prototype */
     extern int dk_list_find(DkList *, unsigned short);
 #endif
 
@@ -648,7 +648,7 @@ static inline void dk_deck_take(DkList *dst, unsigned short id)
     }
 }
 
-/* replaces the deck with recipe d (name, or none); dst e i da função, id em cada bloco */
+/* replaces the deck with recipe d (name, or none); dst and i of the function, id in each block */
 void dk_deck_load(RecipeData *d, unsigned short *name)
 {
     DkList *dst;

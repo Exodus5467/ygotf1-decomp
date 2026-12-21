@@ -1,4 +1,4 @@
-/* What the newlib libc sources of BOOT (libc_*.c with `// @cc gcc`; docs/build.md, "Trilha GCC") take from newlib
+/* What the newlib libc sources of BOOT (libc_*.c with `// @cc gcc`; docs/build.md, "GCC track") take from newlib
    1.13.0's _ansi.h, stddef.h, limits.h and string.h, plus the names those functions have in symbols/BOOT.txt.
    Private to src/BOOT. */
 #ifndef TF_NEWLIB_H

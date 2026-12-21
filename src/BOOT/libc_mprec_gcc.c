@@ -1,7 +1,7 @@
 // @cc gcc -Iinclude/newlib-1.13.0/shim
 // @rodata 0x08873C18-0x08873D50
 /* newlib 1.13.0 libc/stdlib/mprec.c (the multi-precision integers of dtoa/strtod) compiled by the SDK's GCC
-   (tools/psp_gcc.sh; docs/build.md, "Trilha GCC"): the source is include/newlib-1.13.0/mprec.c, unchanged, and every
+   (tools/psp_gcc.sh; docs/build.md, "GCC track"): the source is include/newlib-1.13.0/mprec.c, unchanged, and every
    function matches byte for byte (__hi0bits with the `ins` hook since round 37). No `#pragma weak`: __hi0bits must bind
    locally so that GCC marks it const (mark_constant_function), and a const call does not trigger the "call" branch
    heuristic in __d2b (round 41: with it, the `beqz s3` slot is filled from the fallthrough instead of the target).

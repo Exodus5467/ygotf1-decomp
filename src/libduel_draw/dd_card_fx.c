@@ -143,7 +143,7 @@ void dd_glow_on(DdCard *c)
     *(DdVec4 *)pos = *(DdVec4 *)((char *)c + 0x10);
     if (c->loc.zone != 0xB)
         pos[1] += 0.2f;
-    c->glow = dd_fx_spin_start((float)*(int *)&dd_glow_kind, 1, pos, dir, -1, 0, 0);  /* const do arquivo: o original o lê da memória */
+    c->glow = dd_fx_spin_start((float)*(int *)&dd_glow_kind, 1, pos, dir, -1, 0, 0);  /* file constant: the original reads it from memory */
     s = &dd_tasks;
     for (i = 0; i < 512; i++) {
         if (s->glow[i] == 0) {

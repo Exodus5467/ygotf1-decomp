@@ -404,7 +404,7 @@ int dt_text_typing(void)
     return t->state == 2;
 }
 
-/* o case 1 do original salta para um bloco li v0,1 próprio (1 palavra) */
+/* case 1 of the original jumps to a `li v0,1` block of its own (1 word) */
 int dt_text_anim_busy(void)
 {
     int r;

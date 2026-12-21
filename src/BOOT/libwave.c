@@ -829,7 +829,7 @@ void wave_ch_decode_vag(int ch, unsigned char *pcm)
 /* next PCM block of a channel into pcm: 0x38 bytes (28 mono samples) or 0x70 (28 stereo). The four cases are written
    out with literal block sizes (an inline helper with a `blk` parameter keeps 56/112 in a register the original does
    not have), and the looping case's last copy sits inside the `for (;;)`, which keeps the loop's channel pointer for
-   the final `pos += need` as the original does (rodada 43) */
+   the final `pos += need` as the original does (round 43) */
 void wave_ch_copy_pcm(int ch, unsigned char *pcm)
 {
     const unsigned char *data = wave_ch[ch].data;

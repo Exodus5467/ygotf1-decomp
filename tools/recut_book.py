@@ -75,7 +75,7 @@ for n in sorted(a.new, key=lambda n: new_range[n][0]):
     fns = [ad for nm, ad in usaddr.items() if owner.get(nm) == n]
     src_olds = sorted({old_of[nm] for nm in owner if owner[nm] == n}, key=a.old.index)
     na = sum(1 for ad in fns if any(x <= ad < y for x, y in asm))
-    rows.append(f"| [`{n}.c`](../src/BOOT/{n}.c) | 0x{lo:08X}-0x{hi:08X} | {len(fns) - na} | {na} | arquivo original `{n}.c` (antes {' + '.join(o + '.c' for o in src_olds)}): {'; '.join(desc_of[o] for o in src_olds)} |")
+    rows.append(f"| [`{n}.c`](../src/BOOT/{n}.c) | 0x{lo:08X}-0x{hi:08X} | {len(fns) - na} | {na} | original file `{n}.c` (before {' + '.join(o + '.c' for o in src_olds)}): {'; '.join(desc_of[o] for o in src_olds)} |")
 pg[idx[0]:idx[0] + 1] = rows
 for i in reversed(idx[1:]):
     del pg[i + len(rows) - 1]

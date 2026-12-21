@@ -37,8 +37,8 @@ void duel_088AFEE0(int a);
 int duel_088C3F80(void);
 int duel_0884F930(DuelAct *a);
 #ifdef __MWERKS__
-/* o original chama duel_0884ED08 sem argumento logo depois de duel_0884F930(cur), que não mexe em a0: o callee
-   recebe cur por acaso (jal; nop, sem move a0). O port passa cur. */
+/* the original calls duel_0884ED08 with no argument right after duel_0884F930(cur), which does not touch a0: the callee
+   receives cur by accident (jal; nop, no move a0). The port passes cur. */
 int duel_0884ED08();
 #define ED08(a) duel_0884ED08()
 #else

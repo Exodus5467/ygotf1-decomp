@@ -1,7 +1,5 @@
 # Decompilation progress
 
-> English translation of [original/progress.md](original/progress.md) (pt-BR). The Portuguese file is the reference; if they differ, it wins.
-
 Generated from the `@range` headers of `src/` and the `matched`/`asm` marks in `symbols/`;
 update when a file is closed. Numbers from the ByteMatch report of 2026-11-18 (round 43) (`python3 tools/bytematch.py`).
 

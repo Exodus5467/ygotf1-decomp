@@ -12,7 +12,7 @@
    (`@rodata`). sceFpuNormalizePhase and cosf do not match yet (split asm, C under NON_MATCHING), but their pools
    already do, so their constants are written in the order of the original pool. A temporary of one branch
    is declared in that branch (sinf, cosf, atan01): a variable set in two branches is one global pseudo
-   for GCC and moves the $f registers of the whole function (docs/build.md, rodada 42). */
+   for GCC and moves the $f registers of the whole function (docs/build.md, round 42). */
 #include "vfpu.h"
 
 #if !defined(__MWERKS__) && !defined(__mips__)
@@ -163,7 +163,7 @@ float cosf(float x)
     if (x > 0.653451264f) {
         float v = half_pi - x;
         float u = v * v;
-        /* the product in its own variable, u first: pi then lands in $f4 as in the original (rodada 43) */
+        /* the product in its own variable, u first: pi then lands in $f4 as in the original (round 43) */
         float w = u * ((u * -0.000194188775f + 0.00833132491f) * u + -0.166666389f) * v;
 
         return (float)s * (w + v);

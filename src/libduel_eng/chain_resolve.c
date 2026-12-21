@@ -65,10 +65,10 @@ int CARD_GetIcon(int);
 int duel_hand_count_name(unsigned int p, unsigned short id);
 int duel_hand_find_name(unsigned int p, int id);
 
-/* refeito do asm bloco a bloco (rodada 25); rodada 32: o z < 5 do passo 4 bate com o índice do alvo lido num local
-   antes do teste; rodada 33: nos dois gatilhos da mão do passo 7 o jogador do evento é
-   (unsigned char)(unsigned short)ph e o do índice do dono (unsigned char)ph: as duas conversões com formas
-   diferentes não são unidas nem dobradas e dão os quatro andi 0xff do original */
+/* redone from the asm block by block (round 25); round 32: the z < 5 of step 4 matches with the target index read into a local
+   before the test; round 33: in the two hand triggers of step 7 the event player is
+   (unsigned char)(unsigned short)ph and the owner index one is (unsigned char)ph: the two conversions with different
+   shapes are neither merged nor folded and give the four andi 0xff of the original */
 
 #define SLOT(p, z) (&duel.players[(p) & 1].field[z])
 

@@ -7,7 +7,7 @@
    float to double) and the double pack/unpack. Numbers are unpacked into class/sign/exponent/fraction with guard
    bits (8 for double, 7 for float) and packed back with round-to-nearest-even. On the PSP every function is
    GCC 3.3.3's fp-bit.c compiled by the SDK's GCC: pack/unpack in fpbit_pkf.c and fpbit_pkd.c, make and float to
-   double in fpbit_sf.c, the rest of the double routines in fpbit_df.c (docs/build.md, "Trilha GCC"). Outside the
+   double in fpbit_sf.c, the rest of the double routines in fpbit_df.c (docs/build.md, "GCC track"). Outside the
    PSP build the routines are the fp-bit C below. */
 
 typedef unsigned long long UDItype;

@@ -32,11 +32,11 @@ void duel_mark_attacked(unsigned int p, int z)
     }
 }
 
-#ifdef NON_MATCHING /* 101 palavras (eram 227): forma igual; os $s de {base, cur, p} e {ef, src, &slot} saem trocados
-                      em bloco (s0-s2 <-> s3-s5); ordem/escopo das declarações e forma do laço não mudam nada.
-                      Rodada 33: id & 0xFFFF no argumento de CARD_GetType do case 10 (o andi do delay slot);
-                      sem efeito: corpo num inline, laço com goto/do-while, ef/src no escopo da função em 30
-                      ordens, p como cópia local do parâmetro (p fica sempre em $s5, o original tem $s2) */
+#ifdef NON_MATCHING /* 101 words (were 227): same shape; the $s of {base, cur, p} and {ef, src, &slot} come out swapped
+                      as a block (s0-s2 <-> s3-s5); order/scope of the declarations and shape of the loop change nothing.
+                      Round 33: id & 0xFFFF in the CARD_GetType argument of case 10 (the andi of the delay slot);
+                      no effect: body in an inline, loop with goto/do-while, ef/src at function scope in 30
+                      orders, p as a local copy of the parameter (p always stays in $s5, the original has $s2) */
 /* Player controlling monster z of player p: its owner, flipped by bit 0 of the flags, then by the
    control-changing effects in its list (unless arg, which only counts the permanent ones). */
 unsigned int duel_field_controller(unsigned int p, int z, int arg)

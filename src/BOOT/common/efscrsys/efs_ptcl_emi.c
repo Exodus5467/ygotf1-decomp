@@ -532,10 +532,10 @@ int Efs_Ptcl_EmitOpt_Pos_Sphere2_Var(EhfShell *s, EhfNode *node, EhfCmd *cmd, in
     return 0;
 }
 
-/* lEfs_Ptcl_EmitOpt_Pos_Cone_Clbk fica neste arquivo (e não com o seu comando em particle3.c) porque só bate quando uma função
-   anterior da mesma unidade de tradução já usou aritmética de double (ring e shell, `* 6.283185307179586`):
-   na primeira função da unidade que chama __muldf3/__adddf3 o mwcc dá a0/a1 aos temporários do primeiro
-   bloco; nas seguintes, t0/t1 (ver docs/matching.md, rodada 31). */
+/* lEfs_Ptcl_EmitOpt_Pos_Cone_Clbk lives in this file (and not with its command in particle3.c) because it only matches when an
+   earlier function of the same translation unit has already used double arithmetic (ring and shell, `* 6.283185307179586`):
+   in the first function of the unit that calls __muldf3/__adddf3 mwcc gives a0/a1 to the temporaries of the first
+   block; in the following ones, t0/t1 (see docs/matching.md, round 31). */
 /* Random point in the cone, between radii r0 and r1. */
 int lEfs_Ptcl_EmitOpt_Pos_Cone_Clbk(float *out, EhfEmitter *e, EhfCone *c)
 {

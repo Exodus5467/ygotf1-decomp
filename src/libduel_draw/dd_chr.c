@@ -326,7 +326,7 @@ void dd_chr_bone_mtx(DdChr *c, DdMtx *out, int bone)
     tgModel_GetCoordinateL2W(c->model, out, dd_chr_cb_bone(c, bone));
 }
 
-#ifdef NON_MATCHING /* 20 palavras (rodada 39; eram 90): o cast redundante em ((DdChrBone *)e)->id acerta o tamanho; falta o move a3,a2 (cópia de id) antes do jal e o laço com beqz em vez de bnezl */
+#ifdef NON_MATCHING /* 20 words (round 39; were 90): the redundant cast in ((DdChrBone *)e)->id gets the size right; missing the move a3,a2 (copy of id) before the jal and the loop with beqz instead of bnezl */
 /* matrix of attach point `id` (bones below 0x24, the named points from the table above) */
 void dd_chr_attach_mtx(DdChr *c, DdMtx *out, int id)
 {

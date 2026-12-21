@@ -339,9 +339,9 @@ unsigned int ehf_axis_vtx[0x90 / 4] = {
 };
 
 /* 0x10312: *arg0 interpolated between the keys (frame, vector) arg1, arg6, ... at the node frame. */
-/* a Vec4 built from a key: zero-initialized, filled, then copied (as the original). O `= { 0 }` é o que
-   bate: o mwcc gera o laço de bytes `if (p) do *p++ = 0; while (--n)` com temporários próprios (com o laço
-   escrito à mão os registradores saíam trocados, 49 palavras nas rodadas 23-25). */
+/* a Vec4 built from a key: zero-initialized, filled, then copied (as the original). The `= { 0 }` is what
+   matches: mwcc generates the byte loop `if (p) do *p++ = 0; while (--n)` with its own temporaries (with the loop
+   written by hand the registers came out swapped, 49 words in rounds 23-25). */
 #define EHF_KEY_VEC(dst, k)                                                                   \
     {                                                                                         \
         Vec4 kv_ = { 0 };                                                                     \

@@ -67,7 +67,7 @@ int EhScript_SetNextScriptStatic(void (*fn)(void))
     EhscriptCtx *c = &lEhScript_esl;
 
     strcpy(lEhScript_esl.name, "staticmodule");
-#ifdef __MWERKS__ /* lê o código MIPS de fn: só faz sentido na PSP */
+#ifdef __MWERKS__ /* reads the MIPS code of fn: only makes sense on the PSP */
     if ((*(unsigned int *)fn & 0xFC000000) == 0x08000000) { /* function starting with a `j`: thunk, refuse */
         asm { addi $v0, $ra, 0 } /* stray instruction in the original */
         fn = 0;

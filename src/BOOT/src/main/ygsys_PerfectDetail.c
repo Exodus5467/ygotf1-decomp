@@ -197,7 +197,7 @@ int YgSys_PerfectDetail_Main(void)
     return 0;
 }
 
-/* Um contador (i, k, j) e um y (y, ly) próprios por laço e n declarado por último: decidem os $s (rodada 30). */
+/* One counter (i, k, j) and one y (y, ly) of its own per loop and n declared last: they decide the $s (round 30). */
 void YgSys_PerfectDetail_Draw(void)
 {
     unsigned short saved_flags;
@@ -728,8 +728,8 @@ void *lYgSys_PerfectDetail_DrawAGenreIcon(void *list, int x, int y, int genre)
 }
 
 /* One deck-list entry: box sized to the text, kind icon and the text. */
-/* text_id é int: o original reestende o valor a cada chamada (os parâmetros de lYgSys_PerfectDetail_GetOCGPackName*
-   são unsigned short) sem um registrador a mais. */
+/* text_id is int: the original re-extends the value at each call (the parameters of lYgSys_PerfectDetail_GetOCGPackName*
+   are unsigned short) without an extra register. */
 void *lYgSys_PerfectDetail_DrawAOCGPack(void *list, int x, int y, int text_id)
 {
 #if VERSION >= VERSION_US

@@ -413,9 +413,9 @@ void EhGim_PrintInfo(Gim *g)
     lEhGim_PrintChunk(root, g, (GimBlock *)((char *)root + g->root.size));
 }
 
-/* O tratamento por tipo saiu na compilação, mas a chamada (sem uso do resultado) de um `static inline` com
-   `if (b == 0) return 0; return 1;` não gera código e deixa a função no modo sem limpeza: a cópia morta
-   `lw v0,12(s0)` do destino do case 0xFF fica depois do `b` (rodada 35). As releituras de child/size são volatile. */
+/* The per-type handling was compiled out, but the call (result unused) of a `static inline` with
+   `if (b == 0) return 0; return 1;` generates no code and leaves the function in no-cleanup mode: the dead copy
+   `lw v0,12(s0)` of the case 0xFF target ends up after the `b` (round 35). The rereads of child/size are volatile. */
 static inline int gim_block_ok(GimBlock *b)
 {
     if (b == 0) {

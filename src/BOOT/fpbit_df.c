@@ -4,7 +4,7 @@
 /* libgcc software floating point, double precision (GCC 3.3.3's fp-bit.c built as dp-bit.c: add/sub, multiply,
    divide, comparisons, int <-> double, negate, make, double -> float) for the soft-float GCC code in BOOT. On the
    PSP this is the GCC source itself (include/gcc-3.3.3/fp-bit.c), compiled by the SDK's GCC (tools/psp_gcc.sh;
-   docs/build.md, "Trilha GCC"), and every function matches byte for byte. libgcc builds one object per function
+   docs/build.md, "GCC track"), and every function matches byte for byte. libgcc builds one object per function
    (FINE_GRAINED_LIBRARIES + L_<name>); here they share a translation unit, and __fpcmp_parts_d has to come after
    the comparison functions: GCC lays their call out differently once it has seen the callee's body. pack_d and
    unpack_d are fpbit_pkd.c. Outside the PSP build the internal routines are the fp-bit C below and the arithmetic

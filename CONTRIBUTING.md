@@ -87,7 +87,7 @@ All tools take the module from the `MODULE` environment variable (default `BOOT`
    - `python3 tools/perm_locals.py src/<module>/<file>.c <function> --apply` tries every order of the
      function's local declarations, which decides register allocation, and keeps the best one.
      `tools/perm_decls.py` does the same for template-based variants of whole expressions.
-   - [docs/build.md](docs/build.md), section *"O que o mwccpsp faz com o fonte"*, collects the source
+   - [docs/build.md](docs/build.md), section *"What mwccpsp does with the source"*, collects the source
      shapes that produce each code pattern (early return vs. nested `if`, `switch` case order, `MIN`/`MAX`,
      bitfields vs. masks, ...). Read it before spending an hour on one function.
 
@@ -114,8 +114,8 @@ All tools take the module from the `MODULE` environment variable (default `BOOT`
 - Small commits, one file or one range each. Include `config/us/<module>.yaml` and `symbols/` changes
   together with the `.c`.
 - Message format used in the history:
-  `Fase 4: effects_x.c (0x08887618-0x08889BE4, 13 funções matching, 7 em asm): handlers de efeito; libduel_eng MATCH, check-all MATCH`
-  (Portuguese or English).
+  `Phase 4: effects_x.c (0x08887618-0x08889BE4, 13 functions matching, 7 in asm): effect handlers; libduel_eng MATCH, check-all MATCH`
+  (English only).
 - In the PR, say which functions are still in asm and why, and anything you found out about the
   game's behaviour.
 

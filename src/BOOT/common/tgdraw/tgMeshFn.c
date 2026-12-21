@@ -286,7 +286,7 @@ unsigned int *l_tgMesh_DrawPolyGrps(unsigned int *list, Tms *t, float *bones, Tm
         for (k = 0; k < p->ndraws; k++) {
             TmsDraw *d = &(&t->draws[p->draw])[k];
 
-            /* leituras voláteis de prim/count: o original lê offset por último e soma no delay slot do jal */
+            /* volatile reads of prim/count: the original reads offset last and adds it in the delay slot of the jal */
             list = EhGumPckt_DrawArray(list, *(volatile int *)&d->prim, p->vtype, *(volatile int *)&d->count, 0, t->verts + d->offset);
         }
     }
@@ -493,7 +493,7 @@ unsigned int *tgMesh_MtrlSP_Toon2(unsigned int *list, int after)
 
 DrawSphere tms_sphere_def = { { 0.0f, 0.0f, 0.0f, 1.0f }, 0.0f, 0.0f, 0.0f, 0.0f };
 
-/* sqrt(x * k): k chega como valor, por isso o mul.s sai com k no segundo operando. */
+/* sqrt(x * k): k arrives by value, so the mul.s comes out with k as the second operand. */
 static inline float tms_scaled_sqrt(float x, float k)
 {
     return sqrtf(x * k);

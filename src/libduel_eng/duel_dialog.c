@@ -89,7 +89,7 @@ void duel_0884AD40(char *fmt, int uid)
     duel_host_call(0x31, 1, (int)buf, uid);
 }
 
-/* soma direto em duel_dlg_cards.n: com um local n o mwcc punha o n = 0 antes do laço desenrolado */
+/* adds straight into duel_dlg_cards.n: with a local n mwcc put the n = 0 before the unrolled loop */
 void duel_0884ADAC(int msg, int a, int b, int c, int d, unsigned int f)
 {
     int id[4];

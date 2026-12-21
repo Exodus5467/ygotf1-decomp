@@ -333,7 +333,7 @@ int duel_088657D8(DuelAct *a, int b)
     return r;
 }
 
-/* x = &srcs[i] no bloco do teste de kinds e usado também no teste do jogador: o mwcc o guarda em $s0 */
+/* x = &srcs[i] in the kinds test block and also used in the player test: mwcc keeps it in $s0 */
 int duel_08865838(DuelAct *a, int b)
 {
     unsigned int i;
@@ -422,8 +422,8 @@ none:
     return 0;
 }
 
-/* O default devolve 1: o mwcc reaproveita o v0 = 1 deixado pelo teste do case 1 (b; nop sem li), e é esse return
-   que põe o valor do switch em v1 e as constantes em v0. case 1 com a saída -1 antecipada (bnezl para o corpo). */
+/* The default returns 1: mwcc reuses the v0 = 1 left by the case 1 test (b; nop without li), and that return
+   is what puts the switch value in v1 and the constants in v0. case 1 with the early -1 exit (bnezl to the body). */
 // default return 1
 // returns + default: break with trailing nothing (void-ish) 
 int duel_08865C10(DuelAct *a)

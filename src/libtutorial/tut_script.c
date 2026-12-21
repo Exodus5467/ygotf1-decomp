@@ -1108,8 +1108,8 @@ void tut_field_reset(int file, int turn)
 }
 
 /* the leading face steps (0x67 command 0x17, character * 100) load the faces before the duel */
-/* o `else return;` do if externo fecha o bloco do tut_pc++ antes do teste do laço: o sltu/xori de !done
-   não sobe para o atraso da carga de tut_pc (rodada 35) */
+/* the `else return;` of the outer if closes the tut_pc++ block before the loop test: the sltu/xori of !done
+   does not rise into the delay slot of the tut_pc load (round 35) */
 void tut_script_preload_faces(void)
 {
     TutBox *const b = &tutbox;

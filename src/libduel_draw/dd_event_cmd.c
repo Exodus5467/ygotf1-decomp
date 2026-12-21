@@ -888,7 +888,7 @@ flag = 0;
         break;
     case 7:
         {
-#ifdef __MWERKS__ /* declaração só para o matching; o port usa o protótipo do arquivo */
+#ifdef __MWERKS__ /* declaration only for matching; the port uses the file's prototype */
             extern int func_08822838(void *, unsigned short, int);
 #endif
             func_08822838(msg, arg, (unsigned short)(arg >> 16));
@@ -1084,7 +1084,7 @@ int dd_ev_73(int player, int a)
 }
 
 /* export: commentary on/off (the exports that follow are in dd_voice.c) */
-/* os dois testes num só `||` antes do return: o original mantém o bnez; nop; b <epílogo> do 2º */
+/* both tests in a single `||` before the return: the original keeps the bnez; nop; b <epilogue> of the 2nd */
 void dd_voice_enable(int on)
 {
     if ((on != 0 && dd_scene_flags(8, -1) != 0) || (on == 0 && dd_scene_flags(8, -1) == 0))

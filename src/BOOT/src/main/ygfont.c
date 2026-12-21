@@ -38,7 +38,7 @@ unsigned int s_dwCharColorList[15] = {
 };
 FontCtx *lYgFont_pefl = &font_ctx_storage;
 
-/* o modelo de FontNewLibParams (0x088EE904) e "libfont.prx" saem do @data deste arquivo */
+/* the FontNewLibParams template (0x088EE904) and "libfont.prx" come from this file's @data */
 int YgFont_Init(void *fs)
 {
     int status;
@@ -252,7 +252,7 @@ void lYgFont_PostDraw(void)
 }
 
 /* GE commands of one glyph quad: 2 vertices (u16 uv, float xyz) drawn with the atlas texture */
-/* lido por um ponteiro const: assim a cópia sai em lwc1/swc1 como no original (definido como const iria para a .rodata) */
+/* read through a const pointer: this way the copy comes out as lwc1/swc1 like the original (defined as const it would go to .rodata) */
 GlyphCmds glyph_cmds_template = { 0x14000000, 0x0100000C, 0x0800002C, { 0x00010001, 0, 0, 0 }, { 0x00150015, 0, 0, 0 }, 0x04060002 };
 
 /* Emits a 2-vertex textured quad for atlas cell `slot` at (x, y) in 26.6. */
@@ -730,7 +730,7 @@ int lYgFont_PrintLine64Local(FontCtx *f, FontLayout *st, unsigned short *text, i
     img.bytes_per_line = 16;
     img.pixel_format = 0;
     img.pad = 0;
-    p = (unsigned short *)text; /* o cast redundante impede a propagação da cópia (move s3,a2 do original) */
+    p = (unsigned short *)text; /* the redundant cast prevents copy propagation (move s3,a2 of the original) */
     end = p;
     while ((c = *p++) != 0) {
         pad = 0;
@@ -1110,7 +1110,7 @@ int lYgFont_GetStrSizeLocal(FontCtx *f, FontLayout *st, unsigned short *text, in
     img.pad = 0;
     if (text == 0)
         return 0;
-    p = (unsigned short *)text; /* o cast redundante impede a propagação da cópia (move s3,a2 do original) */
+    p = (unsigned short *)text; /* the redundant cast prevents copy propagation (move s3,a2 of the original) */
     end = p;
     while ((c = *p++) != 0) {
         pad = 0;
@@ -1412,8 +1412,8 @@ done:
     return c;
 }
 
-/* Forma que bate (rodada 33): o resultado de lYgFont_GetNextChar passa por `ch` (unsigned short) antes de `c`; com
-   `c` definido direto do jal ele ficava sempre no $s mais baixo, qualquer que fosse a ordem das declarações. */
+/* Shape that matches (round 33): the result of lYgFont_GetNextChar goes through `ch` (unsigned short) before `c`; with
+   `c` defined straight from the jal it always ended up in the lowest $s, whatever the declaration order. */
 /* Width in 26.6 of the word starting at p (up to the next breakable character), including the
    ruby padding, so that a word is not split across lines. */
 int lYgFont_GetNextStringNoTaboo(FontCtx *f, FontLayout *st, SceFontGlyphImage *img, unsigned short *p, int wrap)
@@ -1723,7 +1723,7 @@ unsigned int lYgFont_CalcShadowColor(unsigned int c)
 unsigned short *lYgFont_PrintRuby(FontCtx *f, FontLayout *st, unsigned short *p)
 {
     int c;
-#ifdef __MWERKS__ /* declaração só para o matching; o port usa o protótipo do arquivo */
+#ifdef __MWERKS__ /* declaration only for matching; the port uses the file's prototype */
     int lYgFont_IsThisRequireToBeTop();
 #endif
 

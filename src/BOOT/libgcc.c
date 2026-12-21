@@ -3,7 +3,7 @@
 /* libgcc 64-bit integer helpers called by GCC-compiled code in BOOT: multiply, and unsigned divide and modulo (the
    udivmoddi4 normalisation algorithm, inlined twice). On the PSP they are GCC 3.3.3's libgcc2.c itself
    (include/gcc-3.3.3/), compiled by the SDK's GCC with the flags libgcc's build gives the division functions
-   (tools/psp_gcc.sh; docs/build.md, "Trilha GCC"), and match byte for byte. Outside the PSP build the C versions below
+   (tools/psp_gcc.sh; docs/build.md, "GCC track"), and match byte for byte. Outside the PSP build the C versions below
    compute the same values with 32-bit operations only: a 32-bit host compiler would turn a 64-bit `/` back into a
    call to these very functions. */
 

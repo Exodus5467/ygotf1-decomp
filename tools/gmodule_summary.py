@@ -17,7 +17,7 @@ def ehsys_name(tok):
     return boot.get(int(m.group(1), 16), tok) if m else tok
 
 
-print("| Módulo | Papel | main / exit da cena | Funções | Maior função | libehsys distintas | Chamadas de engine mais frequentes |")
+print("| Module | Role | scene main / exit | Functions | Largest function | Distinct libehsys | Most frequent engine calls |")
 print("|---|---|---|---|---|---|---|")
 for d in sorted(glob.glob(os.path.join(dec, "lib*"))):
     m = os.path.basename(d)
@@ -28,7 +28,7 @@ for d in sorted(glob.glob(os.path.join(dec, "lib*"))):
             entry = open(os.path.join(d, cand)).read()
             break
     reg = re.search(r"EhScript_RegisterScript\((\w+),\s*&?(\w+)", entry) or re.search(r"ehsys_0883D0F8\((\w+),\s*&?(\w+)", entry)
-    role = "cena" if reg else ("biblioteca" if "return 0" in entry else "?")
+    role = "scene" if reg else ("library" if "return 0" in entry else "?")
     mainexit = f"`{reg.group(1)}` / `{reg.group(2)}`" if reg else "—"
     biggest = max(idx, key=lambda r: int(r[2]))
     calls = collections.Counter()

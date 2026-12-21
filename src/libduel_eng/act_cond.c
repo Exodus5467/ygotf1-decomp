@@ -538,7 +538,7 @@ int duel_0886DE0C(DuelAct *a, int b)
     return duel.players[a->player & 1].n_hand != 0;
 }
 
-/* x = &srcs[i] declarado no bloco do teste de kinds e usado nos três campos: o mwcc o materializa em $a1 */
+/* x = &srcs[i] declared in the kinds test block and used in the three fields: mwcc materializes it in $a1 */
 /* The only chain link that brings a monster back from the graveyard is this one, and its monster can
    come back. */
 int duel_0886DE70(DuelAct *a)
@@ -742,7 +742,7 @@ int duel_0886E53C(DuelAct *a)
     return 0;
 }
 
-/* i++, p = a->player no passo do for (i incrementado antes do p); o laço da cadeia reaproveita ok como contador */
+/* i++, p = a->player in the for step (i incremented before p); the chain loop reuses ok as its counter */
 /* Paying 500 LP to activate is allowed when another card in the hand could be used now and the chain
    does not already hold all of them. */
 int duel_0886E590(DuelAct *a)

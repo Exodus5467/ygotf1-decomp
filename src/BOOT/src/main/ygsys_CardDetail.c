@@ -417,8 +417,8 @@ void *YgSys_CardDetail_Draw(void *list, CardView *v)
     return YgSys_CardDetail_Draw_WithPosition(list, 0, 0, v);
 }
 
-/* A 1ª chamada de YgSys_CardDetail_Raw_GetCardTypeText calcula &v->shown_cmp (a3) antes dos outros argumentos: só a forma com
-   aritmética inteira `(CardStats *)((int)v + 0xD8)` reproduz essa ordem (rodada 33). */
+/* The 1st call of YgSys_CardDetail_Raw_GetCardTypeText computes &v->shown_cmp (a3) before the other arguments: only the form with
+   integer arithmetic `(CardStats *)((int)v + 0xD8)` reproduces that order (round 33). */
 void *YgSys_CardDetail_Draw_WithPosition(void *list, int x, int y, CardView *v)
 {
     CardStats *sh;

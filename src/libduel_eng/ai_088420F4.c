@@ -36,8 +36,8 @@ int duel_slot_value_1909(unsigned int p, int z);
 int duel_card_can_affect(unsigned int p, int z, unsigned short id, int zone, int arg);
 unsigned int duel_slot_min_1130(unsigned int, int);
 
-/* duel_w_08919600 (passo da máquina) é duel.unk37a4: lido como campo por ponteiro, o mwcc mantém o duel_w_08919600++ do fim
-   do caso 6 que o caso 7 sobrescreve (com o símbolo avulso ele elimina o store) */
+/* duel_w_08919600 (machine step) is duel.unk37a4: read as a field through a pointer, mwcc keeps the duel_w_08919600++ at the end
+   of case 6 that case 7 overwrites (with the standalone symbol it eliminates the store) */
 #define DSTEP (*(unsigned int *)&duel.unk37a4)
 /* returns 0 while the step machine has work left */
 int duel_088420F4(void)

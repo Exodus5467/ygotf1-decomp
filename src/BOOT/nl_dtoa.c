@@ -2,7 +2,7 @@
 // @rodata 0x08873AF0-0x08873B70 .rodata.str1.4 .rodata.cst8 .rodata
 /* newlib 1.12.0 libc/stdlib/dtoa.c (_dtoa_r), compiled by the SDK's GCC (tools/psp_gcc.sh; docs/build.md, "Trilha
    GCC"). The source is include/newlib-1.12.0/libc/stdlib/dtoa.c, unchanged; _dtoa_r matches byte for byte since
-   rodada 43 (the later compiler revision emits the increment queue before the assignment of `++*s++`:
+   round 43 (the later compiler revision emits the increment queue before the assignment of `++*s++`:
    tools/psp_gcc_insand.c). quorem stays the asm of libc_stdlib.c (libc_quorem: the registers of the 1.7.1 copy are
    one `t` off), so the static is made global under that name; psp_gcc.sh makes it weak and the asm wins. The
    strings go to .rodata.str1.4 (`-strsec`), linked with the .rodata.cst8 and the jump table in the original order.

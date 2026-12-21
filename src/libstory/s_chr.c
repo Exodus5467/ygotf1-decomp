@@ -144,7 +144,7 @@ int st_chr_deck(int i)
 }
 
 /* affinity cap of the current level: Step is a list of (level, cap) pairs */
-#ifdef NON_MATCHING /* mesma forma; a alocação de registradores (a1/a2, v1/a0) não bate */
+#ifdef NON_MATCHING /* same shape; the register allocation (a1/a2, v1/a0) does not match */
 int st_chr_step_value(int i)
 {
     unsigned char level = ST_CHR_SAVE(i)->level;
@@ -275,8 +275,8 @@ unsigned short *st_scr_get_es(int i)
     return ST_CHR(i)->es;
 }
 
-/* a cópia `p = e` (movimento de um registrador para ele mesmo, apagado no fim) ocupa o início da cabeça do laço:
-   o desvio de entrada não recebe a cópia do lhu e fica bnez + nop */
+/* the copy `p = e` (a move from a register to itself, erased at the end) takes up the start of the loop head:
+   the entry branch does not receive the copy of the lhu and stays bnez + nop */
 unsigned short *st_scr_find_es(int i, unsigned int key)
 {
     unsigned short *e = ST_CHR(i)->es;

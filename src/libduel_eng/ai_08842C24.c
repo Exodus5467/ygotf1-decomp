@@ -74,9 +74,9 @@ int duel_08842C24(void)
     return 1;
 }
 
-/* Bate (rodada 25: ordem de avaliação do argumento de duel_0884AF20). Rodada 24:
-   switch no caso 0x14, if (f != 0) { if (w614 != 0) return 1; ... } return 0 no caso 0x16, laço do caso 0x1E como em
-   duel_08843344 (pl = &duel + ofs primeiro, máscara içada pelo mwcc), tipos das declarações por busca (hill.py) */
+/* Matches (round 25: evaluation order of the argument of duel_0884AF20). Round 24:
+   switch in case 0x14, if (f != 0) { if (w614 != 0) return 1; ... } return 0 in case 0x16, loop of case 0x1E as in
+   duel_08843344 (pl = &duel + ofs first, mask hoisted by mwcc), declaration types by search (hill.py) */
 #define PFO(T, f) (*(T *)((char *)&duel.players[0].f + ofs))
 int duel_08842D98(void)
 {
@@ -137,7 +137,7 @@ int duel_08842D98(void)
             }
             break;
         }
-        /* o mwcc avalia o operando direito de | primeiro: 088369D8 e depois 08836868, como no original */
+        /* mwcc evaluates the right operand of | first: 088369D8 and then 08836868, as in the original */
         duel_0884AF20((duel_08836868(p) != 0 ? 8 : 0) | 1 << duel_phase | (duel_088369D8(p) != 0 ? 0x20 : 0));
         duel_w_08919600 = 0x14;
         return 0;

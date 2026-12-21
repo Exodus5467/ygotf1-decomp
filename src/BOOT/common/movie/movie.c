@@ -404,8 +404,8 @@ int setPlayerEndCondition(MovieCtrl *c)
 
 /* Decode loop of the main thread. Returns 0 at the end of the stream, 1 when skipped, <0 on error. */
 
-/* Bate com #pragma opt_lifetimes off (uma variável por registrador) e um único bloco `return r` (rótulo `out`)
-   alcançado pelas três saídas: com `return r` repetido o mwcc copiava o `move v0,s0` para os dois `b`. */
+/* Matches with #pragma opt_lifetimes off (one variable per register) and a single `return r` block (label `out`)
+   reached by the three exits: with `return r` repeated mwcc copied the `move v0,s0` into both `b`. */
 #ifdef __MWERKS__
 #pragma opt_lifetimes off
 #endif

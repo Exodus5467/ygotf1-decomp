@@ -160,7 +160,7 @@ void fface_set(FieldFace *f, int blink, int talk, int anim)
 
 void fface_free(FieldFace *f)
 {
-    volatile FieldFace *g; /* volatile: copia de f para $s1 depois das cargas (no delay do 2o beqz) */
+    volatile FieldFace *g; /* volatile: copies f to $s1 after the loads (in the delay slot of the 2nd beqz) */
     void *heap;
 
     if (f != 0) {

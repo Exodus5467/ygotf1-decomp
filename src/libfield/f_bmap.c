@@ -1312,7 +1312,7 @@ void *fbm_draw_arrows(void *list)
     return list;
 }
 
-/* EhfOpts com 0x68 bytes no quadro, só 0x60 zerados (como YgSys_CardDetail_Raw_DrawAtkDefBack) */
+/* EhfOpts with 0x68 bytes in the frame, only 0x60 zeroed (like YgSys_CardDetail_Raw_DrawAtkDefBack) */
 void *fbm_draw_cursor(void *list)
 {
     Vec2 b;

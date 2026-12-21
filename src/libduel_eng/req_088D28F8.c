@@ -907,7 +907,7 @@ void duel_req_088D43F8(int gain)
     }
 }
 
-#ifdef NON_MATCHING /* passos de pedido com muitos registros de estatística; mantida em asm */
+#ifdef NON_MATCHING /* request steps with many statistics registers; kept in asm */
 /* Change the LP of p by arg (gain when gain != 0, else loss; loc: 0 battle, 1 effect, 2 cost;
    w: card causing it), with the statistics of the duel record. */
 #endif

@@ -2,7 +2,7 @@
 // @rodata 0x088737E0-0x08873840
 /* newlib 1.13.0 libm/math/kf_rem_pio2.c: __kernel_rem_pio2f.
    0x088092C0-0x08809A80 of BOOT (the range is listed as `@gcc` in the file that covers it). Compiled by the SDK's GCC
-   (tools/psp_gcc.sh; docs/build.md, "Trilha GCC"); the source below is upstream's, unchanged but for the headers. */
+   (tools/psp_gcc.sh; docs/build.md, "GCC track"); the source below is upstream's, unchanged but for the headers. */
 
 /* kf_rem_pio2.c -- float version of k_rem_pio2.c
  * Conversion to float by Ian Lance Taylor, Cygnus Support, ian@cygnus.com.

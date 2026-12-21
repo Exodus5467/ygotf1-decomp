@@ -172,8 +172,8 @@ StMailView *st_mail_view_list(int *count)
     return st_mail_view;
 }
 
-/* attachments of a mail (ended by a zeroed entry); marks the mail read. k declarado primeiro e p atribuído
-   depois das declarações (ordem de criação dos $s) */
+/* attachments of a mail (ended by a zeroed entry); marks the mail read. k declared first and p assigned
+   after the declarations (creation order of the $s) */
 StMailAttach *st_mail_open(int id)
 {
     int k;

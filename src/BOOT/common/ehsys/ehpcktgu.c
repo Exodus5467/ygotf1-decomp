@@ -60,8 +60,8 @@ unsigned int *EhPckt_GuGetMemory(unsigned int **list, int bytes)
 #endif
 }
 
-/* Forma que bate (rodada 33, busca conjunta de forma x ordem das instruções): sx antes de sy, a borda direita
-   num temporário próprio (`right`) e o -1 de x numa instrução separada, y numa expressão só. */
+/* Shape that matches (round 33, joint search of shape x instruction order): sx before sy, the right edge
+   in its own temporary (`right`) and the -1 of x in a separate instruction, y in a single expression. */
 unsigned int *EhPckt_GuEnable(unsigned int *list, int state)
 {
     SysConf *c = &EhSceGuWork;

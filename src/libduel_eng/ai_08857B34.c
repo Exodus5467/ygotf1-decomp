@@ -215,7 +215,7 @@ int duel_08858440(DuelAct *a, unsigned int p, int z)
     return 1;
 }
 
-/* 0x08858594: alvo é um monstro do oponente de a, com carta, e sem pos (+0x06) */
+/* 0x08858594: target is a monster of a's opponent, with a card, and without pos (+0x06) */
 int duel_08858594(DuelAct *a, unsigned int p, int z)
 {
     if (z >= 5) {

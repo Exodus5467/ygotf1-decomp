@@ -2,7 +2,7 @@
 // @rodata 0x08873960-0x08873970
 /* newlib 1.13.0 libm/math/wf_sqrt.c: sqrtf (libm_sqrtf in BOOT), the SVID error wrapper of __ieee754_sqrtf.
    0x0880A484-0x0880A5B4 of BOOT (the range is listed as `@gcc` in the file that covers it). Compiled by the SDK's GCC
-   (tools/psp_gcc.sh; docs/build.md, "Trilha GCC"); the source below is upstream's, unchanged but for the headers. */
+   (tools/psp_gcc.sh; docs/build.md, "GCC track"); the source below is upstream's, unchanged but for the headers. */
 
 /* wf_sqrt.c -- float version of w_sqrt.c.
  * Conversion to float by Ian Lance Taylor, Cygnus Support, ian@cygnus.com.

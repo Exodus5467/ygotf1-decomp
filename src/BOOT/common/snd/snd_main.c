@@ -646,7 +646,7 @@ SndRandHist *Sndi_SetGetFreeUsrIDBuf(unsigned int id, int pan)
 }
 
 /* `same`, or `low` when no instance of the same sound was found. Inlined by the original: its returns give the
-   bltzl to the next instruction + "b fim" of the SE tail. */
+   bltzl to the next instruction + "b end" of the SE tail. */
 static inline int snd_pick(int same, int low)
 {
     if (same >= 0) {
@@ -1540,8 +1540,8 @@ int Snd_StopPackNo(int g, int fade)
 }
 
 /* -0x109 SE of channel 1 only, -0x108 voices, -0x107 SE, -0x106 BGM, -0x105 everything. */
-/* Forma que bate (rodada 33): o valor mascarado numa variável atribuída DENTRO da condição com vírgula; com a
-   expressão direta (ou `(id = ...) == val`) o mwcc põe `val` como primeiro operando do bne. */
+/* Shape that matches (round 33): the masked value in a variable assigned INSIDE the comma condition; with the
+   direct expression (or `(id = ...) == val`) mwcc puts `val` as the first operand of the bne. */
 int Snd_StopAll(unsigned int cmd, int fade)
 {
     unsigned int val;
@@ -2454,7 +2454,7 @@ void Sndi_3DSoundMain(SndObj *o)
         in[1] = p->pos[1];
         in[2] = p->pos[2];
         in[3] = 1.0f;
-        pv = v; /* depois do 1.0f: o original materializa a constante antes de &v */
+        pv = v; /* after the 1.0f: the original materializes the constant before &v */
         sceVfpuMatrix4Transform(pv, snd_ViewMatrix, in);
     }
     dist = sceVfpuScalarSqrt(pv[2] * pv[2] + (pv[0] * pv[0] + pv[1] * pv[1]));
@@ -2468,7 +2468,7 @@ void Sndi_3DSoundMain(SndObj *o)
         dir[3] = 1.0f / dist;
         sceVfpuVector4NormalizeXYZ(n, d);
         {
-            float k = sceVfpuVector4InnerProductXYZ(dir, n) * 4096.0f; /* local de bloco: o produto fica como 1º operando do mul.s */
+            float k = sceVfpuVector4InnerProductXYZ(dir, n) * 4096.0f; /* block-scope local: the product stays the 1st operand of the mul.s */
             pitch = -(int)(k * sp);
         }
         if (pitch > 0x1000) {

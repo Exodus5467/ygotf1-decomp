@@ -666,8 +666,8 @@ int duel_0883447C(void)
     return 0;
 }
 
-#ifdef NON_MATCHING /* 5 palavras: a soma z sai depois do mult de (p & 1) (no original, logo após as duas cargas).
-   Rodada 33: a palavra do evento montada num helper inline (p como int) acerta o ramo do duel_0884F398 (20 -> 5) */
+#ifdef NON_MATCHING /* 5 words: the sum z comes out after the mult of (p & 1) (in the original, right after the two loads).
+   Round 33: the event word built in an inline helper (p as int) fixes the duel_0884F398 branch (20 -> 5) */
 static inline unsigned int duel_ai_ev_word(int p, int opp, int k, int z, unsigned int id)
 {
     return (p << 31 & 0x80000000) | (opp << 24 & 0x1000000) | (k << 21 & 0xE00000) | (z << 16 & 0x1F0000) | id;

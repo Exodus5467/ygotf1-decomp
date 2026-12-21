@@ -1,18 +1,18 @@
-# Funções que não batem por limitação conhecida (docs/matching.md, "Não-corrigíveis"). Uma por linha:
-# função<TAB>módulo<TAB>motivo. tools/asm_queue.py tira estas da fila; acrescente as que você confirmar.
-duel_req_mill	libduel_eng	9 palavras: p/n em registradores trocados; 1680 ordens de declaração (rodada 8); varredura de pragmas / permutador sem efeito (rodada 42)
-dd_chr_attach_mtx	libduel_draw	20 palavras: só falta a cópia move a3,a2 de id; cast redundante no laço deu o tamanho; ~100k candidatos do tools/permute.py (rodada 39); varredura de pragmas / permutador sem efeito (rodada 42)
-dd_info_stats	libduel_draw	4 palavras: leituras volatile de si[2]/si[5]/si[7]; ~800 combinações sem passar de 4 (rodada 27); varredura de pragmas / permutador sem efeito (rodada 42)
-duel_0883449C	libduel_eng	5 palavras: a soma de z sai depois da multiplicação de (p & 1); palavra do evento num helper inline (rodada 33); varredura de pragmas / permutador sem efeito (rodada 42)
-duel_088C6BC8	libduel_eng	54 palavras: rotação de registradores p/ban/grave; tipos, ordem e 1500 mutações sem efeito (rodada 22); varredura de pragmas / permutador sem efeito (rodada 42)
-duel_field_controller	libduel_eng	101 palavras: blocos {p, cur, base} e {ef, src, &slot} trocados (p sempre em $s5, original $s2) (rodada 33); varredura de pragmas / permutador sem efeito (rodada 42)
-st_chr_step_value	libstory	10 palavras: registradores de level/tabela; 288 ordens × tipos (rodada 23); varredura de pragmas / permutador sem efeito (rodada 42)
-dd_fx_shatter_update	libduel_draw	41 palavras, todas no laço que monta os estilhaços: constantes 0.4921875/14.67 em a0/v1 e escalonamento de 15.5 * j (rodada 33); varredura de pragmas / permutador sem efeito (rodada 42)
-duel_08846584	libduel_eng	253 palavras com estrutura idêntica: ap e o ponteiro de st trocados, permutação add/n/h na parte do atacante; 840 amostras (rodada 35); varredura de pragmas / permutador sem efeito (rodada 42)
-wave_thread	BOOT	skipped: libwave shipped to developers only as a compiled object, so the game's original source most likely held it as a prebuilt object too; stays asm (2026-12-04). Last attempt: GCC: 12 palavras, falta a cópia move s2,s0 de off; ~15 formas de laço; talvez insert_temp do loop.c do GCC 3.4 (rodadas 37 e 42)
-vag_decode_block	BOOT	skipped: libwave shipped to developers only as a compiled object, so the game's original source most likely held it as a prebuilt object too; stays asm (2026-12-04). Last attempt: GCC: 18 palavras, flags em s3 em vez de s1: o sched1 adianta a carga de in[1]; 2688 ordens de declaração (rodadas 38 e 42)
-sceCccDecodeUTF8	BOOT	GCC: 24 palavras, c em a0 na alocação global deixa s em a3; o gancho em set_preference dá 16 mas perde 53 funções (rodada 42)
-_sbrk	BOOT	GCC: 18 palavras, if-conversion do ce2 sobe ret = -1 antes do desvio; desligar perde 25-68 funções (rodada 42)
+# Functions that do not match because of a known limitation (docs/matching.md, "Non-correctable"). One per line:
+# function<TAB>module<TAB>reason. tools/asm_queue.py drops these from the queue; add the ones you confirm.
+duel_req_mill	libduel_eng	9 words: p/n in swapped registers; 1680 declaration orders (round 8); pragma sweep / permuter had no effect (round 42)
+dd_chr_attach_mtx	libduel_draw	20 words: only the move a3,a2 copy of id is missing; the redundant cast in the loop fixed the size; ~100k candidates from tools/permute.py (round 39); pragma sweep / permuter had no effect (round 42)
+dd_info_stats	libduel_draw	4 words: volatile reads of si[2]/si[5]/si[7]; ~800 combinations, none below 4 (round 27); pragma sweep / permuter had no effect (round 42)
+duel_0883449C	libduel_eng	5 words: the sum of z comes out after the multiplication of (p & 1); event word in an inline helper (round 33); pragma sweep / permuter had no effect (round 42)
+duel_088C6BC8	libduel_eng	54 words: register rotation p/ban/grave; types, order and 1500 mutations had no effect (round 22); pragma sweep / permuter had no effect (round 42)
+duel_field_controller	libduel_eng	101 words: blocks {p, cur, base} and {ef, src, &slot} swapped (p always in $s5, original $s2) (round 33); pragma sweep / permuter had no effect (round 42)
+st_chr_step_value	libstory	10 words: level/table registers; 288 orders × types (round 23); pragma sweep / permuter had no effect (round 42)
+dd_fx_shatter_update	libduel_draw	41 words, all in the loop that builds the shards: constants 0.4921875/14.67 in a0/v1 and scheduling of 15.5 * j (round 33); pragma sweep / permuter had no effect (round 42)
+duel_08846584	libduel_eng	253 words with identical structure: ap and the st pointer swapped, add/n/h permutation in the attacker part; 840 samples (round 35); pragma sweep / permuter had no effect (round 42)
+wave_thread	BOOT	skipped: libwave shipped to developers only as a compiled object, so the game's original source most likely held it as a prebuilt object too; stays asm (2026-12-04). Last attempt: GCC: 12 words, the move s2,s0 copy of off is missing; ~15 loop shapes; maybe insert_temp of GCC 3.4 loop.c (rounds 37 and 42)
+vag_decode_block	BOOT	skipped: libwave shipped to developers only as a compiled object, so the game's original source most likely held it as a prebuilt object too; stays asm (2026-12-04). Last attempt: GCC: 18 words, flags in s3 instead of s1: sched1 hoists the load of in[1]; 2688 declaration orders (rounds 38 and 42)
+sceCccDecodeUTF8	BOOT	GCC: 24 words, c in a0 in the global allocation leaves s in a3; the hook in set_preference gives 16 but loses 53 functions (round 42)
+_sbrk	BOOT	GCC: 18 words, the ce2 if-conversion hoists ret = -1 before the branch; turning it off loses 25-68 functions (round 42)
 
 wave_ch_decode_vag	BOOT	skipped: libwave shipped to developers only as a compiled object, so the game's original source most likely held it as a prebuilt object too; stays asm (2026-12-04).
 wave_ch_copy_pcm	BOOT	skipped: libwave shipped to developers only as a compiled object, so the game's original source most likely held it as a prebuilt object too; stays asm (2026-12-04).

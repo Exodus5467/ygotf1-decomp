@@ -245,7 +245,7 @@ int duel_088C0668(int id)
     return 0;
 }
 
-/* the || return; is the trigger of the dead copies after b (docs/matching.md, rodada 19) */
+/* the || return; is the trigger of the dead copies after b (docs/matching.md, round 19) */
 void duel_088C07FC(unsigned int p, int z, int c)
 {
     int q;

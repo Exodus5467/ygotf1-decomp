@@ -66,8 +66,8 @@ static inline LlEntry *ll_entry_at(LimitList *l, unsigned int t, unsigned short 
     return &l->list[t][i];
 }
 
-/* `switch (ll.state) { case 7: return; }`: o return de case é alvo de desvio e faz o mwcc manter a cópia morta do
-   `li a0,4` depois do `b`, como o original (docs/matching.md, rodada 19); menu num switch com case 3/5 */
+/* `switch (ll.state) { case 7: return; }`: the case return is a branch target and makes mwcc keep the dead copy of
+   `li a0,4` after the `b`, like the original (docs/matching.md, round 19); menu in a switch with case 3/5 */
 /* 0x08806490: export */
 void limitlist_draw(void)
 {

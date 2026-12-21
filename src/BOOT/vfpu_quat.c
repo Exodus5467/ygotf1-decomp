@@ -132,7 +132,7 @@ Vec4 *sceVfpuQuaternionFromMatrix(Vec4 *out, Mat4 *m);
 #endif
 
 #ifndef __MWERKS__ /* PSP: vfpu_quat_gcc.c. ya and yb are set in both branches: one variable each at function level,
-   as in the original (a global pseudo; per-branch locals move the $f registers, docs/build.md rodada 42) */
+   as in the original (a global pseudo; per-branch locals move the $f registers, docs/build.md round 42) */
 
 /* Euler angles of q for q = qz * qy * qx; near the poles (|sin y| > 0.99995) z is 0. w = 0. */
 Vec4 *sceVfpuQuaternionToRotZYX(Vec4 *out, Vec4 *q)

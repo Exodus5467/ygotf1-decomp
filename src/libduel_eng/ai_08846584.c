@@ -44,10 +44,10 @@ void duel_0884DAF0(int a, int b);
 
 /* act[k].pad14: 0 base ATK, 1 base DEF, 2 ATK, 3 DEF (>= 0), 4 attribute, 5 level, 6/7 destroyed flags (duel_run_duel_routine_with_second_argument_zero) */
 
-#ifdef NON_MATCHING /* 264 palavras (rodada 25): estrutura idêntica ao asm (fd.py --struct 0 linhas); só coloração: ap/k/st/pk ficam em s3/s5/s2/s4 no original e em s2/s4/s3/s5 aqui (ordem e tipo das declarações não resolvem: hill.py chega a 240).
-   Rodada 35: o último laço conta em i (não em k) e, com esta ordem das declarações, k e pk ficam certos (s5/s4): 253 palavras; falta ap/st
-   (s3/s2) e a permutação de add/n/h no trecho do atacante; cópias dos parâmetros com cast redundante e contador próprio no 1º laço, 240
-   sorteios + 600 passos de subida (build/tmp/mA/ehill.py), não passam de 253 */
+#ifdef NON_MATCHING /* 264 words (round 25): structure identical to the asm (fd.py --struct 0 lines); only coloring: ap/k/st/pk are in s3/s5/s2/s4 in the original and in s2/s4/s3/s5 here (declaration order and type do not solve it: hill.py reaches 240).
+   Round 35: the last loop counts in i (not in k) and, with this declaration order, k and pk come out right (s5/s4): 253 words; still missing ap/st
+   (s3/s2) and the add/n/h permutation in the attacker section; parameter copies with a redundant cast and a counter of its own in the 1st loop, 240
+   draws + 600 climbing steps (build/tmp/mA/ehill.py), do not get below 253 */
 /* mode: 0 simulation, 1 real battle, >= 2 also shows the cards that apply; view: take the stats from duel_w_08913CF4 */
 void duel_08846584(int mode, int view)
 {

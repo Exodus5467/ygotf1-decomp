@@ -519,7 +519,7 @@ void dt_flight_window_input(PadBits *pad)
                 p->top = top - page;
             else
                 p->top = 0;
-        } else if ((pad->rep & 0x40) && (int)(page * rows) - -top < p->list->count /* - -: ordem do addu */) {
+        } else if ((pad->rep & 0x40) && (int)(page * rows) - -top < p->list->count /* - -: order of the addu */) {
             p->top = top + page;
         }
     }

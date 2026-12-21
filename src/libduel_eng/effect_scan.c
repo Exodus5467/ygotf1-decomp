@@ -301,8 +301,8 @@ int duel_slot_e12e0(unsigned int p, int z, int id, unsigned int q)
 }
 
 /* Entries on zone z of p placed by card id of player q, source not negated. */
-/* sp e sz por cast (unsigned char), não por `& 0xFF`: com a máscara o mwcc trata sp como temporário e o colore por
-   último (sempre no $s mais alto, em qualquer ordem de declaração); com o cast ele segue a ordem das declarações. */
+/* sp and sz by cast (unsigned char), not by `& 0xFF`: with the mask mwcc treats sp as a temporary and colors it
+   last (always in the highest $s, in any declaration order); with the cast it follows the declaration order. */
 int duel_slot_e1390(unsigned int p, int z, int id, unsigned int q)
 {
     unsigned int e = duel.players[p & 1].field[z].effects;

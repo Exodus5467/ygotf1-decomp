@@ -41,7 +41,7 @@ void *sceVfpuMemcpy(void *dst, const void *src, unsigned int n)
 {
     /* the SDK's GCC: C around one asm per alignment of src. The asms also clobber $9: without it global_alloc
        puts the uncached pointer in t1 and regrename the 0x40000000 in t2, the reverse of the original
-       (docs/build.md, rodada 43) */
+       (docs/build.md, round 43) */
     unsigned char *d = dst;
     const unsigned char *s = src;
     unsigned int u;
@@ -818,7 +818,7 @@ void *sceVfpuMemset(void *dst, int c, unsigned int n)
 #else
 void *sceVfpuMemset(void *dst, int c, unsigned int n)
 {
-    /* the SDK's GCC; the late copies of n and dst (tools/permute.py, rodada 41) put the copy of dst to v0
+    /* the SDK's GCC; the late copies of n and dst (tools/permute.py, round 41) put the copy of dst to v0
        before `move v1,t0; ins`, as in the original */
     unsigned int len = n;
     void *r = dst;

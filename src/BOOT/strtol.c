@@ -1,7 +1,7 @@
 // @range 0x088126F8-0x08813108
 // @cc gcc
 /* newlib string to number conversions (stdlib/strtod.c wrappers, strtol.c, strtoll_r.c, strtoul.c, strtoull_r.c)
-   of the Sony SDK libc. Compiled by the SDK's GCC (tools/psp_gcc.sh; docs/build.md, "Trilha GCC"): the functions
+   of the Sony SDK libc. Compiled by the SDK's GCC (tools/psp_gcc.sh; docs/build.md, "GCC track"): the functions
    below are the newlib 1.13.0 sources and match byte for byte. The SDK's newlib fetches the reentrancy structure
    through __getreent (heap_get_current), and its errno is the structure's first word. */
 

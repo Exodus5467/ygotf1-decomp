@@ -1,6 +1,6 @@
 // @cc gcc -D__DYNAMIC_REENT__ -Iinclude/newlib-1.12.0/libc/include -Iinclude/newlib-1.12.0/libm/math -fno-builtin -Iinclude/newlib-1.12.0/libm/common
 /* newlib 1.12.0 libm/common/sf_copysign.c (copysignf), written from the asm in newlib's text (the file is not in
-   include/newlib-1.12.0), compiled by the SDK's GCC (tools/psp_gcc.sh; docs/build.md, "Trilha GCC"): it is the original byte
+   include/newlib-1.12.0), compiled by the SDK's GCC (tools/psp_gcc.sh; docs/build.md, "GCC track"): it is the original byte
    for byte (`@gcc` range of libm.c). The PC port uses the C kept in libm.c. */
 
 #ifdef __mips__

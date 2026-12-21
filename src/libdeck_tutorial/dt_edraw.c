@@ -723,7 +723,7 @@ void *dt_draw_counts(void *list)
     int i;
     unsigned short x;
     DtRect r;
-#ifdef __MWERKS__ /* declaração só para o matching; o port usa o protótipo do arquivo */
+#ifdef __MWERKS__ /* declaration only for matching; the port uses the file's prototype */
     extern void *dt_draw_count(void *list, unsigned short x, DtRect *r, unsigned short ndig, int value);
 #endif
 

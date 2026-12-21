@@ -402,8 +402,8 @@ int duel_act_e30c0(DuelAct *a)
 }
 
 /* What activation a waits for before it resolves (0: nothing, 1, 2, 4, 6: kinds of choice). */
-/* O `return A && B;` do case 0x162B é o gatilho do modo sem limpeza desta função (os dois testes desviam direto para
-   o epílogo com o 0 já em v0): com ele aparecem as cópias mortas da 1ª instrução de cada case alcançado por beql. */
+/* The `return A && B;` of case 0x162B is the trigger of the no-cleanup mode of this function (both tests branch straight to
+   the epilogue with the 0 already in v0): with it the dead copies of the 1st instruction of each case reached by beql appear. */
 int duel_act_e3920(DuelAct *a)
 {
     int i;
@@ -995,7 +995,7 @@ int duel_act_e50ec(DuelAct *a)
     int i;
 
     for (i = 0; i < a->n_targets; i++) {
-#ifdef __MWERKS__ /* declaração só para o matching; o port usa o protótipo do arquivo */
+#ifdef __MWERKS__ /* declaration only for matching; the port uses the file's prototype */
         extern int duel_act_target(DuelAct *, int);
 #endif
         int t = duel_act_target(a, i);

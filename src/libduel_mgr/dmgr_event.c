@@ -279,8 +279,8 @@ int dmgr_cutin_card(int kind, int chr, int card)
     return 0;
 }
 
-/* `else return;` nos testes do bgm atual: um return alvo de desvio no meio da função faz o mwcc manter as cópias
-   mortas da 1ª instrução dos destinos depois de cada b??l, como o original; `score > 1` (não `>= 2`) dá o slti at */
+/* `else return;` in the current bgm tests: a branch-target return in the middle of the function makes mwcc keep the dead
+   copies of the 1st instruction of the targets after each b??l, like the original; `score > 1` (not `>= 2`) gives the slti at */
 void dmgr_bgm_mood_update(void)
 {
     DmgrSeq *q = &dmgr.seq;
@@ -430,8 +430,8 @@ void dmgr_cutin_show(int on)
     }
 }
 
-/* o `return` depois do if (gs->kind != 2) {...} é alvo de desvio no meio da função: com ele o mwcc mantém as cópias
-   mortas depois dos b??l (lbu/lhu/sh repetidos) e os bgezl com o sh copiado, como o original */
+/* the `return` after the if (gs->kind != 2) {...} is a branch target in the middle of the function: with it mwcc keeps the dead
+   copies after the b??l (repeated lbu/lhu/sh) and the bgezl with the copied sh, like the original */
 void dmgr_ev_start(int *args)
 {
     DmgrSeq *q = &dmgr.seq;

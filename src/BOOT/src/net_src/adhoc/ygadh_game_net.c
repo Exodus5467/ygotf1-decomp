@@ -344,8 +344,8 @@ void YgAdh_Game_ReqTrans128(unsigned char *dst, unsigned char *src, int size)
     x->ready = 0;
 }
 
-/* Forma que bate (rodada 33): origem em `p` e o produto size * i numa variável que já existe (`done`) antes da
-   soma; com a expressão direta o mwcc põe o termo invariante como primeiro operando do addu. */
+/* Shape that matches (round 33): origin in `p` and the product size * i in a variable that already exists (`done`) before the
+   sum; with the direct expression mwcc puts the invariant term as the first operand of the addu. */
 /* Exported: one step of the chunked transfer; returns 1 when every player has every chunk. */
 int YgAdh_Game_ActTrans128(void)
 {

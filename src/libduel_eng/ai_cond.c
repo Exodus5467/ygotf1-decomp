@@ -126,7 +126,7 @@ int duel_ai_0881E27C(DuelAct *a)
 
     if (z >= 0) {
         atk = duel_field_base_atk(1 - a->player, z) / 2;
-        /* dois retornos de 1 com o 1 do `1 - player` ainda em v0 (modo sem limpeza); `lp <= atk` dá o slt at */
+        /* two returns of 1 with the 1 of `1 - player` still in v0 (no-cleanup mode); `lp <= atk` gives the slt at */
         if (duel.players[(1 - a->player) & 1].lp <= atk) {
             return 1;
         }

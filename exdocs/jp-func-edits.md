@@ -104,142 +104,142 @@ of one function with relocations masked, and the same against the `check_file.py
 - Still asm, reasons in `jp_todo.txt`: f_hud3 (`fld_hud_clock_draw_b` rewritten in JP), menu_widget (label table data), crt0_gcc.
   The `N-1/N` entries already C were removed from `jp_todo.txt`.
 
-## Atualização 2026-12-01: 680/783 (sem o region_loop)
+## Update 2026-12-01: 680/783 (without the region_loop)
 
-Feito sem `tools/region_loop.py` (ver `exdocs/jp-loop-unsafe.md`): edição de C, `qualified` só nas entradas afetadas de
-`config/jp/ranges.json`, `splat_config.py` só nos módulos afetados, gate `build/_check.sh` + `_checkall.sh` (23/23 nas duas regiões).
+Done without `tools/region_loop.py` (see `exdocs/jp-loop-unsafe.md`): C edits, `qualified` only on the affected entries of
+`config/jp/ranges.json`, `splat_config.py` only on the affected modules, gate `build/_check.sh` + `_checkall.sh` (23/23 in both regions).
 
-- Arquivos que já batiam e só esperavam um endereço JP: `gfx` (`sceGuSwapBuffers`), `dk_main` (`dk_heap_mem` 0x08823F90,
-  `dk_scene_data` 0x08823F7C, lidos do `lui/addiu` do JP), `dt_filter` (falso positivo: `dt_profile` só aparece num comentário).
-- Funções que não existem no JP: `fld_bgm_volume` (`f_item`) e `vfpu_memmove` (`vfpu_mem`, cuja parte mwcc fica vazia no JP;
-  `vfpu_mem_gcc` precisou de `qualified` próprio, que dizia "parent vfpu_mem is asm").
-- Constantes: `dd_card_declare` (largura 200, como `ll_menu`), `ai_cond6` (`duel_ai_cards` tem 0x100 entradas, JP 0x08905C90),
-  `t_fdlobby` (`TSUB()` nos números de sub-tela), `ds_sortmenu`/`sc_sort` (`ds/sc_draw_button` sem o argumento de cor no JP).
-- `symbols/jp/BOOT.txt` corrigido pelo `.symtab` do BOOT JP: `sceGuSwapBuffers` em 0x08805AB4 (o region_map tinha posto
-  `gu_draw_buffer_cur` ali), `gu_DrawBuffer` (= `sceGuDrawBuffer`) 0x0880526C -> 0x08805274, `sceGuDebugFlush` 0x0880836C -> 0x0880835C.
-  O `.symtab` JP é a fonte confiável para os nomes/endereços do BOOT; um `region_gen` refeito desfaz essas correções de função
-  (só dados têm `jpaddr:`).
+- Files that already matched and were only waiting for a JP address: `gfx` (`sceGuSwapBuffers`), `dk_main` (`dk_heap_mem` 0x08823F90,
+  `dk_scene_data` 0x08823F7C, read from the JP `lui/addiu`), `dt_filter` (false positive: `dt_profile` only appears in a comment).
+- Functions that do not exist in JP: `fld_bgm_volume` (`f_item`) and `vfpu_memmove` (`vfpu_mem`, whose mwcc part is empty in JP;
+  `vfpu_mem_gcc` needed its own `qualified`, which said "parent vfpu_mem is asm").
+- Constants: `dd_card_declare` (width 200, like `ll_menu`), `ai_cond6` (`duel_ai_cards` has 0x100 entries, JP 0x08905C90),
+  `t_fdlobby` (`TSUB()` in the sub-screen numbers), `ds_sortmenu`/`sc_sort` (`ds/sc_draw_button` without the color argument in JP).
+- `symbols/jp/BOOT.txt` corrected from the JP BOOT `.symtab`: `sceGuSwapBuffers` at 0x08805AB4 (region_map had put
+  `gu_draw_buffer_cur` there), `gu_DrawBuffer` (= `sceGuDrawBuffer`) 0x0880526C -> 0x08805274, `sceGuDebugFlush` 0x0880836C -> 0x0880835C.
+  The JP `.symtab` is the reliable source for the BOOT names/addresses; a redone `region_gen` undoes these function corrections
+  (only data has `jpaddr:`).
 
-## Atualização 2026-12-01 (2): 691/783, famílias das telas de deck
+## Update 2026-12-01 (2): 691/783, the deck screen families
 
-As quatro telas de deck (`dk_` editor, `ds_` troca, `dt_` tutorial, `sc_` seleção de cartas) são quase cópias; a mesma
-diferença JP se repete em cada uma. Mesmo fluxo sem o region_loop.
+The four deck screens (`dk_` editor, `ds_` swap, `dt_` tutorial, `sc_` card selection) are almost copies; the same
+JP difference repeats in each one. Same flow without the region_loop.
 
-- `*_draw_help` (`dk/ds/sc_parts`): a caixa de ajuda de 0xBC que o `dt_parts` já tinha.
-- `*_draw_word_bar` (`dk/ds/dt/sc_word`): JP enche `progress * 0xA2 / 1000` com mínimo 4 (US `progress * 0x9A / 1000 + 8`);
-  `dk/dt_draw_word_win` cursor de altura 0xE; `DkWordWin` de 0x44 bytes no JP (`sizeof` em vez do literal 0x54).
-- `*_draw_info` (`ds_draw`, `sc_info`; também `dk_cards`, `dt_edraw`, que seguem em asm por outras funções): JP não liga a
-  fonte matricial no nome e imprime o tipo logo depois dele, com `YgFont_PrintLine64` (sem `+ 0x40`, sem Fit).
-- `ds/sc_draw_button` sem o argumento de cor no JP (`t.color` fica 0): `ds_icons`, `sc_info` e os chamadores
-  (`*_action`, `*_fmenu`, `*_sort*`; `ds/sc_draw_action_item` no JP não acinzenta).
-- `sc_draw_title`: `YgFont_PrintLine64` em vez de `PrintLineFit64`, largura 0x3D80. O `check_file` mascara alvos de `jal`;
-  só o link mostrou a troca de import.
-- Ainda em asm nessas famílias, com diferenças de 100 a 280 palavras: `*_draw_row(_small)`, `*_fmenu_open/draw_values`,
+- `*_draw_help` (`dk/ds/sc_parts`): the 0xBC help box that `dt_parts` already had.
+- `*_draw_word_bar` (`dk/ds/dt/sc_word`): JP fills `progress * 0xA2 / 1000` with a minimum of 4 (US `progress * 0x9A / 1000 + 8`);
+  `dk/dt_draw_word_win` cursor of height 0xE; `DkWordWin` of 0x44 bytes in JP (`sizeof` instead of the literal 0x54).
+- `*_draw_info` (`ds_draw`, `sc_info`; also `dk_cards`, `dt_edraw`, which stay in asm because of other functions): JP does not turn on the
+  matrix font for the name and prints the type right after it, with `YgFont_PrintLine64` (no `+ 0x40`, no Fit).
+- `ds/sc_draw_button` without the color argument in JP (`t.color` stays 0): `ds_icons`, `sc_info` and the callers
+  (`*_action`, `*_fmenu`, `*_sort*`; `ds/sc_draw_action_item` in JP does not gray out).
+- `sc_draw_title`: `YgFont_PrintLine64` instead of `PrintLineFit64`, width 0x3D80. `check_file` masks `jal` targets;
+  only the link showed the import swap.
+- Still in asm in these families, with differences of 100 to 280 words: `*_draw_row(_small)`, `*_fmenu_open/draw_values`,
   `*_action_step2`, `*_action_mark_open`, `*_layout_scroll`, `dk/dt_move`, `dk_help`, `dt_lesson`, `sc_input_mark`.
 
-## Atualização 2026-12-01 (3): 706/783, dados diferentes e constantes (sem o region_loop)
+## Update 2026-12-01 (3): 706/783, different data and constants (without the region_loop)
 
-Mesmo fluxo sem o loop (`_qual.py`, `_regen2.sh`, gate `_check.sh` + `_checkall.sh`; scripts em `build/`, gitignored).
-Helper novo (scratch, `build/_jpf.sh MODULE FILE FUNC [ctx]`): diff unificado do original JP contra a compilação `-DREGION_JP` de
-uma função, com os operandos relocados mascarados e a lista de chamadas do original por nome.
+Same flow without the loop (`_qual.py`, `_regen2.sh`, gate `_check.sh` + `_checkall.sh`; scripts in `build/`, gitignored).
+New helper (scratch, `build/_jpf.sh MODULE FILE FUNC [ctx]`): unified diff of the JP original against the `-DREGION_JP` compilation of
+a function, with the relocated operands masked and the original's call list by name.
 
-- **Dados diferentes (8 arquivos)**: `dk_draw` (JP não tem `dk_title_x`; `@data` vazio mapeia a<b iguais, `splat_config.py` pula
-  o `@data` vazio), `rv_menu` (`rv_menu_items[1]`), `ca_index` (alfabeto de 26 letras), `modmgr` (`SYSTEM_MODULES` 5 e 6 com 0,0),
-  `shop_main` (`shop/all.ehp`), `dd_chr_models2/3` (poses de repouso de chr19/chr40), `menu_widget` (um idioma só: 4 textos, sem
-  `YgFont_GetFontSizeFit64`). O mapa de dados por âncoras estava errado em `dk_draw` e `menu_widget` (início do bloco no JP achado
-  pelos bytes); em `dmgr_partner` e `t_partner` o início do `@data` sobe porque a tabela de nomes de arquivo tem 32 entradas no JP
-  (38 no US): `names[38][0x40]` local ou global vira `[32]` e o bloco `d_menu_partner_*` some.
-- **Constantes**: `JPV(us, jp)` em `region.h`. `Ms_UtilityInit` modo 5/6 -> 4/5 (o JP reaproveita o `4` do `switch`), passo do menu de
-  opções 3 -> 2 (`first`, `tcfg_create`, `opt_init`), `fbm_update`, espaçamento das setas 68 -> 48 (`tcfg_arrows`).
-  `SLOT_RECIPE_OFF`/`sizeof(PlayerSlot)` no `duel_finish` (e `duel_deck_stats_cur` ganhou `jpaddr:0x0891A330`); `DMGR_GS_SIZE` 0x700 em
-  `dmgr_main` (já tem 22/23; falta `dmgr_voices_load`); buffers `name[DECK_NAME_LEN]` nos `*_draw_deck`.
-- **Estrutura**: `dd_ev_36()` não é chamada no fim de `dd_ev_03/49`; `tcfg_update` sem o caso especial do passo 3 (JP decrementa e
-  só então testa a língua); `YgAdh_Init` sem zerar `net_umd_count/net_pad_count`; `t_menu` com `x/w` do ramo "não japonês" 180/160
-  e o ramo do menu principal `x=160 w=160 y=50 h=26`.
-- **Janelas de mensagem** (`t_msg`, `f_msg`, `shop_msgwin`, `tut_text`: mesmas funções, mesmos números de palavras): no JP `gap` é
-  sempre 1 (sem o `switch (YgSys_GetSaleZone())`) e a soma é `i * 1`; ordem dos locais `flags` depois de `i, y, extra` no shop. Falta
-  `*_draw` (189 palavras) e `*_paginate`/`measure` (74): reescritos, mesmos em quatro arquivos.
-- **Não explicado**: `t_fddraw` bate 8/8 no `check_file`, mas qualificado o link JP desloca o `.data` em 0x170 (os rodatas e o `@data`
-  têm o mesmo tamanho do US). Fica em `jp_todo.txt`.
-- **Reescritos (ficam em asm)**: `net_main` (`YgAdh_Update`: outra máquina de estados), `dd_help_window`/`dd_help_launch`/`dd_help_index`
-  (janela de ajuda), `t_lang` (`tlang_update`), `cardinfo`/`cardlist`/`font`, `dmgr_result`, `drec_draw`, `f_egg`, `f_pdamenu`,
+- **Different data (8 files)**: `dk_draw` (JP has no `dk_title_x`; empty `@data` maps equal a<b, `splat_config.py` skips
+  the empty `@data`), `rv_menu` (`rv_menu_items[1]`), `ca_index` (26-letter alphabet), `modmgr` (`SYSTEM_MODULES` 5 and 6 with 0,0),
+  `shop_main` (`shop/all.ehp`), `dd_chr_models2/3` (rest poses of chr19/chr40), `menu_widget` (a single language: 4 texts, no
+  `YgFont_GetFontSizeFit64`). The anchor-based data map was wrong in `dk_draw` and `menu_widget` (start of the block in JP found
+  from the bytes); in `dmgr_partner` and `t_partner` the start of `@data` moves up because the file-name table has 32 entries in JP
+  (38 in US): a local or global `names[38][0x40]` becomes `[32]` and the `d_menu_partner_*` block disappears.
+- **Constants**: `JPV(us, jp)` in `region.h`. `Ms_UtilityInit` mode 5/6 -> 4/5 (JP reuses the `4` of the `switch`), step of the options
+  menu 3 -> 2 (`first`, `tcfg_create`, `opt_init`), `fbm_update`, arrow spacing 68 -> 48 (`tcfg_arrows`).
+  `SLOT_RECIPE_OFF`/`sizeof(PlayerSlot)` in `duel_finish` (and `duel_deck_stats_cur` got `jpaddr:0x0891A330`); `DMGR_GS_SIZE` 0x700 in
+  `dmgr_main` (already 22/23; `dmgr_voices_load` is missing); `name[DECK_NAME_LEN]` buffers in the `*_draw_deck`.
+- **Structure**: `dd_ev_36()` is not called at the end of `dd_ev_03/49`; `tcfg_update` without the special case of step 3 (JP decrements and
+  only then tests the language); `YgAdh_Init` without zeroing `net_umd_count/net_pad_count`; `t_menu` with `x/w` of the "non-Japanese" branch 180/160
+  and the main menu branch `x=160 w=160 y=50 h=26`.
+- **Message windows** (`t_msg`, `f_msg`, `shop_msgwin`, `tut_text`: same functions, same word counts): in JP `gap` is
+  always 1 (no `switch (YgSys_GetSaleZone())`) and the sum is `i * 1`; order of the `flags` locals after `i, y, extra` in shop. Still missing
+  `*_draw` (189 words) and `*_paginate`/`measure` (74): rewrites, the same in four files.
+- **Unexplained**: `t_fddraw` matches 8/8 in `check_file`, but once qualified the JP link shifts `.data` by 0x170 (the rodatas and `@data`
+  have the same size as US). Stays in `jp_todo.txt`.
+- **Rewrites (stay in asm)**: `net_main` (`YgAdh_Update`: another state machine), `dd_help_window`/`dd_help_launch`/`dd_help_index`
+  (help window), `t_lang` (`tlang_update`), `cardinfo`/`cardlist`/`font`, `dmgr_result`, `drec_draw`, `f_egg`, `f_pdamenu`,
   `dd_duel_options`/`t_cfgdraw` (`draw`/`row`/`text`).
 
-## Atualização 2026-12-01 (4): 707/783 (tier 4)
+## Update 2026-12-01 (4): 707/783 (tier 4)
 
-- **t_fdvscpu** em C: os números de sub-tela do `title.sub` e dos `next_sub` são um a menos a partir do 4 (`TSUB`); a tela de entrada
-  (`case 0` de `tfd_draw`) não desenha nada; `TFdDeckFlags` está 16 bytes antes (`JPV(0xA8C, 0xA7C)`); `tfd_rule_item` desenha o
-  número em `x + 5` e o orden dos locais é `n, tx, ty, id, t, name, lit, f`. O mapa de rodata começa 4 bytes depois (a primeira palavra
-  é da tabela do `t_fdnet`, que o JP tem uma entrada maior).
-- **f_bag** 27/28 (`BAG_LANG()` = 0 no JP: só o ramo japonês; `fbag_tab_draw_off` desenha duas tiras `fld_draw_cell1`; `fbag_item0_draw`
-  calcula `(y + 1) * 64` uma vez; `fbag_item1_draw` usa `cursor_w - 0x21` direto de `field_bag`; `fbag_help` sem o teste `sel >= 0`;
-  `fbag_update` sem o botão 0x8000 na aba 2; `fbag_draw` usa `fbag_tabs_jp` no lugar). Falta `fbag_open`: a forma bate (título
-  centralizado depois do create com `240.0f - 0.5f * w`, aba sem `switch` de língua), mas o mwcc guarda o `-1` das cores num registrador
-  salvo extra (s0 livre depois do `st`) e o original não; permutar locais/pragmas não resolveu (melhor: 110 palavras).
-- **dd_duel_options** 17/19: `opt_update` (`first = JPV(3, 2)`, o ramo de subir sem o caso `== 3` e com o teste de língua), `opt_text`
-  (sem o centralizar). Faltam `opt_draw` (713 palavras) e `opt_row` (239): reescritos.
+- **t_fdvscpu** in C: the sub-screen numbers of `title.sub` and of the `next_sub` are one lower from 4 on (`TSUB`); the entry screen
+  (`case 0` of `tfd_draw`) draws nothing; `TFdDeckFlags` is 16 bytes earlier (`JPV(0xA8C, 0xA7C)`); `tfd_rule_item` draws the
+  number at `x + 5` and the order of the locals is `n, tx, ty, id, t, name, lit, f`. The rodata map starts 4 bytes later (the first word
+  belongs to the `t_fdnet` table, which is one entry larger in JP).
+- **f_bag** 27/28 (`BAG_LANG()` = 0 in JP: only the Japanese branch; `fbag_tab_draw_off` draws two `fld_draw_cell1` strips; `fbag_item0_draw`
+  computes `(y + 1) * 64` once; `fbag_item1_draw` uses `cursor_w - 0x21` straight from `field_bag`; `fbag_help` without the `sel >= 0` test;
+  `fbag_update` without the 0x8000 button on tab 2; `fbag_draw` uses `fbag_tabs_jp` instead). `fbag_open` is missing: the shape matches (title
+  centered after the create with `240.0f - 0.5f * w`, tab without a language `switch`), but mwcc keeps the `-1` of the colors in an extra
+  saved register (s0 free after the `st`) and the original does not; permuting locals/pragmas did not solve it (best: 110 words).
+- **dd_duel_options** 17/19: `opt_update` (`first = JPV(3, 2)`, the up branch without the `== 3` case and with the language test), `opt_text`
+  (without the centering). `opt_draw` (713 words) and `opt_row` (239) are missing: rewrites.
 
-## Atualização 2026-12-01 (5): 712/783 (tier 1: só dados)
+## Update 2026-12-01 (5): 712/783 (tier 1: data only)
 
-- Cinco arquivos já tinham texto idêntico e só o `@data` mudava de lugar/tamanho: bastou mapear o bloco de dados em `ranges.json`
-  (`build/_finddata.py MODULE US_START US_END` acha o endereço JP pelos bytes do início e do fim; `build/_mapdata.py` grava as chaves).
-  `f_chr` (JP começa em 0x8839A98, o preenchimento de alinhamento antes do `field_chr_flat_ofs` é 8 bytes), `f_face`, `ehf_cmd`
-  (0x28 no JP), `html_url` (JP tem 2 URLs: `dl/` e `konami.co.jp`; `case 1..6` e `default` usam a segunda) e `cip`
-  (JP só tem os arquivos `_j` e `_e`; `lg_apchCIPName`/`mName` = `{j, e, j, j, j, j}`).
-- `dk_mode`: mapear o bloco (0x1C8 em 0x882271C) não basta, `dk_set_mode` é uma reescrita (small); revertido.
-- `f_date`: o JP não tem `fdate_text_us` (bloco de dados 0x14, sem a tabela de sufixos), e `fdate_draw` é reescrita pequena.
+- Five files already had identical text and only `@data` moved place/size: mapping the data block in `ranges.json` was enough
+  (`build/_finddata.py MODULE US_START US_END` finds the JP address from the bytes at the start and end; `build/_mapdata.py` writes the keys).
+  `f_chr` (JP starts at 0x8839A98, the alignment padding before `field_chr_flat_ofs` is 8 bytes), `f_face`, `ehf_cmd`
+  (0x28 in JP), `html_url` (JP has 2 URLs: `dl/` and `konami.co.jp`; `case 1..6` and `default` use the second) and `cip`
+  (JP only has the `_j` and `_e` files; `lg_apchCIPName`/`mName` = `{j, e, j, j, j, j}`).
+- `dk_mode`: mapping the block (0x1C8 at 0x882271C) is not enough, `dk_set_mode` is a rewrite (small); reverted.
+- `f_date`: JP has no `fdate_text_us` (0x14 data block, without the suffix table), and `fdate_draw` is a small rewrite.
 
-## Atualização 2026-12-01 (6): 716/783, janelas de mensagem (tier 2)
+## Update 2026-12-01 (6): 716/783, message windows (tier 2)
 
-`t_msg`, `f_msg`, `shop_msgwin` e `tut_text` em C (mesmas quatro funções, mesma receita; gate 23/23 nas duas regiões).
+`t_msg`, `f_msg`, `shop_msgwin` and `tut_text` in C (same four functions, same recipe; gate 23/23 in both regions).
 
-- **paginate/measure**: o JP não pula o espaço depois da quebra (sem `YgSys_wcslen`, sem `count++`); ordem dos locais `pos, i, flags`
-  (`c, i, flags` no shop) para os registradores saírem `flags=s2, i=s3, pos=s4`.
-- **layout/place (relayout)**: estilo misto do original: o início usa `tmsg.x` direto (global), o laço usa `m->line[i]`. Forma que bate:
-  `i = 0; if (G.nlines > 0) { do { ...; i++; } while (i < m->nlines); }` com `int i` declarado antes de `flags`, e `y += i` (sem `gap`).
-  O `shop_msg_layout/place` já batiam só com `gap = 1`.
-- **draw (190 palavras)**: o JP não tem o `switch (YgSys_GetSaleZone())` do laço; usa `l->y`/`l->h` direto (sem `y`/`h` locais),
-  `off = (int)(page * ((1.0f + fh) * nlines))` e, quando `off > 0`, `adj = -((unsigned short)YgFont_GetStrBoxSize(w<<6, (off+2)<<6, text) >> 6)`
-  (o `YgFont_GetStrBoxSize` é um import de libehsys, declarado no próprio arquivo). Condição do scissor: `l->y + l->h + 1 < 0x110 ? l->h + 1 : 0x110 - l->y`.
-- Scratch (gitignored): `build/_msgjp.py`, `build/_wrapjp.py FILE FUNC NEWFILE` (embrulha a função em `#ifdef REGION_JP ... #else ... #endif`).
+- **paginate/measure**: JP does not skip the space after the break (no `YgSys_wcslen`, no `count++`); order of the locals `pos, i, flags`
+  (`c, i, flags` in shop) so the registers come out `flags=s2, i=s3, pos=s4`.
+- **layout/place (relayout)**: mixed style of the original: the start uses `tmsg.x` directly (global), the loop uses `m->line[i]`. Shape that matches:
+  `i = 0; if (G.nlines > 0) { do { ...; i++; } while (i < m->nlines); }` with `int i` declared before `flags`, and `y += i` (no `gap`).
+  `shop_msg_layout/place` already matched with only `gap = 1`.
+- **draw (190 words)**: JP has no `switch (YgSys_GetSaleZone())` in the loop; it uses `l->y`/`l->h` directly (no `y`/`h` locals),
+  `off = (int)(page * ((1.0f + fh) * nlines))` and, when `off > 0`, `adj = -((unsigned short)YgFont_GetStrBoxSize(w<<6, (off+2)<<6, text) >> 6)`
+  (`YgFont_GetStrBoxSize` is a libehsys import, declared in the file itself). Scissor condition: `l->y + l->h + 1 < 0x110 ? l->h + 1 : 0x110 - l->y`.
+- Scratch (gitignored): `build/_msgjp.py`, `build/_wrapjp.py FILE FUNC NEWFILE` (wraps the function in `#ifdef REGION_JP ... #else ... #endif`).
 
-## Atualização 2026-12-01 (7): 720/783, janela de ajuda do duelo (tier 2)
+## Update 2026-12-01 (7): 720/783, duel help window (tier 2)
 
-`dd_help_launch`, `dd_help_window`, `dd_help_index` e `dd_help_scene` em C. A ajuda do JP não ramifica por idioma:
-- `hl_allowed` não existe no JP: o corpo (modo 5/6/8, rede, duelo em dupla, cutin) está inline em `hl_open`, sem a checagem de
-  `DuelSetting` nem o `YgSys_xDuel_IsBusy`; `hl_update` não chama `dd_mode_set_flag(0)`.
-- fontes (`help_font_flags`, `hidx_font`, `hscene_top_font`, `hguide_font`): `SetRubyCharFlg(1/0)` direto, sem o `if (GetSaleZone()==0)`
-  (em `hidx_font` o teste fica no fim, depois do `SetDefaultColor`).
-- `hidx_*`: larguras sem o `+ 1` (`JPV(1, 0)`); `help_draw` e `help_draw_item` com y fixo 6; `hscene_draw_top` e `hguide_draw` usam
-  `YgFont_PrintLine64` (sem Fit) com posições fixas (`hguide_draw` sem o `switch (YgSys_GetLang())`).
-- `dd_help_scene`: o `@rodata` perde a tabela do `switch` (0xD8 -> 0xC0), mapa de rodata novo em `ranges.json`.
-- `dd_pad_guide`: `guide_caption` usa `YgFont_PrintLine64(px, py, 480 - px)`; `guide_draw` ainda não bate (118 linhas de diff: o JP
-  calcula `mw = max(w)`, `tw = 2*mw`, `th = max(h)` sem gravar nos arrays, e os registradores saem em outra ordem).
-- `t_lang`: `tlang_enter` bate (JP: `hilite_idx = cfg_lang = lang`, sem `-1` nem `cursor`); `tlang_update` é outra máquina de estados (sem o bloco
-  do `blink`, `cfg_lang = r` sem `+ 1`, e o `sub` não vai para 3), ainda em asm. `shop_list_header`/`shop_list_row`: reescritas com posições fixas (~190 palavras).
+`dd_help_launch`, `dd_help_window`, `dd_help_index` and `dd_help_scene` in C. The JP help does not branch on language:
+- `hl_allowed` does not exist in JP: the body (mode 5/6/8, network, tag duel, cutin) is inline in `hl_open`, without the `DuelSetting`
+  check or `YgSys_xDuel_IsBusy`; `hl_update` does not call `dd_mode_set_flag(0)`.
+- fonts (`help_font_flags`, `hidx_font`, `hscene_top_font`, `hguide_font`): `SetRubyCharFlg(1/0)` directly, without the `if (GetSaleZone()==0)`
+  (in `hidx_font` the test stays at the end, after `SetDefaultColor`).
+- `hidx_*`: widths without the `+ 1` (`JPV(1, 0)`); `help_draw` and `help_draw_item` with a fixed y of 6; `hscene_draw_top` and `hguide_draw` use
+  `YgFont_PrintLine64` (no Fit) with fixed positions (`hguide_draw` without the `switch (YgSys_GetLang())`).
+- `dd_help_scene`: `@rodata` loses the `switch` table (0xD8 -> 0xC0), new rodata map in `ranges.json`.
+- `dd_pad_guide`: `guide_caption` uses `YgFont_PrintLine64(px, py, 480 - px)`; `guide_draw` still does not match (118 diff lines: JP
+  computes `mw = max(w)`, `tw = 2*mw`, `th = max(h)` without storing into the arrays, and the registers come out in another order).
+- `t_lang`: `tlang_enter` matches (JP: `hilite_idx = cfg_lang = lang`, no `-1` and no `cursor`); `tlang_update` is another state machine (no
+  `blink` block, `cfg_lang = r` without `+ 1`, and `sub` does not go to 3), still in asm. `shop_list_header`/`shop_list_row`: rewrites with fixed positions (~190 words).
 
-## Atualização 2026-12-01 (8): 740/783, telas de deck (tier 3)
+## Update 2026-12-01 (8): 740/783, deck screens (tier 3)
 
-As quatro telas de deck (`dk`, `ds`, `dt`, `sc`) são clones: uma mesma edição serve nas quatro. Em C agora: `*_action`, `*_fmenu`, `*_cards`/`dt_edraw`/`sc_panes`, `dk_mode`/`dt_mode`,
+The four deck screens (`dk`, `ds`, `dt`, `sc`) are clones: the same edit serves all four. In C now: `*_action`, `*_fmenu`, `*_cards`/`dt_edraw`/`sc_panes`, `dk_mode`/`dt_mode`,
 `dk_move`/`dt_move`, `dk_help`, `dt_lesson`, `dt_text`, `sc_input`.
-- **`*_action_step2`**: o JP não tem o `done` (cases 2/3 não fecham o menu com `ReqestCloseAnim`; o fim é sempre `step = 0; cancelled = accepted = 0`).
-  **`*_action_mark_open`**: sem `def.max_w = 0xF4` (o `item_w = 0xF4` fica).
-- **`*_fmenu_open_values`**: caso 7 com `def->w = 0xA3` (US 0xB7) e sem `pad_l/pad_r += 10`. **`*_draw_fmenu_values`**: sem o recentro de `bx`;
-  `bw = m->def.w - 0xD` é calculado dentro do `if (gim != 0)`; o rótulo usa `PrintLine64((bx+4)<<6, (y-0xF)<<6, (480-(bx+4))<<6)`.
-  `ScWordWin` (sc_fmenu) encolhe 0x10 com `WORD_LEN`: `pad[0x48 - (32 - WORD_LEN) * 2]` e `sizeof` nos `EhHeap_Alloc/memset`.
-- **`*_flight_*`**: janela de destino com largura `0xAE` (US 0xE0) e limite do `tab` `0x57` (US 0x70); em `*_flight_undo` o JP não testa `dst[0] < 2`
-  (`DK_FLIGHT_SRC2_OK`). `dt_cmd_hint`: largura `0x6B` (US 0x93). `dt_win_open`: sem `max_w/max_h`; **o JP chama `YgSys_GetLang`, não `GetSaleZone`**
-  (o `check_file` mascara os `jal`, só o link inteiro pega a troca).
-- **`dk_help`**: cabeçalho com `PrintLine64(0x580, 0x280, 29312, ...)`; `dk_help_header_font` sem o `if (GetSaleZone()==0)`.
-- **`*_set_mode`**: o JP chama `select_tab(0, 0, 2)` depois do `if (tab >= 0)`, não antes. Tabelas `*_modes`: o JP tem 8 bytes (dk) / 4 bytes (dt) de
-  zeros depois da tabela (alinhamento do `*_tabs` seguinte); no dk virou uma 9ª linha zerada, no dt um `struct { DtMode m[8]; short pad[2]; }`.
-- **linhas de carta** (`*_draw_row`, `*_draw_row_small`): o JP só tem `if (GetLang()!=0) MatrixFontFlg(1)` antes e `MatrixFontFlg(0)` (sem `if`) depois do nome;
-  nenhum `WordSeparateFlg` dentro do par (o do `row_small` fora do par ficam). `dt_draw_title`: x do contador fixo em 0x19D, `dt_count_x` não existe no JP
-  (o bloco de dados encolhe 12 bytes, ajustado no mapa).
-- **`dt_text`**: as funções `draw/layout/relayout/paginate/font_begin` são cópias das de `tut_text`; o port foi mecânico (`build/_port_text.py`).
-- **`sc_input`**: uma só linguagem nas tabelas de abas (`SC_TAB_LANGS`, `SC_TABS()`); o `sc_tab_pos/rect` não chama `YgSys_GetLang`.
-- Em aberto: `ds_layout_scroll`/`sc_layout_scroll` (o JP mascara `total` antes de `view`; nenhuma variação de tipos/ordem de locais reproduziu os 109 words),
-  `dk_help_ui` (`dk_help_bar_draw` grande).
+- **`*_action_step2`**: JP has no `done` (cases 2/3 do not close the menu with `ReqestCloseAnim`; the end is always `step = 0; cancelled = accepted = 0`).
+  **`*_action_mark_open`**: without `def.max_w = 0xF4` (`item_w = 0xF4` stays).
+- **`*_fmenu_open_values`**: case 7 with `def->w = 0xA3` (US 0xB7) and without `pad_l/pad_r += 10`. **`*_draw_fmenu_values`**: without the re-centering of `bx`;
+  `bw = m->def.w - 0xD` is computed inside the `if (gim != 0)`; the label uses `PrintLine64((bx+4)<<6, (y-0xF)<<6, (480-(bx+4))<<6)`.
+  `ScWordWin` (sc_fmenu) shrinks by 0x10 with `WORD_LEN`: `pad[0x48 - (32 - WORD_LEN) * 2]` and `sizeof` in `EhHeap_Alloc/memset`.
+- **`*_flight_*`**: destination window with width `0xAE` (US 0xE0) and `tab` limit `0x57` (US 0x70); in `*_flight_undo` JP does not test `dst[0] < 2`
+  (`DK_FLIGHT_SRC2_OK`). `dt_cmd_hint`: width `0x6B` (US 0x93). `dt_win_open`: without `max_w/max_h`; **JP calls `YgSys_GetLang`, not `GetSaleZone`**
+  (`check_file` masks the `jal`s, only the full link catches the swap).
+- **`dk_help`**: header with `PrintLine64(0x580, 0x280, 29312, ...)`; `dk_help_header_font` without the `if (GetSaleZone()==0)`.
+- **`*_set_mode`**: JP calls `select_tab(0, 0, 2)` after the `if (tab >= 0)`, not before. `*_modes` tables: JP has 8 bytes (dk) / 4 bytes (dt) of
+  zeros after the table (alignment of the following `*_tabs`); in dk it became a zeroed 9th row, in dt a `struct { DtMode m[8]; short pad[2]; }`.
+- **card rows** (`*_draw_row`, `*_draw_row_small`): JP only has `if (GetLang()!=0) MatrixFontFlg(1)` before and `MatrixFontFlg(0)` (no `if`) after the name;
+  no `WordSeparateFlg` inside the pair (the one in `row_small` outside the pair stays). `dt_draw_title`: counter x fixed at 0x19D, `dt_count_x` does not exist in JP
+  (the data block shrinks by 12 bytes, adjusted in the map).
+- **`dt_text`**: the `draw/layout/relayout/paginate/font_begin` functions are copies of those in `tut_text`; the port was mechanical (`build/_port_text.py`).
+- **`sc_input`**: a single language in the tab tables (`SC_TAB_LANGS`, `SC_TABS()`); `sc_tab_pos/rect` does not call `YgSys_GetLang`.
+- Open: `ds_layout_scroll`/`sc_layout_scroll` (JP masks `total` before `view`; no variation of types/order of locals reproduced the 109 words),
+  `dk_help_ui` (large `dk_help_bar_draw`).
 
 ## Update 2026-12-01 (9): 758/799, ad hoc network and free-duel entry (tier 1)
 

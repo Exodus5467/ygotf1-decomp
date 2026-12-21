@@ -1,12 +1,12 @@
 #!/usr/bin/env python3
-"""Aplica os nomes originais do BOOT JP (symbols/jp/BOOT.names.tsv) em todo o repositório, nas duas regiões.
+"""Applies the original JP BOOT names (symbols/jp/BOOT.names.tsv) across the whole repository, in both regions.
 
 usage: jp_rename.py [--apply] [--skip FILE] [--map OUT.tsv]
-Sem --apply só relata (mapa, colisões, contagem de ocorrências por pasta). Substituição simultânea por palavra
-(trocas e cadeias funcionam); literais de string e de caractere em .c/.h não são tocados (os bytes têm que continuar
-batendo). Nomes que não são identificadores C, repetidos (statics) ou que já existem como outro identificador entram na
-lista de colisões e ficam com o nome US (o `jp:` fica na tabela). Cada linha renomeada de symbols/us/BOOT.txt e
-symbols/jp/BOOT.txt ganha o atributo `us:<nome antigo>` no fim da linha (os parsers exigem `// type:` primeiro).
+Without --apply it only reports (map, collisions, occurrence count per folder). Simultaneous per-word replacement
+(swaps and chains work); string and character literals in .c/.h are not touched (the bytes have to keep
+matching). Names that are not C identifiers, repeated ones (statics) or ones that already exist as another identifier go into the
+collision list and keep the US name (the `jp:` stays in the table). Each renamed line of symbols/us/BOOT.txt and
+symbols/jp/BOOT.txt gets the attribute `us:<old name>` at the end of the line (the parsers require `// type:` first).
 Sanity check: --selftest."""
 import argparse
 import csv

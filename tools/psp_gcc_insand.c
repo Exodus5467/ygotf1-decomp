@@ -1,5 +1,5 @@
 /* psp_gcc_insand.c: LD_PRELOAD hook for the cc1 of psp-gcc 1.7.1 (i386 Linux) that gives it the field-clearing
-   AND of the later psp-gcc revision the game's SDK was built with (docs/build.md, "Trilha GCC", rodada 37).
+   AND of the later psp-gcc revision the game's SDK was built with (docs/build.md, "GCC track", round 37).
 
    That revision recognizes `x & M`, M = ones with a single run of zeros and not an andi immediate, as one insn
    `ins x,$0,pos,n` whose source is tied to its destination ("0" constraint): combine forms it (from li+and, from
@@ -9,33 +9,33 @@
    insn_data entry (rotrdi3: TARGET_64BIT only, never used here, same operand layout set/op/op) gets the new
    operands, constraints and output.  Only active with -mext.
 
-   Second change (rodada 39): the later revision hoists more loop invariants. loop.c moves an invariant when
+   Second change (round 39): the later revision hoists more loop invariants. loop.c moves an invariant when
    threshold * savings * lifetime >= insns in the loop, threshold = (has_call ? 1 : 2) * (1 + n_non_fixed_regs);
    cc1 1.7.1 has n_non_fixed_regs = 64, the game's compiler behaves as if it were 100..256 (192 = 64 + the 128 VFPU
    registers, if that revision made them allocatable). Hoisted constants that do not get a hard register are
    rematerialized by reload in its round-robin spill register, which is the -1 in a0 instead of v0 of _strtod_r and
    __svfscanf_r. rest_of_compilation() is wrapped to set n_non_fixed_regs (PSP_GCC_NNF=n overrides, 64 = cc1 1.7.1).
 
-   Third change (rodada 41): in store_expr, when the target has a queued post-increment (`*p++ = ...`), the
+   Third change (round 41): in store_expr, when the target has a queued post-increment (`*p++ = ...`), the
    increments queued while expanding the value are emitted right after it, before the store (the target's own
    entries stay queued). `*p++ = *fp->_p++` then stores fp->_p before the byte, as __svfscanf_r of the original.
    The call to expand_expr in that branch (after gen_reg_rtx) is redirected to rhs_expand(). PSP_GCC_RHSQ=0 turns it off.
 
-   Fourth change (rodada 42): GCSE's jump bypassing (bypass_block) does not redirect a predecessor edge whose source
+   Fourth change (round 42): GCSE's jump bypassing (bypass_block) does not redirect a predecessor edge whose source
    block has several predecessors and holds only the constant set and its jump (`retval = 0; goto test` shared by
    the `return 0`s of an inlined function). sceCccEncodeSJIS keeps the 0/1 result of the inlined sceCccIsValidJIS in v0
    and tests it, as the original; the bypasses of sceCccEncodeUTF16, sceCccDecodeSJIS, _vfprintf_r and __svfscanf_r
    (source blocks with one predecessor, or with more work) stay. The edges are taken out of the block's predecessor
    list for the call and put back in their order. PSP_GCC_BYPASS=0 turns it off.
 
-   Fifth change (rodada 42): in a basic block reached from a jump table, the later revision's regrename does not
+   Fifth change (round 42): in a basic block reached from a jump table, the later revision's regrename does not
    reuse a register that is live on entry to the block unless it is also live on entry to the function (an incoming
    argument): sceGuFinishId keeps `fid` (a3) out of the case 0 block, sceGupLightColor reuses its arguments a1/a3.
    Fitted on the GCC files of BOOT (no other rule found without regressions); emulated by dropping, before
    regrename_optimize, the REG_DEAD notes of those registers in those blocks up to their first set, so they stay
    in regrename's live set for the whole block (regrename rebuilds the notes at its end). PSP_GCC_RRTJ=0 turns it off.
 
-   Sixth change (rodada 43): an increment that expand_increment cannot do with one insn (`++*s` of a char, a
+   Sixth change (round 43): an increment that expand_increment cannot do with one insn (`++*s` of a char, a
    promoted or narrow subreg) is expanded as an assignment `x = x + 1`; the later revision emits the increment
    queue before that assignment, so the post-increment of its address (`++*s++`) comes before the load and the
    store. In _dtoa_r (roundoff/bump_up: `while (*--s == '9') ...; ++*s++;`) the load of `*s` then reads a new
@@ -79,7 +79,7 @@ static int ins_mask(rtx op, int *pos, int *len)
         return 0;
     z = ~(unsigned int)INTVAL(op);
     /* M = -1 has no zeros, and the loop below would never end: for `p[0] = c & 0xffff; p[1] = (c >> 16) & 0xffff;`
-       (sceGuDebugFlush ) CSE's fold_rtx tries `(and x (const_int -1))` and cc1 hung (rodada 44) */
+       (sceGuDebugFlush ) CSE's fold_rtx tries `(and x (const_int -1))` and cc1 hung (round 44) */
     if (z == 0)
         return 0;
     while (!(z & 1)) { z >>= 1; p++; }

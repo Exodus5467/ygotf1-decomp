@@ -313,8 +313,8 @@ void *ttab_draw(void *list, TTab *t, unsigned short i, int a, int sel)
     return list;
 }
 
-/* os argumentos de tframe_cursor passam por ix/iy/iw/ih (as variáveis short, nessa ordem); o y do laço de
-   b->draw é o `int x` do laço das abas (com iy, i e iy saíam trocados em s0/s1; rodada 35) */
+/* the arguments of tframe_cursor go through ix/iy/iw/ih (the short variables, in that order); the y of the b->draw loop
+   is the `int x` of the tabs loop (with iy, i and iy came out swapped in s0/s1; round 35) */
 /* the two-column layout of the panel (f0 == 2) */
 void *tpanel_draw_split(void *list, TPanel *p)
 {
@@ -342,7 +342,7 @@ void *tpanel_draw_split(void *list, TPanel *p)
             x = p->x + 115;
         }
         {
-#ifdef __MWERKS__ /* declaração só para o matching; o port usa o protótipo do arquivo */
+#ifdef __MWERKS__ /* declaration only for matching; the port uses the file's prototype */
             extern void *tframe_tab(void *, unsigned int, int, int);
 #endif
             list = tframe_tab(list, 0xFFFFFFFF, x, p->y);

@@ -1,6 +1,6 @@
 // @cc gcc
 /* newlib 1.13.0 libc/string/strcasecmp.c: strcasecmp (stricmp in symbols/BOOT.txt), 0x08810FD0-0x0881106C of BOOT
-   (a `@gcc` range of libc_string.c). Compiled by the SDK's GCC (tools/psp_gcc.sh; docs/build.md, "Trilha GCC"); the
+   (a `@gcc` range of libc_string.c). Compiled by the SDK's GCC (tools/psp_gcc.sh; docs/build.md, "GCC track"); the
    function is upstream's, with the two <ctype.h> macros it uses written out. */
 
 #ifdef __mips__

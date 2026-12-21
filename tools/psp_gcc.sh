@@ -2,7 +2,7 @@
 # Compile a `// @cc gcc` source with the GCC the Sony SDK libraries were built with: cc1 of psp-gcc 1.7.1
 # (GCC 3.3.3+allegrex-2.2.2) and the assembler of psp-gcc 1.3.1 (the modern psp-as encodes `move` as `or`, the
 # original as `addu`). Both come from decomp.me's compiler collection (tools/setup_toolchain.sh; 32-bit Linux binaries).
-# usage: tools/psp_gcc.sh [-DNAME...] [-I dir...] -c in.c -o out.o     (docs/build.md, "Trilha GCC")
+# usage: tools/psp_gcc.sh [-DNAME...] [-I dir...] -c in.c -o out.o     (docs/build.md, "GCC track")
 # Flags found by matching newlib/libgcc functions of BOOT: -O2 -G0 -mext. One section per function, as the linker
 # script expects (.text.<function>). The Sony libraries (libgu, libsas, libwave, libccc...) were built with -O3: `// @cc gcc -O3`.
 # `// @cc gcc -fexceptions -fnon-call-exceptions`: flags after the marker are added (libgcc builds
@@ -30,11 +30,11 @@ rm -f "$OUT"
 # The game's SDK came from a later revision of this compiler; tools/psp_gcc_peep.py rewrites the assembly of cc1 to
 # what that revision emits (field-clearing AND -> `ins rd,$0`, unused static const dropped). It reads the RTL that
 # -dP writes before each instruction; the names of the unused statics come from a second cc1 run (-Dconst= -Wunused-variable). `-nopeep` on the marker line turns it off for the file.
-# cc1 runs with tools/ext/psp_gcc_insand.so preloaded (rodada 37), which recognizes `x & M` (M = ones with one run
+# cc1 runs with tools/ext/psp_gcc_insand.so preloaded (round 37), which recognizes `x & M` (M = ones with one run
 # of zeros) as one insn `ins x,$0,pos,n` tied to its source, before register allocation, as the later revision does;
-# the peephole then only applies rules D, F and G (G, rodada 38: the nop Sony's assembler leaves after a 64-bit store). PSP_GCC_INSAND=0: plain cc1 1.7.1 and the peephole's rules A-C/E.
-# The same .so sets n_non_fixed_regs = 192 (rodada 39: the later revision hoists more loop invariants; PSP_GCC_NNF=64 is
-# cc1 1.7.1). Rodada 41: increments queued by the value of `*p++ = value` are emitted before the store (PSP_GCC_RHSQ=0: off).
+# the peephole then only applies rules D, F and G (G, round 38: the nop Sony's assembler leaves after a 64-bit store). PSP_GCC_INSAND=0: plain cc1 1.7.1 and the peephole's rules A-C/E.
+# The same .so sets n_non_fixed_regs = 192 (round 39: the later revision hoists more loop invariants; PSP_GCC_NNF=64 is
+# cc1 1.7.1). Round 41: increments queued by the value of `*p++ = value` are emitted before the store (PSP_GCC_RHSQ=0: off).
 # PSP_GCC_SO=path preloads another build of the hook (experiments).
 PRE=; export PSP_GCC_INSAND=${PSP_GCC_INSAND:-1}
 if [ "$PSP_GCC_INSAND" = 1 ]; then
@@ -42,7 +42,7 @@ if [ "$PSP_GCC_INSAND" = 1 ]; then
   [ -f "$PRE" ] || { echo "psp_gcc.sh: run tools/setup_toolchain.sh (psp_gcc_insand.so missing)" >&2; exit 1; }
 fi
 PEEP=1; case " $MARK " in *" -nopeep "*) PEEP=0; MARK=$(echo " $MARK " | sed 's/ -nopeep / /');; esac
-# `-strsec` on the marker (rodada 43): string literals go to .rodata.str1.4 instead of .rdata, as GCC 3.4's
+# `-strsec` on the marker (round 43): string literals go to .rodata.str1.4 instead of .rdata, as GCC 3.4's
 # default_elf_select_section does (cc1 3.3 of MIPS puts them in .rdata): the original dtoa.c object has its strings
 # before .rodata.cst8 and its jump table (.rdata) after it. Applied to the assembly before `as`.
 STRSEC=0; case " $MARK " in *" -strsec "*) STRSEC=1; MARK=$(echo " $MARK " | sed 's/ -strsec / /');; esac
@@ -79,7 +79,7 @@ shoff, = struct.unpack_from("<I", d, 0x20); shnum, = struct.unpack_from("<H", d,
 for i in range(shnum):
     o = shoff + i * 40 + 8
     struct.pack_into("<I", d, o, struct.unpack_from("<I", d, o)[0] & ~0x30)
-# Every function and global variable the object defines becomes a weak definition (variables: rodada 37, the state of
+# Every function and global variable the object defines becomes a weak definition (variables: round 37, the state of
 # nl_mallocr.c stays in the asm data under its symbols/us/BOOT.txt name): only the functions of the `@gcc` ranges are linked
 # from it, the others are defined by the mwcc file (asm) and must win. `#pragma weak` in the source does the same,
 # but at -O3 a weak function is not inlined, which changes the code of its callers.

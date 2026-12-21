@@ -28,7 +28,7 @@
    a libm_ prefix where the plain one belongs to the VFPU versions (see vfpu_math.c).
    The `@gcc` ranges are the functions that already come out of the newlib source with the SDK's GCC (libm_kf_cos.c,
    libm_kf_rem_pio2.c, libm_kf_sin.c, libm_sf_fabs.c, libm_sf_sin.c, libm_wf_atan2.c, libm_wf_sqrt.c and the nl_*.c of
-   newlib 1.12.0; docs/build.md, "Trilha GCC"); libm_asinf needs rule G of tools/psp_gcc_peep.py (rodada 38). */
+   newlib 1.12.0; docs/build.md, "GCC track"); libm_asinf needs rule G of tools/psp_gcc_peep.py (round 38). */
 
 #ifndef __MWERKS__
 #include <math.h>

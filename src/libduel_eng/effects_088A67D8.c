@@ -273,10 +273,10 @@ int duel_088A6E5C(DuelAct *a, int b)
     return 1;
 }
 
-/* Rodada 33: batendo. Os globais 0x089149E8..0x08914A04, 0x089147E4/E8 e duel_step são campos de duel_chain
-   (sem o volatile de CHAIN_F8); y recebe o uid do case 0x7E e depois o id passado a duel_088A6B5C (é isso que põe k e
-   os temporários em $s0); o índice de zone_c do case 99 num local; duel_w_08919654 unsigned e, em duel_host_call
-   0x2B, o jogador lido como int (ordem das cargas de a1/a2). */
+/* Round 33: matching. The globals 0x089149E8..0x08914A04, 0x089147E4/E8 and duel_step are fields of duel_chain
+   (without the volatile of CHAIN_F8); y receives the uid of case 0x7E and then the id passed to duel_088A6B5C (that is what puts k and
+   the temporaries in $s0); the zone_c index of case 99 in a local; duel_w_08919654 unsigned and, in duel_host_call
+   0x2B, the player read as int (order of the a1/a2 loads). */
 int duel_088A6F00(DuelAct *a, int b)
 {
     unsigned short buf[256];

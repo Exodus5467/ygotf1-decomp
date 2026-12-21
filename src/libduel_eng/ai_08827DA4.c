@@ -60,8 +60,8 @@ extern int duel_phase;
 extern unsigned int duel_turn_player;
 
 
-/* Forma: r |= sum; r |= set; em comandos separados (r = r | sum | set é dobrado com r == 0 pelo mwcc, o original
-   não dobra), if (c) r |= ...; return r; nos casos de retorno, break até o return r comum. */
+/* Shape: r |= sum; r |= set; in separate statements (r = r | sum | set is folded with r == 0 by mwcc, the original
+   does not fold), if (c) r |= ...; return r; in the return cases, break up to the common return r. */
 unsigned int duel_08827DA4(unsigned int p, int uid, int mode, int tribute)
 {
     int id = duel.list[uid].id;
@@ -325,8 +325,8 @@ unsigned int duel_08827DA4(unsigned int p, int uid, int mode, int tribute)
 
 /* Whether the card uid can be special summoned from the hand (or another zone) by its own rule:
    4 when it can. Sets duel_err for the viewing player.
-   Forma: r |= 4 (não r = 4), testes de fase repetidos nos dois grupos do primeiro switch com goto check, id em vez
-   da constante do case nos argumentos. */
+   Shape: r |= 4 (not r = 4), phase tests repeated in the two groups of the first switch with goto check, id instead
+   of the case constant in the arguments. */
 int duel_08828740(unsigned int p, int uid)
 {
     int id = duel.list[uid].id;

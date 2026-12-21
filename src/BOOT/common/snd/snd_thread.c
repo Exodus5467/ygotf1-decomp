@@ -170,7 +170,7 @@ void Sndi_ThreadReverbSetSamples(SndObj *o, short *in)
 }
 
 /* Mixes the echo at the read position into `out` (0x100 frames), halving what stays in the buffer. */
-#ifdef __MWERKS__ /* static: Sndi_MainThreadProgAtrac mantém $t/$v0 vivos através do jal (no original este arquivo e snd_out.c são uma unidade só; symbols: type:func static) */
+#ifdef __MWERKS__ /* static: Sndi_MainThreadProgAtrac keeps $t/$v0 alive across the jal (in the original this file and snd_out.c are a single unit; symbols: type:func static) */
 static
 #endif
 void Sndi_ThreadAtracReverbMixProg(short *out)
@@ -204,7 +204,7 @@ void Sndi_ThreadAtracReverbMixProg(short *out)
 
 /* Widens the stereo image: adds the L-R difference of the frame two back; `hist` carries the last two
    differences across blocks. Each sum is clamped to 16 bits on the side its sign can overflow. */
-#ifdef __MWERKS__ /* static: Sndi_MainThreadProgAtrac mantém $t/$v0 vivos através do jal (no original este arquivo e snd_out.c são uma unidade só; symbols: type:func static) */
+#ifdef __MWERKS__ /* static: Sndi_MainThreadProgAtrac keeps $t/$v0 alive across the jal (in the original this file and snd_out.c are a single unit; symbols: type:func static) */
 static
 #endif
 void Sndi_ThreadAtracSurroundFilter(short *hist, short *buf, int n)
@@ -263,7 +263,7 @@ void Sndi_ThreadAtracSurroundFilter(short *hist, short *buf, int n)
 }
 
 /* Box filter of `taps` frames over `n` stereo frames; `hist` holds the 16 frames before the block. */
-#ifdef __MWERKS__ /* static: Sndi_MainThreadProgAtrac mantém $t/$v0 vivos através do jal (no original este arquivo e snd_out.c são uma unidade só; symbols: type:func static) */
+#ifdef __MWERKS__ /* static: Sndi_MainThreadProgAtrac keeps $t/$v0 alive across the jal (in the original this file and snd_out.c are a single unit; symbols: type:func static) */
 static
 #endif
 void Sndi_ThreadAtracLowPassFilter(short *hist, short *buf, int n, int taps)

@@ -127,7 +127,7 @@ int duel_08813A40(DuelAct *a, DuelAct *b)
     return b->player != a->player;
 }
 
-/* n_targets != 1 vai por goto ao return 1 do default do switch interno (o original repete o li v0,1); z unsigned char, p = (unsigned char)t */
+/* n_targets != 1 goes by goto to the return 1 of the inner switch's default (the original repeats the li v0,1); z unsigned char, p = (unsigned char)t */
 int duel_08813A6C(DuelAct *a, DuelAct *b)
 {
     int t;

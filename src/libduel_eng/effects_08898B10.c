@@ -341,8 +341,8 @@ int duel_088994E4(DuelAct *a)
     return 0;
 }
 
-/* x é um local de bloco com `= { 0 }` depois das três chamadas: é o inicializador que gera o laço de bytes (escrito à
-   mão, os temporários do laço entram na coloração e trocam os $s de a, t e g). */
+/* x is a block local with `= { 0 }` after the three calls: it is the initializer that generates the byte loop (written by
+   hand, the loop temporaries enter the coloring and swap the $s of a, t and g). */
 int duel_088995A0(DuelAct *a)
 {
     int t;

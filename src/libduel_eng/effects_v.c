@@ -274,8 +274,8 @@ int duel_08886250(DuelAct *a)
     return 0;
 }
 
-/* p é unsigned int e os índices de jogador usam (unsigned char)p & 1 (é o cast que dá o andi 0xff antes do & 1 no
-   topo do laço); no 1º teste a base do jogador vem antes de zone * sizeof(DuelSlot) (ZSLOT com a soma invertida). */
+/* p is unsigned int and the player indexes use (unsigned char)p & 1 (it is the cast that gives the andi 0xff before the & 1 at
+   the top of the loop); in the 1st test the player base comes before zone * sizeof(DuelSlot) (ZSLOT with the sum inverted). */
 int duel_088862DC(DuelAct *a)
 {
     unsigned int p;

@@ -686,10 +686,10 @@ int lEfScrSys_SetRootParam(void **dst, char *fmt, int *src)
     return n;
 }
 
-/* O original está no modo sem limpeza depois da conversão para likely (cópias mortas das entradas dos case, dos
-   `addu` e dos `lw s0,4(s0); b; nop` de continuação dos laços, `b` sobre o `else` morto) sem nenhum desvio
-   condicional para o epílogo. Gatilho sem código (rodada 35): um `else` só com a chamada, sem uso do resultado, de
-   um `static inline` com `if (p == 0) return 0; return 1;` no fim do laço da fase 1. */
+/* The original is in no-cleanup mode after the conversion to likely (dead copies of the case entries, of the
+   `addu` and of the `lw s0,4(s0); b; nop` loop continuations, `b` over the dead `else`) with no conditional
+   branch to the epilogue. Trigger without code (round 35): an `else` holding only the call, with the result unused, of
+   a `static inline` with `if (p == 0) return 0; return 1;` at the end of the phase 1 loop. */
 static inline int efs_cmd_ok(EfsCmd *cmd)
 {
     if (cmd == 0) {

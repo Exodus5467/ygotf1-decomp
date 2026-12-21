@@ -2,7 +2,7 @@
 // @rodata 0x08873954-0x0887395C
 /* newlib 1.13.0 libm/math/wf_atan2.c: atan2f, the SVID error wrapper of __ieee754_atan2f.
    0x0880A340-0x0880A484 of BOOT (the range is listed as `@gcc` in the file that covers it). Compiled by the SDK's GCC
-   (tools/psp_gcc.sh; docs/build.md, "Trilha GCC"); the source below is upstream's, unchanged but for the headers. */
+   (tools/psp_gcc.sh; docs/build.md, "GCC track"); the source below is upstream's, unchanged but for the headers. */
 
 /* wf_atan2.c -- float version of w_atan2.c.
  * Conversion to float by Ian Lance Taylor, Cygnus Support, ian@cygnus.com.

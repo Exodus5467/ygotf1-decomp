@@ -1,6 +1,6 @@
 // @cc gcc
 /* Functions of libc_stdlib.c (newlib of the Sony SDK libc) that come out of C byte for byte with the SDK's GCC
-   (tools/psp_gcc.sh; docs/build.md, "Trilha GCC"); their ranges are the `@gcc` lines of libc_stdlib.c. */
+   (tools/psp_gcc.sh; docs/build.md, "GCC track"); their ranges are the `@gcc` lines of libc_stdlib.c. */
 
 typedef struct LibcAtexit {            /* newlib struct _atexit */
     struct LibcAtexit *next;

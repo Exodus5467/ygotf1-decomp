@@ -1,7 +1,7 @@
 // @cc gcc
 /* newlib 1.13.0 libc/string/memcmp.c (memcmp2 in symbols/BOOT.txt).
    0x0880DC98-0x0880DD1C of BOOT (the range is listed as `@gcc` in the file that covers it). Compiled by the SDK's GCC
-   (tools/psp_gcc.sh; docs/build.md, "Trilha GCC"); the source below is upstream's, unchanged but for the headers. */
+   (tools/psp_gcc.sh; docs/build.md, "GCC track"); the source below is upstream's, unchanged but for the headers. */
 
 /*
 FUNCTION
