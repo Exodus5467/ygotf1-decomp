@@ -562,3 +562,7 @@ destroy check (both copies of the empty delay slot came from it); `duel_0883D798
 attacker-effects loop; `duel_08820D44` (`ai_08820618`) writes `duel.players[p & 1].field[z]` without the `pl`
 pointer; `duel_08868F80` (`effects_08867F54`) tests `lp <= k * 1000`. Still open: `duel_088686B0` (EU enters the
 loop at its test; `int` counter, `while`, `do`, `!= 4`, `<= 3`, a bound variable, a table pointer tried).
+`effects_088C134C` (2026-12-21): `duel_088C1B88` uses `int` counters with no `(int)` casts and a separate
+`unsigned int k` declared first for the deck loop (whole function under `#if`). The other 12-20 word files
+(`effects_08867F54`, `ai_08840B5C`, `effects_088A67D8`, `dd_field`, `dd_lp_digits`) are register swaps that pointer,
+declaration-order and loop-spelling variants do not move; what was tried is in `eu_todo.txt`.

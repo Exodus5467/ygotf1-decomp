@@ -154,6 +154,7 @@ segments:
       - [0xB4D00, c, effects_088BB8C0]
       - [0xB5CC4, c, effects_088BC9E0]
       - [0xB8CFC, asm, text_14]
+      - [0xB9FF8, c, effects_088C134C]
       - [0xBBCF0, c, duel_checks]
       - [0xBD22C, c, duel_lp]
       - [0xBD648, asm, text_15]

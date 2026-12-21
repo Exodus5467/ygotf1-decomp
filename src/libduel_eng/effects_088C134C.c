@@ -222,6 +222,38 @@ int duel_088C19F0(void)
 
 /* Registers: uid (unsigned) declared first and i unsigned with (int) casts in its tests; the deck loop counts
    the players with i and the deck cards with q (the original's $s1/$s2 roles). */
+#if VERSION >= VERSION_EU /* EU: int counters, a separate k for the deck loop */
+void duel_088C1B88(unsigned int p, int z)
+{
+    unsigned int k;
+    unsigned int uid;
+    int q;
+    int i;
+    int id;
+
+    if (duel.players[p & 1].field[z].card.id == 0x1368) {
+        id = duel.players[p & 1].field[z].link;
+        duel_088C89BC(p, z, 0x1368, 1);
+        for (q = 0; q < 2; q++) {
+            for (i = 0; i <= 10; i++) {
+                if (duel_field_same_name(q, i, id)) {
+                    duel_088C87A8(p, z, 0x1368, 3, CARD_UID(duel.players[q & 1].field[i].card));
+                }
+            }
+        }
+        if (id == 0x12A1) {
+            for (i = 0; i < 2; i++) {
+                for (k = 0; k < duel.players[i & 1].n_d; k++) {
+                    uid = CARD_UID(duel.players[i & 1].zone_d[k]);
+                    if (duel_slot_effect_with(i, 0xB, 0x12A1, uid)) {
+                        duel_088C87A8(p, z, 0x1368, 3, uid);
+                    }
+                }
+            }
+        }
+    }
+}
+#else
 void duel_088C1B88(unsigned int p, int z)
 {
     unsigned int uid;
@@ -251,6 +283,7 @@ void duel_088C1B88(unsigned int p, int z)
         }
     }
 }
+#endif
 
 int duel_088C1D80(unsigned int p)
 {

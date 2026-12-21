@@ -5040,8 +5040,8 @@
     "0x88c134c": 143384472,
     "0x88c2f80": 143391888
    },
-   "qualified": false,
-   "why": "duel_088C134C is medium"
+   "qualified": true,
+   "why": ""
   },
   "effects_a": {
    "map": {
