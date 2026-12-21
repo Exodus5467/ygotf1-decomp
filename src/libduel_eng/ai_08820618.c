@@ -123,6 +123,86 @@ int duel_08820618(unsigned int p, DuelAiCard *e)
     return 0;
 }
 
+#if VERSION >= VERSION_EU /* EU: plain loops over the hand, see exdocs/eu-map.md */
+int duel_08820948(unsigned int p, int b)
+{
+    unsigned int i;
+    DuelPlayer *pl;
+    unsigned int *n;
+    int id;
+    int q;
+    DuelPlayer *o;
+
+    int ok;
+
+    q = 1 - p;
+    for (i = 0; i < duel.players[p & 1].n_hand; i++) {
+        id = duel.players[p & 1].hand[i].id;
+        if (CARD_IsMonster(id) != 0) {
+            ok = 1;
+            switch (id) {
+            case 0x18B4:
+                ok = duel_088BFFD8(p, id, 0) >= 4;
+                break;
+            case 0x1578:
+                ok = duel.players[q & 1].lp < 1001 || duel_count_field_cards(p, 0, 1, 0) > 0 ||
+                     (duel_0880A8AC(p, q) >= 3000 && !duel_count_monsters(p));
+                break;
+            case 0x1488:
+                ok = !duel_grave_count_monsters(q);
+                break;
+            case 0x127E:
+            case 0x127F:
+            case 0x127D:
+            case 0x12A5:
+            case 0x154A:
+                ok = b != 0 && duel_088079F8(p, CARD_UID(duel.players[p & 1].hand[i]), 1) != 0;
+                break;
+            case 0x1894:
+                ok = !duel_hand_count_name(p, 0x17F6);
+                break;
+            case 0x19A5:
+                ok = !duel_count_name(p, id);
+                break;
+            case 0x1A92:
+                ok = duel_count_monsters(p) > 0;
+                break;
+            }
+            if (ok && duel_08828740(p, CARD_UID(duel.players[p & 1].hand[i])) != 0) {
+                duel_ai_player = p;
+                duel_08835F34(p, 0xB, i, 2);
+                duel_w_0891963C = 1;
+                duel_w_08913EC4 = 0;
+                return 1;
+            }
+        }
+    }
+    if (duel_088BFF78(p, 0xFFFE, 0xC) != 0) {
+        int c;
+
+        for (q = 0; q < duel_get_duel_pick_entry_count(); q++) {
+            c = duel_0884C830(q);
+            ok = 1;
+            switch (c) {
+            case 0x15B1:
+                ok = duel_count_field_cards(1 - p, 1, 0, 1) > 0;
+                break;
+            case 0x15F9:
+                ok = duel_count_field_cards(1 - p, 0, 1, 1) > 0;
+                break;
+            case 0x15FA:
+                ok = duel_count_monsters_faceup_is(1 - p, 0) > 0;
+                break;
+            }
+            if (ok) {
+                duel_088367A8(p, 0xC, c, CARD_UID(*duel_get_duel_pick_card_address_by_index(q)));
+                return 1;
+            }
+        }
+    }
+    return 0;
+}
+#else
 int duel_08820948(unsigned int p, int b)
 {
     unsigned int i;
@@ -207,6 +287,7 @@ int duel_08820948(unsigned int p, int b)
     }
     return 0;
 }
+#endif
 
 int duel_08820D44(unsigned int p)
 {
@@ -336,8 +417,13 @@ int duel_08821124(unsigned int p)
     int ok;
     int k;
 
+#if VERSION >= VERSION_EU
+    for (i = 0; i < 0x103; i++) {
+        AI_IF(duel_08820618(p, &duel_ai_monster_cards[i])) {
+#else
     for (i = 0, e = duel_ai_monster_cards; i < 0x103; i++, e++) {
         AI_IF(duel_08820618(p, e)) {
+#endif
             return 1;
         }
     }
@@ -372,7 +458,9 @@ int duel_08821124(unsigned int p)
     }
     pl = &duel.players[p & 1];
     q = 1 - p;
+#if VERSION < VERSION_EU
     n = &pl->n_hand;
+#endif
     for (k = 0; k <= 4; k++) {
         id = pl->field[k].card.id;
         if (duel_monster_can_act(p, k) == 0) {
@@ -429,7 +517,11 @@ int duel_08821124(unsigned int p)
                 ok = duel_08809F2C(p) < 0;
                 break;
             case 0x11F5:
+#if VERSION >= VERSION_EU
+                ok = pl->n_hand < 5;
+#else
                 ok = *n < 5;
+#endif
                 break;
             case 0x11F0:
             case 0x1489:
@@ -490,6 +582,67 @@ int duel_08821124(unsigned int p)
     return 0;
 }
 
+#if VERSION >= VERSION_EU /* EU: plain loops over the hand, see exdocs/eu-map.md */
+int duel_08821888(unsigned int p)
+{
+    unsigned int i;
+    int pick = -1;
+    int last = pick;
+    unsigned int *n;
+    unsigned int *m;
+    DuelPlayer *pl;
+    int id;
+    int ok;
+
+    if (duel_count_free_st_zones(p) >= 2 && duel_is_player_action_allowed_under_locks(p) != 0 && duel_0880AFC4(p) != 0) {
+        for (i = 0; i < duel.players[p & 1].n_hand; i++) {
+            id = duel.players[p & 1].hand[i].id;
+            if (CARD_IsMonster(id) == 0 && duel_can_pay(p, id) != 0 && duel_0880A934(p, id) != 0 &&
+                duel_card_e59b0(id) == 0) {
+                ok = 1;
+                if (CARD_GetType(id) == 0x16) {
+                    ok = CARD_GetIcon(id) == 5;
+                    if (!ok) {
+                        ok = duel_count_active(0x49C) != 0;
+                    }
+                }
+                if (p != duel.players[p & 1].hand[i].owner) {
+                    ok = 0;
+                }
+                switch (id) {
+                case 0x10DD:
+                    ok = 1;
+                    break;
+                case 0x131E:
+                    ok = 1;
+                    break;
+                case 0x138F:
+                    ok = 0;
+                    break;
+                case 0x1435:
+                    ok = 1;
+                    break;
+                }
+                last = i;
+                if (ok) {
+                    pick = i;
+                    break;
+                }
+            }
+        }
+        if (pick < 0 && last >= 0 && duel_count_field_all(p) == 0 && duel.players[p & 1].n_hand >= 5) {
+            pick = last;
+        }
+        if (pick >= 0) {
+            duel_ai_player = p;
+            duel_08835F34(p, 0xB, pick, 7);
+            duel_w_0891963C = 1;
+            return 1;
+        }
+    }
+    return 0;
+}
+#else
 int duel_08821888(unsigned int p)
 {
     int pick = -1;
@@ -555,6 +708,7 @@ int duel_08821888(unsigned int p)
     }
     return 0;
 }
+#endif
 
 int duel_ai_step_08821ABC(void)
 {

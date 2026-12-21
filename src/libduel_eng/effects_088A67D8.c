@@ -128,6 +128,13 @@ int duel_088A67D8(unsigned int p, int zone, int i)
     } else {
         return 0;
     }
+#if VERSION >= VERSION_EU
+    for (k = 0; k < duel_w_089149F8; k++) {
+        if (duel_chain.uids[(duel_w_089147E4 + k) % 128] == uid) {
+            return 0;
+        }
+    }
+#else
     n = duel_w_089149F8;
     k = 0;
     if (n != 0) {
@@ -139,6 +146,7 @@ int duel_088A67D8(unsigned int p, int zone, int i)
             k++;
         } while (k < n);
     }
+#endif
     if (duel_pick_monster_zone(p) < 0 && duel_w_089149F8 == 0) {
         if (z > 4) {
             return 0;
@@ -230,8 +238,13 @@ int duel_088A6D2C(int id, int n, DuelCard *c)
     duel_w_089149FC = !CARD_IsAbleToUseSubstitute(id);
     duel_w_089149F4 = 0;
     duel_088A63F8();
+#if VERSION >= VERSION_EU
+    for (i = 0; i < duel_w_089149F0; i++) {
+        if (duel_088A6464(duel.list[CARD_UID(c[i])].id, 2) == 0) {
+#else
     for (i = 0; i < duel_w_089149F0; i++, c++) {
         if (duel_088A6464(duel.list[CARD_UID(*c)].id, 2) == 0) {
+#endif
             return 0;
         }
     }
@@ -460,6 +473,13 @@ int duel_088A77A8(unsigned int p, int zone, int i)
     } else {
         return 0;
     }
+#if VERSION >= VERSION_EU
+    for (k = 0; k < duel_w_089149F8; k++) {
+        if (duel_chain.uids[(duel_w_089147E4 + k) % 128] == uid) {
+            return 0;
+        }
+    }
+#else
     n = duel_w_089149F8;
     k = 0;
     if (n != 0) {
@@ -471,6 +491,7 @@ int duel_088A77A8(unsigned int p, int zone, int i)
             k++;
         } while (k < n);
     }
+#endif
     if (duel_pick_monster_zone(p) < 0 && duel_w_089149F8 == 0) {
         if (z > 4) {
             return 0;
@@ -625,6 +646,13 @@ int duel_088A8058(unsigned int p, int zone, int i)
     } else {
         return 0;
     }
+#if VERSION >= VERSION_EU
+    for (k = 0; k < duel_w_089149F8; k++) {
+        if (duel_chain.uids[(duel_w_089147E4 + k) % 128] == uid) {
+            return 0;
+        }
+    }
+#else
     n = duel_w_089149F8;
     k = 0;
     if (n != 0) {
@@ -636,6 +664,7 @@ int duel_088A8058(unsigned int p, int zone, int i)
             k++;
         } while (k < n);
     }
+#endif
     return 0x800;
 }
 

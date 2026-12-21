@@ -535,3 +535,15 @@ initialiser: `for (i = 0, pb = p << 4; ...) ... 1 << (i + pb)`. This closes `eff
 fixes `duel_08815E90`, `duel_088163E4`, `duel_08818C34` (all four `switch (id)` loops) in `ai_08815E90` (24/27) and
 `duel_0883E63C` in `ai_08839360` (`1 << (zz + ap * 16)`, both cases). `duel_0881616C` stays at 18w (`pb`/`i` in
 s0/s1), `duel_0881657C` goes 284w -> 117w with the same first loop but is still two words long (not applied).
+
+## Plain loops where US/JP rotate by hand: `effects_088A67D8`, `ai_08820618` (2026-12-21)
+
+US/JP spell several loops as a guarded `do`/`while` on a local bound (`n = duel_w_089149F8; k = 0; if (n != 0) { head
+= ...; do { ... } while (k < n); }`, `i = 0; if (*n != 0) { pl = ...; m = &pl->n_hand; do { ... } while (++i <
+*m); }`). EU is the plain loop on the global or the struct: `for (k = 0; k < duel_w_089149F8; k++)` with
+`duel_w_089147E4` read in the body, and `for (i = 0; i < duel.players[p & 1].n_hand; i++)` with
+`duel.players[p & 1].` for `pl->`. Also `c[i]` for `c++` in `duel_088A6D2C`, and `pl->n_hand` for a cached `*n` in
+`duel_08821124`. `effects_088A67D8` 13/14 (left: `duel_088A79F0`, `z` and the player pointer in s0/s1),
+`ai_08820618` 33/40 (`duel_08821888` closes with `i` declared first; `duel_08820948` 241w -> 19w and
+`duel_08821124` 471w -> 5w are left on the schedule of `q = 1 - p`). For `duel_08820948` and `duel_08821888` the EU
+version is the whole function under `#if`, since the loop body moves out one level.
