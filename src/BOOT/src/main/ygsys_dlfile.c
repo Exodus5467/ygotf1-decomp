@@ -37,11 +37,11 @@ typedef struct ExtCard {               /* 0x44: one .YGC */
 
 typedef struct ExtDeck {               /* 0x108 */
     unsigned int main_count;           /* +0x00 */
-    unsigned int extra_count;          /* +0x04 */
-    unsigned int side_count;           /* +0x08 */
+    unsigned int side_count;           /* +0x04 */
+    unsigned int fusion_count;         /* +0x08 */
     unsigned short main[80];           /* +0x0C */
-    unsigned short extra[15];          /* +0xAC */
-    unsigned short side[30];           /* +0xCA */
+    unsigned short side[15];           /* +0xAC */
+    unsigned short fusion[30];         /* +0xCA */
     unsigned short pad106;
 } ExtDeck;
 
@@ -324,9 +324,24 @@ int lYgSysDLFile_GetRecipe(char *name, int size, ExtRecipe *out)
         }
     }
     d->main_count = n;
+    d->fusion_count = (unsigned short)RD16(p);
+    p += 2;
+    if (d->fusion_count > 30) {
+        EhHeap_Free(extdata->heap, buf);
+        return 0;
+    }
+    n = 0;
+    for (i = 0; i < d->fusion_count; i++) {
+        id = RD16(p);
+        p += 2;
+        if (CARD_GetCardExistFlag(id)) {
+            d->fusion[n++] = id;
+        }
+    }
+    d->fusion_count = n;
     d->side_count = (unsigned short)RD16(p);
     p += 2;
-    if (d->side_count > 30) {
+    if (d->side_count > 15) {
         EhHeap_Free(extdata->heap, buf);
         return 0;
     }
@@ -339,21 +354,6 @@ int lYgSysDLFile_GetRecipe(char *name, int size, ExtRecipe *out)
         }
     }
     d->side_count = n;
-    d->extra_count = (unsigned short)RD16(p);
-    p += 2;
-    if (d->extra_count > 15) {
-        EhHeap_Free(extdata->heap, buf);
-        return 0;
-    }
-    n = 0;
-    for (i = 0; i < d->extra_count; i++) {
-        id = RD16(p);
-        p += 2;
-        if (CARD_GetCardExistFlag(id)) {
-            d->extra[n++] = id;
-        }
-    }
-    d->extra_count = n;
     EhHeap_Free(extdata->heap, buf);
     return 1;
 }
