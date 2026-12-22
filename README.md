@@ -1,24 +1,40 @@
 # Yu-Gi-Oh! GX Tag Force decompilation
 
-[![Code](https://bytematch.dev/thiago-cipitelli/tagforce-decomp.svg?label=Code&measure=matched_code_percent)](https://bytematch.dev/thiago-cipitelli/tagforce-decomp)
-[![Fuzzy](https://bytematch.dev/thiago-cipitelli/tagforce-decomp.svg?label=Fuzzy&measure=fuzzy_match_percent)](https://bytematch.dev/thiago-cipitelli/tagforce-decomp)
-[![Functions](https://bytematch.dev/thiago-cipitelli/tagforce-decomp.svg?label=Functions&measure=matched_functions)](https://bytematch.dev/thiago-cipitelli/tagforce-decomp)
+*Yu-Gi-Oh! GX Tag Force* (PSP, Konami 2006) decompiled back into C, so that it can run natively on PC
+with no emulator, reading the assets from your own copy of the game.
 
-*Yu-Gi-Oh! GX Tag Force* (PSP, Konami 2006, ULUS-10136) decompiled back into C, so that it can run
-natively on PC with no emulator, reading the assets from your own copy of the game.
+This is a fork of [thiago-cipitelli/tagforce-decomp](https://github.com/thiago-cipitelli/tagforce-decomp),
+which did most of the groundwork (tooling, the whole `.text` in C, US matching and the PC port). On top of that,
+this fork makes the Japanese release the base, restores the original names and `BOOT` file tree, and adds the
+European release.
 
-The C is checked by recompiling it with the original compiler (Metrowerks `mwccpsp`) and comparing
-the result byte for byte against the game. Matching is how we verify the code, not the end goal: the
-target is readable, portable C with the game logic (duel engine, story, menus) separated from the PSP
-platform layer. The project is modelled on [ygo-tf-5-decomp](https://github.com/angelof-exe/ygo-tf-5-decomp).
+## Goals
+
+- **Source as close as possible to the original.** The aim is C that reads like what the developers might
+  actually have written: the original function names, file names and file layout wherever the game itself
+  gives them, and everything else inferred from the game's own files and from publicly available
+  information. The Japanese `BOOT.BIN` still carries its symbol table and CodeWarrior debug records, which
+  name 2,184 functions and hold the hard-coded paths of the 85 original source files (under `D:\psp_yugi_JP\`), in
+  link order; `src/BOOT/` follows that tree.
+  Where no original name survives (the gmodules), the names are our own.
+- **Japanese release as the base, localizations as deltas.** The game shipped first in Japan
+  (ULJM-05151); the North American (ULUS-10136) and European (ULES-00600) releases are treated as changes
+  layered on top of it. A single `src/` builds all three byte for byte: `VERSION=jp` is the default, and
+  what the localizations changed sits behind `#if VERSION >= VERSION_US` (or `VER(jp, us)` for values),
+  in release order `VERSION_JP < VERSION_US < VERSION_EU`.
+- **Matching as verification.** The C is checked by recompiling it with the original compiler (Metrowerks
+  `mwccpsp`) and comparing the result byte for byte against the game. Matching is how we prove the code
+  is right, not the end goal: the target is readable, portable C with the game logic (duel engine, story,
+  menus) separated from the PSP platform layer.
 
 ## Playing on PC
 
 The port runs the game natively on Linux (x86_64), with no emulator, from your own copy of the disc.
 
-> **Work in progress.** The game boots, plays the intro movies, and runs the menus and story mode with music
-> and sound effects. Not every part of the game has been played through on the port yet; if something breaks,
-> please open an issue with the steps.
+> **Work in progress, and not re-tested in this fork.** The port comes from upstream, where the game boots, plays
+> the intro movies, and runs the menus and story mode with music and sound effects. Since the reorganization
+> here it has not been built and played through, and `make host-check` currently fails on one file
+> (`src/BOOT/src/main/ygfont.c`). The port is built from the North American version.
 
 ### What you need
 
@@ -45,15 +61,15 @@ sudo apt install gcc-multilib libx11-dev:i386 libgl-dev:i386 libfreetype-dev:i38
 ### Build and run
 
 ```sh
-git clone https://github.com/thiago-cipitelli/tagforce-decomp.git
-cd tagforce-decomp
+git clone https://github.com/Exodus5467/ygotf1-decomp.git
+cd ygotf1-decomp
 
 # 1. extract your disc (put the ISO in the repo root; it is gitignored) and convert the game modules
 python3 -m venv .venv && .venv/bin/pip install pycdlib
-.venv/bin/python tools/extract_iso.py "Yu-Gi-Oh! GX - Tag Force (USA).iso" extracted
+.venv/bin/python tools/extract_iso.py "Yu-Gi-Oh! GX - Tag Force (USA).iso" build/us/extracted
 mkdir -p build/us/elf
-python3 tools/prx2elf.py extracted/PSP_GAME/SYSDIR/BOOT.BIN build/us/elf/BOOT.elf
-for p in extracted/PSP_GAME/USRDIR/gmodule/*.prx; do
+python3 tools/prx2elf.py build/us/extracted/PSP_GAME/SYSDIR/BOOT.BIN build/us/elf/BOOT.elf
+for p in build/us/extracted/PSP_GAME/USRDIR/gmodule/*.prx; do
   python3 tools/prx2elf.py "$p" "build/us/elf/$(basename "$p" .prx).elf"
 done
 
@@ -61,7 +77,7 @@ done
 make host-link
 
 # 3. play
-TAGFORCE_ROOT=extracted build/host/tagforce
+TAGFORCE_ROOT=build/us/extracted build/host/tagforce
 ```
 
 You don't need the matching toolchain (`tools/setup_toolchain.sh`) just to play. After a `git pull`, run
@@ -135,25 +151,24 @@ the download), and puts `hd` last in `mods/mods.txt`, so the houses mod still wi
 Other packs in PPSSPP's format: copy their `ULUS10136` folder into `mods/` and list it in `mods/mods.txt`.
 
 HD textures only show at a higher internal resolution: on a 1080p screen play with
-`TAGFORCE_RENDER_SCALE=4 TAGFORCE_ROOT=extracted build/host/tagforce` (4 = 1920×1088).
+`TAGFORCE_RENDER_SCALE=4 TAGFORCE_ROOT=build/us/extracted build/host/tagforce` (4 = 1920×1088).
 
 `TAGFORCE_TEXMOD_LOG=1` prints each replaced texture and the name of each texture with no replacement (the name
 a new pack would use).
 
 ## Status
 
-| Module | What it is | Code matching | Functions matching |
-|---|---|---|---|
-| `BOOT` | runtime: init, main loop, VFS, scenes, sound, graphics, EHF animation, network, save data | 97.7% | 2177 / 2205 |
-| `libduel_eng` | duel engine: rules, card effects, CPU player | 98.8% | 3424 / 3429 |
-| `libduel_draw` | duel presentation | 98.6% | 1606 / 1609 |
-| `libstory` | story mode | 99.8% | 675 / 676 |
-| the other 19 gmodules | title, field map, shop, deck editor, duel scene, tutorials, card album, … | 100% | 3117 / 3117 |
-| **total** | | **99.0%** | **10999 / 11036** |
+All three releases rebuild byte-identical (`make VERSION=<v> check-all`). What differs is how much of each is
+built from C rather than assembly:
 
-Numbers from 2026-11-18 (`python3 tools/bytematch.py`); the badges above are live. Every module rebuilds
-byte-identical; the few functions that don't match yet are kept as assembly, with their C under
-`NON_MATCHING` (that C is what the PC port uses). Per-file progress is in [docs/progress.md](docs/progress.md).
+| Version | State |
+|---|---|
+| `us` | the whole `.text` of every module is in C; 20 functions don't match yet and are kept as assembly (11 SDK functions in `BOOT`, 5 in `libduel_eng`, 3 in `libduel_draw`, 1 in `libstory`) |
+| `jp` | 791 of 799 source files compile as C; the other 8 (`libgu` and `crt0`) are still assembly |
+| `eu` | in progress, files built as C: `BOOT` 193/225, `libduel_eng` 176/196, `libduel_draw` 121/125; the other modules are complete |
+
+A function kept as assembly has its C under `NON_MATCHING` (that C is what the PC port uses). Per-file progress
+is in [docs/progress.md](docs/progress.md).
 
 | # | Phase | State |
 |---|---|---|
@@ -161,7 +176,7 @@ byte-identical; the few functions that don't match yet are kept as assembly, wit
 | 1 | Map of the binary (`docs/architecture.md`, `docs/gmodules.md`, `symbols/`) | done |
 | 2 | Data formats (EHP, GIM, CIP, card database, sound, scripts) | in progress |
 | 3 | Reproducible matching build (splat + mwccpsp + Makefile) | done |
-| 4 | Decompile the game code | almost done (99.0%) |
+| 4 | Decompile the game code | almost done |
 | 5 | Platform layer (`platform/pc`) | in progress |
 | 6 | Playable PC port | in progress |
 | 7 | Parity and polish (video, Atrac3+ audio, saves, input) | in progress |
@@ -178,9 +193,10 @@ byte-identical; the few functions that don't match yet are kept as assembly, wit
 
 More in [docs/architecture.md](docs/architecture.md) and [docs/gmodules.md](docs/gmodules.md).
 
-## Supported disc
+## Supported discs
 
-Only the North American release. Check your dump before starting:
+The decompilation builds the Japanese (ULJM-05151), North American (ULUS-10136) and European (ULES-00600)
+releases. The PC port supports only the North American one. To check a North American dump:
 
 | File | Size | SHA-1 | MD5 |
 |---|---|---|---|
@@ -193,18 +209,18 @@ This is for working on the decompilation (to just play, see [Playing on PC](#pla
 Linux x86_64 (WSL works), Python 3.10+, `curl`, and your own dump of the game.
 
 ```sh
-git clone https://github.com/thiago-cipitelli/tagforce-decomp.git
-cd tagforce-decomp
+git clone https://github.com/Exodus5467/ygotf1-decomp.git
+cd ygotf1-decomp
 
 # 1. toolchain: wibo, mwccpsp 3.0.1 build 219, objdiff-cli in tools/ext/, pspdev in ~/opt/pspdev, .venv
 tools/setup_toolchain.sh
 
 # 2. your disc: put the ISO in the repo root (it is gitignored), extract it and convert the modules
 sha1sum "Yu-Gi-Oh! GX - Tag Force (USA).iso"
-.venv/bin/python tools/extract_iso.py "Yu-Gi-Oh! GX - Tag Force (USA).iso" extracted
+.venv/bin/python tools/extract_iso.py "Yu-Gi-Oh! GX - Tag Force (USA).iso" build/us/extracted
 mkdir -p build/us/elf
-python3 tools/prx2elf.py extracted/PSP_GAME/SYSDIR/BOOT.BIN build/us/elf/BOOT.elf
-for p in extracted/PSP_GAME/USRDIR/gmodule/*.prx; do
+python3 tools/prx2elf.py build/us/extracted/PSP_GAME/SYSDIR/BOOT.BIN build/us/elf/BOOT.elf
+for p in build/us/extracted/PSP_GAME/USRDIR/gmodule/*.prx; do
   python3 tools/prx2elf.py "$p" "build/us/elf/$(basename "$p" .prx).elf"
 done
 
@@ -221,7 +237,7 @@ One source tree builds every release; `VERSION` picks it (default `jp`, the orig
 |---|---|---|
 | `jp` | Yu-Gi-Oh! Duel Monsters GX Tag Force | ULJM-05151 |
 | `us` | Yu-Gi-Oh! GX Tag Force | ULUS-10136 |
-| `eu` | Yu-Gi-Oh! GX Tag Force (En/Fr/De/Es/It) | ULES-00600 (in progress) |
+| `eu` | Yu-Gi-Oh! GX Tag Force (En/Fr/De/Es/It) | ULES-00600 |
 
 Each version has its own ELFs (`build/<version>/elf`, converted from that disc as above), `symbols/<version>/`,
 `config/<version>/` and objects under `build/<version>/`. The C sees `-DVERSION=VERSION_JP|_US|_EU` and the
@@ -254,16 +270,14 @@ The details, and the source shapes that make `mwccpsp` produce the original code
 |---|---|
 | `src/<module>/` | reconstructed C, one file per contiguous range of the original |
 | `include/` | headers: PSP SDK (`psp.h`), runtime subsystems, duel state (`duel.h`) |
-| `symbols/us/<module>.txt` | names of functions and data (splat format); the source of truth for naming |
-| `config/us/<module>.yaml` | splat configs, generated by `tools/splat_config.py` from the `.c` headers |
+| `symbols/<version>/<module>.txt` | names of functions and data (splat format); `symbols/us/` is the source of truth for naming |
+| `config/<version>/<module>.yaml` | splat configs, generated by `tools/splat_config.py` from the `.c` headers |
 | `platform/pc/` | the PC port: PSP firmware calls on Linux (window, GE → OpenGL, audio, files, texture mods) |
 | `tools/` | Python and shell tools: ISO/PRX conversion, data formats (EHP, GIM, CIP), build, matching, progress |
-| `docs/` | technical docs (in Portuguese) |
+| `docs/` | technical docs |
 | `asm/`, `assets/`, `build/`, `extracted/`, `mods/`, `tools/ext/` | generated, downloaded or your own, gitignored |
 
 ## Documentation
-
-The technical docs are written in Brazilian Portuguese.
 
 | File | Contents |
 |---|---|
@@ -281,12 +295,22 @@ Contributions are welcome, from a single function to a whole module. Read
 
 ## Credits and legal
 
-Built on [splat](https://github.com/ethteck/splat), [spimdisasm](https://github.com/Decompollaborate/spimdisasm),
-[wibo](https://github.com/decompals/wibo), the [decomp.me](https://decomp.me) compiler collection,
-[objdiff](https://github.com/encounter/objdiff), [pspdev](https://github.com/pspdev/pspdev),
+**Thiago Cipitelli** ([@thiago-cipitelli](https://github.com/thiago-cipitelli)) created the original
+[tagforce-decomp](https://github.com/thiago-cipitelli/tagforce-decomp) and did most of the work this fork stands
+on: the tooling, the whole `.text` in C, US matching and the PC port. The project is modelled on
+[ygo-tf-5-decomp](https://github.com/angelof-exe/ygo-tf-5-decomp) by [@angelof-exe](https://github.com/angelof-exe).
+
+Tools and libraries used:
+[splat](https://github.com/ethteck/splat), [spimdisasm](https://github.com/Decompollaborate/spimdisasm) and
+[rabbitizer](https://github.com/Decompollaborate/rabbitizer) (splitting and disassembly);
+[wibo](https://github.com/decompals/wibo) and the [decomp.me](https://decomp.me) compiler collection
+(`mwccpsp`, psp-gcc); [objdiff](https://github.com/encounter/objdiff) and [ByteMatch](https://bytematch.dev)
+(diffing and progress); [pspdev](https://github.com/pspdev/pspdev) (assembler, linker and PSP NIDs);
 [Ghidra](https://github.com/NationalSecurityAgency/ghidra) with
-[ghidra-allegrex](https://github.com/kotcrab/ghidra-allegrex), and
-[ygo-tf-5-decomp](https://github.com/angelof-exe/ygo-tf-5-decomp).
+[ghidra-allegrex](https://github.com/kotcrab/ghidra-allegrex) and [REA](https://github.com/morluto/rea)
+(analysis); [pycdlib](https://github.com/clalancette/pycdlib) (ISO extraction);
+[PPSSPP](https://www.ppsspp.org) (reference emulator and texture pack format);
+[FFmpeg](https://ffmpeg.org), [FreeType](https://freetype.org) and [libpng](http://www.libpng.org) (PC port).
 
 This is an unofficial fan project, not affiliated with or endorsed by Konami. Yu-Gi-Oh! is a trademark
 of its respective owners. The repository contains no game code, assets or binaries: you need your own
