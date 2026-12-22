@@ -4,9 +4,10 @@ Target objects: the module re-split by splat with every `c`/`.data` segment turn
 `src/<m>/x.c` gets a relocatable object with the original code (+ its `@asm` functions and `@data`) under the
 same symbol names. Base objects: the `.c` compiled with -DNON_MATCHING, so functions kept in `@asm` show their
 fuzzy score (falls back to the plain build when a draft does not compile). Asm-only segments become units with
-no base (count as unmatched). usage: objdiff_gen.py [MODULE...]   (default: every build/us/elf/*.elf)"""
+no base (count as unmatched). usage: objdiff_gen.py [MODULE...]   (default: every build/<v>/elf/*.elf
+with a config/<v>/<m>.yaml; VERSION=jp|us, default us)"""
 import glob, json, os, re, struct, subprocess, sys
-os.environ.setdefault("VERSION", "us")  # objdiff/progress reports follow the hand-maintained US tables
+os.environ.setdefault("VERSION", "us")  # default: the hand-maintained US tables; VERSION=jp for the JP report
 sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
 import version as V
 
@@ -14,7 +15,7 @@ PSPDEV = os.environ.get("PSPDEV", os.path.expanduser("~/opt/pspdev"))
 AS = [f"{PSPDEV}/bin/psp-as", "-march=allegrex", "-mabi=eabi", "-EL", "-I", "include"]
 LD = f"{PSPDEV}/bin/psp-ld"
 FLAGS_OVERRIDE = None
-SEG = re.compile(r"^(\s*- \[0x[0-9A-Fa-f]+, )(c|asm|\.data|data), (\w+)\]", re.M)
+SEG = re.compile(r"^(\s*- \[0x[0-9A-Fa-f]+, )(c|asm|\.data|data), ([\w/]+)\]", re.M)
 
 
 def run(cmd, **kw):
@@ -115,8 +116,8 @@ def align_refs(files, obj, addr):
 
 def module(m):
     out = f"build/objdiff/{m}"
-    yaml = open(f"config/us/{m}.yaml").read()
-    c_units = sorted(set(re.findall(r"^\s*- \[0x[0-9A-Fa-f]+, c, (\w+)\]", yaml, re.M)))
+    yaml = open(f"{V.CFGDIR}/{m}.yaml").read()
+    c_units = sorted(set(re.findall(r"^\s*- \[0x[0-9A-Fa-f]+, c, ([\w/]+)\]", yaml, re.M)))
     n = iter(range(10 ** 6))
     # every C piece becomes a uniquely named asm/data segment (splat would overwrite repeated names)
     yaml = SEG.sub(lambda g: g.group(1) + {"c": "asm", ".data": "data"}.get(g.group(2), g.group(2)) + ", "
@@ -127,19 +128,20 @@ def module(m):
     run(["rm", "-rf", out])
     os.makedirs(f"{out}/target", exist_ok=True)
     open(f"build/objdiff/{m}.yaml", "w").write(yaml)
-    open(f"build/us/{m}.syms.txt", "w").write(run(["python3", "tools/splat_symbols.py", m]).stdout)
+    open(f"{V.BUILD}/{m}.syms.txt", "w").write(run(["python3", "tools/splat_symbols.py", m]).stdout)
     run([".venv/bin/splat", "split", f"build/objdiff/{m}.yaml"])
     files = glob.glob(f"{out}/asm/**/*.s", recursive=True)
     for f in files:
         s = open(f).read()
         open(f, "w").write(re.sub(r"^\.set gp=64\n", "", s, flags=re.M))
     run(["python3", "tools/fix_asm.py", *AS, "-I", f"{out}/asm", "--", *files])
-    addr = {n: int(a, 16) for n, a in re.findall(r"^(\w+) = (0x[0-9A-Fa-f]+);", open(f"build/us/{m}.syms.txt").read(), re.M)}
+    addr = {n: int(a, 16) for n, a in re.findall(r"^(\w+) = (0x[0-9A-Fa-f]+);", open(f"{V.BUILD}/{m}.syms.txt").read(), re.M)}
 
     groups = {}
     for f in files:
-        name = os.path.basename(f).split(".")[0]
-        if name.startswith("sceStub") or name == "bss":
+        # the segment name keeps its folders (`common/ehsys/ehfile__3`); data files sit under data/
+        name = os.path.relpath(f, f"{out}/asm").replace(os.sep, "/").removeprefix("data/").split(".")[0]
+        if os.path.basename(name).startswith("sceStub") or name == "bss":
             continue
         groups.setdefault(unit_of(name, c_units) or name, []).append(f)
     units = []
@@ -156,6 +158,8 @@ def module(m):
                 print(f"{src}: NON_MATCHING draft does not compile, using the matching build")
                 run([*mwcc, "-c", src, "-o", base])
             unit["base_path"] = base
+            # fully matched and linked from source: no piece of this file is left in `@asm`
+            unit["metadata"]["complete"] = not any("_asm_" in os.path.basename(s) for s in srcs)
             unit["metadata"]["source_path"] = src
             align_refs(srcs, base, addr)
             for s in srcs:  # `@rodata` pieces sit in the ELF's .data; mwcc emits them in .rodata
@@ -163,10 +167,12 @@ def module(m):
                     open(s, "w").write(open(s).read().replace(".section .data", ".section .rodata"))
         objs = []
         for s in sorted(srcs):
-            o = f"{out}/target/{os.path.basename(s)}.o"
+            o = f"{out}/target/{os.path.relpath(s, out)}.o"
+            os.makedirs(os.path.dirname(o), exist_ok=True)
             run([*AS, "-I", f"{out}/asm", "-o", o, s])
             objs.append(o)
         unit["target_path"] = f"{out}/target/{name}.o"
+        os.makedirs(os.path.dirname(unit["target_path"]), exist_ok=True)
         run([LD, "-r", "-o", unit["target_path"], *objs])
         units.append(unit)
     return units
@@ -179,7 +185,8 @@ def main():
         i = args.index("--flags")
         FLAGS_OVERRIDE = args[i + 1]
         del args[i:i + 2]
-    mods = args or sorted(os.path.basename(f)[:-4] for f in glob.glob(f"{V.ELFDIR}/*.elf"))
+    mods = args or sorted(os.path.basename(f)[:-4] for f in glob.glob(f"{V.ELFDIR}/*.elf")
+                          if os.path.exists(f"{V.CFGDIR}/{os.path.basename(f)[:-4]}.yaml"))
     units = []
     for m in mods:
         print(f"{m}...", flush=True)

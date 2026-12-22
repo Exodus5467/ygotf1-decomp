@@ -1,22 +1,30 @@
 #!/usr/bin/env python3
-"""objdiff progress report for ByteMatch (bytematch.dev). Runs objdiff-cli on objdiff.json (tools/objdiff_gen.py),
-writes functional.json (functions with C under NON_MATCHING that do not match: fuzzy score between 0 and 100 in a
-unit with a source file) and packs build/objdiff/bytematch.zip like a CI artifact. With BYTEMATCH_TOKEN and
-BYTEMATCH_PROJECT=owner/repo set, uploads it for the current commit (version ULUS-10136).
-usage: bytematch.py   (prints the overall and per-module progress)"""
-import json, os, subprocess, sys, urllib.parse, urllib.request, zipfile
+"""objdiff progress report for ByteMatch (bytematch.dev). Runs objdiff-cli on objdiff.json (tools/objdiff_gen.py,
+same VERSION=jp|us, default us), writes functional.json (functions with C under NON_MATCHING that do not match: fuzzy
+score between 0 and 100 in a unit with a source file) and packs build/objdiff/bytematch.zip like a CI artifact. Both
+files are also copied to progress/<disc id>/: commit them, and .github/workflows/progress.yml publishes them as the
+<disc id>_report artifact (CI cannot build the report itself, the game files are not in the repository). With
+BYTEMATCH_TOKEN and BYTEMATCH_PROJECT=owner/repo set, also uploads it for the current commit.
+usage: VERSION=jp bytematch.py   (prints the overall and per-module progress)"""
+import json, os, shutil, subprocess, sys, urllib.parse, urllib.request, zipfile
+os.environ.setdefault("VERSION", "us")
+sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
+import version as V
 
 OUT = "build/objdiff"
-VERSION = "ULUS-10136"
+VERSION = V.IDS[V.VERSION]
 
 subprocess.run(["tools/ext/objdiff-cli", "report", "generate", "-o", f"{OUT}/report.json"], check=True, capture_output=True)
 report = json.load(open(f"{OUT}/report.json"))
-functional = [{"name": f["name"]} for u in report["units"] if u.get("metadata", {}).get("source_path")
+functional = [{"name": f["name"], "confidence": "medium"} for u in report["units"] if u.get("metadata", {}).get("source_path")
               for f in u.get("functions", []) if 0 < f.get("fuzzy_match_percent", 0) < 100]
 json.dump({"functions": functional}, open(f"{OUT}/functional.json", "w"))
 with zipfile.ZipFile(f"{OUT}/bytematch.zip", "w", zipfile.ZIP_DEFLATED) as z:
     z.write(f"{OUT}/report.json", "report.json")
     z.write(f"{OUT}/functional.json", "functional.json")
+os.makedirs(f"progress/{VERSION}", exist_ok=True)
+for f in ("report.json", "functional.json"):
+    shutil.copy(f"{OUT}/{f}", f"progress/{VERSION}/{f}")
 
 # sanity: the pipeline-proof module must come out fully matched (make MODULE=libhtml_view check -> MATCH)
 for u in report["units"]:

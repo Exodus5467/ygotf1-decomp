@@ -1,5 +1,7 @@
 # Yu-Gi-Oh! GX Tag Force decompilation
 
+[![Progress](https://bytematch.dev/Exodus5467/ygotf1-decomp.svg)](https://bytematch.dev/Exodus5467/ygotf1-decomp)
+
 *Yu-Gi-Oh! GX Tag Force* (PSP, Konami 2006) decompiled back into C, so that it can run natively on PC
 with no emulator, reading the assets from your own copy of the game.
 

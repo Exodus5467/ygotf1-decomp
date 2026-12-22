@@ -1,0 +1,27 @@
+# Publishes the committed objdiff report for ByteMatch (https://bytematch.dev). The report is generated locally
+# (tools/bytematch.py, docs/build.md): building it needs the game files, which are not in this repository.
+name: progress
+
+on:
+  push:
+    branches: [main]
+    paths: ["progress/**", ".github/workflows/progress.yml"]
+
+permissions:
+  contents: read
+
+jobs:
+  report:
+    runs-on: ubuntu-latest
+    strategy:
+      matrix:
+        version: [ULJM-05151]
+    steps:
+      - uses: actions/checkout@v4
+      - name: Check the report
+        run: jq -e '.units | length > 0' progress/${{ matrix.version }}/report.json
+      - uses: actions/upload-artifact@v4
+        with:
+          name: ${{ matrix.version }}_report
+          path: progress/${{ matrix.version }}/
+          if-no-files-found: error
