@@ -14,8 +14,7 @@ build first ([README → Getting started](README.md#getting-started)); you are r
   `ALL MATCH` before you open a pull request.
 - Don't guess about behaviour. If you describe what the game does (in a comment or in `docs/`), say
   whether it is observed in the binary, inferred, or unknown. Open questions go in the PR description.
-- Code identifiers are in English. The docs in `docs/` and the existing commit history are in
-  Portuguese; English is fine for your commits, comments and PRs.
+- Everything in the repository is in English: identifiers, comments, docs, commit messages and PRs.
 
 ## Finding work
 

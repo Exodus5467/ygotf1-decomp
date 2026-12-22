@@ -1,6 +1,6 @@
 # JP port feasibility: matching the Japanese release against the US decomp
 
-Date: 2026-11-29. English documentation lives in `exdocs/`; `docs/` is the original Portuguese US documentation.
+Date: 2026-11-29. This fork's working notes live in `exdocs/`; `docs/` is the project documentation.
 Labels: **observed** = measured here, **inferred** = reasoning, **unknown** = not checked.
 
 ## 1. Verdict

@@ -79,7 +79,7 @@ MODULE=$M tools/raw_asm.sh 0xLO 0xHI            # the original asm (the truth), 
    `(list, u, v)` in the gmodules and `(u, v, list)` in BOOT, `dk_list_find` redeclared in a block with u16 in `dk_deck_load`,
    `*_list_filter` declared `void` in dt_fmenu/dt_sort/dk_sortmenu, `func_08820E58`/`dd_fx_start`/`dd_fx_stop` with
    extra arguments in the callers, `dd_popup_now` which should return `DdTask *`): the PSP tolerates it, the PC does not; check each one against the asm before the port.
-4. If it does not match after 4 rewrites: update the comment of the `NON_MATCHING` (pt-BR, what still differs, how many
+4. If it does not match after 4 rewrites: update the comment of the `NON_MATCHING` (in English: what still differs, how many
    words) and move on. This saves the next session.
 
 Permuters (when the shape is already right and only registers or stack positions differ):
@@ -531,7 +531,7 @@ make VERSION=us MODULE=<m> verify 2>&1 | grep "ALL MATCH\|BAD\|check-all"   # mu
 If it gives `BAD`, `make VERSION=us MODULE=<m> check 2>&1 | grep -A3 "Error\|undefined"` shows the reason. Headers have no
 dependency in make: after editing `include/`, `rm -rf build/src/<m>`. Never two `verify` at the same time.
 
-Commit in pt-BR, only the files of the batch (`config/us/<m>.yaml` changes every time a `@asm` line leaves — do not forget it): `src/<m>/`, `symbols/us/<m>.txt`, `config/us/<m>.yaml`, `docs/matching_queue.tsv`, `docs/matching_skip.tsv`.
+Commit in English, only the files of the batch (`config/us/<m>.yaml` changes every time a `@asm` line leaves — do not forget it): `src/<m>/`, `symbols/us/<m>.txt`, `config/us/<m>.yaml`, `docs/matching_queue.tsv`, `docs/matching_skip.tsv`.
 Message: `<m> <file>: <functions> matching (<language that solved it>); <m> MATCH, check-all MATCH`.
 New idiom that solved more than one function: add a line to the section of `docs/build.md` and to the table above.
 
