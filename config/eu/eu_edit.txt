@@ -448,3 +448,24 @@ libduel_eng/effects_088A8B94  -O4,s: every function matches per file (2026-12-21
 libduel_eng/battle_calc  -O4,s: every function matches per file (2026-12-21)
 libduel_eng/effects_088C134C  -O4,s: every function matches per file (2026-12-21)
 libduel_draw/dd_fx_swirl  -O4,s: every function matches per file (2026-12-21)
+BOOT/common/ehsys/ehge  -O4,s: every function matches per file
+BOOT/common/ehsys/ehpad  -O4,s: every function matches per file
+BOOT/common/ehsys/ehpckt  -O4,s: every function matches per file
+BOOT/common/snd/snd_file  -O4,s: every function matches per file
+libduel_draw/dd_fx_pyre  -O4,s: every function matches per file
+libduel_eng/ai_08840B5C  -O4,s: every function matches per file
+BOOT/common/efscrsys/efs_ptcl_sha  -O4,s: every function matches per file
+BOOT/common/ehsys/ehflash  -O4,s: every function matches per file
+BOOT/src/main/ygsys_CardImgPack  -O4,s: every function matches per file
+BOOT/src/net_src/adhoc/matching/matching_handler  -O4,s: every function matches per file
+BOOT/common/ehsys/ehmodule  -O4,s: every function matches per file
+BOOT/src/duel_card/card_psp/Card_Info  -O4,s: every function matches per file
+libduel_eng/ai_08832B54  -O4,s: duel_08832D14 b and m temporaries for MIN order
+libduel_eng/ai_08838548  -O4,s: duel_08838A84 indexed pl->field[z] in case 3 z=5..9 loop
+libduel_eng/req_step  -O4,s: duel_req_host_3b_table indexed duel_ids_08911D2C[k]
+libduel_draw/dd_fx_orb  -O4,s: dd_rand_dir(float *out, float len) parameter order in dd_fx_orb_update
+libduel_draw/dd_action_menu  -O4,s: func_0882228C split fit/more/n decls from init with n before more
+libduel_draw/dd_field  -O4,s: dd_field_update loop = (dt > 0.0f) ? 1 : 0 inside if (m)
+BOOT/src/main/ygsys_recipe  -O4,s: YgSys_Recipe_DoUseDuel signed int i and spare declared before owned
+libduel_draw/dd_lp_digits  -O4,s: lpc_drum cur/next order and tx/ty locals for uv[0]/uv[1] before 0.5f load
+libduel_draw/dd_fx_glow  -O4,s: dd_fx_glow_update void *list = 0 and int *pb = core_bones

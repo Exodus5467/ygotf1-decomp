@@ -570,3 +570,93 @@ declaration-order and loop-spelling variants do not move; what was tried is in `
 the row's `y` is computed once before the inner loop of the twist pass instead of inside the
 `sceVfpuVector3Set` call. Its `-O4,s` object has five float literals in `.rodata` that the `-O4,p` builds keep inline, so the file needs `// @rodata-eu 0x0886F62C-0x0886F640`; without it the module links them at the end and shifts `.data`. `dd_wline` (partial, 31w -> 5w): `edges`, `ep`, `corners`, `cp` set one per statement, and
 `j`, `b` computed before `a` in the loop; the stack slots of `cnt` and `corners` are still swapped.
+## Tier B pass (2026-12-06)
+
+BOOT 180/225, `libduel_eng` 125/196, `libduel_draw` 112/125; 15 more files in C. All edits match US and JP without `#if`.
+
+- `tools/permute.py` (`VERSION=eu`, one process per function, 12 minutes) matched 13 of 49 tier B functions, including the
+  big draw ones (`dd_pyre_update`, `dd_fx_fusion_update`, `dd_burst2_update`). Its output is noisy (`__typeof__` temporaries,
+  `do`/`while` loops, redundant casts); a reducer (`build/_min.py`, local) reverts diff hunks one and two at a time while the
+  score stays 0, which left one to four small edits per function.
+- By hand (variant lists scored in bulk, `build/_try.py`, `build/_try3.py`: six to ten spellings per function, all three
+  versions at once): 14 more. Idioms that fixed several: the element addressed by the loop index (`list[q + i * 2]`,
+  `nRepStatus[i]`, `ChangeFlag[i]`) instead of a walking pointer or a second counter; a second loop with its own
+  variable (`j`) instead of reusing the outer one; a plain `int` loop for a 2-iteration player loop; declaration order
+  (`best`/`m`/`z`, `ap`/`pl`); `while (x)` for a `for (k = 0; x != 0; k++)` scan; a copy of a parameter (`int c = k`).
+- `(int)` casts that US/JP need can break EU and vice versa; `build/_try3.py` checks all three per variant.
+- Data fixes: `ehpad` has a 9-byte table at 0x08872FBC (not 0x08872FC0) and a pi literal pooled at 0x08872FC8
+  (`@pool-eu`); `lEhGe_InitParam`, `lEhGe_RecoverFBP`, `lEhGe_RecoverFBW` read from the code into `eu_syms.txt`.
+- Still open in tier B: 25 files; the permuter got `duel_08804EDC` to 2 words and `duel_08812DBC` and others to 0.
+
+## Tier B hand-matching pass (2026-12-06)
+
+BOOT 184/225, `libduel_eng` 130/196, `libduel_draw` 113/125; 7 more files in C.
+
+- Unconditional matches (all three versions): `lEhfDraw_DrawPrim` (declaration swap of `c` and `masking`),
+  `Efs_Ptcl_Shad_Basic` (declaration swap of `v` and `count`, plus `p = pool->p; p += i;` instead of `&pool->p[i]`),
+  `duel_0884DD94` (`ids[n++] = id;` instead of walking pointer `pp`), `dd_fx_lines_update` (compute `pj = &sp->p[j2]`
+  at the top of the loop before `RAND15()`).
+- `#if VERSION >= VERSION_EU` matches: `lCIP_AllReadReadEnd` (compute `nread` and `i = 0` before `base`),
+  `get_minfo_id` (indexed `&minfo[i]` and hoisted `m = p->mac`), `duel_0889C8E0` (`1 << (z + (p << 4))` instead of
+  walking `bit++`, plus `int z; int i;` order).
+- Float literal pools (`@pool-eu`): `ehflash` (4 literals at `0x08872c00..0x08872c0c`), `dd_fx_lines` (8 literals).
+- Observed in `duel_0888A938` (`effects_y`): EU drops `buf[256]` and `duel_wfmt_s` (`sp - 48` vs `sp - 560`) and passes
+  `DIALOG_GetNameOfAttr(...)` directly to an EU-only helper at `0x088498dc` (right after `duel_0884ACD8` in `duel_dialog`).
+- `dd_fx_swirl` (`libduel_draw` 114/125): `dd_fx_swirl_update` matched under `#if VERSION >= VERSION_EU` with `(int)j` in
+  `w->grid[i][(int)j].u` (from `tools/permute.py`) and hoisting `y` to the `ii` loop header, plus 5 `@pool-eu` float literals.
+
+## 2026-12-06: `libduel_eng` 152/196
+
+The EU-only dialog helper `duel_dlg_text` (`0x088498dc`, formats via `duel_text_expand` at `0x088FB94C`, then `duel_host_call(0x31, 0, ...)`) replaces the
+US `duel_wfmt_s(buf, 0x108, ...)` + `duel_0884ACD8` pair at many call sites. The EU `DuelDlgCards` has two leading words and is reached through
+`duel_w_0891524C`. 17 more files in C after this (dialog callers, `ai_cond1/5`, `duel_text`, `field_find`, `field_count`, `attack_check`, ...).
+
+## 2026-12-06 (round 2): `libduel_eng` 159/196, `BOOT` 188/225, `libduel_draw` 114/125
+
+- Qualified 7 more `libduel_eng` files (152 -> 159/196): `effect_live` (11/11, single counter `i <= 4` in `duel_act_e30c0` case `0x123B`/`0x188C`, unconditional), `duel_start` (11/11, `while` loops in `duel_read_line` and `duel_setup_load_text`, signed `int p`, inline `link`), `act_cond` (51/51, `unsigned int p` and `(p = a->player) & 1` in `for` condition in `duel_0886E590`), `ai_cond4` (39/39, inline `a->player` in `duel_088106D8` and direct `CARD_IsThisReverseMonster` test in `duel_08810D08`), `effects_088B4560` (63/63, `while (k != 0)` in `duel_088B4D54` and `while (j < n) { j++; ... }` with inline `CARD_UID` in `duel_088B5E58`), `req_step` (57/57, indexed `duel_ids_08911D2C[k]` in `duel_req_host_3b_table`), `effects_088BC9E0` (53/53, `for (i = 0; i < n; i++)` with `int zz = z;` after `switch` in `duel_088BFB48`).
+- Qualified 1 `BOOT` file (187 -> 188/225): `common/movie/sound` (14/14, `for (i = 0; i < 2; i++)` loop for `snd_out[i]` in `soundbuf_create` under `-O4,s`).
+- Partial / near-match findings recorded in `config/eu/eu_todo.txt`:
+  - `battle_calc` (`duel_088482F8`): `for (i = 0; i < 2; i++)` loops + `DAMAGE[i]` indexing in `0x151E` and `SPEC_NEXT_REC` reduce the diff from 1923w to 4w (`bnez` vs `bnezl` at `ef->kind < 6`).
+  - `deck_setup`: `duel_deck_build_uids` matches with indexed `u[j]`; `duel_piles_swap` drops from 178w to 4w (`v1` vs `a1`) with `duel.players[q].n_hand` and `DuelCard *c = &...`.
+  - `duel_result`: `duel_records_update` is 491/491 words (no extra block; indexed `rec[i]`/`cur[i]` drops diff from 443w to 67w `s2`/`s3`/`s4` swap); `duel_bonus_calc` uses `b = &cur[i]` with `s0 = &cur[i + 0x28]` CSE.
+  - `duel_finish` (`duel_char_find` matches with `while (lo <= hi)`), `card_desc` (`duel_0884E9E8` matches with direct `if (d->target(a, p, z) != 0)`), `ai_08835AEC` (`duel_088367A8` matches with `duel_ai_tab[i]`), `effects_0889CD38` (`duel_088A0328` matches with `i`/`p` decl swap), `effects_088B9CC8` (`duel_088BAB94` 42w with `locs[n_locs++]`).
+- No new EU-only symbols or struct layouts were required in this round.
+
+## 2026-12-06 (round 3): `libduel_draw` 121/125, `BOOT` 189/225, `libduel_eng` 159/196
+
+- Qualified 7 `libduel_draw` files (114 -> 121/125) and 1 `BOOT` file (`src/main/ygsys_recipe`, 188 -> 189/225):
+  - `dd_fx_orb` (`dd_fx_orb_update`, 7w -> 0w, unconditional + `@pool-eu` 1 literal): `dd_rand_dir(float *out, float len)` parameter order (pointer before float, same EABI32 registers `$a0`/`$f12`, fixes argument evaluation order); `@pool-eu 0x0886ea3c`.
+  - `dd_action_menu` (`func_0882228C`, 11w -> 0w, unconditional): split declaration from initialization (`n` declared before `more`, while `more` is assigned before `n`).
+  - `dd_field` (`dd_field_update`, 14w -> 0w, unconditional + `@data` `0x088734b8..0x088734d0` + `@pool-eu` 3 literals): `loop = (dt > 0.0f) ? 1 : 0;` inside `if (m)` (fixes `s1`/`s2` `loop`/`f` swap).
+  - `BOOT/src/main/ygsys_recipe` (`YgSys_Recipe_DoUseDuel`, 30w -> 0w, unconditional): signed `int i` (dropping `(int)i` cast) + `int spare;` declared before `unsigned short owned;`.
+  - `dd_lp_digits` (`lpc_drum`, 19w -> 0w, `#if VERSION >= VERSION_EU` + `@pool-eu` 3 literals): `cur` before `next` in declarations + `tx = uv[0]; ty = uv[1];` locals before `dd_lp_rect` (loads `uv[0]`/`uv[1]` before `0.5f`).
+  - `dd_fx_trail` (`dd_trail_update`, 45w -> 0w, `#if VERSION >= VERSION_EU` + `@pool-eu` 4 literals): signed `int j` in `for (j = 0; j < 8; j++)` + indexed `&d->curve[0][n9]` in `EhMath_Spline_Interp`.
+  - `dd_fx_glow` (`dd_fx_glow_update`, 52w -> 0w, `#if VERSION >= VERSION_EU` + `@pool-eu` 6 literals): `void *list = 0;` at top + `int *pb = core_bones;` (removing `FxVec3 *pc = &c;`).
+  - `dd_fx_orbs` (`dd_orbs_update`, 66w -> 0w, `#if VERSION >= VERSION_EU` + `@pool-eu` 5 literals): `ang = 0.017453292f * (DD_RAND(r) / 32767.0f);` before `o->phase = 12.566371f * o->idx / 5.0f + ang;` + `xo = (io - 2) * 45;`.
+- Patterns that worked:
+  - **Splitting declaration from initialization** lets declaration order and live-range start order vary independently (`func_0882228C`).
+  - **Pointer-before-float parameter order** when EABI32 puts them in separate register banks (`$a0`/`$f12`) flips argument evaluation order (`dd_rand_dir` in `dd_fx_orb`).
+  - **Extracting a sub-expression into a local before a compound expression** fixes both constant-load/scheduling order (`tx, ty` in `lpc_drum`, `ang` in `dd_fx_orbs`) and callee-saved register priority (`void *list = 0`, `int *pb` in `dd_fx_glow`).
+  - **Signed loop counter** (`int` instead of `unsigned int`) and **indexed array access** instead of walking pointer (`dd_fx_trail`, `YgSys_Recipe_DoUseDuel`).
+- Partial / remaining:
+  - `dd_wline` (`dd_wline_draw`): reduced from 31w to 5w with `j`/`b` computed before `a` and split `ep = edges` / `cp = corners` (remaining: `0x40(sp)`/`0x48(sp)` `cnt`/`corners` spill slot swap).
+  - `dd_dice` (`dd_dice_draw`, 21w: `s4`/`s5` `x`/`y` swap), `dd_fx_rock` (`dd_fx_rock_update`, 80w: signed `i < 8` + `$f23` for `k = (float)i2 / 16.0f`), `dd_duel_options` (`opt_draw`, 343w, untouched).
+
+## 2026-12-07: `libduel_eng` 163/196, `libduel_draw` 121/125, `BOOT` 189/225
+
+- Qualified 2 `libduel_eng` files (161 -> 163/196):
+  - `ai_08846498` (`duel_08846498`, 14w -> 0w, `#if VERSION >= VERSION_EU`): `f = f ? (duel_088D1438(sp, sz, 0, 0), f) : 1;` produces the diamond CFG `b loop_test; nop` at the end of the `while (e != 0)` loop under `-O4,s`. US/JP (`-O4,p`) have no extra branch and keep `if (f != 0) ... else f = 1;`.
+  - `deck_setup` (7/7, `#if VERSION >= VERSION_EU`): `duel_deck_build_uids` uses `for (j = r->n_main - 1; j >= 0; j--)` with `u[j]` instead of `*q--`; `duel_piles_swap` uses `duel.players[q].n_hand`, `u = s->uid;` placed after `duel.players[q].n_hand = s->n_hand;`, and `DuelCard *c = &duel.players[q].<pile>[i];` before `unsigned int uid = *u++;`.
+- Pattern note (KIND 1): scanning `build/eu/elf/libduel_eng.elf` and `libduel_draw.elf` for `0x10000001` (`b .+8`) before a branch in matched C found `dd_cobj_goto` (`for (...);`) and `duel_0880A2B8`/`duel_0880A400` (`v = MAX(v, st.def)` ternary assignment). Ternary assignment (`x = cond ? (call(), x) : val;`) is the exact idiom for `b loop_test; nop` at the end of a conditional in `-O4,s`.
+- Partial progress recorded in `config/eu/eu_todo.txt`:
+  - `ai_08835AEC` (`duel_08836370`): 130w -> 9w with `int i; (unsigned int)i < 0x17`, `while (k != 0)`, and `if (n > 0) { big = 0; do { ... } while (big < n); }`.
+  - `effects_0889CD38` (`duel_088A1584`): 54w -> 9w with `duel.players[a->player & 1].n_hand` and unmasked `a->player` in `duel_slot_effect_with` and `hand[i]`.
+  - `duel_result` (`duel_records_update`): 67w -> 60w with `rec[i]`/`cur[i]` and `int i` declared first.
+  - `ai_cond0` (`duel_ai_0881D17C`/`D464`/`D9C8`): 24w/40w/19w with `for` loops and unmasked `a->player`.
+
+## Merge of `eu-tier-b` (2026-12-22)
+
+The two branches had worked the same files in parallel; the sections above mix both, so their running counts do not add up.
+After the merge (`check-all` 23/23 in JP, US and EU): BOOT 193/225, `libduel_draw` 121/125, `libduel_eng` 176/196.
+Where only the branch had a file in C, its version was merged into ours; otherwise ours was kept. The EU text helpers
+keep the names `duel_wcpy_nocolor` / `duel_dialog_plain` (the branch called them `duel_text_expand` / `duel_dlg_text`).

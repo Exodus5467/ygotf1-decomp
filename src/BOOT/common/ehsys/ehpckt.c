@@ -66,12 +66,11 @@ int lEhPckt_InitPacket(int half)
 
     dl.jumps = dl.buf = (unsigned int *)(dl.heap + dl.size / 2 * half);
     j = dl.jumps;
-    for (i = 0, l = (unsigned int *)d; i < 16; i++) {
+    for (i = 0; i < 16; i++) {
         j[0] = 0;
         j[1] = 0;
-        l[8] = 0;                      /* d->lists[i] */
+        d->lists[i] = 0;                      /* d->lists[i] */
         j += 2;
-        l++;
     }
     j[0] = 0x0F000000;
     j[1] = 0x0C000000;

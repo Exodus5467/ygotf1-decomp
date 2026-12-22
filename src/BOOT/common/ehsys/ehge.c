@@ -508,12 +508,10 @@ void lEhGe_AllRecoverAndClear(void)
     u[0x9C] = *(unsigned int *)((char *)lEhGe_RecoverFBP + b);
     u[0x9D] = *(unsigned int *)((char *)lEhGe_RecoverFBW + b);
     lEhGe_RecoverIndex = 0;
-    f = lEhGe_ChangeFlag;
     for (; i < 0x100; i++) {
-        if (*f != 0xFF) {
-            *f = 0;
+        if (lEhGe_ChangeFlag[i] != 0xFF) {
+            lEhGe_ChangeFlag[i] = 0;
         }
-        f++;
     }
     sceGeListSync(sceGeListEnQueue(lEhGe_RecoverParam, 0, -1, 0), 0);
 }

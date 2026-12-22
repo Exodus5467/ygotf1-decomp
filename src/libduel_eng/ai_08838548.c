@@ -290,6 +290,28 @@ int duel_08838A84(unsigned int p)
                               CARD_UID(duel.players[q & 1].field[duel_atk_tz].card), !duel_atk_w28);
             }
         }
+#if VERSION >= VERSION_EU
+        {
+        DuelPlayer *pl = &duel.players[q & 1];
+        unsigned int m = (q << 31 & 0x80000000) | 0x24200000;
+
+        for (z = 5; z < 10; z++) {
+            id = pl->field[z].card.id;
+            switch (id) {
+            case 0x13F9:
+            case 0x153F:
+            case 0x1931:
+                if (SLOT_ACTIVE(&pl->field[z])) {
+                    unsigned int e = m | ((unsigned int)z << 16 & 0x1F0000);
+
+                    e |= id & 0xFFFF;
+                    duel_0884F30C(e, CARD_UID(pl->field[z].card), !duel_atk_w28);
+                }
+                break;
+            }
+        }
+        }
+#else
         {
         DuelPlayer *s = (DuelPlayer *)((char *)&duel.players[q & 1] + 5 * sizeof(DuelSlot));
         unsigned int m = (q << 31 & 0x80000000) | 0x24200000;
@@ -313,6 +335,7 @@ int duel_08838A84(unsigned int p)
             }
         }
         }
+#endif
         duel_088AFD5C(0x12, !duel_atk_w28);
         duel_w_089147D8 = 0;
         duel_w_08919610++;

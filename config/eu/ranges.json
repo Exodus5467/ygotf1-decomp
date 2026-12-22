@@ -140,8 +140,8 @@
     "0x88ed474": 143572228,
     "0x88ed4d0": 143572320
    },
-   "qualified": false,
-   "why": "Efs_Ptcl_Shad_Basic is medium; forced asm: 1 differ (-O4,s): Efs_Ptcl_Shad_Basic 14w"
+   "qualified": true,
+   "why": ""
   },
   "common/efscrsys/efs_tex": {
    "map": {
@@ -186,8 +186,8 @@
     "0x88ed960": 143573488,
     "0x88ed9a8": 143573560
    },
-   "qualified": false,
-   "why": "EhfDraw_EnumTextures is medium; forced asm: 1 differ (-O4,s): lEhfDraw_DrawPrim 32w"
+   "qualified": true,
+   "why": ""
   },
   "common/ehsys/ehfolder": {
    "map": {
@@ -206,8 +206,8 @@
     "0x88ed9cc": 143573596,
     "0x88edfc4": 143575124
    },
-   "qualified": false,
-   "why": "uses lEhGe_InitParam, which has no EU address; EhGe_WriteScreenshotBmp is medium; forced asm: 1 differ (-O4,s): lEhGe_AllRecoverAndClear 25w"
+   "qualified": true,
+   "why": ""
   },
   "common/ehsys/ehgim": {
    "map": {
@@ -254,26 +254,26 @@
     "0x88efff8": 143583368,
     "0x88f00e4": 143583604
    },
-   "qualified": false,
-   "why": "EhModule_Init is medium; forced asm: 1 differ (-O4,s): EhModule_Init 24w"
+   "qualified": true,
+   "why": ""
   },
   "common/ehsys/ehpad": {
    "map": {
     "0x8839a8c": 142838048,
     "0x8839f5c": 142839208,
-    "0x8875390": 143077312,
-    "0x887539c": 143077324
+    "0x8875390": 143077308,
+    "0x887539c": 143077320
    },
-   "qualified": false,
-   "why": "rodata 0x8875390-0x887539c bytes differ; EhPad_VSync is medium; forced asm: 1 differ (-O4,s): lEhPad_CheckRepeat 28w"
+   "qualified": true,
+   "why": ""
   },
   "common/ehsys/ehpckt": {
    "map": {
     "0x8839f5c": 142839208,
     "0x883a43c": 142840364
    },
-   "qualified": false,
-   "why": "lEhPckt_InitPacket is large; forced asm: 1 differ (-O4,s): lEhPckt_InitPacket 36w"
+   "qualified": true,
+   "why": ""
   },
   "common/ehsys/ehpcktgu": {
    "map": {
@@ -420,8 +420,8 @@
     "0x885e2c0": 142983176,
     "0x885e3c8": 142983444
    },
-   "qualified": false,
-   "why": "Snd_FileReadWatchEntry is small; forced asm: 1 differ (-O4,s): Snd_FileReadWatchEntry 18w"
+   "qualified": true,
+   "why": ""
   },
   "common/snd/snd_list": {
    "map": {
@@ -860,8 +860,8 @@
     "0x8804a0c": 142625292,
     "0x8805ec4": 142630596
    },
-   "qualified": false,
-   "why": "uses lEhGe_InitParam, which has no EU address"
+   "qualified": true,
+   "why": ""
   },
   "libgu_ctx": {
    "map": {
@@ -890,8 +890,8 @@
     "0x88eb110": 143563168,
     "0x88eb114": 143563172
    },
-   "qualified": false,
-   "why": "parent libgu is asm"
+   "qualified": true,
+   "why": ""
   },
   "libgu_state": {
    "map": {
@@ -1351,8 +1351,8 @@
     "0x88eef4c": 143579100,
     "0x88eef50": 143579104
    },
-   "qualified": false,
-   "why": "CARD_GetCardIDByPassword is close; forced asm: 2 differ (-O4,s): CARD_GetCardIDByPassword 1w CARD_GetCardGenreFlg 12w"
+   "qualified": true,
+   "why": ""
   },
   "src/duel_card/card_psp/d_card_info": {
    "map": {
@@ -1453,8 +1453,8 @@
     "0x88ef348": 143580120,
     "0x88ef468": 143580408
    },
-   "qualified": false,
-   "why": "lCIP_BackReadNextCard is medium; forced asm: 1 differ (-O4,s): lCIP_AllReadReadEnd 30w"
+   "qualified": true,
+   "why": ""
   },
   "src/main/ygsys_Movie": {
    "map": {
@@ -1525,8 +1525,8 @@
     "0x88eeba0": 143578160,
     "0x88eee88": 143578904
    },
-   "qualified": false,
-   "why": "YgSys_Recipe_Id2Deck is large; forced asm: 1 differ (-O4,s): YgSys_Recipe_DoUseDuel 30w"
+   "qualified": true,
+   "why": ""
   },
   "src/main/ygsys_sysmsg": {
    "map": {
@@ -1565,8 +1565,8 @@
     "0x88f0ad4": 143586148,
     "0x88f0b74": 143586308
    },
-   "qualified": false,
-   "why": "clear_minfo is medium; forced asm: 1 differ (-O4,s): get_minfo_id 39w"
+   "qualified": true,
+   "why": ""
   },
   "src/net_src/adhoc/matching/net": {
    "map": {
@@ -2634,8 +2634,8 @@
     "0x8876110": 143084336,
     "0x8876208": 143084584
    },
-   "qualified": false,
-   "why": "func_08820F88 is small"
+   "qualified": true,
+   "why": ""
   },
   "dd_api": {
    "map": {
@@ -3028,10 +3028,12 @@
   "dd_field": {
    "map": {
     "0x880720c": 142635608,
-    "0x8807cd4": 142638424
+    "0x8807cd4": 142638424,
+    "0x8874a90": 143078584,
+    "0x8874aa8": 143078608
    },
-   "qualified": false,
-   "why": "data 0x8874a90-0x8874aa8 not mappable; dd_field_init is medium"
+   "qualified": true,
+   "why": ""
   },
   "dd_field_browse": {
    "map": {
@@ -3222,8 +3224,8 @@
     "0x8876c80": 143087264,
     "0x8876ce4": 143087364
    },
-   "qualified": false,
-   "why": "dd_fx_glow_sprite is medium"
+   "qualified": true,
+   "why": ""
   },
   "dd_fx_halo": {
    "map": {
@@ -3290,8 +3292,8 @@
     "0x8830aac": 142804172,
     "0x8831290": 142806220
    },
-   "qualified": false,
-   "why": "dd_fx_orb_update is medium"
+   "qualified": true,
+   "why": ""
   },
   "dd_fx_orbs": {
    "map": {
@@ -3320,8 +3322,8 @@
     "0x8876c40": 143087200,
     "0x8876c80": 143087264
    },
-   "qualified": false,
-   "why": "dd_pyre_update is medium"
+   "qualified": true,
+   "why": ""
   },
   "dd_fx_rays": {
    "map": {
@@ -3591,8 +3593,8 @@
     "0x8877850": 143090288,
     "0x8877878": 143090328
    },
-   "qualified": false,
-   "why": "lpc_draw is small"
+   "qualified": true,
+   "why": ""
   },
   "dd_lp_panel": {
    "map": {
@@ -4033,8 +4035,8 @@
     "0x8907a18": 143671464,
     "0x8907a30": 143671488
    },
-   "qualified": false,
-   "why": "duel_08834614 calls another function in JP; duel_08832D14 is medium"
+   "qualified": true,
+   "why": ""
   },
   "ai_08834734": {
    "map": {
@@ -4077,8 +4079,8 @@
     "0x8838548": 142834360,
     "0x8839360": 142838012
    },
-   "qualified": false,
-   "why": "duel_08838980 is small"
+   "qualified": true,
+   "why": ""
   },
   "ai_08839360": {
    "map": {
@@ -4113,8 +4115,8 @@
     "0x8840b5c": 142868676,
     "0x88415c4": 142871252
    },
-   "qualified": false,
-   "why": "duel_08840B5C calls another function in JP; duel_08840B6C is medium"
+   "qualified": true,
+   "why": ""
   },
   "ai_088415C4": {
    "map": {
@@ -5492,8 +5494,8 @@
     "0x88dca4c": 143496552,
     "0x88deb2c": 143504924
    },
-   "qualified": false,
-   "why": "duel_req_activate calls another function in JP; duel_req_banish is medium"
+   "qualified": true,
+   "why": ""
   },
   "rules_check": {
    "map": {

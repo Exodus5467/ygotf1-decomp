@@ -1,4 +1,5 @@
 // @range 0x08839A8C-0x08839F5C
+// @pool-eu 0x08872FC8
 // @rodata 0x08875390-0x0887539C
 /* original file: common\ehsys\ehpad.c (JP BOOT debug info, symbols/jp/BOOT.files.tsv); was pad.c and the first function of dl.c
    Controller input: read per frame, repeat timing, direction, power hold. */
@@ -105,16 +106,14 @@ unsigned int lEhPad_CheckRepeat(unsigned int down)
     i = 0;
     bit = 1;
     start = nRepStart - nRepInterval;
-    c = nRepStatus;
     do {
         if (!(down & bit)) {
-            *c = -start;
-        } else if (++*c >= rate) {
-            *c = 0;
+            nRepStatus[i] = -start;
+        } else if (++nRepStatus[i] >= rate) {
+            nRepStatus[i] = 0;
             out |= bit;
         }
         i++;
-        c++;
         bit <<= 1;
     } while (i < 32);
     return out;

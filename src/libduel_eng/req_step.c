@@ -1231,6 +1231,18 @@ void duel_req_host_3b_table(void)
     int z;
 
     if (duel_req_step == 0) {
+#if VERSION >= VERSION_EU
+        for (k = 0; k < 5; k++) {
+            for (z = 5; z < 10; z++) {
+                unsigned int c = duel.players[p & 1].field[z].card.id;
+
+                if (c == duel_ids_08911D2C[k]) {
+                    duel_host_call(0x3B, p, z, (unsigned short)((k & 0xFF) | 0x100));
+                    break;
+                }
+            }
+        }
+#else
         for (k = 0, id = duel_ids_08911D2C; (int)k < 5; k++, id++) {
             for (z = 5; z < 10; z++) {
                 unsigned int c = duel.players[p & 1].field[z].card.id;
@@ -1241,6 +1253,7 @@ void duel_req_host_3b_table(void)
                 }
             }
         }
+#endif
         duel_req_step++;
     } else if (duel_req_flag(0x3B) == 0) {
         duel_busy_0891523C = 0;

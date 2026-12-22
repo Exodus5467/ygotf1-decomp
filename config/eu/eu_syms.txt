@@ -273,6 +273,11 @@ libduel_eng duel_w_0891A194 0x08916824
 libduel_eng duel_w_0891A198 0x08916828
 libduel_eng duel_w_0891A19C 0x0891682C
 libduel_eng duel_ai_0881DAF0 0x0881D494
-libduel_eng duel_08813F4C 0x08813CC8
+libduel_eng duel_08813F4C() 0x08813CC8
 # libduel_eng: the map put duel_08840854 inside duel_088406C4 (after its first branch); prologue at 0x0883FDD8
 libduel_eng duel_08840854 0x0883FDD8
+BOOT lEhGe_InitParam 0x08872C10
+BOOT lEhGe_RecoverFBP 0x08872F84
+BOOT lEhGe_RecoverFBW 0x08872F8C
+BOOT common/ehsys/ehpad@0x8875390^ 0x08872FBC
+BOOT common/ehsys/ehpad@0x887539c 0x08872FC8

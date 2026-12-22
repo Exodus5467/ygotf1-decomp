@@ -132,8 +132,8 @@ int Efs_Ptcl_Shad_Basic(EhfSprite *s, EhfNode *node, EhfCmd *cmd, int phase)
         Vec4 c;
         Vec4 q;
         EhfSpriteVtx *base;
-        EhfSpriteVtx *v;
         int count;
+        EhfSpriteVtx *v;
         int i;
 
         pPtclShaderWork = 0;
@@ -155,7 +155,9 @@ int Efs_Ptcl_Shad_Basic(EhfSprite *s, EhfNode *node, EhfCmd *cmd, int phase)
         uv[3] = s->uv1;
         count = 0;
         for (i = 0; i < pool->n; i++) {
-            EhfParticle *p = &pool->p[i];
+            EhfParticle *p;
+            p = pool->p;
+            p += i;
 
             if (p->pos.w != 0.0f) {
                 unsigned int color = p->color;
